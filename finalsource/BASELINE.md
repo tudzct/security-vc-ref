@@ -28,3 +28,7 @@ For each approved UC, AI must extend this baseline rather than recreate it:
 - Preserve unrelated feature code and all prior user changes.
 
 Every model comparison must start from the same clean baseline revision. Record that revision/input-bundle hash in the audit. Only the UC-specific diff after the generation start timestamp is first-pass generated code.
+
+## Docker runtime baseline
+
+`compose.yaml` runs MySQL 8.4, the NestJS production build and the React production build served by unprivileged Nginx. Nginx proxies `/api` to the backend so the browser uses one public origin. AI may extend Docker configuration only when an approved feature requires infrastructure changes; it must not expose MySQL, embed secrets, enable TypeORM synchronization or replace the containers for ordinary UC implementation.

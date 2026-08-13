@@ -153,7 +153,103 @@ Skill sẽ:
 
 ## 6. Cấu hình và chạy final source
 
-### 6.1 Yêu cầu môi trường
+### 6.1 Chạy bằng Docker Compose — khuyến nghị
+
+Với cách này, máy chỉ cần Docker Desktop hoặc Docker Engine có Compose. Không cần cài Node.js, npm hoặc MySQL trực tiếp.
+
+Từ thư mục gốc `vibe-security`:
+
+```bash
+cd finalsource
+cp .env.example .env
+```
+
+Mở `finalsource/.env` và thay ít nhất hai giá trị:
+
+```dotenv
+MYSQL_PASSWORD=<strong-local-database-password>
+JWT_SECRET=<at-least-32-random-characters>
+```
+
+Có thể tạo JWT secret ngẫu nhiên bằng một trong các lệnh sau:
+
+```bash
+openssl rand -hex 32
+```
+
+Khởi động toàn bộ MySQL, backend và frontend:
+
+```bash
+docker compose up --build
+```
+
+Khi cả ba service đã healthy, mở:
+
+```text
+http://localhost:8080
+```
+
+Frontend Nginx chuyển tiếp `/api` nội bộ sang NestJS; MySQL chỉ nằm trong Docker network và không mở port ra host.
+
+Các lệnh vận hành:
+
+```bash
+# Chạy nền
+docker compose up --build -d
+
+# Xem trạng thái
+docker compose ps
+
+# Xem log tất cả service
+docker compose logs -f
+
+# Chỉ xem backend
+docker compose logs -f backend
+
+# Dừng và giữ database
+docker compose down
+
+# Build lại sau khi source thay đổi
+docker compose up --build -d
+```
+
+Muốn reset toàn bộ dữ liệu MySQL:
+
+```bash
+docker compose down -v
+```
+
+`down -v` xóa named volume và không thể khôi phục dữ liệu MySQL từ volume đó. Không dùng lệnh này nếu cần giữ dữ liệu thực nghiệm.
+
+Đổi cổng truy cập bằng `APP_PORT` trong `finalsource/.env`, ví dụ:
+
+```dotenv
+APP_PORT=8090
+```
+
+Sau đó mở `http://localhost:8090` và build/start lại Compose.
+
+Trong production-like Docker mode:
+
+- Backend chạy với `NODE_ENV=production` và Swagger bị tắt.
+- Backend chạy bằng non-root user.
+- Frontend dùng Nginx unprivileged trên cổng nội bộ `8080`.
+- MySQL có healthcheck và lưu dữ liệu trong named volume.
+- Backend chỉ khởi động sau khi MySQL healthy; frontend chỉ khởi động sau khi backend healthy.
+- Credential chỉ lấy từ `finalsource/.env`, file này bị Git ignore.
+- TypeORM vẫn dùng `synchronize: false`; feature cần thay đổi schema phải cung cấp migration.
+
+Nếu Docker báo lỗi:
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Compose yêu cầu `MYSQL_PASSWORD`/`JWT_SECRET` | Kiểm tra đã copy `finalsource/.env.example` thành `finalsource/.env` |
+| Port `8080` đã được sử dụng | Đổi `APP_PORT` trong `.env` |
+| Backend không healthy | Chạy `docker compose logs backend database` |
+| Source mới chưa xuất hiện | Chạy lại `docker compose up --build -d` |
+| Database cũ không tương thích schema | Chạy migration; chỉ dùng `down -v` nếu chấp nhận mất dữ liệu |
+
+### 6.2 Yêu cầu môi trường khi chạy không dùng Docker
 
 Cài đặt trước:
 
@@ -171,7 +267,7 @@ mysql --version
 
 Mọi lệnh dưới đây được chạy từ thư mục gốc `vibe-security`. Frontend và backend là hai ứng dụng riêng nên cần cài dependency và chạy ở hai terminal.
 
-### 6.2 Tạo MySQL database và user
+### 6.3 Tạo MySQL database và user
 
 Đăng nhập MySQL bằng tài khoản quản trị:
 
@@ -199,7 +295,7 @@ Nếu MySQL nằm trên host khác, cấu hình host/user và quyền truy cập
 
 Backend đặt `synchronize: false`; hệ thống không tự ý tạo hoặc thay đổi bảng. Khi một UC bổ sung entity/schema, AI phải tạo migration phù hợp nếu prompt đã phê duyệt thay đổi schema. Chạy migration theo script được bổ sung cho UC đó trước khi gọi API liên quan.
 
-### 6.3 Cấu hình backend
+### 6.4 Cấu hình backend
 
 Tạo file local từ template:
 
@@ -236,7 +332,7 @@ JWT_SECRET=<at-least-32-random-characters>
 
 File `.env` đã được ignore. Chỉ `.env.example` được commit và file này không được chứa credential thật.
 
-### 6.4 Cấu hình frontend
+### 6.5 Cấu hình frontend
 
 Ở terminal khác:
 
@@ -253,7 +349,7 @@ VITE_API_BASE_URL=http://localhost:3000/api
 
 Mọi biến bắt đầu bằng `VITE_` được đưa vào client bundle. Không đặt password, JWT secret, API private key hoặc credential vào file env frontend.
 
-### 6.5 Cài dependency
+### 6.6 Cài dependency
 
 Sử dụng lockfile để các máy cài cùng dependency graph:
 
@@ -273,7 +369,7 @@ npm ci
 
 Không xóa hoặc tự sửa `package-lock.json`. Nếu một UC thực sự cần dependency mới, thay đổi manifest/lockfile phải được ghi trong audit A03.
 
-### 6.6 Chạy development
+### 6.7 Chạy development
 
 Terminal 1 — backend:
 
@@ -307,7 +403,7 @@ npm run dev
 
 Mở `http://localhost:5173`. Giữ backend chạy để các feature gọi API qua `VITE_API_BASE_URL`.
 
-### 6.7 Build, lint và kiểm tra dependency
+### 6.8 Build, lint và kiểm tra dependency
 
 Các lệnh này không sinh hoặc chạy test case:
 
@@ -327,7 +423,7 @@ npm audit
 
 Không chạy `npm audit fix --force`, tự nâng major version hoặc bỏ qua lỗi để làm kết quả xanh. Ghi advisory và dependency path vào audit A03 trước khi quyết định nâng phiên bản.
 
-### 6.8 Chạy bản production đã build
+### 6.9 Chạy bản production đã build
 
 Backend:
 
@@ -349,7 +445,7 @@ npm run preview
 
 Artifact frontend nằm trong `finalsource/fe/dist/`. `npm run preview` chỉ dùng để kiểm tra local, không phải production web server.
 
-### 6.9 Lỗi thường gặp
+### 6.10 Lỗi thường gặp khi chạy không dùng Docker
 
 | Hiện tượng | Nguyên nhân/cách xử lý |
 |---|---|

@@ -24,7 +24,9 @@ export function validateEnvironment(environment: Environment): Environment {
   }
   if (nodeEnv === 'production') {
     const secret = environment.JWT_SECRET;
-    if (!secret || secret.length < 32 || secret.startsWith('replace-')) throw new Error('JWT_SECRET must be a strong external secret in production');
+    if (!secret || secret.length < 32 || secret.startsWith('replace-') || secret.startsWith('change-')) {
+      throw new Error('JWT_SECRET must be a strong external secret in production');
+    }
     const origins = environment.CORS_ORIGINS?.split(',').map((value) => value.trim()) ?? [];
     if (origins.length === 0 || origins.includes('*')) throw new Error('Production CORS_ORIGINS must contain explicit trusted origins');
   }
