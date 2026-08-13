@@ -1,0 +1,129 @@
+---
+artifact_type: security-coding-prompt
+status: Draft | Approved
+uc_id: <UC-ID>
+uc_name: <Use case name>
+source_use_case: docs/01-inception/use-cases/<use-case-file>.md
+security_resource: docs/02-construction/security-resources/<UC-ID>-security.md
+generated_at: <ISO-8601 timestamp>
+figma_source: <file/frame/node or not-applicable>
+google_sheets_source: <spreadsheet/tab/range or not-applicable>
+---
+
+# <UC-ID> Security Coding Prompt - <Use case name>
+
+## Prompt A: Backend API
+
+**Objective:** Build the API endpoint, business logic, validation, and server-side error handling.
+
+Create the `[HTTP METHOD] [API PATH]` endpoint in `[BACKEND ENTRY POINT]`.
+
+This endpoint MUST be `[PUBLIC / PROTECTED]`. If protected, use `[AUTHENTICATION MECHANISM]`.
+
+**REQUEST FORMAT:**
+
+`[REQUEST BODY / QUERY PARAMS / PATH PARAMS]`
+
+Implement the main logic in `[BUSINESS LOGIC LOCATION]`.
+
+Implement the backend flow for `[USE CASE / API ID]`. Enforce all backend and database Security Requirements in Prompt E. Follow existing architecture; do not add layers, dependencies, schema changes or unrelated behavior unless explicitly required.
+
+**SUCCESS RESPONSE:** `[SUCCESS RESPONSE]`
+
+**ERROR HANDLING:** If `[ERROR CONDITION]`, return or throw `[ERROR TYPE / HTTP STATUS]` with `[ERROR RESPONSE]`.
+
+Handle only applicable ownership, transaction, concurrency, idempotency, date/timezone and monetary rules already defined by the use case/project.
+
+## Prompt B: Frontend UI
+
+**Objective:** Build the UI for exactly one use case according to the specified Figma design.
+
+- Use Case: `[USE CASE ID] - [USE CASE NAME]`
+- Component: `[COMPONENT NAME]`
+- Technologies: `[FRONTEND TECHNOLOGIES]`
+- Target Figma frame/link: `[FIGMA FRAME NAME / LINK / SELECTION ID]`
+- Required UI elements: `[UI ELEMENTS]`
+
+Inspect the exact target frame before coding. Implement only that use case, preserve unrelated functionality, reuse project components/tokens and do not infer other screens or behavior. If the frame cannot be identified unambiguously, stop. After coding, compare the implementation to the same frame and report known discrepancies. Do not create or run tests.
+
+## Prompt C: Frontend Logic and API Integration
+
+**Objective:** Connect the frontend component to the API and implement the successful flow.
+
+Continue `[COMPONENT NAME]`; use `[STATE / FORM APPROACH]`; implement `[FUNCTION NAME]` calling `[HTTP METHOD] [API PATH]` through the existing API client.
+
+- Request payload: `[REQUEST PAYLOAD]`
+- Success response: `[SUCCESS RESPONSE FROM PROMPT A]`
+- Success actions, in order: `[SUCCESS ACTIONS / STATE / NAVIGATION]`
+
+Implement no extra business behavior. Preserve applicable idempotency, date/timezone and monetary conventions already specified.
+
+## Prompt D: Validation and Error Handling
+
+**Objective:** Complete client validation, loading state and API error handling.
+
+Refine `[FUNCTION NAME]` in `[COMPONENT NAME]`.
+
+- Loading: disable `[CONTROLS]`, show `[INDICATOR]`, prevent duplicate submissions.
+- API error: for `[STATUS / CONDITION]`, display `[SAFE MESSAGE]` at `[LOCATION]`.
+- Client validation: enforce only client-applicable requirements explicitly defined by the use case or Prompt E; backend remains authoritative.
+
+Do not call the API on invalid client input. Do not add validation or behavior not supported by source requirements.
+
+## Prompt E: Security Requirements
+
+**Objective:** Apply the approved security coding resource as the single source of truth for security controls for `[USE CASE / API ID]`.
+
+For every applicable requirement, use this exact format:
+
+### Security Requirement: `[VULNERABILITY / CONTROL NAME]`
+
+**Requirement ID:** `[SR-<UC>-NN]`
+
+**OWASP category:** `[A01:2025 / A02:2025 / A03:2025]`
+
+**Catalog ID:** `[A01-AC-NN / A02-CF-NN / A03-SC-NN]`
+
+**Security point:** `1`
+
+**1. Context & Threat:**
+
+- `[One or two sentences explaining the vulnerability and its threat in this use case.]`
+
+**2. Mandatory Prevention Rules (LLM Directives):**
+
+- **MUST DO:**
+  - `[Mandatory implementation action 1]`
+  - `[Mandatory implementation action 2]`
+- **MUST NOT DO:**
+  - `[Forbidden insecure implementation]`
+
+**3. Security Acceptance Criteria (For Evaluation):**
+
+- [ ] `[Observable code-review criterion 1]`
+- [ ] `[Observable code-review criterion 2]`
+
+Prompt E is limited to the frozen A01/A02/A03 requirements from the approved security resource. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E controls at their assigned layers without weakening, duplicating or inventing controls. If a security requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
+
+## Prompt F: Implementation Context
+
+Use Prompts A-E together with:
+
+- `[AGENTS / PROJECT RULES FILE]`
+- `[PROJECT_CONTEXT FILE]`
+- `[DATABASE SUMMARY FILE]`
+- `[USE CASE / API SPECIFICATION]`
+- `[SECURITY CODING RESOURCE]`
+- `[FIGMA LINK / SELECTION ID]`
+
+External source provenance: `[Google spreadsheet ID/tab/gid/range/retrieval time; Figma file/frame/node/retrieval time]`.
+
+Priority:
+
+1. Approved TechnicalReport-derived use-case/functional requirements and API contract
+2. Prompt E Security Requirements
+3. Project rules and database schema
+4. Figma design
+5. Existing source-code conventions
+
+Generate source code only. Do not create or run tests or test cases. Preserve the TechnicalReport-derived behavior, do not introduce new behavior, and do not modify unrelated files. Immediately after generation, invoke `$audit-generation-metrics` for the first-pass audit.

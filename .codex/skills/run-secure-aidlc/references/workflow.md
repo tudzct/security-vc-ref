@@ -1,0 +1,17 @@
+# Four-step artifact contract
+
+| Step | Required input | Output | Student action |
+|---|---|---|---|
+| 1. Use case | `uc-*.md` based on TechnicalReport | normalized UC ID and frozen functional/AC baseline | clarify only blocking ambiguity |
+| 2. Prompt | use-case path | security resource + `*-security-coding-prompt.md` | review and set `status: Approved` |
+| 3. Code | approved prompt path | `finalsource/fe` and/or `finalsource/be` | inspect generated result |
+| 4. Audit/repair | source + telemetry/evidence | experiment audit + optional sub-prompts | supply missing manual estimates/decisions |
+
+There are only two user-facing commands:
+
+```text
+$gen-coding-prompt <use-case.md>
+$gen-source-code <security-coding-prompt.md>
+```
+
+The audit and platform-specific skills are invoked automatically.

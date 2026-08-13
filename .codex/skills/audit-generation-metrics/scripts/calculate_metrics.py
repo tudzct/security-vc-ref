@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Validate and calculate deterministic use-case generation audit metrics."""
+
+import json
+import statistics
+import sys
+from pathlib import Path
+
+
+def number(value, field):
+    if value is None:
+        return None
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+        raise ValueError(f"{field} must be a non-negative number or null")
+    return value
+
+
+def required_text(value, field):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty string")
+    return value.strip()
+
+
+def validate_model(model, field, allow_same=False):
+    if not isinstance(model, dict):
+        raise ValueError(f"{field} must be an object")
+    label = required_text(model.get("requested_label"), f"{field}.requested_label")
+    model_id = required_text(model.get("requested_model_id"), f"{field}.requested_model_id")
+    effort = required_text(model.get("requested_reasoning_effort"), f"{field}.requested_reasoning_effort")
+    mode = required_text(model.get("requested_reasoning_mode"), f"{field}.requested_reasoning_mode")
+    if allow_same and model_id == "same-as-generation":
+        if effort != "same-as-generation" or mode != "same-as-generation":
+            raise ValueError(f"{field} must use same-as-generation consistently")
+        return label, model_id, effort, mode
+    if effort not in {"none", "low", "medium", "high", "xhigh", "max"}:
+        raise ValueError(f"{field}.requested_reasoning_effort is invalid")
+    if mode not in {"standard", "pro"}:
+        raise ValueError(f"{field}.requested_reasoning_mode is invalid")
+    if label.lower() == "sol light" and (model_id != "gpt-5.6-sol" or effort != "low"):
+        raise ValueError("Sol Light must map to gpt-5.6-sol with low reasoning effort")
+    return label, model_id, effort, mode
+
+
+def main(path_string):
+    path = Path(path_string)
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    replicate_index = data.get("replicate_index")
+    if not isinstance(replicate_index, int) or isinstance(replicate_index, bool) or replicate_index < 1:
+        raise ValueError("replicate_index must be a positive integer")
+    run_order = data.get("run_order")
+    if run_order is not None and (not isinstance(run_order, int) or isinstance(run_order, bool) or run_order < 1):
+        raise ValueError("run_order must be a positive integer or null")
+    audit_protocol = data.get("audit_protocol")
+    if audit_protocol not in {"fixed", "matched", "cross"}:
+        raise ValueError("audit_protocol must be fixed, matched, or cross")
+    _, generation_id, generation_effort, generation_mode = validate_model(data.get("generation_model"), "generation_model")
+    validate_model(data.get("audit_model"), "audit_model", allow_same=True)
+    data["model_configuration_key"] = f"{generation_id}::{generation_effort}::{generation_mode}::r{replicate_index}"
+
+    if "business" in data:
+        raise ValueError("business metrics are outside this research scope")
+
+    security = data.setdefault("security", {})
+    security_total = number(security.get("total"), "security.total")
+    security_met = number(security.get("met"), "security.met")
+    security_unmet = number(security.get("unmet"), "security.unmet")
+    security_unknown = number(security.get("not_evaluable", 0), "security.not_evaluable")
+    if None not in (security_total, security_met, security_unmet, security_unknown) and security_met + security_unmet + security_unknown != security_total:
+        raise ValueError("security counts must sum to security.total")
+    security["acceptance_percent"] = None if not security_total or security_met is None else round(security_met / security_total * 100, 2)
+
+    categories = security.setdefault("categories", {})
+    allowed_categories = ("A01", "A02", "A03")
+    unexpected = set(categories) - set(allowed_categories)
+    if unexpected:
+        raise ValueError(f"security categories outside research scope: {sorted(unexpected)}")
+    category_sums = {"total": 0, "met": 0, "unmet": 0, "not_evaluable": 0}
+    complete_categories = True
+    for category in allowed_categories:
+        values = categories.setdefault(category, {})
+        category_total = number(values.get("total"), f"security.categories.{category}.total")
+        category_met = number(values.get("met"), f"security.categories.{category}.met")
+        category_unmet = number(values.get("unmet"), f"security.categories.{category}.unmet")
+        category_unknown = number(values.get("not_evaluable", 0), f"security.categories.{category}.not_evaluable")
+        if None in (category_total, category_met, category_unmet, category_unknown):
+            complete_categories = False
+        else:
+            if category_met + category_unmet + category_unknown != category_total:
+                raise ValueError(f"{category} security counts must sum to category total")
+            category_sums["total"] += category_total
+            category_sums["met"] += category_met
+            category_sums["unmet"] += category_unmet
+            category_sums["not_evaluable"] += category_unknown
+        values["coverage_percent"] = None if not category_total or category_met is None else round(category_met / category_total * 100, 2)
+    if complete_categories:
+        for field, value in category_sums.items():
+            existing = security_total if field == "total" else security.get(field)
+            if existing is not None and existing != value:
+                raise ValueError(f"security.{field} must equal the sum of A01, A02 and A03")
+            security[field] = value
+        security["acceptance_percent"] = None if not security["total"] else round(security["met"] / security["total"] * 100, 2)
+
+    timing = data.setdefault("timing_seconds", {})
+    initial_time = number(timing.get("initial"), "timing_seconds.initial")
+    repairs = data.get("repairs", [])
+    for index, repair in enumerate(repairs):
+        repair_model = repair.get("model")
+        if not isinstance(repair_model, dict):
+            raise ValueError(f"repairs[{index}].model must record the repair model configuration")
+        repair_id = repair_model.get("effective_model_id") or repair_model.get("requested_model_id")
+        required_text(repair_id, f"repairs[{index}].model model ID")
+    if any(repair.get("category") == "business" for repair in repairs):
+        raise ValueError("business repair metrics are outside this research scope")
+    security_repairs = [repair for repair in repairs if repair.get("category") == "security"]
+    timing["security_repairs"] = sum(number(repair.get("duration_seconds", 0), "repair.duration_seconds") or 0 for repair in security_repairs)
+    timing["all_repairs"] = sum(number(r.get("duration_seconds", 0), "repair.duration_seconds") or 0 for r in repairs)
+    timing["whole_uc"] = None if initial_time is None else initial_time + timing["all_repairs"]
+    data["security_repair_sub_prompt_count"] = len(security_repairs)
+    data["all_sub_prompt_count"] = len(repairs)
+
+    tokens = data.setdefault("tokens", {})
+    initial_tokens = number(tokens.get("initial_total"), "tokens.initial_total")
+    repair_values = [number(r.get("total_tokens"), "repair.total_tokens") for r in repairs]
+    tokens["all_repairs_total"] = None if any(v is None for v in repair_values) else sum(repair_values)
+    tokens["whole_uc_total"] = None if initial_tokens is None or tokens["all_repairs_total"] is None else initial_tokens + tokens["all_repairs_total"]
+
+    estimates = data.get("manual_estimates_minutes", [])
+    values = [number(e.get("minutes"), "manual_estimates_minutes.minutes") for e in estimates]
+    values = [v for v in values if v is not None]
+    data["manual_estimate_median_minutes"] = statistics.median(values) if len(values) >= 3 else None
+    data["manual_estimate_mean_minutes"] = round(statistics.mean(values), 2) if len(values) >= 3 else None
+
+    complexity = data.get("complexity", {})
+    parts = complexity.get("components", {})
+    if parts:
+        for name, value in parts.items():
+            if not isinstance(value, int) or value not in (0, 1, 2):
+                raise ValueError(f"complexity.components.{name} must be 0, 1, or 2")
+        score = sum(parts.values())
+        complexity["score"] = score
+        complexity["level"] = "Low" if score <= 4 else "Medium" if score <= 9 else "High"
+
+    for field in ("ui_accuracy_percent", "flow_accuracy_percent"):
+        value = data.get(field)
+        if value is not None and (not isinstance(value, (int, float)) or not 0 <= value <= 100):
+            raise ValueError(f"{field} must be between 0 and 100 or null")
+
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: calculate_metrics.py <audit.json>")
+    try:
+        main(sys.argv[1])
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        raise SystemExit(f"audit error: {exc}")

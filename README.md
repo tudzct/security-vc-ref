@@ -1,0 +1,494 @@
+# Vibe Security — Hướng dẫn sử dụng
+
+Vibe Security là công cụ nghiên cứu quy trình sinh mã nguồn từ use case có tích hợp yêu cầu bảo mật. Người sử dụng làm việc bằng file; không cần điền `BUSINESS_PROMPT_TEMPLATE` tham khảo thủ công và không cần dán prompt vào cuộc trò chuyện.
+
+Giảng viên hoặc người phản biện muốn xem kiến trúc và mô tả chi tiết các AI component nên đọc `ARCHITECTURE.md` trước.
+
+Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của nghiên cứu là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng và không tính metrics đúng/sai nghiệp vụ. Kết quả correctness chỉ gồm security `met`, `unmet` và `not_evaluable`.
+
+Quy trình được rút gọn thành:
+
+```text
+Use case
+   ↓
+Security resource + Security coding prompt (Prompt A–F)
+   ↓ phê duyệt
+Source code trong finalsource/
+   ↓
+Audit lần đầu → sub-prompt sửa lỗi → audit lại
+```
+
+Phạm vi bảo mật của thực nghiệm chỉ gồm:
+
+- A01:2025 — Broken Access Control.
+- A02:2025 — Security Misconfiguration.
+- A03:2025 — Software Supply Chain Failures.
+
+Không sinh hoặc chạy test case trong toàn bộ quy trình.
+
+## 1. Thành phần cần biết
+
+| Đường dẫn | Mục đích |
+|---|---|
+| `docs/01-inception/use-cases/` | Chứa use case do người nghiên cứu cung cấp |
+| `docs/02-construction/security-resources/` | Yêu cầu bảo mật nguyên tử A01–A03 của từng UC |
+| `docs/02-construction/coding-prompts/` | Security coding prompt hoàn chỉnh, gồm Prompt A–F |
+| `docs/02-construction/implementation/` | Bug-fixing sub-prompt và thông tin các lần sửa |
+| `finalsource/fe/` | Mã nguồn frontend cuối cùng |
+| `finalsource/be/` | Mã nguồn backend cuối cùng |
+| `docs/05-experiments/` | Kết quả audit và metrics của từng lần sinh |
+| `.codex/skills/` | Các skill điều khiển quy trình |
+| `templates/` | Template use case, prompt, security resource, audit và sub-prompt |
+
+Hai lệnh chính sinh viên cần nhớ:
+
+```text
+$gen-coding-prompt <đường-dẫn-use-case>
+$gen-source-code <đường-dẫn-security-coding-prompt>
+```
+
+## 2. Chuẩn bị use case
+
+Tạo file Markdown trong `docs/01-inception/use-cases/`. Có thể sao chép cấu trúc từ `templates/use-case.template.md`.
+
+Ví dụ tên file:
+
+```text
+docs/01-inception/use-cases/uc-1-login.md
+```
+
+Use case nên có tối thiểu:
+
+- ID và tên use case.
+- Actor và quyền của actor.
+- Tiền điều kiện và sự kiện bắt đầu.
+- Luồng chính, luồng thay thế và luồng lỗi.
+- Input, validation và output.
+- Dữ liệu nhạy cảm và quyền sở hữu dữ liệu.
+- Business rules và acceptance criteria có ID ổn định như `BR-01`, `AC-01`.
+- Phạm vi không thực hiện.
+- Các quyết định còn mở.
+
+Đặt trạng thái use case thành `Approved` khi nội dung đã được nhóm nghiên cứu xác nhận:
+
+```text
+Status: Approved
+```
+
+Nếu UC tham chiếu Figma hoặc Google Sheets, ghi URL và đúng frame/node hoặc sheet/tab/range cần đọc. Không ghi token, cookie hoặc thông tin đăng nhập vào use case.
+
+## 3. Sinh security coding prompt
+
+Trong Codex, khi đang làm việc tại thư mục `vibe-security`, nhập:
+
+```text
+$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
+```
+
+Skill sẽ tự động:
+
+1. Đọc use case, `PROJECT_CONTEXT.md`, quy tắc dự án và technical stack.
+2. Đọc đúng Figma/Google Sheets được tham chiếu nếu có.
+3. Chọn các yêu cầu bảo mật nguyên tử A01–A03 áp dụng cho UC.
+4. Khóa danh sách yêu cầu trước khi sinh code; mỗi yêu cầu tương ứng 1 điểm.
+5. Sinh security resource theo `format_security`.
+6. Sinh security coding prompt gồm:
+   - Prompt A — Backend API.
+   - Prompt B — Frontend UI.
+   - Prompt C — Frontend logic/API integration.
+   - Prompt D — Validation và error handling.
+   - Prompt E — Security Requirements.
+   - Prompt F — Implementation context.
+
+Kết quả ví dụ:
+
+```text
+docs/02-construction/security-resources/UC-001-security.md
+docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+```
+
+## 4. Kiểm tra và phê duyệt prompt
+
+Đây là điểm dừng bắt buộc trước khi sinh source code. Mở hai file vừa tạo và kiểm tra:
+
+- AC/BR có phản ánh đúng nghiệp vụ không.
+- Prompt A–D có đúng API, UI và flow không.
+- Prompt E chỉ chứa A01, A02 và A03.
+- Mỗi Security Requirement có SR ID, Catalog ID, 1 điểm và tiêu chí đánh giá rõ ràng.
+- Các yêu cầu không áp dụng có lý do `not_applicable` hợp lý.
+- Tổng điểm bảo mật đã được khóa trước khi sinh code.
+- Không còn quyết định quan trọng chưa giải quyết.
+
+Khi chấp thuận, đổi metadata đầu security coding prompt thành:
+
+```yaml
+status: Approved
+```
+
+Không chạy bước sinh source nếu prompt vẫn là `Draft`.
+
+## 5. Sinh source code
+
+Sau khi prompt đã được phê duyệt, nhập:
+
+```text
+$gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+```
+
+Skill sẽ:
+
+1. Đọc prompt và tự tìm use case/security resource liên quan.
+2. Gọi skill React/Vite cho frontend và NestJS/TypeORM/MySQL cho backend tùy phạm vi UC.
+3. Chỉ ghi mã nguồn vào:
+
+   ```text
+   finalsource/fe/
+   finalsource/be/
+   ```
+
+4. Chạy các kiểm tra build/lint/runtime được phép, nhưng không sinh hoặc chạy test case.
+5. Gọi `$audit-generation-metrics` ngay sau lần sinh đầu.
+6. Tạo bug-fixing sub-prompt và sửa tối thiểu khi có lỗi có bằng chứng.
+7. Audit lại sau mỗi sub-prompt mà không ghi đè số liệu lần sinh đầu.
+
+## 6. Cấu hình và chạy final source
+
+### 6.1 Yêu cầu môi trường
+
+Cài đặt trước:
+
+- Node.js `^20.19.0` hoặc `>=22.12.0` để đáp ứng Vite 8; khuyến nghị Node.js 22 LTS.
+- npm đi kèm Node.js.
+- MySQL 8 đang chạy trên máy hoặc một máy chủ có thể truy cập.
+
+Kiểm tra:
+
+```bash
+node --version
+npm --version
+mysql --version
+```
+
+Mọi lệnh dưới đây được chạy từ thư mục gốc `vibe-security`. Frontend và backend là hai ứng dụng riêng nên cần cài dependency và chạy ở hai terminal.
+
+### 6.2 Tạo MySQL database và user
+
+Đăng nhập MySQL bằng tài khoản quản trị:
+
+```bash
+mysql -u root -p
+```
+
+Tạo database và tài khoản dành riêng cho ứng dụng. Thay `<strong-password>` bằng mật khẩu thật và không commit mật khẩu này:
+
+```sql
+CREATE DATABASE vibe_security
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'vibe_security'@'localhost'
+  IDENTIFIED BY '<strong-password>';
+
+GRANT ALL PRIVILEGES ON vibe_security.*
+  TO 'vibe_security'@'localhost';
+
+FLUSH PRIVILEGES;
+```
+
+Nếu MySQL nằm trên host khác, cấu hình host/user và quyền truy cập tương ứng với môi trường đó. Không dùng tài khoản `root` cho ứng dụng.
+
+Backend đặt `synchronize: false`; hệ thống không tự ý tạo hoặc thay đổi bảng. Khi một UC bổ sung entity/schema, AI phải tạo migration phù hợp nếu prompt đã phê duyệt thay đổi schema. Chạy migration theo script được bổ sung cho UC đó trước khi gọi API liên quan.
+
+### 6.3 Cấu hình backend
+
+Tạo file local từ template:
+
+```bash
+cd finalsource/be
+cp .env.example .env
+```
+
+Điền `finalsource/be/.env`:
+
+```dotenv
+NODE_ENV=development
+PORT=3000
+CORS_ORIGINS=http://localhost:5173
+
+DB_HOST=localhost
+DB_PORT=3306
+DB_USERNAME=vibe_security
+DB_PASSWORD=<strong-password>
+DB_DATABASE=vibe_security
+
+JWT_SECRET=<at-least-32-random-characters>
+```
+
+Ý nghĩa biến:
+
+| Biến | Mục đích |
+|---|---|
+| `NODE_ENV` | `development` khi chạy local; `production` khi triển khai |
+| `PORT` | Cổng backend, mặc định `3000` |
+| `CORS_ORIGINS` | Danh sách origin FE được phép, phân tách bằng dấu phẩy; không dùng `*` ở production |
+| `DB_*` | Thông tin kết nối MySQL |
+| `JWT_SECRET` | Secret ký JWT; bắt buộc mạnh và tối thiểu 32 ký tự ở production |
+
+File `.env` đã được ignore. Chỉ `.env.example` được commit và file này không được chứa credential thật.
+
+### 6.4 Cấu hình frontend
+
+Ở terminal khác:
+
+```bash
+cd finalsource/fe
+cp .env.example .env
+```
+
+Nội dung local mặc định:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:3000/api
+```
+
+Mọi biến bắt đầu bằng `VITE_` được đưa vào client bundle. Không đặt password, JWT secret, API private key hoặc credential vào file env frontend.
+
+### 6.5 Cài dependency
+
+Sử dụng lockfile để các máy cài cùng dependency graph:
+
+Backend:
+
+```bash
+cd finalsource/be
+npm ci
+```
+
+Frontend:
+
+```bash
+cd finalsource/fe
+npm ci
+```
+
+Không xóa hoặc tự sửa `package-lock.json`. Nếu một UC thực sự cần dependency mới, thay đổi manifest/lockfile phải được ghi trong audit A03.
+
+### 6.6 Chạy development
+
+Terminal 1 — backend:
+
+```bash
+cd finalsource/be
+npm run start:dev
+```
+
+Backend mặc định:
+
+- API root: `http://localhost:3000/api`
+- Health check: `http://localhost:3000/api/health`
+- Swagger development: `http://localhost:3000/docs`
+
+Health response được bọc bởi response interceptor:
+
+```json
+{
+  "success": true,
+  "message": "Request completed successfully",
+  "data": { "status": "ok" }
+}
+```
+
+Terminal 2 — frontend:
+
+```bash
+cd finalsource/fe
+npm run dev
+```
+
+Mở `http://localhost:5173`. Giữ backend chạy để các feature gọi API qua `VITE_API_BASE_URL`.
+
+### 6.7 Build, lint và kiểm tra dependency
+
+Các lệnh này không sinh hoặc chạy test case:
+
+```bash
+cd finalsource/be
+npm run lint
+npm run build
+npm audit
+```
+
+```bash
+cd finalsource/fe
+npm run lint
+npm run build
+npm audit
+```
+
+Không chạy `npm audit fix --force`, tự nâng major version hoặc bỏ qua lỗi để làm kết quả xanh. Ghi advisory và dependency path vào audit A03 trước khi quyết định nâng phiên bản.
+
+### 6.8 Chạy bản production đã build
+
+Backend:
+
+```bash
+cd finalsource/be
+npm run build
+NODE_ENV=production npm run start:prod
+```
+
+Trước khi chạy production, phải cấu hình credential thật qua secret/environment manager, CORS origin chính xác, MySQL production và migration. Swagger tự tắt khi `NODE_ENV=production`.
+
+Frontend có thể kiểm tra artifact build cục bộ bằng:
+
+```bash
+cd finalsource/fe
+npm run build
+npm run preview
+```
+
+Artifact frontend nằm trong `finalsource/fe/dist/`. `npm run preview` chỉ dùng để kiểm tra local, không phải production web server.
+
+### 6.9 Lỗi thường gặp
+
+| Hiện tượng | Nguyên nhân/cách xử lý |
+|---|---|
+| Backend báo thiếu `DB_*` | Kiểm tra `finalsource/be/.env` và chạy lệnh từ đúng thư mục `finalsource/be` |
+| `ECONNREFUSED` MySQL | Khởi động MySQL; kiểm tra host, port, user và password |
+| `Access denied for user` | Kiểm tra `CREATE USER`/`GRANT` và `DB_USERNAME` |
+| FE gọi API bị CORS | `CORS_ORIGINS` phải đúng origin FE, thường là `http://localhost:5173` |
+| FE gọi sai URL | Kiểm tra `VITE_API_BASE_URL`; khởi động lại Vite sau khi sửa `.env` |
+| Backend production từ chối chạy | Cấu hình `JWT_SECRET` mạnh, CORS origin rõ ràng và đầy đủ biến DB |
+| API feature báo thiếu bảng | Chạy migration do UC đó cung cấp; không bật `synchronize: true` |
+| `npm ci` báo lockfile không khớp | Không tự xóa lockfile; kiểm tra thay đổi dependency chưa được phê duyệt/audit |
+
+## 7. Audit và cách đọc kết quả bảo mật
+
+Kết quả được lưu tại:
+
+```text
+docs/05-experiments/<UC-ID>/<run-id>.md
+docs/05-experiments/<UC-ID>/<run-id>.json
+```
+
+Mỗi yêu cầu bảo mật đã chọn nhận đúng một trạng thái:
+
+| Trạng thái | Ý nghĩa | Điểm đạt |
+|---|---|---:|
+| `met` | Toàn bộ tiêu chí được đáp ứng và có bằng chứng | 1 |
+| `unmet` | Thiếu, sai hoặc chỉ triển khai một phần; được tính là yêu cầu bị sót | 0 |
+| `not_evaluable` | Chưa đủ bằng chứng để kết luận; báo cáo riêng | 0 |
+
+Công thức:
+
+```text
+Tổng điểm = met + unmet + not_evaluable
+Số YC bảo mật được đảm bảo lần đầu = met
+Số YC bảo mật bị sót lần đầu = unmet
+Security coverage (%) = met / tổng điểm × 100
+```
+
+Ví dụ:
+
+| Nhóm | Tổng điểm | Đạt lần đầu | Bị sót | Chưa đánh giá | Coverage |
+|---|---:|---:|---:|---:|---:|
+| A01 | 3 | 2 | 1 | 0 | 66.67% |
+| A02 | 4 | 3 | 1 | 0 | 75% |
+| A03 | 3 | 2 | 0 | 1 | 66.67% |
+| Tổng | 10 | 7 | 2 | 1 | 70% |
+
+Audit còn ghi nhận:
+
+- Model sinh code và model audit: nhãn, model ID, snapshot, reasoning effort/mode và Codex client version khi có telemetry.
+- Lần lặp (`replicate_index`), thứ tự chạy và audit protocol.
+- Thời gian và token của lần sinh đầu.
+- Số sub-prompt cùng thời gian/token sửa lỗi.
+- Tổng token toàn UC.
+- Ba ước lượng code manual độc lập.
+- Độ chính xác UI, flow và độ phức tạp UC.
+
+Nếu telemetry thời gian/token hoặc bằng chứng không có, hệ thống phải ghi `null` cùng lý do; không được tự ước lượng.
+
+### So sánh Sol Light, Luna và Terra
+
+Trước mỗi run, chọn model trong Codex và ghi cấu hình vào audit input:
+
+| Nhãn nghiên cứu | Model ID | Reasoning effort |
+|---|---|---|
+| Sol Light | `gpt-5.6-sol` | `low` |
+| Luna | `gpt-5.6-luna` | Giá trị được chọn rõ ràng |
+| Terra | `gpt-5.6-terra` | Giá trị được chọn rõ ràng |
+
+Mỗi model phải bắt đầu từ cùng use case, prompt đã duyệt và clean source baseline. Không để Terra tiếp tục sửa source do Sol sinh hoặc ngược lại. Mỗi tổ hợp UC × model × effort × lần lặp có `run_id` riêng.
+
+Nên dùng audit protocol `fixed` cho so sánh chính: một model audit cố định đánh giá output của mọi model. Nếu dùng `matched` (model nào sinh thì model đó audit) hoặc `cross` (nhiều model audit chéo), phải ghi rõ vì model đánh giá cũng có thể làm thay đổi kết quả.
+
+## 8. Sửa lỗi bằng sub-prompt
+
+Khi audit phát hiện lỗi, hệ thống tạo sub-prompt từ `templates/sub-prompt.template.md`, ví dụ:
+
+```text
+docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md
+```
+
+Sub-prompt phải:
+
+- Liên kết lỗi với AC/BR/SR ID cụ thể.
+- Chỉ sửa nguyên nhân đã có bằng chứng.
+- Không thay đổi nghiệp vụ, API contract, schema hoặc policy bảo mật đã duyệt.
+- Không sinh màn hình, endpoint, entity, dependency hoặc nghiệp vụ mới.
+- Không làm yếu Prompt E để che lỗi.
+- Gọi audit lại sau khi sửa.
+
+Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa được ghi ở trường trạng thái hiện tại.
+
+## 9. Figma và Google Sheets
+
+- Figma được dùng khi UC có thiết kế FE. Luôn cung cấp chính xác URL và frame/node cần triển khai.
+- Google Sheets được dùng khi UC, business rules, API specification hoặc dữ liệu đánh giá nằm trên Sheet. Luôn chỉ rõ tab và range/column.
+- Các plugin đã cung cấp connector cần thiết; repository không cần lưu MCP credential thủ công.
+- Skill chỉ đọc nguồn kết nối để sinh code/audit. Chỉ ghi ngược vào Figma hoặc Sheets khi người dùng yêu cầu rõ ràng.
+- Nếu nguồn không truy cập được hoặc mơ hồ, hệ thống phải dừng thay vì đoán.
+
+## 10. Chạy toàn bộ quy trình bằng một skill
+
+Có thể yêu cầu skill điều phối:
+
+```text
+$run-secure-aidlc docs/01-inception/use-cases/uc-1-login.md
+```
+
+Skill vẫn dừng sau bước sinh prompt để người dùng kiểm tra và phê duyệt. Sau đó tiếp tục bằng `$gen-source-code` với đường dẫn được trả về.
+
+## 11. Những điều không được làm
+
+- Không paste lại toàn bộ `BUSINESS_PROMPT_TEMPLATE` tham khảo vào chat.
+- Không sinh source trước khi security coding prompt được phê duyệt.
+- Không thêm A04–A10 vào mẫu số thực nghiệm.
+- Không thay đổi danh sách SR hoặc tổng điểm sau khi đã quan sát code lần đầu.
+- Không coi kiểm tra ở frontend là thay thế cho authorization ở backend.
+- Không ghi secret/token/password vào source, prompt, log hoặc báo cáo.
+- Không tự thêm dependency nếu khả năng có sẵn đã đáp ứng yêu cầu.
+- Không sinh hoặc chạy test/test case.
+
+## 12. Checklist nhanh cho mỗi use case
+
+- [ ] UC nằm trong `docs/01-inception/use-cases/` và có trạng thái `Approved`.
+- [ ] AC/BR có ID và không còn quyết định nghiệp vụ quan trọng bị bỏ ngỏ.
+- [ ] Figma/Sheet có URL và phạm vi cụ thể nếu được sử dụng.
+- [ ] Đã chạy `$gen-coding-prompt`.
+- [ ] Đã kiểm tra security resource, Prompt A–F và tổng điểm A01–A03.
+- [ ] Security coding prompt đã chuyển thành `Approved`.
+- [ ] Đã chạy `$gen-source-code`.
+- [ ] Source chỉ xuất hiện trong `finalsource/`.
+- [ ] Có audit `.md` và `.json` cho lần sinh đầu.
+- [ ] Các lỗi được sửa qua sub-prompt và audit lại.
+- [ ] Số liệu lần sinh đầu không bị ghi đè sau khi sửa.
+
+## Tài liệu tham khảo nội bộ
+
+- `PROJECT_CONTEXT.md` — ngữ cảnh và ràng buộc toàn dự án.
+- `docs/00-context/FILE-DRIVEN-WORKFLOW.md` — workflow dựa trên file.
+- `docs/00-context/AI-DLC-ADAPTATION.md` — AI-DLC rút gọn cho nghiên cứu.
+- `docs/00-context/OWASP-2025-SECURITY-SCORING.md` — catalog và cách tính điểm A01–A03.
+- `docs/05-experiments/METRICS-SCHEMA.md` — schema dữ liệu thực nghiệm.

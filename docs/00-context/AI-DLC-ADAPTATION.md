@@ -1,0 +1,56 @@
+# AI-DLC tối giản cho đề tài
+
+## AI-DLC là gì?
+
+Trong project này, AI-DLC chỉ là một quy trình có cấu trúc để AI chuyển yêu cầu thành source code và lưu lại bằng chứng đánh giá. Sinh viên không cần học đầy đủ các vai trò, tài liệu và nghi thức của AI-DLC doanh nghiệp.
+
+Quy trình nghiên cứu chỉ giữ bốn bước:
+
+```text
+1. USE CASE
+   ↓
+2. SECURITY CODING PROMPT
+   - Prompts A-D: chức năng, giao diện, luồng và xử lý lỗi
+   - Prompt E: Security Requirements
+   - Prompt F: ngữ cảnh triển khai
+   ↓ người dùng xem và phê duyệt
+3. SOURCE CODE
+   - finalsource/fe
+   - finalsource/be
+   ↓
+4. AUDIT VÀ SỬA LỖI
+   - đo kết quả lần sinh đầu
+   - tạo sub-prompt khi có lỗi
+   - sửa tối thiểu và audit lại
+```
+
+## Bốn thành phần cốt lõi
+
+### 1. Use case - đầu vào
+
+Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng chính/ngoại lệ, input/output và acceptance criteria từ baseline TechnicalReport. Người dùng chỉ cần cung cấp file `uc-*.md`; không cần tự điền `BUSINESS_PROMPT_TEMPLATE` tham khảo.
+
+### 2. Security coding prompt - đặc tả cho AI sinh code
+
+`$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết; sinh security resource và prompt A-F. Prompt được lưu thành file để tái sử dụng và phục vụ thực nghiệm.
+
+### 3. Source code - kết quả sinh mã
+
+Sau khi người dùng xem và đặt prompt ở trạng thái `Approved`, `$gen-source-code <security-coding-prompt.md>` tự đọc toàn bộ artifact liên quan và sinh code vào `finalsource/`. Người dùng không paste prompt vào chat.
+
+### 4. Audit và bug-fixing sub-prompt - vòng lặp hiệu chỉnh
+
+`$audit-generation-metrics` ghi lại độ đúng nghiệp vụ lần đầu, thời gian, token, số sub-prompt, UI accuracy, flow accuracy, độ phức tạp UC và kết quả Security Requirements. Khi có lỗi, hệ thống dùng `sub-prompt.template.md` để sửa đúng lỗi đó, không đổi nghiệp vụ gốc và không sinh nghiệp vụ mới.
+
+## Hai điểm người dùng cần quyết định
+
+1. Phê duyệt security coding prompt trước khi sinh source code.
+2. Quyết định khi yêu cầu còn mơ hồ hoặc việc sửa lỗi phải thay đổi nghiệp vụ, API, schema hay chính sách bảo mật.
+
+## Những phần không sử dụng trong nghiên cứu
+
+- Không chia vai trò BA, Tech Lead, Developer và Tester.
+- Không tạo PRD/TAR bundle hoặc nhiều guard gate doanh nghiệp.
+- Không có phase Operations độc lập.
+- Không sinh hoặc chạy test case.
+- Không yêu cầu sinh viên copy/paste prompt thủ công.
