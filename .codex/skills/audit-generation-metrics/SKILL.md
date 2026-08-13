@@ -10,10 +10,10 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved 
 ## Audit an initial generation
 
 1. Before generation, record the researcher-selected label, requested model ID, reasoning effort/mode, replicate index, run order, input-bundle revision and audit protocol (`fixed`, `matched` or `cross`). Normalize `Sol Light` as model `gpt-5.6-sol` with effort `low`; do not treat `Light` as a separate model ID.
-2. After generation, capture effective model ID, snapshot/version, effective reasoning effort and Codex client version from runtime telemetry when exposed. Keep unknown values `null` with a reason; never infer them from the label.
+2. Before generation, capture the exact output of `codex --version` as `codex_client.pre_generation_version`. After generation, capture effective model ID, snapshot/version and effective reasoning effort only from runtime telemetry when exposed. Keep unknown values `null` with a reason; never infer them from the label or client version.
 3. Record the audit model separately from the generation model, even when they are the same. Record each repair iteration's model configuration as well. Flag requested/effective mismatches.
-4. Record start/end timestamps from the generation runner. Never estimate elapsed time after the fact.
-5. Record token usage from model/tool telemetry. Use `null` with a reason if unavailable; never infer tokens from characters or words.
+4. Record monotonic start immediately before the first source mutation and monotonic end immediately after first-pass source generation, before audit/repair. Derive duration from those same-runner readings. Never estimate elapsed time after the fact or substitute wall-clock timestamps.
+5. Record token usage from model/tool runner telemetry. Use `null` with a reason if unavailable; never infer tokens from characters or words. Preserve requested, effective and observed-post-run data as distinct provenance classes; post-run observations do not backfill unavailable effective telemetry.
 6. Score UI accuracy and flow accuracy as supporting metadata only. Mark N/A when the UC has no UI or executable flow evidence.
 7. Score UC complexity before observing outcome where possible. Capture three manual estimates independently; do not average estimates that have not been supplied by experts.
 8. Read `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. Freeze/use the approved Prompt E list; each SR is one point. Do not add requirements after seeing the generated result.
@@ -22,6 +22,6 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved 
 
 ## Audit a repair sub-prompt
 
-Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, duration/tokens, affected IDs, revisions, files, before/after evidence and status. Increment the all-sub-prompt count for every category. Increment the security-repair subset only when category `security` directly repairs at least one frozen SR. Technical/UI/flow repairs still contribute to all-repair and whole-UC time/token totals. Update current SR status without overwriting first-pass counts or the frozen denominator.
+Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, its dedicated monotonic start/end/duration, tokens, affected IDs, revisions, files, before/after evidence and status. Never report only an aggregate repair duration: every sub-prompt row must expose its own duration or `null` plus a reason. Increment the all-sub-prompt count for every category. Increment the security-repair subset only when category `security` directly repairs at least one frozen SR. Technical/UI/flow repairs still contribute to all-repair and whole-UC time/token totals. Derive aggregate durations from the individual repair durations; if any required duration is unavailable, keep the corresponding aggregate `null`. Update current SR status without overwriting first-pass counts or the frozen denominator.
 
 Write `docs/05-experiments/<UC-ID>/<run-id>.json` and `.md`. Run `scripts/calculate_metrics.py <json>` to verify arithmetic and derived fields. Do not create or run tests/test cases. Missing telemetry must remain explicit.

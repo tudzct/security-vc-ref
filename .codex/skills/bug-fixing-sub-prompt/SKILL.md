@@ -18,12 +18,13 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 
 1. Assign the next stable ID `repair-NNN`; one invocation equals one repair entry.
 2. Classify the primary objective as `technical`, `security`, `ui` or `flow`. Use `security` only when the objective directly repairs one or more frozen Prompt E SR IDs. A compile repair remains `technical` even if it later makes an SR evaluable.
-3. Start monotonic timing and capture requested/effective repair model ID, snapshot, reasoning effort/mode and token telemetry when exposed.
+3. Record the requested repair model/configuration, then start a dedicated monotonic timer immediately before executing this sub-prompt. This timer belongs only to the current `repair-NNN` and must not reuse the first-generation or another repair's timer.
 4. Create `docs/02-construction/implementation/<UC-ID>/sub-prompts/<repair-ID>.md` from the template. Include exact evidence, error fingerprint, affected requirement IDs, current source revision and explicit non-goals.
 5. Identify the root cause. Invoke the affected React and/or NestJS skill and make the smallest coherent source correction under `finalsource/`. Do not add a feature or broaden the parent prompt.
 6. Rerun only the permitted check that exposed the error plus the smallest relevant build/lint/runtime evidence. Do not create or run tests/test cases.
-7. Invoke `$audit-generation-metrics`. Append the repair entry and current SR status; never overwrite the frozen denominator or any first-pass status/count.
-8. Report resolved, unresolved or blocked. A later error requires a new skill invocation and a new repair ID.
+7. Stop this repair's monotonic timer immediately after the correction and its permitted evidence collection complete, before the repair audit is appended. Persist `monotonic_start`, `monotonic_end` and the derived `duration_seconds` for this repair. Capture effective model and token telemetry from the repair runner when exposed; otherwise retain `null` with a reason.
+8. Invoke `$audit-generation-metrics`. Append the repair entry and current SR status; never overwrite the frozen denominator or any first-pass status/count.
+9. Report resolved, unresolved or blocked. A later error requires a new skill invocation, a new repair ID and a new timer.
 
 ## Safety and stopping
 
@@ -34,4 +35,4 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 
 ## Metric contract
 
-Every invocation appends one item to `repairs[]` and therefore increments `all_sub_prompt_count`. Only category `security` increments `security_repair_sub_prompt_count`. All categories contribute to all-repair time/tokens and whole-UC totals. Read `references/repair-contract.md` for the required record schema and classification rules.
+Every invocation appends one item to `repairs[]` and therefore increments `all_sub_prompt_count`. Every item must retain its own duration; aggregate repair duration is derived from these individual values. Only category `security` increments `security_repair_sub_prompt_count`. All categories contribute to all-repair time/tokens and whole-UC totals. Read `references/repair-contract.md` for the required record schema and classification rules.

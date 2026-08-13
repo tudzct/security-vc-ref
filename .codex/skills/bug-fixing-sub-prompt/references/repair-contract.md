@@ -12,7 +12,12 @@
   "requirement_ids": [],
   "source_revision_before": "revision or hash",
   "source_revision_after": "revision or hash",
+  "timing_monotonic": {
+    "start": null,
+    "end": null
+  },
   "duration_seconds": null,
+  "duration_unavailable_reason": null,
   "total_tokens": null,
   "model": {
     "requested_model_id": "exact model ID",
@@ -28,7 +33,7 @@
 }
 ```
 
-Use `null` plus an unavailable reason when telemetry is not exposed. `status` is `resolved`, `unresolved` or `blocked`.
+Measure every sub-prompt with a separate same-runner monotonic start/end pair. Start immediately before executing that repair sub-prompt and stop after its correction plus permitted evidence collection, before appending the audit. Derive `duration_seconds = end - start`. Use `null` plus `duration_unavailable_reason` only when the runner cannot expose monotonic readings. `status` is `resolved`, `unresolved` or `blocked`.
 
 ## Categories and triggers
 
@@ -47,4 +52,5 @@ If one defect spans categories, select the category of the stated repair objecti
 - Preserve first-pass `met`, `unmet` and `not_evaluable` values after every repair.
 - Append current status and evidence; never rescore history.
 - Count every repair entry in total sub-prompts, time and tokens.
+- Preserve each repair's own duration; aggregate durations are derived and never replace per-repair values.
 - Count only category `security` in the security-repair subset.

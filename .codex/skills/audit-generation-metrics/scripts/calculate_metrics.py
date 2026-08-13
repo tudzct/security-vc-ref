@@ -109,6 +109,7 @@ def main(path_string):
     allowed_repair_categories = {"technical", "security", "ui", "flow"}
     allowed_repair_triggers = {"syntax", "compile", "lint", "runtime", "sca", "security_review", "ui_review", "flow_review"}
     seen_repair_ids = set()
+    repair_durations = []
     for index, repair in enumerate(repairs):
         if not isinstance(repair, dict):
             raise ValueError(f"repairs[{index}] must be an object")
@@ -135,6 +136,20 @@ def main(path_string):
             raise ValueError(f"repairs[{index}].files_changed must be an array of non-empty strings")
         if repair.get("status") not in {"resolved", "unresolved", "blocked"}:
             raise ValueError(f"repairs[{index}].status is invalid")
+        duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
+        repair_durations.append(duration)
+        monotonic = repair.get("timing_monotonic")
+        if monotonic is not None:
+            if not isinstance(monotonic, dict):
+                raise ValueError(f"repairs[{index}].timing_monotonic must be an object or null")
+            start = number(monotonic.get("start"), f"repairs[{index}].timing_monotonic.start")
+            end = number(monotonic.get("end"), f"repairs[{index}].timing_monotonic.end")
+            if (start is None) != (end is None):
+                raise ValueError(f"repairs[{index}] monotonic start/end must both be present or null")
+            if start is not None and end < start:
+                raise ValueError(f"repairs[{index}] monotonic end must be >= start")
+            if start is not None and duration is not None and abs((end - start) - duration) > 0.001:
+                raise ValueError(f"repairs[{index}].duration_seconds must equal monotonic end - start")
         repair_model = repair.get("model")
         if not isinstance(repair_model, dict):
             raise ValueError(f"repairs[{index}].model must record the repair model configuration")
@@ -147,9 +162,10 @@ def main(path_string):
         if repair_mode not in {"standard", "pro"}:
             raise ValueError(f"repairs[{index}].model.requested_reasoning_mode is invalid")
     security_repairs = [repair for repair in repairs if repair.get("category") == "security"]
-    timing["security_repairs"] = sum(number(repair.get("duration_seconds", 0), "repair.duration_seconds") or 0 for repair in security_repairs)
-    timing["all_repairs"] = sum(number(r.get("duration_seconds", 0), "repair.duration_seconds") or 0 for r in repairs)
-    timing["whole_uc"] = None if initial_time is None else initial_time + timing["all_repairs"]
+    security_durations = [number(repair.get("duration_seconds"), "repair.duration_seconds") for repair in security_repairs]
+    timing["security_repairs"] = None if any(value is None for value in security_durations) else sum(security_durations)
+    timing["all_repairs"] = None if any(value is None for value in repair_durations) else sum(repair_durations)
+    timing["whole_uc"] = None if initial_time is None or timing["all_repairs"] is None else initial_time + timing["all_repairs"]
     data["security_repair_sub_prompt_count"] = len(security_repairs)
     data["all_sub_prompt_count"] = len(repairs)
 

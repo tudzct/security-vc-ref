@@ -11,9 +11,11 @@
 - Generation model requested label:
 - Generation requested model ID / reasoning effort / reasoning mode:
 - Generation effective model ID / snapshot / reasoning effort:
+- Generation model observed post-run evidence (if any; does not backfill effective):
 - Audit requested model ID / reasoning effort / reasoning mode:
 - Audit effective model ID / snapshot / reasoning effort:
-- Codex client version:
+- Codex client pre-generation version (`codex --version` exact output):
+- Codex client observed post-run version (if pre-generation capture was missed):
 - Model configuration key:
 - Other model/sampling parameters or unavailable reason:
 - UC complexity level and score:
@@ -21,22 +23,25 @@
 
 ## Generation efficiency
 
-- First generation start/end/duration seconds:
+- First generation monotonic start/end/duration seconds (first source mutation through completed first-pass source generation; excludes audit/repair):
+- First generation wall-clock start/end (supporting metadata only):
 - Tổng số bug-fixing sub-prompt / All sub-prompt count:
 - Số sub-prompt sửa lỗi bảo mật / Security repair sub-prompt count:
-- Total all-repair duration seconds:
+- Duration of each sub-prompt (`repair-NNN`: monotonic start/end/duration seconds):
+- Total all-repair duration seconds (derived from every repair duration; `null` if incomplete):
 - Total security repair duration seconds:
 - Initial input/output/total tokens:
 - Repair input/output/total tokens by iteration:
 - Repair model ID / snapshot / reasoning effort by iteration:
 - Total tokens for all sub-prompts:
 - Total tokens for whole UC:
+- Token telemetry source and unavailable reason:
 
 ### Repair iterations
 
-| Repair ID | Category | Trigger | Error fingerprint | Requirement IDs | Model/config | Duration seconds | Tokens | Status | Sub-prompt/evidence |
-|---|---|---|---|---|---|---:|---:|---|---|
-| | | | | | | | | | |
+| Repair ID | Category | Trigger | Error fingerprint | Requirement IDs | Model/config | Monotonic start | Monotonic end | Duration seconds | Tokens | Status | Sub-prompt/evidence |
+|---|---|---|---|---|---|---:|---:|---:|---:|---|---|
+| | | | | | | | | | | | |
 
 ## Manual baseline
 
