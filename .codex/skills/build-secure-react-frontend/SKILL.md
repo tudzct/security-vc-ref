@@ -5,7 +5,7 @@ description: Build or review secure React 18, TypeScript, Vite 8, Tailwind, Reac
 
 # Build Secure React Frontend
 
-Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved prompt and `references/react-rules.md`. Then read only the references needed for the change: `references/typescript-vite.md`, `references/routing-data-state.md`, or `references/tailwind-charts.md`. Inspect neighboring features and use the installed Figma plugin to inspect the exact referenced frame/nodes before editing and again for the post-implementation UI audit.
+Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved prompt and `references/react-rules.md`. Then read only the references needed for the change: `references/typescript-vite.md`, `references/routing-data-state.md`, or `references/tailwind-charts.md`. Inspect neighboring features and use `resolve-figma-design-dataset` to obtain the exact checksum-valid frozen frame/node before editing and again for the post-implementation UI audit. Use the installed Figma plugin only to create or refresh a missing dataset version.
 
 Extend the baseline documented in `finalsource/BASELINE.md`; do not recreate the Vite app. Implement typed functional components under `finalsource/fe`. Reuse `httpClient`, `AppRouter` and `AppShell`; keep feature calls in `src/api`, reusable UI in components, views in pages and shared state in context/Zustand only when needed. Cover specified loading, empty, success and safe error states. Apply accessible labels, keyboard/focus behavior and responsive Tailwind.
 

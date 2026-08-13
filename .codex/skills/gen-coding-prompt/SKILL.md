@@ -28,7 +28,7 @@ Do not ask the user to paste the use-case or prompt template into chat when the 
 ## Resolve connected sources
 
 - Use the Google Drive/Google Sheets plugin for referenced Sheets. Read only specified tabs, ranges or columns and record provenance.
-- When a Figma URL/frame/node is referenced, load the installed `figma:figma-design-to-code` skill before retrieving design context. Resolve the exact frame/node and record provenance. Do not substitute or guess an inaccessible design.
+- When a Figma URL/frame/node is referenced, first load `resolve-figma-design-dataset` and resolve the UC to its frozen snapshot. Use the installed `figma:figma-design-to-code` skill and live plugin only when creating or refreshing a missing dataset version. Record dataset ID, node ID and provenance; do not substitute or guess an inaccessible design.
 - If the use case has no Figma/Sheet reference, continue from local sources and mark the connector input not applicable.
 
 ## Generate artifacts

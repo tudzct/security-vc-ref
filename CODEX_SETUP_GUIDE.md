@@ -187,7 +187,13 @@ Không bắt buộc cấu hình connector để chỉ chạy Docker. Connector c
 
 Khi cần:
 
-- Với Figma, Codex phải dùng Figma skill/plugin đã cài và đọc đúng file/frame/node được ghi trong UC.
+- Với Figma, Codex phải dùng `docs/00-context/FIGMA-LINK-REVIEW.md` làm mapping URL chuẩn; không lấy lại file key cũ từ UC bất biến.
+- Khi quota Figma MCP đã sẵn sàng và repository chưa có full offline dataset, gửi nguyên yêu cầu sau cho Codex:
+
+  > Tạo full offline Figma design dataset cho toàn bộ 16 UC theo CAPTURE-SPEC. Chỉ đánh dấu complete khi đủ design context, metadata, screenshot, export, toàn bộ assets, asset-map và checksum.
+
+- Codex phải thực hiện theo `resource/figma-design-dataset/CAPTURE-SPEC.md` và dùng Figma skill/plugin đã cài để capture đúng từng file/frame/node. Các UC dùng chung node chỉ capture một lần.
+- Sau khi một dataset version đạt `complete`, các lần generation và audit phải dùng version offline đã khóa; chỉ gọi lại Figma MCP khi người nghiên cứu yêu cầu tạo dataset version mới.
 - Với Google Sheets, Codex phải dùng Google Drive/Google Sheets connector và chỉ đọc đúng spreadsheet/tab/range được chỉ định.
 - Nếu chưa đăng nhập hoặc thiếu quyền, báo `BLOCKED` cho nguồn đó; không scrape, không đoán nội dung và không thay bằng ảnh/chụp màn hình không được phê duyệt.
 - Không đưa access token, cookie hoặc credential vào repository.

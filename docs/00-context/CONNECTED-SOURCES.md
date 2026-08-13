@@ -4,11 +4,10 @@ The project uses installed Codex plugins rather than repository-stored credentia
 
 ## Figma
 
-- Use the Figma plugin whenever a prompt contains a Figma URL, file key, frame name, node ID or selection ID.
-- Resolve and inspect the exact target frame and relevant nested nodes before frontend generation.
-- Capture file/frame/node identifiers and inspection time in the coding prompt/audit provenance.
-- Re-inspect the same target after implementation for UI-accuracy scoring.
-- Stop when the target is missing, inaccessible or ambiguous. Do not substitute a different frame or infer hidden screens.
+- Use `resolve-figma-design-dataset` whenever a prompt or UC contains a Figma URL, file key, frame name, node ID or selection ID.
+- Use the checksum-valid frozen snapshot as the reproducible generation and audit source. Capture dataset ID, file/frame/node identifiers and snapshot time in provenance.
+- Use the installed Figma plugin only to create a new dataset version or complete entries explicitly marked pending. Never overwrite a dataset version already used by an experiment.
+- Stop when the resolver reports `pending-rate-limit`, a checksum mismatch, a missing target or ambiguity. Do not substitute a different frame or infer hidden screens.
 
 ## Google Sheets through Google Drive
 
@@ -19,4 +18,3 @@ The project uses installed Codex plugins rather than repository-stored credentia
 - Stop when access fails or when duplicate/conflicting rows make a business requirement ambiguous.
 
 Do not store OAuth tokens, cookies or connector secrets in `.codex`, prompts, generated source or audit artifacts. Plugin installation supplies the connector/MCP capability; no manual MCP server configuration is required in this repository.
-
