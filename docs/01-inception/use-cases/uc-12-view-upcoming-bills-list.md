@@ -42,7 +42,7 @@ E.1 — System error / access error
 - If authentication or data query errors occur: The backend returns an error (HTTP 401, HTTP 500), the frontend displays a general error message and does not show the invoice list.
 
 UI Integration:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5609
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5609
 
 API Endpoint:
 GET /api/v1/bills
@@ -130,7 +130,7 @@ The component must display:
 - Display a list of upcoming invoices: Supplier logo, Invoice description (itemDescription), Due date, Amount, Pay Now button
 
 Strictly follow the Figma MCP design at the following reference:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5609
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5609
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

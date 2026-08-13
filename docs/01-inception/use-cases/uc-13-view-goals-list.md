@@ -44,7 +44,7 @@ E.1 — Backend system errors
 - If a database query error or internal processing error occurs, display a friendly error message: "A system error occurred while loading the target, please try again later."
 
 UI Integration:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829&t=cxgXQfkGoLMfxW48-4
 The Savings Goal section displays: Target Achieved, Target Amount, and an "Adjust Goal" button. The Expenses Goals by Category section displays category tags (Housing, Food, Transportation, etc.).
 
 API Endpoint:
@@ -141,7 +141,7 @@ The component must display:
 
 Strictly follow the Figma MCP design at the following reference:
 STRICTLY according to Figma MCP:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

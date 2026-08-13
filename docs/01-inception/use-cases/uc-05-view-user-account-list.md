@@ -45,7 +45,7 @@ E.2 — Backend System Errors
 
 UI Integration:
 Strict design based on Figma MCP: layout, colors, and fonts match 100%.
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5320&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5320&t=cxgXQfkGoLMfxW48-4
 
 API Endpoint:
 GET /api/v1/accounts
@@ -136,7 +136,7 @@ The component must display:
 - The interface displays a list of cards, each card showing the following information: Bank name, Account type, Balance, and the last four digits of the account number.
 
 Strictly follow the Figma MCP design at the following reference:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5320&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5320&t=cxgXQfkGoLMfxW48-4
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

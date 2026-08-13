@@ -42,7 +42,7 @@ Exception Flow:
 (Exception flows are managed within error handling contexts)
 
 UI Integration:
-Figma UI integration: https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829&t=cxgXQfkGoLMfxW48-4
+Figma UI integration: https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829&t=cxgXQfkGoLMfxW48-4
 Dropdown for selecting a year (e.g., "2024", "2025")
 Line chart: X-axis: January → December. Y-axis: Total savings. Bold line (blue): "This Year". Faint (gray) line: "Same period last year"
 
@@ -123,7 +123,7 @@ The component must display:
 - Interface requirements: The X-axis displays the 12 months (January-December). Line 1: Current year, dark blue, label "This Year". Route 2: Last year, light gray, label "Same period last year"
 
 Strictly follow the Figma MCP design at the following reference:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5829
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

@@ -43,7 +43,7 @@ E.1 — System errors / access errors
 
 UI Integration:
 STRICTLY according to Figma MCP design:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5698&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5698&t=cxgXQfkGoLMfxW48-4
 
 API Endpoint:
 GET /api/v1/expenses/breakdown?month=YYYY-MM
@@ -136,7 +136,7 @@ The component must display:
 - A list of sub-transactions, each line containing: item_description, date, and amount.
 
 Strictly follow the Figma MCP design at the following reference:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5698&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5698&t=cxgXQfkGoLMfxW48-4
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

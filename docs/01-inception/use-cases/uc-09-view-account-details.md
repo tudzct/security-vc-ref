@@ -49,7 +49,7 @@ Exception Flow:
 
 UI Integration:
 Strict design based on Figma MCP:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-7878&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-7878&t=cxgXQfkGoLMfxW48-4
 
 API Endpoint:
 GET /api/v1/accounts/:id
@@ -158,7 +158,7 @@ The component must display:
 
 Strictly follow the Figma MCP design at the following reference:
 STRICTLY designed according to Figma MCP:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-7878&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-7878&t=cxgXQfkGoLMfxW48-4
 
 ### Frontend Logic and API Context
 

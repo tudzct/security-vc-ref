@@ -45,7 +45,7 @@ Exception Flow:
 (Exception flows are addressed in Alternative Flow A.1 above)
 
 UI Integration:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-6052
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-6052
 
 API Endpoint:
 POST /api/v1/goals
@@ -132,7 +132,7 @@ The component must display:
 
 Strictly follow the Figma MCP design at the following reference:
 STRICTLY according to Figma MCP:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-6052
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=416-6052
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

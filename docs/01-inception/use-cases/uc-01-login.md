@@ -41,7 +41,7 @@ Exception Flow:
 
 UI Integration:
 The Login interface must strictly follow the Figma MCP design at the following link:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-7477&t=Jwl8SfgcguZ5Gicc-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-7477&t=cxgXQfkGoLMfxW48-4
 
 API Endpoint:
 POST /api/auth/login
@@ -118,7 +118,7 @@ The component must display:
 - The form includes: Email input field, Password input field, "Save login information" checkbox, "Login" button, "Forgot password?" link.
 
 Strictly follow the Figma MCP design at the following reference:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-7477&t=Jwl8SfgcguZ5Gicc-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-7477&t=Jwl8SfgcguZ5Gicc-4
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

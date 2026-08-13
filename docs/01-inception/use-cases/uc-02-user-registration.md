@@ -52,7 +52,7 @@ E.1 — Invalid data
 
 UI Integration:
 The Registration interface must closely follow Figma MCP at the following link:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-8071&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-8071&t=cxgXQfkGoLMfxW48-4
 
 API Endpoint:
 POST /api/auth/register
@@ -136,7 +136,7 @@ The component must display:
 - The form should include: Email, Full Name, Password, Confirm Password, a Sign Up button, and a link to the login page.
 
 Strictly follow the Figma MCP design at the following reference:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-8071&t=cxgXQfkGoLMfxW48-4
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=137-8071&t=cxgXQfkGoLMfxW48-4
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 

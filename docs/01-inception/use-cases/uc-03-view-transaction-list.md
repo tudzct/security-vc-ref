@@ -50,7 +50,7 @@ E.1 — Authentication or query error
 
 UI Integration:
 The design must match the Figma MCP template 100%:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5474
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5474
 
 API Endpoint:
 GET /api/v1/transactions
@@ -167,7 +167,7 @@ The component must display:
 - The message is empty: "You have no transactions yet."
 
 Strictly follow the Figma MCP design at the following reference:
-https://www.figma.com/design/iE0nfperOrck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5474
+https://www.figma.com/design/iE0nfper0rck0R1b0MQBzo/Finebank---Financial-Management-Dashboard-UI-Kits--Community-?node-id=66-5474
 
 Ensure that the layout, visual structure, typography, spacing, and colors match the referenced design.
 
