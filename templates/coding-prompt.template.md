@@ -28,9 +28,11 @@ Implement the main logic in `[BUSINESS LOGIC LOCATION]`.
 
 Implement the backend flow for `[USE CASE / API ID]`. Enforce all backend and database Security Requirements in Prompt E. Follow existing architecture; do not add layers, dependencies, schema changes or unrelated behavior unless explicitly required.
 
-**SUCCESS RESPONSE:** `[SUCCESS RESPONSE]`
+**DOMAIN SUCCESS PAYLOAD FROM UC:** `[RAW UC SUCCESS OBJECT / PAYLOAD]`
 
-**ERROR HANDLING:** If `[ERROR CONDITION]`, return or throw `[ERROR TYPE / HTTP STATUS]` with `[ERROR RESPONSE]`.
+**NORMALIZED HTTP SUCCESS RESPONSE:** `{ "success": true, "message": "[UC SAFE BUSINESS MESSAGE OR PROJECT DEFAULT]", "data": [DOMAIN PAYLOAD] }`
+
+**ERROR HANDLING:** If `[ERROR CONDITION]`, throw `[ERROR TYPE / HTTP STATUS]` with the UC's safe message. Let the centralized filter produce `{ "success": false, "statusCode": [STATUS], "message": "[SAFE MESSAGE]", "timestamp": "...", "path": "..." }`. Do not bypass the global interceptor/filter to imitate a raw UC example.
 
 Handle only applicable ownership, transaction, concurrency, idempotency, date/timezone and monetary rules already defined by the use case/project.
 
@@ -53,7 +55,7 @@ Inspect the exact target frame before coding. Implement only that use case, pres
 Continue `[COMPONENT NAME]`; use `[STATE / FORM APPROACH]`; implement `[FUNCTION NAME]` calling `[HTTP METHOD] [API PATH]` through the existing API client.
 
 - Request payload: `[REQUEST PAYLOAD]`
-- Success response: `[SUCCESS RESPONSE FROM PROMPT A]`
+- Success response: consume the normalized envelope from Prompt A; read the UC domain payload from `response.data.data` (or the equivalent typed API-client result).
 - Success actions, in order: `[SUCCESS ACTIONS / STATE / NAVIGATION]`
 
 Implement no extra business behavior. Preserve applicable idempotency, date/timezone and monetary conventions already specified.
@@ -120,7 +122,7 @@ External source provenance: `[Google spreadsheet ID/tab/gid/range/retrieval time
 
 Priority:
 
-1. Approved TechnicalReport-derived use-case/functional requirements and API contract
+1. Approved TechnicalReport-derived use-case behavior, HTTP status, business fields and safe messages, automatically mapped to the project-wide response envelopes
 2. Prompt E Security Requirements
 3. Project rules and database schema
 4. Figma design

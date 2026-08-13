@@ -21,6 +21,16 @@ docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 
 Đọc prompt vừa sinh. Nếu đúng, đổi metadata `status` thành `Approved`.
 
+### Quy tắc chuẩn hóa response đã phê duyệt
+
+Áp dụng tự động cho mọi UC mà không hỏi lại:
+
+- Giữ nguyên HTTP status, các field dữ liệu nghiệp vụ và safe message trong UC.
+- Xem raw success response trong UC là domain payload; đặt payload đó vào `data` của `{ success: true, message, data }`.
+- Chuẩn hóa lỗi qua `{ success: false, statusCode, message, timestamp, path }`; giữ nguyên status và safe message của UC, không giữ các chi tiết nội bộ không an toàn.
+- Chỉ ghi phép chuẩn hóa vào artifact downstream; không sửa file UC.
+- Không coi khác biệt hình dạng raw response/envelope là ambiguity. Chỉ dừng hỏi khi status, field nghiệp vụ hoặc ý nghĩa message xung đột thực sự.
+
 ## Bước 3 - Sinh source code
 
 ```text
