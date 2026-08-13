@@ -49,6 +49,17 @@ $gen-coding-prompt <đường-dẫn-use-case>
 $gen-source-code <đường-dẫn-security-coding-prompt>
 ```
 
+Để kiểm tra máy, cấu hình, chạy hoặc xử lý lỗi Docker, dùng skill hỗ trợ:
+
+```text
+$docker-deployment review
+$docker-deployment initialize
+$docker-deployment run
+$docker-deployment troubleshoot
+```
+
+Skill lưu lịch sử môi trường và lỗi đã che secrets trong `docs/03-audit/docker-deployment/`; nó không thay đổi security metrics của use case.
+
 ## 2. Chuẩn bị use case
 
 Các file Markdown trong `docs/01-inception/use-cases/` là context chức năng lấy từ `resource/TechnicalReport.pdf`. Với bộ 16 UC của nghiên cứu, nội dung file UC chính phải giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D), không được tóm lược hoặc bổ sung yêu cầu bảo mật.

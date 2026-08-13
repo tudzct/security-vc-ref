@@ -109,10 +109,11 @@ flowchart LR
 | Integration | Figma, Google Drive/Sheets | Đưa thiết kế và specification có provenance vào workflow |
 | Artifact | `docs/`, `templates/`, `finalsource/` | Lưu trạng thái, hợp đồng và kết quả có thể truy vết |
 | Governance | `AGENTS.md`, `PROJECT_CONTEXT.md`, approval gate | Ràng buộc phạm vi, ưu tiên và hành vi AI |
+| Deployment support | `docker-deployment` | Review máy, cấu hình, chạy và xử lý lỗi Docker có lịch sử đã che secrets |
 
 ## 6. Các AI component
 
-Hệ thống có tám Codex skills. Mỗi skill là một component logic có metadata kích hoạt trong `SKILL.md`, hướng dẫn thực thi, reference chuyên môn và trong một số trường hợp có script.
+Hệ thống có chín Codex skills: tám component của quy trình nghiên cứu và một skill hỗ trợ Docker deployment. Mỗi skill có metadata kích hoạt trong `SKILL.md`, hướng dẫn thực thi, reference chuyên môn và trong một số trường hợp có script.
 
 ### 6.1 `run-secure-aidlc` — AI workflow orchestrator
 
@@ -274,6 +275,14 @@ Security Requirement
 docs/05-experiments/<UC-ID>/<run-id>.md
 docs/05-experiments/<UC-ID>/<run-id>.json
 ```
+
+### 6.9 `docker-deployment` — Environment and deployment support
+
+**Vai trò:** kiểm tra khả năng cài/chạy Docker trên máy sinh viên, hướng dẫn cấu hình local, build/start FE–BE–MySQL và xử lý lỗi deployment.
+
+**Chế độ:** `review` chỉ đọc; `initialize` tạo cấu hình local sau phê duyệt; `run` build/start sau phê duyệt; `troubleshoot` xử lý từng lỗi có evidence. Skill phân biệt Docker CLI, daemon, container state, healthcheck và UI/API reachability.
+
+**Persistent memory:** lưu environment review và incident fingerprint đã che secrets trong `docs/03-audit/docker-deployment/`. Skill không sinh feature/test, không commit `.env`, không tự reset database và không đưa deployment success vào security metrics.
 
 ## 7. Component không phải AI nhưng quan trọng
 

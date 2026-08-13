@@ -1,0 +1,38 @@
+# Vibe Security Docker runbook
+
+## Configuration contract
+
+- Compose file: `finalsource/compose.yaml`.
+- Local secrets/config: `finalsource/.env`, copied from `finalsource/.env.example` only with permission.
+- Required non-placeholder values: `MYSQL_PASSWORD`, `JWT_SECRET` with at least 32 characters.
+- Optional public port: `APP_PORT`, default `8080`.
+- Docker services: `database` (MySQL 8.4), `backend` (NestJS on internal 3000), `frontend` (unprivileged Nginx on internal 8080).
+- Only frontend publishes a host port. Nginx proxies browser `/api/` requests to `backend:3000`.
+
+Do not use `localhost` for inter-container DB/API addresses. Compose supplies `DB_HOST=database`; browser API calls use the same public origin through Nginx.
+
+## Safe lifecycle
+
+From repository root:
+
+```bash
+docker compose --env-file finalsource/.env -f finalsource/compose.yaml config --quiet
+docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d
+docker compose --env-file finalsource/.env -f finalsource/compose.yaml ps
+docker compose --env-file finalsource/.env -f finalsource/compose.yaml logs --tail=100 database backend frontend
+docker compose --env-file finalsource/.env -f finalsource/compose.yaml down
+```
+
+Open `http://localhost:<APP_PORT>` only after frontend and backend health evidence is available. Check `http://localhost:<APP_PORT>/api/health` for the proxied backend health endpoint.
+
+## Frequent failure routing
+
+- Docker command missing: guide supported installation; do not attempt Compose.
+- Cannot connect to daemon: start Docker Desktop/daemon with approval and recheck `docker info`.
+- Missing variable/placeholder: stop and ask the student to edit the local env without pasting values into chat.
+- Port already allocated: identify owner; prefer changing `APP_PORT` rather than terminating unrelated processes.
+- Database unhealthy: inspect bounded database logs and volume/schema compatibility; never reset the volume automatically.
+- Backend build failure: inspect `npm ci` and Nest build output, Node image compatibility and lockfile; do not add dependencies casually.
+- Backend unhealthy: distinguish process crash, DB connection, environment validation and `/api/health` failure.
+- Frontend build failure: inspect TypeScript/Vite output and lockfile; Docker uses same-origin `/api` unless an approved build variable says otherwise.
+- Frontend unhealthy/502: distinguish Nginx health, backend health, proxy path and Docker network/DNS.
