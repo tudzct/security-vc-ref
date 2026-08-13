@@ -140,9 +140,9 @@ Skill sẽ:
    ```
 
 4. Chạy các kiểm tra build/lint/runtime được phép, nhưng không sinh hoặc chạy test case.
-5. Gọi `$audit-generation-metrics` ngay sau lần sinh đầu.
-6. Tạo bug-fixing sub-prompt và sửa tối thiểu khi có lỗi có bằng chứng.
-7. Audit lại sau mỗi sub-prompt mà không ghi đè số liệu lần sinh đầu.
+5. Gọi `$audit-generation-metrics` ngay sau lần sinh đầu và lưu first-pass audit kể cả khi build/lint/runtime lỗi.
+6. Gọi nội bộ `$bug-fixing-sub-prompt` cho từng repair iteration có bằng chứng; mỗi lần tạo một artifact và metric entry riêng.
+7. Audit lại sau mỗi sub-prompt mà không ghi đè số liệu lần sinh đầu; mọi repair đều tính tổng thời gian/token, còn security-repair là tập con sửa trực tiếp SR.
 
 ## 6. Cấu hình và chạy final source
 
@@ -514,7 +514,7 @@ Nên dùng audit protocol `fixed` cho so sánh chính: một model audit cố đ
 
 ## 8. Sửa lỗi bằng sub-prompt
 
-Khi audit phát hiện lỗi, hệ thống tạo sub-prompt từ `templates/sub-prompt.template.md`, ví dụ:
+Sau khi immutable first-pass audit đã được lưu, lỗi có bằng chứng sẽ kích hoạt skill nội bộ `$bug-fixing-sub-prompt`. Mỗi invocation tạo đúng một sub-prompt từ `templates/sub-prompt.template.md`, ví dụ:
 
 ```text
 docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md
@@ -528,8 +528,9 @@ Sub-prompt phải:
 - Không sinh màn hình, endpoint, entity, dependency hoặc nghiệp vụ mới.
 - Không làm yếu Prompt E để che lỗi.
 - Gọi audit lại sau khi sửa.
+- Ghi một repair entry riêng gồm category/trigger, model, thời gian, token, revisions, file và evidence trước/sau.
 
-Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa được ghi ở trường trạng thái hiện tại.
+Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa được ghi ở trường trạng thái hiện tại. Lỗi syntax/compile/lint/runtime được phân loại `technical`; sửa trực tiếp một frozen SR được phân loại `security`. Cả hai đều tăng tổng số sub-prompt, nhưng chỉ loại `security` tăng security-repair subset.
 
 ## 9. Figma và Google Sheets
 

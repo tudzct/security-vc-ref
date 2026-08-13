@@ -22,13 +22,21 @@
 ## Generation efficiency
 
 - First generation start/end/duration seconds:
+- Tổng số bug-fixing sub-prompt / All sub-prompt count:
 - Số sub-prompt sửa lỗi bảo mật / Security repair sub-prompt count:
+- Total all-repair duration seconds:
 - Total security repair duration seconds:
 - Initial input/output/total tokens:
 - Repair input/output/total tokens by iteration:
 - Repair model ID / snapshot / reasoning effort by iteration:
 - Total tokens for all sub-prompts:
 - Total tokens for whole UC:
+
+### Repair iterations
+
+| Repair ID | Category | Trigger | Error fingerprint | Requirement IDs | Model/config | Duration seconds | Tokens | Status | Sub-prompt/evidence |
+|---|---|---|---|---|---|---:|---:|---|---|
+| | | | | | | | | | |
 
 ## Manual baseline
 

@@ -104,14 +104,48 @@ def main(path_string):
     timing = data.setdefault("timing_seconds", {})
     initial_time = number(timing.get("initial"), "timing_seconds.initial")
     repairs = data.get("repairs", [])
+    if not isinstance(repairs, list):
+        raise ValueError("repairs must be an array")
+    allowed_repair_categories = {"technical", "security", "ui", "flow"}
+    allowed_repair_triggers = {"syntax", "compile", "lint", "runtime", "sca", "security_review", "ui_review", "flow_review"}
+    seen_repair_ids = set()
     for index, repair in enumerate(repairs):
+        if not isinstance(repair, dict):
+            raise ValueError(f"repairs[{index}] must be an object")
+        repair_id = required_text(repair.get("repair_id"), f"repairs[{index}].repair_id")
+        if repair_id in seen_repair_ids:
+            raise ValueError(f"duplicate repair_id: {repair_id}")
+        seen_repair_ids.add(repair_id)
+        required_text(repair.get("sub_prompt_path"), f"repairs[{index}].sub_prompt_path")
+        category = repair.get("category")
+        if category not in allowed_repair_categories:
+            raise ValueError(f"repairs[{index}].category is invalid")
+        if repair.get("trigger") not in allowed_repair_triggers:
+            raise ValueError(f"repairs[{index}].trigger is invalid")
+        required_text(repair.get("error_fingerprint"), f"repairs[{index}].error_fingerprint")
+        requirement_ids = repair.get("requirement_ids")
+        if not isinstance(requirement_ids, list) or any(not isinstance(value, str) or not value.strip() for value in requirement_ids):
+            raise ValueError(f"repairs[{index}].requirement_ids must be an array of non-empty strings")
+        if category == "security" and not any(value.startswith("SR-") for value in requirement_ids):
+            raise ValueError(f"repairs[{index}] security repair must reference at least one SR ID")
+        for field in ("source_revision_before", "source_revision_after", "evidence_before", "evidence_after"):
+            required_text(repair.get(field), f"repairs[{index}].{field}")
+        files_changed = repair.get("files_changed")
+        if not isinstance(files_changed, list) or any(not isinstance(value, str) or not value.strip() for value in files_changed):
+            raise ValueError(f"repairs[{index}].files_changed must be an array of non-empty strings")
+        if repair.get("status") not in {"resolved", "unresolved", "blocked"}:
+            raise ValueError(f"repairs[{index}].status is invalid")
         repair_model = repair.get("model")
         if not isinstance(repair_model, dict):
             raise ValueError(f"repairs[{index}].model must record the repair model configuration")
-        repair_id = repair_model.get("effective_model_id") or repair_model.get("requested_model_id")
-        required_text(repair_id, f"repairs[{index}].model model ID")
-    if any(repair.get("category") == "business" for repair in repairs):
-        raise ValueError("business repair metrics are outside this research scope")
+        executed_model_id = repair_model.get("effective_model_id") or repair_model.get("requested_model_id")
+        required_text(executed_model_id, f"repairs[{index}].model model ID")
+        repair_effort = required_text(repair_model.get("requested_reasoning_effort"), f"repairs[{index}].model.requested_reasoning_effort")
+        repair_mode = required_text(repair_model.get("requested_reasoning_mode"), f"repairs[{index}].model.requested_reasoning_mode")
+        if repair_effort not in {"none", "low", "medium", "high", "xhigh", "max"}:
+            raise ValueError(f"repairs[{index}].model.requested_reasoning_effort is invalid")
+        if repair_mode not in {"standard", "pro"}:
+            raise ValueError(f"repairs[{index}].model.requested_reasoning_mode is invalid")
     security_repairs = [repair for repair in repairs if repair.get("category") == "security"]
     timing["security_repairs"] = sum(number(repair.get("duration_seconds", 0), "repair.duration_seconds") or 0 for repair in security_repairs)
     timing["all_repairs"] = sum(number(r.get("duration_seconds", 0), "repair.duration_seconds") or 0 for r in repairs)

@@ -104,7 +104,7 @@ Kỳ vọng hiện tại:
 - Có đúng 16 UC chính được dẫn xuất từ Technical Report.
 - Mỗi UC giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D).
 - Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
-- Các skill cốt lõi phải hiện diện: `gen-coding-prompt`, `gen-security-coding-resource`, `gen-source-code`, `audit-generation-metrics`, `bug-fixing-sub-prompt`, cùng skill FE/BE tương ứng.
+- Có đúng 8 skill cốt lõi: `run-secure-aidlc`, `gen-coding-prompt`, `gen-security-coding-resource`, `gen-source-code`, `bug-fixing-sub-prompt`, `audit-generation-metrics`, `build-secure-react-frontend` và `build-secure-nest-backend`.
 
 Nếu thiếu file hoặc đường dẫn không khớp, đánh dấu `BLOCKED`; không tự đoán hoặc tái tạo tài liệu nghiên cứu.
 

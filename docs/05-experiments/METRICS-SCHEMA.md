@@ -16,7 +16,9 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Giao thức audit | `audit_protocol` | `fixed`, `matched` or `cross`; never mix protocols in one comparison group |
 | Lần lặp và thứ tự chạy | `replicate_index`, `run_order` | distinguish repeated runs and detect order effects |
 | Thời gian sinh code đầu | `timing_seconds.initial` | monotonic runner timestamps |
+| Tổng số bug-fixing sub-prompt | `all_sub_prompt_count` | all appended repair iterations |
 | Số sub-prompt sửa bảo mật | `security_repair_sub_prompt_count` | repairs categorized `security` |
+| Thời gian mọi sub-prompt | `timing_seconds.all_repairs` | all repair durations |
 | Thời gian sub-prompt bảo mật | `timing_seconds.security_repairs` | security repair duration sum |
 | Manual estimate chuyên gia 1-3 | `manual_estimates_minutes[]` | independent expert input |
 | Token lần sinh đầu | `tokens.initial_total` | model/tool telemetry |
@@ -31,6 +33,8 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | YC bảo mật chưa thể đánh giá | `security.categories.*.not_evaluable`, `security.not_evaluable` | insufficient evidence; never merge with met/unmet |
 
 Freeze all applicable A01/A02/A03 SR IDs before generation and retain row-level evidence plus immutable first-pass status after repair. Also retain security `not_evaluable`, error evidence, prompt/code revision, model/version/parameters and unknown-field reasons. Token/time values must not be guessed. Use `$audit-generation-metrics` and its calculator for every run.
+
+Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Syntax/compile/lint/runtime-enabling corrections use category `technical`; direct frozen-SR corrections use `security`. Every category contributes to `all_sub_prompt_count`, all-repair time/tokens and whole-UC totals. Only `security` contributes to the security-repair subset. Persist the first-pass audit before `repair-001` and never overwrite it.
 
 ## Model configuration protocol
 

@@ -40,7 +40,7 @@ Sau khi người dùng xem và đặt prompt ở trạng thái `Approved`, `$gen
 
 ### 4. Audit và bug-fixing sub-prompt - vòng lặp hiệu chỉnh
 
-`$audit-generation-metrics` ghi lại độ đúng nghiệp vụ lần đầu, thời gian, token, số sub-prompt, UI accuracy, flow accuracy, độ phức tạp UC và kết quả Security Requirements. Khi có lỗi, hệ thống dùng `sub-prompt.template.md` để sửa đúng lỗi đó, không đổi nghiệp vụ gốc và không sinh nghiệp vụ mới.
+`$audit-generation-metrics` lưu immutable first-pass security audit, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC và kết quả Security Requirements trước khi sửa. Khi có lỗi có bằng chứng, hệ thống gọi `$bug-fixing-sub-prompt` cho đúng một repair iteration, tạo artifact từ `sub-prompt.template.md`, sửa tối thiểu rồi audit lại. Mọi repair được tính trong tổng sub-prompt; repair trực tiếp frozen SR còn được tính trong security-repair subset. Không tạo business-correctness metrics.
 
 ## Hai điểm người dùng cần quyết định
 

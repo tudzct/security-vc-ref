@@ -5,7 +5,7 @@ description: Audit every initial or repair generation run, including one-point a
 
 # Audit Generation Metrics
 
-Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved use case, parent prompt, security resource, current code/diff and `references/metric-rubric.md`. Use the Google Drive plugin to verify referenced business/API requirements and the Figma plugin to inspect the exact design source for UI accuracy. Use `templates/experiment-run.template.md` as output.
+Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved use case, parent prompt, security resource, current code/diff and `references/metric-rubric.md`. For a repair audit, also read `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Use the Google Drive plugin to verify referenced business/API requirements and the Figma plugin to inspect the exact design source for UI accuracy. Use `templates/experiment-run.template.md` as output.
 
 ## Audit an initial generation
 
@@ -22,6 +22,6 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved 
 
 ## Audit a repair sub-prompt
 
-Increment the security repair count when a sub-prompt repairs an SR, record its executing model ID/snapshot/effort, duration/tokens, link the error and repaired SR IDs, and update current status without overwriting first-pass counts or the frozen security denominator. UI/flow/technical repairs may be logged as provenance but do not create business metrics.
+Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, duration/tokens, affected IDs, revisions, files, before/after evidence and status. Increment the all-sub-prompt count for every category. Increment the security-repair subset only when category `security` directly repairs at least one frozen SR. Technical/UI/flow repairs still contribute to all-repair and whole-UC time/token totals. Update current SR status without overwriting first-pass counts or the frozen denominator.
 
 Write `docs/05-experiments/<UC-ID>/<run-id>.json` and `.md`. Run `scripts/calculate_metrics.py <json>` to verify arithmetic and derived fields. Do not create or run tests/test cases. Missing telemetry must remain explicit.

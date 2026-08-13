@@ -74,7 +74,7 @@ flowchart LR
     AUDIT["Evaluation Component\naudit-generation-metrics"]
     CALC["Deterministic calculator\ncalculate_metrics.py"]
     REPORT["Experiment report\nMarkdown + JSON"]
-    REPAIR["Targeted repair sub-prompt"]
+    REPAIR["Bug-fixing Sub-prompt Component\nbug-fixing-sub-prompt"]
 
     H --> UC
     UC --> ORCH
@@ -112,7 +112,7 @@ flowchart LR
 
 ## 6. Các AI component
 
-Hệ thống có bảy Codex skills. Mỗi skill là một component logic có metadata kích hoạt trong `SKILL.md`, hướng dẫn thực thi, reference chuyên môn và trong một số trường hợp có script.
+Hệ thống có tám Codex skills. Mỗi skill là một component logic có metadata kích hoạt trong `SKILL.md`, hướng dẫn thực thi, reference chuyên môn và trong một số trường hợp có script.
 
 ### 6.1 `run-secure-aidlc` — AI workflow orchestrator
 
@@ -207,8 +207,8 @@ Security Requirement
 - Chọn FE skill, BE skill hoặc cả hai dựa trên phạm vi prompt.
 - Chỉ ghi code trong `finalsource/`.
 - Chạy build/lint/runtime check được phép.
-- Gọi audit bắt buộc.
-- Khi có lỗi có bằng chứng, tạo sub-prompt sửa tối thiểu và audit lại.
+- Gọi audit bắt buộc và lưu first-pass kể cả khi build/lint/runtime lỗi.
+- Sau first-pass audit, gọi `bug-fixing-sub-prompt` cho từng repair iteration có bằng chứng rồi audit lại.
 
 **Output:** source code, audit path, changed-file list và blocker nếu có.
 
@@ -244,7 +244,15 @@ Security Requirement
 
 **Các hành vi bị cấm:** production `synchronize: true`, SQL nối chuỗi, mass assignment, weak hashing, hard-coded secret, sensitive logging, `any`, `@ts-ignore` hoặc dependency/endpoint/schema ngoài prompt.
 
-### 6.7 `audit-generation-metrics` — Evaluation component
+### 6.7 `bug-fixing-sub-prompt` — Repair component
+
+**Vai trò:** thực hiện đúng một repair iteration từ lỗi có bằng chứng sau khi first-pass audit đã được lưu.
+
+**Xử lý:** phân loại lỗi `technical`, `security`, `ui` hoặc `flow`; tạo artifact `repair-NNN`; sửa source nhỏ nhất bằng skill FE/BE liên quan; chạy lại kiểm tra không phải test; ghi model, thời gian, token, file và evidence trước/sau; sau đó gọi audit lại. Mọi invocation tăng tổng sub-prompt, nhưng chỉ repair trực tiếp một frozen SR mới tăng security-repair subset.
+
+**Bảo toàn nghiên cứu:** không sửa trước first-pass audit, không gộp lỗi không liên quan để giảm số lần đo, không ghi đè first-pass status và không thay đổi authorization, API, schema hay nghiệp vụ đã duyệt.
+
+### 6.8 `audit-generation-metrics` — Evaluation component
 
 **Vai trò:** đánh giá lần sinh đầu và mọi lần repair bằng cùng một rubric.
 

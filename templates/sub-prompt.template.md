@@ -5,10 +5,14 @@
 - Use case: `[UC ID - NAME]`
 - Parent coding prompt: `[PATH / REVISION]`
 - Repair iteration: `[N]`
+- Repair ID and sub-prompt path: `[repair-NNN / PATH]`
+- Category / trigger: `[TECHNICAL | SECURITY | UI | FLOW] / [SYNTAX | COMPILE | LINT | RUNTIME | SCA | SECURITY_REVIEW | UI_REVIEW | FLOW_REVIEW]`
 - Repair model requested/effective ID, snapshot, reasoning effort/mode: `[MODEL TELEMETRY]`
-- Error source: `[BUILD / RUNTIME / MANUAL BUSINESS REVIEW / SECURITY REVIEW / UI REVIEW / FLOW REVIEW]`
+- Error source: `[SYNTAX / COMPILE / LINT / RUNTIME / SCA / SECURITY REVIEW / UI REVIEW / FLOW REVIEW]`
 - Error evidence: `[EXACT ERROR, OBSERVED BEHAVIOR, FILE/LINE OR SCREEN]`
+- Error fingerprint: `[STABLE NORMALIZED IDENTIFIER]`
 - Expected behavior / unmet requirement IDs: `[AC / BR / SR IDs]`
+- Source revision before repair: `[REVISION / HASH]`
 
 ## Objective
 
@@ -27,4 +31,4 @@ Fix only the evidenced error above and restore compliance with the referenced ap
 
 ## Required completion
 
-Report root cause, files changed, precise correction, unresolved items and whether the referenced SR is now satisfied based on available code/configuration/lockfile/build/runtime/SCA evidence. Then invoke `$audit-generation-metrics` and record this repair's duration, tokens when available, security acceptance result, UI/flow impact and incremented security sub-prompt count.
+Report root cause, files changed, precise correction, source revision after repair, unresolved items and whether referenced SRs are now satisfied based on available code/configuration/lockfile/build/runtime/SCA evidence. Then invoke `$audit-generation-metrics` and append this repair's model, duration, tokens, before/after evidence and status. Increment the total sub-prompt count for every invocation; increment the security-repair subset only when the category is `security` and at least one frozen SR is directly repaired.
