@@ -1,18 +1,27 @@
 ---
 name: resolve-figma-design-dataset
-description: Resolve an immutable UC to the repository's frozen, checksum-verifiable Figma design dataset and report whether it is ready, pending capture, or has no design reference. Use before prompt generation, source generation, frontend implementation, review, or audit whenever a UC contains or may depend on Figma; never edit the UC source or silently fall back to a live or guessed design.
+description: Create, refresh, validate, or resolve the repository's frozen, checksum-verifiable Figma design dataset for immutable UCs. Use when asked to build a full offline Figma dataset, when no dataset exists, and before prompt generation, source generation, frontend implementation, review, or audit whenever a UC may depend on Figma. Always source capture mappings from FIGMA-LINK-REVIEW.md; never call Figma with URLs or file keys taken from immutable UC files.
 ---
 
 # Resolve Figma Design Dataset
 
 Use the explicitly selected version under `resource/figma-design-dataset/<version>/manifest.json` as the mapping authority. If no version is selected, the resolver chooses the latest directory containing a manifest. The immutable UC is only research input; do not rewrite its Figma URL.
 
+## Create or refresh
+
+1. Read `docs/00-context/FIGMA-LINK-REVIEW.md` before any Figma call. Treat its `Replacement URL` column as the sole capture authority.
+2. Ignore all Figma URLs and file keys inside `docs/01-inception/use-cases/uc-*.md`; they are provenance-only and may point to inaccessible files.
+3. Validate that the review contains one approved replacement or `NOT_APPLICABLE` for all 16 UCs. Stop if any placeholder, conflict or missing mapping remains.
+4. Deduplicate by exact file key plus node ID, then capture each unique node once through the installed Figma plugin.
+5. Require every artifact in `resource/figma-design-dataset/CAPTURE-SPEC.md`. Mark a node `complete` only after local asset rewriting and checksum validation.
+6. Create a new immutable dataset version. Never revive or infer a deleted version and never overwrite a version used by an experiment.
+
 ## Resolve
 
 1. Run `python3 .codex/skills/resolve-figma-design-dataset/scripts/resolve.py <UC-ID-or-path>` from the repository root. Pass `--dataset-version <version>` when an experiment has frozen a specific version.
 2. If status is `complete`, use only the returned local snapshot directory, require valid checksums, and verify `resource/figma-design-dataset/CAPTURE-SPEC.md` before implementation or audit.
 3. If status is `no-design`, record that no design is applicable; do not invent a mapping.
-4. If status is `partial-content` or `pending-rate-limit`, stop design-dependent generation and report the exact missing capture state. Refresh only through the installed Figma plugin using the manifest file key and node ID.
+4. If status is `partial-content` or `pending-rate-limit`, stop design-dependent generation and report the exact missing capture state. Refresh through the installed Figma plugin using the approved review mapping; do not fall back to a UC link.
 5. Treat two UCs mapped to one node as deliberate shared evidence. Never duplicate or mutate a snapshot per UC.
 
 ## Integrity and refresh
