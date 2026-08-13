@@ -11,12 +11,19 @@ Accept a use-case path as the only required input, for example:
 
 Do not ask the user to paste the use-case or prompt template into chat when the file is readable.
 
+## Immutable source boundary
+
+- Treat `docs/01-inception/use-cases/uc-*.md` as read-only inputs derived from `resource/TechnicalReport.pdf`.
+- Never edit, format, rename, move, delete or append content to a source UC, including status, decisions, normalized contracts or Security Requirements.
+- Write every derived value only to `docs/02-construction/` artifacts. If the source is inconsistent or incomplete, record the issue in generated artifact metadata or stop for researcher input; never fix the UC in place.
+
 ## Resolve input
 
 1. Resolve the supplied path relative to the repository root. If only a filename is supplied, search `docs/01-inception/use-cases/` for one unambiguous match.
-2. Read the complete use-case file, `PROJECT_CONTEXT.md`, `AGENTS.md`, `docs/00-context/CONNECTED-SOURCES.md`, `templates/coding-prompt.template.md`, `references/prompt-contract.md` and `references/file-workflow.md`.
-3. Normalize a filename such as `uc-1-login.md` to canonical ID `UC-001` while preserving the original path. Do not rename the user's file unless requested.
-4. Require use-case name, actors, TechnicalReport-derived flow/functional acceptance criteria and open decisions. Stop only for missing or high-impact ambiguity that changes behavior, authorization, data/schema or API contract. Do not create a separate Business Requirements/Business Rules Compliance prompt.
+2. Read the complete use-case file as the authoritative TechnicalReport-derived functional input. The tracked UC files in `docs/01-inception/use-cases/` intentionally preserve Prompt A-D without normalization or added security text. Use `resource/TechnicalReport.pdf` only as provenance or when the researcher explicitly requests comparison.
+3. Read `PROJECT_CONTEXT.md`, `AGENTS.md`, `docs/00-context/CONNECTED-SOURCES.md`, `templates/coding-prompt.template.md`, `references/prompt-contract.md` and `references/file-workflow.md`.
+4. Normalize a filename such as `uc-1-login.md` to canonical ID `UC-001` while preserving the original path. Do not rename the user's file unless requested.
+5. Require the TechnicalReport-derived use-case specification and Project-Specific Implementation Context (Prompts A-D). Do not rewrite, normalize or append decisions/security requirements to the source UC. Record unresolved ambiguities only in generated artifact metadata. Stop only for missing or high-impact ambiguity that changes behavior, authorization, data/schema or API contract. Do not create a separate Business Requirements/Business Rules Compliance prompt.
 
 ## Resolve connected sources
 

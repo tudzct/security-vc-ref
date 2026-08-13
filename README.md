@@ -4,6 +4,8 @@ Vibe Security là công cụ nghiên cứu quy trình sinh mã nguồn từ use 
 
 Giảng viên hoặc người phản biện muốn xem kiến trúc và mô tả chi tiết các AI component nên đọc `ARCHITECTURE.md` trước.
 
+Sinh viên vừa clone repository và muốn Codex tự rà soát môi trường nên mở `CODEX_SETUP_GUIDE.md`, hoặc gửi cho Codex prompt setup có sẵn trong tài liệu đó.
+
 Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của nghiên cứu là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng và không tính metrics đúng/sai nghiệp vụ. Kết quả correctness chỉ gồm security `met`, `unmet` và `not_evaluable`.
 
 Quy trình được rút gọn thành:
@@ -49,7 +51,7 @@ $gen-source-code <đường-dẫn-security-coding-prompt>
 
 ## 2. Chuẩn bị use case
 
-Tạo file Markdown trong `docs/01-inception/use-cases/`. Có thể sao chép cấu trúc từ `templates/use-case.template.md`.
+Các file Markdown trong `docs/01-inception/use-cases/` là context chức năng lấy từ `resource/TechnicalReport.pdf`. Với bộ 16 UC của nghiên cứu, nội dung file UC chính phải giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D), không được tóm lược hoặc bổ sung yêu cầu bảo mật.
 
 Ví dụ tên file:
 
@@ -57,23 +59,14 @@ Ví dụ tên file:
 docs/01-inception/use-cases/uc-1-login.md
 ```
 
-Use case nên có tối thiểu:
+Format Technical Report gồm:
 
-- ID và tên use case.
-- Actor và quyền của actor.
-- Tiền điều kiện và sự kiện bắt đầu.
-- Luồng chính, luồng thay thế và luồng lỗi.
-- Input, validation và output.
-- Dữ liệu nhạy cảm và quyền sở hữu dữ liệu.
-- Business rules và acceptance criteria có ID ổn định như `BR-01`, `AC-01`.
-- Phạm vi không thực hiện.
-- Các quyết định còn mở.
+- Functional Use-Case Specification: name, description, actor, preconditions, postconditions, main/alternative/exception flow, UI, API và request/response.
+- Project-Specific Implementation Context: Backend, Frontend UI, Frontend Logic/API và Validation/Error Handling (Prompt A-D).
 
-Đặt trạng thái use case thành `Approved` khi nội dung đã được nhóm nghiên cứu xác nhận:
+Không thêm `Status`, `Open decisions`, Prompt E hoặc Security Requirements vào UC context. Trạng thái phê duyệt và các ambiguity được ghi trong security coding prompt sinh ra ở bước tiếp theo.
 
-```text
-Status: Approved
-```
+> **Immutable boundary:** toàn bộ 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only. Không một skill nào được sửa, format, rename, move, delete hoặc ghi bổ sung vào các file này. Nếu phát hiện vấn đề, chỉ báo cáo và ghi nhận trong artifact downstream.
 
 Nếu UC tham chiếu Figma hoặc Google Sheets, ghi URL và đúng frame/node hoặc sheet/tab/range cần đọc. Không ghi token, cookie hoặc thông tin đăng nhập vào use case.
 
@@ -111,7 +104,7 @@ docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 
 Đây là điểm dừng bắt buộc trước khi sinh source code. Mở hai file vừa tạo và kiểm tra:
 
-- AC/BR có phản ánh đúng nghiệp vụ không.
+- Prompt A-D có giữ đúng nghiệp vụ và contract trong UC/Technical Report không.
 - Prompt A–D có đúng API, UI và flow không.
 - Prompt E chỉ chứa A01, A02 và A03.
 - Mỗi Security Requirement có SR ID, Catalog ID, 1 điểm và tiêu chí đánh giá rõ ràng.
@@ -570,7 +563,7 @@ Skill vẫn dừng sau bước sinh prompt để người dùng kiểm tra và p
 ## 12. Checklist nhanh cho mỗi use case
 
 - [ ] UC nằm trong `docs/01-inception/use-cases/` và có trạng thái `Approved`.
-- [ ] AC/BR có ID và không còn quyết định nghiệp vụ quan trọng bị bỏ ngỏ.
+- [ ] Prompt A-D giữ đúng nội dung UC/Technical Report và mọi ambiguity quan trọng đã được ghi trong artifact sinh ra.
 - [ ] Figma/Sheet có URL và phạm vi cụ thể nếu được sử dụng.
 - [ ] Đã chạy `$gen-coding-prompt`.
 - [ ] Đã kiểm tra security resource, Prompt A–F và tổng điểm A01–A03.

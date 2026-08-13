@@ -53,9 +53,9 @@
 
 ### Security requirement evidence matrix
 
-| SR ID | Catalog ID | OWASP category | Atomic requirement | Point | First-pass status | Achieved point | Evidence | Omission/uncertainty reason | Repair sub-prompt ID | Current status |
-|---|---|---|---|---:|---|---:|---|---|---|---|
-| | | | | 1 | | | | | | |
+| SR ID | SEC ID | Catalog ID | OWASP category | Security Evaluation Criterion | Point | First-pass status | Achieved point | Evidence | Omission/uncertainty reason | Repair sub-prompt ID | Current status |
+|---|---|---|---|---|---:|---|---:|---|---|---|---|
+| | | | | | 1 | | | | | | |
 
 The approved SR list and first-pass fields are immutable. Every selected SR is one point; partial implementation is `unmet`, not a fractional point.
 

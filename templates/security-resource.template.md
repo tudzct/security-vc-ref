@@ -16,6 +16,13 @@ Repeat the following block for every applicable requirement.
 
 **Catalog ID:** `[A01-AC-NN / A02-CF-NN / A03-SC-NN]`
 
+**SEC ID:** `[SEC-A01-NN / SEC-A02-NN / SEC-A03-NN]`
+
+**Source mappings:**
+
+- `[Standard/project, exact version and control/section ID]`
+- `[Official URL]`
+
 **Security point:** `1`
 
 **Mapped TechnicalReport/use-case requirements:** `[AC / BR source IDs used only for traceability]`
@@ -41,19 +48,19 @@ Repeat the following block for every applicable requirement.
 
 ## Frozen security scoring baseline
 
-| Category | Selected requirement IDs | Total points |
+| Category | Selected SEC/SR IDs | Total points |
 |---|---|---:|
 | A01 | | |
 | A02 | | |
 | A03 | | |
 | Overall | | |
 
-Freeze this table before source generation. One selected atomic requirement equals one point.
+Freeze this table before source generation. One selected SEC instantiated as an SR equals one point.
 
 ## Non-applicable catalog items and rationale
 
-| Catalog ID | Reason not applicable to this UC |
-|---|---|
+| SEC ID | Catalog ID | Reason not applicable to this UC |
+|---|---|---|
 
 ## Residual risk and decisions
 

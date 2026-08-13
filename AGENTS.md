@@ -1,6 +1,8 @@
 # Vibe Security agent contract
 
-Work only inside this repository unless the user expands scope. Read `PROJECT_CONTEXT.md` and `docs/00-context/CONNECTED-SOURCES.md` before planning or editing. Use the installed Figma plugin for Figma sources and Google Drive plugin for Google Sheets sources; never scrape or guess connected content.
+Work only inside this repository unless the user expands scope. On a fresh clone or setup/review request, read and follow `CODEX_SETUP_GUIDE.md`. Read `PROJECT_CONTEXT.md` and `docs/00-context/CONNECTED-SOURCES.md` before planning or editing. Use the installed Figma plugin for Figma sources and Google Drive plugin for Google Sheets sources; never scrape or guess connected content.
+
+Treat every `docs/01-inception/use-cases/uc-*.md` file as immutable read-only research input derived from `resource/TechnicalReport.pdf`. Never edit, normalize, reformat, rename, move, delete or append security/decision/status content to those files. Record derived requirements, ambiguities, UI/API normalization and approvals only in downstream artifacts under `docs/02-construction/` or `docs/05-experiments/`. If a UC appears incorrect, report the discrepancy and stop for the researcher; do not repair it in place.
 
 For each feature, follow `docs/00-context/FILE-DRIVEN-WORKFLOW.md`. `$gen-coding-prompt <use-case-path>` internally creates the security resource and persistent security-coding-prompt. Only after that artifact is approved may `$gen-source-code <prompt-path>` implement into `finalsource/`, invoke affected FE/BE skills and run `$audit-generation-metrics`. Do not ask users to paste file contents into chat. Do not create or run tests or test cases.
 
