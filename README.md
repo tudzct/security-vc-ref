@@ -1,6 +1,6 @@
-# Vibe Security — Hướng dẫn sử dụng
+# Security vibe coding — Hướng dẫn sử dụng
 
-Vibe Security là công cụ nghiên cứu quy trình sinh mã nguồn từ use case có tích hợp yêu cầu bảo mật. Người sử dụng làm việc bằng file; không cần điền `BUSINESS_PROMPT_TEMPLATE` tham khảo thủ công và không cần dán prompt vào cuộc trò chuyện.
+Security vibe coding là công cụ nghiên cứu quy trình sinh mã nguồn từ use case có tích hợp yêu cầu bảo mật. Người sử dụng làm việc bằng file; không cần điền `BUSINESS_PROMPT_TEMPLATE` tham khảo thủ công và không cần dán prompt vào cuộc trò chuyện.
 
 Giảng viên hoặc người phản biện muốn xem kiến trúc và mô tả chi tiết các AI component nên đọc `ARCHITECTURE.md` trước.
 

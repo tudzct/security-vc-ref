@@ -1,10 +1,10 @@
-# Kiến trúc hệ thống Vibe Security
+# Kiến trúc hệ thống Security vibe coding
 
 ## 1. Mục đích tài liệu
 
-Tài liệu này mô tả kiến trúc nghiên cứu, các AI component, artifact, luồng dữ liệu và cơ chế đánh giá của Vibe Security. Đối tượng đọc chính là giảng viên, người phản biện và thành viên nghiên cứu cần hiểu hệ thống mà không phải đọc toàn bộ `.codex/skills` hoặc mã nguồn ứng dụng.
+Tài liệu này mô tả kiến trúc nghiên cứu, các AI component, artifact, luồng dữ liệu và cơ chế đánh giá của Security vibe coding. Đối tượng đọc chính là giảng viên, người phản biện và thành viên nghiên cứu cần hiểu hệ thống mà không phải đọc toàn bộ `.codex/skills` hoặc mã nguồn ứng dụng.
 
-Vibe Security nghiên cứu câu hỏi: **việc đưa tri thức bảo mật có cấu trúc vào security coding prompt ảnh hưởng như thế nào đến source code được AI sinh ra?**
+Security vibe coding nghiên cứu câu hỏi: **việc đưa tri thức bảo mật có cấu trúc vào security coding prompt ảnh hưởng như thế nào đến source code được AI sinh ra?**
 
 Hệ thống chuyển một use case thành:
 
@@ -23,7 +23,7 @@ Hệ thống chuyển một use case thành:
 
 ## 2. Bản chất kiến trúc
 
-Vibe Security là một **repository-native, file-driven AI workflow**, không phải hệ thống nhiều AI service chạy thường trực.
+Security vibe coding là một **repository-native, file-driven AI workflow**, không phải hệ thống nhiều AI service chạy thường trực.
 
 - **Codex/LLM** là execution engine: đọc ngữ cảnh, suy luận, sinh artifact và sửa source code.
 - **Codex skills** là các AI component chuyên môn: mỗi skill định nghĩa trách nhiệm, input, output và giới hạn hành vi.

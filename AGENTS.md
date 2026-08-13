@@ -1,4 +1,4 @@
-# Vibe Security agent contract
+# Security vibe coding agent contract
 
 Work only inside this repository unless the user expands scope. On a fresh clone or setup/review request, read and follow `CODEX_SETUP_GUIDE.md`. Read `PROJECT_CONTEXT.md` and `docs/00-context/CONNECTED-SOURCES.md` before planning or editing. Use the installed Figma plugin for Figma sources and Google Drive plugin for Google Sheets sources; never scrape or guess connected content.
 
