@@ -39,9 +39,9 @@ ASVS references use OWASP's versioned form, for example `v5.0.0-8.2.2`, and must
 
 ## Selection and scoring rules
 
-1. Before generation, inspect the read-only UC, architecture and dependency manifests. Evaluate all 21 SEC for applicability, select every applicable SEC and freeze the list in the security resource and Prompt E.
+1. Before generation, run `SECURITY-POINT-SELECTION-GATE.md`. In `researcher_selected` mode, freeze the exact researcher-supplied SEC list. In `all_catalog` mode, freeze all 21 SEC with category totals 7/7/7. Record actual UC applicability without allowing Codex to change the selected list.
 2. Give selected requirements stable IDs: `SR-<UC>-A01-01`, `SR-<UC>-A02-01`, etc., and preserve the originating SEC ID. A SEC may produce at most one scored requirement per UC unless different protected resources require independently evaluable controls.
-3. Record excluded catalog items with an objective `not_applicable` rationale. Excluded items contribute neither numerator nor denominator.
+3. In `researcher_selected` mode, record every excluded item as excluded by researcher selection, plus an applicability note when known. In `all_catalog` mode, exclude none. Excluded items contribute neither numerator nor denominator.
 4. Each selected requirement is 1 point. All acceptance criteria under that requirement must pass for the point to be `met`.
 5. First-pass status is immutable:
    - `met`: implementation and inspectable evidence satisfy the whole requirement — 1 achieved point.

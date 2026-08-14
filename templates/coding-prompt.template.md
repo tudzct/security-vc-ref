@@ -5,6 +5,8 @@ uc_id: <UC-ID>
 uc_name: <Use case name>
 source_use_case: docs/01-inception/use-cases/<use-case-file>.md
 security_resource: docs/02-construction/security-resources/<UC-ID>-security.md
+security_point_selection_mode: researcher_selected | all_catalog
+security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
 generated_at: <ISO-8601 timestamp>
 figma_source: <file/frame/node or not-applicable>
 google_sheets_source: <spreadsheet/tab/range or not-applicable>

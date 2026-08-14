@@ -12,9 +12,17 @@ Các UC baseline trong `docs/01-inception/use-cases/` phải giữ nguyên nội
 $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
 ```
 
+Trước khi sinh artifact, Codex phải hiển thị gate và chờ researcher chọn đúng một mode:
+
+- `researcher_selected`: researcher cung cấp danh sách SEC ID chính xác.
+- `all_catalog`: lấy đủ 21 SEC, với A01=7, A02=7, A03=7.
+
+Lưu quyết định tại `docs/02-construction/implementation/<UC-ID>/security-point-selection.md`; Codex không được tự mặc định mode.
+
 Kết quả:
 
 ```text
+docs/02-construction/implementation/UC-001/security-point-selection.md
 docs/02-construction/security-resources/UC-001-security.md
 docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 ```

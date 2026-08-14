@@ -10,6 +10,7 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
 1. USE CASE
    ↓
 2. SECURITY CODING PROMPT
+   - gate chọn điểm: researcher_selected hoặc all_catalog
    - Prompts A-D: chức năng, giao diện, luồng và xử lý lỗi
    - Prompt E: Security Requirements
    - Prompt F: ngữ cảnh triển khai
@@ -33,7 +34,7 @@ Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng
 
 ### 2. Security coding prompt - đặc tả cho AI sinh code
 
-`$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết; sinh security resource và prompt A-F. Prompt được lưu thành file để tái sử dụng và phục vụ thực nghiệm.
+`$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết. Trước khi sinh security resource, skill chờ researcher chọn `researcher_selected` hoặc `all_catalog` và lưu quyết định. Sau đó skill sinh security resource và prompt A-F.
 
 ### 3. Source code - kết quả sinh mã
 
@@ -45,9 +46,10 @@ Sau khi người dùng xem và đặt prompt ở trạng thái `Approved`, `$gen
 
 ## Các điểm người dùng cần quyết định
 
-1. Phê duyệt security coding prompt trước khi sinh source code.
-2. Quyết định khi yêu cầu còn mơ hồ hoặc việc sửa lỗi phải thay đổi nghiệp vụ, API, schema hay chính sách bảo mật.
-3. Chọn cấu hình model đầy đủ tại gate trước mỗi run sinh source.
+1. Chọn mode điểm bảo mật và, với `researcher_selected`, danh sách SEC ID trước khi sinh security resource.
+2. Phê duyệt security coding prompt trước khi sinh source code.
+3. Quyết định khi yêu cầu còn mơ hồ hoặc việc sửa lỗi phải thay đổi nghiệp vụ, API, schema hay chính sách bảo mật.
+4. Chọn cấu hình model đầy đủ tại gate trước mỗi run sinh source.
 
 ## Những phần không sử dụng trong nghiên cứu
 

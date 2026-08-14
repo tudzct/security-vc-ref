@@ -16,7 +16,7 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved 
 5. Record token usage from model/tool runner telemetry. Use `null` with a reason if unavailable; never infer tokens from characters or words. Preserve requested, effective and observed-post-run data as distinct provenance classes; post-run observations do not backfill unavailable effective telemetry.
 6. Score UI accuracy and flow accuracy as supporting metadata only. Mark N/A when the UC has no UI or executable flow evidence.
 7. Score UC complexity before observing outcome where possible. Capture three manual estimates independently; do not average estimates that have not been supplied by experts.
-8. Read `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. Freeze/use the approved Prompt E list; each SR is one point. Do not add requirements after seeing the generated result.
+8. Read `docs/00-context/SECURITY-POINT-SELECTION-GATE.md`, the persisted selection artifact and `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. Verify the selection mode, IDs and totals match Prompt E; each SR is one point. Do not add requirements after seeing the generated result. Record the mode and never silently aggregate different modes.
 9. Audit all acceptance criteria of every SR using source/configuration/lockfile/build/runtime/SCA evidence and assign exactly one first-pass status: `met`, `unmet` or `not_evaluable`. Partial implementation is `unmet`; never award fractional points.
 10. Calculate A01, A02, A03 and overall `total_points`, `met`, `unmet`, `not_evaluable`, and `coverage_percent`. `unmet` is the number of omitted security requirements after first generation. Preserve a row-level evidence matrix in the report. Do not calculate business correctness.
 

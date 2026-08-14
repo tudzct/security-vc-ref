@@ -14,7 +14,7 @@ Do not ask the user to paste prompt content into chat when the artifact is reada
 ## Resolve artifact bundle
 
 1. Resolve the path relative to the repository root. If only a filename or UC ID is supplied, search `docs/02-construction/coding-prompts/` for one unambiguous canonical artifact.
-2. Read the complete prompt and its metadata. Resolve and read the linked source use case and security resource. Also read `PROJECT_CONTEXT.md`, `AGENTS.md`, `finalsource/BASELINE.md`, `docs/00-context/CONNECTED-SOURCES.md`, `docs/00-context/TECHNICAL-STACK-RULES.md`, `docs/00-context/MODEL-SELECTION-GATE.md`, `templates/sub-prompt.template.md`, `references/implementation-loop.md` and `references/file-workflow.md`.
+2. Read the complete prompt and its metadata. Resolve and read the linked source use case, security-point selection artifact and security resource. Also read `PROJECT_CONTEXT.md`, `AGENTS.md`, `finalsource/BASELINE.md`, `docs/00-context/CONNECTED-SOURCES.md`, `docs/00-context/TECHNICAL-STACK-RULES.md`, `docs/00-context/SECURITY-POINT-SELECTION-GATE.md`, `docs/00-context/MODEL-SELECTION-GATE.md`, `templates/sub-prompt.template.md`, `references/implementation-loop.md` and `references/file-workflow.md`. Reject a missing/invalid gate or any mismatch among the gate, security resource and Prompt E IDs/totals.
 3. Reject a prompt that is Draft, lacks Prompt E/F, contains unresolved blocking decisions, points outside this repository unexpectedly, or cannot trace AC/BR/SR IDs to source artifacts.
 4. Treat files as the source of truth; do not depend on earlier chat context.
 

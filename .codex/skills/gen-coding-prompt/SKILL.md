@@ -21,7 +21,7 @@ Do not ask the user to paste the use-case or prompt template into chat when the 
 
 1. Resolve the supplied path relative to the repository root. If only a filename is supplied, search `docs/01-inception/use-cases/` for one unambiguous match.
 2. Read the complete use-case file as the authoritative TechnicalReport-derived functional input. The tracked UC files in `docs/01-inception/use-cases/` intentionally preserve Prompt A-D without normalization or added security text. Use `resource/TechnicalReport.pdf` only as provenance or when the researcher explicitly requests comparison.
-3. Read `PROJECT_CONTEXT.md`, `AGENTS.md`, `docs/00-context/CONNECTED-SOURCES.md`, `templates/coding-prompt.template.md`, `references/prompt-contract.md` and `references/file-workflow.md`.
+3. Read `PROJECT_CONTEXT.md`, `AGENTS.md`, `docs/00-context/CONNECTED-SOURCES.md`, `docs/00-context/SECURITY-POINT-SELECTION-GATE.md`, `templates/coding-prompt.template.md`, `references/prompt-contract.md` and `references/file-workflow.md`.
 4. Normalize a filename such as `uc-1-login.md` to canonical ID `UC-001` while preserving the original path. Do not rename the user's file unless requested.
 5. Require the TechnicalReport-derived use-case specification and Project-Specific Implementation Context (Prompts A-D). Do not rewrite, normalize or append decisions/security requirements to the source UC. Record unresolved ambiguities only in generated artifact metadata. Apply the project-approved response normalization automatically: preserve UC HTTP status, business fields and safe messages; treat a raw success example as the domain payload inside `{ success: true, message, data }`; map errors to `{ success: false, statusCode, message, timestamp, path }`. Never ask again merely because the UC raw shape differs from these envelopes. Stop only for missing or high-impact ambiguity that changes behavior, authorization, data/schema, HTTP status, business fields or message semantics. Do not create a separate Business Requirements/Business Rules Compliance prompt.
 
@@ -33,10 +33,10 @@ Do not ask the user to paste the use-case or prompt template into chat when the 
 
 ## Generate artifacts
 
-1. Invoke `$gen-security-coding-resource` internally using the resolved use case. Write `docs/02-construction/security-resources/<UC-ID>-security.md`.
+1. Require the security-point selection gate. If the persisted gate is missing or invalid, present `researcher_selected` and `all_catalog` and stop for the researcher. After the decision is persisted, invoke `$gen-security-coding-resource` internally using the resolved use case and gate.
 2. Fill `templates/coding-prompt.template.md` from the use case, security resource, connected sources and existing code context.
 3. Write `docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md`.
-4. Include artifact metadata: canonical UC ID/name, source use-case path, security-resource path, source provenance, generation timestamp, status and unresolved decisions.
+4. Include artifact metadata: canonical UC ID/name, source use-case path, security-resource path, security-point selection mode/artifact, frozen totals, source provenance, generation timestamp, status and unresolved decisions.
 5. Preserve source AC/BR IDs only as traceability anchors and preserve SR IDs as the security intervention. Prompt E must follow `format_security`; Prompt F must require source code only, no tests/test cases, preservation of TechnicalReport-derived behavior and `$audit-generation-metrics` after implementation.
 6. Return the output path and a concise readiness/blocker summary. Do not paste the full generated prompt into chat unless requested.
 

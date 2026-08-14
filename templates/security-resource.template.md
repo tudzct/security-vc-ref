@@ -1,3 +1,10 @@
+---
+artifact_type: security-coding-resource
+uc_id: <UC-ID>
+security_point_selection_mode: researcher_selected | all_catalog
+security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
+---
+
 # <UC-ID> Security Coding Resource
 
 ## Assets, actors, trust boundaries and data classification
@@ -6,7 +13,7 @@
 
 ## Security Requirements
 
-Repeat the following block for every applicable requirement.
+Repeat the following block for every gate-selected requirement. In `all_catalog` mode this means all 21 SEC; do not invent UC behavior for a non-triggering criterion.
 
 ### Security Requirement: [Tên Lỗ Hổng / Vulnerability or Control Name]
 
@@ -57,10 +64,12 @@ Repeat the following block for every applicable requirement.
 
 Freeze this table before source generation. One selected SEC instantiated as an SR equals one point.
 
-## Non-applicable catalog items and rationale
+## Unselected catalog items and rationale
 
-| SEC ID | Catalog ID | Reason not applicable to this UC |
+| SEC ID | Catalog ID | Exclusion basis / applicability note |
 |---|---|---|
+
+In `researcher_selected` mode, record every unselected SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
 
 ## Residual risk and decisions
 
