@@ -33,6 +33,8 @@ docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 
 ## Bước 3 - Sinh source code
 
+Trước khi sinh source, Codex bắt buộc hiển thị gate lựa chọn model từ `docs/00-context/MODEL-SELECTION-GATE.md` nếu chưa có `docs/02-construction/implementation/<UC-ID>/model-selection.md`. Sinh viên chọn một cấu hình đầy đủ; Codex không được tự mặc định, suy đoán hoặc ghi `null` cho model yêu cầu.
+
 ```text
 $gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 ```

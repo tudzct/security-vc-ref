@@ -2,7 +2,7 @@
 
 ## Model configuration
 
-Treat model choice as an independent variable. Before each run record requested label, exact model ID, reasoning effort/mode, replicate index, run order and common input-bundle revision. After the run record effective model ID/snapshot and client version from telemetry. `Sol Light` means `gpt-5.6-sol` with `low` effort, not a separate model. Record generation, audit and each repair model independently. Start every compared variant from the same approved prompt and clean source baseline.
+Treat model choice as an independent variable. Enforce `docs/00-context/MODEL-SELECTION-GATE.md` before each run and read the confirmed `model-selection.md`. Requested label, exact model ID, reasoning effort/mode must never be missing, inferred or `null`; effective runner fields may be `null` with a reason. Record generation, audit and each repair model independently. Start every compared variant from the same approved prompt and clean source baseline.
 
 ## Atomic security requirements
 

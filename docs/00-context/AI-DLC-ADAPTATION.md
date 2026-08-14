@@ -15,6 +15,7 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
    - Prompt F: ngữ cảnh triển khai
    ↓ người dùng xem và phê duyệt
 3. SOURCE CODE
+   - gate chọn model bắt buộc trước khi sửa source
    - finalsource/fe
    - finalsource/be
    ↓
@@ -42,10 +43,11 @@ Sau khi người dùng xem và đặt prompt ở trạng thái `Approved`, `$gen
 
 `$audit-generation-metrics` lưu immutable first-pass security audit, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC và kết quả Security Requirements trước khi sửa. Khi có lỗi có bằng chứng, hệ thống gọi `$bug-fixing-sub-prompt` cho đúng một repair iteration, tạo artifact từ `sub-prompt.template.md`, sửa tối thiểu rồi audit lại. Mọi repair được tính trong tổng sub-prompt; repair trực tiếp frozen SR còn được tính trong security-repair subset. Không tạo business-correctness metrics.
 
-## Hai điểm người dùng cần quyết định
+## Các điểm người dùng cần quyết định
 
 1. Phê duyệt security coding prompt trước khi sinh source code.
 2. Quyết định khi yêu cầu còn mơ hồ hoặc việc sửa lỗi phải thay đổi nghiệp vụ, API, schema hay chính sách bảo mật.
+3. Chọn cấu hình model đầy đủ tại gate trước mỗi run sinh source.
 
 ## Những phần không sử dụng trong nghiên cứu
 

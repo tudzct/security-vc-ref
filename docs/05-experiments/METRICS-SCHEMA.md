@@ -40,11 +40,13 @@ Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record 
 
 Treat the model configuration as an experimental independent variable. Record the requested configuration before generation and the effective configuration from runtime telemetry after generation.
 
+Enforce `docs/00-context/MODEL-SELECTION-GATE.md` before every initial source mutation. Requested model fields must come from a confirmed `docs/02-construction/implementation/<UC-ID>/model-selection.md` and must never be `null`, `unknown`, `not-requested` or inferred. Only unavailable effective model/snapshot/effort and token telemetry may be `null` with a reason.
+
 | Research label | Requested model ID | Reasoning effort |
 |---|---|---|
 | Sol Light | `gpt-5.6-sol` | `low` |
-| Luna | `gpt-5.6-luna` | explicitly selected effort |
-| Terra | `gpt-5.6-terra` | explicitly selected effort |
+| Luna Medium | `gpt-5.6-luna` | `medium` |
+| Terra Medium | `gpt-5.6-terra` | `medium` |
 
 Do not store only a friendly label. A model run identity consists of at least model ID + reasoning effort + reasoning mode + snapshot when exposed. Keep generation and audit model configurations separate. Every repair entry must also record the model configuration that executed it.
 

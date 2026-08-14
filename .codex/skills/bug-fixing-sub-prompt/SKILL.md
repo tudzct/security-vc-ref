@@ -18,7 +18,7 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 
 1. Assign the next stable ID `repair-NNN`; one invocation equals one repair entry.
 2. Classify the primary objective as `technical`, `security`, `ui` or `flow`. Use `security` only when the objective directly repairs one or more frozen Prompt E SR IDs. A compile repair remains `technical` even if it later makes an SR evaluable.
-3. Record the requested repair model/configuration, then start a dedicated monotonic timer immediately before executing this sub-prompt. This timer belongs only to the current `repair-NNN` and must not reuse the first-generation or another repair's timer.
+3. Read the confirmed UC `model-selection.md`. Use that complete tuple as the requested repair configuration unless the researcher explicitly assigned another complete repair tuple; never use `null`, `unknown` or `not-requested` requested fields. Then start a dedicated monotonic timer immediately before executing this sub-prompt. This timer belongs only to the current `repair-NNN` and must not reuse the first-generation or another repair's timer.
 4. Create `docs/02-construction/implementation/<UC-ID>/sub-prompts/<repair-ID>.md` from the template. Include exact evidence, error fingerprint, affected requirement IDs, current source revision and explicit non-goals.
 5. Identify the root cause. Invoke the affected React and/or NestJS skill and make the smallest coherent source correction under `finalsource/`. Do not add a feature or broaden the parent prompt.
 6. Rerun only the permitted check that exposed the error plus the smallest relevant build/lint/runtime evidence. Do not create or run tests/test cases.

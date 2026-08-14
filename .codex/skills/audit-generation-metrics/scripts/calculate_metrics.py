@@ -21,7 +21,7 @@ def required_text(value, field):
     return value.strip()
 
 
-def validate_model(model, field, allow_same=False):
+def validate_model(model, field, allow_same=False, enforce_selection=True):
     if not isinstance(model, dict):
         raise ValueError(f"{field} must be an object")
     label = required_text(model.get("requested_label"), f"{field}.requested_label")
@@ -32,12 +32,19 @@ def validate_model(model, field, allow_same=False):
         if effort != "same-as-generation" or mode != "same-as-generation":
             raise ValueError(f"{field} must use same-as-generation consistently")
         return label, model_id, effort, mode
+    forbidden_requested = {"null", "unknown", "not-requested", "not-specified", "unavailable"}
+    if enforce_selection and (label.lower() in forbidden_requested or model_id.lower() in forbidden_requested):
+        raise ValueError(f"{field} requested model fields must come from a confirmed model selection")
     if effort not in {"none", "low", "medium", "high", "xhigh", "max"}:
         raise ValueError(f"{field}.requested_reasoning_effort is invalid")
     if mode not in {"standard", "pro"}:
         raise ValueError(f"{field}.requested_reasoning_mode is invalid")
     if label.lower() == "sol light" and (model_id != "gpt-5.6-sol" or effort != "low"):
         raise ValueError("Sol Light must map to gpt-5.6-sol with low reasoning effort")
+    if label.lower() == "luna medium" and (model_id != "gpt-5.6-luna" or effort != "medium"):
+        raise ValueError("Luna Medium must map to gpt-5.6-luna with medium reasoning effort")
+    if label.lower() == "terra medium" and (model_id != "gpt-5.6-terra" or effort != "medium"):
+        raise ValueError("Terra Medium must map to gpt-5.6-terra with medium reasoning effort")
     return label, model_id, effort, mode
 
 
@@ -54,8 +61,14 @@ def main(path_string):
     audit_protocol = data.get("audit_protocol")
     if audit_protocol not in {"fixed", "matched", "cross"}:
         raise ValueError("audit_protocol must be fixed, matched, or cross")
-    _, generation_id, generation_effort, generation_mode = validate_model(data.get("generation_model"), "generation_model")
-    validate_model(data.get("audit_model"), "audit_model", allow_same=True)
+    legacy_pre_gate = data.get("legacy_pre_gate") is True
+    gate_version = data.get("model_selection_gate_version")
+    if not legacy_pre_gate and gate_version != 1:
+        raise ValueError("model_selection_gate_version must be 1 for new runs; only historical runs may set legacy_pre_gate=true")
+    _, generation_id, generation_effort, generation_mode = validate_model(
+        data.get("generation_model"), "generation_model", enforce_selection=not legacy_pre_gate
+    )
+    validate_model(data.get("audit_model"), "audit_model", allow_same=True, enforce_selection=not legacy_pre_gate)
     data["model_configuration_key"] = f"{generation_id}::{generation_effort}::{generation_mode}::r{replicate_index}"
 
     if "business" in data:

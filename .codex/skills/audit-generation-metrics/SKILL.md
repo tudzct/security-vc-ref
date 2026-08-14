@@ -9,7 +9,7 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved 
 
 ## Audit an initial generation
 
-1. Before generation, record the researcher-selected label, requested model ID, reasoning effort/mode, replicate index, run order, input-bundle revision and audit protocol (`fixed`, `matched` or `cross`). Normalize `Sol Light` as model `gpt-5.6-sol` with effort `low`; do not treat `Light` as a separate model ID.
+1. Before generation, require a valid `docs/02-construction/implementation/<UC-ID>/model-selection.md` created through `docs/00-context/MODEL-SELECTION-GATE.md`. Record its researcher-selected label, exact requested model ID, reasoning effort/mode, replicate index, run order, input-bundle revision and audit protocol (`fixed`, `matched` or `cross`). Reject missing, `null`, `unknown`, `not-requested`, defaulted or inferred requested fields.
 2. Before generation, capture the exact output of `codex --version` as `codex_client.pre_generation_version`. After generation, capture effective model ID, snapshot/version and effective reasoning effort only from runtime telemetry when exposed. Keep unknown values `null` with a reason; never infer them from the label or client version.
 3. Record the audit model separately from the generation model, even when they are the same. Record each repair iteration's model configuration as well. Flag requested/effective mismatches.
 4. Record monotonic start immediately before the first source mutation and monotonic end immediately after first-pass source generation, before audit/repair. Derive duration from those same-runner readings. Never estimate elapsed time after the fact or substitute wall-clock timestamps.

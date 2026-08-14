@@ -8,6 +8,8 @@
 - Replicate index and run order:
 - Audit protocol (`fixed`, `matched` or `cross`):
 - Input-bundle/code revision:
+- Confirmed model-selection artifact:
+- Model-selection gate version: `1`
 - Generation model requested label:
 - Generation requested model ID / reasoning effort / reasoning mode:
 - Generation effective model ID / snapshot / reasoning effort:
