@@ -38,4 +38,4 @@ Total 0-4 = Low, 5-9 = Medium, 10-14 = High. Preserve component scores and ratio
 
 ## Time, tokens and manual baseline
 
-Use monotonic runner timing where available and store seconds. Tokens must come from telemetry with input/output separated. Whole-UC tokens equal initial plus every sub-prompt. Obtain three expert estimates independently in minutes with assumptions; report median as primary and mean only as supplementary.
+Use automatically captured system timestamps with timezone-qualified ISO-8601 and Unix epoch milliseconds. Store raw endpoints and derive seconds by epoch subtraction for first-pass and every repair. This `system_timestamp_delta` wall-clock method is canonical; do not label it monotonic. Tokens must come from telemetry with input/output separated. Whole-UC tokens equal initial plus every sub-prompt. Obtain three expert estimates independently in minutes with assumptions; report median as primary and mean only as supplementary.

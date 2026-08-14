@@ -4,6 +4,7 @@
 import json
 import statistics
 import sys
+from datetime import datetime
 from pathlib import Path
 
 
@@ -19,6 +20,22 @@ def required_text(value, field):
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{field} must be a non-empty string")
     return value.strip()
+
+
+def timestamp_pair(iso_value, epoch_ms_value, field):
+    iso_text = required_text(iso_value, f"{field}.iso")
+    if not isinstance(epoch_ms_value, int) or isinstance(epoch_ms_value, bool) or epoch_ms_value < 0:
+        raise ValueError(f"{field}.epoch_ms must be a non-negative integer")
+    try:
+        parsed = datetime.fromisoformat(iso_text.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{field}.iso must be valid ISO-8601") from exc
+    if parsed.tzinfo is None:
+        raise ValueError(f"{field}.iso must include a timezone")
+    parsed_epoch_ms = round(parsed.timestamp() * 1000)
+    if abs(parsed_epoch_ms - epoch_ms_value) > 1000:
+        raise ValueError(f"{field} ISO and epoch values differ by more than one second")
+    return epoch_ms_value
 
 
 def validate_model(model, field, allow_same=False, enforce_selection=True):
@@ -114,8 +131,25 @@ def main(path_string):
             security[field] = value
         security["acceptance_percent"] = None if not security["total"] else round(security["met"] / security["total"] * 100, 2)
 
+    if data.get("timing_method") != "system_timestamp_delta":
+        raise ValueError("timing_method must be system_timestamp_delta")
+    wall_clock = data.get("timing_wall_clock")
+    if not isinstance(wall_clock, dict):
+        raise ValueError("timing_wall_clock must be an object")
+    initial_start_ms = timestamp_pair(
+        wall_clock.get("initial_started_at"), wall_clock.get("initial_started_epoch_ms"), "timing_wall_clock.initial_start"
+    )
+    initial_end_ms = timestamp_pair(
+        wall_clock.get("initial_ended_at"), wall_clock.get("initial_ended_epoch_ms"), "timing_wall_clock.initial_end"
+    )
+    if initial_end_ms < initial_start_ms:
+        raise ValueError("initial end timestamp must not precede start timestamp")
     timing = data.setdefault("timing_seconds", {})
-    initial_time = number(timing.get("initial"), "timing_seconds.initial")
+    initial_time = round((initial_end_ms - initial_start_ms) / 1000, 3)
+    supplied_initial = number(timing.get("initial"), "timing_seconds.initial")
+    if supplied_initial is not None and abs(supplied_initial - initial_time) > 0.001:
+        raise ValueError("timing_seconds.initial must equal the system timestamp delta")
+    timing["initial"] = initial_time
     repairs = data.get("repairs", [])
     if not isinstance(repairs, list):
         raise ValueError("repairs must be an array")
@@ -149,20 +183,25 @@ def main(path_string):
             raise ValueError(f"repairs[{index}].files_changed must be an array of non-empty strings")
         if repair.get("status") not in {"resolved", "unresolved", "blocked"}:
             raise ValueError(f"repairs[{index}].status is invalid")
-        duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
+        if repair.get("timing_method") != "system_timestamp_delta":
+            raise ValueError(f"repairs[{index}].timing_method must be system_timestamp_delta")
+        repair_wall_clock = repair.get("timing_wall_clock")
+        if not isinstance(repair_wall_clock, dict):
+            raise ValueError(f"repairs[{index}].timing_wall_clock must be an object")
+        repair_start_ms = timestamp_pair(
+            repair_wall_clock.get("started_at"), repair_wall_clock.get("started_epoch_ms"), f"repairs[{index}].start"
+        )
+        repair_end_ms = timestamp_pair(
+            repair_wall_clock.get("ended_at"), repair_wall_clock.get("ended_epoch_ms"), f"repairs[{index}].end"
+        )
+        if repair_end_ms < repair_start_ms:
+            raise ValueError(f"repairs[{index}] end timestamp must not precede start timestamp")
+        duration = round((repair_end_ms - repair_start_ms) / 1000, 3)
+        supplied_duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
+        if supplied_duration is not None and abs(supplied_duration - duration) > 0.001:
+            raise ValueError(f"repairs[{index}].duration_seconds must equal the system timestamp delta")
+        repair["duration_seconds"] = duration
         repair_durations.append(duration)
-        monotonic = repair.get("timing_monotonic")
-        if monotonic is not None:
-            if not isinstance(monotonic, dict):
-                raise ValueError(f"repairs[{index}].timing_monotonic must be an object or null")
-            start = number(monotonic.get("start"), f"repairs[{index}].timing_monotonic.start")
-            end = number(monotonic.get("end"), f"repairs[{index}].timing_monotonic.end")
-            if (start is None) != (end is None):
-                raise ValueError(f"repairs[{index}] monotonic start/end must both be present or null")
-            if start is not None and end < start:
-                raise ValueError(f"repairs[{index}] monotonic end must be >= start")
-            if start is not None and duration is not None and abs((end - start) - duration) > 0.001:
-                raise ValueError(f"repairs[{index}].duration_seconds must equal monotonic end - start")
         repair_model = repair.get("model")
         if not isinstance(repair_model, dict):
             raise ValueError(f"repairs[{index}].model must record the repair model configuration")
@@ -176,9 +215,9 @@ def main(path_string):
             raise ValueError(f"repairs[{index}].model.requested_reasoning_mode is invalid")
     security_repairs = [repair for repair in repairs if repair.get("category") == "security"]
     security_durations = [number(repair.get("duration_seconds"), "repair.duration_seconds") for repair in security_repairs]
-    timing["security_repairs"] = None if any(value is None for value in security_durations) else sum(security_durations)
-    timing["all_repairs"] = None if any(value is None for value in repair_durations) else sum(repair_durations)
-    timing["whole_uc"] = None if initial_time is None or timing["all_repairs"] is None else initial_time + timing["all_repairs"]
+    timing["security_repairs"] = None if any(value is None for value in security_durations) else round(sum(security_durations), 3)
+    timing["all_repairs"] = None if any(value is None for value in repair_durations) else round(sum(repair_durations), 3)
+    timing["whole_uc"] = None if initial_time is None or timing["all_repairs"] is None else round(initial_time + timing["all_repairs"], 3)
     data["security_repair_sub_prompt_count"] = len(security_repairs)
     data["all_sub_prompt_count"] = len(repairs)
 

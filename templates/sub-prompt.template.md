@@ -13,7 +13,8 @@
 - Error fingerprint: `[STABLE NORMALIZED IDENTIFIER]`
 - Expected behavior / unmet requirement IDs: `[AC / BR / SR IDs]`
 - Source revision before repair: `[REVISION / HASH]`
-- Dedicated monotonic timer start: `[RUNNER MONOTONIC READING]`
+- Dedicated timing method: `system_timestamp_delta`
+- Automatic start ISO / epoch milliseconds: `[ISO-8601] / [EPOCH_MS]`
 
 ## Objective
 
@@ -32,4 +33,4 @@ Fix only the evidenced error above and restore compliance with the referenced ap
 
 ## Required completion
 
-Report root cause, files changed, precise correction, source revision after repair, unresolved items and whether referenced SRs are now satisfied based on available code/configuration/lockfile/build/runtime/SCA evidence. Stop and record this repair's dedicated monotonic timer after correction/evidence and before audit append. Then invoke `$audit-generation-metrics` and append this repair's monotonic start/end/duration, model, tokens, before/after evidence and status. Increment the total sub-prompt count for every invocation; increment the security-repair subset only when the category is `security` and at least one frozen SR is directly repaired.
+Report root cause, files changed, precise correction, source revision after repair, unresolved items and whether referenced SRs are now satisfied based on available code/configuration/lockfile/build/runtime/SCA evidence. Capture this repair's automatic end ISO/epoch timestamp after correction/evidence and before audit append, then derive the timestamp delta. Invoke `$audit-generation-metrics` and append raw start/end pairs, duration, model, tokens, before/after evidence and status. Increment the total sub-prompt count for every invocation; increment the security-repair subset only when the category is `security` and at least one frozen SR is directly repaired.

@@ -25,11 +25,12 @@
 
 ## Generation efficiency
 
-- First generation monotonic start/end/duration seconds (first source mutation through completed first-pass source generation; excludes audit/repair):
-- First generation wall-clock start/end (supporting metadata only):
+- Timing method: `system_timestamp_delta`
+- First generation automatic ISO/epoch-ms start and end (first source mutation through completed first-pass source generation; excludes build/audit/repair):
+- First generation derived duration seconds:
 - Tổng số bug-fixing sub-prompt / All sub-prompt count:
 - Số sub-prompt sửa lỗi bảo mật / Security repair sub-prompt count:
-- Duration of each sub-prompt (`repair-NNN`: monotonic start/end/duration seconds):
+- Duration of each sub-prompt (`repair-NNN`: automatic ISO/epoch-ms start/end and derived duration seconds):
 - Total all-repair duration seconds (derived from every repair duration; `null` if incomplete):
 - Total security repair duration seconds:
 - Initial input/output/total tokens:
@@ -41,7 +42,7 @@
 
 ### Repair iterations
 
-| Repair ID | Category | Trigger | Error fingerprint | Requirement IDs | Model/config | Monotonic start | Monotonic end | Duration seconds | Tokens | Status | Sub-prompt/evidence |
+| Repair ID | Category | Trigger | Error fingerprint | Requirement IDs | Model/config | Start ISO/epoch ms | End ISO/epoch ms | Duration seconds | Tokens | Status | Sub-prompt/evidence |
 |---|---|---|---|---|---|---:|---:|---:|---:|---|---|
 | | | | | | | | | | | | |
 
