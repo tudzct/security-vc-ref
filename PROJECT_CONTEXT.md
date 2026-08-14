@@ -24,7 +24,7 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 
 Technical coding conventions and framework rules are routed by `docs/00-context/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
 
-Generic database naming, type, proposal and approval rules are defined in `docs/00-context/DATABASE-SCHEMA.md`; it contains no concrete UC schema. Store each approved table/entity contract under `docs/02-construction/implementation/<UC-ID>/schema-decision.md`. For a later UC, derive and propose its concrete schema from evidence, then wait for approval before entity/migration edits; reuse another UC's concrete decision only when the current prompt explicitly references it and the semantics remain compatible.
+Generic database naming, type, proposal and approval rules are defined in `docs/00-context/DATABASE-SCHEMA.md`; it contains no concrete UC schema. Store each Draft at `docs/02-construction/implementation/<UC-ID>/schema-proposal.md` and each approved table/entity contract at `docs/02-construction/implementation/<UC-ID>/schema-decision.md`. The backend skill must proactively derive a self-contained proposal from the UC, project context, database policy, target source and documented assumptions; sample/reference source is optional and never required. Wait for explicit approval before entity/migration edits; reuse another UC's concrete decision only when the current prompt explicitly references it and the semantics remain compatible.
 
 ## Trust boundaries and invariants
 

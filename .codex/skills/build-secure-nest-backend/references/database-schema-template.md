@@ -1,6 +1,6 @@
 # Standardized database schema proposal
 
-Use this template whenever a UC requires persisted structure that is not explicitly approved in that UC's downstream schema-decision artifact. `docs/00-context/DATABASE-SCHEMA.md` supplies generic conventions only and MUST NOT be treated as a concrete schema. Present the proposal and stop for approval before source or migration edits.
+Use this template whenever a UC requires persisted structure that is not explicitly approved in that UC's downstream schema-decision artifact. `docs/00-context/DATABASE-SCHEMA.md` supplies generic conventions only and MUST NOT be treated as a concrete schema. Save the Draft at `docs/02-construction/implementation/<UC-ID>/schema-proposal.md`, present it and stop for approval before source or migration edits.
 
 ## Evidence and scope
 
@@ -9,6 +9,8 @@ Use this template whenever a UC requires persisted structure that is not explici
 - Existing entities/migrations inspected:
 - New table/change required:
 - Out of scope:
+
+The proposal must be self-contained and must not depend on sample/reference code being present. Derive a recommended default from the UC, project context, database policy and target source; label unsupported values as assumptions for approval instead of asking the user to design the schema from scratch.
 
 ## Naming and entity mapping
 
@@ -54,4 +56,4 @@ State how every user-owned lookup/mutation is scoped. Never infer a cascade or a
 
 List each assumption separately, including types, length/precision, nullability, uniqueness, relationship optionality, ownership, cascade/delete policy, indexes and migration risk. Offer alternatives only when they materially change behavior, integrity, security or deployment.
 
-End with one explicit approval question. After approval, persist the concrete contract only at `docs/02-construction/implementation/<UC-ID>/schema-decision.md`, reference it from the UC prompt/audit, and keep the shared policy generic.
+End with one explicit approval question. After approval, persist the resolved concrete contract at `docs/02-construction/implementation/<UC-ID>/schema-decision.md` with `status: Approved`, approval provenance and timestamp; retain `schema-proposal.md` as review history, reference the decision from the UC prompt/audit, and keep the shared policy generic.
