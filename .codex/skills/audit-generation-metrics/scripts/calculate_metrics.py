@@ -81,8 +81,8 @@ def main(path_string):
     if audit_protocol not in {"fixed", "matched", "cross"}:
         raise ValueError("audit_protocol must be fixed, matched, or cross")
     gate_version = data.get("model_selection_gate_version")
-    if not legacy_pre_gate and gate_version != 2:
-        raise ValueError("model_selection_gate_version must be 2 for new runs; only historical runs may set legacy_pre_gate=true")
+    if not legacy_pre_gate and gate_version not in {2, 3}:
+        raise ValueError("model_selection_gate_version must be 2 or 3 for new runs; only historical runs may set legacy_pre_gate=true")
     if not legacy_pre_gate:
         configuration = data.get("experiment_configuration")
         if not isinstance(configuration, dict):
