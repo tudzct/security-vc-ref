@@ -12,12 +12,12 @@ Các UC baseline trong `docs/01-inception/use-cases/` phải giữ nguyên nội
 $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
 ```
 
-Trước khi sinh artifact, Codex phải hiển thị gate và chờ researcher chọn đúng một mode:
+Với run mới, researcher có thể khai báo toàn bộ security scope, model, replicate, run order và audit protocol một lần trong unified experiment configuration theo `EXPERIMENT-CONFIGURATION-GATE.md`. Trước khi sinh artifact, Codex kích hoạt security scope của UC và yêu cầu đúng một mode:
 
 - `researcher_selected`: researcher cung cấp danh sách SEC ID chính xác.
 - `all_catalog`: lấy đủ 14 SEC đang hoạt động, với A01=7 và A02=7.
 
-Lưu quyết định tại `docs/02-construction/implementation/<UC-ID>/security-point-selection.md`; Codex không được tự mặc định mode.
+Lưu projection tại `docs/02-construction/implementation/<UC-ID>/security-point-selection.md`; projection phải tham chiếu checksum của unified configuration và Codex không được tự mặc định mode.
 
 Kết quả ban đầu:
 
@@ -44,7 +44,7 @@ Codex/AI đề xuất Semgrep/ZAP mapping và tạo hoặc thu thập validation
 
 ## Bước 3 - Sinh source code
 
-Trước khi sinh source, Codex bắt buộc hiển thị gate lựa chọn model từ `docs/00-context/MODEL-SELECTION-GATE.md` nếu chưa có `docs/02-construction/implementation/<UC-ID>/model-selection.md`. Nhà nghiên cứu chọn một cấu hình đầy đủ; Codex không được tự mặc định, suy đoán hoặc ghi `null` cho model yêu cầu.
+Trước khi sinh source, Codex kích hoạt đúng một run assignment từ unified configuration. Nếu chưa có projection hợp lệ tại `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/model-selection.md`, hiển thị gate từ `docs/00-context/MODEL-SELECTION-GATE.md` và dừng. Projection phải giữ đầy đủ model tuple, replicate index, run order và audit protocol; Codex không được tự mặc định, suy đoán hoặc ghi `null` cho model yêu cầu. Việc kích hoạt security scope trước đó không cho phép sửa source.
 
 ```text
 $gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md

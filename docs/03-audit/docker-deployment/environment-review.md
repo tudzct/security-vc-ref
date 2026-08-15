@@ -100,3 +100,49 @@ Append sanitized, timestamped environment reviews here. Do not store `.env` valu
 - Cache policy: retain these verified images and do not prune/update them between UCs in comparison group `security-tools-2026-08-15-002`.
 - Commands/evidence: locked preload script, Docker pull/cache, image RepoDigest/size inspection and bounded running-container query. No secret values or raw application payloads were collected.
 - Next action: begin a fresh UC run using the preloaded comparison-group tools; no further image download should be required unless the local cache is explicitly removed.
+
+### 2026-08-15 12:32:33 +0700 — Codex docker-deployment initialize recheck
+
+- Overall: `PASS` — the existing local Docker configuration remains initialized and Compose interpolation validates successfully; runtime was not started by this initialization.
+- Host: `PASS` — macOS 26.6 on arm64 with approximately 65 GiB free on the repository volume.
+- Repository: `PASS` — opened Git root is `/Users/thiemjason/Documents/Workspace/Projects/security-vibe-coding`; the worktree was clean before this history append.
+- Docker CLI: `PASS` — Docker 29.7.2 is installed.
+- Compose v2: `PASS` — Docker Compose v5.3.1 is installed.
+- Docker daemon: `PASS` — the read-only daemon probe returned server version 29.7.2.
+- Local configuration: `PASS` — the existing `finalsource/.env` was preserved; `MYSQL_PASSWORD` and `JWT_SECRET` pass presence, placeholder-rejection and minimum-length validation. No values were displayed or recorded.
+- Git safety: `PASS` — `finalsource/.env` is ignored and untracked.
+- Compose config: `PASS` — `docker compose --env-file finalsource/.env -f finalsource/compose.yaml config --quiet` completed successfully.
+- Runtime: `NOT_RUN` — initialize mode did not build images or start application or scan containers.
+- Connected sources: `NOT_APPLICABLE` — initialization does not require Figma or Google Sheets access.
+- Commands/evidence: repository status/root/commit, host OS/architecture/disk probes, Docker/Compose version and daemon probes, sanitized required-variable validation, Git ignore/tracking checks and Compose interpolation.
+- Configuration note: Docker Compose uses `finalsource/.env`; `finalsource/be/.env.example` and `finalsource/fe/.env.example` are only for non-Docker local development and must not override Compose networking.
+- Next action: request `$docker-deployment run` when ready to authorize an image build and container startup.
+
+### 2026-08-15 12:36:20 +0700 — Codex docker-deployment run
+
+- Overall: `READY_WITH_WARNINGS` — the authorized Compose build and startup completed; all services are healthy and the UI/API endpoints are reachable.
+- Repository: `WARN` — the pre-existing modified path `docs/03-audit/docker-deployment/environment-review.md` contains the preceding sanitized initialization record and was preserved; no application source or local configuration was changed by this run.
+- Local configuration and Git safety: `PASS` — required values passed sanitized presence, placeholder-rejection and minimum-length validation; `finalsource/.env` remains ignored and untracked.
+- Compose config: `PASS` — interpolation validation completed before startup.
+- Image build: `PASS` — backend NestJS and frontend TypeScript/Vite builds completed successfully; both runtime images were created using cached dependency layers where available.
+- Containers running: `PASS` — `database`, `backend` and `frontend` are running.
+- Healthchecks: `PASS` — all three services report `healthy`.
+- Reachability: `PASS` — frontend `/`, proxied `/api/health`, direct backend `/api/health` and Swagger `/docs` each returned HTTP 200 on the configured local ports.
+- Logs: `WARN` — bounded startup logs contain routine MySQL initialization/TLS/pid-file and unprivileged Nginx read-only-configuration warnings; no startup failure was observed, and downstream health and reachability checks passed.
+- Runtime state: `PASS` — the Compose stack was intentionally left running for researcher use.
+- Commands/evidence: sanitized env/Git checks, Compose config, `up --build -d`, bounded health polling, `ps`, four HTTP status probes and the last 60 log lines per service.
+- Incident log: no deployment incident was recorded because build, startup, health and reachability all succeeded.
+- Next action: use the application at `http://localhost:8080`; stop it when finished with `docker compose --env-file finalsource/.env -f finalsource/compose.yaml down` (without `-v`).
+
+### 2026-08-15 12:39:54 +0700 — Codex docker-deployment initialize security-tools recheck
+
+- Overall: `PASS` — the experiment-batch security-tool preload completed and verified both centrally locked images without starting scan containers or scanning application source.
+- Central lock: `PASS` — `security-tools-2026-08-15-002` remains active; lock checksum is `sha256:c1e05a4d27fb5b4d8507e5663ea1299139eb88dea1e30eaff652bfd0539fb3cd`.
+- Semgrep: `PASS` — `semgrep/semgrep:1.172.0-nonroot` was refreshed through Docker cache/registry and matched the locked RepoDigest; local image size is 430,197,364 bytes.
+- ZAP: `PASS` — `ghcr.io/zaproxy/zaproxy:2.17.0` was refreshed through Docker cache/registry and matched the locked RepoDigest; local image size is 1,163,876,585 bytes.
+- Runtime isolation: `PASS` — no Semgrep or ZAP container is running; no application source was scanned.
+- Application stack: `PASS` — the existing frontend, backend and MySQL containers were preserved and remain healthy.
+- Metrics boundary: preload/pull time is environment preparation and is excluded from generation/repair timing.
+- Cache policy: retain these verified images and do not prune or update them between UCs in comparison group `security-tools-2026-08-15-002`.
+- Commands/evidence: locked preload script, Docker pull/cache, RepoDigest and size verification, lock checksum and bounded running-container inspection.
+- Next action: use `$post-repair-security-scan` only after a UC audit/repair loop reaches its terminal state and its SR tool-support mapping is researcher-approved.

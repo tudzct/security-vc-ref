@@ -1,6 +1,6 @@
 # Security point selection gate
 
-Run this gate before generating a security resource or security coding prompt. The researcher must explicitly select exactly one mode; Codex must not infer or default it.
+Run this logical gate before generating a security resource or security coding prompt. For new runs, read the researcher decision from a Confirmed unified configuration governed by `EXPERIMENT-CONFIGURATION-GATE.md`; Codex must not infer or default it. The researcher may still supply the decision interactively when creating that configuration.
 
 ## Option 1 - `researcher_selected`
 
@@ -35,9 +35,11 @@ category_totals:
 researcher: <name or stable team identifier>
 decided_at: <ISO-8601 timestamp>
 catalog_revision: <path/revision or checksum>
+configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
+configuration_checksum: sha256:<checksum>
 ---
 ```
 
-For `all_catalog`, include all 14 active IDs and require totals A01=7, A02=7, overall=14. For `researcher_selected`, derive totals only from the explicit A01/A02 list. Reject A03 IDs for new runs, missing researcher identity, decision time, mode, IDs, invalid IDs, duplicates or inconsistent totals. Historical A03 artifacts remain read-only and must not be mixed into new comparison groups.
+For `all_catalog`, include all 14 active IDs and require totals A01=7, A02=7, overall=14. For `researcher_selected`, derive totals only from the explicit A01/A02 list. Reject A03 IDs for new runs, missing researcher identity, decision time, mode, IDs, invalid IDs, duplicates or inconsistent totals. Historical A03 artifacts remain read-only and must not be mixed into new comparison groups. The projection and unified configuration must agree exactly for researcher, mode, SEC IDs, category totals, catalog revision and decision time.
 
 Never compare or aggregate runs from different selection modes as one experimental group unless the methodology explicitly models selection mode as an independent variable.

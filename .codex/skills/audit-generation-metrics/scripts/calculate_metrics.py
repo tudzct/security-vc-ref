@@ -2,6 +2,7 @@
 """Validate and calculate deterministic use-case generation audit metrics."""
 
 import json
+import re
 import statistics
 import sys
 from datetime import datetime
@@ -68,20 +69,32 @@ def validate_model(model, field, allow_same=False, enforce_selection=True):
 def main(path_string):
     path = Path(path_string)
     data = json.loads(path.read_text(encoding="utf-8"))
+    legacy_pre_gate = data.get("legacy_pre_gate") is True
 
     replicate_index = data.get("replicate_index")
     if not isinstance(replicate_index, int) or isinstance(replicate_index, bool) or replicate_index < 1:
         raise ValueError("replicate_index must be a positive integer")
     run_order = data.get("run_order")
-    if run_order is not None and (not isinstance(run_order, int) or isinstance(run_order, bool) or run_order < 1):
-        raise ValueError("run_order must be a positive integer or null")
+    if not legacy_pre_gate and (not isinstance(run_order, int) or isinstance(run_order, bool) or run_order < 1):
+        raise ValueError("run_order must be a positive integer for gate-version-2 runs")
     audit_protocol = data.get("audit_protocol")
     if audit_protocol not in {"fixed", "matched", "cross"}:
         raise ValueError("audit_protocol must be fixed, matched, or cross")
-    legacy_pre_gate = data.get("legacy_pre_gate") is True
     gate_version = data.get("model_selection_gate_version")
-    if not legacy_pre_gate and gate_version != 1:
-        raise ValueError("model_selection_gate_version must be 1 for new runs; only historical runs may set legacy_pre_gate=true")
+    if not legacy_pre_gate and gate_version != 2:
+        raise ValueError("model_selection_gate_version must be 2 for new runs; only historical runs may set legacy_pre_gate=true")
+    if not legacy_pre_gate:
+        configuration = data.get("experiment_configuration")
+        if not isinstance(configuration, dict):
+            raise ValueError("experiment_configuration must be an object for gate-version-2 runs")
+        for field in ("configuration_id", "comparison_group_id", "researcher_id", "artifact", "run_projection"):
+            required_text(configuration.get(field), f"experiment_configuration.{field}")
+        checksum = required_text(configuration.get("checksum"), "experiment_configuration.checksum")
+        if re.fullmatch(r"sha256:[0-9a-f]{64}", checksum.lower()) is None:
+            raise ValueError("experiment_configuration.checksum must be a complete SHA-256 checksum")
+        run_id = required_text(data.get("run_id"), "run_id")
+        if run_id not in configuration["run_projection"]:
+            raise ValueError("experiment_configuration.run_projection must identify run_id")
     _, generation_id, generation_effort, generation_mode = validate_model(
         data.get("generation_model"), "generation_model", enforce_selection=not legacy_pre_gate
     )

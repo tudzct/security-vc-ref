@@ -14,7 +14,7 @@ Avoid education-context role labels. Use **research environment** for the machin
 
 ## Research objective
 
-This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen and the researcher must approve tool support for every SR. Model configuration is an independent variable: every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Security is scored once on final repaired source using approved Semgrep/ZAP evidence; no competing first-pass security score is exported.
+This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen and the researcher must approve tool support for every SR. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Security is scored once on final repaired source using approved Semgrep/ZAP evidence; no competing first-pass security score is exported.
 
 `resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors; the counted correctness outcomes are security `met`, `unmet` and `not_evaluable`.
 
@@ -71,11 +71,15 @@ docs/02-construction/security-resources/  threat/control/acceptance mappings
 docs/02-construction/coding-prompts/      Prompts A-F
 docs/02-construction/implementation/      plans, state and logs
   <UC-ID>/security-point-selection.md     researcher SEC-scope decision
+  <UC-ID>/runs/<RUN-ID>/model-selection.md run-specific model projection
   <UC-ID>/sr-tool-support.json            machine-readable mapping gate
   <UC-ID>/sr-tool-support-approval.md     human analysis and sign-off
 docs/03-audit/                 review/build/runtime evidence, no test cases
 docs/05-experiments/           research run manifests
+  configurations/              unified comparison-group configurations
 templates/                     repeatable artifact templates
+  experiment-configuration.template.json
+  model-selection.template.md
   security-point-selection.template.md
   sr-tool-support-approval.template.md
 security-tools/                pinned Semgrep/ZAP policy and validation evidence

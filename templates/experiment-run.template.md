@@ -3,6 +3,8 @@
 ## Identification
 
 - Run ID:
+- Unified experiment configuration ID/path/checksum:
+- Comparison group ID and researcher ID:
 - Id / Use case ID:
 - Tên use case / Use case name:
 - Replicate index and run order:
@@ -11,7 +13,8 @@
 - Security-point selection artifact:
 - Input-bundle/code revision:
 - Confirmed model-selection artifact:
-- Model-selection gate version: `1`
+- Run-specific model-selection projection:
+- Model-selection gate version: `2`
 - Generation model requested label:
 - Generation requested model ID / reasoning effort / reasoning mode:
 - Generation effective model ID / snapshot / reasoning effort:

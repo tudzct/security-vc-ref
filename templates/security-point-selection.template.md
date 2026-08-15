@@ -11,6 +11,8 @@ category_totals:
 researcher: <stable researcher identifier>
 decided_at: <ISO-8601 timestamp>
 catalog_revision: <catalog path>@sha256:<checksum>
+configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
+configuration_checksum: sha256:<checksum>
 ---
 
 # <UC-ID> Security-Point Selection
@@ -21,6 +23,7 @@ catalog_revision: <catalog path>@sha256:<checksum>
 - **Researcher:** `<stable researcher identifier>`
 - **Thời điểm quyết định:** `<ISO-8601 timestamp>`
 - **Catalog revision:** `<path and checksum>`
+- **Experiment configuration:** `<path and checksum>`
 
 ## Danh sách SEC đã chọn
 

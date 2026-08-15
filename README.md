@@ -101,8 +101,8 @@ Skill sẽ tự động:
 
 1. Đọc use case, `PROJECT_CONTEXT.md`, quy tắc dự án và technical stack.
 2. Đọc đúng Figma/Google Sheets được tham chiếu nếu có.
-3. Dừng tại security-point selection gate để researcher chọn `researcher_selected` hoặc `all_catalog`; Codex không tự chọn mode.
-4. Sinh `security-point-selection.md` từ template và khóa danh sách active A01/A02 SEC; mỗi yêu cầu tương ứng 1 điểm.
+3. Tạo hoặc đọc unified experiment configuration chứa researcher, security scope, audit protocol và các run assignment; researcher chỉ cần nhập các quyết định này một lần.
+4. Kích hoạt logical gate 1, sinh `security-point-selection.md` projection kèm checksum cấu hình và khóa danh sách active A01/A02 SEC; mỗi yêu cầu tương ứng 1 điểm. Bước này chưa cho phép sửa source.
 5. Sinh security resource theo `format_security`.
 6. Codex/AI đề xuất Semgrep/ZAP mapping và tạo hoặc thu thập sanitized validation evidence trong Draft tool-support artifacts.
 7. Dừng để researcher phân tích và phê duyệt SR tool support.
@@ -122,6 +122,7 @@ docs/02-construction/implementation/UC-001/security-point-selection.md
 docs/02-construction/implementation/UC-001/sr-tool-support.json
 docs/02-construction/implementation/UC-001/sr-tool-support-approval.md
 docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+docs/05-experiments/configurations/<CONFIG-ID>.json
 ```
 
 ### 3.1 Vai trò tại SR Tool-Support Approval
@@ -544,13 +545,13 @@ Nếu telemetry thời gian/token hoặc bằng chứng không có, hệ thống
 
 ### So sánh Sol Light, Luna và Terra
 
-Trước mỗi run, chọn model trong Codex và ghi cấu hình vào audit input:
+Trước batch, khai báo model, replicate, `run_order` và audit protocol trong unified configuration. Ngay trước khi sửa source, kích hoạt logical gate 2 cho đúng `run_id` và tạo projection tại `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/model-selection.md`:
 
 | Nhãn nghiên cứu | Model ID | Reasoning effort |
 |---|---|---|
 | Sol Light | `gpt-5.6-sol` | `low` |
-| Luna | `gpt-5.6-luna` | Giá trị được chọn rõ ràng |
-| Terra | `gpt-5.6-terra` | Giá trị được chọn rõ ràng |
+| Luna Medium | `gpt-5.6-luna` | `medium` |
+| Terra Medium | `gpt-5.6-terra` | `medium` |
 
 Mỗi model phải bắt đầu từ cùng use case, prompt đã duyệt và clean source baseline. Không để Terra tiếp tục sửa source do Sol sinh hoặc ngược lại. Mỗi tổ hợp UC × model × effort × lần lặp có `run_id` riêng.
 

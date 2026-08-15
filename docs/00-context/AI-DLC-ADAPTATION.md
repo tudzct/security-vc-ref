@@ -16,7 +16,7 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
    - Prompt F: ngữ cảnh triển khai
    ↓ nhà nghiên cứu xem và phê duyệt
 3. SOURCE CODE
-   - gate chọn model bắt buộc trước khi sửa source
+   - kích hoạt run/model bắt buộc trước khi sửa source
    - finalsource/fe
    - finalsource/be
    ↓
@@ -25,6 +25,8 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
    - tạo sub-prompt khi có lỗi
    - sửa tối thiểu và audit lại
 ```
+
+Unified experiment configuration nằm phía trên quy trình và được nhập một lần. Logical gate 1 chỉ kích hoạt security scope để tạo Prompt E; logical gate 2 chỉ kích hoạt một `run_id` sau khi prompt/schema đã được duyệt. Không có source mutation giữa hai mốc này.
 
 ## Bốn thành phần cốt lõi
 
@@ -48,10 +50,10 @@ SAST/DAST của bên thứ ba, khi được researcher phê duyệt và cấu h�
 
 ## Các điểm nhà nghiên cứu cần quyết định
 
-1. Chọn mode điểm bảo mật và, với `researcher_selected`, danh sách SEC ID trước khi sinh security resource.
+1. Xác nhận unified experiment configuration; security scope được kích hoạt trước khi sinh security resource.
 2. Phê duyệt security coding prompt trước khi sinh source code.
 3. Quyết định khi yêu cầu còn mơ hồ hoặc việc sửa lỗi phải thay đổi nghiệp vụ, API, schema hay chính sách bảo mật.
-4. Chọn cấu hình model đầy đủ tại gate trước mỗi run sinh source.
+4. Kích hoạt cấu hình model/replicate/run order đầy đủ của đúng run trước khi sinh source. Các assignment có thể được nhập một lần từ đầu nhưng chỉ run đang kích hoạt mới được phép sửa source.
 
 ## Những phần không sử dụng trong nghiên cứu
 
