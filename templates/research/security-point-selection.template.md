@@ -35,6 +35,6 @@ configuration_checksum: sha256:<checksum>
 
 ## Xác nhận phạm vi
 
-`researcher_selected` phải giữ nguyên chính xác danh sách researcher cung cấp và ghi mọi active SEC không được chọn là excluded by researcher selection. `all_catalog` phải chứa đủ 14 active SEC với A01=7, A02=7 và overall=14. Không chọn A03 cho run mới.
+`researcher_selected` phải giữ nguyên chính xác danh sách researcher cung cấp và ghi mọi active SEC không được chọn là excluded by researcher selection. `all_catalog` phải chứa đủ 48 active SEC với A01=22, A02=26 và overall=48. Không chọn A03 cho run mới.
 
 Danh sách và denominator này được đóng băng trước khi sinh security resource hoặc source code.

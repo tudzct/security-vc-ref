@@ -11,10 +11,10 @@ Security vibe coding là công cụ nghiên cứu quy trình sinh mã nguồn t�
 | Hiểu sản phẩm nghiên cứu trong 5 phút | Phần này và `PROJECT_CONTEXT.md` |
 | Chuẩn bị máy mới | `CODEX_SETUP_GUIDE.md`, rồi gửi prompt Setup Review có sẵn trong đó |
 | Hiểu component, luồng dữ liệu và ranh giới evaluator | `ARCHITECTURE.md` |
-| Vận hành từng UC | `docs/00-context/FILE-DRIVEN-WORKFLOW.md` và các lệnh trong README này |
-| Thiết kế comparison group/run | `docs/00-context/EXPERIMENT-CONFIGURATION-GATE.md` |
-| Hiểu artifact canonical và file nào chỉ là view | `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` |
-| Chạy/đọc Semgrep–ZAP | `docs/00-context/SECURITY-TOOL-EVALUATION.md` |
+| Vận hành từng UC | `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md` và các lệnh trong README này |
+| Thiết kế comparison group/run | `docs/00-context/workflow/gates/EXPERIMENT-CONFIGURATION-GATE.md` |
+| Hiểu artifact canonical và file nào chỉ là view | `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` |
+| Chạy/đọc Semgrep–ZAP | `docs/00-context/security/SECURITY-TOOL-EVALUATION.md` |
 
 Sau khi clone:
 
@@ -176,7 +176,7 @@ Tool báo `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_find
 - Prompt A-D có giữ đúng nghiệp vụ và contract trong UC/Technical Report không.
 - Prompt A–D có đúng API, UI và flow không.
 - Prompt E chỉ chứa active A01/A02 SR đã được đóng băng và không chứa evaluator rule IDs.
-- Mỗi Security Requirement có SR ID, Catalog ID, 1 điểm và tiêu chí đánh giá rõ ràng.
+- Mỗi Security Requirement có SR ID, canonical SEC ID, source mapping/link, 1 điểm và tiêu chí đánh giá rõ ràng.
 - Các yêu cầu không áp dụng có lý do `not_applicable` hợp lý.
 - Tổng điểm bảo mật đã được khóa trước khi sinh code.
 - Không còn quyết định quan trọng chưa giải quyết.
@@ -434,9 +434,10 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 - `PROJECT_CONTEXT.md` — ngữ cảnh và ràng buộc toàn dự án.
 - `CODEX_SETUP_GUIDE.md` — setup/review checklist cho clone hoặc research environment mới.
 - `ARCHITECTURE.md` — component, luồng dữ liệu, artifact và ranh giới evaluator.
-- `docs/00-context/FILE-DRIVEN-WORKFLOW.md` — workflow dựa trên file.
-- `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` — canonical JSON, on-demand views và context routing.
-- `docs/00-context/SECURITY-TOOL-EVALUATION.md` — policy, coverage và semantics của evaluator độc lập.
-- `docs/00-context/AI-DLC-ADAPTATION.md` — AI-DLC rút gọn cho nghiên cứu.
-- `docs/00-context/OWASP-2025-SECURITY-SCORING.md` — active A01/A02 catalog, cách tính điểm và các dòng A03 lịch sử.
+- `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md` — workflow dựa trên file.
+- `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` — canonical JSON, on-demand views và context routing.
+- `docs/00-context/security/SECURITY-TOOL-EVALUATION.md` — policy, coverage và semantics của evaluator độc lập.
+- `docs/00-context/workflow/AI-DLC-ADAPTATION.md` — AI-DLC rút gọn cho nghiên cứu.
+- `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` — nguồn canonical để AI đọc và sinh/audit SR.
+- `docs/00-context/security/OWASP-2025-SECURITY-SCORING.md` — projection dễ đọc dành cho researcher; không dùng làm machine input.
 - `docs/05-experiments/METRICS-SCHEMA.md` — schema dữ liệu thực nghiệm.

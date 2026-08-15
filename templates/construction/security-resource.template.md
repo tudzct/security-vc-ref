@@ -15,7 +15,7 @@ experiment_configuration_checksum: sha256:<checksum>
 
 ## Security Requirements
 
-Repeat the following block for every gate-selected requirement. In `all_catalog` mode this means all 14 active A01/A02 SEC; do not invent UC behavior for a non-triggering criterion.
+Repeat the following block for every gate-selected requirement. In `all_catalog` mode this means all 48 active A01/A02 SEC; do not invent UC behavior for a non-triggering criterion.
 
 ### Security Requirement: [Tên Lỗ Hổng / Vulnerability or Control Name]
 
@@ -23,14 +23,17 @@ Repeat the following block for every gate-selected requirement. In `all_catalog`
 
 **OWASP category:** `[A01:2025 / A02:2025]`
 
-**Catalog ID:** `[A01-AC-NN / A02-CF-NN]`
-
 **SEC ID:** `[SEC-A01-NN / SEC-A02-NN]`
 
 **Source mappings:**
 
 - `[Standard/project, exact version and control/section ID]`
 - `[Official URL]`
+
+**Source URLs:**
+
+- `[Primary official URL copied from the canonical catalog]`
+- `[Additional official URL when applicable]`
 
 **Security point:** `1`
 
@@ -67,8 +70,8 @@ Freeze this table before source generation. One selected SEC instantiated as an 
 
 ## Unselected catalog items and rationale
 
-| SEC ID | Catalog ID | Exclusion basis / applicability note |
-|---|---|---|
+| SEC ID | Exclusion basis / applicability note |
+|---|---|
 
 In `researcher_selected` mode, record every unselected active A01/A02 SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
 

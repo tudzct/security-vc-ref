@@ -12,10 +12,10 @@ Các UC baseline trong `docs/01-inception/use-cases/` phải giữ nguyên nội
 $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
 ```
 
-Với run mới, researcher có thể khai báo toàn bộ security scope, model, replicate, run order và audit protocol một lần trong unified experiment configuration theo `EXPERIMENT-CONFIGURATION-GATE.md`. Trước khi sinh artifact, Codex kích hoạt security scope của UC và yêu cầu đúng một mode:
+Với run mới, researcher có thể khai báo toàn bộ security scope, model, replicate, run order và audit protocol một lần trong unified experiment configuration theo `gates/EXPERIMENT-CONFIGURATION-GATE.md`. Trước khi sinh artifact, Codex kích hoạt security scope của UC và yêu cầu đúng một mode:
 
 - `researcher_selected`: researcher cung cấp danh sách SEC ID chính xác.
-- `all_catalog`: lấy đủ 14 SEC đang hoạt động, với A01=7 và A02=7.
+- `all_catalog`: lấy đủ 48 SEC đang hoạt động, với A01=22 và A02=26.
 
 Lưu receipt tại `docs/02-construction/implementation/<UC-ID>/security-scope-activation.json`; receipt tham chiếu checksum configuration và scope được resolve trực tiếp từ configuration.
 
@@ -52,7 +52,7 @@ Code được lưu trong `finalsource/fe` và `finalsource/be`. Skill tự chọ
 
 Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu phát hiện lỗi, hệ thống tạo sub-prompt trong `docs/02-construction/implementation/UC-001/sub-prompts/`, sửa tối thiểu và audit lại.
 
-Sau khi có initial metrics và ghi nhận mọi repair, mọi UC sinh FE/BE phải qua cổng runtime Docker: rebuild image từ source hiện tại, start stack, xác minh riêng container/healthcheck/reachability, rồi smoke-check trigger, main flow, success và exception theo UC mà không tạo test case. Image cũ, migration chưa áp dụng, runtime prerequisite còn thiếu hoặc flow chưa có bằng chứng làm run ở trạng thái non-terminal; lỗi có bằng chứng quay lại repair bằng sub-prompt mới. Chỉ sau khi runtime gate đạt mới đóng băng hash `finalsource/` và finalize canonical audit JSON. Markdown được tạo bằng `$render-experiment-report` khi researcher/reviewer yêu cầu, không phải completion evidence. Semgrep/ZAP là pipeline độc lập chạy sau đó theo `SECURITY-TOOL-EVALUATION.md`, tạo canonical `evaluation-summary.json` và không kích hoạt repair; `$render-security-evaluation` chỉ tạo view Markdown on demand.
+Sau khi có initial metrics và ghi nhận mọi repair, mọi UC sinh FE/BE phải qua cổng runtime Docker: rebuild image từ source hiện tại, start stack, xác minh riêng container/healthcheck/reachability, rồi smoke-check trigger, main flow, success và exception theo UC mà không tạo test case. Image cũ, migration chưa áp dụng, runtime prerequisite còn thiếu hoặc flow chưa có bằng chứng làm run ở trạng thái non-terminal; lỗi có bằng chứng quay lại repair bằng sub-prompt mới. Chỉ sau khi runtime gate đạt mới đóng băng hash `finalsource/` và finalize canonical audit JSON. Markdown được tạo bằng `$render-experiment-report` khi researcher/reviewer yêu cầu, không phải completion evidence. Semgrep/ZAP là pipeline độc lập chạy sau đó theo `../security/SECURITY-TOOL-EVALUATION.md`, tạo canonical `evaluation-summary.json` và không kích hoạt repair; `$render-security-evaluation` chỉ tạo view Markdown on demand.
 
 UC bất biến quyết định hành vi; checksum-valid frozen Figma dataset quyết định toàn bộ hình thức UI. Không có researcher UI-mapping gate. Codex tự reconstruct toàn bộ component tree/assets/hierarchy; node có hành vi trong UC là functional, node chỉ có trong Figma vẫn phải render nhưng không được tự phát minh navigation/API. Nếu UC yêu cầu control/state không có trong frame, Codex được tự đặt control tối thiểu bằng hierarchy/design tokens gần nhất và ghi rõ visual inference downstream; chỉ dừng khi dataset thiếu/hỏng hoặc có xung đột nghiệp vụ, authorization, API hay schema.
 

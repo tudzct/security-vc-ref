@@ -5,7 +5,7 @@ description: Render a researcher-readable Markdown report deterministically from
 
 # Render security evaluation
 
-Read `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` and resolve exactly one `docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json`. Do not load raw scanner output, source, generation reports or Docker history unless the researcher separately requests interpretation.
+Read `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` and resolve exactly one `docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json`. Do not load raw scanner output, source, generation reports or Docker history unless the researcher separately requests interpretation.
 
 Run:
 

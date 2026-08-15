@@ -90,7 +90,12 @@ For every applicable requirement, use this exact format:
 
 **OWASP category:** `[A01:2025 / A02:2025]`
 
-**Catalog ID:** `[A01-AC-NN / A02-CF-NN]`
+**SEC ID:** `[SEC-A01-NN / SEC-A02-NN]`
+
+**Source mappings and URLs:**
+
+- `[Exact standard/version/control mapping]`
+- `[Primary official URL]`
 
 **Security point:** `1`
 

@@ -5,7 +5,7 @@ description: Independently evaluate frozen final source/runtime for OWASP Top 10
 
 # Run Independent Final-source Security Evaluation
 
-Read `AGENTS.md`, `PROJECT_CONTEXT.md`, `docs/00-context/SECURITY-TOOL-EVALUATION.md`, the approved comparison-group evaluation policy, `security-tools/compose.security-scan.yaml` and `references/result-contract.md`.
+Read `AGENTS.md`, `PROJECT_CONTEXT.md`, `docs/00-context/security/SECURITY-TOOL-EVALUATION.md`, the approved comparison-group evaluation policy, `security-tools/compose.security-scan.yaml` and `references/result-contract.md`.
 
 1. Require the generation/audit/repair workflow to be terminal: `completed`, `completed_with_unresolved` or `blocked_recorded`. Require its recorded final source hash. Reject active or ambiguous generation state.
 2. Require an Approved policy under `security-tools/evaluation-policies/`. Validate A01/A02-only scope, comparison-group identity, researcher decision, pinned central version lock, policy checksums, rule allowlists, classification mappings and explicit coverage limitations. This policy is evaluator input only and must not be linked from a UC security resource or coding prompt.

@@ -19,9 +19,9 @@ For a fresh clone, use one authoritative reading path:
 1. `README.md` is the researcher-facing landing page and command index.
 2. `CODEX_SETUP_GUIDE.md` performs environment/setup review without source generation.
 3. `ARCHITECTURE.md` explains components, gates, data flow and evaluator isolation.
-4. `docs/00-context/FILE-DRIVEN-WORKFLOW.md` governs per-UC operation.
-5. `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` identifies canonical JSON versus disposable Markdown views.
-6. `docs/00-context/SECURITY-TOOL-EVALUATION.md` governs post-repair evaluation.
+4. `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md` governs per-UC operation.
+5. `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` identifies canonical JSON versus disposable Markdown views.
+6. `docs/00-context/security/SECURITY-TOOL-EVALUATION.md` governs post-repair evaluation.
 
 Do not require a new researcher to read every skill or historical artifact. Route each operation to the smallest canonical file set.
 
@@ -33,7 +33,7 @@ This is an experimental secure vibe-coding workbench. It extends the two-phase u
 
 ## Simplified AI-DLC
 
-The research uses only four components: (1) use-case input, (2) security coding prompt generation, (3) source-code generation, and (4) audit plus targeted repair sub-prompts. Details are in `docs/00-context/AI-DLC-ADAPTATION.md`.
+The research uses only four components: (1) use-case input, (2) security coding prompt generation, (3) source-code generation, and (4) audit plus targeted repair sub-prompts. Details are in `docs/00-context/workflow/AI-DLC-ADAPTATION.md`.
 
 The two researcher-facing commands are file-based: `$gen-coding-prompt <use-case.md>` produces a security resource and persistent security-coding-prompt; `$gen-source-code <security-coding-prompt.md>` implements and audits it. Neither command relies on manually pasted prompt content or prior chat history.
 
@@ -41,7 +41,7 @@ The two researcher-facing commands are file-based: `$gen-coding-prompt <use-case
 
 Semgrep/ZAP do not define or approve Prompt E SRs and are not part of generation. Generation components must not read evaluator rules, fixtures, policies or findings. Prompt/source generation is gated only by researcher decisions for experiment configuration, security scope, prompt, model assignment and any schema/API/authorization ambiguity.
 
-The evaluator runs only after audit/repair is terminal and `finalsource/` is frozen. Its comparison-group policy, tool versions, rule allowlists, targets and mappings are governed by `docs/00-context/SECURITY-TOOL-EVALUATION.md`. Results describe detected A01/A02 findings and coverage. Absence of a finding never proves an SR is met or that the system is vulnerability-free; findings cannot trigger repair in the same run.
+The evaluator runs only after audit/repair is terminal and `finalsource/` is frozen. Its comparison-group policy, tool versions, rule allowlists, targets and mappings are governed by `docs/00-context/security/SECURITY-TOOL-EVALUATION.md`. Results describe detected A01/A02 findings and coverage. Absence of a finding never proves an SR is met or that the system is vulnerability-free; findings cannot trigger repair in the same run.
 
 For batch experiments, `$docker-deployment initialize security-tools` may preload the locked Semgrep/ZAP images once before timed UC runs. Preloading is environment preparation: verify exact RepoDigests from the central lock, retain images in Docker cache, exclude pull time from generation/repair metrics, and never prune/update images inside the comparison group. Containers remain disposable per scan; cached images are not deleted by `docker run --rm` or ordinary `docker compose down`.
 
@@ -56,9 +56,9 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 - API prefix: `/api`; success envelope `{ success, message, data }`; errors are centrally normalized as `{ success: false, statusCode, message, timestamp, path }` without internal details. For every immutable UC, preserve its HTTP status, business payload fields and safe message while automatically adapting raw response examples to these envelopes in downstream prompts/source. This approved normalization is project-wide and does not require repeated user confirmation; only a conflict in status, fields or message semantics requires a decision.
 - Domain: users own accounts, bills and goals; accounts own transactions; categories classify transactions and goals.
 
-Technical coding conventions and framework rules are routed by `docs/00-context/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
+Technical coding conventions and framework rules are routed by `docs/00-context/engineering/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
 
-Generic database naming, type, proposal and approval rules are defined in `docs/00-context/DATABASE-SCHEMA.md`; it contains no concrete UC schema. For new runs, store the Draft and its later approval in one `docs/02-construction/implementation/<UC-ID>/schema.json`; historical proposal/decision Markdown pairs remain read-only evidence. The backend skill must proactively derive a self-contained proposal from the UC, project context, database policy, target source and documented assumptions; sample/reference source is optional and never required. Wait for explicit approval before entity/migration edits; reuse another UC's concrete decision only when the current prompt explicitly references it and the semantics remain compatible.
+Generic database naming, type, proposal and approval rules are defined in `docs/00-context/engineering/DATABASE-SCHEMA.md`; it contains no concrete UC schema. For new runs, store the Draft and its later approval in one `docs/02-construction/implementation/<UC-ID>/schema.json`; historical proposal/decision Markdown pairs remain read-only evidence. The backend skill must proactively derive a self-contained proposal from the UC, project context, database policy, target source and documented assumptions; sample/reference source is optional and never required. Wait for explicit approval before entity/migration edits; reuse another UC's concrete decision only when the current prompt explicitly references it and the semantics remain compatible.
 
 ## Trust boundaries and invariants
 

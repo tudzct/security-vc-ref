@@ -5,7 +5,7 @@ description: Render a researcher-readable Markdown report deterministically from
 
 # Render experiment report
 
-Read `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md`. Resolve exactly one finalized `docs/05-experiments/<UC-ID>/<RUN-ID>.json`; do not load source, prompts, Figma, Docker history or evaluator raw output unless the researcher separately requests interpretation.
+Read `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md`. Resolve exactly one finalized `docs/05-experiments/<UC-ID>/<RUN-ID>.json`; do not load source, prompts, Figma, Docker history or evaluator raw output unless the researcher separately requests interpretation.
 
 Run:
 

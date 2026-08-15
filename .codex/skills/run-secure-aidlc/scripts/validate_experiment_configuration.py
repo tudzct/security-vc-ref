@@ -6,7 +6,26 @@ import re
 import sys
 from pathlib import Path
 
-ACTIVE_SEC_IDS = {*(f"SEC-A01-{i:02d}" for i in range(1, 8)), *(f"SEC-A02-{i:02d}" for i in range(1, 8))}
+CATALOG_RELATIVE_PATH = "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json"
+CATALOG_PATH = Path(__file__).resolve().parents[4] / CATALOG_RELATIVE_PATH
+
+
+def load_active_sec_ids():
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    requirements = catalog.get("requirements")
+    if not isinstance(requirements, list) or not requirements:
+        raise ValueError("canonical security catalog must contain requirements")
+    sec_ids = [item.get("sec_id") for item in requirements if isinstance(item, dict)]
+    if len(sec_ids) != len(requirements) or any(not isinstance(value, str) for value in sec_ids):
+        raise ValueError("every canonical catalog requirement must have a string sec_id")
+    if len(sec_ids) != len(set(sec_ids)):
+        raise ValueError("canonical security catalog contains duplicate sec_id values")
+    if any(not value.startswith(("SEC-A01-", "SEC-A02-")) for value in sec_ids):
+        raise ValueError("canonical security catalog contains an out-of-scope SEC ID")
+    return frozenset(sec_ids)
+
+
+ACTIVE_SEC_IDS = load_active_sec_ids()
 EFFORTS = {"none", "low", "medium", "high", "xhigh", "max"}
 MODES = {"standard", "pro"}
 PROTOCOLS = {"fixed", "matched", "cross"}
@@ -53,8 +72,8 @@ def validate(path):
     for field in ("configuration_id", "comparison_group_id", "researcher_id", "decided_at"):
         text(data.get(field), field)
     catalog = text(data.get("catalog_revision"), "catalog_revision")
-    if re.search(r"@sha256:[0-9a-f]{64}$", catalog.lower()) is None:
-        fail("catalog_revision must end with a complete SHA-256 checksum")
+    if not catalog.startswith(f"{CATALOG_RELATIVE_PATH}@sha256:") or re.search(r"@sha256:[0-9a-f]{64}$", catalog.lower()) is None:
+        fail("catalog_revision must reference the canonical JSON catalog and end with a complete SHA-256 checksum")
     audit = data.get("audit_design")
     if not isinstance(audit, dict) or audit.get("protocol") not in PROTOCOLS:
         fail("audit_design.protocol must be fixed, matched, or cross")
@@ -81,7 +100,7 @@ def validate(path):
         if not set(selected) <= ACTIVE_SEC_IDS:
             fail(f"{prefix}.selected_sec_ids contains inactive or invalid IDs")
         if scope["selection_mode"] == "all_catalog" and set(selected) != ACTIVE_SEC_IDS:
-            fail(f"{prefix} all_catalog must contain all 14 active SEC IDs")
+            fail(f"{prefix} all_catalog must contain all {len(ACTIVE_SEC_IDS)} active SEC IDs")
         a01 = sum(value.startswith("SEC-A01-") for value in selected)
         expected = {"A01": a01, "A02": len(selected) - a01, "overall": len(selected)}
         if scope.get("category_totals") != expected:

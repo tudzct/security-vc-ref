@@ -28,7 +28,7 @@ One configuration identifies a comparison group and contains:
 
 ## Logical gate 1 — security scope activation
 
-Before generating the security resource or Prompt E, validate the selected UC's `security_scope` entry. It must contain `researcher_selected` plus exact active A01/A02 SEC IDs, or `all_catalog` plus all 14 active IDs. Freeze the catalog checksum and project the decision to:
+Before generating the security resource or Prompt E, validate the selected UC's `security_scope` entry. It must contain `researcher_selected` plus exact active A01/A02 SEC IDs, or `all_catalog` plus all 48 active IDs (A01=22, A02=26). Freeze the canonical JSON catalog checksum and project the decision to:
 
 ```text
 docs/02-construction/implementation/<UC-ID>/security-scope-activation.json

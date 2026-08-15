@@ -5,7 +5,7 @@ description: Record generation and repair telemetry plus model, time, token, man
 
 # Audit Generation Metrics
 
-Read `PROJECT_CONTEXT.md`, `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md`, the approved use case, parent prompt, active security-resource entries, current code/diff and `references/metric-rubric.md`. For repair, also read the repair contract. Load connected/Figma evidence only when an active requirement needs it. Canonical run JSON is the only required output.
+Read `PROJECT_CONTEXT.md`, `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md`, the approved use case, parent prompt, active security-resource entries, current code/diff and `references/metric-rubric.md`. For repair, also read the repair contract. Load connected/Figma evidence only when an active requirement needs it. Canonical run JSON is the only required output.
 
 ## Record generation and repair evidence
 
@@ -17,7 +17,7 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md`, 
 6. Score UI accuracy and flow accuracy as supporting metadata only. Mark N/A when the UC has no UI or executable flow evidence.
    For generated FE/BE, enumerate every immutable-UC trigger, transition, backend decision, success postcondition and exception checkpoint. Do not mark a route as satisfying a trigger when the UC requires a visible control on another page. When a UC checkpoint has no Figma component/frame, audit the AI's smallest token-consistent visual inference rather than requiring a UI-mapping approval; require researcher QA only for a material behavioral, authorization, API or schema conflict. Before terminal finalization, require post-generation Docker evidence built from current source for all evaluable checkpoints; an unapplied migration, missing runtime account/precondition or stale image must remain a blocker rather than receiving assumed flow credit. Every post-generation correction is a separately timed/counted repair sub-prompt.
 7. Score UC complexity before observing outcome where possible. Capture three manual estimates independently; do not average estimates that have not been supplied by experts.
-8. Read `docs/00-context/SECURITY-POINT-SELECTION-GATE.md`, the persisted selection artifact and `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. Verify the active A01/A02 selection mode, IDs and totals match Prompt E; each SR is one point. Reject A03 for new runs. Do not add requirements after seeing the generated result.
+8. Read `docs/00-context/workflow/gates/SECURITY-POINT-SELECTION-GATE.md`, the persisted selection artifact and the canonical `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json`. Do not use the researcher-facing Markdown projection as machine input. Verify the active A01/A02 selection mode, IDs and totals match Prompt E; each SR is one point. Reject A03 for new runs. Do not add requirements after seeing the generated result.
 9. Use source/configuration/build/runtime review to identify evidenced repair candidates and record Prompt E traceability without consuming Semgrep/ZAP policies or findings.
 10. Finalize generation/repair metrics when the repair loop terminates and record the frozen final source hash. Do not wait for, embed, or calculate results from the independent security-tool evaluator.
 

@@ -5,7 +5,7 @@ description: Build or review secure React 18, TypeScript, Vite 8, Tailwind, Reac
 
 # Build Secure React Frontend
 
-Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved prompt and `references/react-rules.md`. Then read only the references needed for the change: `references/typescript-vite.md`, `references/routing-data-state.md`, or `references/tailwind-charts.md`. Inspect neighboring features and use `resolve-figma-design-dataset` to obtain the exact checksum-valid frozen frame/node before editing and again for the post-implementation UI audit. Use the installed Figma plugin only to create or refresh a missing dataset version.
+Read `PROJECT_CONTEXT.md`, `docs/00-context/sources/CONNECTED-SOURCES.md`, the approved prompt and `references/react-rules.md`. Then read only the references needed for the change: `references/typescript-vite.md`, `references/routing-data-state.md`, or `references/tailwind-charts.md`. Inspect neighboring features and use `resolve-figma-design-dataset` to obtain the exact checksum-valid frozen frame/node before editing and again for the post-implementation UI audit. Use the installed Figma plugin only to create or refresh a missing dataset version.
 
 For Figma-backed work, do not require a researcher-approved UI mapping. Before editing:
 

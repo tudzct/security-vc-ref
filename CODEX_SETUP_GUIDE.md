@@ -35,9 +35,9 @@ Sau khi Setup Review, đọc theo nhu cầu thay vì tải toàn bộ repository
 1. `README.md` — landing page và lệnh researcher-facing.
 2. `PROJECT_CONTEXT.md` — objective, terminology, invariants và repository map.
 3. `ARCHITECTURE.md` — component, data flow, gates và evaluator boundary.
-4. `docs/00-context/FILE-DRIVEN-WORKFLOW.md` — cách vận hành từng UC.
-5. `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` — canonical JSON và on-demand Markdown.
-6. `docs/00-context/SECURITY-TOOL-EVALUATION.md` — chỉ cần trước khi chuẩn bị/chạy evaluator.
+4. `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md` — cách vận hành từng UC.
+5. `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` — canonical JSON và on-demand Markdown.
+6. `docs/00-context/security/SECURITY-TOOL-EVALUATION.md` — chỉ cần trước khi chuẩn bị/chạy evaluator.
 
 ## 2. Prompt setup gửi cho Codex
 
@@ -89,8 +89,8 @@ Tiêu chí:
 1. `AGENTS.md`
 2. `PROJECT_CONTEXT.md`
 3. `CODEX_SETUP_GUIDE.md`
-4. `docs/00-context/FILE-DRIVEN-WORKFLOW.md`
-5. `docs/00-context/CONNECTED-SOURCES.md`
+4. `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md`
+5. `docs/00-context/sources/CONNECTED-SOURCES.md`
 
 Sau đó xác nhận:
 

@@ -5,7 +5,7 @@ Run this logical gate before generating a security resource or security coding p
 ## Modes
 
 - `researcher_selected`: require at least one valid unique A01/A02 SEC ID and preserve the exact list. Unselected items are excluded by researcher selection.
-- `all_catalog`: require all 14 active SEC IDs and totals A01=7, A02=7, overall=14. Do not omit an item because it appears inapplicable or invent behavior to make it applicable.
+- `all_catalog`: require all 48 active SEC IDs and totals A01=22, A02=26, overall=48. Do not omit an item because it appears inapplicable or invent behavior to make it applicable.
 
 Reject A03 IDs for new runs, missing researcher identity/time/mode/IDs, duplicates and inconsistent totals. Never aggregate different selection modes as one group unless selection mode is an explicit independent variable.
 

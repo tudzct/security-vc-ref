@@ -7,7 +7,7 @@ description: Build or review secure NestJS 11, TypeScript, TypeORM/MySQL, class-
 
 Read `PROJECT_CONTEXT.md`, `finalsource/BASELINE.md`, the approved prompt and `references/nest-rules.md`. Then read only the references needed for the change: `references/typescript-validation.md`, `references/typeorm-mysql.md`, or `references/auth-config-openapi.md`. Extend existing modules/config under `finalsource/be`; do not recreate the NestJS app.
 
-When the UC reads, creates, updates or relates persisted data, read `docs/00-context/DATABASE-SCHEMA.md` and `references/database-schema-template.md` before planning an entity or repository change.
+When the UC reads, creates, updates or relates persisted data, read `docs/00-context/engineering/DATABASE-SCHEMA.md` and `references/database-schema-template.md` before planning an entity or repository change.
 
 ## Database schema approval gate
 

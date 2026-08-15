@@ -183,7 +183,7 @@ docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 
 **Vai trò:** chuyển hai nhóm OWASP active thành các control nhỏ cho Prompt E, độc lập với khả năng của Semgrep/ZAP.
 
-**Nguồn tri thức:** `docs/00-context/OWASP-2025-SECURITY-SCORING.md` và security baseline của skill.
+**Nguồn tri thức cho AI:** `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` và security baseline của skill. File Markdown scoring chỉ là projection cho researcher.
 
 **Xử lý:**
 
@@ -199,7 +199,8 @@ Mỗi requirement theo cấu trúc:
 ```text
 Security Requirement
 ├── OWASP category
-├── Catalog ID
+├── SEC ID (canonical catalog identifier)
+├── Source mappings and URLs
 ├── Security point: 1
 ├── Context & Threat
 ├── MUST DO
@@ -405,7 +406,7 @@ flowchart TD
 | BR | Business rule | `BR-01` |
 | AC | Acceptance criterion | `AC-01` |
 | SR | Security requirement | `SR-UC-001-A01-01` |
-| Catalog ID | Control chuẩn trong nghiên cứu | `A01-AC-03` |
+| SEC ID | Tiêu chí chuẩn trong catalog nghiên cứu | `SEC-A01-03` |
 | Run ID | Một lần thực nghiệm | Giá trị duy nhất theo run |
 | Repair ID | Một sub-prompt sửa lỗi | `repair-001` |
 
