@@ -5,7 +5,7 @@ description: Create, refresh, validate, or resolve the repository's frozen, chec
 
 # Resolve Figma Design Dataset
 
-Use the explicitly selected version under `resource/figma-design-dataset/<version>/manifest.json` as the mapping authority. If no version is selected, the resolver chooses the latest directory containing a manifest. The immutable UC is only research input; do not rewrite its Figma URL.
+Use only the dataset version explicitly referenced by the active configuration/prompt under `resource/figma-design-dataset/<version>/manifest.json`. If none is referenced, stop for dataset activation; never auto-select the latest directory. Unreferenced versions are cold evidence. The immutable UC is only research input.
 
 ## Create or refresh
 
@@ -13,7 +13,7 @@ Use the explicitly selected version under `resource/figma-design-dataset/<versio
 2. Ignore all Figma URLs and file keys inside `docs/01-inception/use-cases/uc-*.md`; they are provenance-only and may point to inaccessible files.
 3. Validate that the review contains one approved replacement or `NOT_APPLICABLE` for all 16 UCs. Stop if any placeholder, conflict or missing mapping remains.
 4. Deduplicate by exact file key plus node ID, then capture each unique node once through the installed Figma plugin.
-5. Require every artifact in `resource/figma-design-dataset/CAPTURE-SPEC.md`. Mark a node `complete` only after local asset rewriting and checksum validation.
+5. Require every artifact in `resource/figma-design-dataset/CAPTURE-SPEC.md`. Within a new unfrozen dataset, deduplicate identical assets to one checksum-addressed canonical file referenced from asset maps. Never mutate an already frozen version.
 6. Create a new immutable dataset version. Never revive or infer a deleted version and never overwrite a version used by an experiment.
 
 ## Resolve

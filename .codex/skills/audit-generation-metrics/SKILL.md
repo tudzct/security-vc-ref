@@ -5,11 +5,11 @@ description: Record generation and repair telemetry plus model, time, token, man
 
 # Audit Generation Metrics
 
-Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved use case, parent prompt, security resource, current code/diff and `references/metric-rubric.md`. For a repair audit, also read `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Use the Google Drive plugin to verify referenced business/API requirements and the Figma plugin to inspect the exact design source for UI accuracy. Use `templates/experiment-run.template.md` as output.
+Read `PROJECT_CONTEXT.md`, `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md`, the approved use case, parent prompt, active security-resource entries, current code/diff and `references/metric-rubric.md`. For repair, also read the repair contract. Load connected/Figma evidence only when an active requirement needs it. Canonical run JSON is the only required output.
 
 ## Record generation and repair evidence
 
-1. Before generation, require a valid Confirmed unified experiment configuration plus `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/model-selection.md` created through `docs/00-context/MODEL-SELECTION-GATE.md`. Record configuration ID/checksum, run ID, researcher-selected label, exact requested model ID, reasoning effort/mode, replicate index, run order, input-bundle revision and audit protocol (`fixed`, `matched` or `cross`). Reject mismatches and missing, `null`, `unknown`, `not-requested`, defaulted or inferred requested fields.
+1. Before generation, require a Confirmed configuration plus matching `runs/<RUN-ID>/run-activation.json`. Resolve the complete tuple from the configuration, record it in canonical run JSON and reject mismatches or incomplete requested fields.
 2. Before generation, capture the exact output of `codex --version` as `codex_client.pre_generation_version`. After generation, capture effective model ID, snapshot/version and effective reasoning effort only from runtime telemetry when exposed. Keep unknown values `null` with a reason; never infer them from the label or client version.
 3. Record the audit model separately from the generation model, even when they are the same. Record each repair iteration's model configuration as well. Flag requested/effective mismatches.
 4. Require `timing_method: system_timestamp_delta` and endpoints emitted by `scripts/capture_timestamp.py`: start immediately before the first source mutation and end immediately after first-pass source generation, before build/audit/repair. Derive `duration_seconds = (ended_epoch_ms - started_epoch_ms) / 1000`. Validate that ISO and epoch values describe the same instants within one second and reject negative duration. Never type, estimate or backfill endpoints.
@@ -25,6 +25,6 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved 
 
 Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, its dedicated system timestamp endpoint pairs/duration, tokens, affected IDs, revisions, files, before/after evidence and status. Never report only an aggregate repair duration. Repair entries do not publish security-tool verdicts; evaluator results are separate artifacts.
 
-Write `docs/05-experiments/<UC-ID>/<run-id>.json` and `.md` when generation/repair terminates. Run `scripts/calculate_metrics.py <json>` to verify generation telemetry arithmetic. Independent evaluator results remain under `docs/03-audit/security-tools/` and are not required to finalize this report. Do not create or run functional tests/test cases. Missing telemetry must remain explicit.
+Write only `docs/05-experiments/<UC-ID>/<run-id>.json` when generation/repair terminates. Run `scripts/calculate_metrics.py <json>` to verify arithmetic. Render Markdown only on explicit researcher/reviewer request with `$render-experiment-report`; it is not finalization evidence. Independent evaluator results remain separate. Do not create or run tests/test cases.
 
-The `.md` artifact must fully instantiate every section and field in `templates/experiment-run.template.md`; a concise summary is not a valid substitute. Mirror all validated JSON values, retain unavailable fields with explicit reasons, include the complete repair table and evidence/provenance sections, and treat Markdown completeness as part of audit finalization.
+Do not create a Markdown mirror during generation, audit or repair.

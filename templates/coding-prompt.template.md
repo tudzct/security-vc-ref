@@ -4,9 +4,9 @@ status: Draft | Approved
 uc_id: <UC-ID>
 uc_name: <Use case name>
 source_use_case: docs/01-inception/use-cases/<use-case-file>.md
-security_resource: docs/02-construction/security-resources/<UC-ID>-security.md
+security_resource: docs/02-construction/security-resources/<UC-ID>-security.json
 security_point_selection_mode: researcher_selected | all_catalog
-security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
+security_scope_activation: docs/02-construction/implementation/<UC-ID>/security-scope-activation.json
 experiment_configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
 experiment_configuration_checksum: sha256:<checksum>
 generated_at: <ISO-8601 timestamp>
@@ -49,7 +49,7 @@ Handle only applicable ownership, transaction, concurrency, idempotency, date/ti
 - Technologies: `[FRONTEND TECHNOLOGIES]`
 - Target Figma frame/link: `[FIGMA FRAME NAME / LINK / SELECTION ID]`
 - Frozen Figma dataset/node/checksum: `[DATASET ID / NODE ID / MANIFEST CHECKSUM]`
-- Autonomous UI reconstruction record (optional, non-gating): `[docs/02-construction/implementation/<UC-ID>/ui-mapping-decision.md or N/A]`
+- Detailed UI mapping (only for inference/mismatch/reviewer request): `[path or N/A]`
 - Required UI elements: `[UI ELEMENTS]`
 
 Treat the frozen dataset as the complete visual contract. Autonomously reconstruct every visible node/group and preserve every UC flow checkpoint. UC-backed controls are functional; Figma-only controls remain visual-only without invented navigation/API. If a UC-required control is absent from the frame, add the smallest token-consistent visual inference and record it. Do not copy the full component tree into this prompt or silently omit design nodes. The FE skill must complete its runtime visual gate with 100% visible-node coverage and `>= 0.98` deterministic perceptual similarity. Do not create or run tests.

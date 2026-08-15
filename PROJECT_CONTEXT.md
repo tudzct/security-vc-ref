@@ -44,7 +44,7 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 
 Technical coding conventions and framework rules are routed by `docs/00-context/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
 
-Generic database naming, type, proposal and approval rules are defined in `docs/00-context/DATABASE-SCHEMA.md`; it contains no concrete UC schema. Store each Draft at `docs/02-construction/implementation/<UC-ID>/schema-proposal.md` and each approved table/entity contract at `docs/02-construction/implementation/<UC-ID>/schema-decision.md`. The backend skill must proactively derive a self-contained proposal from the UC, project context, database policy, target source and documented assumptions; sample/reference source is optional and never required. Wait for explicit approval before entity/migration edits; reuse another UC's concrete decision only when the current prompt explicitly references it and the semantics remain compatible.
+Generic database naming, type, proposal and approval rules are defined in `docs/00-context/DATABASE-SCHEMA.md`; it contains no concrete UC schema. For new runs, store the Draft and its later approval in one `docs/02-construction/implementation/<UC-ID>/schema.json`; historical proposal/decision Markdown pairs remain read-only evidence. The backend skill must proactively derive a self-contained proposal from the UC, project context, database policy, target source and documented assumptions; sample/reference source is optional and never required. Wait for explicit approval before entity/migration edits; reuse another UC's concrete decision only when the current prompt explicitly references it and the semantics remain compatible.
 
 ## Trust boundaries and invariants
 
@@ -59,7 +59,7 @@ Generic database naming, type, proposal and approval rules are defined in `docs/
 - Define transactions and concurrency behavior for financial mutations.
 - Figma and Google Sheets are connected external inputs. Access them only through installed plugins, record source provenance, and never store connector credentials in the repository.
 - Immutable UCs define behavior; checksum-valid frozen Figma datasets define the complete visual implementation target. Never edit either input or invent a business rule. Figma-backed UI generation is autonomous and has no researcher UI-mapping approval gate: AI must reconstruct every visible component/group, attach UC-defined behavior where applicable, and keep Figma-only controls visual-only without inventing navigation or APIs. When a UC-required control/state is absent from the captured frame, AI may place the smallest required control by reusing the same frame's hierarchy and design tokens, and must record that visual inference downstream. Stop only for an incomplete/invalid dataset or a material behavioral, authorization, API or schema conflict.
-- `docs/02-construction/implementation/<UC-ID>/ui-mapping-decision.md` may be retained as an AI-generated reconstruction record for traceability, but it is not an approval artifact or source-generation gate. Silent omission is prohibited. The React skill owns full dataset reconstruction, runtime screenshot comparison, 100% visible-node coverage and a perceptual-similarity target of `>= 0.98` in a deterministic environment.
+- Do not create a detailed UI mapping by default. Create one only for an inference, mismatch, omission dispute or reviewer request; it is not an approval artifact or source-generation gate. Silent omission is prohibited. The React skill owns full dataset reconstruction, runtime screenshot comparison, 100% visible-node coverage and a perceptual-similarity target of `>= 0.98` in a deterministic environment.
 
 ## Repository map
 
@@ -70,8 +70,8 @@ docs/01-inception/use-cases/   normalized use cases
 docs/02-construction/security-resources/  threat/control/acceptance mappings
 docs/02-construction/coding-prompts/      Prompts A-F
 docs/02-construction/implementation/      plans, state and logs
-  <UC-ID>/security-point-selection.md     researcher SEC-scope decision
-  <UC-ID>/runs/<RUN-ID>/model-selection.md run-specific model projection
+  <UC-ID>/security-scope-activation.json   compact security gate receipt
+  <UC-ID>/runs/<RUN-ID>/run-activation.json compact run gate receipt
 docs/03-audit/                 review/build/runtime evidence, no test cases
 docs/05-experiments/           research run manifests
   configurations/              unified comparison-group configurations

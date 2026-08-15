@@ -2,7 +2,7 @@
 
 ## Model configuration
 
-Treat model choice as an independent variable. Enforce the unified experiment configuration and `docs/00-context/MODEL-SELECTION-GATE.md` before each run, then read the confirmed run-specific `model-selection.md`. Requested label, exact model ID, reasoning effort/mode must never be missing, inferred or `null`; effective runner fields may be `null` with a reason. Record generation, audit and each repair model independently. Start every compared variant from the same approved prompt and clean source baseline.
+Treat model choice as an independent variable. Validate `run-activation.json`, then resolve the complete assignment directly from its Confirmed configuration. Requested fields must never be missing, inferred or `null`; unavailable effective fields require a reason. Record generation, audit and each repair model independently. Start every variant from the same approved prompt and clean baseline.
 
 ## Atomic security requirements
 

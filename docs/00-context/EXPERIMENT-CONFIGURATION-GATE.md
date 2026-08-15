@@ -31,20 +31,20 @@ One configuration identifies a comparison group and contains:
 Before generating the security resource or Prompt E, validate the selected UC's `security_scope` entry. It must contain `researcher_selected` plus exact active A01/A02 SEC IDs, or `all_catalog` plus all 14 active IDs. Freeze the catalog checksum and project the decision to:
 
 ```text
-docs/02-construction/implementation/<UC-ID>/security-point-selection.md
+docs/02-construction/implementation/<UC-ID>/security-scope-activation.json
 ```
 
-The projection records `configuration_artifact` and `configuration_checksum`. Prompt generation remains blocked until this projection exists. Security-tool policy or approval is never a prompt-generation gate. Activating security scope does not authorize source mutation.
+The receipt records `configuration_artifact` and `configuration_checksum`. Prompt generation remains blocked until it exists; resolve actual scope fields from the configuration. Security-tool policy or approval is never a prompt-generation gate.
 
 ## Logical gate 2 — run activation
 
 After the prompt and any required schema decision are approved, select exactly one configured `run_id`. Validate its requested model tuple, `replicate_index`, `run_order`, and audit protocol against the comparison-group configuration. Project the selected assignment to:
 
 ```text
-docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/model-selection.md
+docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/run-activation.json
 ```
 
-Only this run-specific projection unlocks `codex --version`, the initial-generation timer, and source mutation. Every compared run starts from the same recorded clean baseline and approved prompt revision; never continue from another run's generated source.
+Only this run-specific receipt unlocks `codex --version`, the timer and source mutation; resolve the complete assignment from its configuration. Every compared run starts from the same recorded clean baseline and approved prompt revision.
 
 ## Audit protocols
 
@@ -56,4 +56,4 @@ Do not mix protocols within one comparison group. Effective runtime fields and o
 
 ## Compatibility boundary
 
-Historical `model-selection.md` files at UC level remain read-only evidence. New runs use gate version 2 and the run-specific path above. Existing downstream security artifacts continue to reference the UC-level security-point projection.
+Historical Markdown projections remain read-only evidence. New runs use compact gate-version-3 JSON receipts.

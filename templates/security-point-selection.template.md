@@ -1,5 +1,5 @@
 ---
-artifact_type: security-point-selection
+artifact_type: legacy-security-point-selection
 uc_id: <UC-ID>
 selection_mode: researcher_selected | all_catalog
 selected_sec_ids:

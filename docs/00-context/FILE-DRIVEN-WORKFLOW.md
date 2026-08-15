@@ -17,16 +17,16 @@ Với run mới, researcher có thể khai báo toàn bộ security scope, model
 - `researcher_selected`: researcher cung cấp danh sách SEC ID chính xác.
 - `all_catalog`: lấy đủ 14 SEC đang hoạt động, với A01=7 và A02=7.
 
-Lưu projection tại `docs/02-construction/implementation/<UC-ID>/security-point-selection.md`; projection phải tham chiếu checksum của unified configuration và Codex không được tự mặc định mode.
+Lưu receipt tại `docs/02-construction/implementation/<UC-ID>/security-scope-activation.json`; receipt tham chiếu checksum configuration và scope được resolve trực tiếp từ configuration.
 
 Kết quả ban đầu:
 
 ```text
-docs/02-construction/implementation/UC-001/security-point-selection.md
-docs/02-construction/security-resources/UC-001-security.md
+docs/02-construction/implementation/UC-001/security-scope-activation.json
+docs/02-construction/security-resources/UC-001-security.json
 ```
 
-`security-point-selection.md` phải được sinh từ `templates/security-point-selection.template.md`. Security resource và Prompt E chỉ dùng UC, security scope đã chọn và nguồn OWASP/ASVS. Không đọc hoặc tạo Semgrep/ZAP mapping, rule ID, fixture hay tool approval; evaluator không được chặn coding-prompt generation.
+Receipt phải được sinh từ `templates/security-scope-activation.template.json`. Security resource và Prompt E chỉ dùng UC, security scope đã chọn và nguồn OWASP/ASVS. Không đọc hoặc tạo Semgrep/ZAP material.
 
 ### Quy tắc chuẩn hóa response đã phê duyệt
 
@@ -40,7 +40,7 @@ docs/02-construction/security-resources/UC-001-security.md
 
 ## Bước 3 - Sinh source code
 
-Trước khi sinh source, Codex kích hoạt đúng một run assignment từ unified configuration. Nếu chưa có projection hợp lệ tại `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/model-selection.md`, hiển thị gate từ `docs/00-context/MODEL-SELECTION-GATE.md` và dừng. Projection phải giữ đầy đủ model tuple, replicate index, run order và audit protocol; Codex không được tự mặc định, suy đoán hoặc ghi `null` cho model yêu cầu. Việc kích hoạt security scope trước đó không cho phép sửa source.
+Trước khi sinh source, Codex kích hoạt đúng một run bằng `runs/<RUN-ID>/run-activation.json`. Receipt chỉ giữ configuration checksum; assignment được resolve từ Confirmed configuration. Thiếu hoặc sai receipt thì dừng.
 
 ```text
 $gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md

@@ -1,5 +1,5 @@
 ---
-artifact_type: security-coding-resource
+artifact_type: legacy-security-coding-resource
 uc_id: <UC-ID>
 security_point_selection_mode: researcher_selected | all_catalog
 security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md

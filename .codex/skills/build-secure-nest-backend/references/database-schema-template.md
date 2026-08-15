@@ -1,6 +1,6 @@
 # Standardized database schema proposal
 
-Use this template whenever a UC requires persisted structure that is not explicitly approved in that UC's downstream schema-decision artifact. `docs/00-context/DATABASE-SCHEMA.md` supplies generic conventions only and MUST NOT be treated as a concrete schema. Save the Draft at `docs/02-construction/implementation/<UC-ID>/schema-proposal.md`, present it and stop for approval before source or migration edits.
+Use this contract whenever a UC requires persisted structure not already approved in its downstream `schema.json`. The shared policy is generic. Save the Draft in `docs/02-construction/implementation/<UC-ID>/schema.json`, present it and stop before source or migration edits.
 
 ## Evidence and scope
 
@@ -56,4 +56,4 @@ State how every user-owned lookup/mutation is scoped. Never infer a cascade or a
 
 List each assumption separately, including types, length/precision, nullability, uniqueness, relationship optionality, ownership, cascade/delete policy, indexes and migration risk. Offer alternatives only when they materially change behavior, integrity, security or deployment.
 
-End with one explicit approval question. After approval, persist the resolved concrete contract at `docs/02-construction/implementation/<UC-ID>/schema-decision.md` with `status: Approved`, approval provenance and timestamp; retain `schema-proposal.md` as review history, reference the decision from the UC prompt/audit, and keep the shared policy generic.
+End with one explicit approval question. After approval, update the same `schema.json` to `status: Approved` with approval provenance/timestamp; do not copy or rewrite the contract. Reference it from prompt/audit.

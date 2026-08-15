@@ -1,5 +1,5 @@
 ---
-artifact_type: model-selection
+artifact_type: legacy-model-selection
 status: Confirmed
 gate_version: 2
 uc_id: <UC-ID>

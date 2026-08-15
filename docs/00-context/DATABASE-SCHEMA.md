@@ -1,6 +1,6 @@
 # Standardized database schema policy
 
-This file defines reusable naming, type and approval rules only. It MUST NOT contain a concrete table/entity schema for any use case. Store every UC-specific Draft proposal at `docs/02-construction/implementation/<UC-ID>/schema-proposal.md`. After explicit human approval, persist the approved contract at `docs/02-construction/implementation/<UC-ID>/schema-decision.md` and reference that decision from the UC coding prompt and audit.
+This file defines reusable naming, type and approval rules only. It MUST NOT contain a concrete table/entity schema. For new runs, store Draft and approval in one `docs/02-construction/implementation/<UC-ID>/schema.json`; reference that approved record from prompt and audit. Historical Markdown pairs remain read-only.
 
 ## Naming conventions
 
@@ -42,10 +42,10 @@ Use `.codex/skills/build-secure-nest-backend/references/database-schema-template
 
 1. Inspect the UC, project context, current target entities/migrations and previously approved downstream schema decisions. The workflow must work without sample/reference source.
 2. Reuse a concrete schema only when the current UC explicitly references that approved downstream artifact and its semantics remain compatible.
-3. For any unapproved table, column, type, nullability, default, relationship, constraint, index, cascade, retention or migration behavior, proactively derive a complete proposal from the UC, project context, database policy, target source and explicit documented assumptions. Write or replace the Draft at `docs/02-construction/implementation/<UC-ID>/schema-proposal.md`, present it to the researcher and stop.
+3. For any unapproved schema behavior, derive a complete proposal and write/update the Draft `schema.json`, present it and stop.
 4. Wait for explicit human approval of that exact proposal before entity/migration edits. A general “approved” without an inspectable proposal is not schema approval.
-5. After approval, copy the resolved concrete contract to `docs/02-construction/implementation/<UC-ID>/schema-decision.md`, set `status: Approved`, record approval time/source and retain the proposal as review history. Do not silently change the approved contract while copying it.
-6. Reference the approved `schema-decision.md` from the UC coding prompt and audit before source generation continues.
+5. After approval, update the same record to `status: Approved` and add approval time/source. Do not change the approved contract.
+6. Reference approved `schema.json` from the coding prompt and audit before source generation.
 7. Never add a concrete UC schema to this shared policy file and never edit the immutable source UC.
 
 Authorization, ownership, public API, destructive migration and accepted residual-risk decisions always require explicit approval even when identifier naming follows this template.
