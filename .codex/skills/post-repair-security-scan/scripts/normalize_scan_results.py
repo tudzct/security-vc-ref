@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize independent Semgrep/ZAP A01/A02 evaluation results."""
+"""Normalize raw Semgrep/ZAP output into one compact canonical JSON artifact."""
 
 import argparse
 import json
@@ -14,13 +14,10 @@ def load(path: Path) -> dict:
 
 
 def raw_findings(semgrep: dict, zap: dict) -> list[dict]:
-    findings = [
-        {"tool": "semgrep", "rule_id": str(item.get("check_id", "")), "raw": item}
-        for item in semgrep.get("results", [])
-    ]
+    findings = [{"tool": "semgrep", "rule_id": str(item.get("check_id", ""))} for item in semgrep.get("results", [])]
     for site in zap.get("site", []):
         for alert in site.get("alerts", []):
-            findings.append({"tool": "zap", "rule_id": str(alert.get("pluginid", "")), "raw": alert})
+            findings.append({"tool": "zap", "rule_id": str(alert.get("pluginid", ""))})
     return findings
 
 
@@ -28,13 +25,46 @@ def classification_for(classifications: dict, tool: str, raw_rule_id: str):
     direct = classifications.get((tool, raw_rule_id))
     if direct or tool != "semgrep":
         return direct
-    # Semgrep may namespace a local rule with its config directory (for example
-    # `policy.project.a01.rule`). Accept only one unambiguous approved suffix.
     suffix_matches = [
         mapping for (mapped_tool, mapped_id), mapping in classifications.items()
         if mapped_tool == tool and raw_rule_id.endswith(f".{mapped_id}")
     ]
     return suffix_matches[0] if len(suffix_matches) == 1 else None
+
+
+def observed_coverage(policy: dict, manifest: dict) -> dict:
+    coverage = policy["coverage"]
+    capabilities = set(manifest.get("coverage_execution", {}).get("capabilities", []))
+    available = manifest.get("coverage_execution", {}).get("context_secret_available", {})
+    contexts = []
+    for context in coverage["contexts"]:
+        context_id = context["id"]
+        auth_mode = context.get("auth", {}).get("mode")
+        if auth_mode == "none" and "anonymous_openapi" in capabilities:
+            contexts.append({"id": context_id, "status": "evaluated"})
+        elif auth_mode in {"bearer_env", "cookie_env"} and not available.get(context_id, False):
+            contexts.append({"id": context_id, "status": "not_evaluable", "reason_code": "credential_unavailable"})
+        else:
+            contexts.append({"id": context_id, "status": "not_evaluable", "reason_code": "authenticated_executor_not_configured"})
+
+    context_status = {item["id"]: item for item in contexts}
+    targets = []
+    for target in coverage["target_sets"]:
+        for context_id in target.get("contexts", []):
+            context = context_status.get(context_id, {"status": "not_evaluable", "reason_code": "context_not_declared"})
+            item = {"id": f"{target['id']}:{context_id}", "status": context["status"]}
+            if context.get("reason_code"):
+                item["reason_code"] = context["reason_code"]
+            targets.append(item)
+
+    units = []
+    for probe in coverage["probes"]:
+        required_contexts = [context_status.get(value, {}) for value in probe.get("contexts", [])]
+        if required_contexts and all(value.get("status") == "evaluated" for value in required_contexts) and "authorization_matrix" in capabilities:
+            units.append({"id": probe["id"], "status": "evaluated"})
+        else:
+            units.append({"id": probe["id"], "status": "not_evaluable", "reason_code": "probe_executor_or_context_unavailable"})
+    return {"contexts": contexts, "target_sets": targets, "units": units, "limitations": coverage["known_limitations"]}
 
 
 def main() -> None:
@@ -48,20 +78,22 @@ def main() -> None:
 
     policy = validate(args.policy)
     manifest = load(args.manifest)
-    findings = raw_findings(load(args.semgrep), load(args.zap))
     classifications = {}
     for tool in ("semgrep", "zap"):
         for item in policy[tool]["classification"]:
             classifications[(tool, str(item["rule_id"]))] = item
 
     normalized = []
-    for index, finding in enumerate(findings, start=1):
+    counters = Counter()
+    for finding in raw_findings(load(args.semgrep), load(args.zap)):
+        counters[finding["tool"]] += 1
+        finding_id = f"{finding['tool'].upper()}-{counters[finding['tool']]:04d}"
         mapping = classification_for(classifications, finding["tool"], finding["rule_id"])
         if mapping:
             normalized.append({
-                "finding_id": f"{finding['tool'].upper()}-{index:04d}",
+                "id": finding_id,
                 "tool": finding["tool"],
-                "tool_rule_id": finding["rule_id"],
+                "rule_id": finding["rule_id"],
                 "category": mapping["category"],
                 "cwe_ids": mapping.get("cwe_ids", []),
                 "status": "potential_finding",
@@ -69,12 +101,12 @@ def main() -> None:
             })
         else:
             normalized.append({
-                "finding_id": f"{finding['tool'].upper()}-{index:04d}",
+                "id": finding_id,
                 "tool": finding["tool"],
-                "tool_rule_id": finding["rule_id"],
+                "rule_id": finding["rule_id"],
                 "category": None,
                 "status": "unscored_observation",
-                "triage": "outside_frozen_a01_a02_policy",
+                "triage": "outside_policy",
             })
 
     configured = [item for item in normalized if item["status"] == "potential_finding"]
@@ -82,31 +114,42 @@ def main() -> None:
     tool_counts = Counter(item["tool"] for item in configured)
     tools_complete = all(item.get("status") == "completed" for item in manifest.get("tools", {}).values())
     summary = {
-        "schema_version": "3.0",
-        "evaluation_type": "independent_final_source_security_tool_evaluation",
-        "policy_id": policy["policy_id"],
-        "source_revision": manifest.get("source", {}).get("after_hash"),
-        "result": "potential_findings_detected" if configured else "no_finding_detected" if tools_complete else "scan_failed",
-        "claim_limit": "No finding means only that configured rules found nothing within recorded coverage; it does not prove absence of A01/A02 vulnerabilities.",
-        "potential_findings": len(configured),
-        "by_category": {"A01": category_counts["A01"], "A02": category_counts["A02"]},
-        "by_tool": {"semgrep": tool_counts["semgrep"], "zap": tool_counts["zap"]},
-        "unscored_observations": sum(item["status"] == "unscored_observation" for item in normalized),
-        "coverage": policy["coverage"],
-        "tools": manifest.get("tools", {}),
-        "run": {
-            "uc_id": manifest.get("uc_id"),
-            "run_id": manifest.get("run_id"),
-            "started_at": manifest.get("started_at"),
-            "ended_at": manifest.get("ended_at"),
-            "source": manifest.get("source", {}),
-            "deployment": manifest.get("deployment", {}),
-            "evaluation_policy": manifest.get("evaluation_policy", {}),
-            "tool_version_lock": manifest.get("tool_version_lock", {}),
+        "artifact_type": "security-evaluation-summary",
+        "schema_version": 4,
+        "evaluation_id": manifest["run_id"],
+        "uc_id": manifest["uc_id"],
+        "run_id": manifest["source_run_id"],
+        "source": {
+            "frozen_hash": manifest["source"]["before_hash"],
+            "after_hash": manifest["source"]["after_hash"],
+            "unchanged": manifest["source"]["unchanged"],
         },
+        "refs": {
+            "policy": manifest["policy_ref"],
+            "tool_lock": manifest["tool_lock_ref"],
+        },
+        "result": {
+            "status": "potential_findings_detected" if configured else "no_finding_detected" if tools_complete else "scan_failed",
+            "potential_findings": len(configured),
+            "unscored_observations": sum(item["status"] == "unscored_observation" for item in normalized),
+            "by_category": {"A01": category_counts["A01"], "A02": category_counts["A02"]},
+            "by_tool": {"semgrep": tool_counts["semgrep"], "zap": tool_counts["zap"]},
+        },
+        "execution": {
+            "started_at": manifest["started_at"],
+            "ended_at": manifest["ended_at"],
+            "source_run_status": manifest["repair_loop_status"],
+            "tools": manifest["tools"],
+            "rule_scope": {
+                "semgrep": {"configured": len(policy["semgrep"]["enabled_rule_ids"])},
+                "zap": {"configured": len(policy["zap"]["enabled_rule_ids"]), "strict_execution": policy["zap"].get("strict_rule_execution", False)},
+            },
+            "runtime": manifest["deployment"],
+        },
+        "coverage": observed_coverage(policy, manifest),
         "findings": normalized,
     }
-    args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

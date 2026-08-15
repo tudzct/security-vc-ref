@@ -4,11 +4,11 @@ Store only sanitized evidence under `docs/03-audit/docker-deployment/`.
 
 ## Current environment snapshot
 
-Replace `environment-current.json` from `templates/docker-environment-current.template.json` with the latest timestamp, tool versions, sanitized status and next action. Store one compact operation JSON under `operations/<timestamp>-<mode>.json` containing command identifiers, exit codes, source hash and only a bounded error excerpt.
+Replace `environment-current.json` from `templates/operations/docker-environment-current.template.json` with the latest timestamp, tool versions, sanitized status and next action. Store one compact operation JSON under `operations/<timestamp>-<mode>.json` containing command identifiers, exit codes, source hash and only a bounded error excerpt.
 
 ## Incident index and record
 
-- Query `incidents/index.json` first. If absent, initialize it from `templates/docker-incident-index.template.json`.
+- Query `incidents/index.json` first. If absent, initialize it from `templates/operations/docker-incident-index.template.json`.
 - Store a detailed record at `incidents/<fingerprint>.json` only for a new or changed incident.
 - Incident ID: `DEP-YYYYMMDD-NNN`.
 - Timestamp and layer.

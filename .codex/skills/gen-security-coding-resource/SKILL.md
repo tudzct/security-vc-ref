@@ -5,7 +5,7 @@ description: Generate a use-case-specific, one-point-per-requirement security co
 
 # Generate Security Coding Resource
 
-Read `PROJECT_CONTEXT.md`, the approved use case, the experiment/security gates, `templates/security-scope-activation.template.json`, `templates/security-resource.template.json` and `references/security-baseline.md`. Inspect affected code/dependencies; do not read evaluator material.
+Read `PROJECT_CONTEXT.md`, the approved use case, the experiment/security gates, `templates/research/security-scope-activation.template.json`, `templates/construction/security-resource.template.json` and `references/security-baseline.md`. Inspect affected code/dependencies; do not read evaluator material.
 
 1. Resolve the UC and Confirmed configuration. Create compact `security-scope-activation.json`, then resolve and validate the exact scope directly from the configuration. Never infer/default or duplicate scope fields in the receipt.
 2. Identify assets, actors, trust boundaries, entry points, data classes, object ownership, configuration and dependency changes.

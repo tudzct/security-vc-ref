@@ -35,7 +35,7 @@ Do not ask the user to paste the use-case or prompt template into chat when the 
 
 1. Require a Confirmed configuration and compact security-scope activation receipt. Resolve scope fields from the configuration, then invoke `$gen-security-coding-resource`.
 2. Validate exact SR equality between the activated security-point selection, security resource and Prompt E. Security-tool support or evaluator approval is not a generation gate.
-3. Fill `templates/coding-prompt.template.md` from the use case, security resource, connected sources and existing code context.
+3. Fill `templates/construction/coding-prompt.template.md` from the use case, security resource, connected sources and existing code context.
 4. Write `docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md`.
 5. Include artifact metadata: canonical UC ID/name, source use-case path, unified experiment configuration path/checksum, security-resource path, security-point selection mode/artifact, frozen totals, source provenance, generation timestamp, status and unresolved decisions. Do not include evaluator policy or rule references.
 6. For every Figma-backed UC, inventory the explicitly activated frozen frame. Create detailed UI mapping only for an inference, mismatch, omission dispute or reviewer request; it is never a gate. Preserve all visual/behavior boundaries and stop only for invalid evidence or material conflicts.

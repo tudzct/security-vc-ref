@@ -78,11 +78,13 @@ def wait_for_url(url: str, timeout_seconds: int = 180) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--uc-id", required=True)
-    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--run-id", required=True, help="immutable evaluator artifact id")
+    parser.add_argument("--source-run-id", help="frozen generation run id; defaults to --run-id")
     parser.add_argument("--policy", required=True, type=Path)
     parser.add_argument("--frozen-source-hash", required=True)
     parser.add_argument("--repair-status", required=True, choices=("completed", "completed_with_unresolved", "blocked_recorded"))
     args = parser.parse_args()
+    source_run_id = args.source_run_id or args.run_id
 
     repo = Path(__file__).resolve().parents[4]
     policy = validate(args.policy.resolve())
@@ -98,6 +100,8 @@ def main() -> None:
         policy_path = repo / policy[tool]["policy"]
         if not policy_path.is_file() or file_hash(policy_path) != policy[tool]["policy_checksum"].lower():
             raise SystemExit(f"scan error: approved {tool} policy checksum does not match {policy_path}")
+    if policy["zap"].get("strict_rule_execution", False):
+        raise SystemExit("scan error: this runner cannot prove strict ZAP rule execution; use a default-off Automation Framework executor or keep strict_execution=false")
 
     before = tree_hash(repo / "finalsource")
     if before.lower() != args.frozen_source_hash.lower():
@@ -113,6 +117,11 @@ def main() -> None:
         "SEMGREP_IMAGE": version_lock["semgrep_image"],
         "ZAP_IMAGE": version_lock["zap_image"],
     })
+    context_secret_available = {
+        context["id"]: bool(os.environ.get(context.get("auth", {}).get("secret_env", "")))
+        for context in policy["coverage"]["contexts"]
+        if context.get("auth", {}).get("mode") in {"bearer_env", "cookie_env"}
+    }
     app_port = env_port(repo / "finalsource/.env", "APP_PORT", 8080)
     backend_port = env_port(repo / "finalsource/.env", "BACKEND_PORT", 3000)
     urls = {
@@ -141,9 +150,10 @@ def main() -> None:
     after = tree_hash(repo / "finalsource")
     ended = datetime.now(timezone.utc).astimezone().isoformat()
     manifest = {
-        "schema_version": "1.0",
+        "schema_version": 2,
         "uc_id": args.uc_id,
         "run_id": args.run_id,
+        "source_run_id": source_run_id,
         "evaluation_stage": "independent_final_source",
         "repair_loop_status": args.repair_status,
         "started_at": started,
@@ -162,21 +172,19 @@ def main() -> None:
             "sast": {"name": "semgrep", "image": env["SEMGREP_IMAGE"], "image_id": image_id(env["SEMGREP_IMAGE"], env), "exit_code": semgrep_exit, "status": "completed" if semgrep_exit == 0 and (temporary_output / "semgrep.raw.json").exists() else "failed"},
             "dast": {"name": "zap", "image": env["ZAP_IMAGE"], "image_id": image_id(env["ZAP_IMAGE"], env), "exit_code": zap_exit, "status": "completed" if zap_exit in {0, 1, 2} and (temporary_output / "zap.raw.json").exists() else "failed"},
         },
-        "evaluation_policy": {
-            "path": str(args.policy),
-            "policy_id": policy["policy_id"],
-            "comparison_group_id": policy["comparison_group_id"],
+        "policy_ref": {
+            "path": args.policy.resolve().relative_to(repo).as_posix(),
             "checksum": file_hash(args.policy.resolve()),
-            "scope": policy["scope"],
-            "semgrep_enabled_rule_ids": policy["semgrep"]["enabled_rule_ids"],
-            "zap_enabled_rule_ids": policy["zap"]["enabled_rule_ids"],
-            "zap_strict_rule_execution": policy["zap"].get("strict_rule_execution", False),
-            "coverage": policy["coverage"],
+            "id": policy["policy_id"],
         },
-        "tool_version_lock": {
+        "tool_lock_ref": {
             "path": policy["tool_version_lock"],
             "checksum": policy["tool_version_lock_checksum"],
-            "lock_id": version_lock.get("lock_id")
+            "id": version_lock.get("lock_id")
+        },
+        "coverage_execution": {
+            "capabilities": ["anonymous_openapi"],
+            "context_secret_available": context_secret_available,
         },
     }
     manifest_path = temporary_output / "manifest.json"
@@ -188,6 +196,8 @@ def main() -> None:
     normalizer = Path(__file__).with_name("normalize_scan_results.py")
     temporary_summary = temporary_output / "evaluation-summary.json"
     subprocess.run([sys.executable, str(normalizer), "--policy", str(args.policy.resolve()), "--manifest", str(manifest_path), "--semgrep", str(temporary_output / "semgrep.raw.json"), "--zap", str(temporary_output / "zap.raw.json"), "--output", str(temporary_summary)], cwd=repo, check=True)
+    validator = Path(__file__).with_name("validate_evaluation_summary.py")
+    subprocess.run([sys.executable, str(validator), str(temporary_summary)], cwd=repo, check=True, stdout=subprocess.DEVNULL)
     output.mkdir(parents=True, exist_ok=False)
     normalized_path = output / "evaluation-summary.json"
     normalized_path.write_bytes(temporary_summary.read_bytes())

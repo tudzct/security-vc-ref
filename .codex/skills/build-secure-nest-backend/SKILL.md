@@ -13,7 +13,7 @@ When the UC reads, creates, updates or relates persisted data, read `docs/00-con
 
 1. Inspect existing entities/migrations in the target backend, the generic schema policy and UC-specific downstream schema decisions. Do not require sample/reference code and do not treat a concrete schema from another UC as a shared default.
 2. If the UC needs any unapproved table, column, type, nullability, default, unique/check/foreign-key constraint, relationship, cascade, index, retention or destructive migration behavior, do not invent it and do not edit source yet.
-3. Proactively produce a complete, concise Draft at `docs/02-construction/implementation/<UC-ID>/schema.json` from `templates/schema.template.json` and the database reference. Derive it from the UC, policy, target source and explicit assumptions. Ask only for approval or a material missing decision.
+3. Proactively produce a complete, concise Draft at `docs/02-construction/implementation/<UC-ID>/schema.json` from `templates/construction/schema.template.json` and the database reference. Derive it from the UC, policy, target source and explicit assumptions. Ask only for approval or a material missing decision.
 4. Present the exact proposal and stop for explicit human approval. A vague approval without an inspectable proposal is not sufficient.
 5. After approval, update the same `schema.json` to `status: Approved` and add approval provenance/timestamp without copying the contract. Reference it from prompt/audit. Historical Markdown pairs remain read-only.
 6. Only after approval, implement the entity and a reviewable TypeORM migration. Keep `synchronize: false`; destructive migration, cascade/delete policy, ownership or public API changes require separate explicit approval.

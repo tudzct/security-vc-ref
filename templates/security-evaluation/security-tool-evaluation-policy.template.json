@@ -1,0 +1,58 @@
+{
+  "artifact_type": "security-evaluation-policy",
+  "schema_version": 2,
+  "policy_id": "<POLICY-ID>",
+  "status": "Draft",
+  "comparison_group_id": "<COMPARISON-GROUP-ID>",
+  "researcher": "<stable-researcher-id>",
+  "decided_at": null,
+  "scope": ["A01", "A02"],
+  "refs": {
+    "tool_lock": {"path": "security-tools/tool-versions.lock.json", "checksum": "sha256:<checksum>"},
+    "rules": {
+      "semgrep": {
+        "path": "security-tools/semgrep/semgrep.yml",
+        "checksum": "sha256:<checksum>",
+        "rules": [{"id": "<SEMGREP-RULE-ID>", "category": "A01", "cwe_ids": []}]
+      },
+      "zap": {
+        "path": "security-tools/zap/zap-rules.conf",
+        "checksum": "sha256:<checksum>",
+        "strict_execution": false,
+        "rules": [{"id": "<ZAP-RULE-ID>", "category": "A02", "cwe_ids": []}]
+      }
+    }
+  },
+  "coverage_contract": {
+    "source_paths": ["finalsource/"],
+    "contexts": [
+      {"id": "anonymous", "role": null, "auth": {"mode": "none"}, "applicability": "required"},
+      {"id": "owner_a", "role": "user", "auth": {"mode": "bearer_env", "secret_env": "SECURITY_EVAL_OWNER_A_TOKEN"}, "applicability": "if_present"},
+      {"id": "owner_b", "role": "user", "auth": {"mode": "bearer_env", "secret_env": "SECURITY_EVAL_OWNER_B_TOKEN"}, "applicability": "if_present"}
+    ],
+    "target_sets": [
+      {
+        "id": "openapi",
+        "kind": "openapi",
+        "discovery": "http://backend:3000/docs-json",
+        "include": ["/api/**"],
+        "exclude": ["/api/health", "/docs", "/docs-json"],
+        "contexts": ["anonymous", "owner_a", "owner_b"]
+      }
+    ],
+    "probes": [
+      {
+        "id": "cross-owner-object-access",
+        "category": "A01",
+        "kind": "authorization_matrix",
+        "target_set": "openapi",
+        "contexts": ["owner_a", "owner_b"],
+        "required_capabilities": ["authenticated_context", "two_owners", "object_fixture"],
+        "applicability": "if_present"
+      }
+    ],
+    "known_limitations": [
+      {"code": "business_logic_coverage_bounded", "detail": "Automated evaluation cannot prove absence of business-logic broken access control."}
+    ]
+  }
+}

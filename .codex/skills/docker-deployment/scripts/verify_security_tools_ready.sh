@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root="${1:-.}"
+repo_root="$(cd "${1:-.}" && pwd)"
 lock_file="${repo_root}/security-tools/tool-versions.lock.json"
 scan_compose="${repo_root}/security-tools/compose.security-scan.yaml"
 app_compose="${repo_root}/finalsource/compose.yaml"
@@ -46,6 +46,7 @@ if ! REPO_ROOT="${repo_root}" SCAN_OUTPUT_DIR="${temp_root}" SEMGREP_IMAGE="${se
   "${compose[@]}" run --rm semgrep semgrep scan --config /policy/semgrep.yml --json-output /output/semgrep.preflight.json /output/preflight-source \
   >"${temp_root}/semgrep.log" 2>&1; then
   echo "BLOCKED: Semgrep preflight failed" >&2
+  tail -n 12 "${temp_root}/semgrep.log" >&2
   exit 4
 fi
 
@@ -53,6 +54,7 @@ if ! REPO_ROOT="${repo_root}" SCAN_OUTPUT_DIR="${temp_root}" SEMGREP_IMAGE="${se
   "${compose[@]}" run --rm --entrypoint sh zap -c 'python3 -m http.server 8090 --directory /zap/wrk >/dev/null 2>&1 & exec zap-api-scan.py -t /zap/wrk/preflight-openapi.json -f openapi -c /zap/policy/zap-rules.conf -J zap.preflight.json -I -s -S' \
   >"${temp_root}/zap.log" 2>&1; then
   echo "BLOCKED: ZAP preflight failed" >&2
+  tail -n 12 "${temp_root}/zap.log" >&2
   exit 5
 fi
 

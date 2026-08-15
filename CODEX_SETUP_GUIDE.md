@@ -13,10 +13,10 @@ Clone repository và mở đúng thư mục gốc:
 
 ```bash
 git clone <REPOSITORY_URL>
-cd vibe-security
+cd security-vibe-coding
 ```
 
-Trong Codex, chọn/open chính thư mục `vibe-security`, không mở riêng `finalsource/fe` hoặc `finalsource/be`. Codex phải nhìn thấy ít nhất:
+Trong Codex, chọn/open chính repository root, không mở riêng `finalsource/fe` hoặc `finalsource/be`. Codex phải nhìn thấy ít nhất:
 
 ```text
 AGENTS.md
@@ -27,6 +27,17 @@ docs/
 finalsource/
 templates/
 ```
+
+### Bản đồ đọc dành cho researcher mới
+
+Sau khi Setup Review, đọc theo nhu cầu thay vì tải toàn bộ repository vào context:
+
+1. `README.md` — landing page và lệnh researcher-facing.
+2. `PROJECT_CONTEXT.md` — objective, terminology, invariants và repository map.
+3. `ARCHITECTURE.md` — component, data flow, gates và evaluator boundary.
+4. `docs/00-context/FILE-DRIVEN-WORKFLOW.md` — cách vận hành từng UC.
+5. `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` — canonical JSON và on-demand Markdown.
+6. `docs/00-context/SECURITY-TOOL-EVALUATION.md` — chỉ cần trước khi chuẩn bị/chạy evaluator.
 
 ## 2. Prompt setup gửi cho Codex
 
@@ -67,7 +78,7 @@ git log -1 --oneline
 
 Tiêu chí:
 
-- Git root chính là thư mục `vibe-security` đang mở.
+- Git root chính là repository root `security-vibe-coding` đang mở.
 - Không tự xóa hoặc ghi đè thay đổi local của nhà nghiên cứu.
 - Nếu worktree có thay đổi, báo rõ file nào thay đổi trước khi làm bước khác.
 
@@ -104,8 +115,9 @@ Kỳ vọng hiện tại:
 - Có đúng 16 UC chính được dẫn xuất từ Technical Report.
 - Mỗi UC giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D).
 - Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
-- Có 9 skill cốt lõi của quy trình nghiên cứu: `run-secure-aidlc`, `gen-coding-prompt`, `gen-security-coding-resource`, `gen-source-code`, `bug-fixing-sub-prompt`, `audit-generation-metrics`, `post-repair-security-scan`, `build-secure-react-frontend` và `build-secure-nest-backend`.
-- Có skill hỗ trợ môi trường thứ 10 là `docker-deployment`; skill này review, initialize, preflight security tools, run và troubleshoot Docker nhưng không tự chấm security metrics. Mode `run` không tự chạy security-tool preflight; trước batch phải gọi riêng `$docker-deployment preflight security-tools` sau initialize/preload.
+- Có 13 repo-local skills: 9 workflow/component skills, 2 support skills (`docker-deployment`, `resolve-figma-design-dataset`) và 2 deterministic report renderers (`render-experiment-report`, `render-security-evaluation`).
+- `docker-deployment` review, initialize, preflight security tools, run và troubleshoot Docker nhưng không tự chấm security metrics. Mode `run` không tự chạy security-tool preflight; trước batch phải gọi riêng `$docker-deployment preflight security-tools` sau initialize/preload.
+- Hai renderer chỉ chuyển canonical JSON thành Markdown on demand; chúng không chạy lại generation/evaluator và không tạo source of truth thứ hai.
 
 Nếu thiếu file hoặc đường dẫn không khớp, đánh dấu `BLOCKED`; không tự đoán hoặc tái tạo tài liệu nghiên cứu.
 
@@ -226,7 +238,7 @@ Next action: <one concrete action>
 Khi Setup Review đã đạt và UC được phê duyệt, nhà nghiên cứu chọn đúng model Codex cần thực nghiệm và ghi tên/model identifier vào metrics. Sau đó chạy:
 
 ```text
-$gen-coding-prompt docs/01-inception/use-cases/uc-01-login.md
+$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
 ```
 
 Đọc và phê duyệt security resource/security coding prompt trước khi chạy:
@@ -236,6 +248,18 @@ $gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prom
 ```
 
 Không dùng chung một kết quả sinh giữa các model nếu mục tiêu là so sánh model. Mỗi lần thực nghiệm phải giữ riêng audit artifacts, thời gian và token metrics theo quy ước trong dự án.
+
+Sau khi generation/audit/repair terminal, canonical metrics nằm ở `docs/05-experiments/<UC-ID>/<RUN-ID>.json`. Xem Markdown bằng:
+
+```text
+$render-experiment-report docs/05-experiments/<UC-ID>/<RUN-ID>.json
+```
+
+Sau khi final source hash đã freeze và policy evaluator được phê duyệt, chạy `$post-repair-security-scan`. Canonical result là `evaluation-summary.json`; xem Markdown bằng:
+
+```text
+$render-security-evaluation docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json
+```
 
 ## 8. Các hành động Codex không được tự làm trong setup
 

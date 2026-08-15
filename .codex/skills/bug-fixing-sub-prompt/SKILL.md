@@ -5,7 +5,7 @@ description: Repair one evidenced error in initially generated or previously rep
 
 # Execute a Bug-fixing Sub-prompt
 
-Read the approved coding prompt, current audit, current source/diff, `templates/sub-prompt.template.md`, `references/repair-contract.md`, affected FE/BE skill instructions and the audit skill. Treat the first-pass source and audit fields as immutable evidence.
+Read the approved coding prompt, current audit, current source/diff, `templates/construction/sub-prompt.template.md`, `references/repair-contract.md`, affected FE/BE skill instructions and the audit skill. Treat the first-pass source and audit fields as immutable evidence.
 
 ## Preconditions
 

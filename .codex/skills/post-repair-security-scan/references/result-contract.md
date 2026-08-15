@@ -1,10 +1,14 @@
 # Independent final-source evaluation result contract
 
-Store one immutable evaluator directory per final-source run:
+Store one immutable evaluator directory per evaluation:
 
 ```text
-docs/03-audit/security-tools/<UC-ID>/<run-id>/
+docs/03-audit/security-tools/<UC-ID>/<evaluation-id>/
   evaluation-summary.json
 ```
 
-`evaluation-summary.json` is the sole persisted evaluator artifact. It records source integrity, runtime health, policy/lock identity, tool completion, normalized findings, counts and coverage limitations. Raw scanner output, execution logs and temporary files are deleted after normalization. Automated output never confirms a finding or assigns SR `met/unmet`; `no_finding_detected` is bounded to completed configured checks and is not a claim of vulnerability absence.
+`evaluation-summary.json` is the sole persisted evaluator artifact and follows `templates/security-evaluation/security-tool-evaluation-summary.schema.json`. It records source integrity, runtime health, policy/lock references, tool completion, observed context/target/probe coverage, normalized findings and counts. Static rule lists, classifications and declared coverage remain canonical in the checksum-bound policy and are not copied into every result.
+
+Raw scanner output, execution logs, secrets and temporary files are deleted after normalization. Automated output never confirms a finding or assigns SR `met/unmet`; `no_finding_detected` is bounded to coverage observations whose status is `evaluated`. Unavailable authentication, ownership fixture, endpoint or executor capability must be a `not_evaluable` observation with a stable reason code.
+
+When requested, `$render-security-evaluation` may create `evaluation-report.md` beside the JSON. The Markdown is a deterministic disposable view and is not part of scan completion or canonical evidence.

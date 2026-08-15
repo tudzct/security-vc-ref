@@ -15,7 +15,7 @@ When no valid assignment exists, stop before `codex --version`, timing or source
 
 ## Persistent receipt
 
-Create `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/run-activation.json` from `templates/run-activation.template.json`. Validate its configuration checksum and resolve the complete assignment directly from that configuration. Do not copy researcher, model tuple, replicate, order or audit design into the receipt.
+Create `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/run-activation.json` from `templates/research/run-activation.template.json`. Validate its configuration checksum and resolve the complete assignment directly from that configuration. Do not copy researcher, model tuple, replicate, order or audit design into the receipt.
 
 The configuration entry must match the receipt UC/run identity. Use the confirmed generation tuple for repair unless the researcher explicitly assigns a different complete repair tuple. Persist each repair's requested/effective fields in canonical run JSON.
 

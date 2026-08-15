@@ -11,6 +11,6 @@ Reject A03 IDs for new runs, missing researcher identity/time/mode/IDs, duplicat
 
 ## Persistent receipt
 
-Create `docs/02-construction/implementation/<UC-ID>/security-scope-activation.json` from `templates/security-scope-activation.template.json`. It contains only UC identity, configuration path/checksum, activation timestamp and status. Resolve the mode, SEC IDs, totals, researcher decision and catalog revision directly from the Confirmed configuration; do not duplicate them in the receipt.
+Create `docs/02-construction/implementation/<UC-ID>/security-scope-activation.json` from `templates/research/security-scope-activation.template.json`. It contains only UC identity, configuration path/checksum, activation timestamp and status. Resolve the mode, SEC IDs, totals, researcher decision and catalog revision directly from the Confirmed configuration; do not duplicate them in the receipt.
 
 Historical `security-point-selection.md` files remain read-only evidence.

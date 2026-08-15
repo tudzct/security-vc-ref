@@ -24,7 +24,7 @@ After audit/repair reaches a terminal state, freeze the `finalsource/` hash. Onl
 
 ## Frozen evaluation policy
 
-Use one comparison-group policy created from `templates/security-tool-evaluation-policy.template.json` and stored under:
+Use one comparison-group policy created from `templates/security-evaluation/security-tool-evaluation-policy.template.json` and stored under:
 
 ```text
 security-tools/evaluation-policies/<POLICY-ID>.json
@@ -33,6 +33,10 @@ security-tools/evaluation-policies/<POLICY-ID>.json
 The policy contains only A01/A02 evaluator scope, pinned tool/version lock, Semgrep/ZAP policy checksums, enabled rule IDs, classification mappings, target/coverage declarations, and researcher approval. Freeze it before evaluating outputs in a comparison group, but do not expose or link it to generation inputs.
 
 The same policy revision must be applied to every compared final output. Changing a rule, tool version, target, authentication context, or classification mapping creates a new policy revision and comparison group.
+
+New policies use schema version 2 and keep static evaluator input canonical in one JSON file. `refs` checksum-bind the tool lock and rule policies. `coverage_contract` declares context IDs, target-set IDs, authorization probe IDs, applicability and limitations without storing credentials. Authentication secrets are supplied only through the named runtime environment variables and are never persisted. Historical schema-version-1 policies remain valid evidence.
+
+The per-evaluation `evaluation-summary.json` references the policy and lock by path, checksum and ID instead of copying their rule lists or declared coverage. It stores only execution facts and observed coverage. This follows the repository's canonical-JSON retention rule and keeps batch artifacts compact.
 
 ## Result semantics
 
@@ -49,6 +53,8 @@ Automated normalization initially emits `potential_finding`, never `confirmed_fi
 
 Report counts by tool and A01/A02 category, plus scanned targets, enabled rules, authentication/role coverage, excluded surfaces, limitations, source hash, policy checksum and tool status. Findings outside the frozen A01/A02 policy may be retained as `unscored_observation`; they do not change the experiment result.
 
+Exact enabled rules and their classifications are resolved from the checksum-bound policy. Results record the policy reference, rule execution status/counts and observed coverage rather than duplicating the static lists.
+
 ## Tool scoping
 
 - Semgrep runs an allowlisted local policy containing only the approved A01/A02 evaluator rules.
@@ -56,4 +62,15 @@ Report counts by tool and A01/A02 category, plus scanned targets, enabled rules,
 - ZAP passive scanning disables all scanners and explicitly enables approved passive rule IDs when strict execution scoping is required.
 - If the packaged API scan cannot prove strict passive-rule execution scoping, record that limitation. Filtering reports is not equivalent to preventing rule execution.
 
+The canonical runner rejects `strict_execution: true` until the selected ZAP executor can prove a default-off active/passive policy. Supplying tokens without an authenticated executor does not count as authenticated coverage. Cross-owner coverage requires two independent contexts plus a disposable object fixture; otherwise its probe is `not_evaluable`.
+
 Automated scanners cannot establish complete absence of broken access control or other business-logic vulnerabilities. Missing multi-user, multi-role, tenant, authenticated-state, or endpoint coverage must be explicit as `not_evaluable` or a coverage limitation.
+
+## Canonical artifacts and batch use
+
+- Input policy: `security-tools/evaluation-policies/<POLICY-ID>.json`, created from `templates/security-evaluation/security-tool-evaluation-policy.template.json`.
+- Output: only `docs/03-audit/security-tools/<UC-ID>/<evaluation-id>/evaluation-summary.json`, shaped by `templates/security-evaluation/security-tool-evaluation-summary.schema.json`.
+- On-demand view: `$render-security-evaluation <evaluation-summary.json>` creates `evaluation-report.md` beside the canonical JSON without rerunning tools or changing evidence.
+- Raw Semgrep/ZAP reports, tokens, cookies and complete execution logs are temporary and deleted after normalization.
+- A batch may run after all generation runs terminate only when each exact frozen source snapshot remains recoverable; a hash alone cannot reconstruct overwritten `finalsource/`.
+- Re-evaluating a frozen run under a new policy creates a new immutable evaluation ID and preserves every earlier result.

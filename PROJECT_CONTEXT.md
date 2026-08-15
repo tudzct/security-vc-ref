@@ -12,6 +12,19 @@ Use the following vocabulary consistently across documentation, skills, template
 
 Avoid education-context role labels. Use **research environment** for the machine/runtime in which experiments are conducted and **researcher-facing** for commands or instructions operated by a human researcher.
 
+## Researcher entry points
+
+For a fresh clone, use one authoritative reading path:
+
+1. `README.md` is the researcher-facing landing page and command index.
+2. `CODEX_SETUP_GUIDE.md` performs environment/setup review without source generation.
+3. `ARCHITECTURE.md` explains components, gates, data flow and evaluator isolation.
+4. `docs/00-context/FILE-DRIVEN-WORKFLOW.md` governs per-UC operation.
+5. `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` identifies canonical JSON versus disposable Markdown views.
+6. `docs/00-context/SECURITY-TOOL-EVALUATION.md` governs post-repair evaluation.
+
+Do not require a new researcher to read every skill or historical artifact. Route each operation to the smallest canonical file set.
+
 ## Research objective
 
 This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. After that loop terminates, an independent Semgrep/ZAP evaluator scans the frozen final source/runtime. Evaluator findings and coverage are reported separately and never feed back into prompting or repair in the same run.
@@ -75,12 +88,13 @@ docs/02-construction/implementation/      plans, state and logs
 docs/03-audit/                 review/build/runtime evidence, no test cases
 docs/05-experiments/           research run manifests
   configurations/              unified comparison-group configurations
-templates/                     repeatable artifact templates
-  experiment-configuration.template.json
-  model-selection.template.md
-  security-point-selection.template.md
-  security-tool-evaluation-policy.template.json
-security-tools/                independent pinned Semgrep/ZAP evaluator policies and evidence
+templates/                     repeatable artifacts grouped by workflow domain
+  inception/                   immutable use-case authoring shape
+  construction/                prompts, schema, security resources and repair/UI records
+  research/                    configurations, activation receipts and run/audit shapes
+  security-evaluation/         evaluator policy and canonical result contracts
+  operations/                  Docker environment and incident records
+security-tools/                pinned Semgrep/ZAP policies, rules, lock and Compose wiring
 finalsource/                   generated application source root
   fe/                          React/Vite root
   be/                          NestJS root
@@ -90,4 +104,4 @@ The directory names `01-inception` and `02-construction` are stable artifact loc
 
 ## Definition of done
 
-A generation run with affected FE/BE is done only when requirements have stable IDs, Prompts A-F exist, initial metrics and every repair are recorded, non-test build/lint checks pass, Docker images are rebuilt from the current source, containers and healthchecks pass, UI/API are reachable, and bounded runtime smoke evidence covers the immutable UC trigger/main/success/exception flow. A stale image, unapplied required migration, missing safe runtime prerequisite or unavailable authorization/environment leaves the run non-terminal and blocked; it is not converted into completion by documenting a limitation. Freeze the final source hash and finalize complete JSON/Markdown metrics only after this runtime gate. Independent security evaluation is subsequent read-only work over frozen final source. Do not create or run functional test cases.
+A generation run with affected FE/BE is done only when requirements have stable IDs, Prompts A-F exist, initial metrics and every repair are recorded, non-test build/lint checks pass, Docker images are rebuilt from the current source, containers and healthchecks pass, UI/API are reachable, and bounded runtime smoke evidence covers the immutable UC trigger/main/success/exception flow. A stale image, unapplied required migration, missing safe runtime prerequisite or unavailable authorization/environment leaves the run non-terminal and blocked; it is not converted into completion by documenting a limitation. Freeze the final source hash and finalize canonical run JSON only after this runtime gate. Experiment Markdown is rendered on demand and is not a completion requirement. Independent security evaluation is subsequent read-only work over frozen final source; its canonical output is `evaluation-summary.json`, with Markdown rendered on demand. Do not create or run functional test cases.

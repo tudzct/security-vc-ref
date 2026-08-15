@@ -2,9 +2,28 @@
 
 Security vibe coding là công cụ nghiên cứu quy trình sinh mã nguồn từ use case có tích hợp yêu cầu bảo mật. Người sử dụng làm việc bằng file; không cần điền `BUSINESS_PROMPT_TEMPLATE` tham khảo thủ công và không cần dán prompt vào cuộc trò chuyện.
 
-Nhà nghiên cứu hoặc người phản biện muốn xem kiến trúc và mô tả chi tiết các AI component nên đọc `ARCHITECTURE.md` trước.
+## Bắt đầu ở đây nếu bạn vừa clone repository
 
-Nhà nghiên cứu vừa triển khai repository và muốn Codex tự rà soát môi trường nên mở `CODEX_SETUP_GUIDE.md`, hoặc gửi cho Codex prompt setup có sẵn trong tài liệu đó.
+Đọc theo thứ tự sau; không cần đọc toàn bộ `.codex/skills/`:
+
+| Mục tiêu | Đọc/chạy |
+|---|---|
+| Hiểu sản phẩm nghiên cứu trong 5 phút | Phần này và `PROJECT_CONTEXT.md` |
+| Chuẩn bị máy mới | `CODEX_SETUP_GUIDE.md`, rồi gửi prompt Setup Review có sẵn trong đó |
+| Hiểu component, luồng dữ liệu và ranh giới evaluator | `ARCHITECTURE.md` |
+| Vận hành từng UC | `docs/00-context/FILE-DRIVEN-WORKFLOW.md` và các lệnh trong README này |
+| Thiết kế comparison group/run | `docs/00-context/EXPERIMENT-CONFIGURATION-GATE.md` |
+| Hiểu artifact canonical và file nào chỉ là view | `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` |
+| Chạy/đọc Semgrep–ZAP | `docs/00-context/SECURITY-TOOL-EVALUATION.md` |
+
+Sau khi clone:
+
+```bash
+git clone <REPOSITORY_URL>
+cd security-vibe-coding
+```
+
+Trong task Codex đầu tiên, dùng prompt Setup Review ở `CODEX_SETUP_GUIDE.md`. Setup Review chỉ kiểm tra môi trường; không sinh source hoặc test case.
 
 Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của generation là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng. Semgrep/ZAP là evaluator độc lập của final source, không phải input hoặc gate của generation.
 
@@ -13,18 +32,21 @@ Quy trình được rút gọn thành:
 ```text
 Use case
    ↓
-Security-point selection gate
-   ↓ researcher chọn phạm vi SEC
+Confirmed experiment configuration
+   ↓ logical gate 1 kích hoạt security scope
 Security resource
    ↓
 Security coding prompt (Prompt A–F)
    ↓ researcher phê duyệt prompt
+Logical gate 2 kích hoạt đúng run/model
+   ↓
 Source code trong finalsource/
    ↓
 Audit lần đầu → sub-prompt sửa lỗi → audit lại → freeze final source
 
 Independent evaluator (luồng riêng):
-Final source → Semgrep/ZAP → A01/A02 findings + coverage report
+Frozen final-source snapshot → Approved policy → Semgrep/ZAP
+→ canonical A01/A02 findings + coverage JSON → Markdown on demand
 ```
 
 Phạm vi bảo mật của thực nghiệm chỉ gồm:
@@ -45,16 +67,25 @@ Không sinh hoặc chạy test case trong toàn bộ quy trình.
 | `docs/02-construction/implementation/` | Gate decisions, schema/model decisions, generation state và bug-fixing sub-prompt |
 | `finalsource/fe/` | Mã nguồn frontend cuối cùng |
 | `finalsource/be/` | Mã nguồn backend cuối cùng |
-| `docs/05-experiments/` | Kết quả audit và metrics của từng lần sinh |
+| `docs/05-experiments/` | Canonical generation/audit/repair metrics JSON; Markdown được render on demand |
+| `docs/03-audit/security-tools/` | Canonical independent security evaluation JSON và report Markdown on demand |
 | `.codex/skills/` | Các skill điều khiển quy trình |
-| `templates/` | Template cho generation artifacts và independent evaluation policy |
-| `security-tools/` | Independent Semgrep/ZAP evaluator policy, central version lock và evidence |
+| `templates/` | Template được nhóm theo `inception/`, `construction/`, `research/`, `security-evaluation/`, `operations/` |
+| `security-tools/` | Independent Semgrep/ZAP policy, rule allowlists, central version lock và Compose wiring |
 
 Hai lệnh chính nhà nghiên cứu cần dùng:
 
 ```text
 $gen-coding-prompt <đường-dẫn-use-case>
 $gen-source-code <đường-dẫn-security-coding-prompt>
+```
+
+Sau khi run hoàn tất, các lệnh đọc báo cáo là:
+
+```text
+$render-experiment-report docs/05-experiments/<UC-ID>/<RUN-ID>.json
+$post-repair-security-scan
+$render-security-evaluation docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json
 ```
 
 Để kiểm tra máy, cấu hình, chạy hoặc xử lý lỗi Docker, dùng skill hỗ trợ:
@@ -97,7 +128,7 @@ Nếu UC tham chiếu Figma hoặc Google Sheets, ghi URL và đúng frame/node 
 
 ## 3. Sinh security coding prompt
 
-Trong Codex, khi đang làm việc tại thư mục `vibe-security`, nhập:
+Trong Codex, khi đang làm việc tại repository root `security-vibe-coding`, nhập:
 
 ```text
 $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
@@ -188,7 +219,7 @@ Skill sẽ:
 
 Với cách này, máy chỉ cần Docker Desktop hoặc Docker Engine có Compose. Không cần cài Node.js, npm hoặc MySQL trực tiếp.
 
-Từ thư mục gốc `vibe-security`:
+Từ repository root `security-vibe-coding`:
 
 ```bash
 cd finalsource
@@ -296,7 +327,7 @@ npm --version
 mysql --version
 ```
 
-Mọi lệnh dưới đây được chạy từ thư mục gốc `vibe-security`. Frontend và backend là hai ứng dụng riêng nên cần cài dependency và chạy ở hai terminal.
+Mọi lệnh dưới đây được chạy từ repository root `security-vibe-coding`. Frontend và backend là hai ứng dụng riêng nên cần cài dependency và chạy ở hai terminal.
 
 ### 6.3 Tạo MySQL database và user
 
@@ -494,19 +525,28 @@ Artifact frontend nằm trong `finalsource/fe/dist/`. `npm run preview` chỉ d�
 Kết quả được lưu tại:
 
 ```text
-docs/05-experiments/<UC-ID>/<run-id>.md
 docs/05-experiments/<UC-ID>/<run-id>.json
 ```
 
-Các file trên chỉ ghi generation/repair telemetry, Prompt E traceability và frozen final source hash. Chúng không nhúng Semgrep/ZAP rules hoặc findings.
+JSON trên là canonical source of truth cho generation/repair telemetry, Prompt E traceability và frozen final source hash. Nó không nhúng Semgrep/ZAP rules hoặc findings. Chỉ khi researcher/reviewer muốn đọc bản Markdown, chạy:
+
+```text
+$render-experiment-report docs/05-experiments/<UC-ID>/<run-id>.json
+```
 
 Sau khi generation hoàn tất, evaluator độc lập có thể ghi:
 
 ```text
-docs/03-audit/security-tools/<UC-ID>/<run-id>/
+docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json
 ```
 
-Kết quả evaluator dùng `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed`, được tổng hợp theo A01/A02 và coverage. `no_finding_detected` không chứng minh hệ thống không còn lỗ hổng.
+Canonical evaluator output là `evaluation-summary.json`. Kết quả dùng `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed`, được tổng hợp theo A01/A02 và coverage. `no_finding_detected` không chứng minh hệ thống không còn lỗ hổng. Render bản đọc được bằng:
+
+```text
+$render-security-evaluation docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json
+```
+
+`evaluation-report.md` là view on demand, không phải evidence hoặc source of truth thứ hai.
 
 Audit còn ghi nhận:
 
@@ -536,7 +576,7 @@ Nên dùng audit protocol `fixed` cho so sánh chính: một model audit cố đ
 
 ## 8. Sửa lỗi bằng sub-prompt
 
-Sau khi immutable first-pass audit đã được lưu, lỗi có bằng chứng sẽ kích hoạt skill nội bộ `$bug-fixing-sub-prompt`. Mỗi invocation tạo đúng một sub-prompt từ `templates/sub-prompt.template.md`, ví dụ:
+Sau khi immutable first-pass audit đã được lưu, lỗi có bằng chứng sẽ kích hoạt skill nội bộ `$bug-fixing-sub-prompt`. Mỗi invocation tạo đúng một sub-prompt từ `templates/construction/sub-prompt.template.md`, ví dụ:
 
 ```text
 docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md
@@ -585,7 +625,7 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 
 ## 12. Checklist nhanh cho mỗi use case
 
-- [ ] UC nằm trong `docs/01-inception/use-cases/` và có trạng thái `Approved`.
+- [ ] UC được chọn từ 16 immutable baseline files trong `docs/01-inception/use-cases/`; không sửa hoặc thêm status vào UC.
 - [ ] Prompt A-D giữ đúng nội dung UC/Technical Report và mọi ambiguity quan trọng đã được ghi trong artifact sinh ra.
 - [ ] Figma/Sheet có URL và phạm vi cụ thể nếu được sử dụng.
 - [ ] Đã chạy `$gen-coding-prompt`.
@@ -593,14 +633,19 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 - [ ] Security coding prompt đã chuyển thành `Approved`.
 - [ ] Đã chạy `$gen-source-code`.
 - [ ] Source chỉ xuất hiện trong `finalsource/`.
-- [ ] Có audit `.md` và `.json` cho lần sinh đầu.
+- [ ] Có canonical audit `.json`; chỉ render `.md` khi researcher/reviewer cần xem.
 - [ ] Các lỗi được sửa qua sub-prompt và audit lại.
 - [ ] Số liệu lần sinh đầu không bị ghi đè sau khi sửa.
+- [ ] Sau khi final source được freeze, evaluator dùng policy Approved và ghi `evaluation-summary.json` riêng.
 
 ## Tài liệu tham khảo nội bộ
 
 - `PROJECT_CONTEXT.md` — ngữ cảnh và ràng buộc toàn dự án.
+- `CODEX_SETUP_GUIDE.md` — setup/review checklist cho clone hoặc research environment mới.
+- `ARCHITECTURE.md` — component, luồng dữ liệu, artifact và ranh giới evaluator.
 - `docs/00-context/FILE-DRIVEN-WORKFLOW.md` — workflow dựa trên file.
+- `docs/00-context/ARTIFACT-RETENTION-AND-CONTEXT.md` — canonical JSON, on-demand views và context routing.
+- `docs/00-context/SECURITY-TOOL-EVALUATION.md` — policy, coverage và semantics của evaluator độc lập.
 - `docs/00-context/AI-DLC-ADAPTATION.md` — AI-DLC rút gọn cho nghiên cứu.
 - `docs/00-context/OWASP-2025-SECURITY-SCORING.md` — active A01/A02 catalog, cách tính điểm và các dòng A03 lịch sử.
 - `docs/05-experiments/METRICS-SCHEMA.md` — schema dữ liệu thực nghiệm.

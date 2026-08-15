@@ -6,7 +6,7 @@ The researcher may provide the complete experiment configuration once, but the w
 docs/05-experiments/configurations/<CONFIG-ID>.json
 ```
 
-Create it from `templates/experiment-configuration.template.json`. Never infer, default, or store `null` for researcher decisions or requested model fields.
+Create it from `templates/research/experiment-configuration.template.json`. Never infer, default, or store `null` for researcher decisions or requested model fields.
 
 Before activation, run:
 

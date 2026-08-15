@@ -1,6 +1,6 @@
 # Prompt template adaptation
 
-The canonical project template at `templates/coding-prompt.template.md` is adapted from the external reference `resource/BUSINESS_PROMPT_TEMPLATE.docx`. That reference focuses on business compliance; this research does not adopt that focus.
+The canonical project template at `templates/construction/coding-prompt.template.md` is adapted from the external reference `resource/BUSINESS_PROMPT_TEMPLATE.docx`. That reference focuses on business compliance; this research does not adopt that focus.
 
 ## Research baseline and deliberate removal
 
