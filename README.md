@@ -63,6 +63,7 @@ $gen-source-code <đường-dẫn-security-coding-prompt>
 $docker-deployment review
 $docker-deployment initialize
 $docker-deployment initialize security-tools
+$docker-deployment preflight security-tools
 $docker-deployment run
 $docker-deployment troubleshoot
 ```
@@ -70,6 +71,8 @@ $docker-deployment troubleshoot
 Skill lưu lịch sử môi trường và lỗi đã che secrets trong `docs/03-audit/docker-deployment/`; nó không thay đổi security metrics của use case.
 
 `initialize security-tools` là bước chuẩn bị tùy chọn nên chạy một lần trước một batch thực nghiệm. Nó tải Semgrep/ZAP nếu chưa có, xác minh RepoDigest theo central lock và giữ image trong Docker cache. Nó không khởi động container, không scan source và thời gian pull không được tính vào generation/repair metrics. Không prune các image đã xác minh giữa các UC trong cùng comparison group.
+
+`$docker-deployment run` chỉ build/start và xác minh FE/BE/MySQL; lệnh này **không tự kiểm tra readiness của Semgrep/ZAP**. Trước batch thực nghiệm, gọi riêng `$docker-deployment preflight security-tools` sau bước initialize/preload. Preflight dùng dữ liệu synthetic, không scan source ứng dụng và không lưu raw report/log tạm.
 
 ## 2. Chuẩn bị use case
 
@@ -105,7 +108,7 @@ Skill sẽ tự động:
 1. Đọc use case, `PROJECT_CONTEXT.md`, quy tắc dự án và technical stack.
 2. Đọc đúng Figma/Google Sheets được tham chiếu nếu có.
 3. Tạo hoặc đọc unified experiment configuration chứa researcher, security scope, audit protocol và các run assignment; researcher chỉ cần nhập các quyết định này một lần.
-4. Kích hoạt logical gate 1, sinh `security-point-selection.md` projection kèm checksum cấu hình và khóa danh sách active A01/A02 SEC; mỗi yêu cầu tương ứng 1 điểm. Bước này chưa cho phép sửa source.
+4. Kích hoạt logical gate 1 bằng receipt `security-scope-activation.json`; scope A01/A02 được resolve từ Confirmed configuration. Bước này chưa cho phép sửa source.
 5. Sinh security resource theo `format_security`.
 6. Sinh security coding prompt mà không đọc hoặc tham chiếu Semgrep/ZAP rule, mapping, fixture, policy hay finding, gồm:
    - Prompt A — Backend API.
@@ -118,8 +121,8 @@ Skill sẽ tự động:
 Kết quả ví dụ:
 
 ```text
-docs/02-construction/security-resources/UC-001-security.md
-docs/02-construction/implementation/UC-001/security-point-selection.md
+docs/02-construction/security-resources/UC-001-security.json
+docs/02-construction/implementation/UC-001/security-scope-activation.json
 docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 docs/05-experiments/configurations/<CONFIG-ID>.json
 ```
@@ -519,7 +522,7 @@ Nếu telemetry thời gian/token hoặc bằng chứng không có, hệ thống
 
 ### So sánh Sol Light, Luna và Terra
 
-Trước batch, khai báo model, replicate, `run_order` và audit protocol trong unified configuration. Ngay trước khi sửa source, kích hoạt logical gate 2 cho đúng `run_id` và tạo projection tại `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/model-selection.md`:
+Trước batch, khai báo model, replicate, `run_order` và audit protocol trong unified configuration. Ngay trước khi sửa source, kích hoạt logical gate 2 bằng receipt `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/run-activation.json`:
 
 | Nhãn nghiên cứu | Model ID | Reasoning effort |
 |---|---|---|

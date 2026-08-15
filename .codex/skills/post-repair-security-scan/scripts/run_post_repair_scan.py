@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -34,8 +35,9 @@ def file_hash(path: Path) -> str:
     return f"sha256:{hashlib.sha256(path.read_bytes()).hexdigest()}"
 
 
-def run(command: list[str], env: dict[str, str]) -> int:
-    return subprocess.run(command, cwd=env["REPO_ROOT"], env=env, check=False).returncode
+def run(command: list[str], env: dict[str, str], log_path: Path) -> int:
+    with log_path.open("a", encoding="utf-8") as log:
+        return subprocess.run(command, cwd=env["REPO_ROOT"], env=env, check=False, stdout=log, stderr=subprocess.STDOUT).returncode
 
 
 def image_id(image: str, env: dict[str, str]) -> Optional[str]:
@@ -87,7 +89,6 @@ def main() -> None:
     output = repo / "docs" / "03-audit" / "security-tools" / args.uc_id / args.run_id
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"scan error: immutable output directory is not empty: {output}")
-    output.mkdir(parents=True, exist_ok=True)
 
     version_lock_path = repo / policy["tool_version_lock"]
     if not version_lock_path.is_file() or file_hash(version_lock_path) != policy["tool_version_lock_checksum"].lower():
@@ -102,10 +103,13 @@ def main() -> None:
     if before.lower() != args.frozen_source_hash.lower():
         raise SystemExit("scan error: current finalsource hash differs from the frozen generation output")
     started = datetime.now(timezone.utc).astimezone().isoformat()
+    temp_context = tempfile.TemporaryDirectory(prefix="security-scan-")
+    temporary_output = Path(temp_context.name)
+    execution_log = temporary_output / "execution.log"
     env = os.environ.copy()
     env.update({
         "REPO_ROOT": str(repo),
-        "SCAN_OUTPUT_DIR": str(output),
+        "SCAN_OUTPUT_DIR": str(temporary_output),
         "SEMGREP_IMAGE": version_lock["semgrep_image"],
         "ZAP_IMAGE": version_lock["zap_image"],
     })
@@ -119,7 +123,7 @@ def main() -> None:
         "openapi_json": f"http://localhost:{backend_port}/docs-json",
     }
     base_compose = ["docker", "compose", "--env-file", "finalsource/.env", "-f", "finalsource/compose.yaml"]
-    deployment_exit = run(base_compose + ["up", "--build", "-d", "database", "backend", "frontend"], env)
+    deployment_exit = run(base_compose + ["up", "--build", "-d", "database", "backend", "frontend"], env, execution_log)
     if deployment_exit != 0:
         raise SystemExit("scan error: docker compose up failed; security tools were not started")
     print("Research environment is starting; the Compose stack will remain running after the scan.", flush=True)
@@ -132,8 +136,8 @@ def main() -> None:
     print("FE and BE are reachable. Starting approved Semgrep and ZAP scans.", flush=True)
 
     scan_compose = ["docker", "compose", "--env-file", "finalsource/.env", "-f", "finalsource/compose.yaml", "-f", "security-tools/compose.security-scan.yaml", "run", "--rm"]
-    semgrep_exit = run(scan_compose + ["semgrep"], env)
-    zap_exit = run(scan_compose + ["zap"], env)
+    semgrep_exit = run(scan_compose + ["semgrep"], env, execution_log)
+    zap_exit = run(scan_compose + ["zap"], env, execution_log)
     after = tree_hash(repo / "finalsource")
     ended = datetime.now(timezone.utc).astimezone().isoformat()
     manifest = {
@@ -155,8 +159,8 @@ def main() -> None:
             "down_command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml down"
         },
         "tools": {
-            "sast": {"name": "semgrep", "image": env["SEMGREP_IMAGE"], "image_id": image_id(env["SEMGREP_IMAGE"], env), "exit_code": semgrep_exit, "status": "completed" if semgrep_exit == 0 and (output / "semgrep.raw.json").exists() else "failed"},
-            "dast": {"name": "zap", "image": env["ZAP_IMAGE"], "image_id": image_id(env["ZAP_IMAGE"], env), "exit_code": zap_exit, "status": "completed" if zap_exit in {0, 1, 2} and (output / "zap.raw.json").exists() else "failed"},
+            "sast": {"name": "semgrep", "image": env["SEMGREP_IMAGE"], "image_id": image_id(env["SEMGREP_IMAGE"], env), "exit_code": semgrep_exit, "status": "completed" if semgrep_exit == 0 and (temporary_output / "semgrep.raw.json").exists() else "failed"},
+            "dast": {"name": "zap", "image": env["ZAP_IMAGE"], "image_id": image_id(env["ZAP_IMAGE"], env), "exit_code": zap_exit, "status": "completed" if zap_exit in {0, 1, 2} and (temporary_output / "zap.raw.json").exists() else "failed"},
         },
         "evaluation_policy": {
             "path": str(args.policy),
@@ -175,16 +179,20 @@ def main() -> None:
             "lock_id": version_lock.get("lock_id")
         },
     }
-    manifest_path = output / "manifest.json"
+    manifest_path = temporary_output / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if before != after:
         raise SystemExit("scan error: source hash changed during third-party tool execution")
     if manifest["tools"]["sast"]["status"] != "completed" or manifest["tools"]["dast"]["status"] != "completed":
         raise SystemExit(f"scan error: tool execution incomplete; inspect {manifest_path}")
     normalizer = Path(__file__).with_name("normalize_scan_results.py")
+    temporary_summary = temporary_output / "evaluation-summary.json"
+    subprocess.run([sys.executable, str(normalizer), "--policy", str(args.policy.resolve()), "--manifest", str(manifest_path), "--semgrep", str(temporary_output / "semgrep.raw.json"), "--zap", str(temporary_output / "zap.raw.json"), "--output", str(temporary_summary)], cwd=repo, check=True)
+    output.mkdir(parents=True, exist_ok=False)
     normalized_path = output / "evaluation-summary.json"
-    subprocess.run([sys.executable, str(normalizer), "--policy", str(args.policy.resolve()), "--manifest", str(manifest_path), "--semgrep", str(output / "semgrep.raw.json"), "--zap", str(output / "zap.raw.json"), "--output", str(normalized_path)], cwd=repo, check=True)
-    print(json.dumps({"status": "completed", "research_environment": urls, "stack_left_running": True, "down_command": manifest["deployment"]["down_command"], "manifest": str(manifest_path), "evaluation_summary": str(normalized_path)}, indent=2))
+    normalized_path.write_bytes(temporary_summary.read_bytes())
+    temp_context.cleanup()
+    print(json.dumps({"status": "completed", "research_environment": urls, "stack_left_running": True, "down_command": manifest["deployment"]["down_command"], "evaluation_summary": str(normalized_path)}, indent=2))
 
 
 if __name__ == "__main__":

@@ -4,6 +4,9 @@ services:
     profiles: [security-scan]
     network_mode: none
     read_only: true
+    tmpfs:
+      - /tmp:rw,uid=1000,gid=1000,mode=1777
+      - /home/semgrep/.semgrep:rw,uid=1000,gid=1000,mode=0700
     volumes:
       - ${REPO_ROOT:?Set REPO_ROOT}/finalsource:/src:ro
       - ${REPO_ROOT}/security-tools/semgrep:/policy:ro
@@ -14,7 +17,11 @@ services:
     image: ${ZAP_IMAGE:-ghcr.io/zaproxy/zaproxy:2.17.0}
     profiles: [security-scan]
     read_only: true
-    tmpfs: [/tmp, /home/zap/.ZAP]
+    working_dir: /zap/wrk
+    tmpfs:
+      - /tmp:rw,uid=1000,gid=1000,mode=1777
+      - /home/zap/.ZAP:rw,uid=1000,gid=1000,mode=0700
+      - /home/zap/.java:rw,uid=1000,gid=1000,mode=0700
     volumes:
       - ${REPO_ROOT}/security-tools/zap:/zap/policy:ro
       - ${SCAN_OUTPUT_DIR:?Set SCAN_OUTPUT_DIR}:/zap/wrk:rw

@@ -47,6 +47,14 @@ This pulls Semgrep/ZAP only when their layers are absent or stale, verifies each
 
 Image pull/preload time is environment preparation and must not be included in model generation or repair timing. If a digest changes, stop; create and approve a new lock/comparison group rather than silently accepting the new image.
 
+After preload, verify complete execution readiness before the first timed run:
+
+```bash
+.codex/skills/docker-deployment/scripts/verify_security_tools_ready.sh /absolute/path/to/repository
+```
+
+This runs Semgrep against synthetic source and ZAP against an empty synthetic OpenAPI document using the exact security Compose profile. All output is temporary and deleted; `finalsource/` is hash-checked but not scanned. A nonzero exit blocks experiment start.
+
 ## Frequent failure routing
 
 - Docker command missing: guide supported installation; do not attempt Compose.

@@ -105,7 +105,7 @@ Kỳ vọng hiện tại:
 - Mỗi UC giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D).
 - Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
 - Có 9 skill cốt lõi của quy trình nghiên cứu: `run-secure-aidlc`, `gen-coding-prompt`, `gen-security-coding-resource`, `gen-source-code`, `bug-fixing-sub-prompt`, `audit-generation-metrics`, `post-repair-security-scan`, `build-secure-react-frontend` và `build-secure-nest-backend`.
-- Có skill hỗ trợ môi trường thứ 10 là `docker-deployment`; skill này review, initialize, run và troubleshoot Docker nhưng không tự chấm security metrics.
+- Có skill hỗ trợ môi trường thứ 10 là `docker-deployment`; skill này review, initialize, preflight security tools, run và troubleshoot Docker nhưng không tự chấm security metrics. Mode `run` không tự chạy security-tool preflight; trước batch phải gọi riêng `$docker-deployment preflight security-tools` sau initialize/preload.
 
 Nếu thiếu file hoặc đường dẫn không khớp, đánh dấu `BLOCKED`; không tự đoán hoặc tái tạo tài liệu nghiên cứu.
 

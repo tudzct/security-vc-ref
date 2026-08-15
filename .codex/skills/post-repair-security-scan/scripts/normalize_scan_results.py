@@ -94,11 +94,19 @@ def main() -> None:
         "unscored_observations": sum(item["status"] == "unscored_observation" for item in normalized),
         "coverage": policy["coverage"],
         "tools": manifest.get("tools", {}),
+        "run": {
+            "uc_id": manifest.get("uc_id"),
+            "run_id": manifest.get("run_id"),
+            "started_at": manifest.get("started_at"),
+            "ended_at": manifest.get("ended_at"),
+            "source": manifest.get("source", {}),
+            "deployment": manifest.get("deployment", {}),
+            "evaluation_policy": manifest.get("evaluation_policy", {}),
+            "tool_version_lock": manifest.get("tool_version_lock", {}),
+        },
+        "findings": normalized,
     }
     args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    args.output.with_name("findings.normalized.json").write_text(
-        json.dumps({"findings": normalized}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
 
 
 if __name__ == "__main__":
