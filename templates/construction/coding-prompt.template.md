@@ -82,41 +82,47 @@ Do not call the API on invalid client input. Do not add validation or behavior n
 
 **Objective:** Apply the approved security coding resource as the single source of truth for security controls for `[USE CASE / API ID]`.
 
-For every applicable requirement, use this exact format:
+Generate this section with `.codex/skills/gen-security-coding-resource/scripts/render_prompt_e.py` and insert the catalog projection verbatim. Every selected SR field must be copied from `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json`. Do not paraphrase, translate, contextualize, shorten or extend catalog content. Only when a required field is empty or explicitly not specified/not populated, append the security resource's separately recorded source supplement. That supplement may use only the same SEC record's `primary_source_url`, must retain provenance and must contain no inferred requirement.
 
 ### Security Requirement: `[VULNERABILITY / CONTROL NAME]`
 
 **Requirement ID:** `[SR-<UC>-NN]`
 
-**OWASP category:** `[A01:2025 / A02:2025]`
+**OWASP category:** `[exact catalog value]`
 
-**SEC ID:** `[SEC-A01-NN / SEC-A02-NN]`
+**SEC ID:** `[exact catalog value]`
 
-**Source mappings and URLs:**
+**Security point:** `[exact catalog value]`
 
-- `[Exact standard/version/control mapping]`
-- `[Primary official URL]`
+**Vulnerability name:** `[exact catalog value]`
 
-**Security point:** `1`
+**Applicability:** `[exact catalog value]`
 
-**1. Context & Threat:**
+**Required condition:** `[exact catalog value]`
 
-- `[One or two sentences explaining the vulnerability and its threat in this use case.]`
+**Source mappings:** `[exact catalog value]`
 
-**2. Mandatory Prevention Rules (LLM Directives):**
+**Primary source URL:** `[exact catalog value]`
 
-- **MUST DO:**
-  - `[Mandatory implementation action 1]`
-  - `[Mandatory implementation action 2]`
-- **MUST NOT DO:**
-  - `[Forbidden insecure implementation]`
+**ASVS category:** `[exact catalog value]`
 
-**3. Security Acceptance Criteria (For Evaluation):**
+**ASVS requirement verbatim:** `[exact catalog value]`
 
-- [ ] `[Observable code-review criterion 1]`
-- [ ] `[Observable code-review criterion 2]`
+**ASVS applicability:** `[exact catalog value]`
 
-Prompt E is limited to the frozen A01/A02 requirements from the approved security resource. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E controls at their assigned layers without weakening, duplicating or inventing controls. If a security requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
+**ASVS MUST DO:** `[exact catalog value]`
+
+**ASVS MUST NOT DO:** `[exact catalog value]`
+
+**ASVS acceptance criteria:** `[exact catalog value]`
+
+**Suggested SAST evidence:** `[exact catalog value]`
+
+**Suggested DAST evidence:** `[exact catalog value]`
+
+**ASVS PDF location:** `[exact catalog value]`
+
+Prompt E is limited to the frozen A01/A02 records selected from the canonical JSON. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
 
 ## Prompt F: Implementation Context
 

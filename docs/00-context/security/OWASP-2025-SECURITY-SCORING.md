@@ -42,10 +42,10 @@ The complete normalized record, including ASVS verbatim text, explicit MUST DO/M
 | SEC ID / Catalog ID | SEC ID | Use the SEC ID as the only canonical catalog identifier. |
 | OWASP category | OWASP | Preserve `A01:2025` or `A02:2025`. |
 | Security Requirement name | Tên điểm bảo mật | Use as the reusable criterion name; UC-specific SR wording may add context without changing meaning. |
-| Context & Threat | Tên lỗ hổng + Khi nào áp dụng | Derive only from the UC and these fields. |
-| MUST DO | Điều kiện đạt 1 điểm + MUST DO (ASVS explicit) | Preserve explicit ASVS language where present; specialize only to the UC. |
-| MUST NOT DO | MUST NOT DO (ASVS explicit) | Preserve explicit prohibition where present. Do not invent an ASVS prohibition when the source says none. |
-| Acceptance | Acceptance Criteria + suggested evidence | Use inspectable code/config/build/runtime evidence; do not generate test cases. |
+| Vulnerability and applicability | Tên lỗ hổng + Khi nào áp dụng | Copy exact catalog values; do not derive UC-specific security prose. |
+| Required condition / MUST DO | Điều kiện đạt 1 điểm + MUST DO (ASVS explicit) | Copy exact catalog values; do not specialize or add actions. |
+| MUST NOT DO | MUST NOT DO (ASVS explicit) | Copy exact catalog value; do not invent a prohibition when the source says none. |
+| Acceptance/evidence | Acceptance Criteria + suggested evidence | Copy exact catalog values. Keep UC evidence locations in separate traceability metadata. |
 | Source mappings | Nguồn chuẩn/ánh xạ + URL + ASVS fields | Retain exact version/control IDs and clickable links. |
 
 ## Selection and generation-scope rules

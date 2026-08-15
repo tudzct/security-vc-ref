@@ -15,48 +15,23 @@ experiment_configuration_checksum: sha256:<checksum>
 
 ## Security Requirements
 
-Repeat the following block for every gate-selected requirement. In `all_catalog` mode this means all 48 active A01/A02 SEC; do not invent UC behavior for a non-triggering criterion.
+Project every gate-selected requirement exactly from the canonical JSON. In `all_catalog` mode this means all 48 active A01/A02 SEC. Do not rewrite, specialize or invent SR content.
 
-### Security Requirement: [Tên Lỗ Hổng / Vulnerability or Control Name]
+### Security Requirement: [exact security_point_name]
 
 **Requirement ID:** `[SR-<UC>-NN]`
 
-**OWASP category:** `[A01:2025 / A02:2025]`
+**OWASP category:** `[exact owasp value]`
 
-**SEC ID:** `[SEC-A01-NN / SEC-A02-NN]`
+**SEC ID:** `[exact sec_id value]`
 
-**Source mappings:**
+**Security point:** `[exact security_point value]`
 
-- `[Standard/project, exact version and control/section ID]`
-- `[Official URL]`
+**Catalog entry:** Copy every remaining canonical JSON field exactly according to `resource/format_security.md`.
 
-**Source URLs:**
+**Source supplement:** Only for a required field that is empty or explicitly not specified/not populated. Use only this record's `primary_source_url`; record target field, URL, retrieval time, source location, extracted text and resolved/unresolved status. Never overwrite the catalog entry.
 
-- `[Primary official URL copied from the canonical catalog]`
-- `[Additional official URL when applicable]`
-
-**Security point:** `1`
-
-**Mapped TechnicalReport/use-case requirements:** `[AC / BR source IDs used only for traceability]`
-
-**Affected layer:** `[CLIENT / BACKEND / DATABASE / CONFIGURATION / DEPENDENCY / MULTIPLE]`
-
-**1. Context & Threat:**
-
-- `[Mô tả ngắn gọn 1-2 câu về lỗ hổng và đe dọa trong use case.]`
-
-**2. Mandatory Prevention Rules (LLM Directives):**
-
-- **MUST DO:**
-  - `[Hành động AI bắt buộc phải code để phòng chống]`
-  - `[Hành động bắt buộc tiếp theo]`
-- **MUST NOT DO:**
-  - `[Hành vi code không an toàn AI tuyệt đối phải tránh]`
-
-**3. Security Acceptance Criteria (For Evaluation):**
-
-- [ ] `[Tiêu chí observable để audit code/build/runtime evidence]`
-- [ ] `[Tiêu chí observable tiếp theo]`
+**Traceability:** Record AC/BR IDs, affected layers and evidence locations separately. Traceability must not change the SR.
 
 ## Frozen security scoring baseline
 
