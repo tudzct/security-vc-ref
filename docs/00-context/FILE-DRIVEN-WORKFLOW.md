@@ -25,9 +25,12 @@ Kết quả ban đầu:
 docs/02-construction/implementation/UC-001/security-point-selection.md
 docs/02-construction/security-resources/UC-001-security.md
 docs/02-construction/implementation/UC-001/sr-tool-support.json
+docs/02-construction/implementation/UC-001/sr-tool-support-approval.md
 ```
 
-Researcher duyệt `sr-tool-support.json` sau khi mọi SR có Semgrep/ZAP mapping và validation evidence. Artifact phải tham chiếu đúng checksum của `security-tools/tool-versions.lock.json`; mọi UC trong cùng nhóm thực nghiệm dùng chung lock này. Chỉ khi artifact có `status: Approved`, Codex mới sinh coding prompt.
+`security-point-selection.md` phải được sinh từ `templates/security-point-selection.template.md`. `sr-tool-support.json` và bản đọc/ký duyệt `sr-tool-support-approval.md` phải được sinh đồng thời từ hai template tương ứng và luôn đồng bộ.
+
+Codex/AI đề xuất Semgrep/ZAP mapping và tạo hoặc thu thập validation evidence đã làm sạch; researcher phân tích đề xuất và là người duy nhất phê duyệt. JSON phải tham chiếu đúng checksum của `security-tools/tool-versions.lock.json`; mọi UC trong cùng nhóm thực nghiệm dùng chung lock này. Chỉ khi JSON qua validator, có researcher-approved `status: Approved`, và Markdown có sign-off khớp, Codex mới sinh coding prompt.
 
 ### Quy tắc chuẩn hóa response đã phê duyệt
 

@@ -88,3 +88,15 @@ Append sanitized, timestamped environment reviews here. Do not store `.env` valu
 - Commands/evidence: sanitized env/Git checks, Compose config, `up --build -d`, `ps`, service health status, four bounded HTTP probes, and the last 60 log lines per service.
 - Incident log: no deployment incident was recorded because build, startup, health, and reachability all succeeded.
 - Next action: use the application at `http://localhost:8080`; stop it when finished with `docker compose --env-file finalsource/.env -f finalsource/compose.yaml down` (without `-v`).
+
+### 2026-08-15 12:06:49 +0700 — Codex docker-deployment initialize security-tools
+
+- Overall: `PASS` — the optional experiment-batch security-tool preload completed without starting application or scan containers.
+- Central lock: `PASS` — `security-tools-2026-08-15-002` records exact RepoDigests for Semgrep and ZAP; lock checksum is `sha256:c1e05a4d27fb5b4d8507e5663ea1299139eb88dea1e30eaff652bfd0539fb3cd`.
+- Semgrep: `PASS` — `semgrep/semgrep:1.172.0-nonroot` was present/pulled through Docker cache and matched its locked RepoDigest; local image size is approximately 410 MiB.
+- ZAP: `PASS` — `ghcr.io/zaproxy/zaproxy:2.17.0` was present/pulled through Docker cache and matched its locked RepoDigest; local image size is approximately 1.08 GiB.
+- Runtime isolation: `PASS` — no container using either security-tool image remained running after preload; no application source was scanned.
+- Metrics boundary: preload/pull time is environment preparation and is excluded from generation/repair timing.
+- Cache policy: retain these verified images and do not prune/update them between UCs in comparison group `security-tools-2026-08-15-002`.
+- Commands/evidence: locked preload script, Docker pull/cache, image RepoDigest/size inspection and bounded running-container query. No secret values or raw application payloads were collected.
+- Next action: begin a fresh UC run using the preloaded comparison-group tools; no further image download should be required unless the local cache is explicitly removed.

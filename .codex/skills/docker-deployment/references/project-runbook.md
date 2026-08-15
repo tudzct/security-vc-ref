@@ -35,6 +35,18 @@ Research URLs after a healthy start:
 
 After a UC repair loop reaches a terminal state and its SR tool-support artifact is approved, invoke `$post-repair-security-scan`. Do not run the scan services during ordinary deployment review/startup.
 
+## Optional experiment-batch security-tool preload
+
+After Docker initialize succeeds and before timed UC runs, preload the centrally locked tools once:
+
+```bash
+.codex/skills/docker-deployment/scripts/preload_security_tools.sh /absolute/path/to/repository
+```
+
+This pulls Semgrep/ZAP only when their layers are absent or stale, verifies each local `RepoDigest` against `security-tools/tool-versions.lock.json`, and leaves the images cached. It does not start containers or scan source. Repeat calls are safe and reuse Docker cache. Do not run image/system prune between UCs in the same comparison group.
+
+Image pull/preload time is environment preparation and must not be included in model generation or repair timing. If a digest changes, stop; create and approve a new lock/comparison group rather than silently accepting the new image.
+
 ## Frequent failure routing
 
 - Docker command missing: guide supported installation; do not attempt Compose.

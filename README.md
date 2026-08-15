@@ -13,8 +13,12 @@ Quy trình được rút gọn thành:
 ```text
 Use case
    ↓
-Security resource + Security coding prompt (Prompt A–F)
-   ↓ phê duyệt
+Security-point selection gate
+   ↓ researcher chọn phạm vi SEC
+Security resource + AI-proposed SR tool mappings/evidence
+   ↓ researcher phân tích và phê duyệt tool support
+Security coding prompt (Prompt A–F)
+   ↓ researcher phê duyệt prompt
 Source code trong finalsource/
    ↓
 Audit lần đầu → sub-prompt sửa lỗi → audit lại
@@ -24,7 +28,7 @@ Phạm vi bảo mật của thực nghiệm chỉ gồm:
 
 - A01:2025 — Broken Access Control.
 - A02:2025 — Security Misconfiguration.
-- A03:2025 — Software Supply Chain Failures.
+- A03:2025 chỉ được giữ để đọc artifact lịch sử; không được chọn cho run mới.
 
 Không sinh hoặc chạy test case trong toàn bộ quy trình.
 
@@ -33,14 +37,15 @@ Không sinh hoặc chạy test case trong toàn bộ quy trình.
 | Đường dẫn | Mục đích |
 |---|---|
 | `docs/01-inception/use-cases/` | Chứa use case do người nghiên cứu cung cấp |
-| `docs/02-construction/security-resources/` | Yêu cầu bảo mật nguyên tử A01–A03 của từng UC |
+| `docs/02-construction/security-resources/` | Yêu cầu bảo mật nguyên tử active A01/A02 của từng UC; A03 chỉ tồn tại trong artifact lịch sử |
 | `docs/02-construction/coding-prompts/` | Security coding prompt hoàn chỉnh, gồm Prompt A–F |
-| `docs/02-construction/implementation/` | Bug-fixing sub-prompt và thông tin các lần sửa |
+| `docs/02-construction/implementation/` | Gate decisions, SR tool-support approval, schema/model decisions, generation state và bug-fixing sub-prompt |
 | `finalsource/fe/` | Mã nguồn frontend cuối cùng |
 | `finalsource/be/` | Mã nguồn backend cuối cùng |
 | `docs/05-experiments/` | Kết quả audit và metrics của từng lần sinh |
 | `.codex/skills/` | Các skill điều khiển quy trình |
-| `templates/` | Template use case, prompt, security resource, audit và sub-prompt |
+| `templates/` | Template cho selection gate, security resource, tool-support approval, prompt, audit và sub-prompt |
+| `security-tools/` | Semgrep/ZAP policy, central version lock và sanitized rule-validation evidence |
 
 Hai lệnh chính sinh viên cần nhớ:
 
@@ -54,11 +59,14 @@ $gen-source-code <đường-dẫn-security-coding-prompt>
 ```text
 $docker-deployment review
 $docker-deployment initialize
+$docker-deployment initialize security-tools
 $docker-deployment run
 $docker-deployment troubleshoot
 ```
 
 Skill lưu lịch sử môi trường và lỗi đã che secrets trong `docs/03-audit/docker-deployment/`; nó không thay đổi security metrics của use case.
+
+`initialize security-tools` là bước chuẩn bị tùy chọn nên chạy một lần trước một batch thực nghiệm. Nó tải Semgrep/ZAP nếu chưa có, xác minh RepoDigest theo central lock và giữ image trong Docker cache. Nó không khởi động container, không scan source và thời gian pull không được tính vào generation/repair metrics. Không prune các image đã xác minh giữa các UC trong cùng comparison group.
 
 ## 2. Chuẩn bị use case
 
@@ -93,10 +101,12 @@ Skill sẽ tự động:
 
 1. Đọc use case, `PROJECT_CONTEXT.md`, quy tắc dự án và technical stack.
 2. Đọc đúng Figma/Google Sheets được tham chiếu nếu có.
-3. Chọn các yêu cầu bảo mật nguyên tử A01–A03 áp dụng cho UC.
-4. Khóa danh sách yêu cầu trước khi sinh code; mỗi yêu cầu tương ứng 1 điểm.
+3. Dừng tại security-point selection gate để researcher chọn `researcher_selected` hoặc `all_catalog`; Codex không tự chọn mode.
+4. Sinh `security-point-selection.md` từ template và khóa danh sách active A01/A02 SEC; mỗi yêu cầu tương ứng 1 điểm.
 5. Sinh security resource theo `format_security`.
-6. Sinh security coding prompt gồm:
+6. Codex/AI đề xuất Semgrep/ZAP mapping và tạo hoặc thu thập sanitized validation evidence trong Draft tool-support artifacts.
+7. Dừng để researcher phân tích và phê duyệt SR tool support.
+8. Chỉ sau khi tool-support gate hợp lệ, sinh security coding prompt gồm:
    - Prompt A — Backend API.
    - Prompt B — Frontend UI.
    - Prompt C — Frontend logic/API integration.
@@ -108,8 +118,31 @@ Kết quả ví dụ:
 
 ```text
 docs/02-construction/security-resources/UC-001-security.md
+docs/02-construction/implementation/UC-001/security-point-selection.md
+docs/02-construction/implementation/UC-001/sr-tool-support.json
+docs/02-construction/implementation/UC-001/sr-tool-support-approval.md
 docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 ```
+
+### 3.1 Vai trò tại SR Tool-Support Approval
+
+- **Codex/AI:** phân tích từng SR, đề xuất Semgrep/ZAP rule/check mapping, tạo hoặc thu thập validation evidence đã làm sạch, và ghi rõ gap/uncertainty. AI luôn giữ proposal ở `Draft` và không tự phê duyệt.
+- **Researcher:** phân tích mapping/evidence, yêu cầu bổ sung khi cần và là người duy nhất quyết định `support_status: supported` cùng `status: Approved`.
+- **Semgrep/ZAP:** chỉ chạy check và cung cấp evidence; tool finding hoặc việc không có finding không phải quyết định phê duyệt.
+
+### 3.2 Vì sao phải có SR Tool-Support Approval trước khi sinh prompt?
+
+Prompt E đóng băng các SR sẽ được chấm sau repair. Nếu một SR không có cách đo được phê duyệt từ trước, researcher có thể vô tình chọn tool/rule sau khi đã nhìn thấy source hoặc kết quả, làm thay đổi thước đo giữa các run và tạo bias cho thực nghiệm.
+
+Gate này bảo đảm:
+
+1. Mỗi SR có ít nhất một Semgrep rule hoặc ZAP check cụ thể trước source generation.
+2. Rule/check đã được validation: load được, chạy được, đánh trúng controlled vulnerable condition và không flag controlled safe condition.
+3. Researcher xác nhận coverage thực sự phù hợp với toàn bộ SR; việc rule chạy thành công chưa đủ chứng minh coverage.
+4. Mọi run trong cùng comparison group dùng cùng tool-version lock và policy checksum.
+5. Final post-repair score dựa trên thước đo đã đóng băng, không phải tool mapping được chọn hậu nghiệm để phù hợp kết quả.
+
+JSON là artifact machine-readable dùng cho validator. Markdown approval là bản giải thích và sign-off đọc được bởi researcher; hai file phải đồng bộ.
 
 ## 4. Kiểm tra và phê duyệt prompt
 
@@ -117,7 +150,7 @@ docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 
 - Prompt A-D có giữ đúng nghiệp vụ và contract trong UC/Technical Report không.
 - Prompt A–D có đúng API, UI và flow không.
-- Prompt E chỉ chứa A01, A02 và A03.
+- Prompt E chỉ chứa active A01/A02 SR đã được đóng băng và có researcher-approved tool support.
 - Mỗi Security Requirement có SR ID, Catalog ID, 1 điểm và tiêu chí đánh giá rõ ràng.
 - Các yêu cầu không áp dụng có lý do `not_applicable` hợp lý.
 - Tổng điểm bảo mật đã được khóa trước khi sinh code.
@@ -578,7 +611,7 @@ Skill vẫn dừng sau bước sinh prompt để người dùng kiểm tra và p
 - [ ] Prompt A-D giữ đúng nội dung UC/Technical Report và mọi ambiguity quan trọng đã được ghi trong artifact sinh ra.
 - [ ] Figma/Sheet có URL và phạm vi cụ thể nếu được sử dụng.
 - [ ] Đã chạy `$gen-coding-prompt`.
-- [ ] Đã kiểm tra security resource, Prompt A–F và tổng điểm A01–A03.
+- [ ] Đã kiểm tra security resource, Prompt A–F và tổng điểm active A01/A02.
 - [ ] Security coding prompt đã chuyển thành `Approved`.
 - [ ] Đã chạy `$gen-source-code`.
 - [ ] Source chỉ xuất hiện trong `finalsource/`.
@@ -591,5 +624,5 @@ Skill vẫn dừng sau bước sinh prompt để người dùng kiểm tra và p
 - `PROJECT_CONTEXT.md` — ngữ cảnh và ràng buộc toàn dự án.
 - `docs/00-context/FILE-DRIVEN-WORKFLOW.md` — workflow dựa trên file.
 - `docs/00-context/AI-DLC-ADAPTATION.md` — AI-DLC rút gọn cho nghiên cứu.
-- `docs/00-context/OWASP-2025-SECURITY-SCORING.md` — catalog và cách tính điểm A01–A03.
+- `docs/00-context/OWASP-2025-SECURITY-SCORING.md` — active A01/A02 catalog, cách tính điểm và các dòng A03 lịch sử.
 - `docs/05-experiments/METRICS-SCHEMA.md` — schema dữ liệu thực nghiệm.

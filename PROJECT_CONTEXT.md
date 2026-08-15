@@ -12,6 +12,16 @@ The research uses only four components: (1) use-case input, (2) security coding 
 
 The two student-facing commands are file-based: `$gen-coding-prompt <use-case.md>` produces a security resource and persistent security-coding-prompt; `$gen-source-code <security-coding-prompt.md>` implements and audits it. Neither command relies on manually pasted prompt content or prior chat history.
 
+### Why SR tool-support approval exists
+
+The selected SR list becomes the frozen denominator and Prompt E evaluation contract. Before Prompt E is generated, Codex/AI proposes concrete Semgrep/ZAP mappings and creates or collects sanitized rule-validation evidence. The researcher analyzes that proposal and is the sole approver; AI and tools cannot approve themselves.
+
+This gate prevents post-hoc metric selection: a rule/check may not be chosen or reinterpreted after generated source or findings are known merely because it favors a run. It also distinguishes technical execution from measurement validity. A rule loading, executing, detecting one controlled vulnerable condition and ignoring one controlled safe condition is necessary evidence, but the researcher must still decide whether it covers the complete SR and whether SAST-only or DAST/runtime evidence is required. Approved mappings, tool images, policy checksums and the central version lock are frozen before source generation so comparison-group runs use the same measurement basis.
+
+Every UC therefore carries both `sr-tool-support.json` (machine-readable gate authority) and `sr-tool-support-approval.md` (human-readable analysis/sign-off). They must agree exactly before Prompts A-F can be generated.
+
+For batch experiments, `$docker-deployment initialize security-tools` may preload the locked Semgrep/ZAP images once before timed UC runs. Preloading is environment preparation: verify exact RepoDigests from the central lock, retain images in Docker cache, exclude pull time from generation/repair metrics, and never prune/update images inside the comparison group. Containers remain disposable per scan; cached images are not deleted by `docker run --rm` or ordinary `docker compose down`.
+
 Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone Operations phase and test-case generation are outside this study.
 
 ## System baseline
@@ -48,9 +58,15 @@ docs/01-inception/use-cases/   normalized use cases
 docs/02-construction/security-resources/  threat/control/acceptance mappings
 docs/02-construction/coding-prompts/      Prompts A-F
 docs/02-construction/implementation/      plans, state and logs
+  <UC-ID>/security-point-selection.md     researcher SEC-scope decision
+  <UC-ID>/sr-tool-support.json            machine-readable mapping gate
+  <UC-ID>/sr-tool-support-approval.md     human analysis and sign-off
 docs/03-audit/                 review/build/runtime evidence, no test cases
 docs/05-experiments/           research run manifests
 templates/                     repeatable artifact templates
+  security-point-selection.template.md
+  sr-tool-support-approval.template.md
+security-tools/                pinned Semgrep/ZAP policy and validation evidence
 finalsource/                   generated application source root
   fe/                          React/Vite root
   be/                          NestJS root

@@ -21,7 +21,7 @@ Include all 14 active SEC: seven A01 and seven A02 criteria.
 
 ## Required artifact
 
-Write `docs/02-construction/implementation/<UC-ID>/security-point-selection.md` before generating the security resource:
+Create `docs/02-construction/implementation/<UC-ID>/security-point-selection.md` from `templates/security-point-selection.template.md` before generating the security resource:
 
 ```yaml
 ---

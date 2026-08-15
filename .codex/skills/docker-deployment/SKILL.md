@@ -10,7 +10,7 @@ Read `AGENTS.md`, `PROJECT_CONTEXT.md`, `CODEX_SETUP_GUIDE.md`, `finalsource/com
 ## Select the mode
 
 - `review`: run read-only environment/repository checks and report `PASS`, `WARN` or `BLOCKED`. Do not install, configure, build or start anything.
-- `initialize`: after user authorization, create missing local configuration from committed examples, validate presence/format without exposing values, and give the student exact next steps.
+- `initialize`: after user authorization, create missing local configuration from committed examples, validate presence/format without exposing values, and give the student exact next steps. When the user requests `initialize security-tools` or batch-experiment preparation, also preload and digest-verify the centrally locked Semgrep/ZAP images without starting scan/application containers.
 - `run`: after user authorization and valid configuration, build/start Compose, inspect service health and verify UI/API evidence.
 - `troubleshoot`: inspect sanitized evidence, match prior incident fingerprints, make only deployment/config/source fixes explicitly authorized by the request, rerun the smallest relevant check and record the outcome.
 
@@ -31,6 +31,8 @@ If the request is ambiguous, begin with `review`. Ask before the first package i
 3. Confirm `finalsource/.env` is ignored and not tracked. Stop if a secret-bearing file is tracked.
 4. Validate Compose interpolation with the env file. Do not start containers in initialize mode unless the user also requested `run`.
 5. Explain that Docker mode uses the root env file; `finalsource/be/.env.example` and `finalsource/fe/.env.example` are for non-Docker local development and must not override Compose networking.
+6. For optional security-tool preload, require explicit authorization before the first pull. Run `.codex/skills/docker-deployment/scripts/preload_security_tools.sh <repository-root>`. It must read tag and RepoDigest only from `security-tools/tool-versions.lock.json`, fail on any mismatch, retain verified images in Docker cache, and never start a scan or application container.
+7. Record preload as environment preparation. Do not include pull time in generation/repair metrics. Do not delete/prune verified images between UC runs in the same comparison group.
 
 ## Run and verify
 
@@ -54,4 +56,5 @@ If the request is ambiguous, begin with `review`. Ask before the first package i
 - Do not edit immutable `docs/01-inception/use-cases/uc-*.md` files.
 - Do not commit `.env`, credentials, raw sensitive logs or connector secrets.
 - Do not claim security-requirement compliance from successful deployment; security conclusions require the audit workflow.
+- Do not update a tag/digest inside an active comparison group. Any tool image change requires a new lock ID, researcher approval and comparison group.
 - Keep deployment history in `docs/03-audit/docker-deployment/`; never rewrite or delete prior incident entries.

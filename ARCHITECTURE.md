@@ -17,7 +17,7 @@ Hệ thống chuyển một use case thành:
 ### Baseline và biến can thiệp
 
 - **Baseline:** `resource/TechnicalReport.pdf` cung cấp nội dung chức năng cho Prompt A–D: backend/API, frontend/UI, integration/flow, validation/error handling.
-- **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các control A01–A03.
+- **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các control active A01/A02. A03 chỉ còn là phạm vi lịch sử, không được chọn cho run mới.
 - **Thành phần bị loại:** `Prompt E: Business Rules Compliance` trong `resource/BUSINESS_PROMPT_TEMPLATE.docx` của bên tham khảo không được sử dụng và không được thay bằng một business-requirement prompt khác.
 - **Không có business correctness metrics:** TechnicalReport/use case chỉ cung cấp baseline để sinh source. Metrics đếm kết quả chỉ áp dụng cho Prompt E Security Requirements.
 
@@ -38,11 +38,12 @@ Thiết kế này giúp một lần thực nghiệm có thể được kiểm tr
 
 ### 3.1 Phạm vi bảo mật
 
-Chỉ ba nhóm đầu của OWASP Top 10:2025 được đưa vào mẫu số thực nghiệm:
+Run mới chỉ đưa hai nhóm sau của OWASP Top 10:2025 vào mẫu số thực nghiệm:
 
 - `A01:2025` — Broken Access Control.
 - `A02:2025` — Security Misconfiguration.
-- `A03:2025` — Software Supply Chain Failures.
+
+Các dòng A03 được giữ để diễn giải artifact lịch sử nhưng không được chọn cho run mới.
 
 Mỗi yêu cầu bảo mật nguyên tử áp dụng cho UC có giá trị đúng **1 điểm**. Danh sách và tổng điểm được khóa trước khi sinh source code.
 
@@ -66,7 +67,8 @@ flowchart LR
     ORCH["AI Orchestrator\nrun-secure-aidlc"]
     SEC["Security Knowledge Component\ngen-security-coding-resource"]
     PROMPT["Prompt Engineering Component\ngen-coding-prompt"]
-    GATE{"Human approval\nstatus: Approved?"}
+    SUPPORT{"SR tool-support approval\nresearcher approved?"}
+    GATE{"Prompt approval\nstatus: Approved?"}
     CODE["Code Generation Component\ngen-source-code"]
     FE["React FE Specialist\nbuild-secure-react-frontend"]
     BE["NestJS BE Specialist\nbuild-secure-nest-backend"]
@@ -82,7 +84,9 @@ flowchart LR
     EXT -. "UI/business evidence" .-> AUDIT
     ORCH --> PROMPT
     PROMPT --> SEC
-    SEC --> PROMPT
+    SEC --> SUPPORT
+    SUPPORT -- "No / Draft" --> H
+    SUPPORT -- "Approved mappings + evidence" --> PROMPT
     PROMPT --> GATE
     GATE -- "No / Draft" --> H
     GATE -- "Yes" --> CODE
@@ -156,22 +160,22 @@ docs/02-construction/security-resources/<UC-ID>-security.md
 docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 ```
 
-**Điểm kiểm soát:** prompt được sinh ở trạng thái `Draft`; người dùng phải kiểm tra và chuyển thành `Approved`.
+**Điểm kiểm soát:** trước khi prompt được sinh, JSON tool-support phải qua validator và Markdown approval phải có researcher sign-off khớp. Prompt sau đó được sinh ở trạng thái `Draft`; người dùng tiếp tục kiểm tra và chuyển prompt thành `Approved`.
 
 ### 6.3 `gen-security-coding-resource` — Security knowledge component
 
-**Vai trò:** chuyển ba nhóm OWASP rộng thành các control nhỏ, có thể đo độc lập cho từng UC.
+**Vai trò:** chuyển hai nhóm OWASP active thành các control nhỏ, có thể đo độc lập cho từng UC; sau đó AI đề xuất cách Semgrep/ZAP đo từng control.
 
 **Nguồn tri thức:** `docs/00-context/OWASP-2025-SECURITY-SCORING.md` và security baseline của skill.
 
 **Xử lý:**
 
 - Phân tích asset, actor, trust boundary, entry point, ownership, configuration và dependency change.
-- Xét từng catalog item thuộc A01/A02/A03.
-- Chọn control thực sự áp dụng; ghi lý do cho control `not_applicable`.
-- Sinh ID dạng `SR-<UC>-A01-NN`, `SR-<UC>-A02-NN`, `SR-<UC>-A03-NN`.
+- Xét đúng active A01/A02 SEC theo mode `researcher_selected` hoặc `all_catalog`; không tự thay đổi danh sách researcher đã chọn.
+- Sinh ID dạng `SR-<UC>-A01-NN` hoặc `SR-<UC>-A02-NN`.
 - Ánh xạ SR với AC/BR, layer chịu ảnh hưởng và bằng chứng cần quan sát.
 - Khóa danh sách SR và tổng điểm trước khi source generation.
+- Codex/AI đề xuất Semgrep/ZAP mappings và sanitized rule-validation evidence; researcher phân tích coverage và là người duy nhất phê duyệt.
 
 Mỗi requirement theo cấu trúc:
 
@@ -262,7 +266,7 @@ Security Requirement
 **Nhóm metrics:**
 
 1. Model configuration: generation/audit/repair model ID, snapshot, reasoning settings, replicate và run order.
-2. Security: tổng điểm, đạt, bị sót và chưa đánh giá của A01/A02/A03.
+2. Security: tổng điểm, đạt, bị sót và chưa đánh giá của active A01/A02.
 3. Efficiency: thời gian và token lần đầu/các sub-prompt/toàn UC.
 4. Manual baseline: ba ước lượng độc lập của chuyên gia.
 5. Supporting metadata: UI accuracy, flow accuracy và UC complexity.
@@ -291,7 +295,7 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 File `.codex/skills/audit-generation-metrics/scripts/calculate_metrics.py`:
 
 - Kiểm tra `met + unmet + not_evaluable = security.total`.
-- Kiểm tra tổng A01 + A02 + A03 khớp tổng bảo mật toàn UC.
+- Kiểm tra tổng A01 + A02 khớp tổng bảo mật của run mới.
 - Từ chối security category ngoài phạm vi nghiên cứu.
 - Tính coverage, tổng thời gian, tổng token, số sub-prompt, median/mean manual estimate và complexity level.
 - Giữ `null` nếu telemetry không tồn tại; không đoán số liệu.
@@ -336,13 +340,18 @@ docs/02-construction/implementation/<UC-ID>/sub-prompts/
 ```mermaid
 flowchart TD
     UC["Use case\nBR-xx / AC-xx"]
+    SEL["Security-point selection\nfrozen SEC IDs"]
     SR["Security resource\nSR-UC-A0x-xx"]
+    TSA["Tool-support JSON + approval MD\napproved mappings/evidence"]
     CP["Security coding prompt\nPrompt A-F"]
     FS["Generated source\nfile + line evidence"]
     AR["Audit report\nfirst pass + repairs"]
 
-    UC -->|"business IDs"| SR
+    UC --> SEL
+    SEL --> SR
+    SR --> TSA
     UC -->|"Prompts A-D"| CP
+    TSA -->|"approved measurement contract"| CP
     SR -->|"Prompt E + frozen points"| CP
     CP -->|"implementation contract"| FS
     FS -->|"observable evidence"| AR
@@ -374,7 +383,7 @@ Security coding prompt là hợp đồng trung gian giữa requirement và sourc
 | B | TechnicalReport baseline: frontend UI, Figma scope, component và interaction state |
 | C | TechnicalReport baseline: frontend logic, API integration, state và navigation |
 | D | TechnicalReport baseline: validation, loading, exception và safe error handling |
-| E | Security Requirements A01–A03 theo `format_security` |
+| E | Frozen active A01/A02 Security Requirements theo `format_security` |
 | F | Project context, artifact provenance, ưu tiên và giới hạn sinh code |
 
 Thứ tự ưu tiên khi có xung đột:
@@ -402,7 +411,7 @@ omitted_requirements = unmet
 coverage_percent = met / total_points × 100
 ```
 
-Không dùng điểm lẻ. Không thêm hoặc bỏ SR sau khi quan sát source lần đầu. Kết quả được tổng hợp riêng cho A01, A02, A03 và toàn UC.
+Không dùng điểm lẻ. Không thêm hoặc bỏ SR hay đổi approved tool mapping sau khi quan sát source. Kết quả run mới được tổng hợp riêng cho A01, A02 và toàn UC.
 
 ## 11. External integration components
 
@@ -465,10 +474,11 @@ vibe-security/
 │   ├── 02-construction/
 │   │   ├── security-resources/       Prompt E knowledge artifacts
 │   │   ├── coding-prompts/           Prompt A-F artifacts
-│   │   └── implementation/           sub-prompts and generation state
+│   │   └── implementation/           selection, tool approval, decisions, sub-prompts and state
 │   ├── 03-audit/                     evidence, không chứa test case
 │   └── 05-experiments/               run reports and metric schema
 ├── templates/                        artifact contracts
+├── security-tools/                   pinned Semgrep/ZAP policy, lock and validation evidence
 ├── finalsource/fe/                   React output boundary
 ├── finalsource/be/                   NestJS output boundary
 ├── AGENTS.md                         mandatory agent behavior
@@ -485,6 +495,9 @@ Tên `01-inception` và `02-construction` được giữ để tương thích re
 |---|---|
 | `use-case.template.md` | Chuẩn hóa UC, actor, flow, business rule và open decision |
 | `security-resource.template.md` | Cấu trúc SR, điểm, acceptance criteria và not-applicable rationale |
+| `security-point-selection.template.md` | Quyết định researcher về mode và frozen SEC denominator |
+| `sr-tool-support.template.json` | Mapping/evidence machine-readable được validator kiểm tra |
+| `sr-tool-support-approval.template.md` | Bản researcher phân tích coverage và ký duyệt mapping |
 | `coding-prompt.template.md` | Hợp đồng Prompt A–F |
 | `sub-prompt.template.md` | Sửa lỗi có giới hạn, không làm lệch nghiệp vụ |
 | `experiment-run.template.md` | Báo cáo Markdown đọc được bởi con người |
@@ -499,14 +512,22 @@ sequenceDiagram
     actor User as Sinh viên/Nhà nghiên cứu
     participant Prompt as Prompt Component
     participant Security as Security Component
+    participant Tools as Semgrep/ZAP Validation
     participant Code as Code Component
     participant Stack as FE/BE Specialists
     participant Audit as Audit Component
     participant Calc as Metrics Calculator
 
     User->>Prompt: $gen-coding-prompt uc-file.md
-    Prompt->>Security: derive applicable A01-A03 controls
-    Security-->>Prompt: frozen SR resource + total points
+    Prompt->>User: security-point selection gate
+    User-->>Security: researcher_selected hoặc all_catalog
+    Prompt->>Security: derive frozen active A01/A02 controls
+    Security->>Tools: AI-proposed mappings + controlled validation
+    Tools-->>Security: sanitized validation evidence
+    Security-->>User: Draft JSON + approval Markdown
+    User->>User: analyze mapping coverage
+    User-->>Prompt: researcher-approved tool support
+    Security-->>Prompt: frozen SR resource + approved measurement contract
     Prompt-->>User: Draft Prompt A-F paths
     User->>User: review business, Prompt E and denominator
     User->>Prompt: set status: Approved
@@ -539,7 +560,7 @@ sequenceDiagram
 | Backend-authoritative access control | Không nhầm frontend guard với bảo mật thực tế |
 | Minimal repair prompt | Không phá nghiệp vụ đúng khi sửa một lỗi |
 | Immutable first-pass record | Bảo toàn dữ liệu phục vụ nghiên cứu |
-| Deterministic calculator | Kiểm tra số học và giới hạn A01–A03 |
+| Deterministic calculator | Kiểm tra số học và giới hạn active A01/A02 |
 | Explicit null/unknown | Không bịa token, thời gian hoặc bằng chứng |
 | No test-case generation | Giữ đúng phạm vi phương pháp nghiên cứu |
 
@@ -585,7 +606,7 @@ Một run có thể được rà soát từ:
 | Giảng viên/phản biện | `ARCHITECTURE.md`, `PROJECT_CONTEXT.md`, security scoring và một experiment report |
 | Sinh viên thực nghiệm | `README.md`, sau đó dùng hai lệnh chính |
 | Người thiết kế nghiên cứu | `METRICS-SCHEMA.md`, templates và audit skill |
-| Người review security | Security resource, Prompt E, source evidence và bảng A01–A03 |
+| Người review security | Security resource, approved tool mappings, Prompt E, source evidence và bảng active A01/A02 |
 | Người review kỹ thuật | Technical-stack rules, FE/BE skills và `finalsource/` |
 
 Hai lệnh vận hành chính vẫn là:
