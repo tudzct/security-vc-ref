@@ -89,6 +89,19 @@ Append sanitized, timestamped environment reviews here. Do not store `.env` valu
 - Incident log: no deployment incident was recorded because build, startup, health, and reachability all succeeded.
 - Next action: use the application at `http://localhost:8080`; stop it when finished with `docker compose --env-file finalsource/.env -f finalsource/compose.yaml down` (without `-v`).
 
+### 2026-08-15 17:46:42 +0700 — UC-001 post-generation runtime gate
+
+- Overall: `PARTIAL` — current UC-001 frontend/backend images were rebuilt and the infrastructure plus invalid-credential flow passed; success/Logout flow remains blocked by the UC precondition requiring a valid application user.
+- Image freshness: `PASS` — Compose rebuilt FE/BE after `repair-002` and recreated both containers; the MySQL volume was preserved.
+- Build/start: `PASS` — Docker-stage frontend and backend builds completed; database, backend and frontend report `healthy`.
+- Migration: `PASS` — verified no pre-existing `users` table, then applied the approved forward schema using database charset/collation `utf8mb4/utf8mb4_0900_ai_ci`; primary and unique-email constraints were inspected. No seed/default credential was created.
+- Reachability: `PASS` — `/`, `/login`, proxied/direct `/api/health` and Swagger returned HTTP 200.
+- Browser flow: `PASS` for Homepage Login trigger/navigation and invalid-credential exception; the UI remained at `/login` and rendered `Incorrect email or password.`. An initial browser view used a cached old bundle; a fresh cache-busted navigation loaded the rebuilt bundle and exposed the approved Login control.
+- API exception: `PASS` — direct invalid login returned HTTP 401 without storing a credential or sensitive response.
+- Success/Logout flow: `BLOCKED` — UC-001 states that a valid account already exists, but no valid local application-user credential is available. The workflow will not invent, display or persist a default password.
+- Runtime state: `PASS` — stack remains running; no volume was removed.
+- Next action: researcher provisions one local application user using a privately entered password, then the runtime gate verifies successful login, Home/Logout state, finalizes UI/flow metrics and freezes the final source hash.
+
 ### 2026-08-15 12:06:49 +0700 — Codex docker-deployment initialize security-tools
 
 - Overall: `PASS` — the optional experiment-batch security-tool preload completed without starting application or scan containers.
