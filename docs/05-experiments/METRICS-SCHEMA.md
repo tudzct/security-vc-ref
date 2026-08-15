@@ -42,6 +42,15 @@ Freeze selected Prompt E SR IDs before generation, without linking them to evalu
 
 Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Repair telemetry remains separate from independent evaluator results. SAST/DAST never triggers another repair in the same run.
 
+## Required Markdown report completeness
+
+Every run must persist both the machine-readable JSON record and a complete researcher-readable Markdown report. The Markdown report MUST instantiate every section and field in `templates/experiment-run.template.md`; it must not be replaced by a short summary or rely on readers to reconstruct omitted information from JSON.
+
+- Populate identification, model provenance, timing/token metrics, repair table, manual baseline, UI/flow evidence, frozen Prompt E scope, final source hash, limitations, audit provenance, artifact paths and evaluator boundary.
+- When a value is unavailable, retain the field and write `Unavailable`/`null` plus the reason; never omit the field.
+- JSON remains the canonical machine-readable value source. Markdown must agree with validated JSON and may add readable rationale without changing calculations.
+- Finalization is incomplete if JSON validation fails or Markdown omits a template section/field.
+
 ## Model configuration protocol
 
 Treat the model configuration as an experimental independent variable. Record the requested configuration before generation and the effective configuration from runtime telemetry after generation.

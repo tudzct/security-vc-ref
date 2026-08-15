@@ -16,7 +16,7 @@ Read `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. New runs cover only A01:2
 
 ## UI accuracy
 
-Use weighted inspected UI checkpoints: visible elements 20%, hierarchy/layout 25%, spacing/dimensions 15%, typography/colors/assets 15%, interaction states 15%, responsive behavior 10%. Score each checkpoint 0 (wrong/missing), 0.5 (partial) or 1 (matches); report weighted percentage and evidence. Use N/A without a referenced design.
+Use the frozen dataset as the complete visual contract and any autonomous reconstruction record only as traceability. Require 100% structural coverage for every visible node/group, then score weighted inspected checkpoints: visible elements 20%, hierarchy/layout 25%, spacing/dimensions 15%, typography/colors/assets 15%, interaction states 15%, responsive behavior 10%. Runtime screenshots must use the natural reference viewport and UC-required states and, when the environment is deterministic, report perceptual similarity with mandatory target `>= 0.98` separately from the weighted score. A miss is a repair-required defect, not a researcher mapping question. Do not award a final UI score from source inspection alone or hide font/browser/antialiasing limitations. Use N/A only without a referenced design.
 
 ## Flow accuracy
 

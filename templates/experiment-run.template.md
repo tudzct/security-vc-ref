@@ -1,5 +1,7 @@
 # Use-case generation audit
 
+> Completeness requirement: instantiate every section and field below for every run. Do not replace this report with a summary. Preserve unavailable fields explicitly with their reason, and keep all values consistent with the validated audit JSON.
+
 ## Identification
 
 - Run ID:

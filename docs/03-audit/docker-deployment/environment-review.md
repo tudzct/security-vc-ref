@@ -146,3 +146,20 @@ Append sanitized, timestamped environment reviews here. Do not store `.env` valu
 - Cache policy: retain these verified images and do not prune or update them between UCs in comparison group `security-tools-2026-08-15-002`.
 - Commands/evidence: locked preload script, Docker pull/cache, RepoDigest and size verification, lock checksum and bounded running-container inspection.
 - Architecture update: use the independent `$post-repair-security-scan` only after audit/repair is terminal and final source hash is frozen, with an Approved comparison-group evaluation policy. Evaluator findings do not trigger generation repair.
+
+### 2026-08-15 17:05:31 +0700 — Codex docker-deployment run
+
+- Overall: `READY_WITH_WARNINGS` — the authorized Compose build and startup completed; all application services are healthy and the UI/API endpoints are reachable.
+- Repository: `PASS` — the worktree was clean before this history append; no application source or local configuration was changed by the run.
+- Docker: `PASS` — Docker CLI 29.7.2, Compose v5.3.1 and daemon 29.7.2 are available.
+- Local configuration and Git safety: `PASS` — required values passed sanitized presence, placeholder-rejection and minimum-length validation; `finalsource/.env` remains ignored and untracked.
+- Compose config: `PASS` — interpolation validation completed before startup.
+- Image build: `PASS` — backend NestJS and frontend TypeScript/Vite image builds completed successfully using cached layers.
+- Containers running: `PASS` — `database`, `backend` and `frontend` are running.
+- Healthchecks: `PASS` — all three services report `healthy`.
+- Reachability: `PASS` — frontend `/`, proxied `/api/health`, direct backend `/api/health` and Swagger `/docs` each returned HTTP 200 on the configured local ports.
+- Logs: `WARN` — bounded logs contain routine MySQL self-signed TLS/pid-file and unprivileged Nginx read-only-configuration warnings; no startup failure was observed and downstream health/reachability checks passed.
+- Runtime state: `PASS` — the Compose stack was intentionally left running for researcher use.
+- Commands/evidence: sanitized env/Git checks, Docker/Compose/daemon probes, Compose config, `up --build -d`, `ps`, bounded logs and four HTTP status probes. No secret values or sensitive payloads were persisted.
+- Incident log: no deployment incident was recorded because build, startup, health and reachability all succeeded.
+- Next action: use the application at `http://localhost:8080`; stop it when finished with `docker compose --env-file finalsource/.env -f finalsource/compose.yaml down` (without `-v`).
