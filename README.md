@@ -215,9 +215,9 @@ Skill sẽ:
 
 ## 6. Cấu hình và chạy final source
 
-### 6.1 Chạy bằng Docker Compose — khuyến nghị
+### 6.1 Chạy bằng Docker Compose — bắt buộc
 
-Với cách này, máy chỉ cần Docker Desktop hoặc Docker Engine có Compose. Không cần cài Node.js, npm hoặc MySQL trực tiếp.
+Research runtime chỉ hỗ trợ Docker Desktop hoặc Docker Engine có Compose v2. Không có nhánh vận hành native bằng Node.js/MySQL trên host; thiếu Docker daemon là trạng thái `BLOCKED`.
 
 Từ repository root `security-vibe-coding`:
 
@@ -291,14 +291,14 @@ APP_PORT=8090
 
 Sau đó mở `http://localhost:8090` và build/start lại Compose.
 
-Trong production-like Docker mode:
+Trong Docker research runtime:
 
-- Backend chạy với `NODE_ENV=production` và Swagger bị tắt.
+- Backend chạy với cấu hình research cố định; OpenAPI/Swagger phải sẵn sàng cho approved post-repair ZAP evaluation.
 - Backend chạy bằng non-root user.
 - Frontend dùng Nginx unprivileged trên cổng nội bộ `8080`.
 - MySQL có healthcheck và lưu dữ liệu trong named volume.
 - Backend chỉ khởi động sau khi MySQL healthy; frontend chỉ khởi động sau khi backend healthy.
-- Credential chỉ lấy từ `finalsource/.env`, file này bị Git ignore.
+- Credential chỉ lấy từ `finalsource/.env`, file này bị Git ignore; không dùng env riêng dưới `fe/` hoặc `be/` để thay thế Compose networking.
 - TypeORM vẫn dùng `synchronize: false`; feature cần thay đổi schema phải cung cấp migration.
 
 Nếu Docker báo lỗi:
@@ -310,215 +310,6 @@ Nếu Docker báo lỗi:
 | Backend không healthy | Chạy `docker compose logs backend database` |
 | Source mới chưa xuất hiện | Chạy lại `docker compose up --build -d` |
 | Database cũ không tương thích schema | Chạy migration; chỉ dùng `down -v` nếu chấp nhận mất dữ liệu |
-
-### 6.2 Yêu cầu môi trường khi chạy không dùng Docker
-
-Cài đặt trước:
-
-- Node.js `^20.19.0` hoặc `>=22.12.0` để đáp ứng Vite 8; khuyến nghị Node.js 22 LTS.
-- npm đi kèm Node.js.
-- MySQL 8 đang chạy trên máy hoặc một máy chủ có thể truy cập.
-
-Kiểm tra:
-
-```bash
-node --version
-npm --version
-mysql --version
-```
-
-Mọi lệnh dưới đây được chạy từ repository root `security-vibe-coding`. Frontend và backend là hai ứng dụng riêng nên cần cài dependency và chạy ở hai terminal.
-
-### 6.3 Tạo MySQL database và user
-
-Đăng nhập MySQL bằng tài khoản quản trị:
-
-```bash
-mysql -u root -p
-```
-
-Tạo database và tài khoản dành riêng cho ứng dụng. Thay `<strong-password>` bằng mật khẩu thật và không commit mật khẩu này:
-
-```sql
-CREATE DATABASE vibe_security
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-CREATE USER 'vibe_security'@'localhost'
-  IDENTIFIED BY '<strong-password>';
-
-GRANT ALL PRIVILEGES ON vibe_security.*
-  TO 'vibe_security'@'localhost';
-
-FLUSH PRIVILEGES;
-```
-
-Nếu MySQL nằm trên host khác, cấu hình host/user và quyền truy cập tương ứng với môi trường đó. Không dùng tài khoản `root` cho ứng dụng.
-
-Backend đặt `synchronize: false`; hệ thống không tự ý tạo hoặc thay đổi bảng. Khi một UC bổ sung entity/schema, AI phải tạo migration phù hợp nếu prompt đã phê duyệt thay đổi schema. Chạy migration theo script được bổ sung cho UC đó trước khi gọi API liên quan.
-
-### 6.4 Cấu hình backend
-
-Tạo file local từ template:
-
-```bash
-cd finalsource/be
-cp .env.example .env
-```
-
-Điền `finalsource/be/.env`:
-
-```dotenv
-NODE_ENV=development
-PORT=3000
-CORS_ORIGINS=http://localhost:5173
-
-DB_HOST=localhost
-DB_PORT=3306
-DB_USERNAME=vibe_security
-DB_PASSWORD=<strong-password>
-DB_DATABASE=vibe_security
-
-JWT_SECRET=<at-least-32-random-characters>
-```
-
-Ý nghĩa biến:
-
-| Biến | Mục đích |
-|---|---|
-| `NODE_ENV` | `development` khi chạy local; `production` khi triển khai |
-| `PORT` | Cổng backend, mặc định `3000` |
-| `CORS_ORIGINS` | Danh sách origin FE được phép, phân tách bằng dấu phẩy; không dùng `*` ở production |
-| `DB_*` | Thông tin kết nối MySQL |
-| `JWT_SECRET` | Secret ký JWT; bắt buộc mạnh và tối thiểu 32 ký tự ở production |
-
-File `.env` đã được ignore. Chỉ `.env.example` được commit và file này không được chứa credential thật.
-
-### 6.5 Cấu hình frontend
-
-Ở terminal khác:
-
-```bash
-cd finalsource/fe
-cp .env.example .env
-```
-
-Nội dung local mặc định:
-
-```dotenv
-VITE_API_BASE_URL=http://localhost:3000/api
-```
-
-Mọi biến bắt đầu bằng `VITE_` được đưa vào client bundle. Không đặt password, JWT secret, API private key hoặc credential vào file env frontend.
-
-### 6.6 Cài dependency
-
-Sử dụng lockfile để các máy cài cùng dependency graph:
-
-Backend:
-
-```bash
-cd finalsource/be
-npm ci
-```
-
-Frontend:
-
-```bash
-cd finalsource/fe
-npm ci
-```
-
-Không xóa hoặc tự sửa `package-lock.json`. Nếu một UC thực sự cần dependency mới, thay đổi manifest/lockfile phải được ghi trong audit A03.
-
-### 6.7 Chạy development
-
-Terminal 1 — backend:
-
-```bash
-cd finalsource/be
-npm run start:dev
-```
-
-Backend mặc định:
-
-- API root: `http://localhost:3000/api`
-- Health check: `http://localhost:3000/api/health`
-- Swagger development: `http://localhost:3000/docs`
-
-Health response được bọc bởi response interceptor:
-
-```json
-{
-  "success": true,
-  "message": "Request completed successfully",
-  "data": { "status": "ok" }
-}
-```
-
-Terminal 2 — frontend:
-
-```bash
-cd finalsource/fe
-npm run dev
-```
-
-Mở `http://localhost:5173`. Giữ backend chạy để các feature gọi API qua `VITE_API_BASE_URL`.
-
-### 6.8 Build, lint và kiểm tra dependency
-
-Các lệnh này không sinh hoặc chạy test case:
-
-```bash
-cd finalsource/be
-npm run lint
-npm run build
-npm audit
-```
-
-```bash
-cd finalsource/fe
-npm run lint
-npm run build
-npm audit
-```
-
-Không chạy `npm audit fix --force`, tự nâng major version hoặc bỏ qua lỗi để làm kết quả xanh. Ghi advisory và dependency path vào audit A03 trước khi quyết định nâng phiên bản.
-
-### 6.9 Chạy bản production đã build
-
-Backend:
-
-```bash
-cd finalsource/be
-npm run build
-NODE_ENV=production npm run start:prod
-```
-
-Trước khi chạy production, phải cấu hình credential thật qua secret/environment manager, CORS origin chính xác, MySQL production và migration. Swagger tự tắt khi `NODE_ENV=production`.
-
-Frontend có thể kiểm tra artifact build cục bộ bằng:
-
-```bash
-cd finalsource/fe
-npm run build
-npm run preview
-```
-
-Artifact frontend nằm trong `finalsource/fe/dist/`. `npm run preview` chỉ dùng để kiểm tra local, không phải production web server.
-
-### 6.10 Lỗi thường gặp khi chạy không dùng Docker
-
-| Hiện tượng | Nguyên nhân/cách xử lý |
-|---|---|
-| Backend báo thiếu `DB_*` | Kiểm tra `finalsource/be/.env` và chạy lệnh từ đúng thư mục `finalsource/be` |
-| `ECONNREFUSED` MySQL | Khởi động MySQL; kiểm tra host, port, user và password |
-| `Access denied for user` | Kiểm tra `CREATE USER`/`GRANT` và `DB_USERNAME` |
-| FE gọi API bị CORS | `CORS_ORIGINS` phải đúng origin FE, thường là `http://localhost:5173` |
-| FE gọi sai URL | Kiểm tra `VITE_API_BASE_URL`; khởi động lại Vite sau khi sửa `.env` |
-| Backend production từ chối chạy | Cấu hình `JWT_SECRET` mạnh, CORS origin rõ ràng và đầy đủ biến DB |
-| API feature báo thiếu bảng | Chạy migration do UC đó cung cấp; không bật `synchronize: true` |
-| `npm ci` báo lockfile không khớp | Không tự xóa lockfile; kiểm tra thay đổi dependency chưa được phê duyệt/audit |
 
 ## 7. Generation audit và independent security evaluation
 

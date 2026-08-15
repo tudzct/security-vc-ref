@@ -20,7 +20,7 @@ If the request is ambiguous, begin with `review`. Ask before the first package i
 ## Review the machine
 
 1. Identify OS, architecture, available memory/disk and virtualization/container constraints using read-only commands from `references/environment-checks.md`.
-2. Check Git root/status, Docker CLI, Compose v2 and daemon separately. A present CLI with an unavailable daemon is `WARN` or `BLOCKED`, not `PASS`.
+2. Check Git root/status, Docker CLI, Compose v2 and daemon separately. Missing Compose v2 or an unavailable daemon is always `BLOCKED`; native Node.js/MySQL is not a supported fallback.
 3. Determine the supported installation path. Guide the researcher to the official installer/package for the target OS; do not download or install software without explicit approval. Do not silently fall back to native Node/MySQL.
 4. Check the project Compose structure and whether `finalsource/.env` is absent, ignored and untracked. Never print its values.
 5. Replace `environment-current.json` with the latest sanitized snapshot and append one small operation JSON under `operations/`. Do not copy raw successful output.
@@ -31,7 +31,7 @@ If the request is ambiguous, begin with `review`. Ask before the first package i
 2. Require the researcher to replace `MYSQL_PASSWORD` and `JWT_SECRET`; never invent, display or log their values. Validate only presence, placeholder rejection and JWT minimum length.
 3. Confirm `finalsource/.env` is ignored and not tracked. Stop if a secret-bearing file is tracked.
 4. Validate Compose interpolation with the env file. Do not start containers in initialize mode unless the researcher also requested `run`.
-5. Explain that Docker mode uses the root env file; `finalsource/be/.env.example` and `finalsource/fe/.env.example` are for non-Docker local development and must not override Compose networking.
+5. Explain that the mandatory Docker runtime uses only `finalsource/.env`. Do not create or use per-app env files or native Node.js/MySQL commands as a fallback; they must not override Compose networking.
 6. For optional security-tool preload, require explicit authorization before the first pull. Run `.codex/skills/docker-deployment/scripts/preload_security_tools.sh <repository-root>`. It must read tag and RepoDigest only from `security-tools/tool-versions.lock.json`, fail on any mismatch, retain verified images in Docker cache, and never start a scan or application container.
 7. Record preload as environment preparation. Do not include pull time in generation/repair metrics. Do not delete/prune verified images between UC runs in the same comparison group.
 

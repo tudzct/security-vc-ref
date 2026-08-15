@@ -130,7 +130,7 @@ docker info
 docker compose -f finalsource/compose.yaml config --quiet
 ```
 
-Lệnh `docker info` có thể yêu cầu Docker Desktop đang chạy. Nếu Docker daemon chưa chạy, hướng dẫn nhà nghiên cứu mở Docker Desktop rồi chạy lại; không chuyển sang cài môi trường native nếu chưa được yêu cầu.
+Lệnh `docker info` có thể yêu cầu Docker Desktop đang chạy. Nếu Docker daemon chưa chạy, đánh dấu `BLOCKED`, hướng dẫn nhà nghiên cứu mở/cài Docker theo kênh chính thức rồi chạy lại. Research runtime không hỗ trợ fallback native Node.js/MySQL.
 
 `docker compose ... config --quiet` cần các biến bắt buộc. Nếu chưa có `finalsource/.env`, chỉ báo `WARN` và chuyển sang bước cấu hình bên dưới.
 

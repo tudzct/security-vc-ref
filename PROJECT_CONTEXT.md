@@ -49,6 +49,7 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 
 ## System baseline
 
+- Runtime/deployment: Docker Compose v2 is mandatory for FE/BE/MySQL execution, runtime gates and independent evaluation. Native host Node.js/MySQL execution is unsupported; an unavailable Docker daemon is a blocker.
 - Frontend: React 18, TypeScript, Vite 8, Tailwind CSS 3, React Router 7, Axios, Context/Zustand, Recharts.
 - Backend: NestJS 11, TypeScript, TypeORM 0.3, MySQL, class-validator/class-transformer, Passport JWT, bcrypt, Swagger.
 - Architecture: component/page/service separation on FE; feature modules with controller/service/entity/DTO on BE.

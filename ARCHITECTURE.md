@@ -54,6 +54,7 @@ Mỗi yêu cầu bảo mật nguyên tử áp dụng cho UC có giá trị đún
 - Không triển khai đầy đủ vai trò BA/Tech Lead/Developer/Tester của AI-DLC doanh nghiệp.
 - Không yêu cầu PRD, TAR, Operations phase hoặc nhiều guard gate.
 - Không yêu cầu nhà nghiên cứu paste prompt thủ công vào chat.
+- Không hỗ trợ nhánh chạy native Node.js/MySQL; Docker Compose v2 là runtime bắt buộc cho generation gate và evaluator.
 
 Các kiểm tra được phép gồm đọc source/configuration/lockfile, build, lint, runtime evidence và software composition analysis (SCA). Đây là bằng chứng audit, không phải test-case generation.
 
@@ -299,7 +300,7 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 ### 6.9 `docker-deployment` — Environment and deployment support
 
-**Vai trò:** kiểm tra khả năng cài/chạy Docker trong môi trường nghiên cứu, hướng dẫn cấu hình local, build/start FE–BE–MySQL và xử lý lỗi deployment.
+**Vai trò:** enforce Docker Compose v2 là runtime bắt buộc, kiểm tra khả năng cài/chạy Docker trong môi trường nghiên cứu, hướng dẫn cấu hình local, build/start FE–BE–MySQL và xử lý lỗi deployment. Docker daemon unavailable là `BLOCKED`, không chuyển sang native runtime.
 
 **Chế độ:** `review` chỉ đọc; `initialize` tạo cấu hình local sau phê duyệt; `run` build/start sau phê duyệt; `troubleshoot` xử lý từng lỗi có evidence. Skill phân biệt Docker CLI, daemon, container state, healthcheck và UI/API reachability.
 
