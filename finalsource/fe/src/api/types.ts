@@ -11,3 +11,19 @@ export interface ApiError {
   timestamp: string;
   path: string;
 }
+
+export interface LoginUser {
+  id: number;
+  fullName: string;
+  email: string;
+}
+
+export interface LoginPayload {
+  accessToken: string;
+  user: LoginUser;
+}
+
+export interface RegisterPayload {
+  token: string;
+  user: LoginUser;
+}

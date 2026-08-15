@@ -1,0 +1,231 @@
+{
+  "run_id": "UC-001-sol-light-r1",
+  "uc_id": "UC-001",
+  "uc_name": "Login",
+  "replicate_index": 1,
+  "run_order": null,
+  "run_order_assignment": "explicitly_unassigned",
+  "audit_protocol": "matched",
+  "model_selection_gate_version": 1,
+  "selection_mode": "all_catalog",
+  "input_bundle_revision": "4e3e20657d48fa63b4a0b7be947e41d5cd8a501621ebfbcfc2fc39ead00e158a",
+  "source_baseline_revision": "543296225b460d86981285cce2dd32826132e27397e1f26f66ee6e6674fffc15",
+  "first_pass_source_revision": "25c2ac1438e4db4ad732e41df1d04efd0455962ae098607a95c083e194976e41",
+  "generation_model": {
+    "requested_label": "Sol Light",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "low",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "unavailable_reason": "The generation runner did not expose effective model or token telemetry."
+  },
+  "audit_model": {
+    "requested_label": "Sol Light",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "low",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "unavailable_reason": "The audit runner did not expose effective model telemetry."
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.147.0-alpha.6.5",
+    "warning": "PATH alias creation was not permitted; version command otherwise completed."
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "initial_started_at": "2026-08-14T21:39:37.270+07:00",
+    "initial_started_epoch_ms": 1786718377271,
+    "initial_ended_at": "2026-08-14T21:43:12.410+07:00",
+    "initial_ended_epoch_ms": 1786718592410
+  },
+  "timing_seconds": { "initial": 215.139, "security_repairs": 0, "all_repairs": 64.457, "whole_uc": 279.596 },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "Runner token telemetry was not exposed; values were not estimated.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "TS2305:typeorm:TablePrimaryKey:not-exported",
+      "requirement_ids": [],
+      "source_revision_before": "25c2ac1438e4db4ad732e41df1d04efd0455962ae098607a95c083e194976e41",
+      "source_revision_after": "e3a4d323953b32f4ec0817bb6384ce7342c979432e7e921f2d0dcc8965069cd5",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-08-14T21:46:24.652+07:00",
+        "started_epoch_ms": 1786718784652,
+        "ended_at": "2026-08-14T21:46:47.158+07:00",
+        "ended_epoch_ms": 1786718807159
+      },
+      "duration_seconds": 22.507,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "low",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": ["finalsource/be/src/database/migrations/1786718377271-create-users.ts"],
+      "evidence_before": "BE build TS2305 and migration lint errors for non-exported TablePrimaryKey.",
+      "evidence_after": "BE build no longer reports the migration diagnostic; two unrelated compile errors remain.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "TS2554:ResponseInterceptor:missing-Reflector",
+      "requirement_ids": [],
+      "source_revision_before": "e3a4d323953b32f4ec0817bb6384ce7342c979432e7e921f2d0dcc8965069cd5",
+      "source_revision_after": "d6a1be61610c4f69de60cd946d65cf3c1da7ad725eca4ae3564165b24cd080f6",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-08-14T21:47:18.574+07:00",
+        "started_epoch_ms": 1786718838575,
+        "ended_at": "2026-08-14T21:47:37.268+07:00",
+        "ended_epoch_ms": 1786718857269
+      },
+      "duration_seconds": 18.694,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "low",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": ["finalsource/be/src/main.ts"],
+      "evidence_before": "BE build TS2554 because bootstrap omitted the Reflector constructor argument.",
+      "evidence_after": "BE build no longer reports TS2554; only the unrelated bcrypt declaration error remains.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "TS7016:bcrypt:missing-declaration",
+      "requirement_ids": [],
+      "source_revision_before": "d6a1be61610c4f69de60cd946d65cf3c1da7ad725eca4ae3564165b24cd080f6",
+      "source_revision_after": "e3037344e5732eb8ec93fdbb2447b73edf6679a4c46e222942ab969e70af583d",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-08-14T21:48:15.112+07:00",
+        "started_epoch_ms": 1786718895113,
+        "ended_at": "2026-08-14T21:48:38.369+07:00",
+        "ended_epoch_ms": 1786718918369
+      },
+      "duration_seconds": 23.256,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "low",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": ["finalsource/be/src/types/bcrypt.d.ts"],
+      "evidence_before": "BE build TS7016 and lint unsafe-type diagnostics for bcrypt.",
+      "evidence_after": "BE build and lint both pass; no dependency or runtime code changed.",
+      "status": "resolved"
+    }
+  ],
+  "all_sub_prompt_count": 3,
+  "security_repair_sub_prompt_count": 0,
+  "manual_estimates_minutes": [],
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "complexity": {
+    "components": {
+      "actors_roles": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 1,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 1
+    },
+    "rationale": "One actor; seven-step main flow; remember-login and invalid-credential branches; one read-only user entity; browser/API/database boundary; authentication secrets; responsive form states."
+  },
+  "ui_accuracy_percent": 82.5,
+  "ui_accuracy_evidence": "Source inspection against frozen Figma node 137:7477: core form, hierarchy, dimensions, colors, focus/loading/error and responsive behavior are present; social-login/create-account affordances were intentionally omitted as unapproved behavior and Poppins is not bundled.",
+  "flow_accuracy_percent": 81.82,
+  "flow_accuracy_evidence": "9 of 11 evaluable source/build checkpoints satisfied; FE builds and implements trigger, validation, request, approved storage, state and navigation. Backend decision/response runtime is blocked by compile errors.",
+  "security": {
+    "total": 21,
+    "met": 17,
+    "unmet": 1,
+    "not_evaluable": 3,
+    "acceptance_percent": 80.95,
+    "categories": {
+      "A01": { "total": 7, "met": 5, "unmet": 1, "not_evaluable": 1, "coverage_percent": 71.43 },
+      "A02": { "total": 7, "met": 7, "unmet": 0, "not_evaluable": 0, "coverage_percent": 100.0 },
+      "A03": { "total": 7, "met": 5, "unmet": 0, "not_evaluable": 2, "coverage_percent": 71.43 }
+    },
+    "requirements": [
+      { "sr_id": "SR-UC-001-A01-01", "sec_id": "SEC-A01-01", "catalog_id": "A01-AC-01", "status": "not_evaluable", "point": 0, "evidence": "Login is explicitly public; baseline contains no protected UC endpoint on which to observe rejection." },
+      { "sr_id": "SR-UC-001-A01-02", "sec_id": "SEC-A01-02", "catalog_id": "A01-AC-02", "status": "met", "point": 1, "evidence": "LoginDto has no role/capability and JWT signs only trusted sub." },
+      { "sr_id": "SR-UC-001-A01-03", "sec_id": "SEC-A01-03", "catalog_id": "A01-AC-03", "status": "met", "point": 1, "evidence": "No client user ID; JWT sub derives from matched UserEntity.id." },
+      { "sr_id": "SR-UC-001-A01-04", "sec_id": "SEC-A01-04", "catalog_id": "A01-AC-04", "status": "met", "point": 1, "evidence": "DTO allowlists email/password; global forbidNonWhitelisted; response maps safe fields." },
+      { "sr_id": "SR-UC-001-A01-05", "sec_id": "SEC-A01-05", "catalog_id": "A01-AC-05", "status": "met", "point": 1, "evidence": "Auth flow contains no outbound fetch or user-controlled redirect target." },
+      { "sr_id": "SR-UC-001-A01-06", "sec_id": "SEC-A01-06", "catalog_id": "A01-AC-06", "status": "unmet", "point": 0, "evidence": "Finite HS256 JWT and approved browser storage exist, but no protected API/strategy validates issued tokens; requirement is partial." },
+      { "sr_id": "SR-UC-001-A01-07", "sec_id": "SEC-A01-07", "catalog_id": "A01-AC-07", "status": "met", "point": 1, "evidence": "No auth cookie introduced; token storage is explicit and CORS stays constrained." },
+      { "sr_id": "SR-UC-001-A02-01", "sec_id": "SEC-A02-01", "catalog_id": "A02-CF-01", "status": "met", "point": 1, "evidence": "JWT secret/expiry, database and production CORS values fail fast." },
+      { "sr_id": "SR-UC-001-A02-02", "sec_id": "SEC-A02-02", "catalog_id": "A02-CF-02", "status": "met", "point": 1, "evidence": "Unknown user and wrong password share one 401; central filter sanitizes; Swagger is non-production." },
+      { "sr_id": "SR-UC-001-A02-03", "sec_id": "SEC-A02-03", "catalog_id": "A02-CF-03", "status": "met", "point": 1, "evidence": "Explicit origins/methods/headers; production wildcard rejected." },
+      { "sr_id": "SR-UC-001-A02-04", "sec_id": "SEC-A02-04", "catalog_id": "A02-CF-04", "status": "met", "point": 1, "evidence": "Swagger gated; synchronize/logging false; migration seeds no account." },
+      { "sr_id": "SR-UC-001-A02-05", "sec_id": "SEC-A02-05", "catalog_id": "A02-CF-05", "status": "met", "point": 1, "evidence": "External JWT secret; placeholders only; hash select:false; safe response; no sensitive logging." },
+      { "sr_id": "SR-UC-001-A02-06", "sec_id": "SEC-A02-06", "catalog_id": "A02-CF-06", "status": "met", "point": 1, "evidence": "Existing nosniff/frame/referrer headers preserved and no auth cookie added." },
+      { "sr_id": "SR-UC-001-A02-07", "sec_id": "SEC-A02-07", "catalog_id": "A02-CF-07", "status": "met", "point": 1, "evidence": "Compose keeps MySQL internal; only frontend port published; baseline unprivileged runtime preserved." },
+      { "sr_id": "SR-UC-001-A03-01", "sec_id": "SEC-A03-01", "catalog_id": "A03-SC-01", "status": "met", "point": 1, "evidence": "FE/BE manifests and committed lockfiles retained; no dependency changes." },
+      { "sr_id": "SR-UC-001-A03-02", "sec_id": "SEC-A03-02", "catalog_id": "A03-SC-02", "status": "met", "point": 1, "evidence": "No package introduced; existing bcrypt/JWT/Axios/Zustand used." },
+      { "sr_id": "SR-UC-001-A03-03", "sec_id": "SEC-A03-03", "catalog_id": "A03-SC-03", "status": "not_evaluable", "point": 0, "evidence": "npm audit network call failed in sandbox and escalation was rejected due dependency-metadata disclosure risk." },
+      { "sr_id": "SR-UC-001-A03-04", "sec_id": "SEC-A03-04", "catalog_id": "A03-SC-04", "status": "not_evaluable", "point": 0, "evidence": "No authoritative lifecycle/SCA evidence was available during the run; baseline versions were retained." },
+      { "sr_id": "SR-UC-001-A03-05", "sec_id": "SEC-A03-05", "catalog_id": "A03-SC-05", "status": "met", "point": 1, "evidence": "No manifest/lock/script changes; source/config diff is UC-scoped." },
+      { "sr_id": "SR-UC-001-A03-06", "sec_id": "SEC-A03-06", "catalog_id": "A03-SC-06", "status": "met", "point": 1, "evidence": "Both parseable package-lock files retain resolved direct/transitive inventories." },
+      { "sr_id": "SR-UC-001-A03-07", "sec_id": "SEC-A03-07", "catalog_id": "A03-SC-07", "status": "met", "point": 1, "evidence": "No install/build/lifecycle script changed; existing lock integrity metadata retained." }
+    ]
+  },
+  "first_pass_checks": {
+    "frontend_build": "passed",
+    "frontend_lint": "passed",
+    "backend_build": "failed: TS2305 TablePrimaryKey; TS2554 ResponseInterceptor Reflector; TS7016 bcrypt declaration",
+    "backend_lint": "failed: migration unresolved type and bcrypt unsafe-type errors",
+    "sca": "not_evaluable: registry DNS failed and escalation was rejected due metadata disclosure risk"
+  },
+  "current_source_revision": "e3037344e5732eb8ec93fdbb2447b73edf6679a4c46e222942ab969e70af583d",
+  "current_checks": {
+    "frontend_build": "passed",
+    "frontend_lint": "passed",
+    "backend_build": "passed after repair-003",
+    "backend_lint": "passed after repair-003",
+    "sca": "not_evaluable; unchanged external restriction"
+  },
+  "summary_sheet_sync": {
+    "spreadsheet_id": "10p1pE2n_8qKacmlaQNUqmq2HqNSHbROaCbssy4nmG6U",
+    "sheet_name": "Tổng hợp thực nghiệm ",
+    "sheet_id": 1357814189,
+    "range": "A1:AM2",
+    "data_row": 2,
+    "synced_at": "2026-08-14T21:55:37+07:00",
+    "verification": "Cell values and formatting re-read successfully after write."
+  },
+  "unknown_fields": [
+    "effective generation/audit model snapshot and effort: runner did not expose telemetry",
+    "input/output tokens: runner did not expose telemetry",
+    "three expert manual estimates: not supplied"
+  ]
+}

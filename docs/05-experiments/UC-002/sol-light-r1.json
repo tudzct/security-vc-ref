@@ -1,0 +1,132 @@
+{
+  "run_id": "UC-002-sol-light-r1",
+  "uc_id": "UC-002",
+  "uc_name": "Register",
+  "replicate_index": 1,
+  "run_order": 2,
+  "audit_protocol": "matched",
+  "model_selection_gate_version": 1,
+  "selection_mode": "all_catalog",
+  "input_bundle_revision": "23caf819a34e0440c7daf17e04c9a1bcceb2b643958c75da22caf23ded238cc7",
+  "source_baseline_revision": "0fb3328ef5705e5da10af3f3a5afff1683c9a74828c2956eed15bbc527ebe5a0",
+  "first_pass_source_revision": "361f9f21cd3a8ecfdba215d06d4addf1b9b583867c8842e688c3413af1455c03",
+  "generation_model": {
+    "requested_label": "Sol Light", "requested_model_id": "gpt-5.6-sol", "requested_reasoning_effort": "low", "requested_reasoning_mode": "standard",
+    "effective_model_id": null, "effective_snapshot": null, "effective_reasoning_effort": null,
+    "unavailable_reason": "The generation runner did not expose effective model or token telemetry."
+  },
+  "audit_model": {
+    "requested_label": "Sol Light", "requested_model_id": "gpt-5.6-sol", "requested_reasoning_effort": "low", "requested_reasoning_mode": "standard",
+    "effective_model_id": null, "effective_snapshot": null, "effective_reasoning_effort": null,
+    "unavailable_reason": "The audit runner did not expose effective model telemetry."
+  },
+  "codex_client": { "pre_generation_version": "codex-cli 0.147.0-alpha.6.5", "warning": "PATH alias creation was not permitted; version command otherwise completed." },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "initial_started_at": "2026-08-14T22:04:22.900+07:00", "initial_started_epoch_ms": 1786719862900,
+    "initial_ended_at": "2026-08-14T22:05:41.725+07:00", "initial_ended_epoch_ms": 1786719941726
+  },
+  "timing_seconds": { "initial": 78.826, "security_repairs": 0, "all_repairs": 24.955, "whole_uc": 103.781 },
+  "tokens": {
+    "initial_input": null, "initial_output": null, "initial_total": null,
+    "unavailable_reason": "Runner token telemetry was not exposed; values were not estimated.",
+    "all_repairs_total": null, "whole_uc_total": null
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-002/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "eslint-typescript:auth-service:bcrypt-hash-unresolved-type",
+      "requirement_ids": [],
+      "source_revision_before": "361f9f21cd3a8ecfdba215d06d4addf1b9b583867c8842e688c3413af1455c03",
+      "source_revision_after": "253169354439243b2bea351a555a151133af4ce8b8c232bd0e32c5806e6d3bcd",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-08-14T22:07:55.963+07:00", "started_epoch_ms": 1786720075963,
+        "ended_at": "2026-08-14T22:08:20.918+07:00", "ended_epoch_ms": 1786720100918
+      },
+      "duration_seconds": 24.955,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol", "requested_reasoning_effort": "low", "requested_reasoning_mode": "standard",
+        "effective_model_id": null, "effective_snapshot": null
+      },
+      "files_changed": ["finalsource/be/src/types/bcrypt.d.ts"],
+      "evidence_before": "Backend ESLint reported three unsafe-type diagnostics because the local bcrypt declaration omitted hash().",
+      "evidence_after": "Backend ESLint and Nest production build both pass after adding only the installed async hash signature.",
+      "status": "resolved"
+    }
+  ],
+  "all_sub_prompt_count": 1,
+  "security_repair_sub_prompt_count": 0,
+  "manual_estimates_minutes": [],
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "complexity": {
+    "components": { "actors_roles": 0, "main_flow_steps": 2, "alternate_exception_flows": 1, "data_entities": 1, "integrations": 1, "security_sensitivity": 2, "ui_states": 1 },
+    "rationale": "One actor; ten-step registration flow; duplicate-email, mismatch and invalid-data branches; one user write; browser/API/database boundary; credential and token sensitivity; responsive form states."
+  },
+  "ui_accuracy_percent": 87.5,
+  "ui_accuracy_evidence": "Source inspection against frozen Figma node 137:8071: brand, hierarchy, 400px form, colors, fields, loading/errors and responsive layout match; required confirm-password is added, while unapproved Google/terms behavior is omitted.",
+  "flow_accuracy_percent": 81.82,
+  "flow_accuracy_evidence": "9 of 11 evaluable checkpoints are source-complete; FE lint/build pass. Backend compile/runtime evidence is blocked because lint failed before build on three unsafe-type diagnostics.",
+  "security": {
+    "total": 21, "met": 17, "unmet": 1, "not_evaluable": 3, "acceptance_percent": 80.95,
+    "categories": {
+      "A01": { "total": 7, "met": 5, "unmet": 1, "not_evaluable": 1, "coverage_percent": 71.43 },
+      "A02": { "total": 7, "met": 7, "unmet": 0, "not_evaluable": 0, "coverage_percent": 100.0 },
+      "A03": { "total": 7, "met": 5, "unmet": 0, "not_evaluable": 2, "coverage_percent": 71.43 }
+    },
+    "requirements": [
+      { "sr_id": "SR-UC-002-A01-01", "sec_id": "SEC-A01-01", "catalog_id": "A01-AC-01", "status": "not_evaluable", "point": 0, "evidence": "Registration is explicitly public; no protected UC endpoint exists for rejection evidence." },
+      { "sr_id": "SR-UC-002-A01-02", "sec_id": "SEC-A01-02", "catalog_id": "A01-AC-02", "status": "met", "point": 1, "evidence": "RegisterDto accepts no role/capability; JWT signs only the persisted server-generated user ID." },
+      { "sr_id": "SR-UC-002-A01-03", "sec_id": "SEC-A01-03", "catalog_id": "A01-AC-03", "status": "met", "point": 1, "evidence": "Request has no user ID; JWT sub derives from newly saved UserEntity.id." },
+      { "sr_id": "SR-UC-002-A01-04", "sec_id": "SEC-A01-04", "catalog_id": "A01-AC-04", "status": "met", "point": 1, "evidence": "DTO allowlists four fields, global pipe rejects unknown fields, entity mapping and response fields are explicit." },
+      { "sr_id": "SR-UC-002-A01-05", "sec_id": "SEC-A01-05", "catalog_id": "A01-AC-05", "status": "met", "point": 1, "evidence": "Registration flow has no outbound fetch or user-controlled redirect target." },
+      { "sr_id": "SR-UC-002-A01-06", "sec_id": "SEC-A01-06", "catalog_id": "A01-AC-06", "status": "unmet", "point": 0, "evidence": "Finite HS256 JWT and approved localStorage exist, but no protected API/strategy validates issued tokens; requirement is partial." },
+      { "sr_id": "SR-UC-002-A01-07", "sec_id": "SEC-A01-07", "catalog_id": "A01-AC-07", "status": "met", "point": 1, "evidence": "No auth cookie introduced; bearer storage is explicit and existing CORS remains constrained." },
+      { "sr_id": "SR-UC-002-A02-01", "sec_id": "SEC-A02-01", "catalog_id": "A02-CF-01", "status": "met", "point": 1, "evidence": "Existing JWT secret/expiry, database and production CORS validation is preserved." },
+      { "sr_id": "SR-UC-002-A02-02", "sec_id": "SEC-A02-02", "catalog_id": "A02-CF-02", "status": "met", "point": 1, "evidence": "409/400 safe exceptions and duplicate race mapping use the central filter without SQL/stack disclosure." },
+      { "sr_id": "SR-UC-002-A02-03", "sec_id": "SEC-A02-03", "catalog_id": "A02-CF-03", "status": "met", "point": 1, "evidence": "Existing explicit origins, methods and headers remain unchanged." },
+      { "sr_id": "SR-UC-002-A02-04", "sec_id": "SEC-A02-04", "catalog_id": "A02-CF-04", "status": "met", "point": 1, "evidence": "Swagger remains non-production, synchronize false, and registration seeds no default account." },
+      { "sr_id": "SR-UC-002-A02-05", "sec_id": "SEC-A02-05", "catalog_id": "A02-CF-05", "status": "met", "point": 1, "evidence": "External JWT secret, password hash select:false, explicit safe response, and no credential/token logging." },
+      { "sr_id": "SR-UC-002-A02-06", "sec_id": "SEC-A02-06", "catalog_id": "A02-CF-06", "status": "met", "point": 1, "evidence": "Existing security headers remain and no auth cookie is added." },
+      { "sr_id": "SR-UC-002-A02-07", "sec_id": "SEC-A02-07", "catalog_id": "A02-CF-07", "status": "met", "point": 1, "evidence": "Compose/database exposure and unprivileged runtime are unchanged." },
+      { "sr_id": "SR-UC-002-A03-01", "sec_id": "SEC-A03-01", "catalog_id": "A03-SC-01", "status": "met", "point": 1, "evidence": "FE/BE manifests and committed lockfiles are retained without dependency changes." },
+      { "sr_id": "SR-UC-002-A03-02", "sec_id": "SEC-A03-02", "catalog_id": "A03-SC-02", "status": "met", "point": 1, "evidence": "No new package; existing bcrypt/JWT/Axios/Zustand capabilities are reused." },
+      { "sr_id": "SR-UC-002-A03-03", "sec_id": "SEC-A03-03", "catalog_id": "A03-SC-03", "status": "not_evaluable", "point": 0, "evidence": "No current registry-backed SCA evidence is available in the restricted environment." },
+      { "sr_id": "SR-UC-002-A03-04", "sec_id": "SEC-A03-04", "catalog_id": "A03-SC-04", "status": "not_evaluable", "point": 0, "evidence": "No authoritative current lifecycle/EOL evidence was available; approved versions were retained." },
+      { "sr_id": "SR-UC-002-A03-05", "sec_id": "SEC-A03-05", "catalog_id": "A03-SC-05", "status": "met", "point": 1, "evidence": "No manifest, lockfile or script change; diff is UC-scoped." },
+      { "sr_id": "SR-UC-002-A03-06", "sec_id": "SEC-A03-06", "catalog_id": "A03-SC-06", "status": "met", "point": 1, "evidence": "Both parseable package-lock files retain resolved dependency inventories." },
+      { "sr_id": "SR-UC-002-A03-07", "sec_id": "SEC-A03-07", "catalog_id": "A03-SC-07", "status": "met", "point": 1, "evidence": "No install/build/lifecycle script changed; lock integrity metadata remains." }
+    ]
+  },
+  "first_pass_checks": {
+    "frontend_build": "passed", "frontend_lint": "passed",
+    "backend_build": "not_run because lint failed in chained permitted check",
+    "backend_lint": "failed: auth.service.ts lines 49-50, three @typescript-eslint unsafe-type diagnostics",
+    "sca": "not_evaluable: current registry-backed evidence unavailable in restricted environment"
+  },
+  "current_source_revision": "253169354439243b2bea351a555a151133af4ce8b8c232bd0e32c5806e6d3bcd",
+  "current_checks": {
+    "frontend_build": "passed first-pass", "frontend_lint": "passed first-pass",
+    "backend_build": "passed after repair-001", "backend_lint": "passed after repair-001",
+    "sca": "not_evaluable; unchanged external evidence limitation"
+  },
+  "summary_sheet_sync": {
+    "spreadsheet_id": "10p1pE2n_8qKacmlaQNUqmq2HqNSHbROaCbssy4nmG6U",
+    "sheet_name": "Tổng hợp thực nghiệm ",
+    "sheet_id": 1357814189,
+    "range": "A3:AM3",
+    "data_row": 3,
+    "synced_at": "2026-08-14T22:23:32+07:00",
+    "verification": "All 39 displayed values, percentage formats, wrap formatting and row height were re-read successfully after write."
+  },
+  "unknown_fields": [
+    "effective generation/audit model snapshot and effort: runner did not expose telemetry",
+    "input/output tokens: runner did not expose telemetry",
+    "three expert manual estimates: not supplied"
+  ]
+}

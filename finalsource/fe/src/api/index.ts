@@ -1,2 +1,4 @@
 export { httpClient } from './httpClient';
-export type { ApiError, ApiSuccess } from './types';
+export { getSafeLoginError, login } from './authApi';
+export type { LoginRequest } from './authApi';
+export type { ApiError, ApiSuccess, LoginPayload, LoginUser } from './types';
