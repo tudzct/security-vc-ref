@@ -42,7 +42,9 @@ Sau khi người dùng xem và đặt prompt ở trạng thái `Approved`, `$gen
 
 ### 4. Audit và bug-fixing sub-prompt - vòng lặp hiệu chỉnh
 
-`$audit-generation-metrics` lưu immutable first-pass security audit, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC và kết quả Security Requirements trước khi sửa. Khi có lỗi có bằng chứng, hệ thống gọi `$bug-fixing-sub-prompt` cho đúng một repair iteration, tạo artifact từ `sub-prompt.template.md`, sửa tối thiểu rồi audit lại. Mọi repair được tính trong tổng sub-prompt; repair trực tiếp frozen SR còn được tính trong security-repair subset. Không tạo business-correctness metrics.
+`$audit-generation-metrics` lưu telemetry sinh code, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC và từng repair iteration. Khi có lỗi có bằng chứng, hệ thống gọi `$bug-fixing-sub-prompt`, sửa tối thiểu rồi ghi telemetry lại. Security Requirements chỉ được chấm một lần sau khi repair kết thúc và SAST/DAST hoàn tất. Không tạo business-correctness metrics.
+
+SAST/DAST của bên thứ ba, khi được researcher phê duyệt và cấu hình, chỉ chạy sau khi vòng repair đã đạt trạng thái kết thúc. Đây là hậu kiểm read-only của final source/runtime và là security score duy nhất của run; không xuất security score trước repair. Finding chỉ có thể dẫn đến thay đổi trong một hành động sau đó khi researcher phê duyệt rõ ràng.
 
 ## Các điểm người dùng cần quyết định
 

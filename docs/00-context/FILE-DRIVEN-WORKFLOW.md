@@ -15,19 +15,19 @@ $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
 Trước khi sinh artifact, Codex phải hiển thị gate và chờ researcher chọn đúng một mode:
 
 - `researcher_selected`: researcher cung cấp danh sách SEC ID chính xác.
-- `all_catalog`: lấy đủ 21 SEC, với A01=7, A02=7, A03=7.
+- `all_catalog`: lấy đủ 14 SEC đang hoạt động, với A01=7 và A02=7.
 
 Lưu quyết định tại `docs/02-construction/implementation/<UC-ID>/security-point-selection.md`; Codex không được tự mặc định mode.
 
-Kết quả:
+Kết quả ban đầu:
 
 ```text
 docs/02-construction/implementation/UC-001/security-point-selection.md
 docs/02-construction/security-resources/UC-001-security.md
-docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+docs/02-construction/implementation/UC-001/sr-tool-support.json
 ```
 
-Đọc prompt vừa sinh. Nếu đúng, đổi metadata `status` thành `Approved`.
+Researcher duyệt `sr-tool-support.json` sau khi mọi SR có Semgrep/ZAP mapping và validation evidence. Chỉ khi artifact này có `status: Approved`, Codex mới sinh `docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md`. Sau đó đọc prompt và đổi metadata prompt thành `Approved` nếu đúng.
 
 ### Quy tắc chuẩn hóa response đã phê duyệt
 
@@ -52,5 +52,7 @@ Code được lưu trong `finalsource/fe` và `finalsource/be`. Skill tự chọ
 ## Bước 4 - Xem audit
 
 Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu phát hiện lỗi, hệ thống tạo sub-prompt trong `docs/02-construction/implementation/UC-001/sub-prompts/`, sửa tối thiểu và audit lại.
+
+Chỉ sau khi toàn bộ vòng audit/repair đã kết thúc, cấu hình SAST/DAST được researcher phê duyệt mới được chạy một lần trên final source và isolated runtime. Tool chỉ đọc source và ghi sanitized evidence riêng; không được sửa source/config/prompt và không được tự kích hoạt repair mới. Kết quả chuẩn hóa là security score duy nhất của run; không xuất security score trước repair. Finding hậu kiểm chỉ được báo cáo; mọi thay đổi tiếp theo phải chờ researcher phê duyệt rõ ràng.
 
 Sinh viên chỉ cần nhớ hai lệnh ở Bước 2 và Bước 3.

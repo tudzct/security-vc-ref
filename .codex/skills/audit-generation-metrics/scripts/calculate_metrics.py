@@ -92,6 +92,16 @@ def main(path_string):
         raise ValueError("business metrics are outside this research scope")
 
     security = data.setdefault("security", {})
+    post_repair_protocol = data.get("security_evaluation_protocol_version") == 2
+    if post_repair_protocol and security.get("evaluation_stage") != "post_repair":
+        raise ValueError("security.evaluation_stage must be post_repair for new runs")
+    if post_repair_protocol:
+        required_text(security.get("source_revision"), "security.source_revision")
+        tool_evidence = security.get("tool_evidence")
+        if not isinstance(tool_evidence, dict):
+            raise ValueError("security.tool_evidence must be an object for post-repair scoring")
+        for field in ("support_approval", "manifest", "normalized_result"):
+            required_text(tool_evidence.get(field), f"security.tool_evidence.{field}")
     security_total = number(security.get("total"), "security.total")
     security_met = number(security.get("met"), "security.met")
     security_unmet = number(security.get("unmet"), "security.unmet")
@@ -101,7 +111,7 @@ def main(path_string):
     security["acceptance_percent"] = None if not security_total or security_met is None else round(security_met / security_total * 100, 2)
 
     categories = security.setdefault("categories", {})
-    allowed_categories = ("A01", "A02", "A03")
+    allowed_categories = ("A01", "A02") if post_repair_protocol else ("A01", "A02", "A03")
     unexpected = set(categories) - set(allowed_categories)
     if unexpected:
         raise ValueError(f"security categories outside research scope: {sorted(unexpected)}")
@@ -127,9 +137,30 @@ def main(path_string):
         for field, value in category_sums.items():
             existing = security_total if field == "total" else security.get(field)
             if existing is not None and existing != value:
-                raise ValueError(f"security.{field} must equal the sum of A01, A02 and A03")
+                raise ValueError(f"security.{field} must equal the sum of active security categories")
             security[field] = value
         security["acceptance_percent"] = None if not security["total"] else round(security["met"] / security["total"] * 100, 2)
+
+    requirements = security.get("requirements", [])
+    if post_repair_protocol:
+        if not isinstance(requirements, list) or len(requirements) != security.get("total"):
+            raise ValueError("security.requirements must contain exactly one row per post-repair SR")
+        seen_sr_ids = set()
+        requirement_counts = {"met": 0, "unmet": 0, "not_evaluable": 0}
+        for index, requirement in enumerate(requirements):
+            if not isinstance(requirement, dict):
+                raise ValueError(f"security.requirements[{index}] must be an object")
+            sr_id = required_text(requirement.get("sr_id"), f"security.requirements[{index}].sr_id")
+            if sr_id in seen_sr_ids:
+                raise ValueError(f"duplicate post-repair SR result: {sr_id}")
+            seen_sr_ids.add(sr_id)
+            status = requirement.get("status")
+            if status not in requirement_counts:
+                raise ValueError(f"security.requirements[{index}].status is invalid")
+            requirement_counts[status] += 1
+        for status, count in requirement_counts.items():
+            if security.get(status) != count:
+                raise ValueError(f"security.{status} must equal post-repair requirement rows")
 
     if data.get("timing_method") != "system_timestamp_delta":
         raise ValueError("timing_method must be system_timestamp_delta")

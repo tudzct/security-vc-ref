@@ -83,7 +83,7 @@ Tiêu chí:
 
 Sau đó xác nhận:
 
-- Phạm vi thực nghiệm chỉ gồm A01:2025, A02:2025 và A03:2025.
+- Phạm vi run mới chỉ gồm A01:2025 và A02:2025; A03 chỉ còn là lịch sử cho artifact cũ.
 - Không sinh hoặc chạy test/test case.
 - Source chỉ được triển khai vào `finalsource/fe` và `finalsource/be`.
 - 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.
@@ -104,8 +104,8 @@ Kỳ vọng hiện tại:
 - Có đúng 16 UC chính được dẫn xuất từ Technical Report.
 - Mỗi UC giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D).
 - Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
-- Có 8 skill cốt lõi của quy trình nghiên cứu: `run-secure-aidlc`, `gen-coding-prompt`, `gen-security-coding-resource`, `gen-source-code`, `bug-fixing-sub-prompt`, `audit-generation-metrics`, `build-secure-react-frontend` và `build-secure-nest-backend`.
-- Có skill hỗ trợ môi trường thứ 9 là `docker-deployment`; skill này review, initialize, run và troubleshoot Docker nhưng không tham gia tính security metrics.
+- Có 9 skill cốt lõi của quy trình nghiên cứu: `run-secure-aidlc`, `gen-coding-prompt`, `gen-security-coding-resource`, `gen-source-code`, `bug-fixing-sub-prompt`, `audit-generation-metrics`, `post-repair-security-scan`, `build-secure-react-frontend` và `build-secure-nest-backend`.
+- Có skill hỗ trợ môi trường thứ 10 là `docker-deployment`; skill này review, initialize, run và troubleshoot Docker nhưng không tự chấm security metrics.
 
 Nếu thiếu file hoặc đường dẫn không khớp, đánh dấu `BLOCKED`; không tự đoán hoặc tái tạo tài liệu nghiên cứu.
 

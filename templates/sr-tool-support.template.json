@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "uc_id": "<UC-ID>",
+  "status": "Draft | Approved",
+  "researcher": "<stable researcher identifier>",
+  "decided_at": "<ISO-8601 timestamp>",
+  "security_resource": "docs/02-construction/security-resources/<UC-ID>-security.md",
+  "tool_policy": {
+    "semgrep_image": "semgrep/semgrep:<pinned-version-or-digest>",
+    "semgrep_policy": "security-tools/semgrep/semgrep.yml",
+    "semgrep_policy_checksum": "sha256:<checksum>",
+    "zap_image": "ghcr.io/zaproxy/zaproxy:<pinned-version-or-digest>",
+    "zap_policy": "security-tools/zap/zap-rules.conf",
+    "zap_policy_checksum": "sha256:<checksum>"
+  },
+  "requirements": [
+    {
+      "sr_id": "<SR-ID>",
+      "sec_id": "<SEC-ID>",
+      "category": "A01 | A02",
+      "support_status": "pending_validation | supported | partial | unsupported",
+      "required_tools": ["sast", "dast"],
+      "semgrep_rule_ids": [],
+      "zap_rule_ids": [],
+      "decision_policy": "all_required_tools_complete_and_no_mapped_finding",
+      "validation_evidence": {
+        "rule_loaded": false,
+        "execution_successful": false,
+        "coverage_verified": false,
+        "vulnerable_condition_detected": false,
+        "safe_condition_not_flagged": false,
+        "artifact_paths": []
+      }
+    }
+  ]
+}

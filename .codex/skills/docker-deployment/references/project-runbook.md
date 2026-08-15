@@ -7,6 +7,7 @@
 - Required non-placeholder values: `MYSQL_PASSWORD`, `JWT_SECRET` with at least 32 characters.
 - Optional public port: `APP_PORT`, default `8080`.
 - Docker services: `database` (MySQL 8.4), `backend` (NestJS on internal 3000), `frontend` (unprivileged Nginx on internal 8080).
+- Research backend runtime: fixed `NODE_ENV=development`; production mode is rejected so internal OpenAPI is available to approved post-repair ZAP scans. This stack is not a production deployment target.
 - Only frontend publishes a host port. Nginx proxies browser `/api/` requests to `backend:3000`.
 
 Do not use `localhost` for inter-container DB/API addresses. Compose supplies `DB_HOST=database`; browser API calls use the same public origin through Nginx.
@@ -24,6 +25,8 @@ docker compose --env-file finalsource/.env -f finalsource/compose.yaml down
 ```
 
 Open `http://localhost:<APP_PORT>` only after frontend and backend health evidence is available. Check `http://localhost:<APP_PORT>/api/health` for the proxied backend health endpoint.
+
+After a UC repair loop reaches a terminal state and its SR tool-support artifact is approved, invoke `$post-repair-security-scan`. Do not run the scan services during ordinary deployment review/startup.
 
 ## Frequent failure routing
 

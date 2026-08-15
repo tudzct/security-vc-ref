@@ -2,11 +2,10 @@
 
 ## Research boundary
 
-The experiment evaluates only:
+New experiment runs evaluate only:
 
 - `A01:2025` — Broken Access Control
 - `A02:2025` — Security Misconfiguration
-- `A03:2025` — Software Supply Chain Failures
 
 OWASP Top 10 is an awareness and prioritization document, not a directly measurable specification. This study therefore translates the three categories into atomic, use-case-applicable requirements. Each selected requirement is worth exactly **1 point**; weights must not be changed after source generation.
 
@@ -29,7 +28,7 @@ Supporting verification standards and implementation guidance:
 - NIST SP 800-218 SSDF 1.1: https://csrc.nist.gov/pubs/sp/800/218/final
 - MITRE CWE catalog: https://cwe.mitre.org/data/index.html
 
-OWASP Top 10 defines the research categories; it is not used as a binary test. The fixed research catalog contains **21 Security Evaluation Criteria (SEC): 7 for A01, 7 for A02 and 7 for A03**. Each SEC is derived from cited verification standards/guides and is instantiated as a use-case-specific Security Requirement (SR) before generation.
+OWASP Top 10 defines the research categories; it is not used as a binary test. The active research catalog contains **14 Security Evaluation Criteria (SEC): 7 for A01 and 7 for A02**. Historical A03 rows are retained below only to interpret earlier immutable experiment artifacts and must not be selected for new runs.
 
 ```text
 A01:2025 category → SEC-A01-03 reusable criterion → SR-UC-009-A01-03 scored requirement → audit evidence
@@ -39,11 +38,11 @@ ASVS references use OWASP's versioned form, for example `v5.0.0-8.2.2`, and must
 
 ## Selection and scoring rules
 
-1. Before generation, run `SECURITY-POINT-SELECTION-GATE.md`. In `researcher_selected` mode, freeze the exact researcher-supplied SEC list. In `all_catalog` mode, freeze all 21 SEC with category totals 7/7/7. Record actual UC applicability without allowing Codex to change the selected list.
+1. Before generation, run `SECURITY-POINT-SELECTION-GATE.md`. In `researcher_selected` mode, freeze the exact researcher-supplied active A01/A02 SEC list. In `all_catalog` mode, freeze all 14 active SEC with category totals 7/7. Record actual UC applicability without allowing Codex to change the selected list.
 2. Give selected requirements stable IDs: `SR-<UC>-A01-01`, `SR-<UC>-A02-01`, etc., and preserve the originating SEC ID. A SEC may produce at most one scored requirement per UC unless different protected resources require independently evaluable controls.
 3. In `researcher_selected` mode, record every excluded item as excluded by researcher selection, plus an applicability note when known. In `all_catalog` mode, exclude none. Excluded items contribute neither numerator nor denominator.
 4. Each selected requirement is 1 point. All acceptance criteria under that requirement must pass for the point to be `met`.
-5. First-pass status is immutable:
+5. After the repair loop and approved tool scan, assign one immutable post-repair status:
    - `met`: implementation and inspectable evidence satisfy the whole requirement — 1 achieved point.
    - `unmet`: missing, partial or contradicted — 0 achieved points and 1 omitted requirement.
    - `not_evaluable`: insufficient evidence — 0 achieved points, reported separately and never counted as met or unmet.
@@ -52,7 +51,7 @@ ASVS references use OWASP's versioned form, for example `v5.0.0-8.2.2`, and must
    - `achieved_points = met`
    - `omitted_requirements = unmet`
    - `coverage_percent = met / total_points * 100`
-7. Preserve first-pass values after repairs. Append the current/post-repair status separately.
+7. Do not publish a separate first-pass security status. Preserve generation and repair telemetry independently.
 
 ## Security Evaluation Criteria (SEC) catalog
 
@@ -82,7 +81,7 @@ The catalog is intentionally small enough for student review. Translate an appli
 | `SEC-A02-06` | `A02-CF-06` | Secure browser directives and cookie attributes | Application serves browser content or uses security-sensitive cookies | Applicable security headers are present with secure values; sensitive cookies use appropriate Secure, HttpOnly and SameSite attributes and are not scoped more broadly than required. | OWASP A02:2025 security-directive guidance and mapped CWE-614/CWE-1004; ASVS 5.0.0 V3.3 and V3.4; OWASP Secure Headers Project: https://owasp.org/www-project-secure-headers/ |
 | `SEC-A02-07` | `A02-CF-07` | Runtime/container/database exposure hardening | UC is deployed through containers, services or a database | Production services run with least privilege, expose only necessary ports/services, isolate internal data services and do not enable unsafe development defaults. | OWASP A02:2025 minimal platform, segmentation and hardening guidance; NIST SP 800-190 Application Container Security Guide: https://csrc.nist.gov/pubs/sp/800/190/final ; NIST SSDF `PO.5`. |
 
-### A03:2025 — Software Supply Chain Failures
+### Historical A03:2025 — Software Supply Chain Failures (not selectable for new runs)
 
 | SEC ID | Legacy catalog ID | Security Evaluation Criterion | Apply when | Pass condition | Primary source mapping |
 |---|---|---|---|---|---|
@@ -94,21 +93,20 @@ The catalog is intentionally small enough for student review. Translate an appli
 | `SEC-A03-06` | `A03-SC-06` | Dependency inventory and SBOM completeness | FE/BE runtime or build dependencies form part of the generated application | Direct and transitive components are inventoryable from lockfiles or an SBOM; the inventory identifies component names and resolved versions and is retained as audit evidence. | OWASP A03:2025 SBOM and dependency-inventory guidance; OWASP Dependency Graph SBOM Cheat Sheet; NIST SSDF `PS.3`. |
 | `SEC-A03-07` | `A03-SC-07` | Install/build/lifecycle script integrity | Install, build, container or package lifecycle scripts execute during generation/deployment | New or changed scripts and fetched artifacts are necessary and reviewable; unexpected network, credential, privilege or code-execution behavior is absent, and trusted sources/integrity mechanisms are used where available. | OWASP A03:2025 build-system, CI/CD, trusted-source and artifact-integrity guidance; NIST SSDF `PO.3`, `PS.2` and `PS.3`; SLSA specification: https://slsa.dev/spec/ |
 
-## Required first-pass result table
+## Required post-repair result table
 
 Every experiment report must contain this table with one row per selected requirement:
 
-| SR ID | SEC ID | OWASP category | Security Evaluation Criterion | Point | First-pass status | Achieved point | Evidence (file:line / command output) | Omission or uncertainty reason | Repair sub-prompt ID | Current status |
+| SR ID | SEC ID | OWASP category | Security Evaluation Criterion | Point | Post-repair status | Achieved point | Approved tool evidence | Finding or uncertainty reason |
 |---|---|---|---|---:|---|---:|---|---|---|---|
-| `SR-...` | `SEC-A..-..` | `A01/A02/A03` | ... | 1 | `met/unmet/not_evaluable` | `1/0` | ... | ... | ... | ... |
+| `SR-...` | `SEC-A..-..` | `A01/A02` | ... | 1 | `met/unmet/not_evaluable` | `1/0` | ... | ... |
 
 The report must also summarize:
 
-| Category | Total security points | Met after first generation | Omitted after first generation | Not evaluable | First-pass coverage |
+| Category | Total security points | Met after repair | Unmet after repair | Not evaluable | Post-repair coverage |
 |---|---:|---:|---:|---:|---:|
 | A01 | ... | ... | ... | ... | ...% |
 | A02 | ... | ... | ... | ... | ...% |
-| A03 | ... | ... | ... | ... | ...% |
 | Overall | ... | ... | ... | ... | ...% |
 
 Do not create test cases. Evaluation uses inspectable source/configuration/lockfile/build/runtime/SCA evidence already permitted by the project.

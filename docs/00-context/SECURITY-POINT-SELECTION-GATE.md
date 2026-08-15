@@ -4,7 +4,7 @@ Run this gate before generating a security resource or security coding prompt. T
 
 ## Option 1 - `researcher_selected`
 
-The researcher supplies the exact SEC IDs to include from the fixed 21-SEC A01/A02/A03 catalog.
+The researcher supplies the exact SEC IDs to include from the active A01/A02 catalog.
 
 - Require at least one valid, unique SEC ID.
 - Preserve the researcher-supplied list and category totals exactly.
@@ -13,9 +13,9 @@ The researcher supplies the exact SEC IDs to include from the fixed 21-SEC A01/A
 
 ## Option 2 - `all_catalog`
 
-Include all 21 SEC: seven A01, seven A02 and seven A03 criteria.
+Include all 14 active SEC: seven A01 and seven A02 criteria.
 
-- Instantiate all 21 SEC as SRs and freeze a 7/7/7, 21-point denominator.
+- Instantiate all 14 SEC as SRs and freeze a 7/7, 14-point denominator.
 - Do not silently omit a criterion because it appears inapplicable to the UC.
 - Do not invent feature behavior merely to make a criterion applicable. State actual UC applicability in the SR context.
 
@@ -31,7 +31,6 @@ selected_sec_ids: [<exact SEC IDs>]
 category_totals:
   A01: <integer>
   A02: <integer>
-  A03: <integer>
   overall: <integer>
 researcher: <name or stable team identifier>
 decided_at: <ISO-8601 timestamp>
@@ -39,6 +38,6 @@ catalog_revision: <path/revision or checksum>
 ---
 ```
 
-For `all_catalog`, include all 21 IDs and require totals A01=7, A02=7, A03=7, overall=21. For `researcher_selected`, derive totals only from the explicit list. Reject missing researcher identity, decision time, mode, IDs, invalid IDs, duplicates or inconsistent totals.
+For `all_catalog`, include all 14 active IDs and require totals A01=7, A02=7, overall=14. For `researcher_selected`, derive totals only from the explicit A01/A02 list. Reject A03 IDs for new runs, missing researcher identity, decision time, mode, IDs, invalid IDs, duplicates or inconsistent totals. Historical A03 artifacts remain read-only and must not be mixed into new comparison groups.
 
 Never compare or aggregate runs from different selection modes as one experimental group unless the methodology explicitly models selection mode as an independent variable.

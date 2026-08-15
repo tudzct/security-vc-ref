@@ -6,13 +6,13 @@ Treat model choice as an independent variable. Enforce `docs/00-context/MODEL-SE
 
 ## Atomic security requirements
 
-Read `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. The experiment covers only A01:2025, A02:2025 and A03:2025. The approved pre-generation SR list is the frozen denominator.
+Read `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. New runs cover only A01:2025 and A02:2025. The approved pre-generation SR list is the frozen denominator; A03 artifacts are historical only.
 
 - Each selected SR is one point; no weights or partial points.
-- Met: all criteria and evidence satisfy the SR.
+- Met: the researcher-approved required SAST/DAST checks complete with adequate coverage, no mapped finding exists, and the approved decision policy is satisfied on the final repaired source.
 - Unmet: missing, partial or contradictory implementation. This is an omitted security requirement.
 - Not evaluable: insufficient evidence. Keep separate; never convert it to met/unmet.
-- Report per-category and overall totals and retain the immutable first-pass matrix after repairs.
+- Report one post-repair per-category and overall result. Do not retain or export a competing first-pass security matrix.
 
 ## UI accuracy
 

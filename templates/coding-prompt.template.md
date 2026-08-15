@@ -7,6 +7,7 @@ source_use_case: docs/01-inception/use-cases/<use-case-file>.md
 security_resource: docs/02-construction/security-resources/<UC-ID>-security.md
 security_point_selection_mode: researcher_selected | all_catalog
 security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
+sr_tool_support_artifact: docs/02-construction/implementation/<UC-ID>/sr-tool-support.json
 generated_at: <ISO-8601 timestamp>
 figma_source: <file/frame/node or not-applicable>
 google_sheets_source: <spreadsheet/tab/range or not-applicable>
@@ -84,9 +85,9 @@ For every applicable requirement, use this exact format:
 
 **Requirement ID:** `[SR-<UC>-NN]`
 
-**OWASP category:** `[A01:2025 / A02:2025 / A03:2025]`
+**OWASP category:** `[A01:2025 / A02:2025]`
 
-**Catalog ID:** `[A01-AC-NN / A02-CF-NN / A03-SC-NN]`
+**Catalog ID:** `[A01-AC-NN / A02-CF-NN]`
 
 **Security point:** `1`
 
@@ -107,7 +108,7 @@ For every applicable requirement, use this exact format:
 - [ ] `[Observable code-review criterion 1]`
 - [ ] `[Observable code-review criterion 2]`
 
-Prompt E is limited to the frozen A01/A02/A03 requirements from the approved security resource. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E controls at their assigned layers without weakening, duplicating or inventing controls. If a security requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
+Prompt E is limited to the frozen A01/A02 requirements from the approved security resource. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E controls at their assigned layers without weakening, duplicating or inventing controls. If a security requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
 
 ## Prompt F: Implementation Context
 
@@ -130,4 +131,4 @@ Priority:
 4. Figma design
 5. Existing source-code conventions
 
-Generate source code only. Do not create or run tests or test cases. Preserve the TechnicalReport-derived behavior, do not introduce new behavior, and do not modify unrelated files. Immediately after generation, invoke `$audit-generation-metrics` for the first-pass audit.
+Generate source code only. Do not create or run functional tests or test cases. Preserve the TechnicalReport-derived behavior, do not introduce new behavior, and do not modify unrelated files. Capture generation/repair telemetry through `$audit-generation-metrics`; do not publish a security score until the repair loop ends. Then invoke `$post-repair-security-scan` once and use its normalized SR verdict as the only security score.

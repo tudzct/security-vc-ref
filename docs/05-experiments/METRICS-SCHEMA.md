@@ -1,6 +1,8 @@
 # Experiment metrics schema
 
-Capture one immutable first-pass record per use-case run and append repair iterations. Never overwrite first-pass counts after repair.
+Capture generation/repair telemetry and one immutable post-repair security result per use-case run. Do not publish a separate first-pass security score.
+
+New runs set `security_evaluation_protocol_version: 2`; earlier immutable reports remain readable historical evidence but are not mixed with protocol-v2 comparison groups.
 
 Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation, but this experiment's counted correctness outcomes are the Prompt E Security Requirements only.
 
@@ -31,14 +33,14 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Độ chính xác giao diện | `ui_accuracy_percent` | weighted UI rubric |
 | Độ chính xác flow | `flow_accuracy_percent` | satisfied/evaluable checkpoints |
 | Độ phức tạp UC | `complexity.score`, `level` | seven-component rubric |
-| Tổng điểm bảo mật A01/A02/A03 và toàn UC | `security.categories.<A01|A02|A03>.total`, `security.total` | frozen applicable SR count; one SR = one point |
-| YC bảo mật đảm bảo lần đầu | `security.categories.*.met`, `security.met` | all SR acceptance criteria satisfied with evidence |
-| YC bảo mật bị sót lần đầu | `security.categories.*.unmet`, `security.unmet` | missing, partial or contradictory SR implementation |
+| Tổng điểm bảo mật A01/A02 và toàn UC | `security.categories.<A01|A02>.total`, `security.total` | frozen selected SR count; one SR = one point |
+| YC bảo mật đảm bảo sau repair | `security.categories.*.met`, `security.met` | approved required tool checks complete and the final SR decision policy passes |
+| YC bảo mật chưa đảm bảo sau repair | `security.categories.*.unmet`, `security.unmet` | mapped post-repair finding or contradictory final evidence |
 | YC bảo mật chưa thể đánh giá | `security.categories.*.not_evaluable`, `security.not_evaluable` | insufficient evidence; never merge with met/unmet |
 
-Freeze all applicable A01/A02/A03 SR IDs before generation and retain row-level evidence plus immutable first-pass status after repair. Also retain security `not_evaluable`, error evidence, prompt/code revision, model/version/parameters and unknown-field reasons. Token/time values must not be guessed. Use `$audit-generation-metrics` and its calculator for every run.
+Freeze all applicable SR IDs and obtain researcher approval for their tool-support mappings before prompt generation. After repair terminates, run the approved tools once and retain row-level final evidence plus `met`, `unmet` or `not_evaluable`. Token/time values must not be guessed. Use `$audit-generation-metrics` and its calculator for every run.
 
-Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Syntax/compile/lint/runtime-enabling corrections use category `technical`; direct frozen-SR corrections use `security`. Every category contributes to `all_sub_prompt_count`, all-repair time/tokens and whole-UC totals. Only `security` contributes to the security-repair subset. Persist the first-pass audit before `repair-001` and never overwrite it.
+Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Repair telemetry remains separate from the single final security result. SAST/DAST does not trigger another repair without explicit researcher approval.
 
 ## Model configuration protocol
 

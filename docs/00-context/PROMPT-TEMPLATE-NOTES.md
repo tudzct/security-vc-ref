@@ -11,7 +11,7 @@ The canonical project template at `templates/coding-prompt.template.md` is adapt
 
 - Prompts A-D retain backend, UI, integration, validation and error-handling responsibilities.
 - Original `Prompt E: Business Rules Compliance` is replaced by `Prompt E: Security Requirements`.
-- Prompt E is restricted to SEC selected through `SECURITY-POINT-SELECTION-GATE.md`: either the researcher's explicit list or all 21 catalog items. Each instantiated SR is one point. Use `OWASP-2025-SECURITY-SCORING.md` for IDs, sources and scoring; do not add A04-A10.
+- Prompt E is restricted to active A01/A02 SEC selected through `SECURITY-POINT-SELECTION-GATE.md`: either the researcher's explicit list or all 14 active catalog items. Each instantiated SR is one point. Use `OWASP-2025-SECURITY-SCORING.md` for IDs, sources and scoring; do not select historical A03 or add A04-A10.
 - Each Prompt E item follows `resource/format_security.md`: Context & Threat, MUST DO/MUST NOT DO and Security Acceptance Criteria.
 - Prompt F retains implementation context and explicitly prohibits generating/running tests or test cases.
 - TechnicalReport-derived functional/API requirements remain authoritative baseline inputs and are audited separately; they are not regenerated or redefined inside Prompt E.

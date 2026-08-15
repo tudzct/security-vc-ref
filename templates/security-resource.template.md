@@ -3,6 +3,7 @@ artifact_type: security-coding-resource
 uc_id: <UC-ID>
 security_point_selection_mode: researcher_selected | all_catalog
 security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
+sr_tool_support_artifact: docs/02-construction/implementation/<UC-ID>/sr-tool-support.json
 ---
 
 # <UC-ID> Security Coding Resource
@@ -13,17 +14,17 @@ security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/s
 
 ## Security Requirements
 
-Repeat the following block for every gate-selected requirement. In `all_catalog` mode this means all 21 SEC; do not invent UC behavior for a non-triggering criterion.
+Repeat the following block for every gate-selected requirement. In `all_catalog` mode this means all 14 active A01/A02 SEC; do not invent UC behavior for a non-triggering criterion.
 
 ### Security Requirement: [Tên Lỗ Hổng / Vulnerability or Control Name]
 
 **Requirement ID:** `[SR-<UC>-NN]`
 
-**OWASP category:** `[A01:2025 / A02:2025 / A03:2025]`
+**OWASP category:** `[A01:2025 / A02:2025]`
 
-**Catalog ID:** `[A01-AC-NN / A02-CF-NN / A03-SC-NN]`
+**Catalog ID:** `[A01-AC-NN / A02-CF-NN]`
 
-**SEC ID:** `[SEC-A01-NN / SEC-A02-NN / SEC-A03-NN]`
+**SEC ID:** `[SEC-A01-NN / SEC-A02-NN]`
 
 **Source mappings:**
 
@@ -59,7 +60,6 @@ Repeat the following block for every gate-selected requirement. In `all_catalog`
 |---|---|---:|
 | A01 | | |
 | A02 | | |
-| A03 | | |
 | Overall | | |
 
 Freeze this table before source generation. One selected SEC instantiated as an SR equals one point.
@@ -69,8 +69,12 @@ Freeze this table before source generation. One selected SEC instantiated as an 
 | SEC ID | Catalog ID | Exclusion basis / applicability note |
 |---|---|---|
 
-In `researcher_selected` mode, record every unselected SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
+In `researcher_selected` mode, record every unselected active A01/A02 SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
 
 ## Residual risk and decisions
 
 Do not generate tests or test cases from this resource.
+
+## SR tool-support approval
+
+Generate the Draft mapping artifact after freezing this resource. The coding prompt remains blocked until the researcher approves every selected SR as supported according to `docs/00-context/SR-TOOL-SUPPORT-GATE.md`.
