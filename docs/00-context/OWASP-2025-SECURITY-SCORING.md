@@ -55,7 +55,7 @@ ASVS references use OWASP's versioned form, for example `v5.0.0-8.2.2`, and must
 
 ## Security Evaluation Criteria (SEC) catalog
 
-The catalog is intentionally small enough for student review. Translate an applicable item into the `format_security` structure with context-specific MUST DO, MUST NOT DO and observable acceptance evidence.
+The catalog is intentionally bounded to support consistent researcher review. Translate an applicable item into the `format_security` structure with context-specific MUST DO, MUST NOT DO and observable acceptance evidence.
 
 ### A01:2025 — Broken Access Control
 

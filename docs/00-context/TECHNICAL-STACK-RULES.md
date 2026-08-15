@@ -1,6 +1,6 @@
 # Technical-stack skill routing
 
-These rules are enforced during `$gen-source-code`; users do not need to invoke each stack skill manually.
+These rules are enforced during `$gen-source-code`; researchers do not need to invoke each stack skill manually.
 
 | Change area | Skill | References loaded conditionally |
 |---|---|---|

@@ -51,7 +51,7 @@ Image pull/preload time is environment preparation and must not be included in m
 
 - Docker command missing: guide supported installation; do not attempt Compose.
 - Cannot connect to daemon: start Docker Desktop/daemon with approval and recheck `docker info`.
-- Missing variable/placeholder: stop and ask the student to edit the local env without pasting values into chat.
+- Missing variable/placeholder: stop and ask the researcher to edit the local env without pasting values into chat.
 - Port already allocated: identify owner; prefer changing `APP_PORT` rather than terminating unrelated processes.
 - Database unhealthy: inspect bounded database logs and volume/schema compatibility; never reset the volume automatically.
 - Backend build failure: inspect `npm ci` and Nest build output, Node image compatibility and lockfile; do not add dependencies casually.

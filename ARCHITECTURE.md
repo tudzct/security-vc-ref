@@ -2,7 +2,7 @@
 
 ## 1. Mục đích tài liệu
 
-Tài liệu này mô tả kiến trúc nghiên cứu, các AI component, artifact, luồng dữ liệu và cơ chế đánh giá của Security vibe coding. Đối tượng đọc chính là giảng viên, người phản biện và thành viên nghiên cứu cần hiểu hệ thống mà không phải đọc toàn bộ `.codex/skills` hoặc mã nguồn ứng dụng.
+Tài liệu này mô tả kiến trúc, các AI component, artifact, luồng dữ liệu và cơ chế đánh giá của sản phẩm nghiên cứu Security vibe coding. Đối tượng đọc chính là nhà nghiên cứu và người phản biện cần hiểu hệ thống mà không phải đọc toàn bộ `.codex/skills` hoặc mã nguồn ứng dụng.
 
 Security vibe coding nghiên cứu câu hỏi: **việc đưa tri thức bảo mật có cấu trúc vào security coding prompt ảnh hưởng như thế nào đến source code được AI sinh ra?**
 
@@ -53,7 +53,7 @@ Mỗi yêu cầu bảo mật nguyên tử áp dụng cho UC có giá trị đún
 - Không sinh hoặc chạy test/test case.
 - Không triển khai đầy đủ vai trò BA/Tech Lead/Developer/Tester của AI-DLC doanh nghiệp.
 - Không yêu cầu PRD, TAR, Operations phase hoặc nhiều guard gate.
-- Không yêu cầu người dùng paste prompt thủ công vào chat.
+- Không yêu cầu nhà nghiên cứu paste prompt thủ công vào chat.
 
 Các kiểm tra được phép gồm đọc source/configuration/lockfile, build, lint, runtime evidence và software composition analysis (SCA). Đây là bằng chứng audit, không phải test-case generation.
 
@@ -61,7 +61,7 @@ Các kiểm tra được phép gồm đọc source/configuration/lockfile, build
 
 ```mermaid
 flowchart LR
-    H["Sinh viên / Nhà nghiên cứu"]
+    H["Nhà nghiên cứu"]
     UC["Use case Markdown\nAC / BR IDs"]
     EXT["Figma + Google Sheets\nnguồn ngoài tùy chọn"]
     ORCH["AI Orchestrator\nrun-secure-aidlc"]
@@ -105,7 +105,7 @@ flowchart LR
 
 | Lớp | Thành phần | Trách nhiệm |
 |---|---|---|
-| Interaction | Người dùng, hai lệnh chính | Cung cấp UC, duyệt prompt, cung cấp quyết định và manual estimates |
+| Interaction | Nhà nghiên cứu, hai lệnh chính | Cung cấp UC, duyệt prompt, cung cấp quyết định và manual estimates |
 | Orchestration | `run-secure-aidlc`, `gen-source-code` | Điều phối thứ tự component và điểm dừng |
 | Knowledge/Prompt | `gen-security-coding-resource`, `gen-coding-prompt` | Biến UC và tri thức OWASP thành Prompt A–F |
 | Implementation | React skill, NestJS skill | Sinh source theo technical stack và Prompt E |
@@ -133,13 +133,13 @@ Hệ thống có chín Codex skills: tám component của quy trình nghiên c�
 4. Sau khi duyệt, gọi component sinh source.
 5. Điều phối audit và repair loop.
 
-**Output:** đường dẫn artifact hiện tại và hành động tiếp theo của sinh viên.
+**Output:** đường dẫn artifact hiện tại và hành động tiếp theo của nhà nghiên cứu.
 
 **Giới hạn:** không tự thêm quy trình doanh nghiệp, test phase hoặc artifact ngoài nghiên cứu.
 
 ### 6.2 `gen-coding-prompt` — Prompt engineering component
 
-**Vai trò:** biến use case thành security coding prompt mà người dùng không cần điền template thủ công.
+**Vai trò:** biến use case thành security coding prompt mà nhà nghiên cứu không cần điền template thủ công.
 
 **Input chính:** một file use case đã có actor, flow, AC/BR, dữ liệu và quyết định nghiệp vụ.
 
@@ -160,7 +160,7 @@ docs/02-construction/security-resources/<UC-ID>-security.md
 docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 ```
 
-**Điểm kiểm soát:** trước khi prompt được sinh, JSON tool-support phải qua validator và Markdown approval phải có researcher sign-off khớp. Prompt sau đó được sinh ở trạng thái `Draft`; người dùng tiếp tục kiểm tra và chuyển prompt thành `Approved`.
+**Điểm kiểm soát:** trước khi prompt được sinh, JSON tool-support phải qua validator và Markdown approval phải có researcher sign-off khớp. Prompt sau đó được sinh ở trạng thái `Draft`; nhà nghiên cứu tiếp tục kiểm tra và chuyển prompt thành `Approved`.
 
 ### 6.3 `gen-security-coding-resource` — Security knowledge component
 
@@ -282,7 +282,7 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 ### 6.9 `docker-deployment` — Environment and deployment support
 
-**Vai trò:** kiểm tra khả năng cài/chạy Docker trên máy sinh viên, hướng dẫn cấu hình local, build/start FE–BE–MySQL và xử lý lỗi deployment.
+**Vai trò:** kiểm tra khả năng cài/chạy Docker trong môi trường nghiên cứu, hướng dẫn cấu hình local, build/start FE–BE–MySQL và xử lý lỗi deployment.
 
 **Chế độ:** `review` chỉ đọc; `initialize` tạo cấu hình local sau phê duyệt; `run` build/start sau phê duyệt; `troubleshoot` xử lý từng lỗi có evidence. Skill phân biệt Docker CLI, daemon, container state, healthcheck và UI/API reachability.
 
@@ -309,8 +309,8 @@ Human-in-the-loop nằm giữa prompt generation và source generation:
 ```mermaid
 stateDiagram-v2
     [*] --> Draft: AI sinh prompt
-    Draft --> Draft: Người dùng yêu cầu chỉnh sửa
-    Draft --> Approved: Người dùng xác nhận nghiệp vụ và SR
+    Draft --> Draft: Nhà nghiên cứu yêu cầu chỉnh sửa
+    Draft --> Approved: Nhà nghiên cứu xác nhận nghiệp vụ và SR
     Approved --> Generated: AI sinh source
     Generated --> Audited: AI audit lần đầu
     Audited --> Repaired: Có lỗi và chạy sub-prompt
@@ -431,7 +431,7 @@ Không dùng điểm lẻ. Không thêm hoặc bỏ SR hay đổi approved tool 
 - Chỉ đọc spreadsheet/tab/range đã chỉ định.
 - Ghi spreadsheet ID, tab/gid, range và retrieval time.
 - Dừng khi dữ liệu xung đột hoặc không truy cập được.
-- Không ghi ngược lên Sheet nếu người dùng không yêu cầu rõ ràng.
+- Không ghi ngược lên Sheet nếu nhà nghiên cứu không yêu cầu rõ ràng.
 
 Connector credentials không được lưu trong repository, prompt, source hoặc audit report.
 
@@ -483,7 +483,7 @@ vibe-security/
 ├── finalsource/be/                   NestJS output boundary
 ├── AGENTS.md                         mandatory agent behavior
 ├── PROJECT_CONTEXT.md                canonical project context
-├── README.md                          student usage guide
+├── README.md                          researcher operation guide
 └── ARCHITECTURE.md                    this document
 ```
 
@@ -509,7 +509,7 @@ Template tạo tính nhất quán giữa các use case và giảm độ tự do 
 
 ```mermaid
 sequenceDiagram
-    actor User as Sinh viên/Nhà nghiên cứu
+    actor Researcher as Nhà nghiên cứu
     participant Prompt as Prompt Component
     participant Security as Security Component
     participant Tools as Semgrep/ZAP Validation
@@ -518,32 +518,32 @@ sequenceDiagram
     participant Audit as Audit Component
     participant Calc as Metrics Calculator
 
-    User->>Prompt: $gen-coding-prompt uc-file.md
-    Prompt->>User: security-point selection gate
-    User-->>Security: researcher_selected hoặc all_catalog
+    Researcher->>Prompt: $gen-coding-prompt uc-file.md
+    Prompt->>Researcher: security-point selection gate
+    Researcher-->>Security: researcher_selected hoặc all_catalog
     Prompt->>Security: derive frozen active A01/A02 controls
     Security->>Tools: AI-proposed mappings + controlled validation
     Tools-->>Security: sanitized validation evidence
-    Security-->>User: Draft JSON + approval Markdown
-    User->>User: analyze mapping coverage
-    User-->>Prompt: researcher-approved tool support
+    Security-->>Researcher: Draft JSON + approval Markdown
+    Researcher->>Researcher: analyze mapping coverage
+    Researcher-->>Prompt: researcher-approved tool support
     Security-->>Prompt: frozen SR resource + approved measurement contract
-    Prompt-->>User: Draft Prompt A-F paths
-    User->>User: review business, Prompt E and denominator
-    User->>Prompt: set status: Approved
-    User->>Code: $gen-source-code prompt-file.md
+    Prompt-->>Researcher: Draft Prompt A-F paths
+    Researcher->>Researcher: review business, Prompt E and denominator
+    Researcher->>Prompt: set status: Approved
+    Researcher->>Code: $gen-source-code prompt-file.md
     Code->>Stack: implement FE and/or BE
     Stack-->>Code: source + build/runtime evidence
     Code->>Audit: mandatory first-pass audit
     Audit->>Calc: structured JSON metrics
     Calc-->>Audit: validated totals/derived fields
-    Audit-->>User: immutable first-pass report
+    Audit-->>Researcher: immutable first-pass report
     opt Evidenced error
         Audit->>Code: targeted repair sub-prompt
         Code->>Stack: minimal correction
         Stack-->>Audit: changed source/evidence
         Audit->>Calc: append repair metrics
-        Calc-->>User: updated current status, first pass preserved
+        Calc-->>Researcher: updated current status, first pass preserved
     end
 ```
 
@@ -603,8 +603,8 @@ Một run có thể được rà soát từ:
 
 | Đối tượng | Nên đọc/chạy |
 |---|---|
-| Giảng viên/phản biện | `ARCHITECTURE.md`, `PROJECT_CONTEXT.md`, security scoring và một experiment report |
-| Sinh viên thực nghiệm | `README.md`, sau đó dùng hai lệnh chính |
+| Nhà nghiên cứu/người phản biện | `ARCHITECTURE.md`, `PROJECT_CONTEXT.md`, security scoring và một experiment report |
+| Nhà nghiên cứu vận hành thực nghiệm | `README.md`, sau đó dùng hai lệnh chính |
 | Người thiết kế nghiên cứu | `METRICS-SCHEMA.md`, templates và audit skill |
 | Người review security | Security resource, approved tool mappings, Prompt E, source evidence và bảng active A01/A02 |
 | Người review kỹ thuật | Technical-stack rules, FE/BE skills và `finalsource/` |

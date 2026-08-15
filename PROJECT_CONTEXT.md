@@ -1,5 +1,17 @@
 # PROJECT_CONTEXT
 
+## Canonical terminology and roles
+
+Use the following vocabulary consistently across documentation, skills, templates, artifacts and reports:
+
+- **Research product / Sản phẩm nghiên cứu:** this repository and its reproducible workflow, source-generation environment, security controls, evaluation tooling and evidence artifacts. Use this term consistently instead of framing the repository through an education context.
+- **Researcher / Nhà nghiên cứu:** the human operator who supplies research inputs, selects experimental configurations, analyzes evidence and grants approvals. The researcher is the sole authority for approval gates and accepted residual risk.
+- **Codex/AI:** the computational agent that proposes mappings, generates artifacts/source and collects evidence. Codex/AI does not approve its own proposal or substitute for researcher judgment.
+- **Application user / Người dùng ứng dụng:** the domain actor represented inside a use case or generated application. This role is distinct from the researcher and must not be used to describe experiment operation or approval.
+- **Reviewer / Người phản biện:** an independent reader or evaluator of the research product, protocol and evidence. Reviewers are not assigned operational approval authority unless the protocol explicitly identifies them as researchers.
+
+Avoid education-context role labels. Use **research environment** for the machine/runtime in which experiments are conducted and **researcher-facing** for commands or instructions operated by a human researcher.
+
 ## Research objective
 
 This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen and the researcher must approve tool support for every SR. Model configuration is an independent variable: every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Security is scored once on final repaired source using approved Semgrep/ZAP evidence; no competing first-pass security score is exported.
@@ -10,7 +22,7 @@ This is an experimental secure vibe-coding workbench. It extends the two-phase u
 
 The research uses only four components: (1) use-case input, (2) security coding prompt generation, (3) source-code generation, and (4) audit plus targeted repair sub-prompts. Details are in `docs/00-context/AI-DLC-ADAPTATION.md`.
 
-The two student-facing commands are file-based: `$gen-coding-prompt <use-case.md>` produces a security resource and persistent security-coding-prompt; `$gen-source-code <security-coding-prompt.md>` implements and audits it. Neither command relies on manually pasted prompt content or prior chat history.
+The two researcher-facing commands are file-based: `$gen-coding-prompt <use-case.md>` produces a security resource and persistent security-coding-prompt; `$gen-source-code <security-coding-prompt.md>` implements and audits it. Neither command relies on manually pasted prompt content or prior chat history.
 
 ### Why SR tool-support approval exists
 
@@ -72,7 +84,7 @@ finalsource/                   generated application source root
   be/                          NestJS root
 ```
 
-The directory names `01-inception` and `02-construction` are stable artifact locations inherited from the reference architecture. Students do not need to treat them as additional workflow phases.
+The directory names `01-inception` and `02-construction` are stable artifact locations inherited from the reference architecture. Researchers do not need to treat them as additional workflow phases.
 
 ## Definition of done
 

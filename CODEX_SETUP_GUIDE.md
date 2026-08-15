@@ -1,8 +1,8 @@
-# Codex Setup Guide — dành cho máy sinh viên
+# Codex Setup Guide — môi trường sản phẩm nghiên cứu
 
-Tài liệu này hướng dẫn một Codex mới rà soát repository sau khi sinh viên clone về máy. Mục tiêu của bước setup là xác nhận môi trường và cấu trúc nghiên cứu đã sẵn sàng; **không sinh tính năng, không sửa source và không tạo hoặc chạy test case**.
+Tài liệu này hướng dẫn Codex rà soát repository sau khi nhà nghiên cứu triển khai sản phẩm nghiên cứu trên một môi trường mới. Mục tiêu của bước setup là xác nhận môi trường và cấu trúc nghiên cứu đã sẵn sàng; **không sinh tính năng, không sửa source và không tạo hoặc chạy test case**.
 
-## 1. Sinh viên cần chuẩn bị
+## 1. Nhà nghiên cứu cần chuẩn bị
 
 - Git.
 - Codex và quyền mở thư mục local.
@@ -30,7 +30,7 @@ templates/
 
 ## 2. Prompt setup gửi cho Codex
 
-Sinh viên chỉ cần gửi đoạn sau trong task Codex đầu tiên:
+Nhà nghiên cứu gửi đoạn sau trong task Codex đầu tiên:
 
 ```text
 Đọc AGENTS.md, PROJECT_CONTEXT.md và CODEX_SETUP_GUIDE.md.
@@ -40,7 +40,7 @@ không tạo hoặc chạy test case, không chạy docker compose down -v.
 Nếu Docker đã sẵn sàng, hãy hỏi tôi trước khi build/start container.
 ```
 
-Nếu muốn Codex vừa rà soát vừa khởi động ứng dụng, sinh viên phải yêu cầu rõ:
+Nếu muốn Codex vừa rà soát vừa khởi động ứng dụng, nhà nghiên cứu phải yêu cầu rõ:
 
 ```text
 Sau khi Setup Review đạt, hãy tạo finalsource/.env từ file example nếu chưa có,
@@ -68,7 +68,7 @@ git log -1 --oneline
 Tiêu chí:
 
 - Git root chính là thư mục `vibe-security` đang mở.
-- Không tự xóa hoặc ghi đè thay đổi local của sinh viên.
+- Không tự xóa hoặc ghi đè thay đổi local của nhà nghiên cứu.
 - Nếu worktree có thay đổi, báo rõ file nào thay đổi trước khi làm bước khác.
 
 ### 3.2 Đọc ngữ cảnh bắt buộc
@@ -118,19 +118,19 @@ docker info
 docker compose -f finalsource/compose.yaml config --quiet
 ```
 
-Lệnh `docker info` có thể yêu cầu Docker Desktop đang chạy. Nếu Docker daemon chưa chạy, hướng dẫn sinh viên mở Docker Desktop rồi chạy lại; không chuyển sang cài môi trường native nếu chưa được yêu cầu.
+Lệnh `docker info` có thể yêu cầu Docker Desktop đang chạy. Nếu Docker daemon chưa chạy, hướng dẫn nhà nghiên cứu mở Docker Desktop rồi chạy lại; không chuyển sang cài môi trường native nếu chưa được yêu cầu.
 
 `docker compose ... config --quiet` cần các biến bắt buộc. Nếu chưa có `finalsource/.env`, chỉ báo `WARN` và chuyển sang bước cấu hình bên dưới.
 
 ### 3.5 Kiểm tra cấu hình local an toàn
 
-File `finalsource/.env` là cấu hình local, đã bị Git ignore và không được commit. Nếu chưa có, sau khi người dùng cho phép, tạo từ mẫu:
+File `finalsource/.env` là cấu hình local, đã bị Git ignore và không được commit. Nếu chưa có, sau khi nhà nghiên cứu cho phép, tạo từ mẫu:
 
 ```bash
 cp finalsource/.env.example finalsource/.env
 ```
 
-Sinh viên phải thay ít nhất:
+Nhà nghiên cứu phải thay ít nhất:
 
 ```dotenv
 MYSQL_PASSWORD=<strong-local-database-password>
@@ -143,9 +143,9 @@ Quy tắc cho Codex:
 - Chỉ xác nhận biến bắt buộc là có/thiếu; không hiển thị giá trị.
 - Không commit `.env`.
 - Có thể kiểm tra `.gitignore` và dùng `git check-ignore finalsource/.env`.
-- Nếu phát hiện secret đang được Git theo dõi, đánh dấu `BLOCKED` và cảnh báo sinh viên; không tự public/push.
+- Nếu phát hiện secret đang được Git theo dõi, đánh dấu `BLOCKED` và cảnh báo nhà nghiên cứu; không tự public/push.
 
-## 4. Khởi động ứng dụng sau khi được sinh viên cho phép
+## 4. Khởi động ứng dụng sau khi được nhà nghiên cứu cho phép
 
 Từ repository root:
 
@@ -223,7 +223,7 @@ Next action: <one concrete action>
 
 ## 7. Bắt đầu một use case sau setup
 
-Khi Setup Review đã đạt và UC được nhóm duyệt, sinh viên chọn đúng model Codex cần thực nghiệm và ghi tên/model identifier vào metrics. Sau đó chạy:
+Khi Setup Review đã đạt và UC được phê duyệt, nhà nghiên cứu chọn đúng model Codex cần thực nghiệm và ghi tên/model identifier vào metrics. Sau đó chạy:
 
 ```text
 $gen-coding-prompt docs/01-inception/use-cases/uc-01-login.md
@@ -242,9 +242,9 @@ Không dùng chung một kết quả sinh giữa các model nếu mục tiêu l�
 - Không sửa source, use case, template, prompt hoặc audit artifact.
 - Không format, rename, move, delete hoặc bổ sung bất kỳ nội dung nào vào 16 UC chính.
 - Không tạo hoặc chạy test/test case.
-- Không sinh security coding prompt khi sinh viên chỉ yêu cầu Setup Review.
+- Không sinh security coding prompt khi nhà nghiên cứu chỉ yêu cầu Setup Review.
 - Không chạy migration phá hủy, reset database hoặc `docker compose down -v`.
-- Không commit, push hoặc thay đổi branch nếu sinh viên chưa yêu cầu.
+- Không commit, push hoặc thay đổi branch nếu nhà nghiên cứu chưa yêu cầu.
 - Không cài plugin/package hoặc thay đổi cấu hình máy mà chưa có sự đồng ý.
 - Không hiển thị hoặc ghi lại secrets.
 

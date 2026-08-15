@@ -1,6 +1,6 @@
 ---
 name: run-secure-aidlc
-description: "Run the project's simplified four-step AI-DLC: use case, security coding prompt, source generation, and audit/repair. Use when students want an end-to-end workflow or need to resume a use case without learning enterprise AI-DLC roles, TAR/PRD artifacts, operations phases or test-case processes."
+description: "Run the research product's simplified four-step AI-DLC: use case, security coding prompt, source generation, and audit/repair. Use when researchers want an end-to-end workflow or need to resume a use case without adopting enterprise AI-DLC roles, TAR/PRD artifacts, operations phases or test-case processes."
 ---
 
 # Run Simplified Secure AI-DLC
@@ -13,4 +13,4 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/AI-DLC-ADAPTATION.md`, `docs/00-cont
 4. **Audit and repair:** Invoke `$audit-generation-metrics` and persist initial generation telemetry/evidence before repair, without publishing a security score. If an evidenced error exists, invoke `$bug-fixing-sub-prompt` for one minimal repair iteration and append telemetry. Repeat with a new repair ID only while evidence supports another bounded attempt.
 5. **Post-repair security evaluation:** Only after step 4 reaches a terminal state, invoke `$post-repair-security-scan` once against the final source and isolated runtime. Its normalized SR verdict is the run's only security score. Preserve source hashes and never start another repair without explicit researcher approval.
 
-Do not introduce BA/Tech Lead/Tester role workflows, PRD/TAR bundles, an Operations phase, or tests/test cases. Never infer/default requested model fields or store them as `null`. Report only the current step, generated paths and the next action expected from the student.
+Do not introduce BA/Tech Lead/Tester role workflows, PRD/TAR bundles, an Operations phase, or tests/test cases. Never infer/default requested model fields or store them as `null`. Report only the current step, generated paths and the next action expected from the researcher.

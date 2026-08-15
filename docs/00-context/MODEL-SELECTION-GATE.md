@@ -23,7 +23,7 @@ artifact_type: model-selection
 status: Confirmed
 uc_id: <UC-ID>
 selected_at: <ISO-8601>
-selection_source: <user message / experiment assignment>
+selection_source: <researcher message / experiment protocol assignment>
 requested_label: <exact label>
 requested_model_id: <exact model ID>
 requested_reasoning_effort: <none|low|medium|high|xhigh|max>

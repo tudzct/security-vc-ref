@@ -2,7 +2,7 @@
 
 ## AI-DLC là gì?
 
-Trong project này, AI-DLC chỉ là một quy trình có cấu trúc để AI chuyển yêu cầu thành source code và lưu lại bằng chứng đánh giá. Sinh viên không cần học đầy đủ các vai trò, tài liệu và nghi thức của AI-DLC doanh nghiệp.
+Trong sản phẩm nghiên cứu này, AI-DLC là một quy trình có cấu trúc để AI chuyển yêu cầu thành source code và lưu lại bằng chứng đánh giá. Nhà nghiên cứu không cần áp dụng đầy đủ các vai trò, tài liệu và nghi thức của AI-DLC doanh nghiệp.
 
 Quy trình nghiên cứu chỉ giữ bốn bước:
 
@@ -14,7 +14,7 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
    - Prompts A-D: chức năng, giao diện, luồng và xử lý lỗi
    - Prompt E: Security Requirements
    - Prompt F: ngữ cảnh triển khai
-   ↓ người dùng xem và phê duyệt
+   ↓ nhà nghiên cứu xem và phê duyệt
 3. SOURCE CODE
    - gate chọn model bắt buộc trước khi sửa source
    - finalsource/fe
@@ -30,7 +30,7 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
 
 ### 1. Use case - đầu vào
 
-Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng chính/ngoại lệ, input/output và acceptance criteria từ baseline TechnicalReport. Người dùng chỉ cần cung cấp file `uc-*.md`; không cần tự điền `BUSINESS_PROMPT_TEMPLATE` tham khảo.
+Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng chính/ngoại lệ, input/output và acceptance criteria từ baseline TechnicalReport. Nhà nghiên cứu chỉ cần cung cấp file `uc-*.md`; không cần tự điền `BUSINESS_PROMPT_TEMPLATE` tham khảo.
 
 ### 2. Security coding prompt - đặc tả cho AI sinh code
 
@@ -38,7 +38,7 @@ Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng
 
 ### 3. Source code - kết quả sinh mã
 
-Sau khi người dùng xem và đặt prompt ở trạng thái `Approved`, `$gen-source-code <security-coding-prompt.md>` tự đọc toàn bộ artifact liên quan và sinh code vào `finalsource/`. Người dùng không paste prompt vào chat.
+Sau khi nhà nghiên cứu xem và đặt prompt ở trạng thái `Approved`, `$gen-source-code <security-coding-prompt.md>` tự đọc toàn bộ artifact liên quan và sinh code vào `finalsource/`. Nhà nghiên cứu không paste prompt vào chat.
 
 ### 4. Audit và bug-fixing sub-prompt - vòng lặp hiệu chỉnh
 
@@ -46,7 +46,7 @@ Sau khi người dùng xem và đặt prompt ở trạng thái `Approved`, `$gen
 
 SAST/DAST của bên thứ ba, khi được researcher phê duyệt và cấu hình, chỉ chạy sau khi vòng repair đã đạt trạng thái kết thúc. Đây là hậu kiểm read-only của final source/runtime và là security score duy nhất của run; không xuất security score trước repair. Finding chỉ có thể dẫn đến thay đổi trong một hành động sau đó khi researcher phê duyệt rõ ràng.
 
-## Các điểm người dùng cần quyết định
+## Các điểm nhà nghiên cứu cần quyết định
 
 1. Chọn mode điểm bảo mật và, với `researcher_selected`, danh sách SEC ID trước khi sinh security resource.
 2. Phê duyệt security coding prompt trước khi sinh source code.
@@ -59,4 +59,4 @@ SAST/DAST của bên thứ ba, khi được researcher phê duyệt và cấu h�
 - Không tạo PRD/TAR bundle hoặc nhiều guard gate doanh nghiệp.
 - Không có phase Operations độc lập.
 - Không sinh hoặc chạy test case.
-- Không yêu cầu sinh viên copy/paste prompt thủ công.
+- Không yêu cầu nhà nghiên cứu copy/paste prompt thủ công.

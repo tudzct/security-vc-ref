@@ -2,9 +2,9 @@
 
 Security vibe coding là công cụ nghiên cứu quy trình sinh mã nguồn từ use case có tích hợp yêu cầu bảo mật. Người sử dụng làm việc bằng file; không cần điền `BUSINESS_PROMPT_TEMPLATE` tham khảo thủ công và không cần dán prompt vào cuộc trò chuyện.
 
-Giảng viên hoặc người phản biện muốn xem kiến trúc và mô tả chi tiết các AI component nên đọc `ARCHITECTURE.md` trước.
+Nhà nghiên cứu hoặc người phản biện muốn xem kiến trúc và mô tả chi tiết các AI component nên đọc `ARCHITECTURE.md` trước.
 
-Sinh viên vừa clone repository và muốn Codex tự rà soát môi trường nên mở `CODEX_SETUP_GUIDE.md`, hoặc gửi cho Codex prompt setup có sẵn trong tài liệu đó.
+Nhà nghiên cứu vừa triển khai repository và muốn Codex tự rà soát môi trường nên mở `CODEX_SETUP_GUIDE.md`, hoặc gửi cho Codex prompt setup có sẵn trong tài liệu đó.
 
 Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của nghiên cứu là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng và không tính metrics đúng/sai nghiệp vụ. Kết quả correctness chỉ gồm security `met`, `unmet` và `not_evaluable`.
 
@@ -47,7 +47,7 @@ Không sinh hoặc chạy test case trong toàn bộ quy trình.
 | `templates/` | Template cho selection gate, security resource, tool-support approval, prompt, audit và sub-prompt |
 | `security-tools/` | Semgrep/ZAP policy, central version lock và sanitized rule-validation evidence |
 
-Hai lệnh chính sinh viên cần nhớ:
+Hai lệnh chính nhà nghiên cứu cần dùng:
 
 ```text
 $gen-coding-prompt <đường-dẫn-use-case>
@@ -581,7 +581,7 @@ Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa
 - Figma được dùng khi UC có thiết kế FE. Luôn cung cấp chính xác URL và frame/node cần triển khai.
 - Google Sheets được dùng khi UC, business rules, API specification hoặc dữ liệu đánh giá nằm trên Sheet. Luôn chỉ rõ tab và range/column.
 - Các plugin đã cung cấp connector cần thiết; repository không cần lưu MCP credential thủ công.
-- Skill chỉ đọc nguồn kết nối để sinh code/audit. Chỉ ghi ngược vào Figma hoặc Sheets khi người dùng yêu cầu rõ ràng.
+- Skill chỉ đọc nguồn kết nối để sinh code/audit. Chỉ ghi ngược vào Figma hoặc Sheets khi nhà nghiên cứu yêu cầu rõ ràng.
 - Nếu nguồn không truy cập được hoặc mơ hồ, hệ thống phải dừng thay vì đoán.
 
 ## 10. Chạy toàn bộ quy trình bằng một skill
@@ -592,7 +592,7 @@ Có thể yêu cầu skill điều phối:
 $run-secure-aidlc docs/01-inception/use-cases/uc-1-login.md
 ```
 
-Skill vẫn dừng sau bước sinh prompt để người dùng kiểm tra và phê duyệt. Sau đó tiếp tục bằng `$gen-source-code` với đường dẫn được trả về.
+Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra và phê duyệt. Sau đó tiếp tục bằng `$gen-source-code` với đường dẫn được trả về.
 
 ## 11. Những điều không được làm
 

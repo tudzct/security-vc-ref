@@ -18,13 +18,13 @@ Append sanitized, timestamped environment reviews here. Do not store `.env` valu
 - Runtime: `NOT_RUN` — review mode did not build images or start containers.
 - Connected sources: `NOT_APPLICABLE` — Docker deployment review does not require Figma or Google Sheets access.
 - Commands/evidence: `pwd`, `git status --short`, `git rev-parse --show-toplevel`, `git log -1 --oneline`, `uname -s`, `uname -m`, `sw_vers`, `df -h .`, `vm_stat`, `system_profiler SPHardwareDataType`, Docker/Compose version and daemon probes, skill/use-case counts, `.env` presence, `git check-ignore`, and `git ls-files` checks.
-- Next action: install the official Docker Desktop for Apple silicon on this macOS host, then open Docker Desktop and rerun review. Installation and GUI launch require explicit user authorization and were not attempted.
+- Next action: install the official Docker Desktop for Apple silicon on this macOS host, then open Docker Desktop and rerun review. Installation and GUI launch require explicit researcher authorization and were not attempted.
 
 ### 2026-08-13 14:22:52 +0700 — Codex docker-deployment initialize
 
-- Overall: `BLOCKED` pending student configuration and Docker installation.
+- Overall: `BLOCKED` pending researcher configuration and Docker installation.
 - Local configuration: `WARN` — created `finalsource/.env` from the committed root example after explicit `init` authorization. No secret values were generated, displayed, or persisted in this history.
-- Required variables: `BLOCKED` — `MYSQL_PASSWORD` and `JWT_SECRET` are present but still contain rejected template placeholders. The student must replace both locally; `JWT_SECRET` must contain at least 32 characters.
+- Required variables: `BLOCKED` — `MYSQL_PASSWORD` and `JWT_SECRET` are present but still contain rejected template placeholders. The researcher must replace both locally; `JWT_SECRET` must contain at least 32 characters.
 - Git safety: `PASS` — `finalsource/.env` remains ignored and untracked after creation.
 - Compose config: `NOT_RUN` — Docker/Compose remains unavailable on the host, so interpolation could not be validated.
 - Runtime: `NOT_RUN` — initialize mode did not build images or start containers.

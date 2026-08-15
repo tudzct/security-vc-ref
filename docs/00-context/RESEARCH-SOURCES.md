@@ -18,7 +18,7 @@
 - AWS Labs, [AI-DLC workflows](https://github.com/awslabs/aidlc-workflows): current upstream workflow repository referenced by AWS samples.
 - AWS Samples, [AI-DLC Lite](https://github.com/aws-samples/sample-aidlc-lite): three phases, approval gates, audit logging and state tracking; useful for proportional ceremony.
 
-AI-DLC web references provide background only. For this student research project, the executable workflow intentionally retains: use case → security coding prompt → source code → audit/repair. Enterprise role separation, PRD/TAR documents, extensive guard gates and a standalone Operations phase are not runtime requirements. No company-internal AI-DLC material is included in this repository.
+AI-DLC web references provide background only. For this research product, the executable workflow intentionally retains: use case → security coding prompt → source code → audit/repair. Enterprise role separation, PRD/TAR documents, extensive guard gates and a standalone Operations phase are not runtime requirements. No company-internal AI-DLC material is included in this repository.
 
 ## Official technical-stack references
 

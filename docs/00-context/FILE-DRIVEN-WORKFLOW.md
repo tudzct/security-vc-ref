@@ -1,4 +1,4 @@
-# Quy trình sử dụng dành cho sinh viên
+# Quy trình vận hành dành cho nhà nghiên cứu
 
 ## Bước 1 - Chuẩn bị use case
 
@@ -44,7 +44,7 @@ Codex/AI đề xuất Semgrep/ZAP mapping và tạo hoặc thu thập validation
 
 ## Bước 3 - Sinh source code
 
-Trước khi sinh source, Codex bắt buộc hiển thị gate lựa chọn model từ `docs/00-context/MODEL-SELECTION-GATE.md` nếu chưa có `docs/02-construction/implementation/<UC-ID>/model-selection.md`. Sinh viên chọn một cấu hình đầy đủ; Codex không được tự mặc định, suy đoán hoặc ghi `null` cho model yêu cầu.
+Trước khi sinh source, Codex bắt buộc hiển thị gate lựa chọn model từ `docs/00-context/MODEL-SELECTION-GATE.md` nếu chưa có `docs/02-construction/implementation/<UC-ID>/model-selection.md`. Nhà nghiên cứu chọn một cấu hình đầy đủ; Codex không được tự mặc định, suy đoán hoặc ghi `null` cho model yêu cầu.
 
 ```text
 $gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
@@ -58,4 +58,4 @@ Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu ph�
 
 Chỉ sau khi toàn bộ vòng audit/repair đã kết thúc, runner phải `docker compose up --build -d`, chờ FE/BE healthy và in URL FE/API/Swagger cho researcher. Sau đó cấu hình SAST/DAST được phê duyệt mới chạy một lần trên final source và isolated runtime. Stack được giữ chạy sau scan cho thực nghiệm; chỉ hạ bằng `docker compose down`, không dùng `down -v`. Tool không được sửa source/config/prompt hoặc tự kích hoạt repair mới. Kết quả chuẩn hóa là security score duy nhất của run.
 
-Sinh viên chỉ cần nhớ hai lệnh ở Bước 2 và Bước 3.
+Nhà nghiên cứu vận hành quy trình bằng hai lệnh ở Bước 2 và Bước 3.
