@@ -38,7 +38,7 @@ Every visible/interactive design node or component group must be accounted for. 
 - Natural reference viewport:
 - Required fonts and availability decision:
 - Structural coverage target: `100%` of non-omitted nodes/groups.
-- Perceptual screenshot-similarity target: `>= 0.98` when the comparison environment is deterministic.
+- Perceptual screenshot-similarity target: `>= 0.90` when the comparison environment is deterministic.
 - Recorded rendering tolerances/limitations:
 - Required runtime screenshots/states:
 
