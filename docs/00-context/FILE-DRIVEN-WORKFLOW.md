@@ -27,7 +27,7 @@ docs/02-construction/security-resources/UC-001-security.md
 docs/02-construction/implementation/UC-001/sr-tool-support.json
 ```
 
-Researcher duyệt `sr-tool-support.json` sau khi mọi SR có Semgrep/ZAP mapping và validation evidence. Chỉ khi artifact này có `status: Approved`, Codex mới sinh `docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md`. Sau đó đọc prompt và đổi metadata prompt thành `Approved` nếu đúng.
+Researcher duyệt `sr-tool-support.json` sau khi mọi SR có Semgrep/ZAP mapping và validation evidence. Artifact phải tham chiếu đúng checksum của `security-tools/tool-versions.lock.json`; mọi UC trong cùng nhóm thực nghiệm dùng chung lock này. Chỉ khi artifact có `status: Approved`, Codex mới sinh coding prompt.
 
 ### Quy tắc chuẩn hóa response đã phê duyệt
 
@@ -53,6 +53,6 @@ Code được lưu trong `finalsource/fe` và `finalsource/be`. Skill tự chọ
 
 Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu phát hiện lỗi, hệ thống tạo sub-prompt trong `docs/02-construction/implementation/UC-001/sub-prompts/`, sửa tối thiểu và audit lại.
 
-Chỉ sau khi toàn bộ vòng audit/repair đã kết thúc, cấu hình SAST/DAST được researcher phê duyệt mới được chạy một lần trên final source và isolated runtime. Tool chỉ đọc source và ghi sanitized evidence riêng; không được sửa source/config/prompt và không được tự kích hoạt repair mới. Kết quả chuẩn hóa là security score duy nhất của run; không xuất security score trước repair. Finding hậu kiểm chỉ được báo cáo; mọi thay đổi tiếp theo phải chờ researcher phê duyệt rõ ràng.
+Chỉ sau khi toàn bộ vòng audit/repair đã kết thúc, runner phải `docker compose up --build -d`, chờ FE/BE healthy và in URL FE/API/Swagger cho researcher. Sau đó cấu hình SAST/DAST được phê duyệt mới chạy một lần trên final source và isolated runtime. Stack được giữ chạy sau scan cho thực nghiệm; chỉ hạ bằng `docker compose down`, không dùng `down -v`. Tool không được sửa source/config/prompt hoặc tự kích hoạt repair mới. Kết quả chuẩn hóa là security score duy nhất của run.
 
 Sinh viên chỉ cần nhớ hai lệnh ở Bước 2 và Bước 3.

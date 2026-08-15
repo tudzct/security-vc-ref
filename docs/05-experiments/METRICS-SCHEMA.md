@@ -4,6 +4,8 @@ Capture generation/repair telemetry and one immutable post-repair security resul
 
 New runs set `security_evaluation_protocol_version: 2`; earlier immutable reports remain readable historical evidence but are not mixed with protocol-v2 comparison groups.
 
+All UCs in one comparison group must record the same `security-tools/tool-versions.lock.json` `lock_id` and checksum. A tool-version change creates a new comparison group.
+
 Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation, but this experiment's counted correctness outcomes are the Prompt E Security Requirements only.
 
 | Vietnamese criterion | Canonical field | Calculation/source |

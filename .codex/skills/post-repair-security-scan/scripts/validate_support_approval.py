@@ -15,9 +15,11 @@ def validate(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("status") != "Approved":
         fail("tool-support artifact must have status Approved")
-    for field in ("uc_id", "researcher", "decided_at", "security_resource"):
+    for field in ("uc_id", "researcher", "decided_at", "security_resource", "tool_version_lock", "tool_version_lock_checksum"):
         if not isinstance(data.get(field), str) or not data[field].strip():
             fail(f"{field} must be a non-empty string")
+    if re.fullmatch(r"sha256:[0-9a-f]{64}", data["tool_version_lock_checksum"].lower()) is None:
+        fail("tool_version_lock_checksum must be a complete SHA-256 checksum")
     policy = data.get("tool_policy")
     if not isinstance(policy, dict):
         fail("tool_policy must be an object")

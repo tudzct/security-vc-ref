@@ -34,7 +34,7 @@ Do not ask the user to paste the use-case or prompt template into chat when the 
 ## Generate artifacts
 
 1. Require the security-point selection gate. If the persisted gate is missing or invalid, present `researcher_selected` and `all_catalog` and stop for the researcher. After the decision is persisted, invoke `$gen-security-coding-resource` internally using the resolved use case and gate.
-2. Require `docs/02-construction/implementation/<UC-ID>/sr-tool-support.json`. Validate exact SR equality, pinned tool policy, mapping evidence, `support_status: supported` for every selected SR and explicit researcher `status: Approved`. If Draft/invalid, return its path and stop; do not generate the coding prompt.
+2. Require `docs/02-construction/implementation/<UC-ID>/sr-tool-support.json`. Validate exact SR equality, central tool-version lock path/checksum, exact image equality with that lock, mapping evidence, `support_status: supported` for every selected SR and explicit researcher `status: Approved`. If Draft/invalid, return its path and stop; do not generate the coding prompt.
 3. Fill `templates/coding-prompt.template.md` from the use case, security resource, approved tool-support artifact, connected sources and existing code context.
 4. Write `docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md`.
 5. Include artifact metadata: canonical UC ID/name, source use-case path, security-resource path, security-point selection mode/artifact, SR tool-support approval path/checksum, frozen totals, source provenance, generation timestamp, status and unresolved decisions.

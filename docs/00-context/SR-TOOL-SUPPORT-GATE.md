@@ -9,6 +9,7 @@ Write `docs/02-construction/implementation/<UC-ID>/sr-tool-support.json` from `t
 - exact equality between selected SR IDs and mapping rows;
 - `status: Approved`, researcher identity and decision timestamp;
 - pinned Semgrep/ZAP image references and policy checksums;
+- exact reference and checksum for `security-tools/tool-versions.lock.json`; per-UC image values must equal the central lock;
 - `support_status: supported` for every selected SR;
 - at least one approved Semgrep rule ID or ZAP alert/check ID per SR;
 - explicit required tools and decision policy;
@@ -17,3 +18,5 @@ Write `docs/02-construction/implementation/<UC-ID>/sr-tool-support.json` from `t
 If any selected SR is pending, partial, unsupported or lacks evidence, stop before coding-prompt generation. Never convert absence of a finding into support approval.
 
 Approval may be reused at SEC catalog level only while SR semantics, stack, tool versions, policy checksums and mappings remain unchanged. Otherwise require a new researcher decision.
+
+All UCs in one comparison group must use the same central tool-version lock. Updating Semgrep or ZAP requires a new `lock_id`, new checksum, new researcher approval and a separate comparison group; never edit versions midway through a group.
