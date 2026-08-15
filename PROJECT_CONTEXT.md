@@ -14,9 +14,9 @@ Avoid education-context role labels. Use **research environment** for the machin
 
 ## Research objective
 
-This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen and the researcher must approve tool support for every SR. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Security is scored once on final repaired source using approved Semgrep/ZAP evidence; no competing first-pass security score is exported.
+This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. After that loop terminates, an independent Semgrep/ZAP evaluator scans the frozen final source/runtime. Evaluator findings and coverage are reported separately and never feed back into prompting or repair in the same run.
 
-`resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors; the counted correctness outcomes are security `met`, `unmet` and `not_evaluable`.
+`resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors. Independent evaluator outcomes are A01/A02 findings and coverage, not Prompt E `met/unmet` inferred from scanner output.
 
 ## Simplified AI-DLC
 
@@ -24,13 +24,11 @@ The research uses only four components: (1) use-case input, (2) security coding 
 
 The two researcher-facing commands are file-based: `$gen-coding-prompt <use-case.md>` produces a security resource and persistent security-coding-prompt; `$gen-source-code <security-coding-prompt.md>` implements and audits it. Neither command relies on manually pasted prompt content or prior chat history.
 
-### Why SR tool-support approval exists
+### Independent security-tool evaluation
 
-The selected SR list becomes the frozen denominator and Prompt E evaluation contract. Before Prompt E is generated, Codex/AI proposes concrete Semgrep/ZAP mappings and creates or collects sanitized rule-validation evidence. The researcher analyzes that proposal and is the sole approver; AI and tools cannot approve themselves.
+Semgrep/ZAP do not define or approve Prompt E SRs and are not part of generation. Generation components must not read evaluator rules, fixtures, policies or findings. Prompt/source generation is gated only by researcher decisions for experiment configuration, security scope, prompt, model assignment and any schema/API/authorization ambiguity.
 
-This gate prevents post-hoc metric selection: a rule/check may not be chosen or reinterpreted after generated source or findings are known merely because it favors a run. It also distinguishes technical execution from measurement validity. A rule loading, executing, detecting one controlled vulnerable condition and ignoring one controlled safe condition is necessary evidence, but the researcher must still decide whether it covers the complete SR and whether SAST-only or DAST/runtime evidence is required. Approved mappings, tool images, policy checksums and the central version lock are frozen before source generation so comparison-group runs use the same measurement basis.
-
-Every UC therefore carries both `sr-tool-support.json` (machine-readable gate authority) and `sr-tool-support-approval.md` (human-readable analysis/sign-off). They must agree exactly before Prompts A-F can be generated.
+The evaluator runs only after audit/repair is terminal and `finalsource/` is frozen. Its comparison-group policy, tool versions, rule allowlists, targets and mappings are governed by `docs/00-context/SECURITY-TOOL-EVALUATION.md`. Results describe detected A01/A02 findings and coverage. Absence of a finding never proves an SR is met or that the system is vulnerability-free; findings cannot trigger repair in the same run.
 
 For batch experiments, `$docker-deployment initialize security-tools` may preload the locked Semgrep/ZAP images once before timed UC runs. Preloading is environment preparation: verify exact RepoDigests from the central lock, retain images in Docker cache, exclude pull time from generation/repair metrics, and never prune/update images inside the comparison group. Containers remain disposable per scan; cached images are not deleted by `docker run --rm` or ordinary `docker compose down`.
 
@@ -72,8 +70,6 @@ docs/02-construction/coding-prompts/      Prompts A-F
 docs/02-construction/implementation/      plans, state and logs
   <UC-ID>/security-point-selection.md     researcher SEC-scope decision
   <UC-ID>/runs/<RUN-ID>/model-selection.md run-specific model projection
-  <UC-ID>/sr-tool-support.json            machine-readable mapping gate
-  <UC-ID>/sr-tool-support-approval.md     human analysis and sign-off
 docs/03-audit/                 review/build/runtime evidence, no test cases
 docs/05-experiments/           research run manifests
   configurations/              unified comparison-group configurations
@@ -81,8 +77,8 @@ templates/                     repeatable artifact templates
   experiment-configuration.template.json
   model-selection.template.md
   security-point-selection.template.md
-  sr-tool-support-approval.template.md
-security-tools/                pinned Semgrep/ZAP policy and validation evidence
+  security-tool-evaluation-policy.template.json
+security-tools/                independent pinned Semgrep/ZAP evaluator policies and evidence
 finalsource/                   generated application source root
   fe/                          React/Vite root
   be/                          NestJS root
@@ -92,4 +88,4 @@ The directory names `01-inception` and `02-construction` are stable artifact loc
 
 ## Definition of done
 
-A use case is done only when requirements have stable IDs; every security requirement has a researcher-approved tool mapping; Prompts A-F exist; the repair loop is terminal; permitted build/runtime checks pass or limitations are explicit; post-repair Semgrep/ZAP evidence is normalized; high/critical findings are consciously reviewed by a human; and the audit records all research metrics. Do not create or run functional test cases.
+A generation run is done when requirements have stable IDs, Prompts A-F exist, the repair loop is terminal, permitted build/runtime checks pass or limitations are explicit, and generation/repair metrics are recorded. Independent security evaluation is subsequent read-only work over frozen final source and is complete when A01/A02 findings and coverage are normalized for researcher triage. Do not create or run functional test cases.

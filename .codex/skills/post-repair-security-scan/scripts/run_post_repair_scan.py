@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run approved post-repair Semgrep/ZAP Compose services without source mutation."""
+"""Run independent Semgrep/ZAP evaluation against frozen final source."""
 
 import argparse
 import hashlib
@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from validate_support_approval import validate
+from validate_evaluation_policy import validate
 
 
 EXCLUDED_PARTS = {"node_modules", "dist", ".env", ".git"}
@@ -77,34 +77,30 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--uc-id", required=True)
     parser.add_argument("--run-id", required=True)
-    parser.add_argument("--approval", required=True, type=Path)
+    parser.add_argument("--policy", required=True, type=Path)
+    parser.add_argument("--frozen-source-hash", required=True)
     parser.add_argument("--repair-status", required=True, choices=("completed", "completed_with_unresolved", "blocked_recorded"))
     args = parser.parse_args()
 
     repo = Path(__file__).resolve().parents[4]
-    approval = validate(args.approval.resolve())
-    if approval["uc_id"] != args.uc_id:
-        raise SystemExit("scan error: approval UC ID does not match --uc-id")
+    policy = validate(args.policy.resolve())
     output = repo / "docs" / "03-audit" / "security-tools" / args.uc_id / args.run_id
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"scan error: immutable output directory is not empty: {output}")
     output.mkdir(parents=True, exist_ok=True)
 
-    version_lock_path = repo / approval["tool_version_lock"]
-    if not version_lock_path.is_file() or file_hash(version_lock_path) != approval["tool_version_lock_checksum"].lower():
+    version_lock_path = repo / policy["tool_version_lock"]
+    if not version_lock_path.is_file() or file_hash(version_lock_path) != policy["tool_version_lock_checksum"].lower():
         raise SystemExit(f"scan error: approved tool-version lock checksum does not match {version_lock_path}")
     version_lock = json.loads(version_lock_path.read_text(encoding="utf-8"))
-    if approval["tool_policy"]["semgrep_image"] != version_lock.get("semgrep_image"):
-        raise SystemExit("scan error: UC Semgrep image differs from the central tool-version lock")
-    if approval["tool_policy"]["zap_image"] != version_lock.get("zap_image"):
-        raise SystemExit("scan error: UC ZAP image differs from the central tool-version lock")
-
-    for policy_name, checksum_name in (("semgrep_policy", "semgrep_policy_checksum"), ("zap_policy", "zap_policy_checksum")):
-        policy_path = repo / approval["tool_policy"][policy_name]
-        if not policy_path.is_file() or file_hash(policy_path) != approval["tool_policy"][checksum_name].lower():
-            raise SystemExit(f"scan error: approved {policy_name} checksum does not match {policy_path}")
+    for tool in ("semgrep", "zap"):
+        policy_path = repo / policy[tool]["policy"]
+        if not policy_path.is_file() or file_hash(policy_path) != policy[tool]["policy_checksum"].lower():
+            raise SystemExit(f"scan error: approved {tool} policy checksum does not match {policy_path}")
 
     before = tree_hash(repo / "finalsource")
+    if before.lower() != args.frozen_source_hash.lower():
+        raise SystemExit("scan error: current finalsource hash differs from the frozen generation output")
     started = datetime.now(timezone.utc).astimezone().isoformat()
     env = os.environ.copy()
     env.update({
@@ -144,7 +140,7 @@ def main() -> None:
         "schema_version": "1.0",
         "uc_id": args.uc_id,
         "run_id": args.run_id,
-        "evaluation_stage": "post_repair",
+        "evaluation_stage": "independent_final_source",
         "repair_loop_status": args.repair_status,
         "started_at": started,
         "ended_at": ended,
@@ -162,10 +158,20 @@ def main() -> None:
             "sast": {"name": "semgrep", "image": env["SEMGREP_IMAGE"], "image_id": image_id(env["SEMGREP_IMAGE"], env), "exit_code": semgrep_exit, "status": "completed" if semgrep_exit == 0 and (output / "semgrep.raw.json").exists() else "failed"},
             "dast": {"name": "zap", "image": env["ZAP_IMAGE"], "image_id": image_id(env["ZAP_IMAGE"], env), "exit_code": zap_exit, "status": "completed" if zap_exit in {0, 1, 2} and (output / "zap.raw.json").exists() else "failed"},
         },
-        "policy": approval["tool_policy"],
+        "evaluation_policy": {
+            "path": str(args.policy),
+            "policy_id": policy["policy_id"],
+            "comparison_group_id": policy["comparison_group_id"],
+            "checksum": file_hash(args.policy.resolve()),
+            "scope": policy["scope"],
+            "semgrep_enabled_rule_ids": policy["semgrep"]["enabled_rule_ids"],
+            "zap_enabled_rule_ids": policy["zap"]["enabled_rule_ids"],
+            "zap_strict_rule_execution": policy["zap"].get("strict_rule_execution", False),
+            "coverage": policy["coverage"],
+        },
         "tool_version_lock": {
-            "path": approval["tool_version_lock"],
-            "checksum": approval["tool_version_lock_checksum"],
+            "path": policy["tool_version_lock"],
+            "checksum": policy["tool_version_lock_checksum"],
             "lock_id": version_lock.get("lock_id")
         },
     }
@@ -176,9 +182,9 @@ def main() -> None:
     if manifest["tools"]["sast"]["status"] != "completed" or manifest["tools"]["dast"]["status"] != "completed":
         raise SystemExit(f"scan error: tool execution incomplete; inspect {manifest_path}")
     normalizer = Path(__file__).with_name("normalize_scan_results.py")
-    normalized_path = output / "security-metrics.json"
-    subprocess.run([sys.executable, str(normalizer), "--approval", str(args.approval.resolve()), "--manifest", str(manifest_path), "--semgrep", str(output / "semgrep.raw.json"), "--zap", str(output / "zap.raw.json"), "--output", str(normalized_path)], cwd=repo, check=True)
-    print(json.dumps({"status": "completed", "research_environment": urls, "stack_left_running": True, "down_command": manifest["deployment"]["down_command"], "manifest": str(manifest_path), "security_metrics": str(normalized_path)}, indent=2))
+    normalized_path = output / "evaluation-summary.json"
+    subprocess.run([sys.executable, str(normalizer), "--policy", str(args.policy.resolve()), "--manifest", str(manifest_path), "--semgrep", str(output / "semgrep.raw.json"), "--zap", str(output / "zap.raw.json"), "--output", str(normalized_path)], cwd=repo, check=True)
+    print(json.dumps({"status": "completed", "research_environment": urls, "stack_left_running": True, "down_command": manifest["deployment"]["down_command"], "manifest": str(manifest_path), "evaluation_summary": str(normalized_path)}, indent=2))
 
 
 if __name__ == "__main__":

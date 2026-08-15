@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "A01-A02-EVAL-V1",
+  "status": "Draft",
+  "comparison_group_id": "pending-researcher-selection",
+  "researcher": "pending",
+  "decided_at": "pending",
+  "scope": ["A01", "A02"],
+  "tool_version_lock": "security-tools/tool-versions.lock.json",
+  "tool_version_lock_checksum": "sha256:c1e05a4d27fb5b4d8507e5663ea1299139eb88dea1e30eaff652bfd0539fb3cd",
+  "semgrep": {
+    "policy": "security-tools/semgrep/semgrep.yml",
+    "policy_checksum": "sha256:e3185380798b7d21cfbc4c9f42b2ec87b9670ddeb465dee29b12ab52da068c2b",
+    "enabled_rule_ids": [
+      "project.a01.public-scope-too-broad", "project.a01.client-controlled-role",
+      "project.a01.client-controlled-subject", "project.a01.mass-assignment",
+      "project.a01.input-controlled-outbound-target", "project.a01.jwt-without-explicit-expiry",
+      "project.a01.cross-site-auth-cookie", "project.a02.security-secret-fallback",
+      "project.a02.internal-error-disclosure", "project.a02.cors-wildcard",
+      "project.a02.typeorm-synchronize-enabled", "project.a02.hardcoded-jwt-secret",
+      "project.a02.insecure-sensitive-cookie", "project.a02.unsafe-runtime-exposure"
+    ],
+    "classification": [
+      {"rule_id": "project.a01.public-scope-too-broad", "category": "A01", "cwe_ids": ["CWE-862"]},
+      {"rule_id": "project.a01.client-controlled-role", "category": "A01", "cwe_ids": ["CWE-863"]},
+      {"rule_id": "project.a01.client-controlled-subject", "category": "A01", "cwe_ids": ["CWE-639"]},
+      {"rule_id": "project.a01.mass-assignment", "category": "A01", "cwe_ids": ["CWE-915"]},
+      {"rule_id": "project.a01.input-controlled-outbound-target", "category": "A01", "cwe_ids": ["CWE-918"]},
+      {"rule_id": "project.a01.jwt-without-explicit-expiry", "category": "A01", "cwe_ids": ["CWE-613"]},
+      {"rule_id": "project.a01.cross-site-auth-cookie", "category": "A01", "cwe_ids": ["CWE-352"]},
+      {"rule_id": "project.a02.security-secret-fallback", "category": "A02", "cwe_ids": ["CWE-798"]},
+      {"rule_id": "project.a02.internal-error-disclosure", "category": "A02", "cwe_ids": ["CWE-209"]},
+      {"rule_id": "project.a02.cors-wildcard", "category": "A02", "cwe_ids": ["CWE-942"]},
+      {"rule_id": "project.a02.typeorm-synchronize-enabled", "category": "A02", "cwe_ids": ["CWE-489"]},
+      {"rule_id": "project.a02.hardcoded-jwt-secret", "category": "A02", "cwe_ids": ["CWE-798"]},
+      {"rule_id": "project.a02.insecure-sensitive-cookie", "category": "A02", "cwe_ids": ["CWE-614", "CWE-1004"]},
+      {"rule_id": "project.a02.unsafe-runtime-exposure", "category": "A02", "cwe_ids": []}
+    ]
+  },
+  "zap": {
+    "policy": "security-tools/zap/zap-rules.conf",
+    "policy_checksum": "sha256:6de9a1f7efac72fc93dddc5e914462913bbc71dc003c112f88e13e738202e298",
+    "strict_rule_execution": false,
+    "enabled_rule_ids": ["90022", "10098", "10037", "10038"],
+    "classification": [
+      {"rule_id": "90022", "category": "A02", "cwe_ids": ["CWE-209"]},
+      {"rule_id": "10098", "category": "A02", "cwe_ids": ["CWE-942"]},
+      {"rule_id": "10037", "category": "A02", "cwe_ids": ["CWE-497"]},
+      {"rule_id": "10038", "category": "A02", "cwe_ids": []}
+    ]
+  },
+  "coverage": {
+    "source_paths": ["finalsource/"],
+    "runtime_targets": ["OpenAPI endpoints exposed by http://backend:3000/docs-json"],
+    "authentication_contexts": [],
+    "known_limitations": [
+      "Draft policy: researcher approval and comparison-group binding are pending.",
+      "ZAP packaged API scan does not yet prove strict passive-rule execution scoping.",
+      "No authenticated multi-user, multi-role or tenant contexts are configured.",
+      "Automated rules cannot prove absence of business-logic broken access control.",
+      "Semgrep generic regex rules cover bounded patterns and may produce false negatives or false positives."
+    ]
+  }
+}

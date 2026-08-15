@@ -24,13 +24,9 @@ Kết quả ban đầu:
 ```text
 docs/02-construction/implementation/UC-001/security-point-selection.md
 docs/02-construction/security-resources/UC-001-security.md
-docs/02-construction/implementation/UC-001/sr-tool-support.json
-docs/02-construction/implementation/UC-001/sr-tool-support-approval.md
 ```
 
-`security-point-selection.md` phải được sinh từ `templates/security-point-selection.template.md`. `sr-tool-support.json` và bản đọc/ký duyệt `sr-tool-support-approval.md` phải được sinh đồng thời từ hai template tương ứng và luôn đồng bộ.
-
-Codex/AI đề xuất Semgrep/ZAP mapping và tạo hoặc thu thập validation evidence đã làm sạch; researcher phân tích đề xuất và là người duy nhất phê duyệt. JSON phải tham chiếu đúng checksum của `security-tools/tool-versions.lock.json`; mọi UC trong cùng nhóm thực nghiệm dùng chung lock này. Chỉ khi JSON qua validator, có researcher-approved `status: Approved`, và Markdown có sign-off khớp, Codex mới sinh coding prompt.
+`security-point-selection.md` phải được sinh từ `templates/security-point-selection.template.md`. Security resource và Prompt E chỉ dùng UC, security scope đã chọn và nguồn OWASP/ASVS. Không đọc hoặc tạo Semgrep/ZAP mapping, rule ID, fixture hay tool approval; evaluator không được chặn coding-prompt generation.
 
 ### Quy tắc chuẩn hóa response đã phê duyệt
 
@@ -56,6 +52,6 @@ Code được lưu trong `finalsource/fe` và `finalsource/be`. Skill tự chọ
 
 Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu phát hiện lỗi, hệ thống tạo sub-prompt trong `docs/02-construction/implementation/UC-001/sub-prompts/`, sửa tối thiểu và audit lại.
 
-Chỉ sau khi toàn bộ vòng audit/repair đã kết thúc, runner phải `docker compose up --build -d`, chờ FE/BE healthy và in URL FE/API/Swagger cho researcher. Sau đó cấu hình SAST/DAST được phê duyệt mới chạy một lần trên final source và isolated runtime. Stack được giữ chạy sau scan cho thực nghiệm; chỉ hạ bằng `docker compose down`, không dùng `down -v`. Tool không được sửa source/config/prompt hoặc tự kích hoạt repair mới. Kết quả chuẩn hóa là security score duy nhất của run.
+Quy trình sinh source kết thúc khi audit/repair đạt trạng thái terminal và hash `finalsource/` được đóng băng. Semgrep/ZAP là pipeline độc lập chạy sau đó theo `SECURITY-TOOL-EVALUATION.md`: quét read-only final source/isolated runtime, xác nhận hash không đổi và ghi finding/coverage A01/A02 riêng. Tool không được sửa source/config/prompt, kích hoạt repair, hoặc biến `no finding` thành SR `met`.
 
 Nhà nghiên cứu vận hành quy trình bằng hai lệnh ở Bước 2 và Bước 3.

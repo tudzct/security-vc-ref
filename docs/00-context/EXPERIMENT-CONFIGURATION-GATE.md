@@ -34,7 +34,7 @@ Before generating the security resource or Prompt E, validate the selected UC's 
 docs/02-construction/implementation/<UC-ID>/security-point-selection.md
 ```
 
-The projection records `configuration_artifact` and `configuration_checksum`. Prompt generation remains blocked until this projection exists and the subsequent SR tool-support gate is researcher-approved. Activating security scope does not authorize source mutation.
+The projection records `configuration_artifact` and `configuration_checksum`. Prompt generation remains blocked until this projection exists. Security-tool policy or approval is never a prompt-generation gate. Activating security scope does not authorize source mutation.
 
 ## Logical gate 2 — run activation
 

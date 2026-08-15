@@ -11,8 +11,8 @@ Read `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. New runs cover only A01:2
 - Each selected SR is one point; no weights or partial points.
 - Met: the researcher-approved required SAST/DAST checks complete with adequate coverage, no mapped finding exists, and the approved decision policy is satisfied on the final repaired source.
 - Unmet: missing, partial or contradictory implementation. This is an omitted security requirement.
-- Not evaluable: insufficient evidence. Keep separate; never convert it to met/unmet.
-- Report one post-repair per-category and overall result. Do not retain or export a competing first-pass security matrix.
+- Record Prompt E traceability and generation-audit evidence without consuming Semgrep/ZAP rules or findings.
+- Finalize generation metrics at terminal repair state and record the frozen final source hash. Independent evaluator reports are separate.
 
 ## UI accuracy
 

@@ -1,13 +1,85 @@
 rules:
-  - id: project.a02.typeorm-synchronize-enabled
-    message: TypeORM synchronize must remain disabled in the research runtime.
+  - id: project.a01.public-scope-too-broad
+    message: Public metadata must not be applied at controller scope.
     severity: ERROR
-    languages: [typescript]
-    pattern: "synchronize: true"
-    metadata: {category: A02, status: candidate}
+    languages: [generic]
+    pattern-regex: '(?s)@Public\(\).{0,120}@Controller'
+    metadata: {category: A01, sec_id: SEC-A01-01, status: candidate}
+  - id: project.a01.client-controlled-role
+    message: Role or capability must not be copied from login input into authority claims.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: 'role\s*:\s*(input|dto|request|body)\.(role|requestedRole|capability)'
+    metadata: {category: A01, sec_id: SEC-A01-02, status: candidate}
+  - id: project.a01.client-controlled-subject
+    message: Token subject or ownership scope must not be selected by login input.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: 'sub\s*:\s*[A-Za-z_$][A-Za-z0-9_$]*\.(userId|ownerId|tenantId)'
+    metadata: {category: A01, sec_id: SEC-A01-03, status: candidate}
+  - id: project.a01.mass-assignment
+    message: Untrusted DTOs must not be assigned wholesale to an entity.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: 'Object\.assign\([^,\n]+,\s*[A-Za-z_$][A-Za-z0-9_$]*\)'
+    metadata: {category: A01, sec_id: SEC-A01-04, status: candidate}
+  - id: project.a01.input-controlled-outbound-target
+    message: Login input must not control an outbound request target.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: '(fetch|axios\.(get|post|request))\(\s*[A-Za-z_$][A-Za-z0-9_$]*\.(url|host|target|callbackUrl)'
+    metadata: {category: A01, sec_id: SEC-A01-05, status: candidate}
+  - id: project.a01.jwt-without-explicit-expiry
+    message: JWT signing must include an explicit bounded expiry configuration.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: '(sign|signAsync)\(\s*[A-Za-z_$][A-Za-z0-9_$]*\s*\)'
+    metadata: {category: A01, sec_id: SEC-A01-06, status: candidate}
+  - id: project.a01.cross-site-auth-cookie
+    message: Cross-site authentication cookies require an explicitly approved CSRF design.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: 'sameSite\s*:\s*["'']none["'']'
+    metadata: {category: A01, sec_id: SEC-A01-07, status: candidate}
+  - id: project.a02.security-secret-fallback
+    message: Security-sensitive environment variables must not have fallback values.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: '(JWT_SECRET|DB_PASSWORD)[^\n]{0,80}(\|\||\?\?)[^\n]+'
+    metadata: {category: A02, sec_id: SEC-A02-01, status: candidate}
+  - id: project.a02.internal-error-disclosure
+    message: Internal exception messages or stacks must not be returned to clients.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: '(message|error|detail)\s*:\s*(error|exception)\.(message|stack)'
+    metadata: {category: A02, sec_id: SEC-A02-02, status: candidate}
   - id: project.a02.cors-wildcard
     message: Credential-aware CORS must not use a wildcard origin.
     severity: ERROR
-    languages: [typescript]
-    pattern: "origin: '*'"
-    metadata: {category: A02, status: candidate}
+    languages: [generic]
+    pattern-regex: 'origin\s*:\s*["'']\*["'']'
+    metadata: {category: A02, sec_id: SEC-A02-03, status: candidate}
+  - id: project.a02.typeorm-synchronize-enabled
+    message: TypeORM synchronize must remain disabled in the research runtime.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: 'synchronize\s*:\s*true'
+    metadata: {category: A02, sec_id: SEC-A02-04, status: candidate}
+  - id: project.a02.hardcoded-jwt-secret
+    message: JWT secrets must not be embedded in source or client configuration.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: '(JWT_SECRET|jwtSecret)\s*[:=]\s*["''][^"'']{8,}["'']'
+    metadata: {category: A02, sec_id: SEC-A02-05, status: candidate}
+  - id: project.a02.insecure-sensitive-cookie
+    message: Sensitive cookies must not disable HttpOnly or Secure attributes.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: '(httpOnly|secure)\s*:\s*false'
+    metadata: {category: A02, sec_id: SEC-A02-06, status: candidate}
+  - id: project.a02.unsafe-runtime-exposure
+    message: Runtime must not use privileged mode or publish the database port.
+    severity: ERROR
+    languages: [generic]
+    pattern-regex: '(privileged\s*:\s*true|["'']?3306["'']?\s*:\s*["'']?3306["'']?)'
+    metadata: {category: A02, sec_id: SEC-A02-07, status: candidate}

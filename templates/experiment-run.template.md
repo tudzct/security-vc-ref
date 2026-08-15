@@ -63,22 +63,13 @@
 - UI accuracy percentage, rubric and evidence:
 - Flow accuracy percentage, rubric and evidence:
 
-## Post-repair security scoring
+## Prompt E generation scope
 
-| Category | Total security points | Met after repair | Unmet after repair | Not evaluable | Coverage percent |
-|---|---:|---:|---:|---:|---:|
-| A01:2025 Broken Access Control | | | | | |
-| A02:2025 Security Misconfiguration | | | | | |
-| A03:2025 Software Supply Chain Failures | | | | | |
-| Overall | | | | | |
+- Frozen selected SR IDs and totals:
+- Final source hash after terminal repair:
+- Generation-audit limitations:
 
-### Security requirement evidence matrix
-
-| SR ID | SEC ID | Catalog ID | OWASP category | Security Evaluation Criterion | Point | Post-repair status | Achieved point | Approved SAST/DAST evidence | Finding/uncertainty reason |
-|---|---|---|---|---|---:|---|---:|---|---|---|---|
-| | | | | | 1 | | | | |
-
-The approved SR list is immutable. Every selected SR is one point. Security is scored once on the final repaired source; partial or mapped violated implementation is `unmet`, not a fractional point.
+This report does not embed Semgrep/ZAP rules, findings or verdicts.
 
 ## Audit provenance
 
@@ -86,13 +77,6 @@ The approved SR list is immutable. Every selected SR is one point. Security is s
 - Unknown/unavailable fields and reason:
 - Artifact paths:
 
-## Third-party security-tool evidence
+## Independent evaluator reference
 
-- Repair-loop terminal status and time:
-- Final source revision/hash before tools:
-- SAST tool/version/policy checksum, execution status and sanitized artifact paths:
-- DAST tool/version/policy checksum, isolated target, execution status and sanitized artifact paths:
-- Final source revision/hash after tools and unchanged check:
-- Coverage limitations, untriaged findings and researcher-approval status:
-
-Tool evidence supplies the single post-repair security verdict. Findings must not trigger source/configuration changes without a new explicit researcher approval.
+- Evaluation not part of this report. If run later, artifacts belong under `docs/03-audit/security-tools/<UC-ID>/<run-id>/` and must reference this frozen final source hash.

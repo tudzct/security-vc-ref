@@ -5,7 +5,6 @@ security_point_selection_mode: researcher_selected | all_catalog
 security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
 experiment_configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
 experiment_configuration_checksum: sha256:<checksum>
-sr_tool_support_artifact: docs/02-construction/implementation/<UC-ID>/sr-tool-support.json
 ---
 
 # <UC-ID> Security Coding Resource
@@ -76,7 +75,3 @@ In `researcher_selected` mode, record every unselected active A01/A02 SEC as exc
 ## Residual risk and decisions
 
 Do not generate tests or test cases from this resource.
-
-## SR tool-support approval
-
-Generate the Draft mapping artifact after freezing this resource. The coding prompt remains blocked until the researcher approves every selected SR as supported according to `docs/00-context/SR-TOOL-SUPPORT-GATE.md`.

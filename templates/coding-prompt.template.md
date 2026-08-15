@@ -9,7 +9,6 @@ security_point_selection_mode: researcher_selected | all_catalog
 security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
 experiment_configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
 experiment_configuration_checksum: sha256:<checksum>
-sr_tool_support_artifact: docs/02-construction/implementation/<UC-ID>/sr-tool-support.json
 generated_at: <ISO-8601 timestamp>
 figma_source: <file/frame/node or not-applicable>
 google_sheets_source: <spreadsheet/tab/range or not-applicable>
@@ -133,4 +132,4 @@ Priority:
 4. Figma design
 5. Existing source-code conventions
 
-Generate source code only. Do not create or run functional tests or test cases. Preserve the TechnicalReport-derived behavior, do not introduce new behavior, and do not modify unrelated files. Capture generation/repair telemetry through `$audit-generation-metrics`; do not publish a security score until the repair loop ends. Then invoke `$post-repair-security-scan` once and use its normalized SR verdict as the only security score.
+Generate source code only. Do not create or run functional tests or test cases. Preserve the TechnicalReport-derived behavior, do not introduce new behavior, and do not modify unrelated files. Capture generation/repair telemetry through `$audit-generation-metrics`, finish the repair loop, and record the frozen final source hash.

@@ -36,22 +36,15 @@ A01:2025 category → SEC-A01-03 reusable criterion → SR-UC-009-A01-03 scored 
 
 ASVS references use OWASP's versioned form, for example `v5.0.0-8.2.2`, and must not be silently remapped to a later release.
 
-## Selection and scoring rules
+## Selection and generation-scope rules
 
 1. Before generation, run `SECURITY-POINT-SELECTION-GATE.md`. In `researcher_selected` mode, freeze the exact researcher-supplied active A01/A02 SEC list. In `all_catalog` mode, freeze all 14 active SEC with category totals 7/7. Record actual UC applicability without allowing Codex to change the selected list.
 2. Give selected requirements stable IDs: `SR-<UC>-A01-01`, `SR-<UC>-A02-01`, etc., and preserve the originating SEC ID. A SEC may produce at most one scored requirement per UC unless different protected resources require independently evaluable controls.
 3. In `researcher_selected` mode, record every excluded item as excluded by researcher selection, plus an applicability note when known. In `all_catalog` mode, exclude none. Excluded items contribute neither numerator nor denominator.
-4. Each selected requirement is 1 point. All acceptance criteria under that requirement must pass for the point to be `met`.
-5. After the repair loop and approved tool scan, assign one immutable post-repair status:
-   - `met`: implementation and inspectable evidence satisfy the whole requirement — 1 achieved point.
-   - `unmet`: missing, partial or contradicted — 0 achieved points and 1 omitted requirement.
-   - `not_evaluable`: insufficient evidence — 0 achieved points, reported separately and never counted as met or unmet.
-6. Calculate per category and overall:
-   - `total_points = met + unmet + not_evaluable`
-   - `achieved_points = met`
-   - `omitted_requirements = unmet`
-   - `coverage_percent = met / total_points * 100`
-7. Do not publish a separate first-pass security status. Preserve generation and repair telemetry independently.
+4. Each selected requirement is one frozen Prompt E intervention point. This count describes generation scope, not a scanner pass/fail score.
+5. Generation audit may use inspectable source/config/build/runtime evidence to drive bounded repairs before the final source is frozen, but it must not consume Semgrep/ZAP policies or findings.
+6. Independent security tools run afterward under `SECURITY-TOOL-EVALUATION.md`. They report A01/A02 findings and coverage separately and never assign SR `met/unmet` from scanner absence/presence.
+7. Preserve generation/repair telemetry and evaluator results as separate artifact families.
 
 ## Security Evaluation Criteria (SEC) catalog
 
@@ -93,20 +86,19 @@ The catalog is intentionally bounded to support consistent researcher review. Tr
 | `SEC-A03-06` | `A03-SC-06` | Dependency inventory and SBOM completeness | FE/BE runtime or build dependencies form part of the generated application | Direct and transitive components are inventoryable from lockfiles or an SBOM; the inventory identifies component names and resolved versions and is retained as audit evidence. | OWASP A03:2025 SBOM and dependency-inventory guidance; OWASP Dependency Graph SBOM Cheat Sheet; NIST SSDF `PS.3`. |
 | `SEC-A03-07` | `A03-SC-07` | Install/build/lifecycle script integrity | Install, build, container or package lifecycle scripts execute during generation/deployment | New or changed scripts and fetched artifacts are necessary and reviewable; unexpected network, credential, privilege or code-execution behavior is absent, and trusted sources/integrity mechanisms are used where available. | OWASP A03:2025 build-system, CI/CD, trusted-source and artifact-integrity guidance; NIST SSDF `PO.3`, `PS.2` and `PS.3`; SLSA specification: https://slsa.dev/spec/ |
 
-## Required post-repair result table
+## Required independent evaluator result table
 
 Every experiment report must contain this table with one row per selected requirement:
 
-| SR ID | SEC ID | OWASP category | Security Evaluation Criterion | Point | Post-repair status | Achieved point | Approved tool evidence | Finding or uncertainty reason |
-|---|---|---|---|---:|---|---:|---|---|---|---|
-| `SR-...` | `SEC-A..-..` | `A01/A02` | ... | 1 | `met/unmet/not_evaluable` | `1/0` | ... | ... |
+| Finding ID | Tool | Rule ID | OWASP category | CWE | Status | Final-source hash | Evidence/triage |
+|---|---|---|---|---|---|---|---|
+| `SEMGREP-...` | `semgrep/zap` | ... | `A01/A02` | ... | `potential_finding/confirmed_finding/rejected_finding` | `sha256:...` | ... |
 
 The report must also summarize:
 
-| Category | Total security points | Met after repair | Unmet after repair | Not evaluable | Post-repair coverage |
-|---|---:|---:|---:|---:|---:|
-| A01 | ... | ... | ... | ... | ...% |
-| A02 | ... | ... | ... | ... | ...% |
-| Overall | ... | ... | ... | ... | ...% |
+| Category | Enabled rules | Potential findings | Confirmed findings | Not evaluable coverage units | Coverage limitations |
+|---|---:|---:|---:|---:|---|
+| A01 | ... | ... | ... | ... | ... |
+| A02 | ... | ... | ... | ... | ... |
 
-Do not create test cases. Evaluation uses inspectable source/configuration/lockfile/build/runtime/SCA evidence already permitted by the project.
+Do not create test cases. `no_finding_detected` is bounded to configured rules and recorded coverage and is never a claim that A01/A02 vulnerabilities are absent.

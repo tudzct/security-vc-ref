@@ -88,7 +88,7 @@ Sau đó xác nhận:
 - Source chỉ được triển khai vào `finalsource/fe` và `finalsource/be`.
 - 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.
 - Security coding prompt phải được phê duyệt trước khi sinh source.
-- Metrics correctness chỉ sử dụng security `met`, `unmet`, `not_evaluable`.
+- Generation metrics không nhúng security-tool findings; evaluator A01/A02 chạy độc lập trên frozen final source.
 
 ### 3.3 Kiểm tra cấu trúc và skills
 

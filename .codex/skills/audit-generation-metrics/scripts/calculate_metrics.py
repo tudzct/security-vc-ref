@@ -105,7 +105,11 @@ def main(path_string):
         raise ValueError("business metrics are outside this research scope")
 
     security = data.setdefault("security", {})
-    post_repair_protocol = data.get("security_evaluation_protocol_version") == 2
+    protocol_version = data.get("security_evaluation_protocol_version")
+    post_repair_protocol = protocol_version == 2
+    independent_evaluator_protocol = protocol_version == 3
+    if independent_evaluator_protocol and "tool_evidence" in security:
+        raise ValueError("protocol 3 generation metrics must not embed independent security-tool evidence")
     if post_repair_protocol and security.get("evaluation_stage") != "post_repair":
         raise ValueError("security.evaluation_stage must be post_repair for new runs")
     if post_repair_protocol:
@@ -124,7 +128,7 @@ def main(path_string):
     security["acceptance_percent"] = None if not security_total or security_met is None else round(security_met / security_total * 100, 2)
 
     categories = security.setdefault("categories", {})
-    allowed_categories = ("A01", "A02") if post_repair_protocol else ("A01", "A02", "A03")
+    allowed_categories = ("A01", "A02") if protocol_version in {2, 3} else ("A01", "A02", "A03")
     unexpected = set(categories) - set(allowed_categories)
     if unexpected:
         raise ValueError(f"security categories outside research scope: {sorted(unexpected)}")

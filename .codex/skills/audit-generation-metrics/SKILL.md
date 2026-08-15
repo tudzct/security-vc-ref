@@ -1,6 +1,6 @@
 ---
 name: audit-generation-metrics
-description: Record generation and repair telemetry, then calculate one final post-repair SR security score from approved Semgrep/ZAP evidence, plus model, time, token, manual, UI, flow and complexity metadata. Use after source generation, every repair, and the terminal post-repair scan; do not generate functional test cases or business-correctness metrics.
+description: Record generation and repair telemetry plus model, time, token, manual, UI, flow and complexity metadata independently of Semgrep/ZAP. Use after source generation and every repair; do not consume security-tool findings or generate functional test cases/business-correctness metrics.
 ---
 
 # Audit Generation Metrics
@@ -17,11 +17,11 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/CONNECTED-SOURCES.md`, the approved 
 6. Score UI accuracy and flow accuracy as supporting metadata only. Mark N/A when the UC has no UI or executable flow evidence.
 7. Score UC complexity before observing outcome where possible. Capture three manual estimates independently; do not average estimates that have not been supplied by experts.
 8. Read `docs/00-context/SECURITY-POINT-SELECTION-GATE.md`, the persisted selection artifact and `docs/00-context/OWASP-2025-SECURITY-SCORING.md`. Verify the active A01/A02 selection mode, IDs and totals match Prompt E; each SR is one point. Reject A03 for new runs. Do not add requirements after seeing the generated result.
-9. Use source/configuration/build/runtime review to identify evidenced repair candidates, but do not publish or export a pre-repair security verdict.
-10. After the repair loop terminates, require the approved SR tool-support artifact and `$post-repair-security-scan` outputs. Assign each frozen SR exactly one final status: `met`, `unmet` or `not_evaluable`, then calculate category and overall totals. Set `security.evaluation_stage` to `post_repair`. Do not calculate business correctness or a separate first-pass security score.
+9. Use source/configuration/build/runtime review to identify evidenced repair candidates and record Prompt E traceability without consuming Semgrep/ZAP policies or findings.
+10. Finalize generation/repair metrics when the repair loop terminates and record the frozen final source hash. Do not wait for, embed, or calculate results from the independent security-tool evaluator.
 
 ## Audit a repair sub-prompt
 
-Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, its dedicated system timestamp endpoint pairs/duration, tokens, affected IDs, revisions, files, before/after evidence and status. Never report only an aggregate repair duration. Repair entries do not publish security verdicts; the single final SR status is calculated only after the terminal tool scan.
+Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, its dedicated system timestamp endpoint pairs/duration, tokens, affected IDs, revisions, files, before/after evidence and status. Never report only an aggregate repair duration. Repair entries do not publish security-tool verdicts; evaluator results are separate artifacts.
 
-Write `docs/05-experiments/<UC-ID>/<run-id>.json` and `.md`. Finalize their `security` section only after post-repair scan evidence exists. Run `scripts/calculate_metrics.py <json>` to verify arithmetic and derived fields. Do not create or run functional tests/test cases. Missing telemetry must remain explicit.
+Write `docs/05-experiments/<UC-ID>/<run-id>.json` and `.md` when generation/repair terminates. Run `scripts/calculate_metrics.py <json>` to verify generation telemetry arithmetic. Independent evaluator results remain under `docs/03-audit/security-tools/` and are not required to finalize this report. Do not create or run functional tests/test cases. Missing telemetry must remain explicit.

@@ -6,7 +6,7 @@ Nhà nghiên cứu hoặc người phản biện muốn xem kiến trúc và mô
 
 Nhà nghiên cứu vừa triển khai repository và muốn Codex tự rà soát môi trường nên mở `CODEX_SETUP_GUIDE.md`, hoặc gửi cho Codex prompt setup có sẵn trong tài liệu đó.
 
-Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của nghiên cứu là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng và không tính metrics đúng/sai nghiệp vụ. Kết quả correctness chỉ gồm security `met`, `unmet` và `not_evaluable`.
+Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của generation là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng. Semgrep/ZAP là evaluator độc lập của final source, không phải input hoặc gate của generation.
 
 Quy trình được rút gọn thành:
 
@@ -15,13 +15,16 @@ Use case
    ↓
 Security-point selection gate
    ↓ researcher chọn phạm vi SEC
-Security resource + AI-proposed SR tool mappings/evidence
-   ↓ researcher phân tích và phê duyệt tool support
+Security resource
+   ↓
 Security coding prompt (Prompt A–F)
    ↓ researcher phê duyệt prompt
 Source code trong finalsource/
    ↓
-Audit lần đầu → sub-prompt sửa lỗi → audit lại
+Audit lần đầu → sub-prompt sửa lỗi → audit lại → freeze final source
+
+Independent evaluator (luồng riêng):
+Final source → Semgrep/ZAP → A01/A02 findings + coverage report
 ```
 
 Phạm vi bảo mật của thực nghiệm chỉ gồm:
@@ -39,13 +42,13 @@ Không sinh hoặc chạy test case trong toàn bộ quy trình.
 | `docs/01-inception/use-cases/` | Chứa use case do người nghiên cứu cung cấp |
 | `docs/02-construction/security-resources/` | Yêu cầu bảo mật nguyên tử active A01/A02 của từng UC; A03 chỉ tồn tại trong artifact lịch sử |
 | `docs/02-construction/coding-prompts/` | Security coding prompt hoàn chỉnh, gồm Prompt A–F |
-| `docs/02-construction/implementation/` | Gate decisions, SR tool-support approval, schema/model decisions, generation state và bug-fixing sub-prompt |
+| `docs/02-construction/implementation/` | Gate decisions, schema/model decisions, generation state và bug-fixing sub-prompt |
 | `finalsource/fe/` | Mã nguồn frontend cuối cùng |
 | `finalsource/be/` | Mã nguồn backend cuối cùng |
 | `docs/05-experiments/` | Kết quả audit và metrics của từng lần sinh |
 | `.codex/skills/` | Các skill điều khiển quy trình |
-| `templates/` | Template cho selection gate, security resource, tool-support approval, prompt, audit và sub-prompt |
-| `security-tools/` | Semgrep/ZAP policy, central version lock và sanitized rule-validation evidence |
+| `templates/` | Template cho generation artifacts và independent evaluation policy |
+| `security-tools/` | Independent Semgrep/ZAP evaluator policy, central version lock và evidence |
 
 Hai lệnh chính nhà nghiên cứu cần dùng:
 
@@ -104,9 +107,7 @@ Skill sẽ tự động:
 3. Tạo hoặc đọc unified experiment configuration chứa researcher, security scope, audit protocol và các run assignment; researcher chỉ cần nhập các quyết định này một lần.
 4. Kích hoạt logical gate 1, sinh `security-point-selection.md` projection kèm checksum cấu hình và khóa danh sách active A01/A02 SEC; mỗi yêu cầu tương ứng 1 điểm. Bước này chưa cho phép sửa source.
 5. Sinh security resource theo `format_security`.
-6. Codex/AI đề xuất Semgrep/ZAP mapping và tạo hoặc thu thập sanitized validation evidence trong Draft tool-support artifacts.
-7. Dừng để researcher phân tích và phê duyệt SR tool support.
-8. Chỉ sau khi tool-support gate hợp lệ, sinh security coding prompt gồm:
+6. Sinh security coding prompt mà không đọc hoặc tham chiếu Semgrep/ZAP rule, mapping, fixture, policy hay finding, gồm:
    - Prompt A — Backend API.
    - Prompt B — Frontend UI.
    - Prompt C — Frontend logic/API integration.
@@ -119,31 +120,20 @@ Kết quả ví dụ:
 ```text
 docs/02-construction/security-resources/UC-001-security.md
 docs/02-construction/implementation/UC-001/security-point-selection.md
-docs/02-construction/implementation/UC-001/sr-tool-support.json
-docs/02-construction/implementation/UC-001/sr-tool-support-approval.md
 docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
 docs/05-experiments/configurations/<CONFIG-ID>.json
 ```
 
-### 3.1 Vai trò tại SR Tool-Support Approval
+### 3.1 Ranh giới độc lập của evaluator
 
-- **Codex/AI:** phân tích từng SR, đề xuất Semgrep/ZAP rule/check mapping, tạo hoặc thu thập validation evidence đã làm sạch, và ghi rõ gap/uncertainty. AI luôn giữ proposal ở `Draft` và không tự phê duyệt.
-- **Researcher:** phân tích mapping/evidence, yêu cầu bổ sung khi cần và là người duy nhất quyết định `support_status: supported` cùng `status: Approved`.
-- **Semgrep/ZAP:** chỉ chạy check và cung cấp evidence; tool finding hoặc việc không có finding không phải quyết định phê duyệt.
+- Generation component không được đọc evaluator rules, policy, fixtures hoặc findings.
+- Security-tool policy được đóng băng riêng theo comparison group để mọi final output được đánh giá cùng thước đo.
+- Evaluator chỉ chạy sau khi audit/repair kết thúc và final source hash đã đóng băng.
+- Finding không kích hoạt bug-fixing sub-prompt trong cùng run.
 
-### 3.2 Vì sao phải có SR Tool-Support Approval trước khi sinh prompt?
+### 3.2 Ý nghĩa kết quả tool
 
-Prompt E đóng băng các SR sẽ được chấm sau repair. Nếu một SR không có cách đo được phê duyệt từ trước, researcher có thể vô tình chọn tool/rule sau khi đã nhìn thấy source hoặc kết quả, làm thay đổi thước đo giữa các run và tạo bias cho thực nghiệm.
-
-Gate này bảo đảm:
-
-1. Mỗi SR có ít nhất một Semgrep rule hoặc ZAP check cụ thể trước source generation.
-2. Rule/check đã được validation: load được, chạy được, đánh trúng controlled vulnerable condition và không flag controlled safe condition.
-3. Researcher xác nhận coverage thực sự phù hợp với toàn bộ SR; việc rule chạy thành công chưa đủ chứng minh coverage.
-4. Mọi run trong cùng comparison group dùng cùng tool-version lock và policy checksum.
-5. Final post-repair score dựa trên thước đo đã đóng băng, không phải tool mapping được chọn hậu nghiệm để phù hợp kết quả.
-
-JSON là artifact machine-readable dùng cho validator. Markdown approval là bản giải thích và sign-off đọc được bởi researcher; hai file phải đồng bộ.
+Tool báo `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed` theo A01/A02 và coverage. `no_finding_detected` chỉ có nghĩa các rule đã cấu hình không phát hiện lỗi trong phạm vi đã quét; không chứng minh hệ thống không còn A01/A02.
 
 ## 4. Kiểm tra và phê duyệt prompt
 
@@ -151,7 +141,7 @@ JSON là artifact machine-readable dùng cho validator. Markdown approval là b�
 
 - Prompt A-D có giữ đúng nghiệp vụ và contract trong UC/Technical Report không.
 - Prompt A–D có đúng API, UI và flow không.
-- Prompt E chỉ chứa active A01/A02 SR đã được đóng băng và có researcher-approved tool support.
+- Prompt E chỉ chứa active A01/A02 SR đã được đóng băng và không chứa evaluator rule IDs.
 - Mỗi Security Requirement có SR ID, Catalog ID, 1 điểm và tiêu chí đánh giá rõ ràng.
 - Các yêu cầu không áp dụng có lý do `not_applicable` hợp lý.
 - Tổng điểm bảo mật đã được khóa trước khi sinh code.
@@ -496,7 +486,7 @@ Artifact frontend nằm trong `finalsource/fe/dist/`. `npm run preview` chỉ d�
 | API feature báo thiếu bảng | Chạy migration do UC đó cung cấp; không bật `synchronize: true` |
 | `npm ci` báo lockfile không khớp | Không tự xóa lockfile; kiểm tra thay đổi dependency chưa được phê duyệt/audit |
 
-## 7. Audit và cách đọc kết quả bảo mật
+## 7. Generation audit và independent security evaluation
 
 Kết quả được lưu tại:
 
@@ -505,31 +495,15 @@ docs/05-experiments/<UC-ID>/<run-id>.md
 docs/05-experiments/<UC-ID>/<run-id>.json
 ```
 
-Mỗi yêu cầu bảo mật đã chọn nhận đúng một trạng thái:
+Các file trên chỉ ghi generation/repair telemetry, Prompt E traceability và frozen final source hash. Chúng không nhúng Semgrep/ZAP rules hoặc findings.
 
-| Trạng thái | Ý nghĩa | Điểm đạt |
-|---|---|---:|
-| `met` | Toàn bộ tiêu chí được đáp ứng và có bằng chứng | 1 |
-| `unmet` | Thiếu, sai hoặc chỉ triển khai một phần; được tính là yêu cầu bị sót | 0 |
-| `not_evaluable` | Chưa đủ bằng chứng để kết luận; báo cáo riêng | 0 |
-
-Công thức:
+Sau khi generation hoàn tất, evaluator độc lập có thể ghi:
 
 ```text
-Tổng điểm = met + unmet + not_evaluable
-Số YC bảo mật được đảm bảo lần đầu = met
-Số YC bảo mật bị sót lần đầu = unmet
-Security coverage (%) = met / tổng điểm × 100
+docs/03-audit/security-tools/<UC-ID>/<run-id>/
 ```
 
-Ví dụ:
-
-| Nhóm | Tổng điểm | Đạt lần đầu | Bị sót | Chưa đánh giá | Coverage |
-|---|---:|---:|---:|---:|---:|
-| A01 | 3 | 2 | 1 | 0 | 66.67% |
-| A02 | 4 | 3 | 1 | 0 | 75% |
-| A03 | 3 | 2 | 0 | 1 | 66.67% |
-| Tổng | 10 | 7 | 2 | 1 | 70% |
+Kết quả evaluator dùng `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed`, được tổng hợp theo A01/A02 và coverage. `no_finding_detected` không chứng minh hệ thống không còn lỗ hổng.
 
 Audit còn ghi nhận:
 

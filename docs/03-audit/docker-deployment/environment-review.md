@@ -145,4 +145,4 @@ Append sanitized, timestamped environment reviews here. Do not store `.env` valu
 - Metrics boundary: preload/pull time is environment preparation and is excluded from generation/repair timing.
 - Cache policy: retain these verified images and do not prune or update them between UCs in comparison group `security-tools-2026-08-15-002`.
 - Commands/evidence: locked preload script, Docker pull/cache, RepoDigest and size verification, lock checksum and bounded running-container inspection.
-- Next action: use `$post-repair-security-scan` only after a UC audit/repair loop reaches its terminal state and its SR tool-support mapping is researcher-approved.
+- Architecture update: use the independent `$post-repair-security-scan` only after audit/repair is terminal and final source hash is frozen, with an Approved comparison-group evaluation policy. Evaluator findings do not trigger generation repair.

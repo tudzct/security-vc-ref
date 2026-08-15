@@ -1,11 +1,11 @@
 ---
 name: gen-security-coding-resource
-description: Generate a use-case-specific, one-point-per-requirement security coding resource limited to OWASP Top 10:2025 A01 Broken Access Control and A02 Security Misconfiguration, then draft researcher-approved tool mappings. Use before coding-prompt generation to freeze measurable Prompt E requirements; do not generate functional test cases.
+description: Generate a use-case-specific, one-point-per-requirement security coding resource limited to OWASP Top 10:2025 A01 Broken Access Control and A02 Security Misconfiguration. Use before coding-prompt generation to freeze Prompt E requirements independently of security evaluation tools; do not generate functional test cases.
 ---
 
 # Generate Security Coding Resource
 
-Read `PROJECT_CONTEXT.md`, the approved use case, `docs/00-context/EXPERIMENT-CONFIGURATION-GATE.md`, `docs/00-context/SECURITY-POINT-SELECTION-GATE.md`, `docs/00-context/SR-TOOL-SUPPORT-GATE.md`, `templates/experiment-configuration.template.json`, `templates/security-point-selection.template.md`, `templates/security-resource.template.md`, `templates/sr-tool-support.template.json`, `templates/sr-tool-support-approval.template.md` and `references/security-baseline.md`. Inspect affected code/dependencies; do not assume a control exists or a tool supports an SR.
+Read `PROJECT_CONTEXT.md`, the approved use case, `docs/00-context/EXPERIMENT-CONFIGURATION-GATE.md`, `docs/00-context/SECURITY-POINT-SELECTION-GATE.md`, `templates/experiment-configuration.template.json`, `templates/security-point-selection.template.md`, `templates/security-resource.template.md` and `references/security-baseline.md`. Inspect affected code/dependencies; do not read security-tool policies, rules, fixtures, mappings or findings.
 
 1. Resolve the canonical UC ID, then locate a Confirmed unified experiment configuration containing that UC. If none exists, collect exactly `researcher_selected` (researcher supplies exact active A01/A02 SEC IDs) or `all_catalog` (all 14 active SEC), researcher identity, audit protocol and planned run assignments, write a Draft configuration and stop for confirmation. Once Confirmed, activate the UC security scope by creating `docs/02-construction/implementation/<UC-ID>/security-point-selection.md` from its template with the configuration path/checksum, then validate exact agreement before continuing. Never infer or default the mode.
 2. Identify assets, actors, trust boundaries, entry points, data classes, object ownership, configuration and dependency changes.
@@ -14,7 +14,6 @@ Read `PROJECT_CONTEXT.md`, the approved use case, `docs/00-context/EXPERIMENT-CO
 5. For each item use exactly: `Security Requirement`, `OWASP category`, `SEC ID`, `Catalog ID`, `Source mappings`, `Security point`, `Context & Threat`, `MUST DO`, `MUST NOT DO`, and `Security Acceptance Criteria (For Evaluation)`.
 6. Map every SR to AC/BR IDs, affected layer and inspectable code/configuration/lockfile/build/runtime/SCA evidence. Freeze the gate-selected SR list and totals before source generation.
 7. Write `docs/02-construction/security-resources/<UC-ID>-security.md`. Record selection mode/artifact, assumptions, exclusions and residual risk; do not silently choose policy.
-8. Acting as the proposing party, create Draft `docs/02-construction/implementation/<UC-ID>/sr-tool-support.json` from `templates/sr-tool-support.template.json` with exactly one row per frozen SR. Reference the exact path/checksum of `security-tools/tool-versions.lock.json` and copy its pinned Semgrep/ZAP image values; never allow per-UC overrides. Codex/AI must propose mappings, create or collect sanitized validation evidence, and expose gaps/uncertainty, but must never mark its own proposal `supported` or `Approved`. The researcher analyzes the proposal and is the sole approver.
-9. Create `docs/02-construction/implementation/<UC-ID>/sr-tool-support-approval.md` from `templates/sr-tool-support-approval.template.md` in the same operation. Include one review row per frozen SR, current mapping/evidence gaps, validator command and researcher sign-off block. Keep it exactly synchronized with the JSON. Return both Draft artifacts and stop for approval.
+8. Return the security-resource path and continue to coding-prompt generation. Security-tool support, rule availability and evaluator approval are never prerequisites and must not be recorded in this artifact.
 
 Do not create or run tests/test cases. Acceptance criteria are used by `$audit-generation-metrics` for review.

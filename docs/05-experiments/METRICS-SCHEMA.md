@@ -1,12 +1,12 @@
 # Experiment metrics schema
 
-Capture generation/repair telemetry and one immutable post-repair security result per use-case run. Do not publish a separate first-pass security score.
+Capture generation/repair telemetry independently of security-tool results. Freeze the final source hash when repair terminates. Semgrep/ZAP findings and coverage are stored separately under `docs/03-audit/security-tools/`.
 
-New runs set `security_evaluation_protocol_version: 2`; earlier immutable reports remain readable historical evidence but are not mixed with protocol-v2 comparison groups.
+New runs set `security_evaluation_protocol_version: 3`; earlier immutable reports remain readable historical evidence but are not mixed with protocol-v3 comparison groups.
 
-All UCs in one comparison group must record the same `security-tools/tool-versions.lock.json` `lock_id` and checksum. A tool-version change creates a new comparison group.
+Generation reports do not record tool locks. The separate evaluator policy binds one tool lock/checksum to all final outputs in its comparison group; a tool-version change creates a new evaluator-policy revision.
 
-Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation, but this experiment's counted correctness outcomes are the Prompt E Security Requirements only.
+Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation. Prompt E SR counts describe the frozen intervention scope; they are not scanner-derived correctness outcomes.
 
 | Vietnamese criterion | Canonical field | Calculation/source |
 |---|---|---|
@@ -36,14 +36,11 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Độ chính xác giao diện | `ui_accuracy_percent` | weighted UI rubric |
 | Độ chính xác flow | `flow_accuracy_percent` | satisfied/evaluable checkpoints |
 | Độ phức tạp UC | `complexity.score`, `level` | seven-component rubric |
-| Tổng điểm bảo mật A01/A02 và toàn UC | `security.categories.<A01|A02>.total`, `security.total` | frozen selected SR count; one SR = one point |
-| YC bảo mật đảm bảo sau repair | `security.categories.*.met`, `security.met` | approved required tool checks complete and the final SR decision policy passes |
-| YC bảo mật chưa đảm bảo sau repair | `security.categories.*.unmet`, `security.unmet` | mapped post-repair finding or contradictory final evidence |
-| YC bảo mật chưa thể đánh giá | `security.categories.*.not_evaluable`, `security.not_evaluable` | insufficient evidence; never merge with met/unmet |
+| Frozen final source | `security.source_revision` | hash recorded when generation audit/repair becomes terminal |
 
-Freeze all applicable SR IDs and obtain researcher approval for their tool-support mappings before prompt generation. After repair terminates, run the approved tools once and retain row-level final evidence plus `met`, `unmet` or `not_evaluable`. Token/time values must not be guessed. Use `$audit-generation-metrics` and its calculator for every run.
+Freeze selected Prompt E SR IDs before generation, without linking them to evaluator rules. Finalize generation metrics when repair terminates. Independent evaluator findings use `SECURITY-TOOL-EVALUATION.md` and are not embedded into this report. Token/time values must not be guessed.
 
-Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Repair telemetry remains separate from the single final security result. SAST/DAST does not trigger another repair without explicit researcher approval.
+Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Repair telemetry remains separate from independent evaluator results. SAST/DAST never triggers another repair in the same run.
 
 ## Model configuration protocol
 

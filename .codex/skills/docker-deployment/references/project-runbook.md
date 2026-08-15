@@ -33,7 +33,7 @@ Research URLs after a healthy start:
 - Swagger UI: `http://localhost:<BACKEND_PORT>/docs`
 - OpenAPI JSON: `http://localhost:<BACKEND_PORT>/docs-json`
 
-After a UC repair loop reaches a terminal state and its SR tool-support artifact is approved, invoke `$post-repair-security-scan`. Do not run the scan services during ordinary deployment review/startup.
+After a UC repair loop reaches a terminal state and final source hash is frozen, the researcher may invoke the independent `$post-repair-security-scan` with an Approved comparison-group evaluation policy. Do not run scan services during generation or ordinary deployment review/startup.
 
 ## Optional experiment-batch security-tool preload
 

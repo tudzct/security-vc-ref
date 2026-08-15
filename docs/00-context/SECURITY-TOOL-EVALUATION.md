@@ -1,0 +1,59 @@
+# Independent security-tool evaluation
+
+## Purpose
+
+Semgrep and OWASP ZAP are independent evaluators of the frozen final source and isolated runtime. They do not participate in use-case analysis, security-resource generation, coding-prompt generation, source generation, audit, or bug-fixing sub-prompts.
+
+The evaluator answers only this bounded question:
+
+> What A01:2025 Broken Access Control or A02:2025 Security Misconfiguration findings are detectable in this final source/runtime under the frozen evaluation policy and recorded coverage?
+
+`no_finding_detected` means no configured rule produced a finding within recorded coverage. It is not a claim that the system is free of A01/A02 vulnerabilities.
+
+## Isolation boundary
+
+The generation pipeline must not read, reference, validate, or depend on:
+
+- Semgrep/ZAP rule IDs, policies, fixtures, validation evidence, raw reports, or findings;
+- security-tool versions or evaluator approval;
+- any tool-derived score or result.
+
+Security Requirements remain Prompt E generation controls. They are defined from OWASP/ASVS and the UC, not from evaluator capabilities. No tool-support gate may block security-resource, coding-prompt, source, audit, or repair completion.
+
+After audit/repair reaches a terminal state, freeze the `finalsource/` hash. Only then may the independent evaluator run. It is read-only and must preserve the hash. A finding must never create a repair sub-prompt or mutate source/configuration/prompt/report in the same run. A later remediation study requires a separate researcher-authorized run and artifact lineage.
+
+## Frozen evaluation policy
+
+Use one comparison-group policy created from `templates/security-tool-evaluation-policy.template.json` and stored under:
+
+```text
+security-tools/evaluation-policies/<POLICY-ID>.json
+```
+
+The policy contains only A01/A02 evaluator scope, pinned tool/version lock, Semgrep/ZAP policy checksums, enabled rule IDs, classification mappings, target/coverage declarations, and researcher approval. Freeze it before evaluating outputs in a comparison group, but do not expose or link it to generation inputs.
+
+The same policy revision must be applied to every compared final output. Changing a rule, tool version, target, authentication context, or classification mapping creates a new policy revision and comparison group.
+
+## Result semantics
+
+Raw findings are preserved and normalized without modifying final source. Each normalized observation has one of:
+
+- `potential_finding`: a configured rule raised an alert and researcher triage is pending;
+- `confirmed_finding`: the researcher confirmed the finding;
+- `rejected_finding`: the researcher rejected it as a false positive or out of target;
+- `no_finding_detected`: the scan completed with no configured finding for a declared coverage unit;
+- `not_evaluable`: the tool, target, authentication context, or rule coverage cannot evaluate the unit;
+- `scan_failed`: execution did not complete reliably.
+
+Automated normalization initially emits `potential_finding`, never `confirmed_finding`. Absence of findings never becomes SR `met`, and a pending finding never becomes SR `unmet` automatically.
+
+Report counts by tool and A01/A02 category, plus scanned targets, enabled rules, authentication/role coverage, excluded surfaces, limitations, source hash, policy checksum and tool status. Findings outside the frozen A01/A02 policy may be retained as `unscored_observation`; they do not change the experiment result.
+
+## Tool scoping
+
+- Semgrep runs an allowlisted local policy containing only the approved A01/A02 evaluator rules.
+- ZAP active scanning uses a default-off scan policy and explicitly enables approved rule IDs.
+- ZAP passive scanning disables all scanners and explicitly enables approved passive rule IDs when strict execution scoping is required.
+- If the packaged API scan cannot prove strict passive-rule execution scoping, record that limitation. Filtering reports is not equivalent to preventing rule execution.
+
+Automated scanners cannot establish complete absence of broken access control or other business-logic vulnerabilities. Missing multi-user, multi-role, tenant, authenticated-state, or endpoint coverage must be explicit as `not_evaluable` or a coverage limitation.
