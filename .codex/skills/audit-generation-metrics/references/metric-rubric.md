@@ -9,9 +9,11 @@ Treat model choice as an independent variable. Validate `run-activation.json`, t
 Read only the canonical machine catalog at `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` for SEC data. `OWASP-2025-SECURITY-SCORING.md` is a researcher-facing projection and must not be parsed as catalog input. New runs cover only A01:2025 and A02:2025. The approved pre-generation SR list is the frozen denominator; A03 artifacts are historical only.
 
 - Each selected SR is one point; no weights or partial points.
-- Met: the researcher-approved required SAST/DAST checks complete with adequate coverage, no mapped finding exists, and the approved decision policy is satisfied on the final repaired source.
-- Unmet: missing, partial or contradictory implementation. This is an omitted security requirement.
-- Record Prompt E traceability and generation-audit evidence without consuming Semgrep/ZAP rules or findings.
+- Met: the final repaired source has complete, mutually consistent code/configuration/build/runtime evidence for the SR's applicable condition.
+- Unmet: the final repaired source has missing, partial or contradictory implementation for an applicable SR. This is an omitted security requirement.
+- Not evaluable: the SR is not applicable to the UC behavior, or the permitted generation evidence is insufficient for a defensible met/unmet decision. Record the specific applicability or evidence limitation.
+- Determine generation `met`, `unmet`, and `not_evaluable` only from Prompt E traceability and inspectable source/configuration/build/runtime evidence. Generation and audit must not know whether security tools exist and must not read or depend on Semgrep/ZAP policies, rules, capabilities, coverage, execution status or findings.
+- Independent security-tool evaluation reports findings, scan status and observed coverage in its own canonical artifact. Never translate `no_finding_detected`, `potential_finding`, `confirmed_finding`, `not_evaluable`, or `scan_failed` into an SR `met`/`unmet` result, and never revise experiment metrics from evaluator output.
 - Finalize generation metrics at terminal repair state and record the frozen final source hash. Independent evaluator reports are separate.
 
 ## UI accuracy
