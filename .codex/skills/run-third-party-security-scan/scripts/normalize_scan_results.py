@@ -76,7 +76,7 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
-    policy = validate(args.policy)
+    policy = validate(args.policy, require_approved=True)
     manifest = load(args.manifest)
     classifications = {}
     for tool in ("semgrep", "zap"):
@@ -94,6 +94,7 @@ def main() -> None:
                 "id": finding_id,
                 "tool": finding["tool"],
                 "rule_id": finding["rule_id"],
+                "criterion_id": mapping["criterion_id"],
                 "category": mapping["category"],
                 "cwe_ids": mapping.get("cwe_ids", []),
                 "status": "potential_finding",
@@ -126,6 +127,7 @@ def main() -> None:
             "unchanged": manifest["source"]["unchanged"],
         },
         "refs": {
+            "criteria_catalog": manifest["criteria_catalog_ref"],
             "policy": manifest["policy_ref"],
             "tool_lock": manifest["tool_lock_ref"],
         },

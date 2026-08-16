@@ -87,7 +87,7 @@ def main() -> None:
     policy_path = (repo / evaluation_input["policy"]["path"]).resolve()
     if file_hash(policy_path) != evaluation_input["policy"]["checksum"].lower():
         raise SystemExit("scan error: evaluation input policy checksum does not match")
-    policy = validate(policy_path)
+    policy = validate(policy_path, require_approved=True)
     if policy["policy_id"] != evaluation_input["policy"]["id"]:
         raise SystemExit("scan error: evaluation input policy id does not match")
     output = repo / evaluation_input["output"]["directory"]
@@ -180,6 +180,7 @@ def main() -> None:
             "checksum": file_hash(policy_path),
             "id": policy["policy_id"],
         },
+        "criteria_catalog_ref": policy["criteria_catalog"],
         "tool_lock_ref": {
             "path": policy["tool_version_lock"],
             "checksum": policy["tool_version_lock_checksum"],

@@ -30,21 +30,23 @@ After audit/repair reaches a terminal state, freeze the `finalsource/` hash. Onl
 
 ## Frozen evaluation policy
 
+Use one canonical SR-blind criteria catalog created from `templates/security-evaluation/third-party-security-criteria.template.json` and stored under `security-tools/criteria/`. Each criterion records a stable evaluator-only ID, tool/rule identity, detector type, vendor/custom origin, maturity, A01/A02 classification, CWE/WASC identifiers when verified, detection intent, applicability, evidence fields, explicit limitations and versioned official source records. Custom Semgrep detectors remain `candidate` until separate calibration evidence is approved; vendor ZAP maturity is retained as published.
+
 Use one product-level policy created from `templates/security-evaluation/security-tool-evaluation-policy.template.json` and stored under:
 
 ```text
 security-tools/evaluation-policies/<POLICY-ID>.json
 ```
 
-The policy contains only A01/A02 evaluator scope, research-product identity, pinned tool/version lock, Semgrep/ZAP policy checksums, enabled rule IDs, classification mappings, target/coverage declarations, and researcher approval. Freeze it before evaluating a final-source snapshot, but do not expose or link it to generation inputs.
+The policy contains only A01/A02 evaluator scope, research-product identity, checksum references to the criteria catalog/tool lock/rule bundles, explicit enabled criterion IDs, target/coverage declarations, and researcher approval. Freeze it before evaluating a final-source snapshot, but do not expose or link it to generation inputs.
 
 The same policy revision must be applied to every compared final-source snapshot. Changing a rule, tool version, target, authentication context, or classification mapping creates a new policy revision.
 
-New product-level policies use schema version 3 and keep static evaluator input canonical in one JSON file. `refs` checksum-bind the tool lock and rule policies. `coverage_contract` declares context IDs, target-set IDs, authorization probe IDs, applicability and limitations without storing credentials. Authentication secrets are supplied only through the named runtime environment variables and are never persisted. Historical schema-version-1/2 policies remain valid evidence.
+Product-level policies use schema version 4. `refs` checksum-bind the canonical criteria catalog, tool lock and rule bundles; `enabled_criteria` must exactly resolve to the rule IDs present in the Semgrep/ZAP bundles. `coverage_contract` declares context IDs, target-set IDs, authorization probe IDs, applicability and limitations without storing credentials. Authentication secrets are supplied only through named runtime environment variables and are never persisted.
 
 Before execution, instantiate and approve `templates/security-evaluation/final-source-security-evaluation-input.template.json`. It binds one immutable evaluation ID, the current `finalsource/` hash, the product-level policy, both enabled tools and the canonical output path. Semgrep and ZAP adapter contracts are defined by their respective input/output templates in the same directory. Native/raw tool output and normalized per-tool adapter output are ephemeral; `evaluation-summary.json` is the only persisted evaluator result.
 
-The per-evaluation `evaluation-summary.json` references the policy and lock by path, checksum and ID instead of copying their rule lists or declared coverage. It stores only product-level execution facts and observed coverage. This follows the repository's canonical-JSON retention rule and keeps artifacts compact.
+The per-evaluation `evaluation-summary.json` references the criteria catalog, policy and lock by path, checksum and ID instead of copying criterion/rule declarations or declared coverage. Configured findings retain the evaluator-only criterion ID. The summary stores only product-level execution facts and observed coverage.
 
 Evaluator policy, input and summary validators reject SR identifiers and direct references to security-resource, coding-prompt, generation-audit/repair or experiment-run artifacts. This enforces the SR-blind artifact boundary independently of operator convention.
 
@@ -63,7 +65,7 @@ Automated normalization initially emits `potential_finding`, never `confirmed_fi
 
 Report counts by tool and A01/A02 category, plus scanned targets, enabled rules, authentication/role coverage, excluded surfaces, limitations, source hash, policy checksum and tool status. Findings outside the frozen A01/A02 policy may be retained as `unscored_observation`; they do not change the experiment result.
 
-Exact enabled rules and their classifications are resolved from the checksum-bound policy. Results record the policy reference, rule execution status/counts and observed coverage rather than duplicating the static lists.
+Exact enabled rules and classifications are resolved from the checksum-bound catalog and policy. Results record catalog/policy references, criterion IDs, rule execution status/counts and observed coverage rather than duplicating static criterion definitions.
 
 ## Tool scoping
 
@@ -78,6 +80,7 @@ Automated scanners cannot establish complete absence of broken access control or
 
 ## Canonical artifacts and batch use
 
+- Criteria catalog: `security-tools/criteria/third-party-security-criteria.json`, created from `templates/security-evaluation/third-party-security-criteria.template.json`.
 - Input policy: `security-tools/evaluation-policies/<POLICY-ID>.json`, created from `templates/security-evaluation/security-tool-evaluation-policy.template.json`.
 - Approved run input: `docs/03-audit/security-tools/finalsource/inputs/<evaluation-id>.json`, instantiated from `templates/security-evaluation/final-source-security-evaluation-input.template.json`.
 - Output: only `docs/03-audit/security-tools/finalsource/<evaluation-id>/evaluation-summary.json`, shaped by `templates/security-evaluation/security-tool-evaluation-summary.schema.json`.

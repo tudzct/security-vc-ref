@@ -47,6 +47,7 @@ def render_v5(data: dict) -> list[str]:
         bullet("After hash", source["after_hash"]),
         bullet("Unchanged", source["unchanged"]), "",
         "## Evaluator references", "",
+        bullet("Criteria catalog", f"{refs['criteria_catalog']['id']} — {refs['criteria_catalog']['path']}@{refs['criteria_catalog']['checksum']}"),
         bullet("Policy", f"{refs['policy']['id']} — {refs['policy']['path']}@{refs['policy']['checksum']}"),
         bullet("Tool lock", f"{refs['tool_lock']['id']} — {refs['tool_lock']['path']}@{refs['tool_lock']['checksum']}"), "",
         "## Tool execution", "",
@@ -59,8 +60,8 @@ def render_v5(data: dict) -> list[str]:
         rows = [[item.get("id"), item.get("status"), item.get("reason_code", "")] for item in coverage.get(key, [])]
         lines.extend(table(["ID", "Status", "Reason"], rows))
     lines.extend(["## Findings", ""])
-    finding_rows = [[item.get("id"), item.get("tool"), item.get("rule_id"), item.get("category"), ", ".join(item.get("cwe_ids", [])), item.get("status"), item.get("triage")] for item in data.get("findings", [])]
-    lines.extend(table(["ID", "Tool", "Rule", "Category", "CWE", "Status", "Triage"], finding_rows))
+    finding_rows = [[item.get("id"), item.get("tool"), item.get("criterion_id"), item.get("rule_id"), item.get("category"), ", ".join(item.get("cwe_ids", [])), item.get("status"), item.get("triage")] for item in data.get("findings", [])]
+    lines.extend(table(["ID", "Tool", "Criterion", "Rule", "Category", "CWE", "Status", "Triage"], finding_rows))
     lines.extend(["## Limitations", ""])
     limitations = coverage.get("limitations", [])
     if limitations:

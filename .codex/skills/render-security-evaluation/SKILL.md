@@ -13,6 +13,6 @@ Run:
 python3 .codex/skills/render-security-evaluation/scripts/render_report.py <evaluation-summary.json> [--output <report.md>]
 ```
 
-Default output is `evaluation-report.md` beside the selected JSON. The script supports historical schema 3 and canonical schema 4, records the canonical source path and SHA-256, and renders only normalized safe fields. It must not infer triage, convert findings to SR `met/unmet`, or claim vulnerability absence.
+Default output is `evaluation-report.md` beside the selected JSON. The script supports historical schemas 3/4 and canonical schema 5, records the canonical source path and SHA-256, and renders only normalized safe fields. For schema 5 it renders the criteria-catalog reference and each finding's independent criterion identifier. It must not infer triage, convert findings to SR `met/unmet`, or claim vulnerability absence.
 
 Markdown is a disposable on-demand view, not evidence or source of truth. Regenerate it after JSON changes; never reconcile Markdown edits back into canonical JSON.

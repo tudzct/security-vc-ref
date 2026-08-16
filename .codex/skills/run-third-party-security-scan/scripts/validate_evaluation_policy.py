@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Validate and normalize an approved independent evaluation policy."""
+"""Validate and normalize a catalog-bound third-party evaluation policy."""
 
+import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 
 from sr_blind_contract import assert_sr_blind
+from validate_security_criteria import validate as validate_catalog
 
 
 SHA256 = re.compile(r"sha256:[0-9a-f]{64}")
@@ -31,42 +33,17 @@ def checksum(value, field: str) -> str:
     return value
 
 
+def file_hash(path: Path) -> str:
+    return f"sha256:{hashlib.sha256(path.read_bytes()).hexdigest()}"
+
+
 def unique_ids(items: list, field: str) -> None:
     ids = [text(item.get("id"), f"{field}[].id") for item in items if isinstance(item, dict)]
     if len(ids) != len(items) or len(ids) != len(set(ids)):
         fail(f"{field} must contain objects with unique non-empty ids")
 
 
-def tool_v2(name: str, item: dict) -> dict:
-    if not isinstance(item, dict):
-        fail(f"refs.rules.{name} must be an object")
-    rules = item.get("rules")
-    if not isinstance(rules, list) or not rules:
-        fail(f"refs.rules.{name}.rules must be a non-empty list")
-    unique_ids(rules, f"refs.rules.{name}.rules")
-    mappings = []
-    for index, rule in enumerate(rules):
-        if rule.get("category") not in {"A01", "A02"}:
-            fail(f"refs.rules.{name}.rules[{index}].category must be A01 or A02")
-        cwe_ids = rule.get("cwe_ids", [])
-        if not isinstance(cwe_ids, list) or not all(isinstance(value, str) for value in cwe_ids):
-            fail(f"refs.rules.{name}.rules[{index}].cwe_ids must be a string list")
-        mappings.append({"rule_id": rule["id"], "category": rule["category"], "cwe_ids": cwe_ids})
-    normalized = {
-        "policy": text(item.get("path"), f"refs.rules.{name}.path"),
-        "policy_checksum": checksum(item.get("checksum"), f"refs.rules.{name}.checksum"),
-        "enabled_rule_ids": [rule["id"] for rule in rules],
-        "classification": mappings,
-    }
-    if name == "zap":
-        strict = item.get("strict_execution")
-        if not isinstance(strict, bool):
-            fail("refs.rules.zap.strict_execution must be boolean")
-        normalized["strict_rule_execution"] = strict
-    return normalized
-
-
-def coverage_v2(data: dict) -> dict:
+def coverage_contract(data: dict) -> dict:
     if not isinstance(data, dict):
         fail("coverage_contract must be an object")
     source_paths = data.get("source_paths")
@@ -107,125 +84,143 @@ def coverage_v2(data: dict) -> dict:
             fail(f"coverage_contract.probes[{index}].category must be A01 or A02")
         if probe.get("target_set") not in target_ids:
             fail(f"coverage_contract.probes[{index}].target_set must reference a declared target")
-        probe_contexts = probe.get("contexts")
-        if not isinstance(probe_contexts, list) or not set(probe_contexts).issubset(context_ids):
+        if not isinstance(probe.get("contexts"), list) or not set(probe["contexts"]).issubset(context_ids):
             fail(f"coverage_contract.probes[{index}].contexts must reference declared contexts")
         if probe.get("applicability") not in APPLICABILITY:
             fail(f"coverage_contract.probes[{index}].applicability is invalid")
-        capabilities = probe.get("required_capabilities")
-        if not isinstance(capabilities, list) or not all(isinstance(value, str) and value for value in capabilities):
+        if not isinstance(probe.get("required_capabilities"), list) or not all(isinstance(value, str) and value for value in probe["required_capabilities"]):
             fail(f"coverage_contract.probes[{index}].required_capabilities must be a string list")
     for index, limitation in enumerate(limitations):
         if not isinstance(limitation, dict):
             fail(f"coverage_contract.known_limitations[{index}] must be an object")
         text(limitation.get("code"), f"coverage_contract.known_limitations[{index}].code")
         text(limitation.get("detail"), f"coverage_contract.known_limitations[{index}].detail")
-    return {
-        "source_paths": source_paths,
-        "contexts": contexts,
-        "target_sets": target_sets,
-        "probes": probes,
-        "known_limitations": limitations,
-    }
-
-
-def normalize_v1(data: dict) -> dict:
-    for tool in ("semgrep", "zap"):
-        item = data.get(tool)
-        if not isinstance(item, dict):
-            fail(f"{tool} must be an object")
-        item["policy"] = text(item.get("policy"), f"{tool}.policy")
-        item["policy_checksum"] = checksum(item.get("policy_checksum"), f"{tool}.policy_checksum")
-        enabled = item.get("enabled_rule_ids")
-        mappings = item.get("classification")
-        if not isinstance(enabled, list) or not enabled or len(enabled) != len(set(map(str, enabled))):
-            fail(f"{tool}.enabled_rule_ids must be a non-empty unique list")
-        if not isinstance(mappings, list):
-            fail(f"{tool}.classification must be a list")
-        mapped_ids = set()
-        for index, mapping in enumerate(mappings):
-            rule_id = str(mapping.get("rule_id", ""))
-            if not rule_id or mapping.get("category") not in {"A01", "A02"}:
-                fail(f"{tool}.classification[{index}] requires rule_id and A01/A02 category")
-            mapped_ids.add(rule_id)
-        if mapped_ids != set(map(str, enabled)):
-            fail(f"{tool}.classification must map every enabled rule exactly")
-    coverage = data.get("coverage")
-    if not isinstance(coverage, dict) or not isinstance(coverage.get("known_limitations"), list):
-        fail("coverage with known_limitations is required")
-    contexts = [
-        {"id": str(value), "role": None, "auth": {"mode": "unspecified"}, "applicability": "if_present"}
-        for value in coverage.get("authentication_contexts", [])
-    ]
-    if not contexts:
-        contexts = [{"id": "anonymous", "role": None, "auth": {"mode": "none"}, "applicability": "required"}]
-    targets = [
-        {"id": f"legacy-target-{index}", "kind": "legacy", "discovery": value, "include": [], "exclude": [], "contexts": ["anonymous"]}
-        for index, value in enumerate(coverage.get("runtime_targets", []), start=1)
-    ]
-    data["coverage"] = {
-        "source_paths": coverage.get("source_paths", []),
-        "contexts": contexts,
-        "target_sets": targets,
-        "probes": [],
-        "known_limitations": [{"code": "legacy_policy_limitation", "detail": str(value)} for value in coverage["known_limitations"]],
-    }
     return data
 
 
-def validate(path: Path) -> dict:
+def semgrep_links(path: Path) -> dict[str, str]:
+    rule_id = None
+    links: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\s*- id:\s*(\S+)\s*$", line)
+        if match:
+            rule_id = match.group(1)
+            continue
+        match = re.search(r"criterion_id:\s*([A-Z0-9-]+)", line)
+        if match and rule_id:
+            links[rule_id] = match.group(1)
+    return links
+
+
+def zap_rule_ids(path: Path) -> set[str]:
+    ids = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#"):
+            ids.add(stripped.split()[0])
+    return ids
+
+
+def validate(path: Path, require_approved: bool = False) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     assert_sr_blind(data)
-    if data.get("status") != "Approved":
-        fail("evaluation policy must have status Approved")
-    for field in ("policy_id", "researcher", "decided_at"):
+    if data.get("artifact_type") != "third-party-security-evaluation-policy":
+        fail("artifact_type must be third-party-security-evaluation-policy")
+    if data.get("schema_version") != 4:
+        fail("schema_version must be 4")
+    if data.get("status") not in {"Draft", "Approved"}:
+        fail("policy status must be Draft or Approved")
+    if require_approved and data["status"] != "Approved":
+        fail("evaluation policy must be Approved")
+    for field in ("policy_id", "research_product_id"):
         text(data.get(field), field)
+    if data["status"] == "Approved":
+        text(data.get("researcher"), "researcher")
+        text(data.get("decided_at"), "decided_at")
+    if data.get("evaluation_target") != "current_final_source":
+        fail("evaluation_target must be current_final_source")
     if data.get("scope") != ["A01", "A02"]:
         fail("scope must be exactly [A01, A02]")
-    if data.get("schema_version") in {2, 3}:
-        if data.get("artifact_type") != "security-evaluation-policy":
-            fail("artifact_type must be security-evaluation-policy")
-        if data.get("schema_version") == 2:
-            text(data.get("comparison_group_id"), "comparison_group_id")
-        else:
-            if data.get("evaluation_target") != "current_final_source":
-                fail("evaluation_target must be current_final_source")
-            text(data.get("research_product_id"), "research_product_id")
-        refs = data.get("refs")
-        if not isinstance(refs, dict) or not isinstance(refs.get("tool_lock"), dict) or not isinstance(refs.get("rules"), dict):
-            fail("refs.tool_lock and refs.rules are required")
-        lock = refs["tool_lock"]
-        normalized = {
-            "artifact_type": data["artifact_type"],
-            "schema_version": data["schema_version"],
-            "policy_id": data["policy_id"],
-            "status": data["status"],
-            "researcher": data["researcher"],
-            "decided_at": data["decided_at"],
-            "scope": data["scope"],
-            "tool_version_lock": text(lock.get("path"), "refs.tool_lock.path"),
-            "tool_version_lock_checksum": checksum(lock.get("checksum"), "refs.tool_lock.checksum"),
-            "semgrep": tool_v2("semgrep", refs["rules"].get("semgrep")),
-            "zap": tool_v2("zap", refs["rules"].get("zap")),
-            "coverage": coverage_v2(data.get("coverage_contract")),
-        }
-        if data["schema_version"] == 2:
-            normalized["comparison_group_id"] = data["comparison_group_id"]
-        else:
-            normalized["evaluation_target"] = data["evaluation_target"]
-            normalized["research_product_id"] = data["research_product_id"]
-        return normalized
-    for field in ("tool_version_lock", "tool_version_lock_checksum"):
-        text(data.get(field), field)
-    data["tool_version_lock_checksum"] = checksum(data["tool_version_lock_checksum"], "tool_version_lock_checksum")
-    return normalize_v1(data)
+
+    repo = Path(__file__).resolve().parents[4]
+    refs = data.get("refs")
+    if not isinstance(refs, dict):
+        fail("refs must be an object")
+    catalog_ref = refs.get("criteria_catalog")
+    lock_ref = refs.get("tool_lock")
+    bundles = refs.get("rule_bundles")
+    if not isinstance(catalog_ref, dict) or not isinstance(lock_ref, dict) or not isinstance(bundles, dict):
+        fail("refs.criteria_catalog, refs.tool_lock and refs.rule_bundles are required")
+    catalog_path = repo / text(catalog_ref.get("path"), "refs.criteria_catalog.path")
+    catalog_checksum = checksum(catalog_ref.get("checksum"), "refs.criteria_catalog.checksum")
+    if not catalog_path.is_file() or file_hash(catalog_path) != catalog_checksum:
+        fail("criteria catalog checksum does not match")
+    catalog = validate_catalog(catalog_path, require_approved=require_approved)
+    if catalog["catalog_id"] != catalog_ref.get("id"):
+        fail("criteria catalog id does not match")
+
+    lock_path = repo / text(lock_ref.get("path"), "refs.tool_lock.path")
+    lock_checksum = checksum(lock_ref.get("checksum"), "refs.tool_lock.checksum")
+    if not lock_path.is_file() or file_hash(lock_path) != lock_checksum:
+        fail("tool lock checksum does not match")
+
+    bundle_paths = {}
+    strict_execution = None
+    for tool in ("semgrep", "zap"):
+        item = bundles.get(tool)
+        if not isinstance(item, dict):
+            fail(f"refs.rule_bundles.{tool} must be an object")
+        bundle_path = repo / text(item.get("path"), f"refs.rule_bundles.{tool}.path")
+        bundle_checksum = checksum(item.get("checksum"), f"refs.rule_bundles.{tool}.checksum")
+        if not bundle_path.is_file() or file_hash(bundle_path) != bundle_checksum:
+            fail(f"{tool} rule bundle checksum does not match")
+        bundle_paths[tool] = bundle_path
+        if tool == "zap":
+            strict_execution = item.get("strict_execution")
+            if not isinstance(strict_execution, bool):
+                fail("refs.rule_bundles.zap.strict_execution must be boolean")
+
+    enabled = data.get("enabled_criteria")
+    if not isinstance(enabled, list) or not enabled or not all(isinstance(value, str) and value for value in enabled):
+        fail("enabled_criteria must be a non-empty string list")
+    if len(enabled) != len(set(enabled)):
+        fail("enabled_criteria must be unique")
+    by_id = {item["id"]: item for item in catalog["criteria"]}
+    if not set(enabled).issubset(by_id):
+        fail("enabled_criteria reference unknown catalog criteria")
+    selected = [by_id[item] for item in enabled]
+    expected_semgrep = {item["rule_id"]: item["id"] for item in selected if item["tool"] == "semgrep"}
+    expected_zap = {item["rule_id"] for item in selected if item["tool"] == "zap"}
+    if semgrep_links(bundle_paths["semgrep"]) != expected_semgrep:
+        fail("Semgrep rule ids/criterion links do not exactly match enabled criteria")
+    if zap_rule_ids(bundle_paths["zap"]) != expected_zap:
+        fail("ZAP rule ids do not exactly match enabled criteria")
+
+    normalized = {
+        "artifact_type": data["artifact_type"],
+        "schema_version": data["schema_version"],
+        "policy_id": data["policy_id"],
+        "status": data["status"],
+        "researcher": data.get("researcher"),
+        "decided_at": data.get("decided_at"),
+        "scope": data["scope"],
+        "evaluation_target": data["evaluation_target"],
+        "research_product_id": data["research_product_id"],
+        "criteria_catalog": {"path":catalog_ref["path"],"checksum":catalog_checksum,"id":catalog["catalog_id"]},
+        "tool_version_lock": lock_ref["path"],
+        "tool_version_lock_checksum": lock_checksum,
+        "semgrep": {"policy":bundles["semgrep"]["path"],"policy_checksum":checksum(bundles["semgrep"]["checksum"], "semgrep checksum"),"enabled_rule_ids":list(expected_semgrep),"classification":[{"rule_id":item["rule_id"],"criterion_id":item["id"],"category":item["category"],"cwe_ids":item["classification"]["cwe_ids"]} for item in selected if item["tool"] == "semgrep"]},
+        "zap": {"policy":bundles["zap"]["path"],"policy_checksum":checksum(bundles["zap"]["checksum"], "zap checksum"),"strict_rule_execution":strict_execution,"enabled_rule_ids":list(expected_zap),"classification":[{"rule_id":item["rule_id"],"criterion_id":item["id"],"category":item["category"],"cwe_ids":item["classification"]["cwe_ids"]} for item in selected if item["tool"] == "zap"]},
+        "coverage": coverage_contract(data.get("coverage_contract")),
+    }
+    return normalized
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: validate_evaluation_policy.py <evaluation-policy.json>")
+    if len(sys.argv) not in {2, 3} or (len(sys.argv) == 3 and sys.argv[2] != "--require-approved"):
+        raise SystemExit("usage: validate_evaluation_policy.py <evaluation-policy.json> [--require-approved]")
     try:
-        validated = validate(Path(sys.argv[1]))
-        print(json.dumps({"status": "valid", "policy_id": validated["policy_id"], "schema_version": validated.get("schema_version")}, separators=(",", ":")))
+        validated = validate(Path(sys.argv[1]), require_approved=len(sys.argv) == 3)
+        print(json.dumps({"status":"valid","policy_id":validated["policy_id"],"policy_status":validated["status"],"schema_version":validated["schema_version"],"criteria":len(validated["semgrep"]["enabled_rule_ids"])+len(validated["zap"]["enabled_rule_ids"])}, separators=(",", ":")))
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         raise SystemExit(f"evaluation policy error: {exc}")

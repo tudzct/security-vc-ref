@@ -309,9 +309,9 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 ### 6.10 `run-third-party-security-scan` — Third-party evaluator orchestrator
 
-**Vai trò:** sau khi generation/audit/repair terminal và final source hash đã freeze, xác minh policy/lock, dựng runtime cô lập, chạy Semgrep/ZAP read-only và chuẩn hóa A01/A02 findings cùng observed coverage.
+**Vai trò:** sau khi generation/audit/repair terminal và final source hash đã freeze, xác minh catalog/policy/lock, dựng runtime cô lập, chạy Semgrep/ZAP read-only và chuẩn hóa A01/A02 findings cùng observed coverage.
 
-**Canonical input/output:** một Approved product-level input dưới `docs/03-audit/security-tools/finalsource/inputs/` điều phối Semgrep và ZAP; canonical output là `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json`. Evaluator kiểm tra snapshot `finalsource/` hiện tại, không gắn finding với một UC. Finding không quay lại repair loop; raw scanner output và secrets không được giữ sau normalization.
+**Canonical input/output:** một Approved SR-blind criteria catalog và catalog-bound policy xác định tool criteria/rules/coverage; một Approved product-level input dưới `docs/03-audit/security-tools/finalsource/inputs/` điều phối Semgrep và ZAP; canonical output là `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json`. Evaluator kiểm tra snapshot `finalsource/` hiện tại, không gắn finding với một UC. Finding không quay lại repair loop; raw scanner output và secrets không được giữ sau normalization.
 
 ### 6.11 Report renderers
 
@@ -445,7 +445,7 @@ Evaluator báo `potential_finding`, `confirmed_finding`, `rejected_finding`, `no
 
 Chỉ researcher được đối chiếu hậu nghiệm canonical generation/SR evidence với canonical evaluator result sau khi cả hai phía đã freeze. Phân tích này nằm ngoài generation lẫn evaluator, không sửa canonical evidence và không mở lại repair loop của run đã hoàn tất.
 
-Policy tĩnh được lưu một lần dưới `security-tools/evaluation-policies/`; mỗi result chỉ tham chiếu policy/tool lock bằng path, checksum và ID để tránh lặp dữ liệu. Canonical result là `evaluation-summary.json`. Auth/role/target/probe nào chưa thực thi được phải ghi `not_evaluable` cùng reason code. `$render-security-evaluation` chỉ tạo `evaluation-report.md` on demand và không chạy lại scanner.
+Catalog tiêu chí tĩnh được lưu dưới `security-tools/criteria/`; mỗi criterion có source provenance, maturity, detector type, evidence fields và limitation. Policy schema 4 checksum-bind catalog/tool lock/rule bundles và chọn criterion IDs. Mỗi result chỉ tham chiếu catalog/policy/tool lock bằng path, checksum và ID để tránh lặp dữ liệu. Canonical result là `evaluation-summary.json`. Auth/role/target/probe nào chưa thực thi được phải ghi `not_evaluable` cùng reason code. `$render-security-evaluation` chỉ tạo `evaluation-report.md` on demand và không chạy lại scanner.
 
 Validator của evaluator từ chối SR identifiers và direct path/reference tới security resources, coding prompts, generation audit/repair hoặc experiment-run artifacts. Approved historical policy/result vẫn là immutable evidence; hợp đồng mới áp dụng khi chúng được đọc lại hoặc tạo revision/evaluation mới.
 

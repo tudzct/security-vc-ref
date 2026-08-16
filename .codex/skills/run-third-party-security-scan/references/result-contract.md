@@ -7,7 +7,7 @@ docs/03-audit/security-tools/finalsource/<evaluation-id>/
   evaluation-summary.json
 ```
 
-`evaluation-summary.json` is the sole persisted evaluator artifact and follows `templates/security-evaluation/security-tool-evaluation-summary.schema.json`. It evaluates the current frozen `finalsource/` product snapshot, not an individual UC. It records source integrity, runtime health, policy/lock references, tool completion, observed context/target/probe coverage, normalized findings and counts. Static rule lists, classifications and declared coverage remain canonical in the checksum-bound policy and are not copied into every result.
+`evaluation-summary.json` is the sole persisted evaluator result and follows `templates/security-evaluation/security-tool-evaluation-summary.schema.json`. It evaluates the current frozen `finalsource/` product snapshot, not an individual UC. It records source integrity, runtime health, catalog/policy/lock references, tool completion, observed context/target/probe coverage, normalized findings and counts. Static criterion definitions and official sources remain canonical in the checksum-bound catalog; execution selection and declared coverage remain canonical in the policy. Configured findings retain only their evaluator criterion ID and do not copy full criterion definitions.
 
 The approved orchestration input and the two adapter contracts are defined by:
 

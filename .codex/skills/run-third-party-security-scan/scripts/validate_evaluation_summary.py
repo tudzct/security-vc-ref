@@ -35,7 +35,7 @@ def validate(path: Path) -> dict:
     for field in ("frozen_hash", "after_hash"):
         require(isinstance(source.get(field), str) and SHA256.fullmatch(source[field]) is not None, f"source.{field} is invalid")
     require(isinstance(source.get("unchanged"), bool), "source.unchanged must be boolean")
-    for name in ("policy", "tool_lock"):
+    for name in ("criteria_catalog", "policy", "tool_lock"):
         ref = data.get("refs", {}).get(name, {})
         require(all(isinstance(ref.get(field), str) and ref[field] for field in ("path", "id")), f"refs.{name} path/id are required")
         require(isinstance(ref.get("checksum"), str) and SHA256.fullmatch(ref["checksum"]) is not None, f"refs.{name}.checksum is invalid")
