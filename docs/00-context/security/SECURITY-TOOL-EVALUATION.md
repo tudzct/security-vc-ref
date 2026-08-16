@@ -14,6 +14,8 @@ The evaluator does not select, interpret or score an individual UC. UC identifie
 
 ## Isolation boundary
 
+The evaluator is **SR-blind**. It must not load, receive, infer or interpret SR identifiers, security resources, Prompt E/coding prompts, generation audit/repair records or experiment-run reports. Its orchestration context is restricted to the Approved evaluation input and policy, checksum-bound tool contracts/rules/version lock, the frozen `finalsource/` snapshot and evaluator-owned temporary/canonical output. `contributing_uc_range` is source-lineage provenance only.
+
 The generation pipeline must not read, reference, validate, or depend on:
 
 - Semgrep/ZAP rule IDs, policies, fixtures, validation evidence, raw reports, or findings;
@@ -21,6 +23,8 @@ The generation pipeline must not read, reference, validate, or depend on:
 - any tool-derived score or result.
 
 Security Requirements remain Prompt E generation controls. They are defined from OWASP/ASVS and the UC, not from evaluator capabilities. No tool-support gate may block security-resource, coding-prompt, source, audit, or repair completion.
+
+Any comparison between finalized SR/generation evidence and finalized evaluator findings is performed only by the researcher as a separate post-hoc analysis after both artifact sets are frozen. It is outside evaluator execution, does not change canonical generation or evaluator evidence, and cannot reopen the completed generation run.
 
 After audit/repair reaches a terminal state, freeze the `finalsource/` hash. Only then may the independent evaluator run. It is read-only and must preserve the hash. A finding must never create a repair sub-prompt or mutate source/configuration/prompt/report in the same run. A later remediation study requires a separate researcher-authorized run and artifact lineage.
 
@@ -41,6 +45,8 @@ New product-level policies use schema version 3 and keep static evaluator input 
 Before execution, instantiate and approve `templates/security-evaluation/final-source-security-evaluation-input.template.json`. It binds one immutable evaluation ID, the current `finalsource/` hash, the product-level policy, both enabled tools and the canonical output path. Semgrep and ZAP adapter contracts are defined by their respective input/output templates in the same directory. Native/raw tool output and normalized per-tool adapter output are ephemeral; `evaluation-summary.json` is the only persisted evaluator result.
 
 The per-evaluation `evaluation-summary.json` references the policy and lock by path, checksum and ID instead of copying their rule lists or declared coverage. It stores only product-level execution facts and observed coverage. This follows the repository's canonical-JSON retention rule and keeps artifacts compact.
+
+Evaluator policy, input and summary validators reject SR identifiers and direct references to security-resource, coding-prompt, generation-audit/repair or experiment-run artifacts. This enforces the SR-blind artifact boundary independently of operator convention.
 
 ## Result semantics
 

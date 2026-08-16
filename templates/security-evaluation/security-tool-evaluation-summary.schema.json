@@ -2,7 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "security-tool-evaluation-summary.schema.json",
   "title": "Canonical independent security evaluation summary",
+  "$comment": "SR-blind contract: this artifact cannot contain SR identifiers or references to generation-owned artifacts; the canonical validator enforces this recursively.",
   "type": "object",
+  "propertyNames": {"not": {"pattern": "^(sr_id|sr_ids|security_requirement|security_requirements|security_resource|security_resources|prompt_e|coding_prompt|coding_prompts|generation_audit|generation_audits|repair_prompt|repair_prompts|experiment_run|experiment_runs)$"}},
   "additionalProperties": false,
   "required": ["artifact_type", "schema_version", "evaluation_id", "evaluation_scope", "source_root", "contributing_uc_range", "source", "refs", "result", "execution", "coverage", "findings"],
   "properties": {
@@ -58,7 +60,13 @@
         "limitations": {"type": "array"}
       }
     },
-    "findings": {"type": "array", "items": {"type": "object"}}
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": {"not": {"pattern": "^(sr_id|sr_ids|security_requirement|security_requirements|security_resource|security_resources|prompt_e|coding_prompt|coding_prompts|generation_audit|generation_audits|repair_prompt|repair_prompts|experiment_run|experiment_runs)$"}}
+      }
+    }
   },
   "$defs": {
     "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},

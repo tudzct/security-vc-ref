@@ -2,6 +2,8 @@
 
 These templates define one product-level, read-only evaluation of the current frozen `finalsource/` snapshot.
 
+The evaluator is SR-blind. Evaluator artifacts must not contain SR IDs or direct references to security resources, Prompt E/coding prompts, generation audit/repair records or experiment-run reports. `contributing_uc_range` is source-lineage provenance only. Any comparison with finalized SR/generation evidence is a separate researcher-owned post-hoc analysis after both sides are frozen.
+
 ## Canonical lifecycle
 
 1. Create and approve `security-tool-evaluation-policy.template.json` as a product-level A01/A02 policy.

@@ -84,7 +84,7 @@ Sau khi run hoàn tất, các lệnh đọc báo cáo là:
 
 ```text
 $render-experiment-report docs/05-experiments/<UC-ID>/<RUN-ID>.json
-$post-repair-security-scan docs/03-audit/security-tools/finalsource/inputs/<EVALUATION-ID>.json
+$run-third-party-security-scan docs/03-audit/security-tools/finalsource/inputs/<EVALUATION-ID>.json
 $render-security-evaluation docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json
 ```
 
@@ -334,7 +334,7 @@ docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json
 Trước khi chạy, researcher tạo và phê duyệt input từ `templates/security-evaluation/final-source-security-evaluation-input.template.json`, rồi gọi:
 
 ```text
-$post-repair-security-scan docs/03-audit/security-tools/finalsource/inputs/<EVALUATION-ID>.json
+$run-third-party-security-scan docs/03-audit/security-tools/finalsource/inputs/<EVALUATION-ID>.json
 ```
 
 Canonical evaluator output là `evaluation-summary.json`. Kết quả dùng `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed`, được tổng hợp theo A01/A02 và coverage. `no_finding_detected` không chứng minh hệ thống không còn lỗ hổng. Render bản đọc được bằng:

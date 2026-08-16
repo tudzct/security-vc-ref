@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from sr_blind_contract import assert_sr_blind
+
 
 SHA256 = re.compile(r"sha256:[0-9a-f]{64}")
 AUTH_MODES = {"none", "bearer_env", "cookie_env"}
@@ -173,6 +175,7 @@ def normalize_v1(data: dict) -> dict:
 
 def validate(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
+    assert_sr_blind(data)
     if data.get("status") != "Approved":
         fail("evaluation policy must have status Approved")
     for field in ("policy_id", "researcher", "decided_at"):

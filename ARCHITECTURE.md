@@ -307,7 +307,7 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 **Persistent memory:** lưu environment review và incident fingerprint đã che secrets trong `docs/03-audit/docker-deployment/`. Skill không sinh feature/test, không commit `.env`, không tự reset database và không đưa deployment success vào security metrics.
 
-### 6.10 `post-repair-security-scan` — Independent evaluator orchestrator
+### 6.10 `run-third-party-security-scan` — Third-party evaluator orchestrator
 
 **Vai trò:** sau khi generation/audit/repair terminal và final source hash đã freeze, xác minh policy/lock, dựng runtime cô lập, chạy Semgrep/ZAP read-only và chuẩn hóa A01/A02 findings cùng observed coverage.
 
@@ -439,9 +439,15 @@ Nếu business requirement xung đột security policy hoặc còn mơ hồ ở 
 
 Prompt E SRs là generation controls, không phải scanner rules. Sau khi generation/audit/repair kết thúc, snapshot `finalsource/` hiện tại được hash và evaluator độc lập chạy bằng product-level policy đã freeze.
 
+Evaluator là **SR-blind**: orchestration chỉ được đọc Approved evaluator input/policy, tool rules/contracts/version lock đã checksum-bind, frozen `finalsource/` và output thuộc evaluator. Nó không được đọc hoặc nhận SR ID, security resource, Prompt E/coding prompt, generation audit/repair record hay experiment-run report. `contributing_uc_range` chỉ là provenance của product snapshot, không điều khiển quá trình scan.
+
 Evaluator báo `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed`, tổng hợp riêng A01/A02 và luôn kèm coverage. Automated normalization không tự xác nhận finding, không gán SR `met/unmet`, và không suy diễn `no finding = secure`.
 
+Chỉ researcher được đối chiếu hậu nghiệm canonical generation/SR evidence với canonical evaluator result sau khi cả hai phía đã freeze. Phân tích này nằm ngoài generation lẫn evaluator, không sửa canonical evidence và không mở lại repair loop của run đã hoàn tất.
+
 Policy tĩnh được lưu một lần dưới `security-tools/evaluation-policies/`; mỗi result chỉ tham chiếu policy/tool lock bằng path, checksum và ID để tránh lặp dữ liệu. Canonical result là `evaluation-summary.json`. Auth/role/target/probe nào chưa thực thi được phải ghi `not_evaluable` cùng reason code. `$render-security-evaluation` chỉ tạo `evaluation-report.md` on demand và không chạy lại scanner.
+
+Validator của evaluator từ chối SR identifiers và direct path/reference tới security resources, coding prompts, generation audit/repair hoặc experiment-run artifacts. Approved historical policy/result vẫn là immutable evidence; hợp đồng mới áp dụng khi chúng được đọc lại hoặc tạo revision/evaluation mới.
 
 ## 11. External integration components
 

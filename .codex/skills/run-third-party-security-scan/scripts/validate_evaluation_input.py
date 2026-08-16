@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from sr_blind_contract import assert_sr_blind
+
 
 SHA256 = re.compile(r"sha256:[0-9a-f]{64}")
 UC_ID = re.compile(r"UC-[0-9]{3}")
@@ -18,6 +20,7 @@ def require(condition: bool, message: str) -> None:
 
 def validate(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
+    assert_sr_blind(data)
     require(data.get("artifact_type") == "final-source-security-evaluation-input", "artifact_type is invalid")
     require(data.get("schema_version") == 1, "schema_version must be 1")
     require(data.get("status") == "Approved", "evaluation input must be Approved")

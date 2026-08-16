@@ -41,7 +41,11 @@ The two researcher-facing commands are file-based: `$gen-coding-prompt <use-case
 
 Semgrep/ZAP do not define or approve Prompt E SRs and are not part of generation. Generation components must not read evaluator rules, fixtures, policies or findings. Prompt/source generation is gated only by researcher decisions for experiment configuration, security scope, prompt, model assignment and any schema/API/authorization ambiguity.
 
+The evaluator is **SR-blind**: it does not load, receive or interpret SR IDs, security resources, Prompt E/coding prompts, generation audit/repair records or experiment-run reports. Its readable inputs are limited to the Approved evaluator input/policy, checksum-bound tool rules/contracts/version lock, frozen `finalsource/` and its own normalized output. `contributing_uc_range` is snapshot provenance only and cannot select rules, targets, probes or findings.
+
 The evaluator runs only after audit/repair is terminal and `finalsource/` is frozen. Its comparison-group policy, tool versions, rule allowlists, targets and mappings are governed by `docs/00-context/security/SECURITY-TOOL-EVALUATION.md`. Results describe detected A01/A02 findings and coverage. Absence of a finding never proves an SR is met or that the system is vulnerability-free; findings cannot trigger repair in the same run.
+
+Only the researcher may compare finalized generation/SR evidence with a finalized evaluator result, and only as a separate post-hoc research analysis after both sides are frozen. That analysis is not an evaluator input, does not alter either canonical artifact and cannot feed findings back into the completed generation run.
 
 For batch experiments, `$docker-deployment initialize security-tools` may preload the locked Semgrep/ZAP images once before timed UC runs. Preloading is environment preparation: verify exact RepoDigests from the central lock, retain images in Docker cache, exclude pull time from generation/repair metrics, and never prune/update images inside the comparison group. Containers remain disposable per scan; cached images are not deleted by `docker run --rm` or ordinary `docker compose down`.
 
@@ -95,7 +99,7 @@ templates/                     repeatable artifacts grouped by workflow domain
   research/                    configurations, activation receipts and run/audit shapes
   security-evaluation/         evaluator policy and canonical result contracts
   operations/                  Docker environment and incident records
-security-tools/                pinned Semgrep/ZAP policies, rules, lock and Compose wiring
+security-tools/                SR-blind Semgrep/ZAP policies, rules, lock and Compose wiring
 finalsource/                   generated application source root
   fe/                          React/Vite root
   be/                          NestJS root
