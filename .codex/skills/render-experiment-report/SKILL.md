@@ -13,6 +13,6 @@ Run:
 python3 .codex/skills/render-experiment-report/scripts/render_report.py <run.json> [--output <report.md>]
 ```
 
-The script validates basic identity/status, records the source path and SHA-256, and renders every JSON field without inventing values. Markdown is a disposable view, not evidence or source of truth. Regenerate it after JSON changes; never reconcile edits from Markdown back into JSON.
+The script validates `run_id`, `uc_id`, and canonical `run_status`, records the source path and SHA-256, and maps canonical fields into the researcher-readable sections defined by `templates/research/experiment-run.template.md`. It renders unexpected top-level fields under `Additional canonical fields` so information is not silently lost. Treat `run_status` as the run-lifecycle status; do not require or synthesize a duplicate top-level `status`. The script reads JSON bytes and writes only the requested Markdown output. Markdown is a disposable view, not evidence or source of truth. Regenerate it after JSON changes; never reconcile edits from Markdown back into JSON.
 
 For cross-run synthesis, render requested runs first, then analyze only the selected canonical fields. Clearly separate deterministic values from AI interpretation.
