@@ -81,4 +81,4 @@ This report does not embed Semgrep/ZAP rules, findings or verdicts.
 
 ## Independent evaluator reference
 
-- Evaluation not part of this report. If run later, artifacts belong under `docs/03-audit/security-tools/<UC-ID>/<run-id>/` and must reference this frozen final source hash.
+- Evaluation is not part of this report. A later product-level evaluation of the current frozen `finalsource/` belongs under `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/`; it does not assign scanner output to this UC.

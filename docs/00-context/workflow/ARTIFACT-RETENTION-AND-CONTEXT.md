@@ -18,7 +18,8 @@ Retain the immutable UC, Confirmed experiment configuration, resolved security c
 - `docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md`
 - `docs/02-construction/implementation/<UC-ID>/sub-prompts/repair-NNN.md`
 - `docs/05-experiments/<UC-ID>/<RUN-ID>.json`
-- `docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json`
+- `docs/03-audit/security-tools/finalsource/inputs/<EVALUATION-ID>.json`
+- `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json`
 
 Activation JSON files are receipts, not projections. They contain only identity, source path/checksum, activation timestamp and status. Resolve the selected scope/model tuple from the referenced Confirmed configuration with deterministic tooling; do not duplicate it in the receipt.
 
@@ -27,7 +28,7 @@ Activation JSON files are receipts, not projections. They contain only identity,
 ## On-demand artifacts
 
 - Render `docs/05-experiments/<UC-ID>/<RUN-ID>.md` only when the researcher or reviewer requests a report. It is not a run-finalization requirement and never becomes a second source of truth.
-- Render `docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-report.md` only on request with `$render-security-evaluation`. It is a disposable view of `evaluation-summary.json`, never evaluator evidence or a second source of truth.
+- Render `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-report.md` only on request with `$render-security-evaluation`. It is a disposable view of `evaluation-summary.json`, never evaluator evidence or a second source of truth. Historical per-UC evaluator paths remain read-only evidence.
 - Create detailed UI mapping only when there is a visual inference, mismatch, omission dispute, or reviewer request. Otherwise record dataset/node/checksum, structural coverage, similarity and retained screenshot paths in the canonical run JSON.
 - Retain runtime screenshots only when referenced by a repair or canonical evidence record. Do not retain unreferenced intermediate screenshots.
 

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Optional
 
 from validate_evaluation_policy import validate
+from validate_evaluation_input import validate as validate_input
 
 
 EXCLUDED_PARTS = {"node_modules", "dist", ".env", ".git"}
@@ -77,18 +78,19 @@ def wait_for_url(url: str, timeout_seconds: int = 180) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--uc-id", required=True)
-    parser.add_argument("--run-id", required=True, help="immutable evaluator artifact id")
-    parser.add_argument("--source-run-id", help="frozen generation run id; defaults to --run-id")
-    parser.add_argument("--policy", required=True, type=Path)
-    parser.add_argument("--frozen-source-hash", required=True)
-    parser.add_argument("--repair-status", required=True, choices=("completed", "completed_with_unresolved", "blocked_recorded"))
+    parser.add_argument("--evaluation-input", required=True, type=Path, help="approved product-level final-source evaluation input")
     args = parser.parse_args()
-    source_run_id = args.source_run_id or args.run_id
 
     repo = Path(__file__).resolve().parents[4]
-    policy = validate(args.policy.resolve())
-    output = repo / "docs" / "03-audit" / "security-tools" / args.uc_id / args.run_id
+    evaluation_input_path = args.evaluation_input.resolve()
+    evaluation_input = validate_input(evaluation_input_path)
+    policy_path = (repo / evaluation_input["policy"]["path"]).resolve()
+    if file_hash(policy_path) != evaluation_input["policy"]["checksum"].lower():
+        raise SystemExit("scan error: evaluation input policy checksum does not match")
+    policy = validate(policy_path)
+    if policy["policy_id"] != evaluation_input["policy"]["id"]:
+        raise SystemExit("scan error: evaluation input policy id does not match")
+    output = repo / evaluation_input["output"]["directory"]
     if output.exists() and any(output.iterdir()):
         raise SystemExit(f"scan error: immutable output directory is not empty: {output}")
 
@@ -97,15 +99,15 @@ def main() -> None:
         raise SystemExit(f"scan error: approved tool-version lock checksum does not match {version_lock_path}")
     version_lock = json.loads(version_lock_path.read_text(encoding="utf-8"))
     for tool in ("semgrep", "zap"):
-        policy_path = repo / policy[tool]["policy"]
-        if not policy_path.is_file() or file_hash(policy_path) != policy[tool]["policy_checksum"].lower():
-            raise SystemExit(f"scan error: approved {tool} policy checksum does not match {policy_path}")
+        rule_policy_path = repo / policy[tool]["policy"]
+        if not rule_policy_path.is_file() or file_hash(rule_policy_path) != policy[tool]["policy_checksum"].lower():
+            raise SystemExit(f"scan error: approved {tool} policy checksum does not match {rule_policy_path}")
     if policy["zap"].get("strict_rule_execution", False):
         raise SystemExit("scan error: this runner cannot prove strict ZAP rule execution; use a default-off Automation Framework executor or keep strict_execution=false")
 
     before = tree_hash(repo / "finalsource")
-    if before.lower() != args.frozen_source_hash.lower():
-        raise SystemExit("scan error: current finalsource hash differs from the frozen generation output")
+    if before.lower() != evaluation_input["scope"]["frozen_hash"].lower():
+        raise SystemExit("scan error: current finalsource hash differs from the approved evaluation input")
     started = datetime.now(timezone.utc).astimezone().isoformat()
     temp_context = tempfile.TemporaryDirectory(prefix="security-scan-")
     temporary_output = Path(temp_context.name)
@@ -151,11 +153,12 @@ def main() -> None:
     ended = datetime.now(timezone.utc).astimezone().isoformat()
     manifest = {
         "schema_version": 2,
-        "uc_id": args.uc_id,
-        "run_id": args.run_id,
-        "source_run_id": source_run_id,
+        "evaluation_id": evaluation_input["evaluation_id"],
+        "evaluation_scope": "current_final_source",
+        "source_root": evaluation_input["scope"]["source_root"],
+        "contributing_uc_range": evaluation_input["scope"]["contributing_uc_range"],
+        "tool_contracts": evaluation_input["tools"],
         "evaluation_stage": "independent_final_source",
-        "repair_loop_status": args.repair_status,
         "started_at": started,
         "ended_at": ended,
         "source": {"before_hash": before, "after_hash": after, "unchanged": before == after},
@@ -173,8 +176,8 @@ def main() -> None:
             "dast": {"name": "zap", "image": env["ZAP_IMAGE"], "image_id": image_id(env["ZAP_IMAGE"], env), "exit_code": zap_exit, "status": "completed" if zap_exit in {0, 1, 2} and (temporary_output / "zap.raw.json").exists() else "failed"},
         },
         "policy_ref": {
-            "path": args.policy.resolve().relative_to(repo).as_posix(),
-            "checksum": file_hash(args.policy.resolve()),
+            "path": policy_path.relative_to(repo).as_posix(),
+            "checksum": file_hash(policy_path),
             "id": policy["policy_id"],
         },
         "tool_lock_ref": {
@@ -195,7 +198,7 @@ def main() -> None:
         raise SystemExit(f"scan error: tool execution incomplete; inspect {manifest_path}")
     normalizer = Path(__file__).with_name("normalize_scan_results.py")
     temporary_summary = temporary_output / "evaluation-summary.json"
-    subprocess.run([sys.executable, str(normalizer), "--policy", str(args.policy.resolve()), "--manifest", str(manifest_path), "--semgrep", str(temporary_output / "semgrep.raw.json"), "--zap", str(temporary_output / "zap.raw.json"), "--output", str(temporary_summary)], cwd=repo, check=True)
+    subprocess.run([sys.executable, str(normalizer), "--policy", str(policy_path), "--manifest", str(manifest_path), "--semgrep", str(temporary_output / "semgrep.raw.json"), "--zap", str(temporary_output / "zap.raw.json"), "--output", str(temporary_summary)], cwd=repo, check=True)
     validator = Path(__file__).with_name("validate_evaluation_summary.py")
     subprocess.run([sys.executable, str(validator), str(temporary_summary)], cwd=repo, check=True, stdout=subprocess.DEVNULL)
     output.mkdir(parents=True, exist_ok=False)

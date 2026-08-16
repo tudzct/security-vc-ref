@@ -115,10 +115,11 @@ def main() -> None:
     tools_complete = all(item.get("status") == "completed" for item in manifest.get("tools", {}).values())
     summary = {
         "artifact_type": "security-evaluation-summary",
-        "schema_version": 4,
-        "evaluation_id": manifest["run_id"],
-        "uc_id": manifest["uc_id"],
-        "run_id": manifest["source_run_id"],
+        "schema_version": 5,
+        "evaluation_id": manifest["evaluation_id"],
+        "evaluation_scope": manifest["evaluation_scope"],
+        "source_root": manifest["source_root"],
+        "contributing_uc_range": manifest["contributing_uc_range"],
         "source": {
             "frozen_hash": manifest["source"]["before_hash"],
             "after_hash": manifest["source"]["after_hash"],
@@ -138,7 +139,7 @@ def main() -> None:
         "execution": {
             "started_at": manifest["started_at"],
             "ended_at": manifest["ended_at"],
-            "source_run_status": manifest["repair_loop_status"],
+            "contracts": manifest["tool_contracts"],
             "tools": manifest["tools"],
             "rule_scope": {
                 "semgrep": {"configured": len(policy["semgrep"]["enabled_rule_ids"])},

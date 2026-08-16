@@ -255,10 +255,10 @@ Sau khi generation/audit/repair terminal, canonical metrics nằm ở `docs/05-e
 $render-experiment-report docs/05-experiments/<UC-ID>/<RUN-ID>.json
 ```
 
-Sau khi final source hash đã freeze và policy evaluator được phê duyệt, chạy `$post-repair-security-scan`. Canonical result là `evaluation-summary.json`; xem Markdown bằng:
+Sau khi final source hash đã freeze, policy evaluator và product-level evaluation input được phê duyệt, chạy `$post-repair-security-scan docs/03-audit/security-tools/finalsource/inputs/<EVALUATION-ID>.json`. Canonical result là `evaluation-summary.json`; xem Markdown bằng:
 
 ```text
-$render-security-evaluation docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json
+$render-security-evaluation docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json
 ```
 
 ## 8. Các hành động Codex không được tự làm trong setup

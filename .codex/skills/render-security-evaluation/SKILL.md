@@ -1,11 +1,11 @@
 ---
 name: render-security-evaluation
-description: Render a researcher-readable Markdown report deterministically from a canonical independent security evaluation JSON. Use when a researcher or reviewer asks to view, export, or inspect `evaluation-summary.json`; support historical schema 3 and canonical schema 4 without rerunning Semgrep/ZAP or changing evaluation evidence.
+description: Render a researcher-readable Markdown report deterministically from a canonical independent security evaluation JSON. Use when a researcher or reviewer asks to view, export, or inspect `evaluation-summary.json`; support historical schemas 3/4 and canonical product-level schema 5 without rerunning Semgrep/ZAP or changing evaluation evidence.
 ---
 
 # Render security evaluation
 
-Read `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` and resolve exactly one `docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json`. Do not load raw scanner output, source, generation reports or Docker history unless the researcher separately requests interpretation.
+Read `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` and resolve exactly one `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json`. Historical per-UC schema-3/4 paths remain readable evidence. Do not load raw scanner output, source, generation reports or Docker history unless the researcher separately requests interpretation.
 
 Run:
 

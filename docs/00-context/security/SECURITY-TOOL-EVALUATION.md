@@ -4,9 +4,11 @@
 
 Semgrep and OWASP ZAP are independent evaluators of the frozen final source and isolated runtime. They do not participate in use-case analysis, security-resource generation, coding-prompt generation, source generation, audit, or bug-fixing sub-prompts.
 
-The evaluator answers only this bounded question:
+The evaluator answers only this bounded product-level question:
 
-> What A01:2025 Broken Access Control or A02:2025 Security Misconfiguration findings are detectable in this final source/runtime under the frozen evaluation policy and recorded coverage?
+> What A01:2025 Broken Access Control or A02:2025 Security Misconfiguration findings are detectable in the current frozen `finalsource/` product snapshot and runtime under the frozen evaluation policy and recorded coverage?
+
+The evaluator does not select, interpret or score an individual UC. UC identifiers may appear only as optional source-lineage provenance describing which completed UC range contributed to the current product snapshot.
 
 `no_finding_detected` means no configured rule produced a finding within recorded coverage. It is not a claim that the system is free of A01/A02 vulnerabilities.
 
@@ -24,19 +26,21 @@ After audit/repair reaches a terminal state, freeze the `finalsource/` hash. Onl
 
 ## Frozen evaluation policy
 
-Use one comparison-group policy created from `templates/security-evaluation/security-tool-evaluation-policy.template.json` and stored under:
+Use one product-level policy created from `templates/security-evaluation/security-tool-evaluation-policy.template.json` and stored under:
 
 ```text
 security-tools/evaluation-policies/<POLICY-ID>.json
 ```
 
-The policy contains only A01/A02 evaluator scope, pinned tool/version lock, Semgrep/ZAP policy checksums, enabled rule IDs, classification mappings, target/coverage declarations, and researcher approval. Freeze it before evaluating outputs in a comparison group, but do not expose or link it to generation inputs.
+The policy contains only A01/A02 evaluator scope, research-product identity, pinned tool/version lock, Semgrep/ZAP policy checksums, enabled rule IDs, classification mappings, target/coverage declarations, and researcher approval. Freeze it before evaluating a final-source snapshot, but do not expose or link it to generation inputs.
 
-The same policy revision must be applied to every compared final output. Changing a rule, tool version, target, authentication context, or classification mapping creates a new policy revision and comparison group.
+The same policy revision must be applied to every compared final-source snapshot. Changing a rule, tool version, target, authentication context, or classification mapping creates a new policy revision.
 
-New policies use schema version 2 and keep static evaluator input canonical in one JSON file. `refs` checksum-bind the tool lock and rule policies. `coverage_contract` declares context IDs, target-set IDs, authorization probe IDs, applicability and limitations without storing credentials. Authentication secrets are supplied only through the named runtime environment variables and are never persisted. Historical schema-version-1 policies remain valid evidence.
+New product-level policies use schema version 3 and keep static evaluator input canonical in one JSON file. `refs` checksum-bind the tool lock and rule policies. `coverage_contract` declares context IDs, target-set IDs, authorization probe IDs, applicability and limitations without storing credentials. Authentication secrets are supplied only through the named runtime environment variables and are never persisted. Historical schema-version-1/2 policies remain valid evidence.
 
-The per-evaluation `evaluation-summary.json` references the policy and lock by path, checksum and ID instead of copying their rule lists or declared coverage. It stores only execution facts and observed coverage. This follows the repository's canonical-JSON retention rule and keeps batch artifacts compact.
+Before execution, instantiate and approve `templates/security-evaluation/final-source-security-evaluation-input.template.json`. It binds one immutable evaluation ID, the current `finalsource/` hash, the product-level policy, both enabled tools and the canonical output path. Semgrep and ZAP adapter contracts are defined by their respective input/output templates in the same directory. Native/raw tool output and normalized per-tool adapter output are ephemeral; `evaluation-summary.json` is the only persisted evaluator result.
+
+The per-evaluation `evaluation-summary.json` references the policy and lock by path, checksum and ID instead of copying their rule lists or declared coverage. It stores only product-level execution facts and observed coverage. This follows the repository's canonical-JSON retention rule and keeps artifacts compact.
 
 ## Result semantics
 
@@ -69,8 +73,9 @@ Automated scanners cannot establish complete absence of broken access control or
 ## Canonical artifacts and batch use
 
 - Input policy: `security-tools/evaluation-policies/<POLICY-ID>.json`, created from `templates/security-evaluation/security-tool-evaluation-policy.template.json`.
-- Output: only `docs/03-audit/security-tools/<UC-ID>/<evaluation-id>/evaluation-summary.json`, shaped by `templates/security-evaluation/security-tool-evaluation-summary.schema.json`.
+- Approved run input: `docs/03-audit/security-tools/finalsource/inputs/<evaluation-id>.json`, instantiated from `templates/security-evaluation/final-source-security-evaluation-input.template.json`.
+- Output: only `docs/03-audit/security-tools/finalsource/<evaluation-id>/evaluation-summary.json`, shaped by `templates/security-evaluation/security-tool-evaluation-summary.schema.json`.
 - On-demand view: `$render-security-evaluation <evaluation-summary.json>` creates `evaluation-report.md` beside the canonical JSON without rerunning tools or changing evidence.
 - Raw Semgrep/ZAP reports, tokens, cookies and complete execution logs are temporary and deleted after normalization.
-- A batch may run after all generation runs terminate only when each exact frozen source snapshot remains recoverable; a hash alone cannot reconstruct overwritten `finalsource/`.
-- Re-evaluating a frozen run under a new policy creates a new immutable evaluation ID and preserves every earlier result.
+- A new evaluation may run after generation terminates and the exact current `finalsource/` hash is approved. A hash alone cannot reconstruct an overwritten historical snapshot.
+- Re-evaluating a recoverable frozen final-source snapshot under a new policy creates a new immutable evaluation ID and preserves every earlier result.

@@ -27,7 +27,7 @@ def table(headers: list[str], rows: list[list]) -> list[str]:
     return lines + [""]
 
 
-def render_v4(data: dict) -> list[str]:
+def render_v5(data: dict) -> list[str]:
     result = data["result"]
     source = data["source"]
     refs = data["refs"]
@@ -40,6 +40,9 @@ def render_v4(data: dict) -> list[str]:
         bullet("A01", result.get("by_category", {}).get("A01", 0)),
         bullet("A02", result.get("by_category", {}).get("A02", 0)), "",
         "## Source integrity", "",
+        bullet("Evaluation scope", data["evaluation_scope"]),
+        bullet("Source root", data["source_root"]),
+        bullet("Contributing UC range", f"{data['contributing_uc_range']['from']} → {data['contributing_uc_range']['to']}"),
         bullet("Frozen hash", source["frozen_hash"]),
         bullet("After hash", source["after_hash"]),
         bullet("Unchanged", source["unchanged"]), "",
@@ -116,12 +119,18 @@ def main() -> None:
     raw = args.input.read_bytes()
     data = json.loads(raw)
     schema = data.get("schema_version")
-    if data.get("artifact_type") == "security-evaluation-summary" and schema == 4:
+    if data.get("artifact_type") == "security-evaluation-summary" and schema == 5:
+        for required in ("evaluation_id", "evaluation_scope", "source_root", "contributing_uc_range", "source", "refs", "result"):
+            if required not in data:
+                raise SystemExit(f"missing required field: {required}")
+        evaluation_id = data["evaluation_id"]
+        body = render_v5(data)
+    elif data.get("artifact_type") == "security-evaluation-summary" and schema == 4:
         for required in ("evaluation_id", "uc_id", "run_id", "source", "refs", "result"):
             if required not in data:
                 raise SystemExit(f"missing required field: {required}")
         evaluation_id = data["evaluation_id"]
-        body = render_v4(data)
+        body = render_v5({**data, "evaluation_scope": "historical_per_uc_final_source", "source_root": "finalsource/", "contributing_uc_range": {"from": data["uc_id"], "to": data["uc_id"]}})
     elif str(schema).startswith("3") and data.get("evaluation_type") == "independent_final_source_security_tool_evaluation":
         evaluation_id = data.get("run", {}).get("run_id")
         if not evaluation_id:

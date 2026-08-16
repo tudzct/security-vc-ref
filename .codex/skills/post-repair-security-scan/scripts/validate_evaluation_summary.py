@@ -20,9 +20,14 @@ def require(condition: bool, message: str) -> None:
 def validate(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     require(data.get("artifact_type") == "security-evaluation-summary", "artifact_type is invalid")
-    require(data.get("schema_version") == 4, "schema_version must be 4")
-    for field in ("evaluation_id", "uc_id", "run_id"):
+    require(data.get("schema_version") == 5, "schema_version must be 5")
+    for field in ("evaluation_id",):
         require(isinstance(data.get(field), str) and bool(data[field]), f"{field} is required")
+    require(data.get("evaluation_scope") == "current_final_source", "evaluation_scope must be current_final_source")
+    require(data.get("source_root") == "finalsource/", "source_root must be finalsource/")
+    uc_range = data.get("contributing_uc_range", {})
+    for field in ("from", "to"):
+        require(isinstance(uc_range.get(field), str) and re.fullmatch(r"UC-[0-9]{3}", uc_range[field]) is not None, f"contributing_uc_range.{field} is invalid")
     source = data.get("source", {})
     for field in ("frozen_hash", "after_hash"):
         require(isinstance(source.get(field), str) and SHA256.fullmatch(source[field]) is not None, f"source.{field} is invalid")

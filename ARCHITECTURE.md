@@ -311,7 +311,7 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 **Vai trò:** sau khi generation/audit/repair terminal và final source hash đã freeze, xác minh policy/lock, dựng runtime cô lập, chạy Semgrep/ZAP read-only và chuẩn hóa A01/A02 findings cùng observed coverage.
 
-**Canonical output:** `docs/03-audit/security-tools/<UC-ID>/<EVALUATION-ID>/evaluation-summary.json`. Finding không quay lại repair loop trong cùng run; raw scanner output và secrets không được giữ sau normalization.
+**Canonical input/output:** một Approved product-level input dưới `docs/03-audit/security-tools/finalsource/inputs/` điều phối Semgrep và ZAP; canonical output là `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json`. Evaluator kiểm tra snapshot `finalsource/` hiện tại, không gắn finding với một UC. Finding không quay lại repair loop; raw scanner output và secrets không được giữ sau normalization.
 
 ### 6.11 Report renderers
 
@@ -437,7 +437,7 @@ Nếu business requirement xung đột security policy hoặc còn mơ hồ ở 
 
 ## 10. Independent security evaluation architecture
 
-Prompt E SRs là generation controls, không phải scanner rules. Sau khi generation/audit/repair kết thúc, `finalsource/` được hash và evaluator độc lập chạy cùng một frozen comparison-group policy cho mọi output.
+Prompt E SRs là generation controls, không phải scanner rules. Sau khi generation/audit/repair kết thúc, snapshot `finalsource/` hiện tại được hash và evaluator độc lập chạy bằng product-level policy đã freeze.
 
 Evaluator báo `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed`, tổng hợp riêng A01/A02 và luôn kèm coverage. Automated normalization không tự xác nhận finding, không gán SR `met/unmet`, và không suy diễn `no finding = secure`.
 

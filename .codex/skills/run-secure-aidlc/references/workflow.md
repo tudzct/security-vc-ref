@@ -6,7 +6,7 @@
 | 2. Prompt | use-case path + Confirmed unified configuration | security activation JSON + security resource JSON + `*-security-coding-prompt.md` | approve prompt |
 | 3. Run activation + code | approved prompt + `run-activation.json` | `finalsource/fe` and/or `finalsource/be` | activate configured run, then inspect generated result |
 | 4. Audit/repair | source + telemetry/evidence | canonical experiment JSON + optional sub-prompts | supply missing manual estimates/decisions |
-| Separate evaluator | frozen final source + Approved comparison-group policy | A01/A02 findings and coverage | triage findings; never feed them back into the completed generation run |
+| Separate evaluator | current frozen final source + Approved product-level policy/input | shared Semgrep/ZAP A01/A02 findings and coverage | triage findings; never feed them back into a completed generation run |
 
 There are only two researcher-facing commands:
 

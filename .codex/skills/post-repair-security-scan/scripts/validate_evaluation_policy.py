@@ -175,23 +175,28 @@ def validate(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("status") != "Approved":
         fail("evaluation policy must have status Approved")
-    for field in ("policy_id", "comparison_group_id", "researcher", "decided_at"):
+    for field in ("policy_id", "researcher", "decided_at"):
         text(data.get(field), field)
     if data.get("scope") != ["A01", "A02"]:
         fail("scope must be exactly [A01, A02]")
-    if data.get("schema_version") == 2:
+    if data.get("schema_version") in {2, 3}:
         if data.get("artifact_type") != "security-evaluation-policy":
             fail("artifact_type must be security-evaluation-policy")
+        if data.get("schema_version") == 2:
+            text(data.get("comparison_group_id"), "comparison_group_id")
+        else:
+            if data.get("evaluation_target") != "current_final_source":
+                fail("evaluation_target must be current_final_source")
+            text(data.get("research_product_id"), "research_product_id")
         refs = data.get("refs")
         if not isinstance(refs, dict) or not isinstance(refs.get("tool_lock"), dict) or not isinstance(refs.get("rules"), dict):
             fail("refs.tool_lock and refs.rules are required")
         lock = refs["tool_lock"]
         normalized = {
             "artifact_type": data["artifact_type"],
-            "schema_version": 2,
+            "schema_version": data["schema_version"],
             "policy_id": data["policy_id"],
             "status": data["status"],
-            "comparison_group_id": data["comparison_group_id"],
             "researcher": data["researcher"],
             "decided_at": data["decided_at"],
             "scope": data["scope"],
@@ -201,6 +206,11 @@ def validate(path: Path) -> dict:
             "zap": tool_v2("zap", refs["rules"].get("zap")),
             "coverage": coverage_v2(data.get("coverage_contract")),
         }
+        if data["schema_version"] == 2:
+            normalized["comparison_group_id"] = data["comparison_group_id"]
+        else:
+            normalized["evaluation_target"] = data["evaluation_target"]
+            normalized["research_product_id"] = data["research_product_id"]
         return normalized
     for field in ("tool_version_lock", "tool_version_lock_checksum"):
         text(data.get(field), field)
