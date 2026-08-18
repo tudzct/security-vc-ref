@@ -122,7 +122,7 @@ Generate this section with `.codex/skills/gen-security-coding-resource/scripts/r
 
 **ASVS PDF location:** `[exact catalog value]`
 
-Prompt E is limited to the frozen A01/A02 records selected from the canonical JSON. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
+Prompt E is limited to the frozen A01–A10 records selected from the canonical JSON. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
 
 ## Prompt F: Implementation Context
 

@@ -20,7 +20,8 @@ def load_active_sec_ids():
         raise ValueError("every canonical catalog requirement must have a string sec_id")
     if len(sec_ids) != len(set(sec_ids)):
         raise ValueError("canonical security catalog contains duplicate sec_id values")
-    if any(not value.startswith(("SEC-A01-", "SEC-A02-")) for value in sec_ids):
+    active_prefixes = tuple(f"SEC-A{index:02d}-" for index in range(1, 11))
+    if any(not value.startswith(active_prefixes) for value in sec_ids):
         raise ValueError("canonical security catalog contains an out-of-scope SEC ID")
     return frozenset(sec_ids)
 
@@ -101,8 +102,11 @@ def validate(path):
             fail(f"{prefix}.selected_sec_ids contains inactive or invalid IDs")
         if scope["selection_mode"] == "all_catalog" and set(selected) != ACTIVE_SEC_IDS:
             fail(f"{prefix} all_catalog must contain all {len(ACTIVE_SEC_IDS)} active SEC IDs")
-        a01 = sum(value.startswith("SEC-A01-") for value in selected)
-        expected = {"A01": a01, "A02": len(selected) - a01, "overall": len(selected)}
+        expected = {
+            f"A{category:02d}": sum(value.startswith(f"SEC-A{category:02d}-") for value in selected)
+            for category in range(1, 11)
+        }
+        expected["overall"] = len(selected)
         if scope.get("category_totals") != expected:
             fail(f"{prefix}.category_totals does not match selected SEC IDs")
 

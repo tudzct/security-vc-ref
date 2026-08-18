@@ -128,7 +128,11 @@ def main(path_string):
     security["acceptance_percent"] = None if not security_total or security_met is None else round(security_met / security_total * 100, 2)
 
     categories = security.setdefault("categories", {})
-    allowed_categories = ("A01", "A02") if protocol_version in {2, 3} else ("A01", "A02", "A03")
+    allowed_categories = (
+        tuple(f"A{index:02d}" for index in range(1, 11))
+        if protocol_version == 3
+        else (("A01", "A02") if protocol_version == 2 else ("A01", "A02", "A03"))
+    )
     unexpected = set(categories) - set(allowed_categories)
     if unexpected:
         raise ValueError(f"security categories outside research scope: {sorted(unexpected)}")

@@ -15,7 +15,7 @@ $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
 Với run mới, researcher có thể khai báo toàn bộ security scope, model, replicate, run order và audit protocol một lần trong unified experiment configuration theo `gates/EXPERIMENT-CONFIGURATION-GATE.md`. Trước khi sinh artifact, Codex kích hoạt security scope của UC và yêu cầu đúng một mode:
 
 - `researcher_selected`: researcher cung cấp danh sách SEC ID chính xác.
-- `all_catalog`: lấy đủ 48 SEC đang hoạt động, với A01=22 và A02=26.
+- `all_catalog`: lấy đủ 50 SEC đang hoạt động, với 5 SEC cho mỗi category A01–A10.
 
 Lưu receipt tại `docs/02-construction/implementation/<UC-ID>/security-scope-activation.json`; receipt tham chiếu checksum configuration và scope được resolve trực tiếp từ configuration.
 

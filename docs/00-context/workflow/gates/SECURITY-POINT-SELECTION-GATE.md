@@ -4,10 +4,10 @@ Run this logical gate before generating a security resource or security coding p
 
 ## Modes
 
-- `researcher_selected`: require at least one valid unique A01/A02 SEC ID and preserve the exact list. Unselected items are excluded by researcher selection.
-- `all_catalog`: require all 48 active SEC IDs and totals A01=22, A02=26, overall=48. Do not omit an item because it appears inapplicable or invent behavior to make it applicable.
+- `researcher_selected`: require at least one valid unique A01–A10 SEC ID and preserve the exact list. Unselected items are excluded by researcher selection.
+- `all_catalog`: require all 50 active SEC IDs and totals A01=5, A02=5, A03=5, A04=5, A05=5, A06=5, A07=5, A08=5, A09=5, A10=5, overall=50. Do not omit an item because it appears inapplicable or invent behavior to make it applicable.
 
-Reject A03 IDs for new runs, missing researcher identity/time/mode/IDs, duplicates and inconsistent totals. Never aggregate different selection modes as one group unless selection mode is an explicit independent variable.
+Reject IDs outside A01–A10 for new runs, missing researcher identity/time/mode/IDs, duplicates and inconsistent totals. Never aggregate different selection modes as one group unless selection mode is an explicit independent variable.
 
 ## Persistent receipt
 

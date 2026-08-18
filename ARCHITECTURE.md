@@ -17,7 +17,7 @@ Hệ thống chuyển một use case thành:
 ### Baseline và biến can thiệp
 
 - **Baseline:** `resource/TechnicalReport.pdf` cung cấp nội dung chức năng cho Prompt A–D: backend/API, frontend/UI, integration/flow, validation/error handling.
-- **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các control active A01/A02. A03 chỉ còn là phạm vi lịch sử, không được chọn cho run mới.
+- **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các control active A01–A10 từ canonical generation catalog.
 - **Thành phần bị loại:** `Prompt E: Business Rules Compliance` trong `resource/BUSINESS_PROMPT_TEMPLATE.docx` của bên tham khảo không được sử dụng và không được thay bằng một business-requirement prompt khác.
 - **Không có business correctness metrics:** TechnicalReport/use case chỉ cung cấp baseline để sinh source. Metrics đếm kết quả chỉ áp dụng cho Prompt E Security Requirements.
 
@@ -40,8 +40,7 @@ Thiết kế này giúp một lần thực nghiệm có thể được kiểm tr
 
 Run mới chỉ đưa hai nhóm sau của OWASP Top 10:2025 vào mẫu số thực nghiệm:
 
-- `A01:2025` — Broken Access Control.
-- `A02:2025` — Security Misconfiguration.
+- `A01:2025`–`A10:2025` — 50 tiêu chí generation, 5 tiêu chí cho mỗi category.
 
 Các dòng A03 được giữ để diễn giải artifact lịch sử nhưng không được chọn cho run mới.
 
@@ -188,8 +187,8 @@ docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 **Xử lý:**
 
 - Phân tích asset, actor, trust boundary, entry point, ownership, configuration và dependency change.
-- Xét đúng active A01/A02 SEC theo mode `researcher_selected` hoặc `all_catalog`; không tự thay đổi danh sách researcher đã chọn.
-- Sinh ID dạng `SR-<UC>-A01-NN` hoặc `SR-<UC>-A02-NN`.
+- Xét đúng active A01–A10 SEC theo mode `researcher_selected` hoặc `all_catalog`; không tự thay đổi danh sách researcher đã chọn.
+- Sinh ID dạng `SR-<UC>-Axx-NN` từ SEC ID đã chọn.
 - Ánh xạ SR với AC/BR, layer chịu ảnh hưởng và bằng chứng cần quan sát.
 - Khóa danh sách SR và tổng điểm trước khi source generation.
 - Không đọc hoặc ghi evaluator rules, mapping, fixture, policy hay findings.
@@ -284,7 +283,7 @@ Security Requirement
 **Nhóm metrics:**
 
 1. Model configuration: generation/audit/repair model ID, snapshot, reasoning settings, replicate và run order.
-2. Security: tổng điểm, đạt, bị sót và chưa đánh giá của active A01/A02.
+2. Security: tổng điểm, đạt, bị sót và chưa đánh giá của active A01–A10.
 3. Efficiency: thời gian và token lần đầu/các sub-prompt/toàn UC.
 4. Manual baseline: ba ước lượng độc lập của chuyên gia.
 5. Supporting metadata: UI accuracy, flow accuracy và UC complexity.
@@ -422,7 +421,7 @@ Security coding prompt là hợp đồng trung gian giữa requirement và sourc
 | B | TechnicalReport baseline: frontend UI, Figma scope, component và interaction state |
 | C | TechnicalReport baseline: frontend logic, API integration, state và navigation |
 | D | TechnicalReport baseline: validation, loading, exception và safe error handling |
-| E | Frozen active A01/A02 Security Requirements theo `format_security` |
+| E | Frozen active A01–A10 Security Requirements theo `format_security` |
 | F | Project context, artifact provenance, ưu tiên và giới hạn sinh code |
 
 Thứ tự ưu tiên khi có xung đột:
@@ -566,7 +565,7 @@ sequenceDiagram
     Researcher->>Prompt: $gen-coding-prompt uc-file.md
     Prompt->>Config: validate configuration + activate logical gate 1
     Config-->>Security: resolve researcher_selected hoặc all_catalog scope
-    Prompt->>Security: derive frozen active A01/A02 controls
+    Prompt->>Security: derive frozen active A01–A10 controls
     Security-->>Prompt: frozen SR resource, no tool linkage
     Prompt-->>Researcher: Draft Prompt A-F paths
     Researcher->>Researcher: review business, Prompt E and denominator
@@ -608,7 +607,7 @@ sequenceDiagram
 | Backend-authoritative access control | Không nhầm frontend guard với bảo mật thực tế |
 | Minimal repair prompt | Không phá nghiệp vụ đúng khi sửa một lỗi |
 | Immutable first-pass record | Bảo toàn dữ liệu phục vụ nghiên cứu |
-| Deterministic calculator | Kiểm tra số học và giới hạn active A01/A02 |
+| Deterministic calculator | Kiểm tra số học và giới hạn active A01–A10 |
 | Explicit null/unknown | Không bịa token, thời gian hoặc bằng chứng |
 | No test-case generation | Giữ đúng phạm vi phương pháp nghiên cứu |
 
@@ -644,7 +643,7 @@ Một run có thể được rà soát từ:
 - Kết quả source có thể thay đổi theo model, phiên bản và sampling parameters.
 - Token/time có thể là `null` nếu nền tảng không cung cấp telemetry.
 - Code review/build/SCA evidence không chứng minh phần mềm không còn mọi lỗ hổng.
-- OWASP Top 10 là awareness baseline; run mới chỉ operationalize A01/A02, không tuyên bố coverage bảo mật toàn diện.
+- Generation run operationalize 50 tiêu chí A01–A10 đã đóng băng; không tuyên bố coverage bảo mật toàn diện. Independent evaluator vẫn có scope riêng theo policy đã phê duyệt.
 - UI accuracy phụ thuộc khả năng truy cập đúng Figma node.
 - Manual estimate cần ba chuyên gia cung cấp độc lập; AI không tự tạo các giá trị này.
 

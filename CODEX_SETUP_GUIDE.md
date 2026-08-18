@@ -94,7 +94,7 @@ Tiêu chí:
 
 Sau đó xác nhận:
 
-- Phạm vi run mới chỉ gồm A01:2025 và A02:2025; A03 chỉ còn là lịch sử cho artifact cũ.
+- Phạm vi generation của run mới gồm A01:2025–A10:2025, với 5 SEC cho mỗi category trong canonical catalog.
 - Không sinh hoặc chạy test/test case.
 - Source chỉ được triển khai vào `finalsource/fe` và `finalsource/be`.
 - 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.

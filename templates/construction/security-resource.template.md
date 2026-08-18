@@ -15,7 +15,7 @@ experiment_configuration_checksum: sha256:<checksum>
 
 ## Security Requirements
 
-Project every gate-selected requirement exactly from the canonical JSON. In `all_catalog` mode this means all 48 active A01/A02 SEC. Do not rewrite, specialize or invent SR content.
+Project every gate-selected requirement exactly from the canonical JSON. In `all_catalog` mode this means all 50 active A01–A10 SEC. Do not rewrite, specialize or invent SR content.
 
 ### Security Requirement: [exact security_point_name]
 
@@ -48,7 +48,7 @@ Freeze this table before source generation. One selected SEC instantiated as an 
 | SEC ID | Exclusion basis / applicability note |
 |---|---|
 
-In `researcher_selected` mode, record every unselected active A01/A02 SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
+In `researcher_selected` mode, record every unselected active A01–A10 SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
 
 ## Residual risk and decisions
 

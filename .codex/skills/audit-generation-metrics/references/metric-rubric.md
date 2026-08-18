@@ -6,7 +6,7 @@ Treat model choice as an independent variable. Validate `run-activation.json`, t
 
 ## Atomic security requirements
 
-Read only the canonical machine catalog at `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` for SEC data. `OWASP-2025-SECURITY-SCORING.md` is a researcher-facing projection and must not be parsed as catalog input. New runs cover only A01:2025 and A02:2025. The approved pre-generation SR list is the frozen denominator; A03 artifacts are historical only.
+Read only the canonical machine catalog at `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` for SEC data. `OWASP-2025-SECURITY-SCORING.md` is a researcher-facing projection and must not be parsed as catalog input. New runs cover A01:2025 through A10:2025. The approved pre-generation SR list is the frozen denominator.
 
 - Each selected SR is one point; no weights or partial points.
 - Met: the final repaired source has complete, mutually consistent code/configuration/build/runtime evidence for the SR's applicable condition.

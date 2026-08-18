@@ -51,8 +51,7 @@ Frozen final-source snapshot → Approved policy → Semgrep/ZAP
 
 Phạm vi bảo mật của thực nghiệm chỉ gồm:
 
-- A01:2025 — Broken Access Control.
-- A02:2025 — Security Misconfiguration.
+- A01:2025–A10:2025 — 50 tiêu chí generation, 5 tiêu chí cho mỗi category.
 - A03:2025 chỉ được giữ để đọc artifact lịch sử; không được chọn cho run mới.
 
 Không sinh hoặc chạy test case trong toàn bộ quy trình.
@@ -62,7 +61,7 @@ Không sinh hoặc chạy test case trong toàn bộ quy trình.
 | Đường dẫn | Mục đích |
 |---|---|
 | `docs/01-inception/use-cases/` | Chứa use case do người nghiên cứu cung cấp |
-| `docs/02-construction/security-resources/` | Yêu cầu bảo mật nguyên tử active A01/A02 của từng UC; A03 chỉ tồn tại trong artifact lịch sử |
+| `docs/02-construction/security-resources/` | Yêu cầu bảo mật nguyên tử active A01–A10 của từng UC |
 | `docs/02-construction/coding-prompts/` | Security coding prompt hoàn chỉnh, gồm Prompt A–F |
 | `docs/02-construction/implementation/` | Gate decisions, schema/model decisions, generation state và bug-fixing sub-prompt |
 | `finalsource/fe/` | Mã nguồn frontend cuối cùng |
@@ -139,7 +138,7 @@ Skill sẽ tự động:
 1. Đọc use case, `PROJECT_CONTEXT.md`, quy tắc dự án và technical stack.
 2. Đọc đúng Figma/Google Sheets được tham chiếu nếu có.
 3. Tạo hoặc đọc unified experiment configuration chứa researcher, security scope, audit protocol và các run assignment; researcher chỉ cần nhập các quyết định này một lần.
-4. Kích hoạt logical gate 1 bằng receipt `security-scope-activation.json`; scope A01/A02 được resolve từ Confirmed configuration. Bước này chưa cho phép sửa source.
+4. Kích hoạt logical gate 1 bằng receipt `security-scope-activation.json`; scope A01–A10 được resolve từ Confirmed configuration. Bước này chưa cho phép sửa source.
 5. Sinh security resource theo `format_security`.
 6. Sinh security coding prompt mà không đọc hoặc tham chiếu Semgrep/ZAP rule, mapping, fixture, policy hay finding, gồm:
    - Prompt A — Backend API.
@@ -175,7 +174,7 @@ Tool báo `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_find
 
 - Prompt A-D có giữ đúng nghiệp vụ và contract trong UC/Technical Report không.
 - Prompt A–D có đúng API, UI và flow không.
-- Prompt E chỉ chứa active A01/A02 SR đã được đóng băng và không chứa evaluator rule IDs.
+- Prompt E chỉ chứa active A01–A10 SR đã được đóng băng và không chứa evaluator rule IDs.
 - Mỗi Security Requirement có SR ID, canonical SEC ID, source mapping/link, 1 điểm và tiêu chí đánh giá rõ ràng.
 - Các yêu cầu không áp dụng có lý do `not_applicable` hợp lý.
 - Tổng điểm bảo mật đã được khóa trước khi sinh code.
@@ -426,7 +425,7 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 - [ ] Prompt A-D giữ đúng nội dung UC/Technical Report và mọi ambiguity quan trọng đã được ghi trong artifact sinh ra.
 - [ ] Figma/Sheet có URL và phạm vi cụ thể nếu được sử dụng.
 - [ ] Đã chạy `$gen-coding-prompt`.
-- [ ] Đã kiểm tra security resource, Prompt A–F và tổng điểm active A01/A02.
+- [ ] Đã kiểm tra security resource, Prompt A–F và tổng điểm active A01–A10.
 - [ ] Security coding prompt đã chuyển thành `Approved`.
 - [ ] Đã chạy `$gen-source-code`.
 - [ ] Source chỉ xuất hiện trong `finalsource/`.
