@@ -44,9 +44,7 @@ Sau khi nhà nghiên cứu xem và đặt prompt ở trạng thái `Approved`, `
 
 ### 4. Audit và bug-fixing sub-prompt - vòng lặp hiệu chỉnh
 
-`$audit-generation-metrics` lưu telemetry sinh code, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC và từng repair iteration. Khi có lỗi có bằng chứng từ generation audit, hệ thống gọi `$bug-fixing-sub-prompt`, sửa tối thiểu rồi ghi telemetry lại. Không tạo business-correctness metrics và không dùng scanner finding làm repair input.
-
-SAST/DAST của bên thứ ba thuộc pipeline evaluator độc lập, không thuộc AI-DLC sinh source. Chúng chỉ chạy read-only sau khi repair loop kết thúc và final source được đóng băng. Kết quả là báo cáo finding/coverage A01/A02 riêng, không phải input cho audit/repair và không được suy diễn `no finding = secure`. Một nghiên cứu remediation sau đó phải là run riêng do researcher phê duyệt.
+`$audit-generation-metrics` lưu telemetry sinh code, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC, từng repair iteration và đúng một source-based assessment cho mỗi frozen Prompt E SR. Khi có lỗi có bằng chứng từ generation audit, hệ thống gọi `$bug-fixing-sub-prompt`, sửa tối thiểu rồi ghi telemetry và assessment lại. Không tạo business-correctness metrics.
 
 ## Các điểm nhà nghiên cứu cần quyết định
 

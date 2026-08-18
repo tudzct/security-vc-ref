@@ -1,6 +1,6 @@
 ---
 name: docker-deployment
-description: Review whether a research environment can install and run Docker, prepare and preflight locked Semgrep/ZAP images before experiments, initialize local FE/BE/MySQL configuration, run Compose when explicitly authorized, diagnose deployment failures, and persist sanitized environment history. Use for setup review, experiment-batch security-tool readiness, Docker installation, project startup, health checks, deployment troubleshooting, or resuming a failed deployment; do not use to generate features or tests.
+description: Review whether a research environment can install and run Docker, initialize local FE/BE/MySQL configuration, run Compose when explicitly authorized, diagnose deployment failures, and persist sanitized environment history. Use for setup review, Docker installation, project startup, health checks, deployment troubleshooting, or resuming a failed deployment; do not use to generate features or tests.
 ---
 
 # Guide Docker Deployment
@@ -10,8 +10,7 @@ Always read `AGENTS.md`, the artifact/context policy, `finalsource/compose.yaml`
 ## Select the mode
 
 - `review`: run read-only environment/repository checks and report `PASS`, `WARN` or `BLOCKED`. Do not install, configure, build or start anything.
-- `initialize`: after researcher authorization, create missing local configuration from committed examples, validate presence/format without exposing values, and provide the researcher with exact next steps. When the researcher requests `initialize security-tools` or batch-experiment preparation, also preload and digest-verify the centrally locked Semgrep/ZAP images without starting scan/application containers.
-- `preflight security-tools`: after preload and researcher authorization, execute isolated readiness probes for the exact locked Semgrep/ZAP images and Compose security profile without scanning `finalsource/` or persisting raw output.
+- `initialize`: after researcher authorization, create missing local FE/BE/MySQL configuration from committed examples, validate presence/format without exposing values, and provide the researcher with exact next steps.
 - `run`: after researcher authorization and valid configuration, build/start Compose, inspect service health and verify UI/API evidence.
 - `troubleshoot`: inspect sanitized evidence, match prior incident fingerprints, make only deployment/config/source fixes explicitly authorized by the request, rerun the smallest relevant check and record the outcome.
 
@@ -32,18 +31,6 @@ If the request is ambiguous, begin with `review`. Ask before the first package i
 3. Confirm `finalsource/.env` is ignored and not tracked. Stop if a secret-bearing file is tracked.
 4. Validate Compose interpolation with the env file. Do not start containers in initialize mode unless the researcher also requested `run`.
 5. Explain that the mandatory Docker runtime uses only `finalsource/.env`. Do not create or use per-app env files or native Node.js/MySQL commands as a fallback; they must not override Compose networking.
-6. For optional security-tool preload, require explicit authorization before the first pull. Run `.codex/skills/docker-deployment/scripts/preload_security_tools.sh <repository-root>`. It must read tag and RepoDigest only from `security-tools/tool-versions.lock.json`, fail on any mismatch, retain verified images in Docker cache, and never start a scan or application container.
-7. Record preload as environment preparation. Do not include pull time in generation/repair metrics. Do not delete/prune verified images between UC runs in the same comparison group.
-
-## Preflight security tools
-
-1. Run `.codex/skills/docker-deployment/scripts/verify_security_tools_ready.sh <repository-root>` after preload and before the first timed experiment in a batch.
-2. Treat preflight as environment preparation, never generation, repair, functional testing or security evaluation.
-3. Require all checks to pass: daemon, env/Compose interpolation, locked RepoDigests, read-only container startup, writable temporary paths, Semgrep policy execution, minimal ZAP API-scan startup/reporting, and unchanged `finalsource/`.
-4. Use only synthetic source and an empty synthetic OpenAPI document under a disposable temporary directory. Never scan application source and never create findings during preflight.
-5. Persist the latest sanitized PASS/BLOCKED state in `environment-current.json`. Raw reports, execution logs and temporary files must be deleted automatically.
-6. A BLOCKED result prevents experiment start. Fix evaluator infrastructure, approve any required lock/policy revision, and rerun preflight until PASS.
-
 ## Run and verify
 
 1. Use the explicit root command from `references/project-runbook.md`; never depend on the current directory implicitly.
@@ -66,6 +53,5 @@ If the request is ambiguous, begin with `review`. Ask before the first package i
 - Do not edit immutable `docs/01-inception/use-cases/uc-*.md` files.
 - Do not commit `.env`, credentials, raw sensitive logs or connector secrets.
 - Do not claim security-requirement compliance from successful deployment; security conclusions require the audit workflow.
-- Do not update a tag/digest inside an active comparison group. Any tool image change requires a new lock ID, researcher approval and comparison group.
 - Keep canonical current state and indexed incident evidence in `docs/03-audit/docker-deployment/`. Preserve legacy Markdown history without reading it by default.
 - Persist only command identifier, exit code, timestamp, tool version, source hash and a bounded relevant error excerpt; never persist successful raw transcripts or complete build logs.

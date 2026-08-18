@@ -1,6 +1,6 @@
 ---
 name: audit-generation-metrics
-description: Record generation and repair telemetry plus model, time, token, manual, UI, flow and complexity metadata independently of Semgrep/ZAP. Use after source generation and every repair; do not consume security-tool findings or generate functional test cases/business-correctness metrics.
+description: Record source-based security-requirement results plus generation and repair telemetry, model, time, token, manual, UI, flow and complexity metadata. Use after source generation and every repair; do not generate functional test cases or business-correctness metrics.
 ---
 
 # Audit Generation Metrics
@@ -18,13 +18,13 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONT
    For generated FE/BE, enumerate every immutable-UC trigger, transition, backend decision, success postcondition and exception checkpoint. Do not mark a route as satisfying a trigger when the UC requires a visible control on another page. When a UC checkpoint has no Figma component/frame, audit the AI's smallest token-consistent visual inference rather than requiring a UI-mapping approval; require researcher QA only for a material behavioral, authorization, API or schema conflict. Before terminal finalization, require post-generation Docker evidence built from current source for all evaluable checkpoints; an unapplied migration, missing runtime account/precondition or stale image must remain a blocker rather than receiving assumed flow credit. Every post-generation correction is a separately timed/counted repair sub-prompt.
 7. Score UC complexity before observing outcome where possible. Capture three manual estimates independently; do not average estimates that have not been supplied by experts.
 8. Read `docs/00-context/workflow/gates/SECURITY-POINT-SELECTION-GATE.md`, the persisted selection artifact and the canonical `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json`. Do not use the researcher-facing Markdown projection as machine input. Verify the active A01–A10 selection mode, IDs and totals match Prompt E; each SR is one point. Reject IDs outside A01–A10 for new runs. Do not add requirements after seeing the generated result.
-9. Use source/configuration/build/runtime review to identify evidenced repair candidates and record Prompt E traceability without consuming Semgrep/ZAP policies or findings.
-10. Finalize generation/repair metrics when the repair loop terminates and record the frozen final source hash. Do not wait for, embed, or calculate results from the independent security-tool evaluator.
+9. Assign every frozen Prompt E SR exactly one source-based status from `references/metric-rubric.md`: `met`, `unmet`, or `not_evaluable`. Record the SR ID, catalog SEC ID, category, specific source/configuration/build/runtime evidence, and rationale. An applicable `unmet` result is an evidenced repair candidate unless the researcher explicitly accepts the residual risk.
+10. A run may be `complete` only when every frozen SR has one assessment row, row/category/overall counts agree, no security result is `null`, the repair loop has terminated, runtime verification has passed, and the final source hash is frozen.
 
 ## Audit a repair sub-prompt
 
-Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, its dedicated system timestamp endpoint pairs/duration, tokens, affected IDs, revisions, files, before/after evidence and status. Never report only an aggregate repair duration. Repair entries do not publish security-tool verdicts; evaluator results are separate artifacts.
+Append exactly one `repairs[]` entry per `$bug-fixing-sub-prompt` invocation. Record repair ID/path, category, trigger, error fingerprint, executing model configuration, its dedicated system timestamp endpoint pairs/duration, tokens, affected IDs, revisions, files, before/after evidence and status. Never report only an aggregate repair duration.
 
-Write only `docs/05-experiments/<UC-ID>/<run-id>.json` when generation/repair terminates. Run `scripts/calculate_metrics.py <json>` to verify arithmetic. Render Markdown only on explicit researcher/reviewer request with `$render-experiment-report`; it is not finalization evidence. Independent evaluator results remain separate. Do not create or run tests/test cases.
+Write only `docs/05-experiments/<UC-ID>/<run-id>.json` when generation/repair terminates. Run `scripts/calculate_metrics.py <json>` to verify completeness and arithmetic. Render Markdown only on explicit researcher/reviewer request with `$render-experiment-report`; it is not finalization evidence. Do not create or run tests/test cases.
 
 Do not create a Markdown mirror during generation, audit or repair.

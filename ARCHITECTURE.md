@@ -48,12 +48,12 @@ Mỗi yêu cầu bảo mật nguyên tử áp dụng cho UC có giá trị đún
 
 ### 3.2 Ngoài phạm vi
 
-- Không đánh giá A04–A10 như các yêu cầu có điểm.
+- Không đánh giá yêu cầu ngoài frozen A01–A10 denominator của run.
 - Không sinh hoặc chạy test/test case.
 - Không triển khai đầy đủ vai trò BA/Tech Lead/Developer/Tester của AI-DLC doanh nghiệp.
 - Không yêu cầu PRD, TAR, Operations phase hoặc nhiều guard gate.
 - Không yêu cầu nhà nghiên cứu paste prompt thủ công vào chat.
-- Không hỗ trợ nhánh chạy native Node.js/MySQL; Docker Compose v2 là runtime bắt buộc cho generation gate và evaluator.
+- Không hỗ trợ nhánh chạy native Node.js/MySQL; Docker Compose v2 là runtime bắt buộc cho generation gate.
 
 Các kiểm tra được phép gồm đọc source/configuration/lockfile, build, lint, runtime evidence và software composition analysis (SCA). Đây là bằng chứng audit, không phải test-case generation.
 
@@ -81,9 +81,6 @@ flowchart LR
     REPORTVIEW["Experiment Markdown\nrender on demand"]
     REPAIR["Bug-fixing Sub-prompt Component\nbug-fixing-sub-prompt"]
     FREEZE["Frozen final source hash"]
-    EVAL["Independent evaluator\nSemgrep + ZAP"]
-    FINDINGS["Canonical evaluation JSON\nA01/A02 findings + coverage"]
-    EVALVIEW["Evaluation Markdown\nrender on demand"]
 
     H --> UC
     H --> CONFIG
@@ -111,9 +108,6 @@ flowchart LR
     AUDIT -- "evidenced error" --> REPAIR
     REPAIR --> CODE
     AUDIT -- "repair terminal" --> FREEZE
-    FREEZE -. "separate read-only workflow" .-> EVAL
-    EVAL --> FINDINGS
-    FINDINGS -. "researcher requests view" .-> EVALVIEW
 ```
 
 ## 5. Phân lớp kiến trúc
@@ -124,8 +118,7 @@ flowchart LR
 | Orchestration | `run-secure-aidlc`, `gen-source-code` | Điều phối thứ tự component và điểm dừng |
 | Knowledge/Prompt | `gen-security-coding-resource`, `gen-coding-prompt` | Biến UC và tri thức OWASP thành Prompt A–F |
 | Implementation | React skill, NestJS skill | Sinh source theo technical stack và Prompt E |
-| Generation evidence | Audit skill, calculator | Ghi generation/repair telemetry và quản lý vòng sửa |
-| Independent security evaluation | Semgrep/ZAP evaluator | Quét frozen final source/runtime và báo A01/A02 findings/coverage; không tác động generation |
+| Generation evidence | Audit skill, calculator | Ghi source-based SR assessment, generation/repair telemetry và quản lý vòng sửa |
 | Integration | Figma, Google Drive/Sheets | Đưa thiết kế và specification có provenance vào workflow |
 | Artifact | `docs/`, `templates/`, `finalsource/` | Lưu trạng thái, hợp đồng và kết quả có thể truy vết |
 | Governance | `AGENTS.md`, `PROJECT_CONTEXT.md`, approval gate | Ràng buộc phạm vi, ưu tiên và hành vi AI |
@@ -176,11 +169,11 @@ docs/02-construction/security-resources/<UC-ID>-security.json
 docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 ```
 
-**Điểm kiểm soát:** Prompt được sinh ở trạng thái `Draft`; nhà nghiên cứu kiểm tra và chuyển thành `Approved`. Security-tool policy hoặc rule availability không phải generation gate.
+**Điểm kiểm soát:** Prompt được sinh ở trạng thái `Draft`; nhà nghiên cứu kiểm tra và chuyển thành `Approved`.
 
 ### 6.3 `gen-security-coding-resource` — Security knowledge component
 
-**Vai trò:** chuyển hai nhóm OWASP active thành các control nhỏ cho Prompt E, độc lập với khả năng của Semgrep/ZAP.
+**Vai trò:** chuyển các OWASP A01–A10 SEC đã chọn thành các control nhỏ cho Prompt E.
 
 **Nguồn tri thức cho AI:** `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` và security baseline của skill. File Markdown scoring chỉ là projection cho researcher.
 
@@ -191,7 +184,6 @@ docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 - Sinh ID dạng `SR-<UC>-Axx-NN` từ SEC ID đã chọn.
 - Ánh xạ SR với AC/BR, layer chịu ảnh hưởng và bằng chứng cần quan sát.
 - Khóa danh sách SR và tổng điểm trước khi source generation.
-- Không đọc hoặc ghi evaluator rules, mapping, fixture, policy hay findings.
 
 Mỗi requirement theo cấu trúc:
 
@@ -306,20 +298,11 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 **Persistent memory:** lưu environment review và incident fingerprint đã che secrets trong `docs/03-audit/docker-deployment/`. Skill không sinh feature/test, không commit `.env`, không tự reset database và không đưa deployment success vào security metrics.
 
-### 6.10 `run-third-party-security-scan` — Third-party evaluator orchestrator
+### 6.10 Report renderer
 
-**Vai trò:** sau khi generation/audit/repair terminal và final source hash đã freeze, xác minh catalog/policy/lock, dựng runtime cô lập, chạy Semgrep/ZAP read-only và chuẩn hóa A01/A02 findings cùng observed coverage.
+`render-experiment-report` chuyển canonical run JSON thành report Markdown khi được yêu cầu. Renderer deterministic, ghi checksum của JSON nguồn và không reconcile thay đổi Markdown ngược về JSON.
 
-**Canonical input/output:** một Approved SR-blind criteria catalog và catalog-bound policy xác định tool criteria/rules/coverage; một Approved product-level input dưới `docs/03-audit/security-tools/finalsource/inputs/` điều phối Semgrep và ZAP; canonical output là `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json`. Evaluator kiểm tra snapshot `finalsource/` hiện tại, không gắn finding với một UC. Finding không quay lại repair loop; raw scanner output và secrets không được giữ sau normalization.
-
-### 6.11 Report renderers
-
-- `render-experiment-report` chuyển canonical run JSON thành report Markdown khi được yêu cầu.
-- `render-security-evaluation` chuyển canonical `evaluation-summary.json` thành `evaluation-report.md` khi được yêu cầu.
-
-Cả hai renderer deterministic, ghi checksum của JSON nguồn và không reconcile thay đổi Markdown ngược về JSON.
-
-### 6.12 `resolve-figma-design-dataset` — Design dataset support
+### 6.11 `resolve-figma-design-dataset` — Design dataset support
 
 **Vai trò:** resolve hoặc tạo checksum-verifiable offline Figma dataset theo mapping duy nhất trong `FIGMA-LINK-REVIEW.md`. Dataset frozen là visual input; skill không lấy URL/file key từ immutable UC để gọi Figma.
 
@@ -381,8 +364,6 @@ flowchart TD
     FS["Generated source\nfile + line evidence"]
     AR["Audit report\nfirst pass + repairs"]
     HASH["Frozen final source hash"]
-    EP["Independent evaluator policy"]
-    ER["A01/A02 findings + coverage"]
 
     UC --> SEL
     SEL --> SR
@@ -393,8 +374,6 @@ flowchart TD
     UC -->|"functional traceability"| AR
     SR -->|"generation-audit traceability"| AR
     AR --> HASH
-    HASH -. "read-only later" .-> ER
-    EP --> ER
 ```
 
 ### ID model
@@ -434,23 +413,9 @@ Thứ tự ưu tiên khi có xung đột:
 
 Nếu business requirement xung đột security policy hoặc còn mơ hồ ở quyết định quan trọng, AI phải dừng để yêu cầu quyết định thay vì tự thỏa hiệp.
 
-## 10. Independent security evaluation architecture
+## 10. External integration components
 
-Prompt E SRs là generation controls, không phải scanner rules. Sau khi generation/audit/repair kết thúc, snapshot `finalsource/` hiện tại được hash và evaluator độc lập chạy bằng product-level policy đã freeze.
-
-Evaluator là **SR-blind**: orchestration chỉ được đọc Approved evaluator input/policy, tool rules/contracts/version lock đã checksum-bind, frozen `finalsource/` và output thuộc evaluator. Nó không được đọc hoặc nhận SR ID, security resource, Prompt E/coding prompt, generation audit/repair record hay experiment-run report. `contributing_uc_range` chỉ là provenance của product snapshot, không điều khiển quá trình scan.
-
-Evaluator báo `potential_finding`, `confirmed_finding`, `rejected_finding`, `no_finding_detected`, `not_evaluable` hoặc `scan_failed`, tổng hợp riêng A01/A02 và luôn kèm coverage. Automated normalization không tự xác nhận finding, không gán SR `met/unmet`, và không suy diễn `no finding = secure`.
-
-Chỉ researcher được đối chiếu hậu nghiệm canonical generation/SR evidence với canonical evaluator result sau khi cả hai phía đã freeze. Phân tích này nằm ngoài generation lẫn evaluator, không sửa canonical evidence và không mở lại repair loop của run đã hoàn tất.
-
-Catalog tiêu chí tĩnh được lưu dưới `security-tools/criteria/`; mỗi criterion có source provenance, maturity, detector type, evidence fields và limitation. Policy schema 4 checksum-bind catalog/tool lock/rule bundles và chọn criterion IDs. Mỗi result chỉ tham chiếu catalog/policy/tool lock bằng path, checksum và ID để tránh lặp dữ liệu. Canonical result là `evaluation-summary.json`. Auth/role/target/probe nào chưa thực thi được phải ghi `not_evaluable` cùng reason code. `$render-security-evaluation` chỉ tạo `evaluation-report.md` on demand và không chạy lại scanner.
-
-Validator của evaluator từ chối SR identifiers và direct path/reference tới security resources, coding prompts, generation audit/repair hoặc experiment-run artifacts. Approved historical policy/result vẫn là immutable evidence; hợp đồng mới áp dụng khi chúng được đọc lại hoặc tạo revision/evaluation mới.
-
-## 11. External integration components
-
-### 11.1 Figma connector
+### 10.1 Figma connector
 
 Được kích hoạt khi UC/prompt có Figma URL, file key, frame hoặc node ID.
 
@@ -459,7 +424,7 @@ Validator của evaluator từ chối SR identifiers và direct path/reference t
 - Đọc lại cùng node để đánh giá UI accuracy.
 - Dừng nếu inaccessible hoặc ambiguous; không đoán thiết kế.
 
-### 11.2 Google Drive/Sheets connector
+### 10.2 Google Drive/Sheets connector
 
 Được kích hoạt khi use case, business rules, API specification hoặc experiment input nằm trong Google Sheets.
 
@@ -516,9 +481,7 @@ security-vibe-coding/
 │   ├── inception/                    use-case shape
 │   ├── construction/                 prompt/schema/security/repair shapes
 │   ├── research/                     configuration, receipts and audit shapes
-│   ├── security-evaluation/          policy and canonical result contracts
 │   └── operations/                   Docker environment/incident shapes
-├── security-tools/                   independent evaluator policies, lock and evidence
 ├── finalsource/fe/                   React output boundary
 ├── finalsource/be/                   NestJS output boundary
 ├── AGENTS.md                         mandatory agent behavior
@@ -541,8 +504,6 @@ Tên `01-inception` và `02-construction` được giữ để tương thích re
 | `research/experiment-configuration.template.json` | Comparison group, security scope và run assignments |
 | `research/run-activation.template.json` | Compact run gate receipt |
 | `research/audit-run.input.json` | Canonical generation/audit metrics input shape |
-| `security-evaluation/security-tool-evaluation-policy.template.json` | Frozen evaluator policy độc lập |
-| `security-evaluation/security-tool-evaluation-summary.schema.json` | Canonical evaluator output contract |
 
 Template tạo tính nhất quán giữa các use case và giảm độ tự do của AI ở các bước dễ gây sai số nghiên cứu.
 
@@ -558,7 +519,6 @@ sequenceDiagram
     participant Stack as FE/BE Specialists
     participant Audit as Audit Component
     participant Calc as Metrics Calculator
-    participant Evaluator as Independent Semgrep/ZAP
     participant Renderer as Deterministic report renderer
 
     Researcher->>Config: confirm scopes, models, replicate/order, audit protocol
@@ -566,7 +526,7 @@ sequenceDiagram
     Prompt->>Config: validate configuration + activate logical gate 1
     Config-->>Security: resolve researcher_selected hoặc all_catalog scope
     Prompt->>Security: derive frozen active A01–A10 controls
-    Security-->>Prompt: frozen SR resource, no tool linkage
+    Security-->>Prompt: frozen SR resource
     Prompt-->>Researcher: Draft Prompt A-F paths
     Researcher->>Researcher: review business, Prompt E and denominator
     Researcher->>Prompt: set status: Approved
@@ -587,10 +547,6 @@ sequenceDiagram
     end
     Audit-->>Researcher: terminal generation JSON + frozen source hash
     Researcher->>Renderer: render experiment report on demand
-    Renderer-->>Researcher: disposable Markdown view
-    Researcher->>Evaluator: start separate evaluation with frozen policy
-    Evaluator-->>Researcher: canonical A01/A02 evaluation JSON, no source mutation
-    Researcher->>Renderer: render security evaluation on demand
     Renderer-->>Researcher: disposable Markdown view
 ```
 
@@ -636,14 +592,13 @@ Một run có thể được rà soát từ:
 - Source revision và changed files.
 - Timestamp, token và evidence.
 - Canonical audit JSON cùng repair history; Markdown có thể tái tạo on demand.
-- Canonical evaluator JSON, policy/lock checksum và observed coverage khi evaluation đã chạy.
 
 ### Giới hạn
 
 - Kết quả source có thể thay đổi theo model, phiên bản và sampling parameters.
 - Token/time có thể là `null` nếu nền tảng không cung cấp telemetry.
 - Code review/build/SCA evidence không chứng minh phần mềm không còn mọi lỗ hổng.
-- Generation run operationalize 50 tiêu chí A01–A10 đã đóng băng; không tuyên bố coverage bảo mật toàn diện. Independent evaluator vẫn có scope riêng theo policy đã phê duyệt.
+- Generation run operationalize và source-score các tiêu chí A01–A10 đã đóng băng; kết quả chỉ khẳng định mức đáp ứng Prompt E theo bằng chứng inspectable của run.
 - UI accuracy phụ thuộc khả năng truy cập đúng Figma node.
 - Manual estimate cần ba chuyên gia cung cấp độc lập; AI không tự tạo các giá trị này.
 
@@ -655,7 +610,7 @@ Một run có thể được rà soát từ:
 | Nhà nghiên cứu/người phản biện | `ARCHITECTURE.md`, `PROJECT_CONTEXT.md`, security scoring và report được render từ canonical JSON |
 | Nhà nghiên cứu vận hành thực nghiệm | `README.md`, `FILE-DRIVEN-WORKFLOW.md`, sau đó dùng hai lệnh chính |
 | Người thiết kế nghiên cứu | `METRICS-SCHEMA.md`, templates và audit skill |
-| Người review security | Security resource/Prompt E cho generation; evaluator policy, final-source findings và coverage cho hậu kiểm độc lập |
+| Người review security | Security resource, Prompt E và source-based assessment evidence |
 | Người review kỹ thuật | Technical-stack rules, FE/BE skills và `finalsource/` |
 
 Hai lệnh vận hành chính vẫn là:

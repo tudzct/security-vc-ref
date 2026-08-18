@@ -1,12 +1,8 @@
 # Experiment metrics schema
 
-Capture generation/repair telemetry independently of security-tool results. Freeze the final source hash when repair terminates. Semgrep/ZAP findings and coverage are stored separately under `docs/03-audit/security-tools/`.
+Capture generation/repair telemetry and one source-based security assessment for every frozen Prompt E SR. There are no security-evaluation protocol versions: every generation run uses this schema and scoring model.
 
-New runs set `security_evaluation_protocol_version: 3`; earlier immutable reports remain readable historical evidence but are not mixed with protocol-v3 comparison groups.
-
-Generation reports do not record tool locks. The separate evaluator policy binds one tool lock/checksum to all final outputs in its comparison group; a tool-version change creates a new evaluator-policy revision.
-
-Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation. Prompt E SR counts describe the frozen intervention scope; they are not scanner-derived correctness outcomes.
+Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation. Prompt E SR results are determined only from inspectable source, configuration, build, and runtime evidence.
 
 | Vietnamese criterion | Canonical field | Calculation/source |
 |---|---|---|
@@ -17,7 +13,7 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Model ID yêu cầu | `generation_model.requested_model_id` | exact configured ID; `Sol Light` = `gpt-5.6-sol` + effort `low` |
 | Model ID thực tế/snapshot | `generation_model.effective_model_id`, `effective_snapshot` | runtime/telemetry; do not infer |
 | Reasoning effort/mode | `generation_model.requested_reasoning_effort`, `requested_reasoning_mode` | planned experimental configuration |
-| Model audit | `audit_model.*` | record separately because evaluator model may affect judgments |
+| Model audit | `audit_model.*` | record separately because auditor model may affect judgments |
 | Giao thức audit | `audit_protocol` | `fixed`, `matched` or `cross`; never mix protocols in one comparison group |
 | Chế độ chọn điểm bảo mật | `security.selection_mode` | `researcher_selected` or `all_catalog`; never mix modes silently |
 | Artifact chọn điểm | `security.selection_artifact` | persisted researcher decision and exact frozen SEC IDs |
@@ -37,10 +33,14 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Độ chính xác flow | `flow_accuracy_percent` | satisfied/evaluable checkpoints |
 | Độ phức tạp UC | `complexity.score`, `level` | seven-component rubric |
 | Frozen final source | `security.source_revision` | hash recorded when generation audit/repair becomes terminal |
+| Tổng điểm bảo mật | `security.categories.*.total`, `security.total` | frozen selected SR count; one SR = one point |
+| YC bảo mật đã đảm bảo | `security.categories.*.met`, `security.met` | complete, mutually consistent source/configuration/build/runtime evidence |
+| YC bảo mật chưa đảm bảo | `security.categories.*.unmet`, `security.unmet` | missing, partial, or contradictory implementation for an applicable SR |
+| YC bảo mật chưa thể đánh giá | `security.categories.*.not_evaluable`, `security.not_evaluable` | not applicable or insufficient permitted generation evidence, with a specific rationale |
 
-Freeze selected Prompt E SR IDs before generation, without linking them to evaluator rules. Finalize generation metrics when repair terminates. Independent evaluator findings use `SECURITY-TOOL-EVALUATION.md` and are not embedded into this report. Token/time values must not be guessed.
+Freeze selected Prompt E SR IDs before generation. A complete run contains exactly one assessment row per frozen SR with `sr_id`, `sec_id`, category, status, inspectable evidence, and rationale. Category and overall counts must match those rows. Token/time values must not be guessed.
 
-Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`. Repair telemetry remains separate from independent evaluator results. SAST/DAST never triggers another repair in the same run.
+Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`.
 
 ## On-demand Markdown report
 
@@ -63,7 +63,7 @@ Do not store only a friendly label. A model run identity consists of at least mo
 Audit protocols:
 
 - `fixed` (recommended for the primary comparison): all generated outputs are evaluated by the same auditor model/configuration and the same human rubric, isolating the generation-model effect.
-- `matched`: each output is audited by the same model/configuration that generated it; this measures the full model-specific workflow but confounds generator and evaluator effects.
+- `matched`: each output is audited by the same model/configuration that generated it; this measures the full model-specific workflow but confounds generator and auditor effects.
 - `cross`: one generation is audited by multiple model configurations; create a separate audit record for every generator × auditor pair.
 
 For a fair comparison, reuse the same approved UC, frozen AC/BR/SR lists, Prompt A-F revision, Figma/Sheet snapshot and clean source baseline. Start each model variant from the same baseline rather than from code generated by a previous variant. Assign a new `run_id` for every model × UC × replicate combination; never overwrite another model's report. `run_order` values are unique across the comparison group and represent execution order, not presentation sorting.

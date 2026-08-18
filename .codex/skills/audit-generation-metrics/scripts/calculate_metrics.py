@@ -105,37 +105,33 @@ def main(path_string):
         raise ValueError("business metrics are outside this research scope")
 
     security = data.setdefault("security", {})
-    protocol_version = data.get("security_evaluation_protocol_version")
-    post_repair_protocol = protocol_version == 2
-    independent_evaluator_protocol = protocol_version == 3
-    if independent_evaluator_protocol and "tool_evidence" in security:
-        raise ValueError("protocol 3 generation metrics must not embed independent security-tool evidence")
-    if post_repair_protocol and security.get("evaluation_stage") != "post_repair":
-        raise ValueError("security.evaluation_stage must be post_repair for new runs")
-    if post_repair_protocol:
-        required_text(security.get("source_revision"), "security.source_revision")
-        tool_evidence = security.get("tool_evidence")
-        if not isinstance(tool_evidence, dict):
-            raise ValueError("security.tool_evidence must be an object for post-repair scoring")
-        for field in ("support_approval", "manifest", "normalized_result"):
-            required_text(tool_evidence.get(field), f"security.tool_evidence.{field}")
+    for obsolete_field in ("evaluation_stage", "tool_evidence"):
+        if obsolete_field in security:
+            raise ValueError(f"security.{obsolete_field} is not part of source-based generation scoring")
+    run_complete = data.get("run_status") == "complete"
+    if run_complete:
+        source_revision = required_text(security.get("source_revision"), "security.source_revision")
+        if re.fullmatch(r"sha256:[0-9a-f]{64}", source_revision.lower()) is None:
+            raise ValueError("security.source_revision must be a complete SHA-256 checksum")
     security_total = number(security.get("total"), "security.total")
     security_met = number(security.get("met"), "security.met")
     security_unmet = number(security.get("unmet"), "security.unmet")
     security_unknown = number(security.get("not_evaluable", 0), "security.not_evaluable")
+    if run_complete and None in (security_total, security_met, security_unmet, security_unknown):
+        raise ValueError("complete runs require non-null security total, met, unmet, and not_evaluable counts")
+    if run_complete and any(not isinstance(value, int) or isinstance(value, bool) for value in (security_total, security_met, security_unmet, security_unknown)):
+        raise ValueError("complete source-based security counts must be integers")
     if None not in (security_total, security_met, security_unmet, security_unknown) and security_met + security_unmet + security_unknown != security_total:
         raise ValueError("security counts must sum to security.total")
     security["acceptance_percent"] = None if not security_total or security_met is None else round(security_met / security_total * 100, 2)
 
     categories = security.setdefault("categories", {})
-    allowed_categories = (
-        tuple(f"A{index:02d}" for index in range(1, 11))
-        if protocol_version == 3
-        else (("A01", "A02") if protocol_version == 2 else ("A01", "A02", "A03"))
-    )
+    allowed_categories = tuple(f"A{index:02d}" for index in range(1, 11))
     unexpected = set(categories) - set(allowed_categories)
     if unexpected:
         raise ValueError(f"security categories outside research scope: {sorted(unexpected)}")
+    if run_complete and set(categories) != set(allowed_categories):
+        raise ValueError("complete runs must contain source-based totals for every A01-A10 category")
     category_sums = {"total": 0, "met": 0, "unmet": 0, "not_evaluable": 0}
     complete_categories = True
     for category in allowed_categories:
@@ -147,6 +143,8 @@ def main(path_string):
         if None in (category_total, category_met, category_unmet, category_unknown):
             complete_categories = False
         else:
+            if run_complete and any(not isinstance(value, int) or isinstance(value, bool) for value in (category_total, category_met, category_unmet, category_unknown)):
+                raise ValueError(f"{category} source-based security counts must be integers")
             if category_met + category_unmet + category_unknown != category_total:
                 raise ValueError(f"{category} security counts must sum to category total")
             category_sums["total"] += category_total
@@ -163,25 +161,54 @@ def main(path_string):
         security["acceptance_percent"] = None if not security["total"] else round(security["met"] / security["total"] * 100, 2)
 
     requirements = security.get("requirements", [])
-    if post_repair_protocol:
-        if not isinstance(requirements, list) or len(requirements) != security.get("total"):
-            raise ValueError("security.requirements must contain exactly one row per post-repair SR")
-        seen_sr_ids = set()
-        requirement_counts = {"met": 0, "unmet": 0, "not_evaluable": 0}
-        for index, requirement in enumerate(requirements):
-            if not isinstance(requirement, dict):
-                raise ValueError(f"security.requirements[{index}] must be an object")
-            sr_id = required_text(requirement.get("sr_id"), f"security.requirements[{index}].sr_id")
-            if sr_id in seen_sr_ids:
-                raise ValueError(f"duplicate post-repair SR result: {sr_id}")
-            seen_sr_ids.add(sr_id)
-            status = requirement.get("status")
-            if status not in requirement_counts:
-                raise ValueError(f"security.requirements[{index}].status is invalid")
-            requirement_counts[status] += 1
+    if not isinstance(requirements, list):
+        raise ValueError("security.requirements must be an array")
+    if run_complete and len(requirements) != security_total:
+        raise ValueError("complete runs require exactly one source-based assessment row per frozen SR")
+    seen_sr_ids = set()
+    seen_sec_ids = set()
+    requirement_counts = {"met": 0, "unmet": 0, "not_evaluable": 0}
+    category_requirement_counts = {
+        category: {"total": 0, "met": 0, "unmet": 0, "not_evaluable": 0}
+        for category in allowed_categories
+    }
+    for index, requirement in enumerate(requirements):
+        if not isinstance(requirement, dict):
+            raise ValueError(f"security.requirements[{index}] must be an object")
+        sr_id = required_text(requirement.get("sr_id"), f"security.requirements[{index}].sr_id")
+        sec_id = required_text(requirement.get("sec_id"), f"security.requirements[{index}].sec_id")
+        category = required_text(requirement.get("category"), f"security.requirements[{index}].category")
+        if sr_id in seen_sr_ids:
+            raise ValueError(f"duplicate source-based SR result: {sr_id}")
+        if sec_id in seen_sec_ids:
+            raise ValueError(f"duplicate source-based SEC result: {sec_id}")
+        if category not in allowed_categories:
+            raise ValueError(f"security.requirements[{index}].category is invalid")
+        if re.fullmatch(r"SEC-A[0-9]{2}-[0-9]{2}", sec_id) is None or sec_id[4:7] != category:
+            raise ValueError(f"security.requirements[{index}].sec_id must match its category")
+        status = requirement.get("status")
+        if status not in requirement_counts:
+            raise ValueError(f"security.requirements[{index}].status is invalid")
+        evidence = requirement.get("evidence")
+        if not isinstance(evidence, list) or not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
+            raise ValueError(f"security.requirements[{index}].evidence must contain inspectable evidence")
+        required_text(requirement.get("rationale"), f"security.requirements[{index}].rationale")
+        seen_sr_ids.add(sr_id)
+        seen_sec_ids.add(sec_id)
+        requirement_counts[status] += 1
+        category_requirement_counts[category]["total"] += 1
+        category_requirement_counts[category][status] += 1
+    if run_complete:
+        frozen_sec_ids = security.get("frozen_sec_ids")
+        if not isinstance(frozen_sec_ids, list) or len(frozen_sec_ids) != security_total or set(frozen_sec_ids) != seen_sec_ids:
+            raise ValueError("security.requirements SEC IDs must exactly match security.frozen_sec_ids")
         for status, count in requirement_counts.items():
             if security.get(status) != count:
-                raise ValueError(f"security.{status} must equal post-repair requirement rows")
+                raise ValueError(f"security.{status} must equal source-based requirement rows")
+        for category, counts in category_requirement_counts.items():
+            for field, count in counts.items():
+                if categories[category].get(field) != count:
+                    raise ValueError(f"security.categories.{category}.{field} must equal source-based requirement rows")
 
     if data.get("timing_method") != "system_timestamp_delta":
         raise ValueError("timing_method must be system_timestamp_delta")

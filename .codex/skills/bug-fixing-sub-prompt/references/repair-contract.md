@@ -51,7 +51,7 @@ If one defect spans categories, select the category of the stated repair objecti
 ## Audit invariants
 
 - Persist first-pass audit before `repair-001`.
-- Do not consume or publish independent evaluator findings during repairs. The generation run ends with a frozen final source hash; evaluator artifacts remain separate.
+- The generation run ends only after repair evidence is reflected in the affected source-based SR assessments and the final source hash is frozen.
 - Append current status and evidence; never rescore history.
 - Count every repair entry in total sub-prompts, time and tokens.
 - Preserve each repair's own raw endpoint pairs and duration; aggregate durations are derived and never replace per-repair values.

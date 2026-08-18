@@ -108,7 +108,6 @@ def render_report(data, source, digest):
         ("Use case ID and name", f"{scalar(data.get('uc_id'))} / {scalar(data.get('uc_name'))}"),
         ("Replicate index and run order", f"{scalar(data.get('replicate_index'))} / {scalar(data.get('run_order'))}"),
         ("Audit protocol", data.get("audit_protocol")),
-        ("Security evaluation protocol version", data.get("security_evaluation_protocol_version")),
         ("Input-bundle/code revision", baseline.get("source_revision")),
         ("Confirmed model-selection artifact", config.get("run_activation")),
         ("Run-specific model-selection projection", config.get("run_projection")),
@@ -171,15 +170,13 @@ def render_report(data, source, digest):
     nested(lines, "Flow checkpoints", data.get("flow_checkpoints", []))
     nested(lines, "Runtime verification", data.get("runtime_verification"))
 
-    lines.extend(["## Prompt E generation scope", ""])
+    lines.extend(["## Prompt E source-based security assessment", ""])
     field(lines, "Frozen selected SR total", security.get("total"))
     field(lines, "Security result counts", {key: security.get(key) for key in ("met", "unmet", "not_evaluable")})
-    field(lines, "Security evaluation stage", security.get("evaluation_stage"))
     field(lines, "Security source revision", security.get("source_revision"))
     field(lines, "Final source hash after terminal repair", data.get("final_source_hash"))
     nested(lines, "Category totals", security.get("categories", {}))
     nested(lines, "Frozen security requirements and generation evidence", security.get("requirements", []))
-    lines.extend(["This report does not embed Semgrep/ZAP rules, findings, or verdicts.", ""])
 
     lines.extend(["## Audit provenance", ""])
     provenance = [
@@ -195,7 +192,7 @@ def render_report(data, source, digest):
 
     mapped = {
         "run_id", "run_status", "model_selection_gate_version", "experiment_configuration",
-        "security_evaluation_protocol_version", "uc_id", "uc_name", "replicate_index", "run_order",
+        "uc_id", "uc_name", "replicate_index", "run_order",
         "audit_protocol", "generation_model", "audit_model", "baseline", "timing_method",
         "timing_wall_clock", "timing_seconds", "tokens", "initial_generation", "security", "repairs",
         "manual_estimates_minutes", "manual_estimate_median_minutes", "manual_estimate_mean_minutes",
@@ -208,10 +205,6 @@ def render_report(data, source, digest):
     if additional:
         nested(lines, "Additional canonical fields", additional, 2)
 
-    lines.extend([
-        "## Independent evaluator reference", "",
-        f"Evaluation is not part of this report. If run later, evaluator artifacts remain separate and must reference the canonical final source hash {scalar(data.get('final_source_hash'))}.", "",
-    ])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -225,6 +218,31 @@ def main():
     for required in ("run_id", "uc_id", "run_status"):
         if required not in data:
             raise SystemExit(f"missing required field: {required}")
+    if data["run_status"] != "complete":
+        raise SystemExit("experiment report can be rendered only from a complete canonical run")
+    security = data.get("security")
+    if not isinstance(security, dict):
+        raise SystemExit("missing source-based security assessment")
+    counts = [security.get(key) for key in ("total", "met", "unmet", "not_evaluable")]
+    if any(not isinstance(value, int) or isinstance(value, bool) or value < 0 for value in counts):
+        raise SystemExit("complete source-based security counts must be non-negative integers")
+    if sum(counts[1:]) != counts[0]:
+        raise SystemExit("source-based security result counts must sum to total")
+    requirements = security.get("requirements")
+    if not isinstance(requirements, list) or len(requirements) != counts[0]:
+        raise SystemExit("complete runs require one source-based assessment row per frozen SR")
+    valid_statuses = {"met", "unmet", "not_evaluable"}
+    for index, requirement in enumerate(requirements):
+        if not isinstance(requirement, dict):
+            raise SystemExit(f"security requirement row {index} must be an object")
+        for field in ("sr_id", "sec_id", "category", "rationale"):
+            if not isinstance(requirement.get(field), str) or not requirement[field].strip():
+                raise SystemExit(f"security requirement row {index} has invalid {field}")
+        if requirement.get("status") not in valid_statuses:
+            raise SystemExit(f"security requirement row {index} has invalid status")
+        evidence = requirement.get("evidence")
+        if not isinstance(evidence, list) or not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
+            raise SystemExit(f"security requirement row {index} has invalid evidence")
     output = args.output or args.input.with_suffix(".md")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(render_report(data, args.input, hashlib.sha256(raw).hexdigest()), encoding="utf-8")

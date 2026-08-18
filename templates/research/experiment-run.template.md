@@ -65,20 +65,16 @@
 - UI accuracy percentage, rubric and evidence:
 - Flow accuracy percentage, rubric and evidence:
 
-## Prompt E generation scope
+## Prompt E source-based security assessment
 
 - Frozen selected SR IDs and totals:
+- Met / unmet / not-evaluable totals by A01-A10 and overall:
+- One assessment row per frozen SR with source/configuration/build/runtime evidence and rationale:
 - Final source hash after terminal repair:
 - Generation-audit limitations:
-
-This report does not embed Semgrep/ZAP rules, findings or verdicts.
 
 ## Audit provenance
 
 - Audit time and auditor:
 - Unknown/unavailable fields and reason:
 - Artifact paths:
-
-## Independent evaluator reference
-
-- Evaluation is not part of this report. A later product-level evaluation of the current frozen `finalsource/` belongs under `docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/`; it does not assign scanner output to this UC.

@@ -36,4 +36,4 @@ The JSON catalog preserves each source row's SEC ID, OWASP category, vulnerabili
 
 ## Pipeline boundary
 
-This catalog governs Prompt E generation and generation-audit scoring. It does not by itself expand the independent Semgrep/ZAP evaluator. That evaluator remains SR-blind and follows its separately approved criteria catalog, policy, checksums, and tool rules.
+This catalog governs Prompt E generation and source-based generation-audit scoring.

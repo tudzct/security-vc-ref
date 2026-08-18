@@ -12,9 +12,9 @@ Read only the canonical machine catalog at `docs/00-context/security/OWASP-2025-
 - Met: the final repaired source has complete, mutually consistent code/configuration/build/runtime evidence for the SR's applicable condition.
 - Unmet: the final repaired source has missing, partial or contradictory implementation for an applicable SR. This is an omitted security requirement.
 - Not evaluable: the SR is not applicable to the UC behavior, or the permitted generation evidence is insufficient for a defensible met/unmet decision. Record the specific applicability or evidence limitation.
-- Determine generation `met`, `unmet`, and `not_evaluable` only from Prompt E traceability and inspectable source/configuration/build/runtime evidence. Generation and audit must not know whether security tools exist and must not read or depend on Semgrep/ZAP policies, rules, capabilities, coverage, execution status or findings.
-- Independent security-tool evaluation reports findings, scan status and observed coverage in its own canonical artifact. Never translate `no_finding_detected`, `potential_finding`, `confirmed_finding`, `not_evaluable`, or `scan_failed` into an SR `met`/`unmet` result, and never revise experiment metrics from evaluator output.
-- Finalize generation metrics at terminal repair state and record the frozen final source hash. Independent evaluator reports are separate.
+- Determine `met`, `unmet`, and `not_evaluable` only from Prompt E traceability and inspectable source/configuration/build/runtime evidence.
+- Record one row per frozen SR with `sr_id`, `sec_id`, `category`, `status`, non-empty `evidence`, and non-empty `rationale`. Evidence must identify inspectable paths, configuration/build observations, or bounded runtime checkpoints rather than restating prompt text.
+- Finalize generation metrics only when all SR rows and category/overall totals agree at the terminal repair state and the final source hash is recorded.
 
 ## UI accuracy
 

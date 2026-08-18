@@ -34,10 +34,9 @@ Sau khi Setup Review, đọc theo nhu cầu thay vì tải toàn bộ repository
 
 1. `README.md` — landing page và lệnh researcher-facing.
 2. `PROJECT_CONTEXT.md` — objective, terminology, invariants và repository map.
-3. `ARCHITECTURE.md` — component, data flow, gates và evaluator boundary.
+3. `ARCHITECTURE.md` — generation component, data flow và gates.
 4. `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md` — cách vận hành từng UC.
 5. `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` — canonical JSON và on-demand Markdown.
-6. `docs/00-context/security/SECURITY-TOOL-EVALUATION.md` — chỉ cần trước khi chuẩn bị/chạy evaluator.
 
 ## 2. Prompt setup gửi cho Codex
 
@@ -99,7 +98,7 @@ Sau đó xác nhận:
 - Source chỉ được triển khai vào `finalsource/fe` và `finalsource/be`.
 - 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.
 - Security coding prompt phải được phê duyệt trước khi sinh source.
-- Generation metrics không nhúng security-tool findings; evaluator A01/A02 chạy độc lập trên frozen final source.
+- Generation metrics source-score từng frozen Prompt E SR từ source/configuration/build/runtime evidence.
 
 ### 3.3 Kiểm tra cấu trúc và skills
 
@@ -116,8 +115,8 @@ Kỳ vọng hiện tại:
 - Mỗi UC giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D).
 - Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
 - Có 13 repo-local skills: 9 workflow/component skills, 2 support skills (`docker-deployment`, `resolve-figma-design-dataset`) và 2 deterministic report renderers (`render-experiment-report`, `render-security-evaluation`).
-- `docker-deployment` review, initialize, preflight security tools, run và troubleshoot Docker nhưng không tự chấm security metrics. Mode `run` không tự chạy security-tool preflight; trước batch phải gọi riêng `$docker-deployment preflight security-tools` sau initialize/preload.
-- Hai renderer chỉ chuyển canonical JSON thành Markdown on demand; chúng không chạy lại generation/evaluator và không tạo source of truth thứ hai.
+- `docker-deployment` review, initialize, run và troubleshoot Docker nhưng không tự chấm security metrics.
+- `render-experiment-report` chỉ chuyển canonical JSON thành Markdown on demand; nó không chạy lại generation và không tạo source of truth thứ hai.
 
 Nếu thiếu file hoặc đường dẫn không khớp, đánh dấu `BLOCKED`; không tự đoán hoặc tái tạo tài liệu nghiên cứu.
 
@@ -255,11 +254,6 @@ Sau khi generation/audit/repair terminal, canonical metrics nằm ở `docs/05-e
 $render-experiment-report docs/05-experiments/<UC-ID>/<RUN-ID>.json
 ```
 
-Sau khi final source hash đã freeze, policy evaluator và product-level evaluation input được phê duyệt, chạy `$run-third-party-security-scan docs/03-audit/security-tools/finalsource/inputs/<EVALUATION-ID>.json`. Canonical result là `evaluation-summary.json`; xem Markdown bằng:
-
-```text
-$render-security-evaluation docs/03-audit/security-tools/finalsource/<EVALUATION-ID>/evaluation-summary.json
-```
 
 ## 8. Các hành động Codex không được tự làm trong setup
 

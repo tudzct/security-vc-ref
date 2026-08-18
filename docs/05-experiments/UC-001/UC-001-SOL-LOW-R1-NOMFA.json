@@ -1,6 +1,6 @@
 {
   "run_id": "UC-001-SOL-LOW-R1-NOMFA",
-  "run_status": "blocked",
+  "run_status": "audit_pending",
   "model_selection_gate_version": 3,
   "experiment_configuration": {
     "configuration_id": "UC-001-SOL-LOW-R1-NOMFA",
@@ -11,7 +11,6 @@
     "run_activation": "docs/02-construction/implementation/UC-001/runs/UC-001-SOL-LOW-R1-NOMFA/run-activation.json",
     "run_projection": "UC-001-SOL-LOW-R1-NOMFA"
   },
-  "security_evaluation_protocol_version": 3,
   "uc_id": "UC-001",
   "uc_name": "Login",
   "replicate_index": 1,
@@ -75,8 +74,8 @@
       "client_required_field_validation": "PASS",
       "invalid_credentials_401": "PASS",
       "safe_error_envelope": "PASS",
-      "successful_login_jwt_and_redirect": "BLOCKED: no valid runtime credential was made available through a safe researcher-controlled channel",
-      "remember_me_alternative": "BLOCKED: depends on a successful login checkpoint"
+      "successful_login_jwt_and_redirect": "PASS",
+      "remember_me_alternative": "PASS: checked and unchecked states both authenticate; the approved implementation always persists the token in localStorage"
     },
     "ui": {
       "dataset": "2026-08-14-002",
@@ -89,11 +88,10 @@
     }
   },
   "blockers": [
-    "Researcher must complete one successful login with an existing valid account without placing credentials in chat, source, fixtures, logs, prompts, or audit artifacts."
+    "Source-based assessment is required for every frozen SR before this run can return to complete."
   ],
   "security": {
-    "evaluation_stage": "generation_scope_only",
-    "source_revision": "pending-runtime-finalization",
+    "source_revision": "sha256:469492a63491a3ce9ed5340f52f1870e1e10a369c1bb45cdd425a96365687e4d",
     "selection_mode": "researcher_selected",
     "selection_artifact": "docs/02-construction/implementation/UC-001/security-scope-activation.json",
     "frozen_sec_ids": [
@@ -207,7 +205,8 @@
     { "expert": "Expert 3", "minutes": null, "assumptions": "Not supplied by an expert." }
   ],
   "ui_accuracy_percent": 100,
-  "flow_accuracy_percent": 75,
+  "flow_accuracy_percent": 100,
+  "final_source_hash": "sha256:469492a63491a3ce9ed5340f52f1870e1e10a369c1bb45cdd425a96365687e4d",
   "complexity": {
     "components": {
       "actors": 0,
