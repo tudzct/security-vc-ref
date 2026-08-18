@@ -1,0 +1,105 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-001",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-01-login.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md",
+  "created_at": "2026-08-18T18:53:11+0700",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": ["POST /api/auth/login reads one user by normalized email and verifies a bcrypt password hash"],
+      "source_fields": ["email", "password", "user.id", "user.fullName", "user.email"],
+      "existing_entities_and_migrations": "None in the finalsource backend baseline.",
+      "new_structure": "Create the users table, User entity, and one forward/reversible TypeORM migration.",
+      "out_of_scope": ["Registration", "password reset", "roles", "profile fields beyond the UC", "seed credentials", "account deletion"]
+    },
+    "entities": [
+      {
+        "entity": "User.id",
+        "table_column": "users.id",
+        "mysql_type": "BIGINT UNSIGNED",
+        "nullable": false,
+        "default": "AUTO_INCREMENT",
+        "constraints": ["PRIMARY KEY pk_users"],
+        "rationale": "Stable user identifier returned by the UC and placed in the JWT subject."
+      },
+      {
+        "entity": "User.fullName",
+        "table_column": "users.full_name",
+        "mysql_type": "VARCHAR(120)",
+        "nullable": false,
+        "default": null,
+        "constraints": [],
+        "rationale": "Required safe profile field in the successful response; 120 characters is an explicit bounded-length assumption."
+      },
+      {
+        "entity": "User.email",
+        "table_column": "users.email",
+        "mysql_type": "VARCHAR(254)",
+        "nullable": false,
+        "default": null,
+        "constraints": ["UNIQUE uq_users_email"],
+        "normalization": "Trim and lowercase before persistence and lookup; use a case-insensitive utf8mb4 collation.",
+        "rationale": "Login identifier from the UC; 254 is the approved proposed maximum email length."
+      },
+      {
+        "entity": "User.passwordHash",
+        "table_column": "users.password_hash",
+        "mysql_type": "VARCHAR(255)",
+        "nullable": false,
+        "default": null,
+        "constraints": [],
+        "orm_select": false,
+        "rationale": "Stores only a bcrypt hash; length allows supported bcrypt encodings and future hash migration without storing plaintext."
+      },
+      {
+        "entity": "User.createdAt",
+        "table_column": "users.created_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3)",
+        "constraints": [],
+        "rationale": "Standard system timestamp."
+      },
+      {
+        "entity": "User.updatedAt",
+        "table_column": "users.updated_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraints": [],
+        "rationale": "Standard system timestamp."
+      }
+    ],
+    "relationships": [],
+    "ownership": "UC-001 authenticates one user record; it does not accept a client-provided user ID or access another user's owned object.",
+    "sensitive_data": {
+      "storage": "Never persist plaintext passwords; store bcrypt hashes only.",
+      "default_selection": "password_hash is select:false and must be explicitly selected only inside the authentication lookup.",
+      "response_allowlist": ["id", "fullName", "email"],
+      "logging": "Never log password input, password hashes, JWTs, or complete credential-bearing request bodies.",
+      "retention": "No retention/deletion behavior is added by UC-001."
+    },
+    "migration": {
+      "name": "CreateUsersTable",
+      "forward": ["Create users with the columns and constraints above."],
+      "rollback": ["Drop users only when explicitly running the migration rollback."],
+      "data_loss_risk": "Rollback drops all user records and is destructive; it must never be run automatically by deployment.",
+      "deployment": "New empty table; no backfill. Keep TypeORM synchronize=false.",
+      "runtime_precondition": "A valid user must be provisioned outside this migration before the successful-login smoke checkpoint; no credentials or seed account are included."
+    }
+  },
+  "assumptions": [
+    "BIGINT UNSIGNED is sufficient for user identifiers and is serialized safely for the current UC example range.",
+    "full_name maximum length is 120 characters.",
+    "email maximum length is 254 characters and canonical uniqueness is enforced on trimmed lowercase values.",
+    "password_hash uses VARCHAR(255), is non-null, and is excluded from default ORM selection.",
+    "UC-001 requires no roles, status flags, soft deletion, tenant key, or user relationships.",
+    "The migration creates no default or sample user because credentials must not be embedded in source or fixtures."
+  ],
+  "approval": {
+    "approved_at": "2026-08-18T18:56:12+0700",
+    "approved_by": "NguyenCaoThiem",
+    "source": "Researcher reply: Approved"
+  }
+}
