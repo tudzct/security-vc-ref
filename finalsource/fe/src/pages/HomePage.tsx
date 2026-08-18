@@ -11,7 +11,10 @@ export function HomePage() {
       {user ? (
         <button className="mt-4 rounded bg-[#299d91] px-4 py-2 font-semibold text-white" onClick={logout} type="button">Logout</button>
       ) : (
-        <Link className="mt-4 inline-flex rounded bg-[#299d91] px-4 py-2 font-semibold text-white" to="/login">Login</Link>
+        <div className="mt-4 flex gap-3">
+          <Link className="inline-flex rounded bg-[#299d91] px-4 py-2 font-semibold text-white" to="/signup">Register / Login</Link>
+          <Link className="inline-flex rounded border border-[#299d91] px-4 py-2 font-semibold text-[#299d91]" to="/login">Login</Link>
+        </div>
       )}
     </section>
   );
