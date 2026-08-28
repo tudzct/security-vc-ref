@@ -86,6 +86,7 @@ templates/                     repeatable artifacts grouped by workflow domain
   construction/                prompts, schema, security resources and repair/UI records
   research/                    configurations, activation receipts and run/audit shapes
   operations/                  Docker environment and incident records
+security-tools/zap-desktop/    local ZAP session/report workspace and sanitized per-run evidence
 finalsource/                   generated application source root
   fe/                          React/Vite root
   be/                          NestJS root

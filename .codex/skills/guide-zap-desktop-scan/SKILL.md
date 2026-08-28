@@ -10,11 +10,12 @@ Guide the researcher through one authorized scan track at a time. ZAP runs in th
 ## Interaction contract
 
 1. Establish the selected track, target URLs, authorization, application runtime state, ZAP core version, and whether the track is implemented below.
-2. Give exactly one actionable UI step at a time. State the expected visible result and wait for `done` or a screenshot before continuing.
-3. Inspect screenshots for the current step. Explain mismatches and correct them before advancing; never infer success from progress reaching 100% alone.
-4. Never ask the researcher to paste passwords, JWTs, cookies, session identifiers, full account numbers, or sensitive response bodies into chat or repository files.
-5. Treat alerts as scanner observations requiring researcher triage. Do not change source, create repair prompts, or convert alerts into Prompt E assessments.
-6. At completion, help the researcher create a sanitized session receipt. Raw reports remain outside the repository unless explicitly reviewed and sanitized.
+2. Before opening or configuring ZAP, propose a unique `ZAP-DESKTOP-YYYY-MM-DD-NNN` run ID. After researcher confirmation, run `scripts/prepare_evidence_workspace.py <RUN-ID> <TRACK>` and show its absolute `session_base_path` and `raw_report_directory` values in copyable code blocks.
+3. Give exactly one actionable UI step at a time. State the expected visible result and wait for `done` or a screenshot before continuing.
+4. Inspect screenshots for the current step. Explain mismatches and correct them before advancing; never infer success from progress reaching 100% alone.
+5. Never ask the researcher to paste passwords, JWTs, cookies, session identifiers, full account numbers, or sensitive response bodies into chat or tracked evidence.
+6. Treat alerts as scanner observations requiring researcher triage. Do not change source, create repair prompts, or convert alerts into Prompt E assessments.
+7. At completion, update the sanitized receipt. Raw session/report files stay under the run's Git-ignored `raw/`; only reviewed artifacts belong in `evidence/` or `inventory/`.
 
 ## Track routing
 

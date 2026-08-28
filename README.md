@@ -66,6 +66,7 @@ Không sinh hoặc chạy test case trong toàn bộ quy trình.
 | `docs/05-experiments/` | Canonical generation/audit/repair metrics JSON; Markdown được render on demand |
 | `.codex/skills/` | Các skill điều khiển quy trình |
 | `templates/` | Template được nhóm theo `inception/`, `construction/`, `research/` và `operations/` |
+| `security-tools/zap-desktop/runs/` | Workspace local cho ZAP session/report và evidence đã làm sạch theo từng run |
 
 Hai lệnh chính nhà nghiên cứu cần dùng:
 
@@ -101,6 +102,8 @@ $guide-zap-desktop-scan
 ```
 
 Docker chỉ chạy FE/BE/MySQL. Repository không còn chạy ZAP hoặc Semgrep bằng container. ZAP v1 hoàn thiện track `be-anonymous`; FE anonymous đang ở mức draft, còn authenticated và ownership/BOLA cần gate riêng.
+
+Khi bắt đầu một ZAP Desktop run, skill tạo workspace theo `RUN-ID` và in đường dẫn tuyệt đối để copy/paste trực tiếp vào ZAP. Session/report gốc nằm trong `raw/` và bị Git-ignore; receipt, inventory và report đã làm sạch nằm trong `evidence/`/`inventory/`.
 
 ## 2. Chuẩn bị use case
 
