@@ -10,7 +10,7 @@ This is an explicit researcher-invoked bridge between a frozen product snapshot 
 ## Workflow
 
 1. Identify exactly one desktop tool and scan track. ZAP Desktop is supported through `$guide-zap-desktop-scan`; Semgrep remains pending an approved non-Docker workflow.
-2. Inspect only the selected tool's maintained catalog/policy, target/runtime metadata and researcher-provided frozen source hash.
+2. Inspect only the selected tool's Desktop inventory, target/runtime metadata and researcher-provided frozen source hash. Do not require a repository rule catalog.
 3. For ZAP, create a `Proposed` receipt from `templates/operations/zap-desktop-scan-session.template.json`, binding the authorized local targets, source hash, core/add-on inventory, context scope, track and policy.
 4. Present the proposed receipt and pause for researcher approval. Do not start or control the desktop application.
 5. After approval, mark the receipt `Approved`; during the guided session update track status and sanitized coverage metadata without storing runtime secrets.

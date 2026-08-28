@@ -25,6 +25,6 @@ Use `$guide-zap-desktop-scan` for the executable, one-step-at-a-time procedure. 
 
 ## Evidence contract
 
-Record ZAP core/add-on inventory, authorized targets, source hash, exact context scope, policy, discovered/valid operations, passive/active completion, normalized alert summaries and limitations. Keep credentials and tokens runtime-only. Raw ZAP session databases and reports remain outside the repository unless explicitly sanitized and approved for retention.
+Record ZAP core/add-on inventory, authorized targets, source hash, exact context scope, Desktop scan-policy settings, discovered/valid operations, passive/active completion, normalized alert summaries and limitations. The installed Desktop add-ons are the rule source; there is no repository ZAP catalog. Keep credentials and tokens runtime-only. Raw ZAP session databases and reports remain outside the repository unless explicitly sanitized and approved for retention.
 
 Historical Docker/parity documents and evidence are provenance only and must not be used as the current execution instructions.

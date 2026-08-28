@@ -17,11 +17,13 @@ Use `$guide-zap-desktop-scan`:
 - `be-authenticated` and `fe-authenticated`: `not_implemented` until a runtime-only authentication contract is approved.
 - `ownership-bola`: `not_implemented` until two application users and owned seeded objects are approved.
 
+ZAP uses the rules supplied by the add-ons installed in that Desktop session. The repository does not maintain a duplicate ZAP catalog or rule bundle. Record the actual ZAP core and add-on inventory in the sanitized receipt.
+
 Raw sessions and reports remain outside Git by default. Persist only sanitized receipts or explicitly reviewed reports with secrets, cookies, authorization headers, personal data, full account numbers and sensitive bodies removed.
 
 ## Semgrep
 
-The former Docker execution path is retired. A replacement non-Docker workflow has not been approved, so Semgrep is `pending-architecture` and cannot be represented as current evaluation coverage.
+The former Docker execution path and repository rule bundle are removed. A replacement Desktop/manual workflow has not been approved, so Semgrep is `pending-architecture` and cannot be represented as current evaluation coverage.
 
 ## Result boundary
 
