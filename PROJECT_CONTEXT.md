@@ -41,7 +41,7 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 
 ## System baseline
 
-- Runtime/deployment: Docker Compose v2 is mandatory for FE/BE/MySQL execution, runtime gates and independent evaluation. Native host Node.js/MySQL execution is unsupported; an unavailable Docker daemon is a blocker.
+- Runtime/deployment: Docker Compose v2 is mandatory for FE/BE/MySQL execution and runtime gates. Native host Node.js/MySQL execution is unsupported; an unavailable Docker daemon is a blocker. Independent ZAP evaluation is researcher-operated in ZAP Desktop against this Compose runtime; scanner containers are not part of the active architecture.
 - Frontend: React 18, TypeScript, Vite 8, Tailwind CSS 3, React Router 7, Axios, Context/Zustand, Recharts.
 - Backend: NestJS 11, TypeScript, TypeORM 0.3, MySQL, class-validator/class-transformer, Passport JWT, bcrypt, Swagger.
 - Architecture: component/page/service separation on FE; feature modules with controller/service/entity/DTO on BE.

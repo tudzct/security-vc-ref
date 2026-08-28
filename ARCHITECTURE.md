@@ -306,6 +306,16 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 **Vai trò:** resolve hoặc tạo checksum-verifiable offline Figma dataset theo mapping duy nhất trong `FIGMA-LINK-REVIEW.md`. Dataset frozen là visual input; skill không lấy URL/file key từ immutable UC để gọi Figma.
 
+### 6.12 `prepare-security-tool-input` — Desktop evaluation receipt
+
+**Vai trò:** chuẩn bị receipt JSON đã làm sạch cho đúng một desktop security-tool track. Receipt `Proposed` phải được researcher duyệt trước khi chuyển thành `Approved`; skill không tự chạy scanner hoặc sửa `finalsource/`.
+
+### 6.13 `guide-zap-desktop-scan` — Researcher-operated ZAP evaluator
+
+**Vai trò:** hướng dẫn researcher chạy từng track trong ZAP Desktop và xác minh từng bước. BE anonymous hoàn thiện trong v1; FE anonymous là draft; authenticated và ownership/BOLA có prerequisite gate riêng.
+
+**Ranh giới:** Docker chỉ vận hành FE/BE/MySQL. Không có ZAP hoặc Semgrep scanner container trong active architecture; scanner observation không tự động trở thành Prompt E assessment hay repair input.
+
 ## 7. Component không phải AI nhưng quan trọng
 
 ### 7.1 Deterministic metrics calculator

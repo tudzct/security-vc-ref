@@ -1,0 +1,38 @@
+---
+name: guide-zap-desktop-scan
+description: Guide a researcher interactively through authorized OWASP ZAP Desktop security scans of this repository's FE and BE, including anonymous API scanning and staged authenticated or ownership/BOLA workflows. Use for step-by-step ZAP Desktop setup, execution, evidence capture, and result interpretation; do not use to run Dockerized scanners.
+---
+
+# Guide ZAP Desktop Scan
+
+Guide the researcher through one authorized scan track at a time. ZAP runs in the Desktop application; Docker Compose remains the mandatory FE/BE/MySQL runtime.
+
+## Interaction contract
+
+1. Establish the selected track, target URLs, authorization, application runtime state, ZAP core version, and whether the track is implemented below.
+2. Give exactly one actionable UI step at a time. State the expected visible result and wait for `done` or a screenshot before continuing.
+3. Inspect screenshots for the current step. Explain mismatches and correct them before advancing; never infer success from progress reaching 100% alone.
+4. Never ask the researcher to paste passwords, JWTs, cookies, session identifiers, full account numbers, or sensitive response bodies into chat or repository files.
+5. Treat alerts as scanner observations requiring researcher triage. Do not change source, create repair prompts, or convert alerts into Prompt E assessments.
+6. At completion, help the researcher create a sanitized session receipt. Raw reports remain outside the repository unless explicitly reviewed and sanitized.
+
+## Track routing
+
+- For `be-anonymous`, read [references/be-anonymous.md](references/be-anonymous.md) completely. This is the only fully operationalized track in v1.
+- For `fe-anonymous`, read [references/fe-anonymous.md](references/fe-anonymous.md). Clearly label it `draft-not-forward-tested`.
+- For authenticated API or UI scanning, read [references/authenticated.md](references/authenticated.md). Stop at the prerequisite gate until the researcher approves the exact runtime authentication contract.
+- For object ownership/BOLA assessment, read [references/ownership-bola.md](references/ownership-bola.md). It requires two approved application-user identities and seeded owned objects.
+- For valid-data request coverage and evidence handling, also read [references/evidence-and-reporting.md](references/evidence-and-reporting.md).
+- For UI/version differences, read [references/ui-troubleshooting.md](references/ui-troubleshooting.md) only when needed.
+
+## Status model
+
+Report each track as one of `ready`, `in_progress`, `blocked`, `completed`, or `not_implemented`. `completed` means the approved discovery/passive/active sequence finished and sanitized evidence plus limitations were recorded; it does not mean the application is secure.
+
+## Boundaries
+
+- Do not start or control ZAP Desktop on the researcher's behalf unless explicitly asked and a suitable UI-control capability is available.
+- Do not run ZAP or Semgrep in Docker and do not reintroduce their Docker images, Compose services, or runners.
+- Do not scan third-party or production targets. Restrict scope to researcher-authorized local targets.
+- MySQL is not a direct ZAP target; ZAP observes only authorized HTTP/WebSocket behavior exposed by FE/BE.
+- Do not generate functional tests or test cases.

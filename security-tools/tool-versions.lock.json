@@ -1,11 +1,20 @@
 {
-  "schema_version": "1.1",
-  "lock_id": "security-tools-2026-08-15-002",
-  "comparison_group": "security-tools-2026-08-15-002",
-  "semgrep_image": "semgrep/semgrep:1.172.0-nonroot",
-  "semgrep_digest": "semgrep/semgrep@sha256:d1012a3bf2acf47721216fbf7ff12d4c2971cc7f9c7b77cf6c6e9dcf006bd487",
-  "zap_image": "ghcr.io/zaproxy/zaproxy:2.17.0",
-  "zap_digest": "ghcr.io/zaproxy/zaproxy@sha256:781a2bdaea47324e7bab583e2263f21d257b0aee61ed51521a5be45f5f5081ef",
-  "preload_policy": "Pull once before the experiment batch, verify RepoDigest, retain images in Docker cache, and exclude pull time from generation/repair metrics.",
-  "change_policy": "Create a new lock_id and comparison group; never change tool versions inside an active experiment group."
+  "schema_version": "2.0",
+  "lock_id": "desktop-security-tools-2026-08-28-001",
+  "execution_model": "researcher-operated-desktop",
+  "zap": {
+    "core_version": "2.17.0",
+    "addon_inventory_source": "researcher session receipt",
+    "catalog": "security-tools/zap/catalog/zap-master-catalog.json",
+    "status": "active"
+  },
+  "semgrep": {
+    "status": "pending-architecture",
+    "version": null
+  },
+  "docker_scanners": {
+    "status": "retired",
+    "allowed_services": []
+  },
+  "change_policy": "Record a new lock_id when the ZAP core or approved release add-on inventory changes; never infer Semgrep coverage before its non-Docker workflow is approved."
 }

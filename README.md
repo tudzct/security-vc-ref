@@ -14,6 +14,7 @@ Security vibe coding là công cụ nghiên cứu quy trình sinh mã nguồn t�
 | Vận hành từng UC | `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md` và các lệnh trong README này |
 | Thiết kế comparison group/run | `docs/00-context/workflow/gates/EXPERIMENT-CONFIGURATION-GATE.md` |
 | Hiểu artifact canonical và file nào chỉ là view | `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` |
+| Quét bảo mật bằng ZAP Desktop | `docs/00-context/security/ZAP-DESKTOP-REFERENCE-WORKFLOW.md`, rồi `$guide-zap-desktop-scan` |
 
 Sau khi clone:
 
@@ -91,6 +92,15 @@ $docker-deployment troubleshoot
 Skill lưu lịch sử môi trường và lỗi đã che secrets trong `docs/03-audit/docker-deployment/`; nó không thay đổi security metrics của use case.
 
 `$docker-deployment run` build/start và xác minh FE/BE/MySQL cho generation runtime gate.
+
+Sau khi source/runtime đã đóng băng, security scan là hoạt động độc lập do researcher vận hành trên Desktop:
+
+```text
+$prepare-security-tool-input
+$guide-zap-desktop-scan
+```
+
+Docker chỉ chạy FE/BE/MySQL. Repository không còn chạy ZAP hoặc Semgrep bằng container. ZAP v1 hoàn thiện track `be-anonymous`; FE anonymous đang ở mức draft, còn authenticated và ownership/BOLA cần gate riêng.
 
 ## 2. Chuẩn bị use case
 

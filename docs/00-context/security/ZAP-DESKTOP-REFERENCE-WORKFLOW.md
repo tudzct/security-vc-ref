@@ -1,0 +1,30 @@
+# ZAP Desktop reference workflow
+
+## Purpose
+
+ZAP Desktop is the active researcher-operated dynamic security scanner for this research product. Docker Compose runs FE/BE/MySQL only. There is no active Desktop-versus-Docker parity objective and no claim that scan completion proves the application secure.
+
+## Local runtime
+
+- Frontend: `http://localhost:8080`.
+- Backend/OpenAPI: `http://localhost:3000/docs-json` and `http://localhost:3000/api/**`.
+- Recommended ZAP Desktop proxy: `127.0.0.1:8090`, avoiding the FE port.
+- MySQL is not a direct ZAP target.
+
+## Tracks and maturity
+
+| Track | Current status | Coverage intent |
+|---|---|---|
+| `be-anonymous` | implemented | OpenAPI discovery, passive scan, active scan, sanitized report |
+| `fe-anonymous` | draft-not-forward-tested | manual/browser discovery, traditional/client spider, passive and active scan |
+| `be-authenticated` | not-implemented | protected API behavior with an approved runtime-only auth contract |
+| `fe-authenticated` | not-implemented | authenticated browser behavior with an approved runtime-only auth contract |
+| `ownership-bola` | not-implemented | two-user cross-ownership checks using approved seeded objects |
+
+Use `$guide-zap-desktop-scan` for the executable, one-step-at-a-time procedure. The skill is authoritative for the interaction contract and routes to the track-specific references.
+
+## Evidence contract
+
+Record ZAP core/add-on inventory, authorized targets, source hash, exact context scope, policy, discovered/valid operations, passive/active completion, normalized alert summaries and limitations. Keep credentials and tokens runtime-only. Raw ZAP session databases and reports remain outside the repository unless explicitly sanitized and approved for retention.
+
+Historical Docker/parity documents and evidence are provenance only and must not be used as the current execution instructions.
