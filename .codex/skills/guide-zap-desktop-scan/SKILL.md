@@ -11,11 +11,12 @@ Guide the researcher through one authorized scan track at a time. ZAP runs in th
 
 1. Establish the selected track, target URLs, authorization, application runtime state, ZAP core version, and whether the track is implemented below.
 2. Before opening or configuring ZAP, propose a unique `ZAP-DESKTOP-YYYY-MM-DD-NNN` run ID. After researcher confirmation, run `scripts/prepare_evidence_workspace.py <RUN-ID> <TRACK>` and show its absolute `session_base_path` and `raw_report_directory` values in copyable code blocks.
-3. Give exactly one actionable UI step at a time. State the expected visible result and wait for `done` or a screenshot before continuing.
-4. Inspect screenshots for the current step. Explain mismatches and correct them before advancing; never infer success from progress reaching 100% alone.
+3. Give exactly one actionable UI step at a time. State the expected visible result and wait for the researcher's confirmation before continuing.
+4. Do not require screenshots for routine progress or result verification. When the researcher reports confusion, a mismatch, an error, or asks for help with a configuration step, suggest a screenshot of the relevant non-sensitive UI area and use it to troubleshoot. Never ask for screenshots containing credentials, tokens, session identifiers, or sensitive request/response data.
 5. Never ask the researcher to paste passwords, JWTs, cookies, session identifiers, full account numbers, or sensitive response bodies into chat or tracked evidence.
 6. Treat alerts as scanner observations requiring researcher triage. Do not change source, create repair prompts, or convert alerts into Prompt E assessments.
-7. At completion, update the sanitized receipt. Raw session/report files stay under the run's Git-ignored `raw/`; only reviewed artifacts belong in `evidence/` or `inventory/`.
+7. At completion, instruct the researcher to generate the track's required raw report in the printed Git-ignored `raw_report_directory`, then update the sanitized receipt. Do not read, analyze, sanitize, copy, or render the report unless the researcher asks for reporting assistance.
+8. After the raw report exists and the receipt is updated, ask whether the researcher wants a report or analysis and which available template/format to use. Do not choose a reporting template or produce findings commentary by default.
 
 ## Track routing
 
