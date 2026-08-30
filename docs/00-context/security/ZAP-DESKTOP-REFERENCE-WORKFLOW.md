@@ -17,7 +17,7 @@ ZAP Desktop is the active researcher-operated dynamic security scanner for this 
 |---|---|---|
 | `be-anonymous` | implemented | OpenAPI discovery, passive scan, active scan, sanitized report |
 | `fe-anonymous` | implemented | manual browser discovery, traditional and AJAX/client spiders, passive and active scan, sanitized receipt and raw report |
-| `be-authenticated` | not-implemented | protected API behavior with an approved runtime-only auth contract |
+| `be-authenticated` | implemented | JSON login, header-based Bearer JWT session handling, valid authenticated requests, passive and active scan |
 | `fe-authenticated` | not-implemented | authenticated browser behavior with an approved runtime-only auth contract |
 | `ownership-bola` | not-implemented | two-user cross-ownership checks using approved seeded objects |
 
