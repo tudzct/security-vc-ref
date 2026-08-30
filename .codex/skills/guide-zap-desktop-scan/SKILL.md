@@ -20,8 +20,8 @@ Guide the researcher through one authorized scan track at a time. ZAP runs in th
 
 ## Track routing
 
-- For `be-anonymous`, read [references/be-anonymous.md](references/be-anonymous.md) completely. This is the only fully operationalized track in v1.
-- For `fe-anonymous`, read [references/fe-anonymous.md](references/fe-anonymous.md). Clearly label it `draft-not-forward-tested`.
+- For `be-anonymous`, read [references/be-anonymous.md](references/be-anonymous.md) completely.
+- For `fe-anonymous`, read [references/fe-anonymous.md](references/fe-anonymous.md) completely. It is an operationalized track forward-tested with ZAP Desktop 2.17.0.
 - For authenticated API or UI scanning, read [references/authenticated.md](references/authenticated.md). Stop at the prerequisite gate until the researcher approves the exact runtime authentication contract.
 - For object ownership/BOLA assessment, read [references/ownership-bola.md](references/ownership-bola.md). It requires two approved application-user identities and seeded owned objects.
 - For valid-data request coverage and evidence handling, also read [references/evidence-and-reporting.md](references/evidence-and-reporting.md).
