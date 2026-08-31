@@ -36,8 +36,35 @@ The forward-tested repository contract is:
 13. Generate the required raw report scoped to `be-authenticated`. Prefer a template without requests/responses. A researcher may explicitly choose one with traffic only for disposable local data; keep it Git-ignored and mark it sensitive.
 14. Record only confirmed valid direct operations in the sanitized receipt. Imported operations, processed Spider seeds, 400 validation responses, and placeholder object paths do not count as valid authenticated business-path coverage.
 
-## FE authenticated prerequisite gate
+## FE authenticated
 
-Status: `not_implemented` until the researcher approves and forward-tests an exact browser authentication contract.
+Status: `operational with limitation`; forward-tested with ZAP Desktop 2.17.0 using an Edge browser launched by ZAP and a browser-managed Bearer JWT.
 
-Confirm the FE context scope, browser/login method, logged-in and logged-out indicators, dedicated disposable user, runtime-only secret handling, browser storage behavior, session expiry/logout detection, and seeded objects. Do not reuse the BE procedure by assumption: browser local/session storage and authenticated client navigation require separate forward-testing.
+### Approval gate
+
+Confirm `http://localhost:8080` as the local FE target, a dedicated disposable application user with seeded objects, runtime-only credentials, the running JWT lifetime, and whether Active Scan may also reach reverse-proxied `/api` paths. The ZAP 2.17.0 Active Scan URL filter did not reliably exclude `/api` during the forward test. If the researcher does not approve that overlap, complete authenticated manual discovery and Passive Scan only, and leave FE Active Scan blocked until a strict scanner exclusion is independently forward-tested.
+
+The forward-tested browser contract is:
+
+- Launch Edge from **Quick Start -> Manual Explore** at `http://localhost:8080/login` with HUD disabled.
+- Include `http://localhost:8080.*` in context `fe-authenticated`.
+- Login is performed manually in the ZAP-launched browser; credentials and tokens remain runtime-only.
+- The FE stores the JWT under `finebank.accessToken`. With **Keep me signed in** disabled it uses `sessionStorage`; with the option enabled it uses `localStorage`.
+- A visible **Logout** control plus a protected `/api/v1` response with `200` confirms the logged-in browser state. A protected `401`, token removal, and navigation to `/login` with `Please log in again.` confirm logout or expiry handling.
+- The FE keeps the application user only in React memory and does not restore it from an existing token after a full reload. Record this as a limitation when observed.
+- Do not configure the FE context by copying BE JSON authentication or Header Based Session Management. The browser itself attaches the JWT to reverse-proxied `/api` requests.
+
+### Forward-tested sequence
+
+1. Start a distinct persistent ZAP session and launch Edge through **Manual Explore** at `http://localhost:8080/login` with HUD disabled.
+2. Login with the approved disposable application user. Prefer disabling **Keep me signed in** so the token remains in `sessionStorage` for the browser session.
+3. Open Accounts and confirm `GET http://localhost:8080/api/v1/accounts` returns `200` with an Authorization header. Confirm only the header's presence; never capture or share its value.
+4. Create `fe-authenticated` from the `http://localhost:8080` site and use the exact include regex above.
+5. Manually visit the authenticated Accounts, Transactions, Expenses, Bills, and Goals pages. Wait for each page to load and record only valid `200` or `304` browser operations as authenticated coverage.
+6. Do not claim an authenticated AJAX Spider: a new ZAP-managed browser does not inherit the existing Edge `localStorage` or `sessionStorage`, and this context has no ZAP user.
+7. For Active Scan, use `Context: fe-authenticated`, no ZAP user, recurse enabled, and the approved Medium/Medium policy. In ZAP 2.17.0 select the effective named policy in the advanced **Policy** tab when the Scope selector is disabled.
+8. Treat the advanced Active Scan **URL Inc/Exc Regex** fields as advisory in this version. The forward test observed active payloads reaching `/api`, `/api/auth`, and `/api/v1` despite an exclusion regex. Stop immediately unless the researcher explicitly approved this local disposable overlap.
+9. Wait for Active Scan to reach 100%, Current Scans to reach zero, and the Passive Scan queue to reach zero. Do not count reverse-proxied API requests as distinct FE coverage when the BE authenticated track already covers them.
+10. Logout in the proxied browser, request a protected page, and require token removal plus a protected `401` and navigation to `/login`. Record if expiry was not observed through the full configured JWT lifetime.
+11. Generate the required raw report scoped to `fe-authenticated`, preferably with **Traditional HTML Report** and without requests/responses. Keep it Git-ignored.
+12. Record browser-storage behavior, representative authenticated navigation, logout verification, API overlap, reload behavior, untested expiry, and missing ownership/BOLA coverage in the sanitized receipt.
