@@ -2,6 +2,8 @@
 
 Mục tiêu: quét `/api/v1` bằng ZAP-managed JSON login và Bearer JWT với user/fixture disposable.
 
+Prerequisite: hoàn thành [ZAP Desktop environment setup](environment-setup.md) trên installation hiện tại.
+
 Không gửi AI credential, JWT, Authorization header, object ID hoặc business body. Khi lỗi, hỏi: `Tôi đang ở be-authenticated bước N; status đã làm sạch là ...; mong đợi ...; hãy hướng dẫn đúng một bước tiếp theo.`
 
 1. Phê duyệt user disposable, account/category/transaction/goal fixture, JWT lifetime và mutation được phép.

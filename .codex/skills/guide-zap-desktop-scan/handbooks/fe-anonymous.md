@@ -2,6 +2,8 @@
 
 Mục tiêu: quét route và static asset công khai của `http://localhost:8080`, không đăng nhập và không active scan reverse-proxied API.
 
+Prerequisite: hoàn thành [ZAP Desktop environment setup](environment-setup.md) trên installation hiện tại.
+
 Nếu gặp lỗi, dừng và hỏi: `Tôi đang ở fe-anonymous bước N; đã làm ...; thực tế ...; mong đợi ...; hãy hướng dẫn đúng một bước tiếp theo.` Chỉ gửi ảnh vùng UI không chứa token, credential hoặc traffic nhạy cảm.
 
 1. Lưu persistent session vào run workspace và mở browser qua proxy ZAP tại `http://localhost:8080`.
