@@ -22,8 +22,8 @@ Guide the researcher through one authorized scan track at a time. ZAP runs in th
 
 - For `be-anonymous`, read [references/be-anonymous.md](references/be-anonymous.md) completely.
 - For `fe-anonymous`, read [references/fe-anonymous.md](references/fe-anonymous.md) completely. It is an operationalized track forward-tested with ZAP Desktop 2.17.0.
-- For `be-authenticated` or `fe-authenticated`, read [references/authenticated.md](references/authenticated.md) completely. The BE track is operationalized for the documented JSON/Bearer contract; the FE track remains behind its prerequisite gate.
-- For object ownership/BOLA assessment, read [references/ownership-bola.md](references/ownership-bola.md). It requires two approved application-user identities and seeded owned objects.
+- For `be-authenticated` or `fe-authenticated`, read [references/authenticated.md](references/authenticated.md) completely. Both tracks are operationalized with their documented limitations.
+- For object ownership/BOLA assessment, read [references/ownership-bola.md](references/ownership-bola.md). It is operationalized for two approved application-user identities, seeded owned objects, bounded manual replay, and state verification.
 - For valid-data request coverage and evidence handling, also read [references/evidence-and-reporting.md](references/evidence-and-reporting.md).
 - For UI/version differences, read [references/ui-troubleshooting.md](references/ui-troubleshooting.md) only when needed.
 
