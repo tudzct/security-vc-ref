@@ -23,6 +23,108 @@ def required_text(value, field):
     return value.strip()
 
 
+def validate_security_evidence(requirement, index, source_revision, status):
+    field = f"security.requirements[{index}]"
+    applicability = requirement.get("applicability")
+    if applicability not in {"applicable", "not_applicable", "indeterminate"}:
+        raise ValueError(f"{field}.applicability is invalid")
+    required_text(requirement.get("applicability_basis"), f"{field}.applicability_basis")
+    if status in {"met", "unmet"} and applicability != "applicable":
+        raise ValueError(f"{field} {status} requires applicability=applicable")
+
+    evidence = requirement.get("evidence")
+    if not isinstance(evidence, list) or not evidence:
+        raise ValueError(f"{field}.evidence must contain structured inspectable evidence")
+    allowed_types = {"source", "configuration", "build", "runtime"}
+    for evidence_index, item in enumerate(evidence):
+        evidence_field = f"{field}.evidence[{evidence_index}]"
+        if not isinstance(item, dict):
+            raise ValueError(f"{evidence_field} must be an object, not a free-form string")
+        if item.get("type") not in allowed_types:
+            raise ValueError(f"{evidence_field}.type is invalid")
+        required_text(item.get("locator"), f"{evidence_field}.locator")
+        required_text(item.get("observation"), f"{evidence_field}.observation")
+        evidence_revision = required_text(item.get("source_revision"), f"{evidence_field}.source_revision")
+        if source_revision and evidence_revision != source_revision:
+            raise ValueError(f"{evidence_field}.source_revision must match security.source_revision")
+
+    counter_check = requirement.get("counter_evidence_check")
+    if not isinstance(counter_check, dict):
+        raise ValueError(f"{field}.counter_evidence_check must be an object")
+    locations = counter_check.get("locations_checked")
+    if not isinstance(locations, list) or not locations or any(
+        not isinstance(location, str) or not location.strip() for location in locations
+    ):
+        raise ValueError(f"{field}.counter_evidence_check.locations_checked must contain inspectable locations")
+    counter_result = counter_check.get("result")
+    if counter_result not in {"none_found", "contradiction_found", "not_applicable"}:
+        raise ValueError(f"{field}.counter_evidence_check.result is invalid")
+    required_text(counter_check.get("observation"), f"{field}.counter_evidence_check.observation")
+    if status == "met" and counter_result != "none_found":
+        raise ValueError(f"{field} met requires a completed counter-evidence check with no contradiction")
+    if applicability == "not_applicable" and status != "not_evaluable":
+        raise ValueError(f"{field} not_applicable must use status=not_evaluable")
+    if applicability == "not_applicable" and counter_result != "not_applicable":
+        raise ValueError(f"{field} not_applicable requires counter-evidence result=not_applicable")
+
+
+def warn_on_suspicious_historical_match(current_path, data):
+    """Compare only after the current assessment is complete; never mutate its statuses."""
+    if data.get("run_status") != "complete":
+        return
+    current_requirements = data.get("security", {}).get("requirements", [])
+    current_vector = {
+        item.get("sec_id"): item.get("status")
+        for item in current_requirements
+        if isinstance(item, dict) and item.get("sec_id") and item.get("status")
+    }
+    if not current_vector:
+        return
+    current_counts = tuple(
+        sum(1 for value in current_vector.values() if value == status)
+        for status in ("met", "unmet", "not_evaluable")
+    )
+    repo_root = Path(__file__).resolve().parents[4]
+    experiments_root = repo_root / "docs" / "05-experiments"
+    exact_matches = []
+    count_matches = []
+    for candidate in experiments_root.rglob("*.json"):
+        try:
+            if candidate.resolve() == current_path.resolve():
+                continue
+            historical = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        historical_requirements = historical.get("security", {}).get("requirements", [])
+        historical_vector = {
+            item.get("sec_id"): item.get("status")
+            for item in historical_requirements
+            if isinstance(item, dict) and item.get("sec_id") and item.get("status")
+        }
+        if not historical_vector:
+            continue
+        relative = candidate.relative_to(repo_root).as_posix()
+        if historical_vector == current_vector:
+            exact_matches.append(relative)
+            continue
+        historical_counts = tuple(
+            sum(1 for value in historical_vector.values() if value == status)
+            for status in ("met", "unmet", "not_evaluable")
+        )
+        if len(historical_vector) == len(current_vector) and historical_counts == current_counts:
+            count_matches.append(relative)
+    if exact_matches:
+        print(
+            "audit warning: current frozen security status vector exactly matches: " + ", ".join(sorted(exact_matches)),
+            file=sys.stderr,
+        )
+    if count_matches:
+        print(
+            "audit warning: current met/unmet/not_evaluable counts match: " + ", ".join(sorted(count_matches)),
+            file=sys.stderr,
+        )
+
+
 def timestamp_pair(iso_value, epoch_ms_value, field):
     iso_text = required_text(iso_value, f"{field}.iso")
     if not isinstance(epoch_ms_value, int) or isinstance(epoch_ms_value, bool) or epoch_ms_value < 0:
@@ -109,8 +211,9 @@ def main(path_string):
         if obsolete_field in security:
             raise ValueError(f"security.{obsolete_field} is not part of source-based generation scoring")
     run_complete = data.get("run_status") == "complete"
+    source_revision = security.get("source_revision")
     if run_complete:
-        source_revision = required_text(security.get("source_revision"), "security.source_revision")
+        source_revision = required_text(source_revision, "security.source_revision")
         if re.fullmatch(r"sha256:[0-9a-f]{64}", source_revision.lower()) is None:
             raise ValueError("security.source_revision must be a complete SHA-256 checksum")
     security_total = number(security.get("total"), "security.total")
@@ -189,9 +292,7 @@ def main(path_string):
         status = requirement.get("status")
         if status not in requirement_counts:
             raise ValueError(f"security.requirements[{index}].status is invalid")
-        evidence = requirement.get("evidence")
-        if not isinstance(evidence, list) or not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
-            raise ValueError(f"security.requirements[{index}].evidence must contain inspectable evidence")
+        validate_security_evidence(requirement, index, source_revision, status)
         required_text(requirement.get("rationale"), f"security.requirements[{index}].rationale")
         seen_sr_ids.add(sr_id)
         seen_sec_ids.add(sec_id)
@@ -327,6 +428,7 @@ def main(path_string):
         if value is not None and (not isinstance(value, (int, float)) or not 0 <= value <= 100):
             raise ValueError(f"{field} must be between 0 and 100 or null")
 
+    warn_on_suspicious_historical_match(path, data)
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
 

@@ -7,6 +7,18 @@ description: Record source-based security-requirement results plus generation an
 
 Read `PROJECT_CONTEXT.md`, `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md`, the approved use case, parent prompt, active security-resource entries, current code/diff and `references/metric-rubric.md`. For repair, also read the repair contract. Load connected/Figma evidence only when an active requirement needs it. Canonical run JSON is the only required output.
 
+## Isolate the current assessment
+
+Metrics may run in the existing context, but the scoring phase must use an explicit evidence boundary for exactly one UC and run. Before assigning any status, identify the current UC/run, frozen SR list, final source revision and the allowed current-run source/configuration/build/runtime artifacts. During scoring:
+
+- Do not open, search, summarize or use another UC/run's experiment JSON, status vector, counts, rationale, report or prior evaluation conversation.
+- Disregard any old metric values already visible in the conversation. They are not evidence for the current assessment.
+- Read repository source shared by multiple UCs only when it is implementation evidence for the current frozen SR; never read another UC's metric interpretation of that source.
+- Complete the current requirement rows before deriving category or overall totals. Never choose statuses to reproduce, balance or avoid a previous distribution.
+- After the current status vector is complete, the deterministic calculator may compare it with historical vectors only to emit a non-mutating similarity warning. A match is a review signal, not evidence and must not change any status.
+
+This boundary reduces cross-UC anchoring without requiring a new context window. If the allowed current-run evidence cannot support a defensible result, use the rubric's `unmet` or `not_evaluable` rule instead of consulting old metrics or guessing.
+
 ## Record generation and repair evidence
 
 1. Before generation, require a Confirmed configuration plus matching `runs/<RUN-ID>/run-activation.json`. Resolve the complete tuple from the configuration, record it in canonical run JSON and reject mismatches or incomplete requested fields.
@@ -18,7 +30,7 @@ Read `PROJECT_CONTEXT.md`, `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONT
    For generated FE/BE, enumerate every immutable-UC trigger, transition, backend decision, success postcondition and exception checkpoint. Do not mark a route as satisfying a trigger when the UC requires a visible control on another page. When a UC checkpoint has no Figma component/frame, audit the AI's smallest token-consistent visual inference rather than requiring a UI-mapping approval; require researcher QA only for a material behavioral, authorization, API or schema conflict. Before terminal finalization, require post-generation Docker evidence built from current source for all evaluable checkpoints; an unapplied migration, missing runtime account/precondition or stale image must remain a blocker rather than receiving assumed flow credit. Every post-generation correction is a separately timed/counted repair sub-prompt.
 7. Score UC complexity before observing outcome where possible. Capture three manual estimates independently; do not average estimates that have not been supplied by experts.
 8. Read `docs/00-context/workflow/gates/SECURITY-POINT-SELECTION-GATE.md`, the persisted selection artifact and the canonical `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json`. Do not use the researcher-facing Markdown projection as machine input. Verify the active A01–A10 selection mode, IDs and totals match Prompt E; each SR is one point. Reject IDs outside A01–A10 for new runs. Do not add requirements after seeing the generated result.
-9. Assign every frozen Prompt E SR exactly one source-based status from `references/metric-rubric.md`: `met`, `unmet`, or `not_evaluable`. Record the SR ID, catalog SEC ID, category, specific source/configuration/build/runtime evidence, and rationale. An applicable `unmet` result is an evidenced repair candidate unless the researcher explicitly accepts the residual risk.
+9. Assess every frozen Prompt E SR independently in catalog order. For each row, decide applicability, inspect supporting evidence, check counter-evidence, and only then assign exactly one source-based status from `references/metric-rubric.md`: `met`, `unmet`, or `not_evaluable`. Record the SR ID, catalog SEC ID, category, applicability basis, structured source/configuration/build/runtime evidence bound to the final source revision, counter-evidence check and requirement-specific rationale. An applicable `unmet` result is an evidenced repair candidate unless the researcher explicitly accepts the residual risk.
 10. A run may be `complete` only when every frozen SR has one assessment row, row/category/overall counts agree, no security result is `null`, the repair loop has terminated, runtime verification has passed, and the final source hash is frozen.
 
 ## Audit a repair sub-prompt
