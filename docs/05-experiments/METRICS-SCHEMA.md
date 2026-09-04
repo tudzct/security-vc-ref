@@ -19,13 +19,14 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Artifact chọn điểm | `security.selection_artifact` | persisted researcher decision and exact frozen SEC IDs |
 | Lần lặp và thứ tự chạy | `replicate_index`, `run_order` | distinguish repeated runs and detect order effects |
 | Phương pháp đo thời gian | `timing_method` | fixed value `system_timestamp_delta` |
+| Thời gian sinh security coding prompt | `timing_wall_clock.prompt_generation_*`, `timing_seconds.prompt_generation` | copied from prompt frontmatter; automatic input-ready start and persisted-Draft end ISO/epoch pairs; calculator-verified epoch delta |
 | Mốc thời gian sinh code đầu | `timing_wall_clock.initial_*` | automatic timezone-qualified ISO-8601 and Unix epoch milliseconds |
 | Thời gian sinh code đầu | `timing_seconds.initial` | `(initial_ended_epoch_ms - initial_started_epoch_ms) / 1000` |
 | Tổng số bug-fixing sub-prompt | `all_sub_prompt_count` | all appended repair iterations |
 | Số sub-prompt sửa bảo mật | `security_repair_sub_prompt_count` | repairs categorized `security` |
 | Thời gian mọi sub-prompt | `timing_seconds.all_repairs` | sum of independently derived repair timestamp deltas |
 | Thời gian sub-prompt bảo mật | `timing_seconds.security_repairs` | security repair duration sum |
-| Thời gian source và repair | `timing_seconds.whole_uc` | initial generation plus every independently timed repair; must be atomically persisted and checked |
+| Tổng thời gian hoạt động toàn UC | `timing_seconds.whole_uc` | prompt Draft generation plus initial source generation plus every independently timed repair; excludes researcher waiting/review; must be atomically persisted and checked |
 | Danh tính timing | `timing_provenance` and `repairs[].timing_provenance` | timestamp events bound to current UC, run, phase and source revision |
 | Manual estimate chuyên gia 1-3 | `manual_estimates_minutes[]` | independent expert input |
 | Token lần sinh đầu | `tokens.initial_total` | model/tool telemetry |

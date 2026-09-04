@@ -388,6 +388,17 @@ def main(path_string, mode="preview"):
     wall_clock = data.get("timing_wall_clock")
     if not isinstance(wall_clock, dict):
         raise ValueError("timing_wall_clock must be an object")
+    prompt_start_ms = timestamp_pair(
+        wall_clock.get("prompt_generation_started_at"), wall_clock.get("prompt_generation_started_epoch_ms"),
+        "timing_wall_clock.prompt_generation_start"
+    )
+    prompt_end_ms = timestamp_pair(
+        wall_clock.get("prompt_generation_ended_at"), wall_clock.get("prompt_generation_ended_epoch_ms"),
+        "timing_wall_clock.prompt_generation_end"
+    )
+    if prompt_end_ms < prompt_start_ms:
+        raise ValueError("prompt generation end timestamp must not precede start timestamp")
+    prompt_time = round((prompt_end_ms - prompt_start_ms) / 1000, 3)
     initial_start_ms = timestamp_pair(
         wall_clock.get("initial_started_at"), wall_clock.get("initial_started_epoch_ms"), "timing_wall_clock.initial_start"
     )
@@ -411,7 +422,11 @@ def main(path_string, mode="preview"):
             wall_clock.get("initial_ended_epoch_ms"), required_text(timing_provenance.get("initial_end", {}).get("source_revision"), "timing_provenance.initial_end.source_revision")
         )
     timing = data.setdefault("timing_seconds", {})
-    supplied_derived_timing = {key: timing.get(key) for key in ("security_repairs", "all_repairs", "whole_uc")}
+    supplied_derived_timing = {key: timing.get(key) for key in ("prompt_generation", "security_repairs", "all_repairs", "whole_uc")}
+    supplied_prompt_time = number(timing.get("prompt_generation"), "timing_seconds.prompt_generation")
+    if prompt_time is not None and supplied_prompt_time is not None and abs(supplied_prompt_time - prompt_time) > 0.001:
+        raise ValueError("timing_seconds.prompt_generation must equal prompt_generation duration")
+    timing["prompt_generation"] = prompt_time
     initial_time = round((initial_end_ms - initial_start_ms) / 1000, 3)
     supplied_initial = number(timing.get("initial"), "timing_seconds.initial")
     if supplied_initial is not None and abs(supplied_initial - initial_time) > 0.001:
@@ -498,9 +513,14 @@ def main(path_string, mode="preview"):
     security_durations = [number(repair.get("duration_seconds"), "repair.duration_seconds") for repair in security_repairs]
     timing["security_repairs"] = None if any(value is None for value in security_durations) else round(sum(security_durations), 3)
     timing["all_repairs"] = None if any(value is None for value in repair_durations) else round(sum(repair_durations), 3)
-    timing["whole_uc"] = None if initial_time is None or timing["all_repairs"] is None else round(initial_time + timing["all_repairs"], 3)
+    timing["whole_uc"] = (
+        None if prompt_time is None or initial_time is None or timing["all_repairs"] is None
+        else round(prompt_time + initial_time + timing["all_repairs"], 3)
+    )
     if mode == "check":
-        for field, calculated in (("security_repairs", timing["security_repairs"]), ("all_repairs", timing["all_repairs"]), ("whole_uc", timing["whole_uc"])):
+        fields_to_check = [("security_repairs", timing["security_repairs"]), ("all_repairs", timing["all_repairs"]), ("whole_uc", timing["whole_uc"])]
+        fields_to_check.insert(0, ("prompt_generation", timing["prompt_generation"]))
+        for field, calculated in fields_to_check:
             supplied = supplied_derived_timing[field]
             if supplied is None:
                 raise ValueError(f"timing_seconds.{field} must be persisted before final validation")

@@ -132,6 +132,9 @@ def render_report(data, source, digest):
     lines.extend(["## Generation efficiency", ""])
     efficiency = [
         ("Timing method", data.get("timing_method")),
+        ("Prompt generation start ISO/epoch ms", f"{scalar(wall.get('prompt_generation_started_at'))} / {scalar(wall.get('prompt_generation_started_epoch_ms'))}"),
+        ("Prompt generation end ISO/epoch ms", f"{scalar(wall.get('prompt_generation_ended_at'))} / {scalar(wall.get('prompt_generation_ended_epoch_ms'))}"),
+        ("Prompt generation duration seconds", seconds.get("prompt_generation")),
         ("First generation start ISO/epoch ms", f"{scalar(wall.get('initial_started_at'))} / {scalar(wall.get('initial_started_epoch_ms'))}"),
         ("First generation end ISO/epoch ms", f"{scalar(wall.get('initial_ended_at'))} / {scalar(wall.get('initial_ended_epoch_ms'))}"),
         ("First generation duration seconds", seconds.get("initial")),
@@ -139,7 +142,7 @@ def render_report(data, source, digest):
         ("Security repair sub-prompt count", data.get("security_repair_sub_prompt_count", sum(1 for item in repairs if item.get("category") == "security"))),
         ("Total all-repair duration seconds", seconds.get("all_repairs")),
         ("Total security-repair duration seconds", seconds.get("security_repairs")),
-        ("Whole-UC duration seconds", seconds.get("whole_uc")),
+        ("Whole-UC active duration seconds", seconds.get("whole_uc")),
         ("Initial input/output/total tokens", f"{scalar(tokens.get('initial_input'))} / {scalar(tokens.get('initial_output'))} / {scalar(tokens.get('initial_total'))}"),
         ("All repair tokens", tokens.get("all_repairs_total")),
         ("Whole-UC tokens", tokens.get("whole_uc_total")),
@@ -223,7 +226,8 @@ def main():
     timing = data.get("timing_seconds")
     if not isinstance(timing, dict):
         raise SystemExit("complete run is missing timing_seconds")
-    for field in ("initial", "security_repairs", "all_repairs", "whole_uc"):
+    required_timing_fields = ["prompt_generation", "initial", "security_repairs", "all_repairs", "whole_uc"]
+    for field in required_timing_fields:
         value = timing.get(field)
         if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
             raise SystemExit(f"complete run has invalid timing_seconds.{field}")

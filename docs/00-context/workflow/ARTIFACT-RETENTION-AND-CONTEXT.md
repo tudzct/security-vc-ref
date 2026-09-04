@@ -23,6 +23,8 @@ Activation JSON files are receipts, not projections. They contain only identity,
 
 `schema.json` begins as Draft and is updated in place to Approved with approval provenance. Preserve the approved contract in the same file; do not create a second full copy.
 
+The security-coding-prompt frontmatter retains the primary Draft-generation timing evidence: automatic timezone-qualified ISO-8601 and epoch-millisecond start/end pairs, `system_timestamp_delta`, and the derived duration in seconds. The interval starts only when every input/gate required to produce the Draft is ready and ends after the Draft is persisted but before researcher confirmation; waiting and researcher review/approval are excluded. Each canonical run JSON copies these endpoints into `timing_wall_clock.prompt_generation_*`; the calculator verifies `timing_seconds.prompt_generation` and includes it in `timing_seconds.whole_uc`. Multiple runs may reference the same approved prompt timing.
+
 ## On-demand artifacts
 
 - Render `docs/05-experiments/<UC-ID>/<RUN-ID>.md` only when the researcher or reviewer requests a report. It is not a run-finalization requirement and never becomes a second source of truth.

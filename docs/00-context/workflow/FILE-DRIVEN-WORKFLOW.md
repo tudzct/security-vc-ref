@@ -28,6 +28,8 @@ docs/02-construction/security-resources/UC-001-security.json
 
 Receipt phải được sinh từ `templates/research/security-scope-activation.template.json`. Security resource và Prompt E chỉ dùng UC, security scope đã chọn và nguồn OWASP/ASVS.
 
+Thời gian sinh security coding prompt được đo tự động theo cùng phương pháp `system_timestamp_delta` của source generation và repair sub-prompt. Mốc bắt đầu được chụp sau khi AI đã nhận đủ mọi input và gate cần thiết để tạo Draft, ngay trước khi bắt đầu công việc sinh prompt. Mốc kết thúc được chụp ngay sau khi toàn bộ Draft đã được ghi xuống artifact và trước khi đưa cho researcher xác nhận. Lưu cả ISO-8601 có timezone, Unix epoch milliseconds và số giây chênh lệch trong frontmatter của security-coding-prompt. Không nhập tay, ước lượng, tái sử dụng hoặc backfill timestamp; không tính thời gian chờ input, chờ quyết định hay thời gian researcher review/phê duyệt.
+
 ### Quy tắc chuẩn hóa response đã phê duyệt
 
 Áp dụng tự động cho mọi UC mà không hỏi lại:

@@ -9,7 +9,13 @@ security_point_selection_mode: researcher_selected | all_catalog
 security_scope_activation: docs/02-construction/implementation/<UC-ID>/security-scope-activation.json
 experiment_configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
 experiment_configuration_checksum: sha256:<checksum>
-generated_at: <ISO-8601 timestamp>
+generated_at: <same value as prompt_generation_ended_at>
+prompt_generation_timing_method: system_timestamp_delta
+prompt_generation_started_at: <timezone-qualified ISO-8601 timestamp captured automatically after all Draft inputs are ready>
+prompt_generation_started_epoch_ms: <Unix epoch milliseconds>
+prompt_generation_ended_at: <timezone-qualified ISO-8601 timestamp captured automatically after the Draft is persisted and before researcher confirmation>
+prompt_generation_ended_epoch_ms: <Unix epoch milliseconds>
+prompt_generation_duration_seconds: <(ended_epoch_ms - started_epoch_ms) / 1000>
 figma_source: <file/frame/node or not-applicable>
 google_sheets_source: <spreadsheet/tab/range or not-applicable>
 ---

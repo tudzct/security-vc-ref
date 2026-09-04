@@ -33,6 +33,8 @@
 ## Generation efficiency
 
 - Timing method: `system_timestamp_delta`
+- Security coding prompt artifact and automatic ISO/epoch-ms start/end (input-ready through persisted first Draft):
+- Security coding prompt derived duration seconds:
 - First generation automatic ISO/epoch-ms start and end (first source mutation through completed first-pass source generation; excludes build/audit/repair):
 - First generation derived duration seconds:
 - Tổng số bug-fixing sub-prompt / All sub-prompt count:
@@ -40,6 +42,7 @@
 - Duration of each sub-prompt (`repair-NNN`: automatic ISO/epoch-ms start/end and derived duration seconds):
 - Total all-repair duration seconds (derived from every repair duration; `null` if incomplete):
 - Total security repair duration seconds:
+- Whole-UC active duration seconds (prompt Draft + source first-pass + all repairs; excludes researcher waiting/review):
 - Initial input/output/total tokens:
 - Repair input/output/total tokens by iteration:
 - Repair model ID / snapshot / reasoning effort by iteration:

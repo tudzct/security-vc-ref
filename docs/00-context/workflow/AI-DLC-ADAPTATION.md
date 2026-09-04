@@ -38,6 +38,8 @@ Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng
 
 `$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết. Trước khi sinh security resource, skill chờ researcher chọn `researcher_selected` hoặc `all_catalog` và lưu quyết định. Sau đó skill sinh security resource và prompt A-F.
 
+Skill lưu thời gian sinh prompt từ lúc mọi input/gate để tạo Draft đã sẵn sàng và AI bắt đầu thực hiện, đến lúc Draft hoàn chỉnh được ghi xuống artifact để researcher xác nhận. Phép đo dùng cặp system timestamp ISO/epoch và chênh lệch epoch như source generation/sub-prompt; không bao gồm thời gian chờ input hoặc thời gian researcher review/phê duyệt.
+
 ### 3. Source code - kết quả sinh mã
 
 Sau khi nhà nghiên cứu xem và đặt prompt ở trạng thái `Approved`, `$gen-source-code <security-coding-prompt.md>` tự đọc toàn bộ artifact liên quan và sinh code vào `finalsource/`. Nhà nghiên cứu không paste prompt vào chat.
