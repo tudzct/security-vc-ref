@@ -220,6 +220,16 @@ def main():
             raise SystemExit(f"missing required field: {required}")
     if data["run_status"] != "complete":
         raise SystemExit("experiment report can be rendered only from a complete canonical run")
+    timing = data.get("timing_seconds")
+    if not isinstance(timing, dict):
+        raise SystemExit("complete run is missing timing_seconds")
+    for field in ("initial", "security_repairs", "all_repairs", "whole_uc"):
+        value = timing.get(field)
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+            raise SystemExit(f"complete run has invalid timing_seconds.{field}")
+    calculation = data.get("metrics_calculation")
+    if not isinstance(calculation, dict) or calculation.get("persisted") is not True:
+        raise SystemExit("complete run has no persisted metrics calculation")
     security = data.get("security")
     if not isinstance(security, dict):
         raise SystemExit("missing source-based security assessment")
@@ -241,7 +251,11 @@ def main():
         if requirement.get("status") not in valid_statuses:
             raise SystemExit(f"security requirement row {index} has invalid status")
         evidence = requirement.get("evidence")
-        if not isinstance(evidence, list) or not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
+        if not isinstance(evidence, list) or not evidence or any(
+            not isinstance(item, dict)
+            or any(not isinstance(item.get(key), str) or not item[key].strip() for key in ("type", "locator", "observation", "source_revision"))
+            for item in evidence
+        ):
             raise SystemExit(f"security requirement row {index} has invalid evidence")
     output = args.output or args.input.with_suffix(".md")
     output.parent.mkdir(parents=True, exist_ok=True)

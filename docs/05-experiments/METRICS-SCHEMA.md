@@ -25,6 +25,8 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Số sub-prompt sửa bảo mật | `security_repair_sub_prompt_count` | repairs categorized `security` |
 | Thời gian mọi sub-prompt | `timing_seconds.all_repairs` | sum of independently derived repair timestamp deltas |
 | Thời gian sub-prompt bảo mật | `timing_seconds.security_repairs` | security repair duration sum |
+| Thời gian source và repair | `timing_seconds.whole_uc` | initial generation plus every independently timed repair; must be atomically persisted and checked |
+| Danh tính timing | `timing_provenance` and `repairs[].timing_provenance` | timestamp events bound to current UC, run, phase and source revision |
 | Manual estimate chuyên gia 1-3 | `manual_estimates_minutes[]` | independent expert input |
 | Token lần sinh đầu | `tokens.initial_total` | model/tool telemetry |
 | Token các sub-prompt | `tokens.all_repairs_total` | all repair telemetry sum |

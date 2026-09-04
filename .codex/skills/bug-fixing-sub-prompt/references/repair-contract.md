@@ -19,6 +19,10 @@
     "ended_at": "2026-08-14T10:48:32.687+07:00",
     "ended_epoch_ms": 1786679312687
   },
+  "timing_provenance": {
+    "start": { "uc_id": "UC-001", "run_id": "UC-001-Terra-MEDIUM-R1", "phase": "repair-001", "event": "start", "source_revision": "revision or hash before repair", "at": "2026-08-14T10:48:11.102+07:00", "epoch_ms": 1786679291102 },
+    "end": { "uc_id": "UC-001", "run_id": "UC-001-Terra-MEDIUM-R1", "phase": "repair-001", "event": "end", "source_revision": "revision or hash after repair", "at": "2026-08-14T10:48:32.687+07:00", "epoch_ms": 1786679312687 }
+  },
   "duration_seconds": 21.585,
   "total_tokens": null,
   "model": {
@@ -35,7 +39,7 @@
 }
 ```
 
-Measure every sub-prompt with a separate automatic system timestamp pair. Capture timezone-qualified ISO-8601 plus Unix epoch milliseconds immediately before executing the repair and again after correction plus permitted evidence collection, before appending the audit. Derive `duration_seconds = (ended_epoch_ms - started_epoch_ms) / 1000`. Reject missing endpoints, negative duration or an ISO/epoch mismatch over one second. `status` is `resolved`, `unresolved` or `blocked`.
+Measure every sub-prompt with a separate automatic system timestamp pair bound to the current UC ID, run ID, repair ID and before/after source revision. Capture timezone-qualified ISO-8601 plus Unix epoch milliseconds immediately before executing the repair and again after correction plus permitted evidence collection, before appending the audit. Derive `duration_seconds = (ended_epoch_ms - started_epoch_ms) / 1000`. Reject missing endpoints or identity, negative duration or an ISO/epoch mismatch over one second. `status` is `resolved`, `unresolved` or `blocked`.
 
 ## Categories and triggers
 

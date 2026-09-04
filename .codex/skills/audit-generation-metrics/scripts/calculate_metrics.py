@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Validate and calculate deterministic use-case generation audit metrics."""
 
+import argparse
 import json
+import os
 import re
 import statistics
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -125,6 +128,39 @@ def warn_on_suspicious_historical_match(current_path, data):
         )
 
 
+def reject_reused_timing(current_path, data):
+    """Fail closed when another UC/run uses the same millisecond timing pair."""
+    if data.get("run_status") != "complete":
+        return
+    current_identity = (data.get("uc_id"), data.get("run_id"))
+    wall = data.get("timing_wall_clock", {})
+    current_pairs = {(wall.get("initial_started_epoch_ms"), wall.get("initial_ended_epoch_ms")): "initial_generation"}
+    for repair in data.get("repairs", []):
+        repair_wall = repair.get("timing_wall_clock", {})
+        current_pairs[(repair_wall.get("started_epoch_ms"), repair_wall.get("ended_epoch_ms"))] = repair.get("repair_id")
+    repo_root = Path(__file__).resolve().parents[4]
+    for candidate in (repo_root / "docs" / "05-experiments").rglob("*.json"):
+        try:
+            if candidate.resolve() == current_path.resolve():
+                continue
+            historical = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if (historical.get("uc_id"), historical.get("run_id")) == current_identity:
+            continue
+        historical_wall = historical.get("timing_wall_clock", {})
+        historical_pairs = {(historical_wall.get("initial_started_epoch_ms"), historical_wall.get("initial_ended_epoch_ms")): "initial_generation"}
+        for repair in historical.get("repairs", []):
+            repair_wall = repair.get("timing_wall_clock", {})
+            historical_pairs[(repair_wall.get("started_epoch_ms"), repair_wall.get("ended_epoch_ms"))] = repair.get("repair_id")
+        reused = {pair for pair in current_pairs if None not in pair and pair in historical_pairs}
+        if reused:
+            pair = sorted(reused)[0]
+            raise ValueError(
+                f"timing pair {pair} is reused by another UC/run in {candidate.relative_to(repo_root).as_posix()}"
+            )
+
+
 def timestamp_pair(iso_value, epoch_ms_value, field):
     iso_text = required_text(iso_value, f"{field}.iso")
     if not isinstance(epoch_ms_value, int) or isinstance(epoch_ms_value, bool) or epoch_ms_value < 0:
@@ -139,6 +175,42 @@ def timestamp_pair(iso_value, epoch_ms_value, field):
     if abs(parsed_epoch_ms - epoch_ms_value) > 1000:
         raise ValueError(f"{field} ISO and epoch values differ by more than one second")
     return epoch_ms_value
+
+
+def validate_timing_identity(provenance, field, data, phase, event, at, epoch_ms, source_revision):
+    if not isinstance(provenance, dict):
+        raise ValueError(f"{field} must be an object")
+    expected = {
+        "uc_id": required_text(data.get("uc_id"), "uc_id"),
+        "run_id": required_text(data.get("run_id"), "run_id"),
+        "phase": phase,
+        "event": event,
+        "source_revision": source_revision,
+    }
+    for key, value in expected.items():
+        if provenance.get(key) != value:
+            raise ValueError(f"{field}.{key} must identify the current timing event")
+    if provenance.get("at") != at or provenance.get("epoch_ms") != epoch_ms:
+        raise ValueError(f"{field} timestamp must match timing_wall_clock")
+
+
+def atomic_write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    existing_mode = path.stat().st_mode if path.exists() else None
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as temporary:
+            temporary_name = temporary.name
+            json.dump(data, temporary, ensure_ascii=False, indent=2)
+            temporary.write("\n")
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        if existing_mode is not None:
+            os.chmod(temporary_name, existing_mode)
+        os.replace(temporary_name, path)
+    finally:
+        if temporary_name and Path(temporary_name).exists():
+            Path(temporary_name).unlink()
 
 
 def validate_model(model, field, allow_same=False, enforce_selection=True):
@@ -168,7 +240,7 @@ def validate_model(model, field, allow_same=False, enforce_selection=True):
     return label, model_id, effort, mode
 
 
-def main(path_string):
+def main(path_string, mode="preview"):
     path = Path(path_string)
     data = json.loads(path.read_text(encoding="utf-8"))
     legacy_pre_gate = data.get("legacy_pre_gate") is True
@@ -324,7 +396,22 @@ def main(path_string):
     )
     if initial_end_ms < initial_start_ms:
         raise ValueError("initial end timestamp must not precede start timestamp")
+    if not legacy_pre_gate:
+        timing_provenance = data.get("timing_provenance")
+        if not isinstance(timing_provenance, dict):
+            raise ValueError("timing_provenance must bind initial timestamps to the current UC/run")
+        validate_timing_identity(
+            timing_provenance.get("initial_start"), "timing_provenance.initial_start", data,
+            "initial_generation", "start", wall_clock.get("initial_started_at"),
+            wall_clock.get("initial_started_epoch_ms"), required_text(timing_provenance.get("initial_start", {}).get("source_revision"), "timing_provenance.initial_start.source_revision")
+        )
+        validate_timing_identity(
+            timing_provenance.get("initial_end"), "timing_provenance.initial_end", data,
+            "initial_generation", "end", wall_clock.get("initial_ended_at"),
+            wall_clock.get("initial_ended_epoch_ms"), required_text(timing_provenance.get("initial_end", {}).get("source_revision"), "timing_provenance.initial_end.source_revision")
+        )
     timing = data.setdefault("timing_seconds", {})
+    supplied_derived_timing = {key: timing.get(key) for key in ("security_repairs", "all_repairs", "whole_uc")}
     initial_time = round((initial_end_ms - initial_start_ms) / 1000, 3)
     supplied_initial = number(timing.get("initial"), "timing_seconds.initial")
     if supplied_initial is not None and abs(supplied_initial - initial_time) > 0.001:
@@ -376,6 +463,20 @@ def main(path_string):
         )
         if repair_end_ms < repair_start_ms:
             raise ValueError(f"repairs[{index}] end timestamp must not precede start timestamp")
+        if not legacy_pre_gate:
+            repair_provenance = repair.get("timing_provenance")
+            validate_timing_identity(
+                repair_provenance.get("start") if isinstance(repair_provenance, dict) else None,
+                f"repairs[{index}].timing_provenance.start", data, repair_id, "start",
+                repair_wall_clock.get("started_at"), repair_wall_clock.get("started_epoch_ms"),
+                required_text(repair.get("source_revision_before"), f"repairs[{index}].source_revision_before")
+            )
+            validate_timing_identity(
+                repair_provenance.get("end") if isinstance(repair_provenance, dict) else None,
+                f"repairs[{index}].timing_provenance.end", data, repair_id, "end",
+                repair_wall_clock.get("ended_at"), repair_wall_clock.get("ended_epoch_ms"),
+                required_text(repair.get("source_revision_after"), f"repairs[{index}].source_revision_after")
+            )
         duration = round((repair_end_ms - repair_start_ms) / 1000, 3)
         supplied_duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
         if supplied_duration is not None and abs(supplied_duration - duration) > 0.001:
@@ -398,6 +499,13 @@ def main(path_string):
     timing["security_repairs"] = None if any(value is None for value in security_durations) else round(sum(security_durations), 3)
     timing["all_repairs"] = None if any(value is None for value in repair_durations) else round(sum(repair_durations), 3)
     timing["whole_uc"] = None if initial_time is None or timing["all_repairs"] is None else round(initial_time + timing["all_repairs"], 3)
+    if mode == "check":
+        for field, calculated in (("security_repairs", timing["security_repairs"]), ("all_repairs", timing["all_repairs"]), ("whole_uc", timing["whole_uc"])):
+            supplied = supplied_derived_timing[field]
+            if supplied is None:
+                raise ValueError(f"timing_seconds.{field} must be persisted before final validation")
+            if abs(supplied - calculated) > 0.001:
+                raise ValueError(f"timing_seconds.{field} does not match derived timing")
     data["security_repair_sub_prompt_count"] = len(security_repairs)
     data["all_sub_prompt_count"] = len(repairs)
 
@@ -428,14 +536,32 @@ def main(path_string):
         if value is not None and (not isinstance(value, (int, float)) or not 0 <= value <= 100):
             raise ValueError(f"{field} must be between 0 and 100 or null")
 
+    existing_calculation = data.get("metrics_calculation")
+    if mode == "check" and (
+        not isinstance(existing_calculation, dict) or existing_calculation.get("persisted") is not True
+    ):
+        raise ValueError("metrics calculation must be atomically persisted before --check")
+    data["metrics_calculation"] = {
+        "schema_version": 1,
+        "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+        "persisted": mode in {"write", "check"},
+    }
+    reject_reused_timing(path, data)
     warn_on_suspicious_historical_match(path, data)
+    if mode == "write":
+        atomic_write_json(path, data)
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: calculate_metrics.py <audit.json>")
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--write", action="store_true", help="atomically persist calculated fields")
+    modes.add_argument("--check", action="store_true", help="require calculated fields already persisted")
+    parser.add_argument("audit_json")
+    args = parser.parse_args()
+    mode = "write" if args.write else "check" if args.check else "preview"
     try:
-        main(sys.argv[1])
+        main(args.audit_json, mode)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         raise SystemExit(f"audit error: {exc}")
