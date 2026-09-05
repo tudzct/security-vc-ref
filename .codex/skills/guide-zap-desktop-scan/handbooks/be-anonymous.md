@@ -2,8 +2,6 @@
 
 Mục tiêu: quét API công khai từ OpenAPI, không user và không JWT. Chỉ dùng target local đã được phê duyệt.
 
-Prerequisite: hoàn thành [ZAP Desktop environment setup](environment-setup.md) trên installation hiện tại.
-
 Không gửi AI password, JWT, cookie, Authorization header, session ID, số tài khoản hoặc response body nhạy cảm. Nếu một bước sai, dừng và hỏi: `Tôi đang ở be-anonymous bước N; đã làm ...; thực tế ...; mong đợi ...; hãy hướng dẫn đúng một bước tiếp theo.`
 
 1. Xác nhận Compose đang chạy và truy cập được `http://localhost:3000/docs-json` cùng BE health endpoint.
