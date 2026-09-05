@@ -2,6 +2,8 @@
 
 Mục tiêu: kiểm tra horizontal authorization bằng replay có kiểm soát giữa hai user disposable A/B. Không broad Active Scan và không DELETE nếu chưa có approval riêng.
 
+Prerequisite: hoàn thành [ZAP Desktop environment setup](environment-setup.md) trên installation hiện tại.
+
 Không gửi JWT, credential, object ID hoặc response body. Khi lỗi, hỏi: `Tôi đang ở ownership-bola bước N; control status ...; replay status ...; mong đợi ...; hãy hướng dẫn đúng một bước tiếp theo.`
 
 1. Phê duyệt hai user, fixture riêng, exact replay operations và destructive boundary.

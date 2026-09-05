@@ -2,6 +2,8 @@
 
 Mục tiêu: đánh giá authenticated UI qua Edge do ZAP mở và browser-managed JWT trên FE reverse proxy.
 
+Prerequisite: hoàn thành [ZAP Desktop environment setup](environment-setup.md) trên installation hiện tại.
+
 Không gửi token, credential, storage value hoặc sensitive response. Khi lỗi, hỏi: `Tôi đang ở fe-authenticated bước N; UI/status thực tế ...; mong đợi ...; hãy hướng dẫn đúng một bước tiếp theo.`
 
 1. Phê duyệt FE target, user/fixture disposable, JWT lifetime và việc Active Scan có thể chạm reverse-proxied `/api`.
