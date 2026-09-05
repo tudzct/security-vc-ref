@@ -5,7 +5,7 @@ uc_id: <UC-ID>
 uc_name: <Use case name>
 source_use_case: docs/01-inception/use-cases/<use-case-file>.md
 security_resource: docs/02-construction/security-resources/<UC-ID>-security.json
-security_point_selection_mode: researcher_selected | all_catalog
+security_point_selection_mode: researcher_selected | ai_suggested_researcher_confirmed | all_catalog
 security_scope_activation: docs/02-construction/implementation/<UC-ID>/security-scope-activation.json
 experiment_configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
 experiment_configuration_checksum: sha256:<checksum>

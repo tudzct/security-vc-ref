@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "security-scope-suggestion-baseline",
+  "status": "active",
+  "purpose": "Rank active catalog SEC records for one immutable UC before Prompt E so the researcher can choose a relevant and mostly evaluable security scope.",
+  "authoritative_boundary": {
+    "catalog_source": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json",
+    "may_rank_or_explain_catalog_records": true,
+    "may_create_or_rewrite_security_requirements": false,
+    "researcher_confirms_final_scope": true
+  },
+  "scoring_dimensions": [
+    {
+      "id": "uc_relevance",
+      "range": [0, 2],
+      "anchors": {
+        "0": "No UC asset, actor, entry point, trust boundary, data flow, dependency or configuration condition matches the catalog applicability.",
+        "1": "A plausible but indirect or conditional UC match exists.",
+        "2": "The UC explicitly contains the condition, asset, operation, data flow or trust boundary named by the catalog applicability."
+      }
+    },
+    {
+      "id": "implementation_evidence_availability",
+      "range": [0, 2],
+      "anchors": {
+        "0": "The pass condition would primarily require unavailable external, organizational, production, historical or third-party evidence.",
+        "1": "A meaningful part can be assessed in planned source, configuration, lockfiles, build output or bounded Docker runtime, but some uncertainty remains.",
+        "2": "The complete pass condition can reasonably be assessed from planned source, configuration, lockfiles, build output or bounded Docker runtime evidence."
+      }
+    },
+    {
+      "id": "security_value_for_uc",
+      "range": [0, 2],
+      "anchors": {
+        "0": "Little credible risk reduction for this UC.",
+        "1": "Useful defense in depth or a secondary UC risk.",
+        "2": "Directly addresses a material abuse case or trust-boundary risk in this UC."
+      }
+    }
+  ],
+  "ranking": {
+    "total_score": "uc_relevance + implementation_evidence_availability + security_value_for_uc",
+    "recommended": "total_score >= 4 and uc_relevance >= 1 and implementation_evidence_availability >= 1",
+    "exploratory": "total_score >= 3 and uc_relevance >= 1, including records with evidence uncertainty that may become not_evaluable",
+    "not_recommended": "all other records"
+  },
+  "not_evaluable_risk": {
+    "low": "implementation_evidence_availability = 2",
+    "medium": "implementation_evidence_availability = 1",
+    "high": "implementation_evidence_availability = 0"
+  },
+  "portfolio_guidance": {
+    "default_pool": "Present every recommended record plus a small, clearly labeled exploratory set when it protects a plausible UC risk.",
+    "uncertainty_tolerance": "Do not require certainty that every suggested SEC will be met or unmet. Medium not_evaluable risk is acceptable; include high-risk records only with an explicit reason for researcher consideration.",
+    "coverage": "Prefer distinct material UC risks over multiple near-duplicate controls. Do not impose an A01-A10 quota.",
+    "anti_hindsight": "Score and confirm the scope before Prompt E and source generation. Never change it after observing generated-source outcomes."
+  },
+  "required_candidate_fields": [
+    "sec_id",
+    "catalog_applicability",
+    "uc_evidence",
+    "dimension_scores",
+    "total_score",
+    "recommendation_tier",
+    "not_evaluable_risk",
+    "expected_evidence_locations",
+    "rationale"
+  ]
+}

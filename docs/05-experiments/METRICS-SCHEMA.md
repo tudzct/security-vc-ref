@@ -15,7 +15,7 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Reasoning effort/mode | `generation_model.requested_reasoning_effort`, `requested_reasoning_mode` | planned experimental configuration |
 | Model audit | `audit_model.*` | record separately because auditor model may affect judgments |
 | Giao thức audit | `audit_protocol` | `fixed`, `matched` or `cross`; never mix protocols in one comparison group |
-| Chế độ chọn điểm bảo mật | `security.selection_mode` | `researcher_selected` or `all_catalog`; never mix modes silently |
+| Chế độ chọn điểm bảo mật | `security.selection_mode` | `researcher_selected`, `ai_suggested_researcher_confirmed` or `all_catalog`; never mix modes silently |
 | Artifact chọn điểm | `security.selection_artifact` | persisted researcher decision and exact frozen SEC IDs |
 | Lần lặp và thứ tự chạy | `replicate_index`, `run_order` | distinguish repeated runs and detect order effects |
 | Phương pháp đo thời gian | `timing_method` | fixed value `system_timestamp_delta` |

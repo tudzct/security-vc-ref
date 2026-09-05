@@ -138,7 +138,7 @@ Skill sẽ tự động:
 
 1. Đọc use case, `PROJECT_CONTEXT.md`, quy tắc dự án và technical stack.
 2. Đọc đúng Figma/Google Sheets được tham chiếu nếu có.
-3. Tạo hoặc đọc unified experiment configuration chứa researcher, security scope, audit protocol và các run assignment; researcher chỉ cần nhập các quyết định này một lần.
+3. Tạo hoặc đọc unified experiment configuration chứa researcher, security scope, audit protocol và các run assignment; researcher chỉ cần nhập các quyết định này một lần. Security scope hỗ trợ chọn trực tiếp, toàn bộ catalog, hoặc để Codex tạo proposal theo baseline rồi researcher xác nhận danh sách cuối.
 4. Kích hoạt logical gate 1 bằng receipt `security-scope-activation.json`; scope A01–A10 được resolve từ Confirmed configuration. Bước này chưa cho phép sửa source.
 5. Sinh security resource theo `format_security`.
 6. Sinh security coding prompt gồm:

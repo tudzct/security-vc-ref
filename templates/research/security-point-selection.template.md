@@ -1,7 +1,7 @@
 ---
 artifact_type: legacy-security-point-selection
 uc_id: <UC-ID>
-selection_mode: researcher_selected | all_catalog
+selection_mode: researcher_selected | ai_suggested_researcher_confirmed | all_catalog
 selected_sec_ids:
   - <SEC-A01-through-A10-ID>
 category_totals:
@@ -19,7 +19,7 @@ configuration_checksum: sha256:<checksum>
 
 ## Quyết định của researcher
 
-- **Mode:** `<researcher_selected | all_catalog>`
+- **Mode:** `<researcher_selected | ai_suggested_researcher_confirmed | all_catalog>`
 - **Researcher:** `<stable researcher identifier>`
 - **Thời điểm quyết định:** `<ISO-8601 timestamp>`
 - **Catalog revision:** `<path and checksum>`
@@ -35,6 +35,6 @@ configuration_checksum: sha256:<checksum>
 
 ## Xác nhận phạm vi
 
-`researcher_selected` phải giữ nguyên chính xác danh sách researcher cung cấp và ghi mọi active SEC không được chọn là excluded by researcher selection. `all_catalog` phải chứa đủ 50 active SEC, mỗi category A01–A10 có 5 SEC và overall=50. Không chọn ID ngoài A01–A10 cho run mới.
+`researcher_selected` phải giữ nguyên chính xác danh sách researcher cung cấp. `ai_suggested_researcher_confirmed` phải tham chiếu proposal có trước configuration và giữ nguyên danh sách cuối researcher xác nhận. `all_catalog` phải chứa đủ 50 active SEC, mỗi category A01–A10 có 5 SEC và overall=50. Không chọn ID ngoài A01–A10 cho run mới.
 
 Danh sách và denominator này được đóng băng trước khi sinh security resource hoặc source code.

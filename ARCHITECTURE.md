@@ -180,7 +180,7 @@ docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 **Xử lý:**
 
 - Phân tích asset, actor, trust boundary, entry point, ownership, configuration và dependency change.
-- Xét đúng active A01–A10 SEC theo mode `researcher_selected` hoặc `all_catalog`; không tự thay đổi danh sách researcher đã chọn.
+- Xét đúng active A01–A10 SEC theo mode `researcher_selected`, `ai_suggested_researcher_confirmed` hoặc `all_catalog`; proposal AI chỉ xếp hạng, danh sách researcher xác nhận vẫn là authoritative.
 - Sinh ID dạng `SR-<UC>-Axx-NN` từ SEC ID đã chọn.
 - Ánh xạ SR với AC/BR, layer chịu ảnh hưởng và bằng chứng cần quan sát.
 - Khóa danh sách SR và tổng điểm trước khi source generation.
@@ -534,7 +534,7 @@ sequenceDiagram
     Researcher->>Config: confirm scopes, models, replicate/order, audit protocol
     Researcher->>Prompt: $gen-coding-prompt uc-file.md
     Prompt->>Config: validate configuration + activate logical gate 1
-    Config-->>Security: resolve researcher_selected hoặc all_catalog scope
+    Config-->>Security: resolve researcher-selected, AI-suggested-confirmed hoặc all-catalog scope
     Prompt->>Security: derive frozen active A01–A10 controls
     Security-->>Prompt: frozen SR resource
     Prompt-->>Researcher: Draft Prompt A-F paths

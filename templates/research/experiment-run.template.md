@@ -11,7 +11,7 @@
 - Tên use case / Use case name:
 - Replicate index and run order:
 - Audit protocol (`fixed`, `matched` or `cross`):
-- Security-point selection mode (`researcher_selected` or `all_catalog`):
+- Security-point selection mode (`researcher_selected`, `ai_suggested_researcher_confirmed` or `all_catalog`):
 - Security-point selection artifact:
 - Input-bundle/code revision:
 - Confirmed model-selection artifact:

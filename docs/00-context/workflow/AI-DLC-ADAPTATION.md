@@ -10,7 +10,7 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
 1. USE CASE
    ↓
 2. SECURITY CODING PROMPT
-   - gate chọn điểm: researcher_selected hoặc all_catalog
+   - gate chọn điểm: researcher_selected, ai_suggested_researcher_confirmed hoặc all_catalog
    - Prompts A-D: chức năng, giao diện, luồng và xử lý lỗi
    - Prompt E: Security Requirements
    - Prompt F: ngữ cảnh triển khai
@@ -36,7 +36,7 @@ Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng
 
 ### 2. Security coding prompt - đặc tả cho AI sinh code
 
-`$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết. Trước khi sinh security resource, skill chờ researcher chọn `researcher_selected` hoặc `all_catalog` và lưu quyết định. Sau đó skill sinh security resource và prompt A-F.
+`$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết. Trước khi sinh security resource, researcher chọn trực tiếp, dùng toàn catalog, hoặc yêu cầu AI tạo proposal theo baseline rồi xác nhận danh sách cuối. Sau đó skill sinh security resource và prompt A-F.
 
 Skill lưu thời gian sinh prompt từ lúc mọi input/gate để tạo Draft đã sẵn sàng và AI bắt đầu thực hiện, đến lúc Draft hoàn chỉnh được ghi xuống artifact để researcher xác nhận. Phép đo dùng cặp system timestamp ISO/epoch và chênh lệch epoch như source generation/sub-prompt; không bao gồm thời gian chờ input hoặc thời gian researcher review/phê duyệt.
 

@@ -1,7 +1,7 @@
 ---
 artifact_type: legacy-security-coding-resource
 uc_id: <UC-ID>
-security_point_selection_mode: researcher_selected | all_catalog
+security_point_selection_mode: researcher_selected | ai_suggested_researcher_confirmed | all_catalog
 security_point_selection_artifact: docs/02-construction/implementation/<UC-ID>/security-point-selection.md
 experiment_configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
 experiment_configuration_checksum: sha256:<checksum>
