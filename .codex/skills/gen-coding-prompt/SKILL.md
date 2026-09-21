@@ -1,28 +1,28 @@
 ---
 name: gen-coding-prompt
-description: Generate a complete security coding prompt directly from a use-case Markdown file, including security-resource derivation and Prompts A-F. Use when the user provides or names a file such as uc-1-login.md and wants a security-coding-prompt without manually filling or pasting the external BUSINESS_PROMPT_TEMPLATE; prohibit test-case generation.
+description: Generate a complete security coding prompt directly from a use-case Markdown file, including security-resource derivation and Prompts A-F. Use when the user provides or names a file such as uc-01-register-and-verify-email.md and wants a security-coding-prompt without manually filling or pasting the external BUSINESS_PROMPT_TEMPLATE; prohibit test-case generation.
 ---
 
 # Generate Security Coding Prompt From Use Case
 
 Accept a use-case path as the only required input, for example:
 
-`$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md`
+`$gen-coding-prompt docs/01-inception/use-cases/uc-01-register-and-verify-email.md`
 
 Do not ask the user to paste the use-case or prompt template into chat when the file is readable.
 
 ## Immutable source boundary
 
-- Treat `docs/01-inception/use-cases/uc-*.md` as read-only inputs derived from `resource/TechnicalReport.pdf`.
+- Treat `docs/01-inception/use-cases/uc-*.md` as read-only inputs imported from `resource/clicon-use-cases-source.zip`.
 - Never edit, format, rename, move, delete or append content to a source UC, including status, decisions, normalized contracts or Security Requirements.
 - Write every derived value only to `docs/02-construction/` artifacts. If the source is inconsistent or incomplete, record the issue in generated artifact metadata or stop for researcher input; never fix the UC in place.
 
 ## Resolve input
 
 1. Resolve the supplied path relative to the repository root. If only a filename is supplied, search `docs/01-inception/use-cases/` for one unambiguous match.
-2. Read the complete use-case file as the authoritative TechnicalReport-derived functional input. The tracked UC files in `docs/01-inception/use-cases/` intentionally preserve Prompt A-D without normalization or added security text. Use `resource/TechnicalReport.pdf` only as provenance or when the researcher explicitly requests comparison.
+2. Read the complete use-case file as the authoritative Clicon functional input. The tracked UC files in `docs/01-inception/use-cases/` intentionally preserve Prompt A-D without normalization or added security text. Use `resource/clicon-use-cases-source.zip` only as provenance or when the researcher explicitly requests comparison.
 3. Read project rules, artifact policy, experiment/security gates, compact activation/security-resource JSON templates, coding-prompt template and prompt/file contracts. Load connected-source details only when the UC references them.
-4. Normalize a filename such as `uc-1-login.md` to canonical ID `UC-001` while preserving the original path. Do not rename the user's file unless requested.
+4. Normalize a filename such as `uc-01-register-and-verify-email.md` to canonical ID `UC-001` while preserving the original path. Do not rename the user's file unless requested.
 5. Require the TechnicalReport-derived use-case specification and Project-Specific Implementation Context (Prompts A-D). Do not rewrite, normalize or append decisions/security requirements to the source UC. Record unresolved ambiguities only in generated artifact metadata. Apply the project-approved response normalization automatically: preserve UC HTTP status, business fields and safe messages; treat a raw success example as the domain payload inside `{ success: true, message, data }`; map errors to `{ success: false, statusCode, message, timestamp, path }`. Never ask again merely because the UC raw shape differs from these envelopes. Stop only for missing or high-impact ambiguity that changes behavior, authorization, data/schema, HTTP status, business fields or message semantics. Do not create a separate Business Requirements/Business Rules Compliance prompt.
 
 ## Resolve connected sources

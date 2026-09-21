@@ -4,7 +4,7 @@ The canonical project template at `templates/construction/coding-prompt.template
 
 ## Research baseline and deliberate removal
 
-- The implementation baseline is `resource/TechnicalReport.pdf`: its use-case, API, UI, flow, validation and error-handling content supplies Prompts A-D.
+- The implementation baseline is the immutable 22-UC Clicon set imported from `resource/clicon-use-cases-source.zip`: its use-case, API, UI, flow, validation and error-handling content supplies Prompts A-D.
 - This research adds one experimental prompt dimension only: `SECURITY_REQUIREMENT` in Prompt E.
 - `Prompt E: Business Rules Compliance` from `BUSINESS_PROMPT_TEMPLATE.docx` is deliberately excluded. The project must not recreate, rename or invoke a separate business-requirement prompt/component.
 - Business correctness metrics are outside the study. TechnicalReport-derived UC/AC/BR content is used only as source-generation context and traceability, not as a scored result.

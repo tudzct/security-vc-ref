@@ -20,12 +20,12 @@ Sau khi clone:
 
 ```bash
 git clone <REPOSITORY_URL>
-cd security-vibe-coding
+cd baseline-clicon
 ```
 
 Trong task Codex đầu tiên, dùng prompt Setup Review ở `CODEX_SETUP_GUIDE.md`. Setup Review chỉ kiểm tra môi trường; không sinh source hoặc test case.
 
-Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của generation là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng. Mỗi Prompt E SR được đánh giá trực tiếp từ source/configuration/build/runtime evidence.
+Baseline chức năng của nghiên cứu là 22 UC Clicon bất biến được nhập từ `resource/clicon-use-cases-source.zip`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của generation là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng. Mỗi Prompt E SR được đánh giá trực tiếp từ source/configuration/build/runtime evidence.
 
 Quy trình được rút gọn thành:
 
@@ -107,12 +107,12 @@ Khi bắt đầu một ZAP Desktop run, skill tạo workspace theo `RUN-ID` và 
 
 ## 2. Chuẩn bị use case
 
-Các file Markdown trong `docs/01-inception/use-cases/` là context chức năng lấy từ `resource/TechnicalReport.pdf`. Với bộ 16 UC của nghiên cứu, nội dung file UC chính phải giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D), không được tóm lược hoặc bổ sung yêu cầu bảo mật.
+Các file Markdown trong `docs/01-inception/use-cases/` là context chức năng nhập từ gói nguồn Clicon đã khóa. Với bộ 22 UC của nghiên cứu, nội dung file UC chính phải giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D), không được tóm lược hoặc bổ sung yêu cầu bảo mật.
 
 Ví dụ tên file:
 
 ```text
-docs/01-inception/use-cases/uc-1-login.md
+docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
 Format Technical Report gồm:
@@ -122,16 +122,16 @@ Format Technical Report gồm:
 
 Không thêm `Status`, `Open decisions`, Prompt E hoặc Security Requirements vào UC context. Trạng thái phê duyệt và các ambiguity được ghi trong security coding prompt sinh ra ở bước tiếp theo.
 
-> **Immutable boundary:** toàn bộ 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only. Không một skill nào được sửa, format, rename, move, delete hoặc ghi bổ sung vào các file này. Nếu phát hiện vấn đề, chỉ báo cáo và ghi nhận trong artifact downstream.
+> **Immutable boundary:** toàn bộ 22 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only. Không một skill nào được sửa, format, rename, move, delete hoặc ghi bổ sung vào các file này. Nếu phát hiện vấn đề, chỉ báo cáo và ghi nhận trong artifact downstream.
 
 Nếu UC tham chiếu Figma hoặc Google Sheets, ghi URL và đúng frame/node hoặc sheet/tab/range cần đọc. Không ghi token, cookie hoặc thông tin đăng nhập vào use case.
 
 ## 3. Sinh security coding prompt
 
-Trong Codex, khi đang làm việc tại repository root `security-vibe-coding`, nhập:
+Trong Codex, khi đang làm việc tại repository root `baseline-clicon`, nhập:
 
 ```text
-$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
+$gen-coding-prompt docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
 Skill sẽ tự động:
@@ -208,7 +208,7 @@ Skill sẽ:
 
 Research runtime chỉ hỗ trợ Docker Desktop hoặc Docker Engine có Compose v2. Không có nhánh vận hành native bằng Node.js/MySQL trên host; thiếu Docker daemon là trạng thái `BLOCKED`.
 
-Từ repository root `security-vibe-coding`:
+Từ repository root `baseline-clicon`:
 
 ```bash
 cd finalsource
@@ -374,7 +374,7 @@ Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa
 Có thể yêu cầu skill điều phối:
 
 ```text
-$run-secure-aidlc docs/01-inception/use-cases/uc-1-login.md
+$run-secure-aidlc docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
 Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra và phê duyệt. Sau đó tiếp tục bằng `$gen-source-code` với đường dẫn được trả về.

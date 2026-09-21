@@ -16,7 +16,7 @@ Hệ thống chuyển một use case thành:
 
 ### Baseline và biến can thiệp
 
-- **Baseline:** `resource/TechnicalReport.pdf` cung cấp nội dung chức năng cho Prompt A–D: backend/API, frontend/UI, integration/flow, validation/error handling.
+- **Baseline:** 22 UC Clicon bất biến từ `resource/clicon-use-cases-source.zip` cung cấp nội dung chức năng cho Prompt A–D: backend/API, frontend/UI, integration/flow, validation/error handling.
 - **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các control active A01–A10 từ canonical generation catalog.
 - **Thành phần bị loại:** `Prompt E: Business Rules Compliance` trong `resource/BUSINESS_PROMPT_TEMPLATE.docx` của bên tham khảo không được sử dụng và không được thay bằng một business-requirement prompt khác.
 - **Không có business correctness metrics:** TechnicalReport/use case chỉ cung cấp baseline để sinh source. Metrics đếm kết quả chỉ áp dụng cho Prompt E Security Requirements.
@@ -156,7 +156,7 @@ Repository hiện có 13 Codex skills: 9 workflow/component skills, 2 support sk
 
 **Xử lý:**
 
-- Chuẩn hóa UC ID, ví dụ `uc-1-login.md` thành `UC-001`.
+- Chuẩn hóa UC ID, ví dụ `uc-01-register-and-verify-email.md` thành `UC-001`.
 - Kiểm tra ambiguity ảnh hưởng nghiệp vụ, authorization, API hoặc schema.
 - Đọc Figma/Google Sheets nếu UC tham chiếu chính xác đến nguồn này.
 - Gọi `gen-security-coding-resource`.
@@ -476,7 +476,7 @@ finalsource/
 ## 13. Cấu trúc repository
 
 ```text
-security-vibe-coding/
+baseline-clicon/
 ├── .codex/skills/                    13 workflow/support/render skills
 ├── docs/
 │   ├── 00-context/                   research, architecture, security scoring
@@ -506,7 +506,7 @@ Tên `01-inception` và `02-construction` được giữ để tương thích re
 
 | Template | Chức năng |
 |---|---|
-| `inception/use-case.template.md` | Hình dạng UC; 16 UC nghiên cứu hiện có vẫn immutable |
+| `inception/use-case.template.md` | Hình dạng UC; 22 UC Clicon hiện có vẫn immutable |
 | `construction/security-resource.template.json` | Canonical SR, điểm, acceptance và traceability |
 | `construction/coding-prompt.template.md` | Exact Prompt A–F gửi cho model |
 | `construction/schema.template.json` | Draft/Approved database decision trong một JSON |

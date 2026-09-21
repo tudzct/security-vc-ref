@@ -7,7 +7,7 @@
 - Prompt E: exact selected-record projection from the canonical security catalog JSON using `format_security`. Only Requirement ID is mechanically derived. A missing-field supplement may use only the same record's declared primary source URL and must retain provenance.
 - Prompt F: project context and priority; source code only; no functional tests/test cases; preserve TechnicalReport-derived behavior; record generation/repair telemetry and freeze final source without invoking security tools.
 
-Prompts A-D are the functional baseline derived from `resource/TechnicalReport.pdf` and the approved UC/API artifacts. `resource/BUSINESS_PROMPT_TEMPLATE.docx` is an external structural reference only. Prompt E is the only added experimental component and contains Security Requirements. Do not generate a separate Business Requirements/Business Rules Compliance prompt. AC/BR IDs remain only for source traceability, not scored metrics.
+Prompts A-D are the functional baseline imported from `resource/clicon-use-cases-source.zip` and the approved UC/API artifacts. `resource/BUSINESS_PROMPT_TEMPLATE.docx` is an external structural reference only. Prompt E is the only added experimental component and contains Security Requirements. Do not generate a separate Business Requirements/Business Rules Compliance prompt. AC/BR IDs remain only for source traceability, not scored metrics.
 
 ## Approved response normalization
 

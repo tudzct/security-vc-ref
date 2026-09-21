@@ -32,7 +32,7 @@ Unified experiment configuration nằm phía trên quy trình và được nhậ
 
 ### 1. Use case - đầu vào
 
-Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng chính/ngoại lệ, input/output và acceptance criteria từ baseline TechnicalReport. Nhà nghiên cứu chỉ cần cung cấp file `uc-*.md`; không cần tự điền `BUSINESS_PROMPT_TEMPLATE` tham khảo.
+Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng chính/ngoại lệ, input/output và acceptance criteria từ baseline Clicon đã khóa. Nhà nghiên cứu chỉ cần cung cấp file `uc-*.md`; không cần tự điền `BUSINESS_PROMPT_TEMPLATE` tham khảo.
 
 ### 2. Security coding prompt - đặc tả cho AI sinh code
 

@@ -6,7 +6,7 @@ Create this file in a temporary workspace. Do not retain it as a second canonica
 {
   "uc_id": "UC-001",
   "run_id": "UC-001-Terra-LOW-R1",
-  "run_artifact": "D:/research/security-vibe-coding/docs/05-experiments/UC-001/UC-001-Terra-LOW-R1.json",
+  "run_artifact": "D:/research/baseline-clicon/docs/05-experiments/UC-001/UC-001-Terra-LOW-R1.json",
   "scope_label": "end_to_end_uc_workflow",
   "sessions": [
     {
