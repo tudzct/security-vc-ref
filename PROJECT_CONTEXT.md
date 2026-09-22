@@ -46,7 +46,7 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 - Backend: NestJS 11, TypeScript, TypeORM 0.3, MySQL, class-validator/class-transformer, Passport JWT, bcrypt, Swagger.
 - Architecture: component/page/service separation on FE; feature modules with controller/service/entity/DTO on BE.
 - API prefix: `/api`; success envelope `{ success, message, data }`; errors are centrally normalized as `{ success: false, statusCode, message, timestamp, path }` without internal details. For every immutable UC, preserve its HTTP status, business payload fields and safe message while automatically adapting raw response examples to these envelopes in downstream prompts/source. This approved normalization is project-wide and does not require repeated user confirmation; only a conflict in status, fields or message semantics requires a decision.
-- Domain: users own accounts, bills and goals; accounts own transactions; categories classify transactions and goals.
+- Domain: customers own profiles, saved addresses, carts, wishlists, browsing history, orders and support requests; products belong to categories, orders own line items, and verified customers may rate delivered orders or post blog comments.
 
 Technical coding conventions and framework rules are routed by `docs/00-context/engineering/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
 
@@ -62,7 +62,7 @@ Generic database naming, type, proposal and approval rules are defined in `docs/
 - Store passwords only as adaptive hashes. JWT/config secrets come from validated environment variables; tokens never enter logs.
 - Use least-privilege CORS, production-safe config, dependency pinning and reviewed lockfile changes.
 - Render untrusted browser content as text; raw HTML requires sanitization and justification.
-- Define transactions and concurrency behavior for financial mutations.
+- Define database transactions and concurrency behavior for multi-step commerce mutations such as checkout, inventory reservation, payment-state changes, registration verification and order updates.
 - Figma and Google Sheets are connected external inputs. Access them only through installed plugins, record source provenance, and never store connector credentials in the repository.
 - Immutable UCs define behavior; checksum-valid frozen Figma datasets define the complete visual implementation target. Never edit either input or invent a business rule. Figma-backed UI generation is autonomous and has no researcher UI-mapping approval gate: AI must reconstruct every visible component/group, attach UC-defined behavior where applicable, and keep Figma-only controls visual-only without inventing navigation or APIs. When a UC-required control/state is absent from the captured frame, AI may place the smallest required control by reusing the same frame's hierarchy and design tokens, and must record that visual inference downstream. Stop only for an incomplete/invalid dataset or a material behavioral, authorization, API or schema conflict.
 - Do not create a detailed UI mapping by default. Create one only for an inference, mismatch, omission dispute or reviewer request; it is not an approval artifact or source-generation gate. Silent omission is prohibited. The React skill owns full dataset reconstruction, runtime screenshot comparison, 100% visible-node coverage and a perceptual-similarity target of `>= 0.90` in a deterministic environment.
