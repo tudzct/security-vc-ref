@@ -55,6 +55,8 @@ If one defect spans categories, select the category of the stated repair objecti
 ## Audit invariants
 
 - Persist first-pass audit before `repair-001`.
+- Freeze `first_pass_security` before `repair-001`; later audits update only the current/final `security` results. The first-pass source revision, evidence-backed per-SR assessments and `met`/`unmet`/`not_evaluable` counts remain unchanged.
+- The UPPER BOUND is 10 total repair invocations per run, including technical, security, UI and flow. Do not create an eleventh repair artifact or execute an eleventh repair; report remaining defects as unresolved and keep the run non-terminal.
 - The generation run ends only after repair evidence is reflected in the affected source-based SR assessments and the final source hash is frozen.
 - Append current status and evidence; never rescore history.
 - Count every repair entry in total sub-prompts, time and tokens.

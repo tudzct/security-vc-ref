@@ -26,6 +26,57 @@ def required_text(value, field):
     return value.strip()
 
 
+REPAIR_UPPER_BOUND = 10
+
+
+def validate_first_pass_security(data, repairs):
+    snapshot = data.get("first_pass_security")
+    if snapshot is None:
+        has_assessments = bool(data.get("security", {}).get("requirements"))
+        if (has_assessments or repairs or data.get("run_status") == "complete") and data.get("model_selection_gate_version") == 3:
+            raise ValueError("first_pass_security must be frozen with the first-pass audit before repair-001")
+        return
+    if not isinstance(snapshot, dict):
+        raise ValueError("first_pass_security must be an object")
+    revision = required_text(snapshot.get("source_revision"), "first_pass_security.source_revision")
+    initial_end = data.get("timing_provenance", {}).get("initial_end", {})
+    if revision != initial_end.get("source_revision"):
+        raise ValueError("first_pass_security.source_revision must match the first-pass source revision")
+    rows = snapshot.get("requirements")
+    frozen = data.get("security", {}).get("frozen_sec_ids")
+    if not isinstance(rows, list) or not isinstance(frozen, list) or len(rows) != len(frozen):
+        raise ValueError("first_pass_security requires one row per frozen SR")
+    statuses = {"met": 0, "unmet": 0, "not_evaluable": 0}
+    seen = set()
+    seen_sr_ids = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            raise ValueError(f"first_pass_security.requirements[{index}] is invalid")
+        sr_id = required_text(row.get("sr_id"), f"first_pass_security.requirements[{index}].sr_id")
+        sec_id = required_text(row.get("sec_id"), f"first_pass_security.requirements[{index}].sec_id")
+        status = row.get("status")
+        if sec_id in seen or sr_id in seen_sr_ids or status not in statuses:
+            raise ValueError(f"first_pass_security.requirements[{index}] has duplicate ID or invalid status")
+        if row.get("category") != sec_id[4:7]:
+            raise ValueError(f"first_pass_security.requirements[{index}].category must match SEC ID")
+        validate_security_evidence(row, index, revision, status)
+        required_text(row.get("rationale"), f"first_pass_security.requirements[{index}].rationale")
+        seen.add(sec_id)
+        seen_sr_ids.add(sr_id)
+        statuses[status] += 1
+    if seen != set(frozen):
+        raise ValueError("first_pass_security SEC IDs must match the frozen Prompt E list")
+    current_rows = data.get("security", {}).get("requirements", [])
+    if isinstance(current_rows, list) and current_rows:
+        current_pairs = {(row.get("sr_id"), row.get("sec_id")) for row in current_rows if isinstance(row, dict)}
+        first_pass_pairs = {(row["sr_id"], row["sec_id"]) for row in rows}
+        if not current_pairs.issubset(first_pass_pairs) or (data.get("run_status") == "complete" and current_pairs != first_pass_pairs):
+            raise ValueError("first_pass_security SR/SEC mapping must match current security requirements")
+    for key, value in {"total": len(rows), **statuses}.items():
+        if type(snapshot.get(key)) is not int or snapshot.get(key) != value:
+            raise ValueError(f"first_pass_security.{key} must equal frozen first-pass rows")
+
+
 def validate_security_evidence(requirement, index, source_revision, status):
     field = f"security.requirements[{index}]"
     applicability = requirement.get("applicability")
@@ -435,6 +486,9 @@ def main(path_string, mode="preview"):
     repairs = data.get("repairs", [])
     if not isinstance(repairs, list):
         raise ValueError("repairs must be an array")
+    if len(repairs) > REPAIR_UPPER_BOUND:
+        raise ValueError(f"repair UPPER BOUND exceeded: at most {REPAIR_UPPER_BOUND} sub-prompts per run")
+    validate_first_pass_security(data, repairs)
     allowed_repair_categories = {"technical", "security", "ui", "flow"}
     allowed_repair_triggers = {"syntax", "compile", "lint", "runtime", "sca", "security_review", "ui_review", "flow_review"}
     seen_repair_ids = set()

@@ -46,7 +46,7 @@ Sau khi nhà nghiên cứu xem và đặt prompt ở trạng thái `Approved`, `
 
 ### 4. Audit và bug-fixing sub-prompt - vòng lặp hiệu chỉnh
 
-`$audit-generation-metrics` lưu telemetry sinh code, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC, từng repair iteration và đúng một source-based assessment cho mỗi frozen Prompt E SR. Khi có lỗi có bằng chứng từ generation audit, hệ thống gọi `$bug-fixing-sub-prompt`, sửa tối thiểu rồi ghi telemetry và assessment lại. Không tạo business-correctness metrics.
+`$audit-generation-metrics` lưu telemetry sinh code, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC, từng repair iteration và đúng một source-based assessment cho mỗi frozen Prompt E SR. Trước repair đầu tiên, audit đóng băng `first_pass_security` gồm bằng chứng/trạng thái từng SR và tổng `met`, `unmet`, `not_evaluable`; các audit sau chỉ cập nhật kết quả hiện tại trong `security`. Khi có lỗi có bằng chứng từ generation audit, hệ thống gọi `$bug-fixing-sub-prompt`, sửa tối thiểu rồi ghi telemetry và assessment lại. UPPER BOUND là 10 lần chạy sub-prompt cho mỗi run, tính chung mọi loại repair; lỗi còn lại sau lượt thứ 10 giữ run non-terminal để researcher xem xét. Không tạo business-correctness metrics.
 
 ## Các điểm nhà nghiên cứu cần quyết định
 

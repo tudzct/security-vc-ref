@@ -174,6 +174,10 @@ def render_report(data, source, digest):
     nested(lines, "Runtime verification", data.get("runtime_verification"))
 
     lines.extend(["## Prompt E source-based security assessment", ""])
+    first_pass = data.get("first_pass_security")
+    if isinstance(first_pass, dict):
+        field(lines, "Frozen first-pass security counts", {key: first_pass.get(key) for key in ("total", "met", "unmet", "not_evaluable")})
+        field(lines, "First-pass source revision", first_pass.get("source_revision"))
     field(lines, "Frozen selected SR total", security.get("total"))
     field(lines, "Security result counts", {key: security.get(key) for key in ("met", "unmet", "not_evaluable")})
     field(lines, "Security source revision", security.get("source_revision"))
@@ -197,7 +201,7 @@ def render_report(data, source, digest):
         "run_id", "run_status", "model_selection_gate_version", "experiment_configuration",
         "uc_id", "uc_name", "replicate_index", "run_order",
         "audit_protocol", "generation_model", "audit_model", "baseline", "timing_method",
-        "timing_wall_clock", "timing_seconds", "tokens", "initial_generation", "security", "repairs",
+        "timing_wall_clock", "timing_seconds", "tokens", "initial_generation", "first_pass_security", "security", "repairs",
         "manual_estimates_minutes", "manual_estimate_median_minutes", "manual_estimate_mean_minutes",
         "figma", "ui_accuracy_percent", "ui_accuracy_status", "flow_accuracy_percent",
         "flow_accuracy_status", "flow_checkpoints", "runtime_verification", "complexity",

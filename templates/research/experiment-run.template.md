@@ -70,6 +70,7 @@
 
 ## Prompt E source-based security assessment
 
+- Frozen first-pass source revision and met / unmet / not-evaluable totals before repair:
 - Frozen selected SR IDs and totals:
 - Met / unmet / not-evaluable totals by A01-A10 and overall:
 - One assessment row per frozen SR with source/configuration/build/runtime evidence and rationale:

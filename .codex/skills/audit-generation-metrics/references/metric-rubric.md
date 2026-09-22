@@ -17,7 +17,7 @@ Read only the canonical machine catalog at `docs/00-context/security/OWASP-2025-
 - Record one row per frozen SR with `sr_id`, `sec_id`, `category`, `applicability`, `applicability_basis`, `status`, structured `evidence`, `counter_evidence_check`, and requirement-specific `rationale`.
 - Each evidence item must contain `type`, `locator`, `observation`, and `source_revision`. The locator must identify an inspectable source/configuration path, bounded build observation or bounded runtime checkpoint. Evidence may support related SRs, but each row must explain the requirement-specific connection.
 - A target such as 85% operational confidence is a review tolerance, not permission to infer status. Every frozen SR still requires one defensible row; uncertainty is represented by `unmet` or `not_evaluable` under the rules above.
-- Finalize generation metrics only when all SR rows and category/overall totals agree at the terminal repair state and the final source hash is recorded.
+- Freeze first-pass per-SR statuses and `met`/`unmet`/`not_evaluable` counts against the first-pass source revision before any repair. Later category/overall totals describe the current source and may change; first-pass values must not change. Finalize generation metrics only when all terminal SR rows and category/overall totals agree and the final source hash is recorded.
 
 ## UI accuracy
 

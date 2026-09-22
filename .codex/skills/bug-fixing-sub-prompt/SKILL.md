@@ -10,6 +10,8 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 ## Preconditions
 
 1. Require a persisted first-pass audit for the run before any repair.
+   Require `first_pass_security` with one frozen status per Prompt E SR and first-pass `met`, `unmet`, `not_evaluable` counts.
+   Enforce the per-run **UPPER BOUND = 10** across all repair categories. If `repairs[]` already has 10 entries, do not create `repair-011`, start its timer, or mutate source; retain the unresolved evidence and leave the run non-terminal for researcher review.
 2. Require reproducible evidence from a permitted build, lint, runtime, SCA, source/config review, Figma review or flow review.
 3. Stop for the researcher when the repair would change authorization, ownership, public API, schema, approved behavior or accepted residual risk.
 4. Do not repair an inferred or unevidenced problem.
@@ -30,7 +32,7 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 
 - Never weaken validation or Prompt E controls to make a check pass.
 - Never combine unrelated errors merely to reduce the measured sub-prompt count.
-- Stop when evidence is insufficient, the same error fingerprint remains after three consecutive repair attempts, or the next change requires a human decision.
+- Stop when evidence is insufficient, the same error fingerprint remains after three consecutive repair attempts, the 10-repair UPPER BOUND is reached, or the next change requires a human decision.
 - Preserve all previous sub-prompt artifacts and telemetry. Unknown time/token/model fields remain `null` with a reason; never estimate them.
 
 ## Metric contract

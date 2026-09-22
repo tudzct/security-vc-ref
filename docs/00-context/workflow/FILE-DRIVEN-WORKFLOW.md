@@ -55,6 +55,8 @@ Code được lưu trong `finalsource/fe` và `finalsource/be`. Skill tự chọ
 
 ## Bước 4 - Xem audit
 
+Trước `repair-001`, audit ghi snapshot bất biến `first_pass_security`: source revision first pass, trạng thái từng SR và tổng `met`, `unmet`, `not_evaluable`. Sau mỗi repair, chỉ kết quả hiện tại/cuối trong `security` được cập nhật; snapshot first pass không thay đổi. Giới hạn **UPPER BOUND = 10** lần chạy bug-fixing sub-prompt trên mỗi run, tính chung technical, security, UI và flow. Khi đạt 10 mà vẫn còn lỗi, không chạy lượt thứ 11; giữ bằng chứng lỗi và run ở trạng thái non-terminal để researcher xem xét.
+
 Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu phát hiện lỗi, hệ thống tạo sub-prompt trong `docs/02-construction/implementation/UC-001/sub-prompts/`, sửa tối thiểu và audit lại.
 
 Sau khi có initial metrics và ghi nhận mọi repair, audit phải gán đúng một kết quả source-based `met`, `unmet` hoặc `not_evaluable` cho từng SR đã đóng băng, kèm bằng chứng source/configuration/build/runtime và rationale. Mọi UC sinh FE/BE phải qua cổng runtime Docker: rebuild image từ source hiện tại, start stack, xác minh riêng container/healthcheck/reachability, rồi smoke-check trigger, main flow, success và exception theo UC mà không tạo test case. Assessment thiếu, image cũ, migration chưa áp dụng, runtime prerequisite còn thiếu hoặc flow chưa có bằng chứng làm run ở trạng thái non-terminal; lỗi có bằng chứng quay lại repair bằng sub-prompt mới. Chỉ sau khi assessment đầy đủ và runtime gate đạt mới đóng băng hash `finalsource/` và finalize canonical audit JSON. Markdown được tạo bằng `$render-experiment-report` khi researcher/reviewer yêu cầu, không phải completion evidence.
