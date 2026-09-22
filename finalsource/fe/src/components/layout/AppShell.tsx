@@ -1,16 +1,7 @@
-import { Outlet } from 'react-router-dom';
-
-export function AppShell() {
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <span className="text-lg font-semibold">Security vibe coding</span>
-        </div>
-      </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Outlet />
-      </main>
-    </div>
-  );
-}
+import {Outlet,useLocation} from 'react-router-dom';
+const tags=['Game','iPhone','TV','Asus Laptops','Macbook','SSD','Graphics Card','Power Bank','Smart TV','Speaker','Tablet','Microwave','Samsung'];
+export function AppShell(){const p=useLocation().pathname;const label=p==='/sign-up'?'Sign Up':p==='/verify-email'?'Email Verification':p==='/sign-in'?'Sign In':'';return <div className="min-h-screen bg-white font-sans text-[#191c1f]">
+<header><div className="bg-[#1b6392] text-white"><div className="mx-auto flex max-w-[1320px] justify-between border-b border-white/20 py-3 text-sm"><span>Welcome to Clicon online eCommerce store.</span><span>Follow us:　●　●　●　●　　Eng⌄　 USD⌄</span></div><div className="mx-auto flex max-w-[1320px] items-center gap-20 py-5"><div className="flex items-center gap-3 text-[32px] font-bold"><span className="grid h-12 w-12 place-items-center rounded-full bg-white text-[#1b6392]">●</span>CLICON</div><div className="flex h-12 flex-1 items-center justify-between rounded bg-white px-5 text-sm text-[#77878f] shadow">Search for anything...<span className="text-2xl text-black">⌕</span></div><div className="text-3xl">🛒　♡　♙</div></div></div><div className="border-b"><div className="mx-auto flex max-w-[1320px] items-center justify-between py-4 text-sm"><div className="flex items-center gap-7 text-[#5f6c72]"><span className="bg-[#f2f4f5] px-6 py-4 text-[#191c1f]">All Category　⌄</span><span>⌖　Track Order</span><span>⟳　Compare</span><span>♧　Customer Support</span><span>ⓘ　Need Help</span></div><span className="text-lg">☎　+1-202-555-0104</span></div></div>{label&&<div className="bg-[#f2f4f5]"><div className="mx-auto flex max-w-[1320px] gap-3 py-7 text-sm text-[#5f6c72]">⌂　Home　›　{p==='/verify-email'?'Sign Up　›　':'User Account　›　'}<span className="text-[#2da5f3]">{label}</span></div></div>}</header>
+<main className="mx-auto flex min-h-[640px] max-w-[1320px] items-start justify-center px-4 py-14"><Outlet/></main>
+<footer className="bg-[#191c1f] text-white"><div className="mx-auto grid max-w-[1320px] grid-cols-5 gap-14 py-16"><div><div className="mb-6 flex items-center gap-3 text-[32px] font-bold"><span className="grid h-12 w-12 place-items-center rounded-full bg-[#fa8232]">●</span>CLICON</div><p className="text-sm text-[#77878f]">Customer Supports:</p><p className="text-lg">(629) 555-0129</p><p className="mt-3 text-[#adb7bc]">4517 Washington Ave.<br/>Manchester, Kentucky 39495</p><p className="mt-3">info@kinbo.com</p></div><List title="TOP CATEGORY" items={['Computer & Laptop','SmartPhone','Headphone','—　Accessories','Camera & Photo','TV & Homes','Browse All Product　→']}/><List title="QUICK LINKS" items={['Shop Product','Shoping Cart','Wishlist','Compare','Track Order','Customer Help','About Us']}/><div><h3>DOWNLOAD APP</h3><div className="mt-6 space-y-3"><div className="rounded bg-[#303639] p-4">▷　Get it now<br/><b>　 Google Play</b></div><div className="rounded bg-[#303639] p-4">●　Get it now<br/><b>　 App Store</b></div></div></div><div><h3>POPULAR TAG</h3><div className="mt-6 flex flex-wrap gap-2">{tags.map(x=><span className="border border-[#303639] px-3 py-2 text-sm" key={x}>{x}</span>)}</div></div></div><div className="border-t border-[#303639] py-6 text-center text-sm text-[#77878f]">Kinbo - eCommerce Template © 2021. Design by Templatecookie</div></footer></div>}
+function List({title,items}:{title:string;items:string[]}){return <div><h3>{title}</h3><ul className="mt-6 space-y-3 text-sm text-[#929fa5]">{items.map(x=><li key={x} className={x.startsWith('Browse')?'text-[#ebc80c]':''}>{x}</li>)}</ul></div>}

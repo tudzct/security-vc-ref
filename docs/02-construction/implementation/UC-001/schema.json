@@ -1,0 +1,480 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-001",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-01-register-and-verify-email.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md",
+  "created_at": "2026-09-21T22:53:00+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/auth/register",
+        "POST /api/v1/auth/verify-email",
+        "POST /api/v1/auth/resend-verification",
+        "hourly/startup pending-registration cleanup"
+      ],
+      "existing_entities_and_migrations_inspected": [],
+      "new_tables": [
+        "customers",
+        "pending_registrations",
+        "rate_limit_events"
+      ],
+      "out_of_scope": [
+        "login sessions and access tokens",
+        "roles/administration",
+        "orders and other commerce entities",
+        "persistent SMTP message storage"
+      ]
+    },
+    "tables": [
+      {
+        "entity": "CustomerEntity",
+        "table": "customers",
+        "purpose": "Exactly one active customer account per normalized email.",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "char(36)",
+            "nullable": false,
+            "default": null,
+            "constraint": "pk_customers",
+            "rationale": "UC response uses UUID customer IDs."
+          },
+          {
+            "property": "fullName",
+            "column": "full_name",
+            "mysql_type": "varchar(100)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "UC requires trimmed full name of 2-100 characters."
+          },
+          {
+            "property": "email",
+            "column": "email",
+            "mysql_type": "varchar(254)",
+            "nullable": false,
+            "default": null,
+            "constraint": "uq_customers_email",
+            "rationale": "Lowercase normalized identity address; one active account per address."
+          },
+          {
+            "property": "passwordHash",
+            "column": "password_hash",
+            "mysql_type": "varchar(60)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "bcrypt cost-12 encoded hash; never API-exposed."
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "varchar(16)",
+            "nullable": false,
+            "default": "ACTIVE",
+            "constraint": "chk_customers_status",
+            "rationale": "UC creates only ACTIVE accounts in this use case."
+          },
+          {
+            "property": "emailVerifiedAt",
+            "column": "email_verified_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Successful verification timestamp."
+          },
+          {
+            "property": "termsAcceptedAt",
+            "column": "terms_accepted_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "UC requires accepted terms at registration."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "System creation timestamp."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "System update timestamp."
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_customers_email",
+            "columns": [
+              "email"
+            ],
+            "unique": true
+          }
+        ]
+      },
+      {
+        "entity": "PendingRegistrationEntity",
+        "table": "pending_registrations",
+        "purpose": "Delivery-gated registration state, verification attempts, resend lifecycle and bounded cleanup.",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "char(36)",
+            "nullable": false,
+            "default": null,
+            "constraint": "pk_pending_registrations",
+            "rationale": "Server-generated registration UUID."
+          },
+          {
+            "property": "emailLookupHash",
+            "column": "email_lookup_hash",
+            "mysql_type": "binary(32)",
+            "nullable": false,
+            "default": null,
+            "constraint": "idx_pending_registrations_email_lookup_hash",
+            "rationale": "HMAC-SHA-256 normalized-email lookup surviving sensitive-data erasure without retaining raw email."
+          },
+          {
+            "property": "email",
+            "column": "email",
+            "mysql_type": "varchar(254)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Delivery address erased on consumption/invalidation/expiry cleanup."
+          },
+          {
+            "property": "fullName",
+            "column": "full_name",
+            "mysql_type": "varchar(100)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Erased on terminal transition."
+          },
+          {
+            "property": "passwordHash",
+            "column": "password_hash",
+            "mysql_type": "varchar(60)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "bcrypt hash excluded from default selection and erased on terminal transition."
+          },
+          {
+            "property": "termsAcceptedAt",
+            "column": "terms_accepted_at",
+            "mysql_type": "datetime(3)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Erased on terminal transition."
+          },
+          {
+            "property": "verificationCodeHash",
+            "column": "verification_code_hash",
+            "mysql_type": "binary(32)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Keyed HMAC digest bound to ID/version; excluded from default selection and erased terminally."
+          },
+          {
+            "property": "state",
+            "column": "state",
+            "mysql_type": "varchar(24)",
+            "nullable": false,
+            "default": null,
+            "constraint": "chk_pending_registrations_state",
+            "rationale": "PENDING_DELIVERY, PENDING, CONSUMED or INVALIDATED."
+          },
+          {
+            "property": "invalidationReason",
+            "column": "invalidation_reason",
+            "mysql_type": "varchar(32)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "ATTEMPTS_EXHAUSTED, DELIVERY_FAILED, SUPERSEDED or expiry-related terminal reason."
+          },
+          {
+            "property": "issuedAt",
+            "column": "issued_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Initial code issuance time; resend does not reset it."
+          },
+          {
+            "property": "expiresAt",
+            "column": "expires_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": "idx_pending_registrations_expires_at",
+            "rationale": "Fixed ten-minute expiry."
+          },
+          {
+            "property": "verificationAttemptCount",
+            "column": "verification_attempt_count",
+            "mysql_type": "tinyint unsigned",
+            "nullable": false,
+            "default": 0,
+            "constraint": "chk_pending_registrations_attempt_count",
+            "rationale": "Cumulative 0-5 failed well-formed comparisons."
+          },
+          {
+            "property": "codeVersion",
+            "column": "code_version",
+            "mysql_type": "int unsigned",
+            "nullable": false,
+            "default": 1,
+            "constraint": null,
+            "rationale": "Guards resend/finalization races."
+          },
+          {
+            "property": "lastSendAttemptAt",
+            "column": "last_send_attempt_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Latest admitted initial/resend attempt."
+          },
+          {
+            "property": "resendAvailableAt",
+            "column": "resend_available_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "60-second cooldown boundary."
+          },
+          {
+            "property": "invalidatedAt",
+            "column": "invalidated_at",
+            "mysql_type": "datetime(3)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Terminal invalidation timestamp."
+          },
+          {
+            "property": "consumedAt",
+            "column": "consumed_at",
+            "mysql_type": "datetime(3)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Successful verification timestamp."
+          },
+          {
+            "property": "cleanupEligibleAt",
+            "column": "cleanup_eligible_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": "idx_pending_registrations_cleanup_eligible_at",
+            "rationale": "Fixed retention deadline not extended by retries."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "System creation timestamp."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Optimistic/audit timestamp."
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_pending_registrations_email_lookup_hash",
+            "columns": [
+              "email_lookup_hash"
+            ],
+            "unique": false
+          },
+          {
+            "name": "idx_pending_registrations_expires_at",
+            "columns": [
+              "expires_at"
+            ],
+            "unique": false
+          },
+          {
+            "name": "idx_pending_registrations_cleanup_eligible_at",
+            "columns": [
+              "cleanup_eligible_at"
+            ],
+            "unique": false
+          },
+          {
+            "name": "idx_pending_registrations_state_email",
+            "columns": [
+              "state",
+              "email_lookup_hash"
+            ],
+            "unique": false
+          }
+        ],
+        "checks": [
+          {
+            "name": "chk_pending_registrations_state",
+            "expression": "state IN ('PENDING_DELIVERY','PENDING','CONSUMED','INVALIDATED')"
+          },
+          {
+            "name": "chk_pending_registrations_attempt_count",
+            "expression": "verification_attempt_count BETWEEN 0 AND 5"
+          }
+        ]
+      },
+      {
+        "entity": "RateLimitEventEntity",
+        "table": "rate_limit_events",
+        "purpose": "Shared atomic sliding-window counters across backend instances.",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "bigint unsigned",
+            "nullable": false,
+            "default": "AUTO_INCREMENT",
+            "constraint": "pk_rate_limit_events",
+            "rationale": "Efficient append-only event identity."
+          },
+          {
+            "property": "scope",
+            "column": "scope",
+            "mysql_type": "varchar(32)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "REGISTER_EMAIL, REGISTER_IP, VERIFY_REGISTRATION, VERIFY_IP, SEND_EMAIL or SEND_IP."
+          },
+          {
+            "property": "subjectHash",
+            "column": "subject_hash",
+            "mysql_type": "binary(32)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Keyed HMAC of email, IP or registration ID; never raw identifiers."
+          },
+          {
+            "property": "occurredAt",
+            "column": "occurred_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Sliding-window event timestamp."
+          },
+          {
+            "property": "expiresAt",
+            "column": "expires_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": "idx_rate_limit_events_expires_at",
+            "rationale": "Deletion boundary at the end of the longest applicable window."
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_rate_limit_events_scope_subject_occurred",
+            "columns": [
+              "scope",
+              "subject_hash",
+              "occurred_at"
+            ],
+            "unique": false
+          },
+          {
+            "name": "idx_rate_limit_events_expires_at",
+            "columns": [
+              "expires_at"
+            ],
+            "unique": false
+          }
+        ]
+      }
+    ],
+    "relationships": [],
+    "ownership_and_authorization": "All three endpoints are public. The server derives email/IP/registration identity; client-provided fields never select an owner. No foreign key links pending records to customers because terminal pending sensitive data is erased and deleted independently.",
+    "sensitive_data": {
+      "excluded_from_default_orm_selection": [
+        "customers.password_hash",
+        "pending_registrations.password_hash",
+        "pending_registrations.verification_code_hash"
+      ],
+      "allowlisted_customer_response": [
+        "id",
+        "fullName",
+        "email",
+        "status",
+        "emailVerified"
+      ],
+      "protections": [
+        "bcrypt cost 12 for passwords",
+        "HMAC-SHA-256 for codes and limiter/lookup identifiers using configured secrets",
+        "no raw password/code/IP in persistence or logs"
+      ],
+      "retention": "Erase pending sensitive fields on consume/invalidate and within the hourly cleanup after expiry; delete terminal metadata at cleanupEligibleAt."
+    },
+    "migration": {
+      "name": "CreateUc001RegistrationSchema",
+      "forward": [
+        "Create customers with unique normalized email.",
+        "Create pending_registrations with state/attempt checks and lifecycle indexes.",
+        "Create rate_limit_events with compound sliding-window lookup index.",
+        "Keep TypeORM synchronize=false."
+      ],
+      "rollback": [
+        "Drop rate_limit_events, pending_registrations and customers in reverse order."
+      ],
+      "data_loss_risk": "Rollback deletes all UC1 account, pending-registration and limiter data; never run rollback against retained experiment evidence without separate destructive approval.",
+      "deployment_considerations": [
+        "New empty baseline schema: no backfill.",
+        "DDL may briefly lock metadata; apply before UC1 traffic.",
+        "Application must not start UC1 traffic until migration completes."
+      ]
+    }
+  },
+  "assumptions": [
+    "UUIDs are stored as char(36) for readability and API compatibility rather than binary(16).",
+    "Normalized email uniqueness is enforced by lowercasing before persistence plus uq_customers_email under the configured MySQL collation.",
+    "email_lookup_hash and subject_hash use a server-secret HMAC key distinct from the verification-code HMAC key.",
+    "The pending table deliberately has no foreign key to customers so terminal pending rows can be erased/deleted independently.",
+    "Rate limiting uses append-only event rows plus transactions/row locking; it does not rely on process-local memory.",
+    "customers.status is constrained to ACTIVE for UC1; future account states require a separately approved schema change."
+  ],
+  "approval": {
+    "approved_at": "2026-09-21T22:54:09.2487165+07:00",
+    "approved_by": "LuuTungLam",
+    "source": "Researcher message: phê duyệt"
+  }
+}

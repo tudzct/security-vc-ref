@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CreateUc001RegistrationSchema1790039000000 } from './uc001.migration';
 
 @Module({
   imports: [
@@ -15,6 +16,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
         synchronize: false,
+        migrationsRun: true,
+        migrations: [CreateUc001RegistrationSchema1790039000000],
         logging: false,
       }),
     }),

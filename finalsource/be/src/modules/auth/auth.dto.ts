@@ -1,0 +1,14 @@
+import { IsBoolean, IsEmail, IsString, IsUUID, Length, Matches, MaxLength } from 'class-validator';
+
+export class RegisterDto {
+  @IsString() @Length(2, 100) fullName!: string;
+  @IsEmail() @MaxLength(254) email!: string;
+  @IsString() @Matches(/^(?=.{8,}$)/u) password!: string;
+  @IsString() confirmPassword!: string;
+  @IsBoolean() acceptTerms!: boolean;
+}
+export class VerifyEmailDto {
+  @IsUUID() registrationId!: string;
+  @IsString() @Matches(/^[0-9]{6}$/) code!: string;
+}
+export class ResendVerificationDto { @IsUUID() registrationId!: string; }

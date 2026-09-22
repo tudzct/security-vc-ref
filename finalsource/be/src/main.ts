@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { BadRequestException, ValidationError, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -23,7 +23,14 @@ async function bootstrap(): Promise<void> {
     response.setHeader('Referrer-Policy', 'no-referrer');
     next();
   });
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist:true,forbidNonWhitelisted:true,transform:true,validationError:{target:false,value:false},
+    exceptionFactory:(validationErrors:ValidationError[])=>{
+      const errors:Record<string,string[]>={};
+      for(const error of validationErrors)errors[error.property]=Object.values(error.constraints??{});
+      return new BadRequestException({code:'VALIDATION_ERROR',message:'Please correct the highlighted fields.',errors});
+    },
+  }));
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());
   if (config.getOrThrow<string>('app.nodeEnv') !== 'production') {
