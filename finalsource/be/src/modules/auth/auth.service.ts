@@ -3,15 +3,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { compare, hash } from 'bcrypt';
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { DataSource, Repository } from 'typeorm';
-import { LoginDto, RegisterDto, ResendVerificationDto, VerifyEmailDto } from './auth.dto';
-import { Customer, CustomerSession, PendingRegistration } from './auth.entities';
+import { ForgotPasswordDto, LoginDto, RegisterDto, ResendVerificationDto, ResetPasswordDto, VerifyEmailDto } from './auth.dto';
+import { Customer, CustomerSession, PasswordRecoveryRequest, PendingRegistration } from './auth.entities';
 import { VerificationEmailService } from './verification-email.service';
 import { RateLimitService } from './rate-limit.service';
 
 type SafeError = { code: string; message: string };
 @Injectable()
 export class AuthService {
-  constructor(@InjectRepository(Customer) private customers: Repository<Customer>, @InjectRepository(CustomerSession) private sessions: Repository<CustomerSession>, @InjectRepository(PendingRegistration) private pending: Repository<PendingRegistration>, private db: DataSource, private mail: VerificationEmailService, private limiter:RateLimitService) {}
+  constructor(@InjectRepository(Customer) private customers: Repository<Customer>, @InjectRepository(CustomerSession) private sessions: Repository<CustomerSession>, @InjectRepository(PasswordRecoveryRequest) private recovery: Repository<PasswordRecoveryRequest>, @InjectRepository(PendingRegistration) private pending: Repository<PendingRegistration>, private db: DataSource, private mail: VerificationEmailService, private limiter:RateLimitService) {}
   private fail<T extends Error>(Ctor: new (body: SafeError) => T, code: string, message: string): never { throw new Ctor({ code, message }); }
   private digest(value: string, key = process.env.VERIFICATION_HMAC_SECRET ?? '') { return createHmac('sha256', key).update(value).digest(); }
   private code(id: string, version: number) { const code = randomInt(0, 1_000_000).toString().padStart(6, '0'); return { code, digest: this.digest(`${id}:${version}:${code}`) }; }
@@ -111,10 +111,59 @@ export class AuthService {
     }
     return { message: 'Current session retrieved.', user: this.safeCustomer(session.customer), session: { expiresAt: session.expiresAt } };
   }
+  async forgotPassword(dto: ForgotPasswordDto, ip: string) {
+    const email = dto.email.trim().toLowerCase();
+    await this.limiter.admit([
+      { scope: 'RECOVERY_EMAIL', subject: email, max: 5, windowMs: 900_000 },
+      { scope: 'RECOVERY_IP', subject: ip, max: 20, windowMs: 900_000 },
+    ], 'Too many recovery attempts. Please try again later.');
+    const customer = await this.customers.findOneBy({ email });
+    if (customer?.status === 'ACTIVE' && customer.emailVerifiedAt) {
+      const rawCode = randomBytes(32).toString('base64url');
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + 15 * 60 * 1000);
+      await this.db.transaction(async manager => {
+        const repository = manager.getRepository(PasswordRecoveryRequest);
+        const existing = await repository.createQueryBuilder('recovery').addSelect('recovery.codeHash').setLock('pessimistic_write').where('recovery.customer_id = :customerId', { customerId: customer.id }).getOne();
+        const values = { customerId: customer.id, codeHash: this.recoveryDigest(rawCode), state: 'PENDING' as const, issuedAt: now, expiresAt, consumedAt: null, invalidatedAt: null, invalidationReason: null, cleanupEligibleAt: new Date(expiresAt.getTime() + 86_400_000) };
+        await repository.save(existing ? repository.merge(existing, values) : repository.create(values));
+      });
+      try { await this.mail.sendRecovery(customer.email, rawCode); } catch { /* HTTP 202 acknowledges processing, not delivery. */ }
+    }
+    return { message: 'If an eligible account exists, you will receive password recovery instructions by email.', status: 'REQUEST_ACCEPTED' as const };
+  }
+  async resetPassword(dto: ResetPasswordDto, ip: string) {
+    if (Array.from(dto.password).length < 8 || Buffer.byteLength(dto.password, 'utf8') > 72 || dto.password !== dto.confirmPassword) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Please correct the highlighted fields.', errors: dto.password !== dto.confirmPassword ? { confirmPassword: ['Passwords do not match.'] } : undefined });
+    }
+    await this.limiter.admit([
+      { scope: 'RESET_CODE', subject: dto.recoveryCode, max: 5, windowMs: 900_000 },
+      { scope: 'RESET_IP', subject: ip, max: 20, windowMs: 900_000 },
+    ], 'Too many recovery attempts. Please try again later.');
+    const passwordHash = await hash(dto.password, 12);
+    await this.db.transaction(async manager => {
+      const repository = manager.getRepository(PasswordRecoveryRequest);
+      const codeHash = this.recoveryDigest(dto.recoveryCode);
+      const request = await repository.createQueryBuilder('recovery').addSelect('recovery.codeHash').setLock('pessimistic_write').where('recovery.code_hash = :codeHash', { codeHash }).getOne();
+      if (!request || request.state !== 'PENDING') this.invalidRecoveryLink();
+      const now = new Date();
+      if (request.expiresAt <= now) throw new GoneException({ code: 'RECOVERY_LINK_EXPIRED', message: 'This recovery link has expired. Please request a new link.' });
+      const customerRepository = manager.getRepository(Customer);
+      const customer = await customerRepository.createQueryBuilder('customer').setLock('pessimistic_write').where('customer.id = :id', { id: request.customerId }).getOne();
+      if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) this.invalidRecoveryLink();
+      await customerRepository.update({ id: customer.id }, { passwordHash });
+      request.state = 'CONSUMED'; request.consumedAt = now; request.invalidatedAt = null; request.invalidationReason = null; request.cleanupEligibleAt = new Date(now.getTime() + 86_400_000);
+      await repository.save(request);
+      await manager.getRepository(CustomerSession).delete({ customerId: customer.id });
+    });
+    return { message: 'Password reset successfully. Please sign in.', status: 'PASSWORD_RESET' as const };
+  }
   private sessionDigest(token: string) { return createHmac('sha256', process.env.SESSION_HMAC_SECRET ?? '').update(token).digest(); }
+  private recoveryDigest(code: string) { return createHmac('sha256', process.env.RECOVERY_HMAC_SECRET ?? '').update(code).digest(); }
   private safeCustomer(customer: Customer) { return { id: customer.id, fullName: customer.fullName, email: customer.email, status: 'ACTIVE' as const, emailVerified: true as const }; }
   private invalidCredentials(): never { this.fail(UnauthorizedException, 'INVALID_CREDENTIALS', 'Email or password is incorrect.'); }
   private unauthenticated(): never { this.fail(UnauthorizedException, 'UNAUTHENTICATED', 'Please sign in to continue.'); }
+  private invalidRecoveryLink(): never { this.fail(BadRequestException, 'INVALID_RECOVERY_LINK', 'This recovery link is invalid or no longer available. Please request a new link.'); }
   private erase(row:PendingRegistration){row.email=null;row.fullName=null;row.passwordHash=null;row.verificationCodeHash=null;row.termsAcceptedAt=null;}
   private async invalidate(row:PendingRegistration,reason:string){row.state='INVALIDATED';row.invalidationReason=reason;row.invalidatedAt=new Date();row.cleanupEligibleAt=new Date(Date.now()+86_400_000);this.erase(row);await this.pending.save(row);}
 }

@@ -6,6 +6,8 @@ type ApiSuccess<T>={success:true;message:string;data:T};
 type RegisterResult=PendingRegistration&{status:'PENDING_EMAIL_VERIFICATION'};
 type VerifyResult={user:{id:string;fullName:string;email:string;status:'ACTIVE';emailVerified:true}};
 type ResendResult={registrationId:string;status:'PENDING_EMAIL_VERIFICATION';expiresAt:string;resendAvailableAt:string};
+type RecoveryAccepted={status:'REQUEST_ACCEPTED'};
+type PasswordReset={status:'PASSWORD_RESET'};
 export type AuthenticatedUser={id:string;fullName:string;email:string;status:'ACTIVE';emailVerified:true};
 export type AuthSession={expiresAt:string};
 export type SessionResult={user:AuthenticatedUser;session:AuthSession};
@@ -17,6 +19,8 @@ export const authApi={
   resend:(body:{registrationId:string})=>httpClient.post<ApiSuccess<ResendResult>>('/v1/auth/resend-verification',body),
   login:(body:{email:string;password:string})=>httpClient.post<ApiSuccess<SessionResult>>('/v1/auth/login',body),
   session:(signal?:AbortSignal)=>httpClient.get<ApiSuccess<SessionResult>>('/v1/auth/session',{signal}),
+  forgotPassword:(body:{email:string})=>httpClient.post<ApiSuccess<RecoveryAccepted>>('/v1/auth/forgot-password',body),
+  resetPassword:(body:{recoveryCode:string;password:string;confirmPassword:string})=>httpClient.post<ApiSuccess<PasswordReset>>('/v1/auth/reset-password',body),
 };
 
 export function toUiApiError(error:unknown):UiApiError{

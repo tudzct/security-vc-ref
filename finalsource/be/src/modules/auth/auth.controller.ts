@@ -1,7 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Logger, Post, Req, Res, UnsupportedMediaTypeException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { LoginDto, RegisterDto, ResendVerificationDto, VerifyEmailDto } from './auth.dto';
+import { ForgotPasswordDto, LoginDto, RegisterDto, ResendVerificationDto, ResetPasswordDto, VerifyEmailDto } from './auth.dto';
 
 @Controller('v1/auth')
 export class AuthController {
@@ -30,6 +30,28 @@ export class AuthController {
       return result;
     } catch (error) {
       this.logger.warn({ event: 'authentication_operation', operation: 'session_read', outcome: 'failure', factor: 'browser_session' });
+      throw error;
+    }
+  }
+  @Post('forgot-password') @HttpCode(HttpStatus.ACCEPTED) async forgotPassword(@Body() dto: ForgotPasswordDto, @Req() req: Request) {
+    if (!req.is('application/json')) throw new UnsupportedMediaTypeException({ code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Use application/json for this request.' });
+    try {
+      const result = await this.auth.forgotPassword(dto, req.socket.remoteAddress ?? 'unknown');
+      this.logger.log({ event: 'authentication_operation', operation: 'forgot_password', outcome: 'accepted', factor: 'email_recovery' });
+      return result;
+    } catch (error) {
+      this.logger.warn({ event: 'authentication_operation', operation: 'forgot_password', outcome: 'failure', factor: 'email_recovery' });
+      throw error;
+    }
+  }
+  @Post('reset-password') @HttpCode(HttpStatus.OK) async resetPassword(@Body() dto: ResetPasswordDto, @Req() req: Request) {
+    if (!req.is('application/json')) throw new UnsupportedMediaTypeException({ code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Use application/json for this request.' });
+    try {
+      const result = await this.auth.resetPassword(dto, req.socket.remoteAddress ?? 'unknown');
+      this.logger.log({ event: 'authentication_operation', operation: 'reset_password', outcome: 'success', factor: 'email_recovery' });
+      return result;
+    } catch (error) {
+      this.logger.warn({ event: 'authentication_operation', operation: 'reset_password', outcome: 'failure', factor: 'email_recovery' });
       throw error;
     }
   }

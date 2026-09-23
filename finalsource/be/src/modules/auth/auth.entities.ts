@@ -57,3 +57,20 @@ export class CustomerSession {
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 }) createdAt!: Date;
   @ManyToOne(() => Customer, { nullable: false, onDelete: 'CASCADE' }) @JoinColumn({ name: 'customer_id', foreignKeyConstraintName: 'fk_customer_sessions_customers' }) customer!: Customer;
 }
+
+@Entity('password_recovery_requests')
+export class PasswordRecoveryRequest {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Index('uq_password_recovery_requests_customer_id', { unique: true }) @Column({ name: 'customer_id', type: 'varchar', length: 36 }) customerId!: string;
+  @Index('uq_password_recovery_requests_code_hash', { unique: true }) @Column({ name: 'code_hash', type: 'binary', length: 32, select: false }) codeHash!: Buffer;
+  @Column({ length: 16, default: 'PENDING' }) state!: 'PENDING' | 'CONSUMED' | 'INVALIDATED';
+  @Column({ name: 'issued_at', type: 'datetime', precision: 3 }) issuedAt!: Date;
+  @Index('idx_password_recovery_requests_expires_at') @Column({ name: 'expires_at', type: 'datetime', precision: 3 }) expiresAt!: Date;
+  @Column({ name: 'consumed_at', type: 'datetime', precision: 3, nullable: true }) consumedAt!: Date | null;
+  @Column({ name: 'invalidated_at', type: 'datetime', precision: 3, nullable: true }) invalidatedAt!: Date | null;
+  @Column({ name: 'invalidation_reason', type: 'varchar', length: 32, nullable: true }) invalidationReason!: string | null;
+  @Index('idx_password_recovery_requests_cleanup_eligible_at') @Column({ name: 'cleanup_eligible_at', type: 'datetime', precision: 3 }) cleanupEligibleAt!: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 }) createdAt!: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: 'datetime', precision: 3 }) updatedAt!: Date;
+  @ManyToOne(() => Customer, { nullable: false, onDelete: 'CASCADE' }) @JoinColumn({ name: 'customer_id', foreignKeyConstraintName: 'fk_password_recovery_requests_customers' }) customer!: Customer;
+}

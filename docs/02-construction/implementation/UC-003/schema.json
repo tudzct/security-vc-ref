@@ -1,0 +1,256 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-003",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-03-recover-password.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-003-security-coding-prompt.md",
+  "created_at": "2026-09-23T12:13:46.9531583+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/auth/forgot-password",
+        "POST /api/v1/auth/reset-password",
+        "startup/hourly terminal and expired recovery cleanup"
+      ],
+      "source_fields_and_rules": [
+        "An eligible active verified customer receives an email link containing one recovery code valid for 15 minutes.",
+        "A newly issued code supersedes every earlier code for the same customer.",
+        "A valid code can replace the password only once; ordinary field validation does not consume it.",
+        "Successful reset invalidates every outstanding recovery opportunity and deletes all customer_sessions rows for the customer in the same transaction.",
+        "The forgot-password response never reveals account eligibility and never returns the recovery code.",
+        "Recovery limits reuse rate_limit_events: forgot-password permits 5 admitted attempts per normalized email and 20 per client IP per preceding 15-minute sliding window; reset-password permits 5 attempts per recovery code and 20 per client IP per preceding 15-minute sliding window."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/auth.entities.ts: customers, pending_registrations, rate_limit_events, customer_sessions",
+        "finalsource/be/src/database/uc001.migration.ts",
+        "finalsource/be/src/database/uc002.migration.ts",
+        "docs/02-construction/implementation/UC-001/schema.json",
+        "docs/02-construction/implementation/UC-002/schema.json"
+      ],
+      "new_tables": [
+        "password_recovery_requests"
+      ],
+      "changed_tables": [],
+      "reused_tables": [
+        "customers",
+        "customer_sessions",
+        "rate_limit_events"
+      ],
+      "out_of_scope": [
+        "Changes to customer identity, registration verification, or login-session schema",
+        "Authenticated account-settings password changes",
+        "Phone recovery, manual OTP entry, external production email persistence, and authentication-event history tables"
+      ]
+    },
+    "tables": [
+      {
+        "entity": "PasswordRecoveryRequest",
+        "table": "password_recovery_requests",
+        "purpose": "Store exactly one current opaque recovery opportunity per customer while retaining bounded terminal state needed to reject reuse safely.",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "varchar(36)",
+            "nullable": false,
+            "default": null,
+            "constraint": "pk_password_recovery_requests",
+            "rationale": "Server-generated UUID persistence identity; never used as the recovery credential."
+          },
+          {
+            "property": "customerId",
+            "column": "customer_id",
+            "mysql_type": "varchar(36)",
+            "nullable": false,
+            "default": null,
+            "constraint": "fk_password_recovery_requests_customers and uq_password_recovery_requests_customer_id",
+            "rationale": "One row per authoritative customer makes a new issuance atomically replace the prior opportunity."
+          },
+          {
+            "property": "codeHash",
+            "column": "code_hash",
+            "mysql_type": "binary(32)",
+            "nullable": false,
+            "default": null,
+            "constraint": "uq_password_recovery_requests_code_hash",
+            "rationale": "HMAC-SHA-256 digest of a 256-bit CSPRNG code; raw recovery codes are never persisted and this field is excluded from default ORM selection."
+          },
+          {
+            "property": "state",
+            "column": "state",
+            "mysql_type": "varchar(16)",
+            "nullable": false,
+            "default": "PENDING",
+            "constraint": "chk_password_recovery_requests_state",
+            "rationale": "PENDING, CONSUMED, or INVALIDATED prevents successful reuse and supports bounded cleanup."
+          },
+          {
+            "property": "issuedAt",
+            "column": "issued_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Immutable issuance time for the current code."
+          },
+          {
+            "property": "expiresAt",
+            "column": "expires_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": "idx_password_recovery_requests_expires_at",
+            "rationale": "Fixed UTC boundary exactly 15 minutes after issuance; reads never extend it."
+          },
+          {
+            "property": "consumedAt",
+            "column": "consumed_at",
+            "mysql_type": "datetime(3)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Successful reset timestamp; null before consumption."
+          },
+          {
+            "property": "invalidatedAt",
+            "column": "invalidated_at",
+            "mysql_type": "datetime(3)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Terminal invalidation timestamp for administrative or eligibility invalidation; superseding issuance updates the same row instead of retaining an earlier code hash."
+          },
+          {
+            "property": "invalidationReason",
+            "column": "invalidation_reason",
+            "mysql_type": "varchar(32)",
+            "nullable": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Safe internal category such as ACCOUNT_INELIGIBLE; never API-exposed."
+          },
+          {
+            "property": "cleanupEligibleAt",
+            "column": "cleanup_eligible_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": "idx_password_recovery_requests_cleanup_eligible_at",
+            "rationale": "Bounded deletion time: 24 hours after expiry or terminal transition, not extended by reads or failed validation."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Initial row creation timestamp."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Concurrency/audit timestamp for replacement and terminal transitions."
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_password_recovery_requests_customer_id",
+            "columns": ["customer_id"],
+            "unique": true
+          },
+          {
+            "name": "uq_password_recovery_requests_code_hash",
+            "columns": ["code_hash"],
+            "unique": true
+          },
+          {
+            "name": "idx_password_recovery_requests_expires_at",
+            "columns": ["expires_at"],
+            "unique": false
+          },
+          {
+            "name": "idx_password_recovery_requests_cleanup_eligible_at",
+            "columns": ["cleanup_eligible_at"],
+            "unique": false
+          }
+        ],
+        "checks": [
+          {
+            "name": "chk_password_recovery_requests_state",
+            "expression": "state IN ('PENDING','CONSUMED','INVALIDATED')"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "child_table_column": "password_recovery_requests.customer_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "one customer to zero-or-one current recovery request",
+        "owner_scope": "The public reset endpoint derives the customer only from the HMAC-matched recovery code; no client-provided customer ID or email participates in mutation.",
+        "on_delete": "CASCADE",
+        "orm_cascade": false,
+        "constraint": "fk_password_recovery_requests_customers",
+        "rationale": "A recovery opportunity cannot remain meaningful after its customer is deleted; ORM cascade remains disabled."
+      }
+    ],
+    "ownership_and_authorization": "Both endpoints are public capability flows. Forgot-password normalizes email but exposes the same accepted response for every admitted identity. Reset hashes the supplied code, locks the matching recovery row and customer, verifies state/eligibility/expiry, then changes only that customer. The transaction updates the password, marks recovery terminal, and deletes every customer_sessions row for that customer.",
+    "sensitive_data": {
+      "excluded_from_default_orm_selection": [
+        "customers.password_hash",
+        "customer_sessions.token_hash",
+        "password_recovery_requests.code_hash"
+      ],
+      "allowlisted_api_response_fields": [
+        "status"
+      ],
+      "protections": [
+        "Generate recovery codes from 32 CSPRNG bytes and place the encoded raw value only in the email link.",
+        "Persist only HMAC-SHA-256(code) with a dedicated externally configured RECOVERY_HMAC_SECRET distinct from session, verification, lookup, and limiter secrets.",
+        "Hash replacement passwords with the existing bcrypt cost-12 compatibility contract.",
+        "Never log raw or hashed passwords, recovery codes/hashes, email links, cookie/session values, or full request bodies."
+      ],
+      "retention": "Keep only one row/code hash per customer. Delete expired or terminal rows at cleanupEligibleAt, proposed as 24 hours after expiry/terminal transition. A new issuance replaces the row's credential/lifecycle fields immediately, making every prior code unresolvable.",
+      "logging_and_export": "Log operation, outcome and non-sensitive category only; do not log raw email unless the existing logging policy explicitly permits a protected pseudonymous identifier."
+    },
+    "migration": {
+      "name": "CreateUc003PasswordRecoveryRequests",
+      "forward": [
+        "Create password_recovery_requests with customer/code uniqueness, lifecycle indexes, state check, and customer foreign key.",
+        "Register the migration after UC-002 and keep synchronize=false.",
+        "Reuse rate_limit_events and customer_sessions without schema changes."
+      ],
+      "rollback": [
+        "Drop password_recovery_requests only; do not alter UC-001 or UC-002 tables."
+      ],
+      "data_loss_risk": "Rollback deletes all outstanding recovery opportunities, so every issued link becomes invalid. It does not delete customers or sessions. Run rollback only with separate explicit destructive-operation approval.",
+      "lock_backfill_and_deployment": [
+        "The new table is empty at creation; no customer backfill is required.",
+        "DDL may briefly lock customers metadata while adding the foreign key.",
+        "Apply the migration before enabling recovery traffic.",
+        "Existing account, registration, limiter, and session rows remain unchanged."
+      ],
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    "customers.id is physically varchar(36), so the foreign key uses varchar(36) for compatibility.",
+    "One mutable recovery row per customer is preferable to retaining multiple code hashes: issuance atomically replaces the prior credential and terminal metadata.",
+    "A 32-byte opaque random code provides at least 128 bits of entropy and is transported only in the email URL.",
+    "RECOVERY_HMAC_SECRET is at least 32 characters, externally configured, has no source fallback, and is distinct from every existing HMAC/session secret.",
+    "ON DELETE CASCADE applies only if a future separately approved customer-deletion workflow removes a customer; no deletion endpoint is introduced by UC-003.",
+    "Terminal/expired recovery metadata is retained for 24 hours to distinguish recent used/expired states during bounded operation, then removed by startup/hourly cleanup.",
+    "Recovery limiter scopes fit rate_limit_events.scope varchar(32); the approved scopes enforce 5 attempts per normalized email and 20 per client IP per 15 minutes for forgot-password, plus 5 per recovery code and 20 per client IP per 15 minutes for reset-password.",
+    "A successful reset deletes all customer_sessions rows in the same transaction and does not create a replacement session."
+  ],
+  "approval": {
+    "approved_at": "2026-09-23T12:18:20.9212018+07:00",
+    "approved_by": "LuuTungLam",
+    "source": "Researcher message: approve the schema plus these proposed limits"
+  }
+}

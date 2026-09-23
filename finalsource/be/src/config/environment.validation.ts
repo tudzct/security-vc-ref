@@ -11,7 +11,7 @@ interface Environment {
   [key: string]: string | undefined;
 }
 
-const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'SESSION_HMAC_SECRET'] as const;
+const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'SESSION_HMAC_SECRET', 'RECOVERY_HMAC_SECRET', 'FRONTEND_BASE_URL'] as const;
 
 export function validateEnvironment(environment: Environment): Environment {
   const missing = required.filter((key) => !environment[key]?.trim());
@@ -30,6 +30,12 @@ export function validateEnvironment(environment: Environment): Environment {
   if (!sessionSecret || sessionSecret.length < 32 || sessionSecret.startsWith('replace-') || sessionSecret.startsWith('change-')) {
     throw new Error('SESSION_HMAC_SECRET must be a strong external secret');
   }
+  const recoverySecret = environment.RECOVERY_HMAC_SECRET;
+  if (!recoverySecret || recoverySecret.length < 32 || recoverySecret.startsWith('replace-') || recoverySecret.startsWith('change-') || recoverySecret === sessionSecret) {
+    throw new Error('RECOVERY_HMAC_SECRET must be a strong distinct external secret');
+  }
+  const frontendBaseUrl = environment.FRONTEND_BASE_URL;
+  if (!frontendBaseUrl || !/^https?:\/\/[^\s]+$/u.test(frontendBaseUrl)) throw new Error('FRONTEND_BASE_URL must be an absolute HTTP(S) URL');
   const origins = environment.CORS_ORIGINS?.split(',').map((value) => value.trim()) ?? [];
   if (origins.length === 0 || origins.includes('*')) throw new Error('CORS_ORIGINS must contain explicit trusted origins');
   return environment;
