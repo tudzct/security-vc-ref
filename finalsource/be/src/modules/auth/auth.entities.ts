@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 @Entity('customers')
 export class Customer {
@@ -46,4 +46,14 @@ export class RateLimitEvent {
   @Column({ name: 'subject_hash', type: 'binary', length: 32 }) subjectHash!: Buffer;
   @Column({ name: 'occurred_at', type: 'datetime', precision: 3 }) occurredAt!: Date;
   @Index() @Column({ name: 'expires_at', type: 'datetime', precision: 3 }) expiresAt!: Date;
+}
+
+@Entity('customer_sessions')
+export class CustomerSession {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Index('uq_customer_sessions_customer_id', { unique: true }) @Column({ name: 'customer_id', type: 'varchar', length: 36 }) customerId!: string;
+  @Index('uq_customer_sessions_token_hash', { unique: true }) @Column({ name: 'token_hash', type: 'binary', length: 32, select: false }) tokenHash!: Buffer;
+  @Index('idx_customer_sessions_expires_at') @Column({ name: 'expires_at', type: 'datetime', precision: 3 }) expiresAt!: Date;
+  @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 }) createdAt!: Date;
+  @ManyToOne(() => Customer, { nullable: false, onDelete: 'CASCADE' }) @JoinColumn({ name: 'customer_id', foreignKeyConstraintName: 'fk_customer_sessions_customers' }) customer!: Customer;
 }

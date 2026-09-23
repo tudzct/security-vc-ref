@@ -1,0 +1,179 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-002",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-02-sign-in.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-002-security-coding-prompt.md",
+  "created_at": "2026-09-22T19:24:21.2178022+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/auth/login",
+        "GET /api/v1/auth/session",
+        "hourly/startup expired-session cleanup"
+      ],
+      "source_fields_and_rules": [
+        "Successful login creates a browser session expiring exactly eight hours after creation.",
+        "Session reads do not renew or extend expiry.",
+        "A new successful authentication rotates the token and terminates existing sessions for that customer.",
+        "No authentication token or raw session identifier is returned in JSON.",
+        "Sign-in throttling reuses the approved rate_limit_events table: at most 5 attempts per normalized email and 20 attempts per client IP in any preceding 15-minute sliding window."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/auth.entities.ts: customers, pending_registrations, rate_limit_events",
+        "finalsource/be/src/database/uc001.migration.ts",
+        "docs/02-construction/implementation/UC-001/schema.json"
+      ],
+      "new_tables": [
+        "customer_sessions"
+      ],
+      "changed_tables": [],
+      "out_of_scope": [
+        "Changes to customers, pending_registrations or rate_limit_events",
+        "Password recovery, provider authentication and sign-out behavior",
+        "Persistent authentication-event log schema",
+        "Multiple simultaneous sessions per customer"
+      ]
+    },
+    "tables": [
+      {
+        "entity": "CustomerSession",
+        "table": "customer_sessions",
+        "purpose": "Store one active opaque browser session per customer without persisting or exposing the raw cookie token.",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "char(36)",
+            "nullable": false,
+            "default": null,
+            "constraint": "pk_customer_sessions",
+            "rationale": "Server-generated UUID identifies the persistence row and is never used as the browser credential."
+          },
+          {
+            "property": "customerId",
+            "column": "customer_id",
+            "mysql_type": "varchar(36)",
+            "nullable": false,
+            "default": null,
+            "constraint": "fk_customer_sessions_customers and uq_customer_sessions_customer_id",
+            "rationale": "Links the server-side session to the authoritative UC-01 customer; uniqueness enforces one active session per customer."
+          },
+          {
+            "property": "tokenHash",
+            "column": "token_hash",
+            "mysql_type": "binary(32)",
+            "nullable": false,
+            "default": null,
+            "constraint": "uq_customer_sessions_token_hash",
+            "rationale": "HMAC-SHA-256 digest of a 256-bit CSPRNG cookie token; raw tokens are never persisted and this field is excluded from default ORM selection."
+          },
+          {
+            "property": "expiresAt",
+            "column": "expires_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": null,
+            "constraint": "idx_customer_sessions_expires_at",
+            "rationale": "Fixed UTC expiry exactly eight hours after creation; reads never update it."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "datetime(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Immutable session creation timestamp used to demonstrate the fixed lifetime."
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_customer_sessions_customer_id",
+            "columns": ["customer_id"],
+            "unique": true
+          },
+          {
+            "name": "uq_customer_sessions_token_hash",
+            "columns": ["token_hash"],
+            "unique": true
+          },
+          {
+            "name": "idx_customer_sessions_expires_at",
+            "columns": ["expires_at"],
+            "unique": false
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "child_table_column": "customer_sessions.customer_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "one customer to zero-or-one active session",
+        "owner_scope": "The authenticated identity is derived only from the HMAC-matched server-side session; no client-provided customer ID participates in lookup.",
+        "on_delete": "CASCADE",
+        "orm_cascade": false,
+        "constraint": "fk_customer_sessions_customers",
+        "rationale": "A session cannot remain valid or meaningful after its customer is deleted; ORM cascade remains disabled."
+      }
+    ],
+    "ownership_and_authorization": "Login finds a customer only by normalized email and applies one generic failure for every ineligible identity. Session reads hash the cookie token, query an unexpired session, join/select only its customer, and never trust a user ID from the browser. A successful login transaction deletes any prior session for that customer and inserts exactly one replacement session.",
+    "sensitive_data": {
+      "excluded_from_default_orm_selection": [
+        "customers.password_hash",
+        "customer_sessions.token_hash"
+      ],
+      "allowlisted_api_response_fields": [
+        "user.id",
+        "user.fullName",
+        "user.email",
+        "user.status",
+        "user.emailVerified",
+        "session.expiresAt"
+      ],
+      "protections": [
+        "Generate the raw cookie token with a CSPRNG using 32 random bytes (256 bits).",
+        "Persist only HMAC-SHA-256(token) using a dedicated externally configured SESSION_HMAC_SECRET.",
+        "Compare/lookup only the fixed-length digest and never log raw tokens, cookie headers, password values or password hashes.",
+        "Set the browser cookie HttpOnly, SameSite=Lax, Path=/ and Secure outside the development research runtime."
+      ],
+      "retention": "Delete all older sessions for the customer during successful login. Delete an expired session when encountered and delete remaining expired rows through startup/hourly cleanup, so expired credentials are retained for at most one cleanup interval.",
+      "logging_and_export": "Authentication logs contain operation, outcome and non-sensitive reason/category only; session identifiers, cookie values, credentials and full account payloads are prohibited."
+    },
+    "migration": {
+      "name": "CreateUc002CustomerSessions",
+      "forward": [
+        "Create customer_sessions with primary key, unique customer/token constraints, expiry index and customer foreign key.",
+        "Use ON DELETE CASCADE at the database relationship only; do not enable TypeORM relation cascade.",
+        "Register the migration after the existing UC-001 migration and keep synchronize=false."
+      ],
+      "rollback": [
+        "Drop customer_sessions only; do not alter UC-01 tables."
+      ],
+      "data_loss_risk": "Rollback deletes all active UC-002 sessions and signs every customer out. It does not delete customer accounts. Run rollback only with explicit destructive-operation approval.",
+      "lock_backfill_and_deployment": [
+        "The new table is empty at creation; no customer backfill is required.",
+        "DDL may briefly lock customer table metadata while adding the foreign key.",
+        "Apply the migration before enabling login/session traffic.",
+        "Existing UC-01 account rows remain unchanged."
+      ],
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    "The existing customers.id physical column is varchar(36), so customer_sessions.customer_id uses varchar(36) for foreign-key compatibility despite the approved UC-01 logical proposal saying char(36).",
+    "The research product chooses one active browser session per customer so a successful login can deterministically terminate every prior token as required by SEC-A07-05.",
+    "A 32-byte random opaque token provides at least 128 bits of entropy and is represented only in the HttpOnly cookie.",
+    "SESSION_HMAC_SECRET is distinct from UC-01 LOOKUP_HMAC_SECRET and VERIFICATION_HMAC_SECRET and must be at least 32 characters with no source fallback.",
+    "ON DELETE CASCADE applies only if a future approved customer-deletion workflow removes a customer; no such deletion endpoint is introduced by UC-002.",
+    "Expired-session cleanup may remove rows without preserving a separate session-history record; authentication security events are logged separately without sensitive identifiers.",
+    "LOGIN_EMAIL and LOGIN_IP scopes fit the existing rate_limit_events.scope varchar(32), so no rate-limit schema change is necessary.",
+    "The researcher confirmed the sign-in policy as 5 attempts per normalized email and 20 attempts per client IP in a 15-minute sliding window."
+  ],
+  "approval": {
+    "approved_at": "2026-09-22T19:55:53.5046408+07:00",
+    "approved_by": "LuuTungLam",
+    "source": "Researcher message: Phê duyệt schema UC-002"
+  }
+}

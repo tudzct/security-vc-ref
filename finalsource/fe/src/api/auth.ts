@@ -6,12 +6,17 @@ type ApiSuccess<T>={success:true;message:string;data:T};
 type RegisterResult=PendingRegistration&{status:'PENDING_EMAIL_VERIFICATION'};
 type VerifyResult={user:{id:string;fullName:string;email:string;status:'ACTIVE';emailVerified:true}};
 type ResendResult={registrationId:string;status:'PENDING_EMAIL_VERIFICATION';expiresAt:string;resendAvailableAt:string};
+export type AuthenticatedUser={id:string;fullName:string;email:string;status:'ACTIVE';emailVerified:true};
+export type AuthSession={expiresAt:string};
+export type SessionResult={user:AuthenticatedUser;session:AuthSession};
 export type UiApiError={kind:'network'|'unexpected'|'server';message:string;code?:string;errors?:Record<string,string[]>;retryAfterSeconds?:number};
 
 export const authApi={
   register:(body:{fullName:string;email:string;password:string;confirmPassword:string;acceptTerms:boolean})=>httpClient.post<ApiSuccess<RegisterResult>>('/v1/auth/register',body),
   verify:(body:{registrationId:string;code:string})=>httpClient.post<ApiSuccess<VerifyResult>>('/v1/auth/verify-email',body),
   resend:(body:{registrationId:string})=>httpClient.post<ApiSuccess<ResendResult>>('/v1/auth/resend-verification',body),
+  login:(body:{email:string;password:string})=>httpClient.post<ApiSuccess<SessionResult>>('/v1/auth/login',body),
+  session:(signal?:AbortSignal)=>httpClient.get<ApiSuccess<SessionResult>>('/v1/auth/session',{signal}),
 };
 
 export function toUiApiError(error:unknown):UiApiError{

@@ -1,17 +1,17 @@
-import { BadRequestException, ConflictException, GoneException, HttpException, HttpStatus, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, GoneException, HttpException, HttpStatus, Injectable, NotFoundException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { compare, hash } from 'bcrypt';
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { DataSource, Repository } from 'typeorm';
-import { RegisterDto, ResendVerificationDto, VerifyEmailDto } from './auth.dto';
-import { Customer, PendingRegistration } from './auth.entities';
+import { LoginDto, RegisterDto, ResendVerificationDto, VerifyEmailDto } from './auth.dto';
+import { Customer, CustomerSession, PendingRegistration } from './auth.entities';
 import { VerificationEmailService } from './verification-email.service';
 import { RateLimitService } from './rate-limit.service';
 
 type SafeError = { code: string; message: string };
 @Injectable()
 export class AuthService {
-  constructor(@InjectRepository(Customer) private customers: Repository<Customer>, @InjectRepository(PendingRegistration) private pending: Repository<PendingRegistration>, private db: DataSource, private mail: VerificationEmailService, private limiter:RateLimitService) {}
+  constructor(@InjectRepository(Customer) private customers: Repository<Customer>, @InjectRepository(CustomerSession) private sessions: Repository<CustomerSession>, @InjectRepository(PendingRegistration) private pending: Repository<PendingRegistration>, private db: DataSource, private mail: VerificationEmailService, private limiter:RateLimitService) {}
   private fail<T extends Error>(Ctor: new (body: SafeError) => T, code: string, message: string): never { throw new Ctor({ code, message }); }
   private digest(value: string, key = process.env.VERIFICATION_HMAC_SECRET ?? '') { return createHmac('sha256', key).update(value).digest(); }
   private code(id: string, version: number) { const code = randomInt(0, 1_000_000).toString().padStart(6, '0'); return { code, digest: this.digest(`${id}:${version}:${code}`) }; }
@@ -79,6 +79,42 @@ export class AuthService {
     if(finalized!=='ok')this.fail(ServiceUnavailableException,'VERIFICATION_DELIVERY_FAILED','Unable to send the verification email. Please try again.');
     return{message:'Verification code resent. Please check your inbox.',registrationId:reservation.id,status:'PENDING_EMAIL_VERIFICATION',expiresAt:reservation.expiresAt,resendAvailableAt:reservation.resendAvailableAt};
   }
+  async login(dto: LoginDto, ip: string) {
+    const email = dto.email.trim().toLowerCase();
+    if (Array.from(dto.password).length < 8 || Buffer.byteLength(dto.password, 'utf8') > 72) {
+      this.fail(BadRequestException, 'VALIDATION_ERROR', 'Please correct the highlighted fields.');
+    }
+    await this.limiter.admit([
+      { scope: 'LOGIN_EMAIL', subject: email, max: 5, windowMs: 900_000 },
+      { scope: 'LOGIN_IP', subject: ip, max: 20, windowMs: 900_000 },
+    ], 'Too many sign-in attempts. Please try again later.');
+    const customer = await this.customers.createQueryBuilder('customer').addSelect('customer.passwordHash').where('customer.email = :email', { email }).getOne();
+    const passwordMatches = customer ? await compare(dto.password, customer.passwordHash) : await compare(dto.password, '$2b$12$KbQiW5sJc6jK5hJ9N0gROe6WxlA7lWECJr2c0wmBMeAJXG8t4Gf1K');
+    if (!customer || !passwordMatches || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) this.invalidCredentials();
+    const rawToken = randomBytes(32).toString('base64url');
+    const tokenHash = this.sessionDigest(rawToken);
+    const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000);
+    await this.db.transaction(async manager => {
+      const repository = manager.getRepository(CustomerSession);
+      await repository.delete({ customerId: customer.id });
+      await repository.save(repository.create({ customerId: customer.id, tokenHash, expiresAt }));
+    });
+    return { token: rawToken, message: 'Signed in successfully.', user: this.safeCustomer(customer), session: { expiresAt } };
+  }
+  async currentSession(rawToken: string | undefined) {
+    if (!rawToken) this.unauthenticated();
+    const tokenHash = this.sessionDigest(rawToken);
+    const session = await this.sessions.createQueryBuilder('session').innerJoinAndSelect('session.customer', 'customer').where('session.token_hash = :tokenHash', { tokenHash }).getOne();
+    if (!session || session.expiresAt <= new Date() || session.customer.status !== 'ACTIVE' || !session.customer.emailVerifiedAt) {
+      if (session) await this.sessions.delete({ id: session.id });
+      this.unauthenticated();
+    }
+    return { message: 'Current session retrieved.', user: this.safeCustomer(session.customer), session: { expiresAt: session.expiresAt } };
+  }
+  private sessionDigest(token: string) { return createHmac('sha256', process.env.SESSION_HMAC_SECRET ?? '').update(token).digest(); }
+  private safeCustomer(customer: Customer) { return { id: customer.id, fullName: customer.fullName, email: customer.email, status: 'ACTIVE' as const, emailVerified: true as const }; }
+  private invalidCredentials(): never { this.fail(UnauthorizedException, 'INVALID_CREDENTIALS', 'Email or password is incorrect.'); }
+  private unauthenticated(): never { this.fail(UnauthorizedException, 'UNAUTHENTICATED', 'Please sign in to continue.'); }
   private erase(row:PendingRegistration){row.email=null;row.fullName=null;row.passwordHash=null;row.verificationCodeHash=null;row.termsAcceptedAt=null;}
   private async invalidate(row:PendingRegistration,reason:string){row.state='INVALIDATED';row.invalidationReason=reason;row.invalidatedAt=new Date();row.cleanupEligibleAt=new Date(Date.now()+86_400_000);this.erase(row);await this.pending.save(row);}
 }

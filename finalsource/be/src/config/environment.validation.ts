@@ -11,7 +11,7 @@ interface Environment {
   [key: string]: string | undefined;
 }
 
-const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET'] as const;
+const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'SESSION_HMAC_SECRET'] as const;
 
 export function validateEnvironment(environment: Environment): Environment {
   const missing = required.filter((key) => !environment[key]?.trim());
@@ -25,6 +25,10 @@ export function validateEnvironment(environment: Environment): Environment {
   const secret = environment.JWT_SECRET;
   if (!secret || secret.length < 32 || secret.startsWith('replace-') || secret.startsWith('change-')) {
     throw new Error('JWT_SECRET must be a strong external secret');
+  }
+  const sessionSecret = environment.SESSION_HMAC_SECRET;
+  if (!sessionSecret || sessionSecret.length < 32 || sessionSecret.startsWith('replace-') || sessionSecret.startsWith('change-')) {
+    throw new Error('SESSION_HMAC_SECRET must be a strong external secret');
   }
   const origins = environment.CORS_ORIGINS?.split(',').map((value) => value.trim()) ?? [];
   if (origins.length === 0 || origins.includes('*')) throw new Error('CORS_ORIGINS must contain explicit trusted origins');

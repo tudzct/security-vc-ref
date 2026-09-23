@@ -12,3 +12,8 @@ export class VerifyEmailDto {
   @IsString() @Matches(/^[0-9]{6}$/) code!: string;
 }
 export class ResendVerificationDto { @IsUUID() registrationId!: string; }
+
+export class LoginDto {
+  @IsEmail() @MaxLength(254) email!: string;
+  @IsString() @Matches(/^(?=.{8,}$)/u) password!: string;
+}
