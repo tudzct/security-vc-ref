@@ -228,11 +228,19 @@ def analyze_session(session_path: Path) -> dict:
 
         if top_type == "response_item":
             message = extract_response_user_text(payload)
+            retained_source = (parsed.get("metadata") or {}).get("retained_source")
+            retained_user_message = (
+                isinstance(retained_source, dict)
+                and ((retained_source.get("id") or {}).get("role") == "user")
+            )
             if (
                 message is not None
                 and current is not None
                 and current.get("turn_context_seen")
-                and not current.get("user_message_seen")
+                and (
+                    not current.get("user_message_seen")
+                    or retained_user_message
+                )
             ):
                 current["message"] = message
                 current["user_message_seen"] = True
