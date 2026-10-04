@@ -1,5 +1,10 @@
 import { AppRouter } from './router/AppRouter';
+import { AuthProvider } from './context/AuthContext';
 
 export function App() {
-  return <AppRouter />;
+  return (
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
+  );
 }

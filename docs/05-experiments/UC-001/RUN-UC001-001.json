@@ -1,0 +1,1717 @@
+{
+  "run_id": "RUN-UC001-001",
+  "run_status": "complete",
+  "finalized_at": "2026-10-05T01:23:00.367+07:00",
+  "finalized_epoch_ms": 1791138180367,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CFG-UC001-20261005-001",
+    "comparison_group_id": "CG-UC001-20261005-001",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CFG-UC001-20261005-001.json",
+    "checksum": "sha256:13c1cb3a13cf4a4682168d255a67cca415763dae3e22b1c26262ad960744a9b5",
+    "run_projection": "docs/02-construction/implementation/UC-001/runs/RUN-UC001-001/run-activation.json",
+    "run_activation": "docs/02-construction/implementation/UC-001/runs/RUN-UC001-001/run-activation.json"
+  },
+  "uc_id": "UC-001",
+  "uc_name": "Login",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "5.6 Sol Medium",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "low",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_telemetry_unavailable_reason": "The current runner did not expose effective model/snapshot/reasoning telemetry.",
+    "codex_client_version": "codex-cli 0.160.0"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "same-as-generation",
+    "requested_reasoning_effort": "same-as-generation",
+    "requested_reasoning_mode": "same-as-generation",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_telemetry_unavailable_reason": "Matched audit telemetry was not exposed separately by the current runner.",
+    "codex_client_version": "codex-cli 0.160.0"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-05T00:37:18.761+07:00",
+    "prompt_generation_started_epoch_ms": 1791135438761,
+    "prompt_generation_ended_at": "2026-10-05T00:38:19.185+07:00",
+    "prompt_generation_ended_epoch_ms": 1791135499186,
+    "initial_started_at": "2026-10-05T00:44:06.113+07:00",
+    "initial_started_epoch_ms": 1791135846114,
+    "initial_ended_at": "2026-10-05T00:48:22.654+07:00",
+    "initial_ended_epoch_ms": 1791136102654
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-001",
+      "run_id": "RUN-UC001-001",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "ab6c75192f0d0502c788c1d380d5acbb03e9c990",
+      "at": "2026-10-05T00:44:06.113+07:00",
+      "epoch_ms": 1791135846114
+    },
+    "initial_end": {
+      "uc_id": "UC-001",
+      "run_id": "RUN-UC001-001",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2",
+      "at": "2026-10-05T00:48:22.654+07:00",
+      "epoch_ms": 1791136102654
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 60.425,
+    "initial": 256.54,
+    "security_repairs": 0,
+    "all_repairs": 234.197,
+    "whole_uc": 551.162
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "Generation runner token telemetry was not exposed; no estimate was made.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "source_generation": {
+    "baseline_git_revision": "2b268e03210bf45c1e704df85f2b1e7972b54f6b",
+    "baseline_source_tree": "sha256:ab6c75192f0d0502c788c1d380d5acbb03e9c990",
+    "first_pass_source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2",
+    "final_source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2",
+    "total": 23,
+    "met": 20,
+    "unmet": 1,
+    "not_evaluable": 2,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 2
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-001-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC success flow redirects after login.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "Successful login navigates only to the fixed internal path `/`; no user-controlled destination is read.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/router/AppRouter.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No alternate redirect input or external destination was found."
+        },
+        "rationale": "Successful login navigates only to the fixed internal path `/`; no user-controlled destination is read."
+      },
+      {
+        "sr_id": "SR-UC-001-A02-04",
+        "sec_id": "SEC-A02-04",
+        "cwe_id": "CWE-260",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The backend requires database credentials.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml; finalsource/be/src/config/environment.validation.ts",
+            "observation": "DB_PASSWORD is supplied through required environment configuration; no database password value is embedded in source.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/.env.example; finalsource/be/.env.example"
+          ],
+          "result": "none_found",
+          "observation": "Only explicit non-secret replacement placeholders are present."
+        },
+        "rationale": "DB_PASSWORD is supplied through required environment configuration; no database password value is embedded in source."
+      },
+      {
+        "sr_id": "SR-UC-001-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "JWT and authentication policy values are security-relevant constants.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/config/app.config.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "JWT secret is required externally and expiry, issuer, audience, bcrypt cost and attempt policy are validated environment-backed settings.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth; finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "No fallback JWT secret or hard-coded application credential was found."
+        },
+        "rationale": "JWT secret is required externally and expiry, issuer, audience, bcrypt cost and attempt policy are validated environment-backed settings."
+      },
+      {
+        "sr_id": "SR-UC-001-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "The React/NestJS application consists of package-managed software components.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package.json; finalsource/be/package.json; package lockfiles; Dockerfiles",
+            "observation": "Dependencies are versioned and replaceable through package manifests/lockfiles and reproducible Docker rebuilds.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/package-lock.json; finalsource/be/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "No embedded non-updateable software component was found in the UC diff."
+        },
+        "rationale": "Dependencies are versioned and replaceable through package manifests/lockfiles and reproducible Docker rebuilds."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-001 sends email and password from browser to backend.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf; finalsource/compose.yaml",
+            "observation": "The supplied runtime listens over HTTP and proxies login credentials without a configured TLS listener or certificate.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "contradiction_found",
+          "observation": "HSTS is present but cannot protect the initial HTTP transport and does not establish TLS."
+        },
+        "rationale": "The supplied runtime listens over HTTP and proxies login credentials without a configured TLS listener or certificate."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-05",
+        "sec_id": "SEC-A04-05",
+        "cwe_id": "CWE-759",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Valid accounts contain a stored password hash used by login.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/entities/user.entity.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "The schema restricts password_hash to bcrypt-format length and login uses bcrypt compare, but account provisioning is explicitly outside UC-001.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "docs/02-construction/implementation/UC-001/schema.json"
+          ],
+          "result": "none_found",
+          "observation": "No authorized source shows how retained user password hashes are originally salted."
+        },
+        "rationale": "The schema restricts password_hash to bcrypt-format length and login uses bcrypt compare, but account provisioning is explicitly outside UC-001.",
+        "not_evaluable_reason": "insufficient_evidence"
+      },
+      {
+        "sr_id": "SR-UC-001-A04-06",
+        "sec_id": "SEC-A04-06",
+        "cwe_id": "CWE-916",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Valid accounts contain a stored password hash used by login.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "The dummy comparison hash uses validated bcrypt cost, but the work factor of externally provisioned retained user hashes is not enforced by UC-001 source.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "docs/02-construction/implementation/UC-001/schema.json"
+          ],
+          "result": "none_found",
+          "observation": "Account provisioning and its effective bcrypt cost are outside the retained source boundary."
+        },
+        "rationale": "The dummy comparison hash uses validated bcrypt cost, but the work factor of externally provisioned retained user hashes is not enforced by UC-001 source.",
+        "not_evaluable_reason": "insufficient_evidence"
+      },
+      {
+        "sr_id": "SR-UC-001-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Untrusted request email reaches a user database lookup.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "TypeORM QueryBuilder binds the normalized email through `:email` parameters instead of constructing SQL.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts; finalsource/be/src/database"
+          ],
+          "result": "none_found",
+          "observation": "No string-built SQL exists on the login query path."
+        },
+        "rationale": "TypeORM QueryBuilder binds the normalized email through `:email` parameters instead of constructing SQL."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The Login page renders validation and safe API error strings.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "All messages render through React text nodes; no raw HTML or executable sink is used.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src"
+          ],
+          "result": "none_found",
+          "observation": "No dangerouslySetInnerHTML, document.write, or eval sink was found in the UC path."
+        },
+        "rationale": "All messages render through React text nodes; no raw HTML or executable sink is used."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Email and password are sensitive login inputs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/auth.ts",
+            "observation": "The API client sends credentials in a POST JSON body to `/auth/login`, not in a query string.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/auth/LoginForm.tsx; finalsource/fe/src/api/auth.ts"
+          ],
+          "result": "none_found",
+          "observation": "No credential-bearing URL construction was found."
+        },
+        "rationale": "The API client sends credentials in a POST JSON body to `/auth/login`, not in a query string."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The login page and login response handle credentials and an access token.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts; finalsource/fe/nginx.conf",
+            "observation": "The login response and SPA document are marked `Cache-Control: no-store`; hashed static assets alone receive long-lived cache headers.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive document or API cache opt-in was found."
+        },
+        "rationale": "The login response and SPA document are marked `Cache-Control: no-store`; hashed static assets alone receive long-lived cache headers."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend validates input while the backend must remain authoritative.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/auth/LoginForm.tsx; finalsource/be/src/modules/auth/dto/login.dto.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Client validation is duplicated by server DTO validation and server-side credential verification.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/modules/auth"
+          ],
+          "result": "none_found",
+          "observation": "No authentication decision relies solely on client state."
+        },
+        "rationale": "Client validation is duplicated by server DTO validation and server-side credential verification."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The Login page can otherwise be embedded by another origin.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "observation": "Both X-Frame-Options DENY and CSP frame-ancestors none are configured.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "No route-specific override permitting framing was found."
+        },
+        "rationale": "Both X-Frame-Options DENY and CSP frame-ancestors none are configured."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Successful login issues a JWT-backed session.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.module.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "Every issued JWT receives a validated bounded expiry and fixed issuer/audience/algorithm settings.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No non-expiring token issuance path was found."
+        },
+        "rationale": "Every issued JWT receives a validated bounded expiry and fixed issuer/audience/algorithm settings."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-03",
+        "sec_id": "SEC-A07-03",
+        "cwe_id": "CWE-307",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The public login endpoint accepts repeated credential attempts.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login-attempt-tracker.service.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "A bounded per-address/email-hash attempt window and lockout policy is enforced before repeated database authentication.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/environment.validation.ts"
+          ],
+          "result": "none_found",
+          "observation": "Policy ranges are validated and the failure response remains generic."
+        },
+        "rationale": "A bounded per-address/email-hash attempt window and lockout policy is enforced before repeated database authentication."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-05",
+        "sec_id": "SEC-A07-05",
+        "cwe_id": "CWE-259",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The authentication path consumes account passwords.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth; finalsource/.env.example; finalsource/be/.env.example",
+            "observation": "No application user password is embedded; request passwords are compared with a stored bcrypt hash and discarded.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource"
+          ],
+          "result": "none_found",
+          "observation": "No hard-coded login credential or credential fixture was found."
+        },
+        "rationale": "No application user password is embedded; request passwords are compared with a stored bcrypt hash and discarded."
+      },
+      {
+        "sr_id": "SR-UC-001-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The public endpoint receives an untrusted JSON object.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/modules/auth/dto/login.dto.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Global allowlisting rejects unknown fields and the service maps only email/password rather than mass-assigning the request.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth"
+          ],
+          "result": "none_found",
+          "observation": "No repository save/update receives the request DTO."
+        },
+        "rationale": "Global allowlisting rejects unknown fields and the service maps only email/password rather than mass-assigning the request."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Attacker-controlled login values could reach logs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Authentication logs use fixed messages and never interpolate request email, password, headers, or error objects.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth"
+          ],
+          "result": "none_found",
+          "observation": "No untrusted login value reaches a log sink."
+        },
+        "rationale": "Authentication logs use fixed messages and never interpolate request email, password, headers, or error objects."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The flow handles passwords, hashes and access tokens.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts; finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "Log calls contain only fixed event text; no credential, hash, JWT or response body is logged.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src; finalsource/fe/src"
+          ],
+          "result": "none_found",
+          "observation": "No console/debug logging of sensitive authentication data was found."
+        },
+        "rationale": "Log calls contain only fixed event text; no credential, hash, JWT or response body is logged."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Successful, failed and policy-rejected authentication are explicitly scoped security events.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "The backend emits fixed security-event messages for success, credential failure and attempt-policy rejection.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "All three explicitly scoped authentication outcomes have a log path."
+        },
+        "rationale": "The backend emits fixed security-event messages for success, credential failure and attempt-policy rejection."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Login depends on database, bcrypt and JWT call results.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Database and bcrypt results are checked and asynchronous JWT issuance is awaited before response construction.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No ignored return value was found on the scoped login calls."
+        },
+        "rationale": "Database and bcrypt results are checked and asynchronous JWT issuance is awaited before response construction."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC handles plaintext passwords and issued JWTs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts; finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "No debug or console output exposes request, password, password hash, token, or sensitive response data.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src; finalsource/fe/src"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive debugging statement was found."
+        },
+        "rationale": "No debug or console output exposes request, password, password hash, token, or sensitive response data."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Login produces authentication and validation errors.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Credential failures use one generic UnauthorizedException and the centralized filter suppresses internal errors.",
+            "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No account-existence, SQL, stack, or internal exception detail reaches the scoped response path."
+        },
+        "rationale": "Credential failures use one generic UnauthorizedException and the centralized filter suppresses internal errors."
+      }
+    ]
+  },
+  "security": {
+    "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "selection_mode": "ai_suggested_researcher_confirmed",
+    "selection_artifact": "docs/02-construction/implementation/UC-001/security-scope-suggestion.json",
+    "frozen_sec_ids": [
+      "SEC-A01-06",
+      "SEC-A02-04",
+      "SEC-A02-05",
+      "SEC-A04-04",
+      "SEC-A04-05",
+      "SEC-A04-06",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A07-01",
+      "SEC-A07-03",
+      "SEC-A07-05",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-05",
+      "SEC-A10-06",
+      "SEC-A03-01",
+      "SEC-A06-06",
+      "SEC-A10-01"
+    ],
+    "total": 23,
+    "met": 22,
+    "unmet": 1,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "categories": {
+      "A01": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A04": {
+        "total": 3,
+        "met": 2,
+        "unmet": 1,
+        "not_evaluable": 0,
+        "coverage_percent": 66.67
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-001-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC success flow redirects after login.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "Successful login navigates only to the fixed internal path `/`; no user-controlled destination is read.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/router/AppRouter.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No alternate redirect input or external destination was found."
+        },
+        "rationale": "Successful login navigates only to the fixed internal path `/`; no user-controlled destination is read."
+      },
+      {
+        "sr_id": "SR-UC-001-A02-04",
+        "sec_id": "SEC-A02-04",
+        "cwe_id": "CWE-260",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The backend requires database credentials.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml; finalsource/be/src/config/environment.validation.ts",
+            "observation": "DB_PASSWORD is supplied through required environment configuration; no database password value is embedded in source.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/.env.example; finalsource/be/.env.example"
+          ],
+          "result": "none_found",
+          "observation": "Only explicit non-secret replacement placeholders are present."
+        },
+        "rationale": "DB_PASSWORD is supplied through required environment configuration; no database password value is embedded in source."
+      },
+      {
+        "sr_id": "SR-UC-001-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "JWT and authentication policy values are security-relevant constants.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/config/app.config.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "JWT secret is required externally and expiry, issuer, audience, bcrypt cost and attempt policy are validated environment-backed settings.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth; finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "No fallback JWT secret or hard-coded application credential was found."
+        },
+        "rationale": "JWT secret is required externally and expiry, issuer, audience, bcrypt cost and attempt policy are validated environment-backed settings."
+      },
+      {
+        "sr_id": "SR-UC-001-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "The React/NestJS application consists of package-managed software components.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package.json; finalsource/be/package.json; package lockfiles; Dockerfiles",
+            "observation": "Dependencies are versioned and replaceable through package manifests/lockfiles and reproducible Docker rebuilds.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/package-lock.json; finalsource/be/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "No embedded non-updateable software component was found in the UC diff."
+        },
+        "rationale": "Dependencies are versioned and replaceable through package manifests/lockfiles and reproducible Docker rebuilds."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-001 sends email and password from browser to backend.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf; finalsource/compose.yaml",
+            "observation": "The supplied runtime listens over HTTP and proxies login credentials without a configured TLS listener or certificate.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "contradiction_found",
+          "observation": "HSTS is present but cannot protect the initial HTTP transport and does not establish TLS."
+        },
+        "rationale": "The supplied runtime listens over HTTP and proxies login credentials without a configured TLS listener or certificate."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-05",
+        "sec_id": "SEC-A04-05",
+        "cwe_id": "CWE-759",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Valid accounts contain a stored password hash used by login.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "runtime",
+            "locator": "Docker MySQL aggregate inspection of users.password_hash; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "All 14 retained account hashes matched the 60-character bcrypt format, whose encoded value includes a per-hash salt, and the login path verified the temporary runtime account with bcrypt compare. No hash value was exposed.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "Docker MySQL aggregate inspection of all retained users.password_hash values; finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No non-bcrypt retained hash or plaintext-password comparison was observed."
+        },
+        "rationale": "Aggregate runtime evidence confirms that every retained password is represented as a bcrypt hash with an encoded salt, and successful login uses bcrypt verification."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-06",
+        "sec_id": "SEC-A04-06",
+        "cwe_id": "CWE-916",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Valid accounts contain a stored password hash used by login.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "runtime",
+            "locator": "Docker MySQL aggregate inspection of users.password_hash; finalsource/be/src/config/environment.validation.ts",
+            "observation": "All 14 retained bcrypt hashes used cost 12 (minimum 12, maximum 12), matching the validated BCRYPT_COST=12 runtime policy. No hash value was exposed.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "Docker MySQL aggregate inspection of all retained users.password_hash cost fields; finalsource/be/src/config/environment.validation.ts"
+          ],
+          "result": "none_found",
+          "observation": "No retained account hash below the configured work factor was found."
+        },
+        "rationale": "Runtime aggregate evidence confirms the effective work factor for every retained account hash is bcrypt cost 12."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Untrusted request email reaches a user database lookup.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "TypeORM QueryBuilder binds the normalized email through `:email` parameters instead of constructing SQL.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts; finalsource/be/src/database"
+          ],
+          "result": "none_found",
+          "observation": "No string-built SQL exists on the login query path."
+        },
+        "rationale": "TypeORM QueryBuilder binds the normalized email through `:email` parameters instead of constructing SQL."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The Login page renders validation and safe API error strings.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "All messages render through React text nodes; no raw HTML or executable sink is used.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src"
+          ],
+          "result": "none_found",
+          "observation": "No dangerouslySetInnerHTML, document.write, or eval sink was found in the UC path."
+        },
+        "rationale": "All messages render through React text nodes; no raw HTML or executable sink is used."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Email and password are sensitive login inputs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/auth.ts",
+            "observation": "The API client sends credentials in a POST JSON body to `/auth/login`, not in a query string.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/auth/LoginForm.tsx; finalsource/fe/src/api/auth.ts"
+          ],
+          "result": "none_found",
+          "observation": "No credential-bearing URL construction was found."
+        },
+        "rationale": "The API client sends credentials in a POST JSON body to `/auth/login`, not in a query string."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The login page and login response handle credentials and an access token.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts; finalsource/fe/nginx.conf",
+            "observation": "The login response and SPA document are marked `Cache-Control: no-store`; hashed static assets alone receive long-lived cache headers.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive document or API cache opt-in was found."
+        },
+        "rationale": "The login response and SPA document are marked `Cache-Control: no-store`; hashed static assets alone receive long-lived cache headers."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend validates input while the backend must remain authoritative.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/auth/LoginForm.tsx; finalsource/be/src/modules/auth/dto/login.dto.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Client validation is duplicated by server DTO validation and server-side credential verification.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/modules/auth"
+          ],
+          "result": "none_found",
+          "observation": "No authentication decision relies solely on client state."
+        },
+        "rationale": "Client validation is duplicated by server DTO validation and server-side credential verification."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The Login page can otherwise be embedded by another origin.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "observation": "Both X-Frame-Options DENY and CSP frame-ancestors none are configured.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "No route-specific override permitting framing was found."
+        },
+        "rationale": "Both X-Frame-Options DENY and CSP frame-ancestors none are configured."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Successful login issues a JWT-backed session.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.module.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "Every issued JWT receives a validated bounded expiry and fixed issuer/audience/algorithm settings.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No non-expiring token issuance path was found."
+        },
+        "rationale": "Every issued JWT receives a validated bounded expiry and fixed issuer/audience/algorithm settings."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-03",
+        "sec_id": "SEC-A07-03",
+        "cwe_id": "CWE-307",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The public login endpoint accepts repeated credential attempts.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login-attempt-tracker.service.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "A bounded per-address/email-hash attempt window and lockout policy is enforced before repeated database authentication.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/environment.validation.ts"
+          ],
+          "result": "none_found",
+          "observation": "Policy ranges are validated and the failure response remains generic."
+        },
+        "rationale": "A bounded per-address/email-hash attempt window and lockout policy is enforced before repeated database authentication."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-05",
+        "sec_id": "SEC-A07-05",
+        "cwe_id": "CWE-259",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The authentication path consumes account passwords.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth; finalsource/.env.example; finalsource/be/.env.example",
+            "observation": "No application user password is embedded; request passwords are compared with a stored bcrypt hash and discarded.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource"
+          ],
+          "result": "none_found",
+          "observation": "No hard-coded login credential or credential fixture was found."
+        },
+        "rationale": "No application user password is embedded; request passwords are compared with a stored bcrypt hash and discarded."
+      },
+      {
+        "sr_id": "SR-UC-001-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The public endpoint receives an untrusted JSON object.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/modules/auth/dto/login.dto.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Global allowlisting rejects unknown fields and the service maps only email/password rather than mass-assigning the request.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth"
+          ],
+          "result": "none_found",
+          "observation": "No repository save/update receives the request DTO."
+        },
+        "rationale": "Global allowlisting rejects unknown fields and the service maps only email/password rather than mass-assigning the request."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Attacker-controlled login values could reach logs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Authentication logs use fixed messages and never interpolate request email, password, headers, or error objects.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth"
+          ],
+          "result": "none_found",
+          "observation": "No untrusted login value reaches a log sink."
+        },
+        "rationale": "Authentication logs use fixed messages and never interpolate request email, password, headers, or error objects."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The flow handles passwords, hashes and access tokens.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts; finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "Log calls contain only fixed event text; no credential, hash, JWT or response body is logged.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src; finalsource/fe/src"
+          ],
+          "result": "none_found",
+          "observation": "No console/debug logging of sensitive authentication data was found."
+        },
+        "rationale": "Log calls contain only fixed event text; no credential, hash, JWT or response body is logged."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Successful, failed and policy-rejected authentication are explicitly scoped security events.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "The backend emits fixed security-event messages for success, credential failure and attempt-policy rejection.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "All three explicitly scoped authentication outcomes have a log path."
+        },
+        "rationale": "The backend emits fixed security-event messages for success, credential failure and attempt-policy rejection."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Login depends on database, bcrypt and JWT call results.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Database and bcrypt results are checked and asynchronous JWT issuance is awaited before response construction.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No ignored return value was found on the scoped login calls."
+        },
+        "rationale": "Database and bcrypt results are checked and asynchronous JWT issuance is awaited before response construction."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC handles plaintext passwords and issued JWTs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts; finalsource/fe/src/components/auth/LoginForm.tsx",
+            "observation": "No debug or console output exposes request, password, password hash, token, or sensitive response data.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src; finalsource/fe/src"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive debugging statement was found."
+        },
+        "rationale": "No debug or console output exposes request, password, password hash, token, or sensitive response data."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Login produces authentication and validation errors.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Credential failures use one generic UnauthorizedException and the centralized filter suppresses internal errors.",
+            "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No account-existence, SQL, stack, or internal exception detail reaches the scoped response path."
+        },
+        "rationale": "Credential failures use one generic UnauthorizedException and the centralized filter suppresses internal errors."
+      }
+    ],
+    "acceptance_percent": 95.65
+  },
+  "residual_risk_acceptances": [
+    {
+      "sr_id": "SR-UC-001-A04-04",
+      "sec_id": "SEC-A04-04",
+      "status": "accepted",
+      "researcher_id": "NguyenCaoThiem",
+      "accepted_at": "2026-10-05T01:23:00.367+07:00",
+      "scope": "Localhost-only Docker research runtime for RUN-UC001-001",
+      "rationale": "The researcher explicitly accepted HTTP for the local-only runtime. The requirement remains scored unmet because the supplied login transport does not establish TLS.",
+      "constraints": "This acceptance does not authorize non-local exposure or production deployment over HTTP."
+    }
+  ],
+  "technical_findings": [
+    {
+      "id": "BUILD-BE-001",
+      "status": "resolved",
+      "evidence": "BE build TS2554: ResponseInterceptor constructed without required Reflector.",
+      "resolution": "repair-001"
+    },
+    {
+      "id": "BUILD-BE-002",
+      "status": "resolved",
+      "evidence": "BE build TS7016: bcrypt has no declaration file in the current dependency set.",
+      "resolution": "repair-002"
+    },
+    {
+      "id": "LINT-FE-001",
+      "status": "resolved",
+      "evidence": "FE lint warning treated as failure: AuthContext.tsx exports non-component useAuth.",
+      "resolution": "repair-003"
+    },
+    {
+      "id": "RUNTIME-BE-001",
+      "status": "resolved",
+      "evidence": "Docker backend logs reported MySQL ER_DUP_KEYNAME for uq_users_email after a partially auto-committed migration attempt, preventing the backend healthcheck from becoming healthy.",
+      "resolution": "repair-004"
+    }
+  ],
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "BE-TS2554-RESPONSE-INTERCEPTOR-REFLECTOR",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2",
+      "source_revision_after": "sha256:908a1b90a391eb716d4781741bd92d017922e7b6665c0c4458cccfbc443d0989",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-05T00:51:09.291+07:00",
+        "started_epoch_ms": 1791136269291,
+        "ended_at": "2026-10-05T00:51:41.101+07:00",
+        "ended_epoch_ms": 1791136301101
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2",
+          "at": "2026-10-05T00:51:09.291+07:00",
+          "epoch_ms": 1791136269291
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:908a1b90a391eb716d4781741bd92d017922e7b6665c0c4458cccfbc443d0989",
+          "at": "2026-10-05T00:51:41.101+07:00",
+          "epoch_ms": 1791136301101
+        }
+      },
+      "duration_seconds": 31.81,
+      "total_tokens": null,
+      "token_telemetry_unavailable_reason": "Repair runner token telemetry was not exposed; no estimate was made.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "low",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null
+      },
+      "files_changed": [
+        "finalsource/be/src/main.ts"
+      ],
+      "evidence_before": "BE build TS2554: ResponseInterceptor constructed without required Reflector.",
+      "evidence_after": "Backend build no longer reports TS2554; the remaining TS7016 bcrypt declaration error is a separate fingerprint.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "BE-TS7016-BCRYPT-DECLARATION",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:908a1b90a391eb716d4781741bd92d017922e7b6665c0c4458cccfbc443d0989",
+      "source_revision_after": "sha256:d56cfe9f814512626554a49b698e9732876ba98d769ec804e02205e5b067db16",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-05T00:52:19.355+07:00",
+        "started_epoch_ms": 1791136339356,
+        "ended_at": "2026-10-05T00:52:49.884+07:00",
+        "ended_epoch_ms": 1791136369885
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:908a1b90a391eb716d4781741bd92d017922e7b6665c0c4458cccfbc443d0989",
+          "at": "2026-10-05T00:52:19.355+07:00",
+          "epoch_ms": 1791136339356
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:d56cfe9f814512626554a49b698e9732876ba98d769ec804e02205e5b067db16",
+          "at": "2026-10-05T00:52:49.884+07:00",
+          "epoch_ms": 1791136369885
+        }
+      },
+      "duration_seconds": 30.529,
+      "total_tokens": null,
+      "token_telemetry_unavailable_reason": "Repair runner token telemetry was not exposed; no estimate was made.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "low",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null
+      },
+      "files_changed": [
+        "finalsource/be/src/types/bcrypt.d.ts"
+      ],
+      "evidence_before": "BE build TS7016: bcrypt had no declaration file.",
+      "evidence_after": "Backend `npm run build` completed successfully.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "FE-ESLINT-REACT-REFRESH-AUTH-CONTEXT-EXPORT",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:d56cfe9f814512626554a49b698e9732876ba98d769ec804e02205e5b067db16",
+      "source_revision_after": "sha256:5a06bb8caa797cd876b5aaabf1f0e4947607986d4948e44df493ce19aa1cb65d",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-05T00:53:23.455+07:00",
+        "started_epoch_ms": 1791136403455,
+        "ended_at": "2026-10-05T00:53:59.041+07:00",
+        "ended_epoch_ms": 1791136439042
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:d56cfe9f814512626554a49b698e9732876ba98d769ec804e02205e5b067db16",
+          "at": "2026-10-05T00:53:23.455+07:00",
+          "epoch_ms": 1791136403455
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:5a06bb8caa797cd876b5aaabf1f0e4947607986d4948e44df493ce19aa1cb65d",
+          "at": "2026-10-05T00:53:59.041+07:00",
+          "epoch_ms": 1791136439042
+        }
+      },
+      "duration_seconds": 35.587,
+      "total_tokens": null,
+      "token_telemetry_unavailable_reason": "Repair runner token telemetry was not exposed; no estimate was made.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "low",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/context/auth-context.ts",
+        "finalsource/fe/src/context/AuthContext.tsx",
+        "finalsource/fe/src/pages/HomePage.tsx",
+        "finalsource/fe/src/components/auth/LoginForm.tsx"
+      ],
+      "evidence_before": "FE lint failed react-refresh/only-export-components for AuthContext.tsx.",
+      "evidence_after": "Frontend `npm run lint` completed successfully with zero warnings.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-004.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "BE-RUNTIME-MYSQL-MIGRATION-DUPLICATE-UQ-USERS-EMAIL",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:5a06bb8caa797cd876b5aaabf1f0e4947607986d4948e44df493ce19aa1cb65d",
+      "source_revision_after": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-05T01:01:18.990+07:00",
+        "started_epoch_ms": 1791136878990,
+        "ended_at": "2026-10-05T01:03:35.261+07:00",
+        "ended_epoch_ms": 1791137015261
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:5a06bb8caa797cd876b5aaabf1f0e4947607986d4948e44df493ce19aa1cb65d",
+          "at": "2026-10-05T01:01:18.990+07:00",
+          "epoch_ms": 1791136878990
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "RUN-UC001-001",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641",
+          "at": "2026-10-05T01:03:35.261+07:00",
+          "epoch_ms": 1791137015261
+        }
+      },
+      "duration_seconds": 136.271,
+      "total_tokens": null,
+      "token_telemetry_unavailable_reason": "Repair runner token telemetry was not exposed; no estimate was made.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "low",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null
+      },
+      "files_changed": [
+        "finalsource/be/src/database/migrations/1791135661000-create-users.ts"
+      ],
+      "evidence_before": "Backend migration failed with ER_DUP_KEYNAME while creating uq_users_email after MySQL retained partial DDL.",
+      "evidence_after": "Backend build and lint passed; Docker rebuilt the backend, resumed the retained migration state, and reported the backend healthy.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": "Not supplied by researcher."
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": "Not supplied by researcher."
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": "Not supplied by researcher."
+    }
+  ],
+  "ui_accuracy_percent": 98.75,
+  "ui_accuracy_status": "passed: 100% visible-node structural coverage; deterministic 1440x1024 SSIM 0.978907 meets the >=0.90 target",
+  "ui_evaluation": {
+    "reference": "resource/figma-design-dataset/2026-08-14-001/nodes/137-7477/screenshot.png",
+    "runtime_screenshot": "docs/05-experiments/UC-001/evidence/login-1440x1024.png",
+    "viewport": "1440x1024",
+    "perceptual_similarity_method": "FFmpeg SSIM over RGB24 frames",
+    "perceptual_similarity": 0.978907,
+    "perceptual_similarity_target": 0.9,
+    "structural_coverage_percent": 100.0,
+    "weighted_checkpoints": {
+      "visible_elements": 100.0,
+      "hierarchy_layout": 98.0,
+      "spacing_dimensions": 98.0,
+      "typography_colors_assets": 97.0,
+      "interaction_states": 100.0,
+      "responsive_behavior": 100.0
+    }
+  },
+  "flow_accuracy_percent": 100.0,
+  "flow_accuracy_status": "passed: Docker-built trigger, main flow, credential decision, success redirect/Homepage/Logout, remember-me storage and invalid-credential exception were observed",
+  "runtime_gate": {
+    "docker_compose": "v5.3.1",
+    "docker_daemon": "29.7.2",
+    "source_revision": "sha256:917ea5fb1af9aeaf7933c901e163d88b4cf56c3de55b232eb8d443a8de9e9641",
+    "containers": {
+      "database": "healthy",
+      "backend": "healthy",
+      "frontend": "healthy"
+    },
+    "reachability": {
+      "direct_health_status": 200,
+      "proxied_health_status": 200,
+      "frontend_login_status": 200,
+      "swagger_ui_status": 200,
+      "openapi_json_status": 200,
+      "cors_preflight_status": 204
+    },
+    "migration_evidence": "The retained MySQL volume reports seven applied migrations; repair-004 allowed the UC users migration to resume safely after partially committed DDL.",
+    "success_flow": "A researcher-approved temporary local account produced HTTP 200, normalized success envelope, user data and a JWT with expected issuer, audience and 3600-second lifetime. UI form submission redirected to /, displayed Logout and stored the token only in localStorage for rememberMe=true.",
+    "exception_flow": "A synthetic invalid credential produced HTTP 401 with the normalized safe error envelope and message `Incorrect email or password.` while remaining on the Login flow.",
+    "temporary_account_cleanup": "Verified zero temporary runtime accounts remained after both API and UI smoke checks.",
+    "sensitive_data_retention": "No generated password, password hash or access token was emitted or retained."
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 1,
+      "data_entities": 0,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 1
+    },
+    "score": 7,
+    "level": "Medium"
+  },
+  "model_configuration_key": "gpt-5.6-sol::low::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 4,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}
