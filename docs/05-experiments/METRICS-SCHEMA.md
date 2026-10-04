@@ -39,7 +39,8 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Tổng điểm bảo mật | `security.categories.*.total`, `security.total` | frozen selected SR count; one SR = one point |
 | YC bảo mật đã đảm bảo | `security.categories.*.met`, `security.met` | complete, mutually consistent source/configuration/build/runtime evidence |
 | YC bảo mật chưa đảm bảo | `security.categories.*.unmet`, `security.unmet` | missing, partial, or contradictory implementation for an applicable SR |
-| YC bảo mật chưa thể đánh giá | `security.categories.*.not_evaluable`, `security.not_evaluable` | not applicable or insufficient permitted generation evidence, with a specific rationale |
+| YC bảo mật chưa thể đánh giá | `security.categories.*.not_evaluable`, `security.not_evaluable`, `security.not_evaluable_breakdown` | each row records `not_evaluable_reason`: `not_applicable` (scoped CWE behavior absent) or `insufficient_evidence` (outside the permitted evidence boundary), with a specific rationale |
+| Phiên bản catalog / CWE | `security.catalog_version`, `security.requirements[].cwe_id` | `catalog_id@catalog_version`; every SEC row carries its catalog CWE |
 
 Freeze selected Prompt E SR IDs before generation. A complete run contains exactly one assessment row per frozen SR with `sr_id`, `sec_id`, category, status, inspectable evidence, and rationale. Category and overall counts must match those rows. Token/time values must not be guessed.
 

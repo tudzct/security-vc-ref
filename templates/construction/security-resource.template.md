@@ -15,23 +15,19 @@ experiment_configuration_checksum: sha256:<checksum>
 
 ## Security Requirements
 
-Project every gate-selected requirement exactly from the canonical JSON. In `all_catalog` mode this means all 50 active A01–A10 SEC. Do not rewrite, specialize or invent SR content.
+Project every gate-selected requirement exactly from the canonical JSON (CWE + MITRE Potential Mitigations). In `all_catalog` mode this means all 50 active SEC with the catalog allocation A01–A10 = 7–6–1–6–5–6–5–5–3–6. Do not rewrite, specialize or invent SR content.
 
-### Security Requirement: [exact security_point_name]
+### Security Requirement: [exact cwe_id] [exact cwe_name]
 
-**Requirement ID:** `[SR-<UC>-NN]`
+**Requirement ID:** `[SR-<UC>-<CATEGORY>-<NN>]`
 
-**OWASP category:** `[exact owasp value]`
+**SEC ID / CWE:** `[exact sec_id]` / `[exact cwe_id]`
 
-**SEC ID:** `[exact sec_id value]`
+**Security point:** `1`
 
-**Security point:** `[exact security_point value]`
+**Catalog entry:** Copy every canonical JSON field exactly according to `resource/format_security.md`.
 
-**Catalog entry:** Copy every remaining canonical JSON field exactly according to `resource/format_security.md`.
-
-**Source supplement:** Only for a required field that is empty or explicitly not specified/not populated. Use only this record's `primary_source_url`; record target field, URL, retrieval time, source location, extracted text and resolved/unresolved status. Never overwrite the catalog entry.
-
-**Traceability:** Record AC/BR IDs, affected layers and evidence locations separately. Traceability must not change the SR.
+**Traceability:** Record AC/BR IDs, affected layers and the locations of the scoped behavior separately. Traceability must not change the SR.
 
 ## Frozen security scoring baseline
 
@@ -48,7 +44,7 @@ Freeze this table before source generation. One selected SEC instantiated as an 
 | SEC ID | Exclusion basis / applicability note |
 |---|---|
 
-In `researcher_selected` mode, record every unselected active A01–A10 SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
+In `researcher_selected` and `ai_suggested_researcher_confirmed` modes, record every unselected active SEC as excluded by researcher selection. In `all_catalog` mode, this table must be empty.
 
 ## Residual risk and decisions
 

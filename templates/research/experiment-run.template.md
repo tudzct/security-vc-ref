@@ -72,7 +72,8 @@
 
 - Frozen first-pass source revision and met / unmet / not-evaluable totals before repair:
 - Frozen selected SR IDs and totals:
-- Met / unmet / not-evaluable totals by A01-A10 and overall:
+- Catalog version and SEC/CWE pairs:
+- Met / unmet / not-evaluable totals by A01-A10 and overall (not-evaluable split into not_applicable / insufficient_evidence):
 - One assessment row per frozen SR with source/configuration/build/runtime evidence and rationale:
 - Final source hash after terminal repair:
 - Generation-audit limitations:

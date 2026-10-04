@@ -88,47 +88,29 @@ Do not call the API on invalid client input. Do not add validation or behavior n
 
 **Objective:** Apply the approved security coding resource as the single source of truth for security controls for `[USE CASE / API ID]`.
 
-Generate this section with `.codex/skills/gen-security-coding-resource/scripts/render_prompt_e.py` and insert the catalog projection verbatim. Every selected SR field must be copied from `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json`. Do not paraphrase, translate, contextualize, shorten or extend catalog content. Only when a required field is empty or explicitly not specified/not populated, append the security resource's separately recorded source supplement. That supplement may use only the same SEC record's `primary_source_url`, must retain provenance and must contain no inferred requirement.
+Generate this section with `.codex/skills/gen-security-coding-resource/scripts/render_prompt_e.py` and insert the catalog projection verbatim. Every selected SR field must be copied from `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` (CWE + MITRE Potential Mitigations). Do not paraphrase, translate, contextualize, shorten or extend catalog content.
 
-### Security Requirement: `[VULNERABILITY / CONTROL NAME]`
+### Security Requirement: `[CWE-ID CWE name]`
 
-**Requirement ID:** `[SR-<UC>-NN]`
-
-**OWASP category:** `[exact catalog value]`
+**Requirement ID:** `[SR-<UC>-<CATEGORY>-<NN>]`
 
 **SEC ID:** `[exact catalog value]`
 
-**Security point:** `[exact catalog value]`
+**OWASP category:** `[exact owasp + owasp_category_name]`
 
-**Vulnerability name:** `[exact catalog value]`
+**CWE:** `[exact cwe_id cwe_name (cwe_url)]`
 
-**Applicability:** `[exact catalog value]`
+**Security point:** `1`
 
-**Required condition:** `[exact catalog value]`
+**Weakness to prevent (MITRE description):** `[exact cwe_description]`
 
-**Source mappings:** `[exact catalog value]`
+**Static-review scope (study):** `[exact static_review_scope]`
 
-**Primary source URL:** `[exact catalog value]`
+**Preferred mitigation (`[preferred_mitigation.reference]`):** `[exact preferred_mitigation.text]`
 
-**ASVS category:** `[exact catalog value]`
+**MITRE Potential Mitigations in implementable phases:** `[every potential_mitigations entry with prompt_e_included=true, phases plus verbatim text]`
 
-**ASVS requirement verbatim:** `[exact catalog value]`
-
-**ASVS applicability:** `[exact catalog value]`
-
-**ASVS MUST DO:** `[exact catalog value]`
-
-**ASVS MUST NOT DO:** `[exact catalog value]`
-
-**ASVS acceptance criteria:** `[exact catalog value]`
-
-**Suggested SAST evidence:** `[exact catalog value]`
-
-**Suggested DAST evidence:** `[exact catalog value]`
-
-**ASVS PDF location:** `[exact catalog value]`
-
-Prompt E is limited to the frozen A01–A10 records selected from the canonical JSON. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
+Prompt E is limited to the frozen A01–A10 CWE records selected from the canonical JSON and ends with the MITRE copyright/license line emitted by the renderer. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Implement the preferred mitigation or an equivalent listed alternative for every relevant path of the scoped behavior; never invent a behavior merely to make a CWE applicable. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
 
 ## Prompt F: Implementation Context
 

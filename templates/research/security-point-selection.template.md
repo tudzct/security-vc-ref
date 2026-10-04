@@ -35,6 +35,6 @@ configuration_checksum: sha256:<checksum>
 
 ## Xác nhận phạm vi
 
-`researcher_selected` phải giữ nguyên chính xác danh sách researcher cung cấp. `ai_suggested_researcher_confirmed` phải tham chiếu proposal có trước configuration và giữ nguyên danh sách cuối researcher xác nhận. `all_catalog` phải chứa đủ 50 active SEC, mỗi category A01–A10 có 5 SEC và overall=50. Không chọn ID ngoài A01–A10 cho run mới.
+`researcher_selected` phải giữ nguyên chính xác danh sách researcher cung cấp. `ai_suggested_researcher_confirmed` phải tham chiếu proposal có trước configuration và giữ nguyên danh sách cuối researcher xác nhận. `all_catalog` phải chứa đủ 50 active SEC theo phân bổ catalog CWE/MITRE (A01=7, A02=6, A03=1, A04=6, A05=5, A06=6, A07=5, A08=5, A09=3, A10=6, overall=50). Không chọn ID không có trong catalog active.
 
 Danh sách và denominator này được đóng băng trước khi sinh security resource hoặc source code.

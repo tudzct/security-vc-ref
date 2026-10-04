@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "artifact_type": "security-scope-suggestion-baseline",
   "status": "active",
-  "purpose": "Rank active catalog SEC records for one immutable UC before Prompt E so the researcher can choose a relevant and mostly evaluable security scope.",
+  "purpose": "Rank active CWE/MITRE catalog SEC records for one immutable UC before Prompt E so the researcher can choose a relevant and mostly evaluable security scope.",
   "authoritative_boundary": {
     "catalog_source": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json",
     "may_rank_or_explain_catalog_records": true,
@@ -12,29 +12,38 @@
   "scoring_dimensions": [
     {
       "id": "uc_relevance",
-      "range": [0, 2],
+      "range": [
+        0,
+        2
+      ],
       "anchors": {
-        "0": "No UC asset, actor, entry point, trust boundary, data flow, dependency or configuration condition matches the catalog applicability.",
-        "1": "A plausible but indirect or conditional UC match exists.",
-        "2": "The UC explicitly contains the condition, asset, operation, data flow or trust boundary named by the catalog applicability."
+        "0": "The UC and planned source contain none of the behavior, component or data flow named by the record's static_review_scope (expected not_applicable).",
+        "1": "The scoped behavior is plausible but indirect or conditional for this UC.",
+        "2": "The UC explicitly contains the behavior, component or data flow named by the static_review_scope."
       }
     },
     {
       "id": "implementation_evidence_availability",
-      "range": [0, 2],
+      "range": [
+        0,
+        2
+      ],
       "anchors": {
-        "0": "The pass condition would primarily require unavailable external, organizational, production, historical or third-party evidence.",
-        "1": "A meaningful part can be assessed in planned source, configuration, lockfiles, build output or bounded Docker runtime, but some uncertainty remains.",
-        "2": "The complete pass condition can reasonably be assessed from planned source, configuration, lockfiles, build output or bounded Docker runtime evidence."
+        "0": "Deciding the CWE would primarily require unavailable external, organizational, production, operational or third-party evidence.",
+        "1": "A meaningful part of the scoped behavior and its mitigation can be inspected in planned source, configuration or lockfiles, but some uncertainty remains.",
+        "2": "The scoped behavior and the preferred mitigation or a listed MITRE alternative can be fully inspected in planned source, configuration or lockfiles."
       }
     },
     {
       "id": "security_value_for_uc",
-      "range": [0, 2],
+      "range": [
+        0,
+        2
+      ],
       "anchors": {
         "0": "Little credible risk reduction for this UC.",
         "1": "Useful defense in depth or a secondary UC risk.",
-        "2": "Directly addresses a material abuse case or trust-boundary risk in this UC."
+        "2": "The CWE is a material abuse case or trust-boundary weakness for this UC."
       }
     }
   ],
@@ -45,24 +54,26 @@
     "not_recommended": "all other records"
   },
   "not_evaluable_risk": {
-    "low": "implementation_evidence_availability = 2",
-    "medium": "implementation_evidence_availability = 1",
-    "high": "implementation_evidence_availability = 0"
+    "low": "implementation_evidence_availability = 2 and uc_relevance = 2",
+    "medium": "implementation_evidence_availability = 1, or uc_relevance = 1 (possible not_applicable)",
+    "high": "implementation_evidence_availability = 0, or uc_relevance = 0 (expected not_applicable)"
   },
   "portfolio_guidance": {
     "default_pool": "Present every recommended record plus a small, clearly labeled exploratory set when it protects a plausible UC risk.",
     "uncertainty_tolerance": "Do not require certainty that every suggested SEC will be met or unmet. Medium not_evaluable risk is acceptable; include high-risk records only with an explicit reason for researcher consideration.",
-    "coverage": "Prefer distinct material UC risks over multiple near-duplicate controls. Do not impose an A01-A10 quota.",
+    "coverage": "Prefer distinct material UC weaknesses over multiple overlapping CWEs (for example cookie-attribute CWEs when the UC uses no cookies). Do not impose an A01-A10 quota; the catalog allocation is uneven by design.",
     "anti_hindsight": "Score and confirm the scope before Prompt E and source generation. Never change it after observing generated-source outcomes."
   },
   "required_candidate_fields": [
     "sec_id",
-    "catalog_applicability",
+    "cwe_id",
+    "static_review_scope",
     "uc_evidence",
     "dimension_scores",
     "total_score",
     "recommendation_tier",
     "not_evaluable_risk",
+    "expected_not_evaluable_reason",
     "expected_evidence_locations",
     "rationale"
   ]

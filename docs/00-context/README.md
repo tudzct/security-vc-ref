@@ -14,7 +14,7 @@
 
 ## Security
 
-- [Canonical 48-SEC catalog for AI](security/OWASP-2025-SECURITY-CATALOG.json)
+- [Canonical 50-SEC CWE/MITRE catalog for AI](security/OWASP-2025-SECURITY-CATALOG.json)
 - [Researcher-facing A01–A10 scoring view](security/OWASP-2025-SECURITY-SCORING.md)
 - [Independent security-tool evaluation](security/SECURITY-TOOL-EVALUATION.md)
 

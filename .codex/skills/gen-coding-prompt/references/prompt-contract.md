@@ -4,7 +4,7 @@
 - Prompt B: exact-scope Figma UI, components, accessibility and visual states.
 - Prompt C: typed API service, state/data flow, routing and success behavior.
 - Prompt D: client validation, loading, exceptions, recovery and safe errors.
-- Prompt E: exact selected-record projection from the canonical security catalog JSON using `format_security`. Only Requirement ID is mechanically derived. A missing-field supplement may use only the same record's declared primary source URL and must retain provenance.
+- Prompt E: exact selected-record projection from the canonical CWE/MITRE security catalog JSON using `format_security` (CWE identity and description, static-review scope, preferred mitigation, implementable-phase Potential Mitigations, MITRE copyright). Only Requirement ID is mechanically derived. No external supplement is permitted.
 - Prompt F: project context and priority; source code only; no functional tests/test cases; preserve TechnicalReport-derived behavior; record generation/repair telemetry and freeze final source without invoking security tools.
 
 Prompts A-D are the functional baseline derived from `resource/TechnicalReport.pdf` and the approved UC/API artifacts. `resource/BUSINESS_PROMPT_TEMPLATE.docx` is an external structural reference only. Prompt E is the only added experimental component and contains Security Requirements. Do not generate a separate Business Requirements/Business Rules Compliance prompt. AC/BR IDs remain only for source traceability, not scored metrics.

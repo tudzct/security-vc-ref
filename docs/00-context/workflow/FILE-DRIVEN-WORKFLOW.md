@@ -16,7 +16,7 @@ Với run mới, researcher có thể khai báo toàn bộ security scope, model
 
 - `researcher_selected`: researcher cung cấp danh sách SEC ID chính xác.
 - `ai_suggested_researcher_confirmed`: Codex chấm toàn bộ catalog theo baseline trong project, đưa danh sách `recommended` và một nhóm nhỏ `exploratory` kèm rủi ro `not_evaluable`; researcher giữ, bỏ hoặc thêm SEC rồi xác nhận danh sách cuối.
-- `all_catalog`: lấy đủ 50 SEC đang hoạt động, với 5 SEC cho mỗi category A01–A10.
+- `all_catalog`: lấy đủ 50 SEC/CWE đang hoạt động, phân bổ A01→A10 = 7–6–1–6–5–6–5–5–3–6.
 
 Artifact gợi ý được lưu tại `docs/02-construction/implementation/<UC-ID>/security-scope-suggestion.json` trước khi configuration được Confirmed. Baseline là `docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json`. Baseline ưu tiên tiêu chí phù hợp với UC và có evidence source/configuration/build/Docker runtime để chấm `met/unmet`, nhưng không cam kết loại bỏ hoàn toàn `not_evaluable` và cho phép candidate exploratory có bất định được ghi rõ.
 
@@ -29,7 +29,7 @@ docs/02-construction/implementation/UC-001/security-scope-activation.json
 docs/02-construction/security-resources/UC-001-security.json
 ```
 
-Receipt phải được sinh từ `templates/research/security-scope-activation.template.json`. Security resource và Prompt E chỉ dùng UC, security scope đã chọn và nguồn OWASP/ASVS.
+Receipt phải được sinh từ `templates/research/security-scope-activation.template.json`. Security resource và Prompt E chỉ dùng UC, security scope đã chọn và catalog CWE/MITRE (mô tả CWE, phạm vi đối chiếu tĩnh, Potential Mitigations nguyên văn).
 
 Thời gian sinh security coding prompt được đo tự động theo cùng phương pháp `system_timestamp_delta` của source generation và repair sub-prompt. Mốc bắt đầu được chụp sau khi AI đã nhận đủ mọi input và gate cần thiết để tạo Draft, ngay trước khi bắt đầu công việc sinh prompt. Mốc kết thúc được chụp ngay sau khi toàn bộ Draft đã được ghi xuống artifact và trước khi đưa cho researcher xác nhận. Lưu cả ISO-8601 có timezone, Unix epoch milliseconds và số giây chênh lệch trong frontmatter của security-coding-prompt. Không nhập tay, ước lượng, tái sử dụng hoặc backfill timestamp; không tính thời gian chờ input, chờ quyết định hay thời gian researcher review/phê duyệt.
 

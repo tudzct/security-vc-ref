@@ -93,7 +93,7 @@ Tiêu chí:
 
 Sau đó xác nhận:
 
-- Phạm vi generation của run mới gồm A01:2025–A10:2025, với 5 SEC cho mỗi category trong canonical catalog.
+- Phạm vi generation của run mới là catalog CWE/MITRE gồm 50 SEC thuộc A01:2025–A10:2025, phân bổ 7–6–1–6–5–6–5–5–3–6.
 - Không sinh hoặc chạy test/test case.
 - Source chỉ được triển khai vào `finalsource/fe` và `finalsource/be`.
 - 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.

@@ -177,9 +177,12 @@ def render_report(data, source, digest):
     first_pass = data.get("first_pass_security")
     if isinstance(first_pass, dict):
         field(lines, "Frozen first-pass security counts", {key: first_pass.get(key) for key in ("total", "met", "unmet", "not_evaluable")})
+        field(lines, "First-pass not_evaluable breakdown", first_pass.get("not_evaluable_breakdown"))
         field(lines, "First-pass source revision", first_pass.get("source_revision"))
     field(lines, "Frozen selected SR total", security.get("total"))
+    field(lines, "Security catalog version", security.get("catalog_version"))
     field(lines, "Security result counts", {key: security.get(key) for key in ("met", "unmet", "not_evaluable")})
+    field(lines, "not_evaluable breakdown", security.get("not_evaluable_breakdown"))
     field(lines, "Security source revision", security.get("source_revision"))
     field(lines, "Final source hash after terminal repair", data.get("final_source_hash"))
     nested(lines, "Category totals", security.get("categories", {}))
@@ -253,7 +256,7 @@ def main():
     for index, requirement in enumerate(requirements):
         if not isinstance(requirement, dict):
             raise SystemExit(f"security requirement row {index} must be an object")
-        for field in ("sr_id", "sec_id", "category", "rationale"):
+        for field in ("sr_id", "sec_id", "cwe_id", "category", "rationale"):
             if not isinstance(requirement.get(field), str) or not requirement[field].strip():
                 raise SystemExit(f"security requirement row {index} has invalid {field}")
         if requirement.get("status") not in valid_statuses:

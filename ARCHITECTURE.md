@@ -17,7 +17,7 @@ Hệ thống chuyển một use case thành:
 ### Baseline và biến can thiệp
 
 - **Baseline:** `resource/TechnicalReport.pdf` cung cấp nội dung chức năng cho Prompt A–D: backend/API, frontend/UI, integration/flow, validation/error handling.
-- **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các control active A01–A10 từ canonical generation catalog.
+- **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các yêu cầu phòng tránh CWE (A01–A10) cùng Potential Mitigations của MITRE từ canonical catalog.
 - **Thành phần bị loại:** `Prompt E: Business Rules Compliance` trong `resource/BUSINESS_PROMPT_TEMPLATE.docx` của bên tham khảo không được sử dụng và không được thay bằng một business-requirement prompt khác.
 - **Không có business correctness metrics:** TechnicalReport/use case chỉ cung cấp baseline để sinh source. Metrics đếm kết quả chỉ áp dụng cho Prompt E Security Requirements.
 
@@ -40,9 +40,9 @@ Thiết kế này giúp một lần thực nghiệm có thể được kiểm tr
 
 Run mới chỉ đưa hai nhóm sau của OWASP Top 10:2025 vào mẫu số thực nghiệm:
 
-- `A01:2025`–`A10:2025` — 50 tiêu chí generation, 5 tiêu chí cho mỗi category.
-
-Các dòng A03 được giữ để diễn giải artifact lịch sử nhưng không được chọn cho run mới.
+- Catalog CWE/MITRE `OWASP-2025-CWE-MITRE-4.20` (phiên bản 2026-09-26): 50 SEC, mỗi SEC là một CWE nằm trong "List of Mapped CWEs" chính thức của OWASP Top 10:2025, kèm Potential Mitigations nguyên văn MITRE CWE 4.20.
+- Phân bổ A01→A10 = 7–6–1–6–5–6–5–5–3–6 (A03 và A09 thiếu CWE có mitigation phù hợp nên slot được chuyển sang nhóm khác; mỗi CWE vẫn giữ đúng nhóm OWASP gốc).
+- Catalog ASVS cũ đã bị thay thế và xoá khỏi repository. Mã `SEC-Axx-NN` được đánh số theo catalog CWE/MITRE và luôn đi kèm `cwe_id`.
 
 Mỗi yêu cầu bảo mật nguyên tử áp dụng cho UC có giá trị đúng **1 điểm**. Danh sách và tổng điểm được khóa trước khi sinh source code.
 
@@ -173,14 +173,14 @@ docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
 
 ### 6.3 `gen-security-coding-resource` — Security knowledge component
 
-**Vai trò:** chuyển các OWASP A01–A10 SEC đã chọn thành các control nhỏ cho Prompt E.
+**Vai trò:** chiếu nguyên văn các SEC/CWE đã chọn (mô tả CWE, phạm vi đối chiếu tĩnh, mitigation ưu tiên và các mitigation MITRE thuộc phase triển khai được) thành Prompt E.
 
 **Nguồn tri thức cho AI:** `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` và security baseline của skill. File Markdown scoring chỉ là projection cho researcher.
 
 **Xử lý:**
 
 - Phân tích asset, actor, trust boundary, entry point, ownership, configuration và dependency change.
-- Xét đúng active A01–A10 SEC theo mode `researcher_selected`, `ai_suggested_researcher_confirmed` hoặc `all_catalog`; proposal AI chỉ xếp hạng, danh sách researcher xác nhận vẫn là authoritative.
+- Xét đúng SEC/CWE active theo mode `researcher_selected`, `ai_suggested_researcher_confirmed` hoặc `all_catalog`; proposal AI chỉ xếp hạng, danh sách researcher xác nhận vẫn là authoritative.
 - Sinh ID dạng `SR-<UC>-Axx-NN` từ SEC ID đã chọn.
 - Ánh xạ SR với AC/BR, layer chịu ảnh hưởng và bằng chứng cần quan sát.
 - Khóa danh sách SR và tổng điểm trước khi source generation.
@@ -189,14 +189,13 @@ Mỗi requirement theo cấu trúc:
 
 ```text
 Security Requirement
-├── OWASP category
-├── SEC ID (canonical catalog identifier)
-├── Source mappings and URLs
+├── SEC ID + OWASP category
+├── CWE ID, name, URL (MITRE CWE 4.20)
 ├── Security point: 1
-├── Context & Threat
-├── MUST DO
-├── MUST NOT DO
-└── Security Acceptance Criteria
+├── Weakness description (MITRE verbatim)
+├── Static-review scope (study)
+├── Preferred mitigation (MITRE entry selected by the study)
+└── Potential Mitigations in implementable phases (alternatives)
 ```
 
 **Output:** một security coding resource đóng vai trò single source of truth cho Prompt E.
@@ -275,7 +274,7 @@ Security Requirement
 **Nhóm metrics:**
 
 1. Model configuration: generation/audit/repair model ID, snapshot, reasoning settings, replicate và run order.
-2. Security: tổng điểm, đạt, bị sót và chưa đánh giá của active A01–A10.
+2. Security: tổng điểm, `met`, `unmet` và `not_evaluable` (tách `not_applicable`/`insufficient_evidence`) theo catalog CWE/MITRE A01–A10.
 3. Efficiency: thời gian và token lần đầu/các sub-prompt/toàn UC.
 4. Manual baseline: ba ước lượng độc lập của chuyên gia.
 5. Supporting metadata: UI accuracy, flow accuracy và UC complexity.
@@ -394,7 +393,7 @@ flowchart TD
 | BR | Business rule | `BR-01` |
 | AC | Acceptance criterion | `AC-01` |
 | SR | Security requirement | `SR-UC-001-A01-01` |
-| SEC ID | Tiêu chí chuẩn trong catalog nghiên cứu | `SEC-A01-03` |
+| SEC ID | Tiêu chí trong catalog nghiên cứu, gắn với đúng một CWE | `SEC-A01-02` (CWE-639) |
 | Run ID | Một lần thực nghiệm | Giá trị duy nhất theo run |
 | Repair ID | Một sub-prompt sửa lỗi | `repair-001` |
 

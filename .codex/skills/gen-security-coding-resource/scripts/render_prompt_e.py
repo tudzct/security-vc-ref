@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Prompt E deterministically from selected canonical SEC records."""
+"""Render Prompt E deterministically from selected canonical CWE/SEC records."""
 
 import argparse
 import json
@@ -45,45 +45,41 @@ def render_field(label, value):
     return f"**{label}:**\n\n{value}"
 
 
+def render_mitigation(entry):
+    return f"- Phase(s): {'; '.join(entry['phases'])}\n\n{entry['text']}"
+
+
 def render_requirement(uc_id, item):
+    preferred = item["preferred_mitigation"]
+    alternatives = [entry for entry in item["potential_mitigations"] if entry["prompt_e_included"]]
+    if not alternatives:
+        fail(f"{item['sec_id']} has no Prompt E mitigation")
     fields = [
-        f"### Security Requirement: {item['security_point_name']}",
+        f"### Security Requirement: {item['cwe_id']} {item['cwe_name']}",
         "",
         render_field("Requirement ID", requirement_id(uc_id, item["sec_id"])),
         "",
-        render_field("OWASP category", item["owasp"]),
-        "",
         render_field("SEC ID", item["sec_id"]),
+        "",
+        render_field("OWASP category", f"{item['owasp']} {item['owasp_category_name']}"),
+        "",
+        render_field("CWE", f"{item['cwe_id']} {item['cwe_name']} ({item['cwe_url']})"),
         "",
         render_field("Security point", item["security_point"]),
         "",
-        render_field("Vulnerability name", item["vulnerability_name"]),
+        render_field("Weakness to prevent (MITRE description)", item["cwe_description"]),
         "",
-        render_field("Applicability", item["applicability"]),
+        render_field("Static-review scope (study)", item["static_review_scope"]),
         "",
-        render_field("Required condition", item["pass_condition"]),
+        render_field(
+            f"Preferred mitigation ({preferred['reference']})",
+            preferred["text"],
+        ),
         "",
-        render_field("Source mappings", item["source_mappings"]),
-        "",
-        render_field("Primary source URL", item["primary_source_url"]),
-        "",
-        render_field("ASVS category", item["asvs_category"]),
-        "",
-        render_field("ASVS requirement verbatim", item["asvs_requirement_verbatim"]),
-        "",
-        render_field("ASVS applicability", item["asvs_applicability"]),
-        "",
-        render_field("ASVS MUST DO", item["asvs_must_do"]),
-        "",
-        render_field("ASVS MUST NOT DO", item["asvs_must_not"]),
-        "",
-        render_field("ASVS acceptance criteria", item["asvs_acceptance_criteria"]),
-        "",
-        render_field("Suggested SAST evidence", item["suggested_sast_evidence"]),
-        "",
-        render_field("Suggested DAST evidence", item["suggested_dast_evidence"]),
-        "",
-        render_field("ASVS PDF location", item["asvs_pdf_location"]),
+        render_field(
+            "MITRE Potential Mitigations in implementable phases (complete entries; the preferred entry or an equivalent alternative/coherent set must cover every relevant path)",
+            "\n\n".join(render_mitigation(entry) for entry in alternatives),
+        ),
     ]
     return "\n".join(str(value) for value in fields)
 
@@ -111,11 +107,15 @@ def main():
     sections = [
         "## Prompt E: Security Requirements",
         "",
-        "The following requirements are an exact projection of the canonical JSON catalog. "
-        "Do not reinterpret, expand, merge, split, or supplement them.",
+        f"The following requirements are an exact projection of catalog {catalog['catalog_id']} "
+        f"version {catalog['catalog_version']} (MITRE CWE text reproduced verbatim). "
+        "Do not reinterpret, expand, merge, split, or supplement them. Prevent each weakness within its scoped behavior "
+        "using the preferred mitigation or an equivalent listed alternative; a defense-in-depth measure alone is insufficient. "
+        "If the scoped behavior does not exist in this use case, do not invent it.",
         "",
     ]
     sections.extend(render_requirement(args.uc_id, by_id[sec_id]) for sec_id in selected)
+    sections.append(f"{catalog['license']['copyright']} {catalog['license']['url']}")
     print("\n\n".join(sections))
 
 

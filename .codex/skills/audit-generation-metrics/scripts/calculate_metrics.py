@@ -27,9 +27,39 @@ def required_text(value, field):
 
 
 REPAIR_UPPER_BOUND = 10
+REPO_ROOT = Path(__file__).resolve().parents[4]
+CATALOG_PATH = REPO_ROOT / "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json"
+NOT_EVALUABLE_REASONS = ("not_applicable", "insufficient_evidence")
 
 
-def validate_first_pass_security(data, repairs):
+def load_catalog_identity():
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    version = f"{catalog.get('catalog_id')}@{catalog.get('catalog_version')}"
+    cwe_by_sec = {item["sec_id"]: item["cwe_id"] for item in catalog.get("requirements", [])}
+    if not cwe_by_sec:
+        raise ValueError("canonical security catalog must map SEC IDs to CWE IDs")
+    return version, cwe_by_sec
+
+
+def not_evaluable_breakdown(rows):
+    counts = {reason: 0 for reason in NOT_EVALUABLE_REASONS}
+    for row in rows:
+        if isinstance(row, dict) and row.get("status") == "not_evaluable" and row.get("not_evaluable_reason") in counts:
+            counts[row["not_evaluable_reason"]] += 1
+    return counts
+
+
+def apply_breakdown(container, rows, field):
+    derived = not_evaluable_breakdown(rows)
+    existing = container.get("not_evaluable_breakdown")
+    if isinstance(existing, dict) and all(value is None for value in existing.values()):
+        existing = None
+    if existing is not None and existing != derived:
+        raise ValueError(f"{field}.not_evaluable_breakdown must equal the per-SR not_evaluable reasons")
+    container["not_evaluable_breakdown"] = derived
+
+
+def validate_first_pass_security(data, repairs, cwe_by_sec):
     snapshot = data.get("first_pass_security")
     if snapshot is None:
         has_assessments = bool(data.get("security", {}).get("requirements"))
@@ -59,7 +89,7 @@ def validate_first_pass_security(data, repairs):
             raise ValueError(f"first_pass_security.requirements[{index}] has duplicate ID or invalid status")
         if row.get("category") != sec_id[4:7]:
             raise ValueError(f"first_pass_security.requirements[{index}].category must match SEC ID")
-        validate_security_evidence(row, index, revision, status)
+        validate_security_evidence(row, index, revision, status, cwe_by_sec)
         required_text(row.get("rationale"), f"first_pass_security.requirements[{index}].rationale")
         seen.add(sec_id)
         seen_sr_ids.add(sr_id)
@@ -75,10 +105,14 @@ def validate_first_pass_security(data, repairs):
     for key, value in {"total": len(rows), **statuses}.items():
         if type(snapshot.get(key)) is not int or snapshot.get(key) != value:
             raise ValueError(f"first_pass_security.{key} must equal frozen first-pass rows")
+    apply_breakdown(snapshot, rows, "first_pass_security")
 
 
-def validate_security_evidence(requirement, index, source_revision, status):
+def validate_security_evidence(requirement, index, source_revision, status, cwe_by_sec):
     field = f"security.requirements[{index}]"
+    sec_id = requirement.get("sec_id")
+    if requirement.get("cwe_id") != cwe_by_sec.get(sec_id):
+        raise ValueError(f"{field}.cwe_id must match the canonical catalog CWE for {sec_id}")
     applicability = requirement.get("applicability")
     if applicability not in {"applicable", "not_applicable", "indeterminate"}:
         raise ValueError(f"{field}.applicability is invalid")
@@ -120,6 +154,13 @@ def validate_security_evidence(requirement, index, source_revision, status):
         raise ValueError(f"{field} not_applicable must use status=not_evaluable")
     if applicability == "not_applicable" and counter_result != "not_applicable":
         raise ValueError(f"{field} not_applicable requires counter-evidence result=not_applicable")
+    reason = requirement.get("not_evaluable_reason")
+    if status == "not_evaluable":
+        expected_reason = "not_applicable" if applicability == "not_applicable" else "insufficient_evidence"
+        if reason != expected_reason:
+            raise ValueError(f"{field}.not_evaluable_reason must be {expected_reason} for applicability={applicability}")
+    elif reason is not None:
+        raise ValueError(f"{field}.not_evaluable_reason is only allowed when status=not_evaluable")
 
 
 def warn_on_suspicious_historical_match(current_path, data):
@@ -138,7 +179,7 @@ def warn_on_suspicious_historical_match(current_path, data):
         sum(1 for value in current_vector.values() if value == status)
         for status in ("met", "unmet", "not_evaluable")
     )
-    repo_root = Path(__file__).resolve().parents[4]
+    repo_root = REPO_ROOT
     experiments_root = repo_root / "docs" / "05-experiments"
     exact_matches = []
     count_matches = []
@@ -334,6 +375,9 @@ def main(path_string, mode="preview"):
         if obsolete_field in security:
             raise ValueError(f"security.{obsolete_field} is not part of source-based generation scoring")
     run_complete = data.get("run_status") == "complete"
+    catalog_version, cwe_by_sec = load_catalog_identity()
+    if run_complete and security.get("catalog_version") != catalog_version:
+        raise ValueError(f"security.catalog_version must be {catalog_version}")
     source_revision = security.get("source_revision")
     if run_complete:
         source_revision = required_text(source_revision, "security.source_revision")
@@ -415,13 +459,14 @@ def main(path_string, mode="preview"):
         status = requirement.get("status")
         if status not in requirement_counts:
             raise ValueError(f"security.requirements[{index}].status is invalid")
-        validate_security_evidence(requirement, index, source_revision, status)
+        validate_security_evidence(requirement, index, source_revision, status, cwe_by_sec)
         required_text(requirement.get("rationale"), f"security.requirements[{index}].rationale")
         seen_sr_ids.add(sr_id)
         seen_sec_ids.add(sec_id)
         requirement_counts[status] += 1
         category_requirement_counts[category]["total"] += 1
         category_requirement_counts[category][status] += 1
+    apply_breakdown(security, requirements, "security")
     if run_complete:
         frozen_sec_ids = security.get("frozen_sec_ids")
         if not isinstance(frozen_sec_ids, list) or len(frozen_sec_ids) != security_total or set(frozen_sec_ids) != seen_sec_ids:
@@ -488,7 +533,7 @@ def main(path_string, mode="preview"):
         raise ValueError("repairs must be an array")
     if len(repairs) > REPAIR_UPPER_BOUND:
         raise ValueError(f"repair UPPER BOUND exceeded: at most {REPAIR_UPPER_BOUND} sub-prompts per run")
-    validate_first_pass_security(data, repairs)
+    validate_first_pass_security(data, repairs, cwe_by_sec)
     allowed_repair_categories = {"technical", "security", "ui", "flow"}
     allowed_repair_triggers = {"syntax", "compile", "lint", "runtime", "sca", "security_review", "ui_review", "flow_review"}
     seen_repair_ids = set()

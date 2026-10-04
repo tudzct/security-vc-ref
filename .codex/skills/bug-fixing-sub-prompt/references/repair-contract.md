@@ -44,7 +44,7 @@ Measure every sub-prompt with a separate automatic system timestamp pair bound t
 ## Categories and triggers
 
 - `technical`: syntax, type-check, compile, lint, startup, dependency/build integration or other execution-enabling defect.
-- `security`: directly repairs frozen SR acceptance criteria; `requirement_ids` must contain at least one `SR-` ID.
+- `security`: directly repairs a frozen SR whose CWE weakness was evidenced as `unmet`; `requirement_ids` must contain at least one `SR-` ID. Apply the SR's preferred mitigation or a listed MITRE alternative; never mark a `not_applicable` SR as a repair target or invent its scoped behavior.
 - `ui`: inspected design/accessibility mismatch without a direct SR repair objective.
 - `flow`: approved functional-flow mismatch without a direct SR repair objective.
 

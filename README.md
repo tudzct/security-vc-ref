@@ -48,8 +48,9 @@ Audit lần đầu → source-based SR scoring → sub-prompt sửa lỗi
 
 Phạm vi bảo mật của thực nghiệm chỉ gồm:
 
-- A01:2025–A10:2025 — 50 tiêu chí generation, 5 tiêu chí cho mỗi category.
-- A03:2025 chỉ được giữ để đọc artifact lịch sử; không được chọn cho run mới.
+- Catalog CWE/MITRE `OWASP-2025-CWE-MITRE-4.20` (phiên bản 2026-09-26): 50 SEC, mỗi SEC là một CWE nằm trong "List of Mapped CWEs" chính thức của OWASP Top 10:2025, kèm Potential Mitigations nguyên văn MITRE CWE 4.20.
+- Phân bổ A01→A10 = 7–6–1–6–5–6–5–5–3–6 (A03 và A09 thiếu CWE có mitigation phù hợp nên slot được chuyển sang nhóm khác; mỗi CWE vẫn giữ đúng nhóm OWASP gốc).
+- Catalog ASVS cũ đã bị thay thế và xoá khỏi repository. Mã `SEC-Axx-NN` được đánh số theo catalog CWE/MITRE và luôn đi kèm `cwe_id`.
 
 Không sinh hoặc chạy test case trong toàn bộ quy trình.
 
@@ -164,8 +165,8 @@ docs/05-experiments/configurations/<CONFIG-ID>.json
 
 - Prompt A-D có giữ đúng nghiệp vụ và contract trong UC/Technical Report không.
 - Prompt A–D có đúng API, UI và flow không.
-- Prompt E chỉ chứa active A01–A10 SR đã được đóng băng.
-- Mỗi Security Requirement có SR ID, canonical SEC ID, source mapping/link, 1 điểm và tiêu chí đánh giá rõ ràng.
+- Prompt E chỉ chứa SR CWE/MITRE đã được đóng băng: mô tả CWE, phạm vi đối chiếu tĩnh, mitigation ưu tiên và các mitigation MITRE thuộc phase triển khai được.
+- Mỗi Security Requirement có SR ID, SEC ID kèm CWE ID, link MITRE/OWASP, 1 điểm và phạm vi đối chiếu tĩnh rõ ràng.
 - Các yêu cầu không áp dụng có lý do `not_applicable` hợp lý.
 - Tổng điểm bảo mật đã được khóa trước khi sinh code.
 - Không còn quyết định quan trọng chưa giải quyết.
@@ -323,7 +324,7 @@ Audit còn ghi nhận:
 - Tổng token toàn UC.
 - Ba ước lượng code manual độc lập.
 - Độ chính xác UI, flow và độ phức tạp UC.
-- Tổng source-based `met`, `unmet`, `not_evaluable` theo A01–A10 và toàn UC.
+- Tổng source-based `met`, `unmet`, `not_evaluable` theo A01–A10 và toàn UC; `not_evaluable` tách thành `not_applicable` (CWE không có hành vi tương ứng trong UC) và `insufficient_evidence` (thiếu bằng chứng trong phạm vi được phép).
 
 Nếu telemetry thời gian/token hoặc bằng chứng không có, hệ thống phải ghi `null` cùng lý do; không được tự ước lượng.
 
@@ -383,7 +384,7 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 
 - Không paste lại toàn bộ `BUSINESS_PROMPT_TEMPLATE` tham khảo vào chat.
 - Không sinh source trước khi security coding prompt được phê duyệt.
-- Không thêm A04–A10 vào mẫu số thực nghiệm.
+- Không chọn SEC ID ngoài catalog CWE/MITRE active.
 - Không thay đổi danh sách SR hoặc tổng điểm sau khi đã quan sát code lần đầu.
 - Không coi kiểm tra ở frontend là thay thế cho authorization ở backend.
 - Không ghi secret/token/password vào source, prompt, log hoặc báo cáo.
