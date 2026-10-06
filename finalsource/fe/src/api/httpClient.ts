@@ -8,6 +8,12 @@ export const httpClient = axios.create({
   timeout: 15_000,
 });
 
+httpClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('finebank.accessToken') ?? sessionStorage.getItem('finebank.accessToken');
+  if (token) config.headers.set('Authorization', `Bearer ${token}`);
+  return config;
+});
+
 httpClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => Promise.reject(error),

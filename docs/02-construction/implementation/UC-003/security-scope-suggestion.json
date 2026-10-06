@@ -1,0 +1,1131 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-003",
+  "source_use_case": "docs/01-inception/use-cases/uc-03-view-transaction-list.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:8945df2c12d88dbf2403bdfde92c7f5d8c598e9981782c10e8e6e67d7f9dd432",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:8764cd893e4ba5872279726e455beebe72f90721787ae0280625e36b26deb81a",
+  "generated_at": "2026-10-06T13:54:05.1234843+07:00",
+  "independence_statement": "Scored all 50 records from UC-003, the active catalog, baseline and inspectable shared source/configuration. UC2 selected IDs were not reused. No Figma dataset is activated yet. This is a scope proposal, not a security assessment.",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "cwe_id": "CWE-862",
+      "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": [
+        "Main Flow 4 and backend context require JwtAuthGuard on GET /api/v1/transactions."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Backend transactions controller and JWT guard/strategy."
+      ],
+      "rationale": "Main Flow 4 and backend context require JwtAuthGuard on GET /api/v1/transactions.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "cwe_id": "CWE-639",
+      "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": [
+        "Main Flow 4-5 scopes transactions to the authenticated user; query accepts no object ID. Ownership bypass through a user-controlled lookup key is indirect and may be not_applicable."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "Transactions service ownership predicate; JWT subject verification; query DTO rejects extra IDs."
+      ],
+      "rationale": "Main Flow 4-5 scopes transactions to the authenticated user; query accepts no object ID. Ownership bypass through a user-controlled lookup key is indirect and may be not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "cwe_id": "CWE-548",
+      "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect directory-listing and sensitive-directory access settings."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "cwe_id": "CWE-219",
+      "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Compare sensitive-file locations with the web root and access settings."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "cwe_id": "CWE-1275",
+      "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect SameSite settings on sensitive cookies."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "cwe_id": "CWE-601",
+      "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect redirect allowlists or fixed ID-to-destination mappings."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "cwe_id": "CWE-276",
+      "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect default resource permissions and access configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "cwe_id": "CWE-614",
+      "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect the Secure attribute on cookies used in HTTPS sessions."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "cwe_id": "CWE-1004",
+      "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect HttpOnly on sensitive cookies."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "cwe_id": "CWE-611",
+      "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect XML parser settings disabling external entity expansion."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "cwe_id": "CWE-260",
+      "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect password storage locations, configuration permissions, and value protection."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "cwe_id": "CWE-547",
+      "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": [
+        "The protected endpoint depends on JWT verification and database configuration; limit and offset control query work."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Environment validation, app/database configuration, pagination DTO."
+      ],
+      "rationale": "The protected endpoint depends on JWT verification and database configuration; limit and offset control query work.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A02-06",
+      "cwe_id": "CWE-776",
+      "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect recursive-entity handling and DTD restrictions before XML parsing."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "cwe_id": "CWE-1329",
+      "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": [
+        "UC3 adds FE/BE functionality using replaceable npm components and Docker builds; complete updateability remains conditional."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "FE/BE package manifests, lockfiles and Dockerfiles."
+      ],
+      "rationale": "UC3 adds FE/BE functionality using replaceable npm components and Docker builds; complete updateability remains conditional.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "cwe_id": "CWE-323",
+      "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect nonce uniqueness within the relevant key scope."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "cwe_id": "CWE-329",
+      "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "cwe_id": "CWE-296",
+      "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect certificate-chain validation calls and trust-store configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "cwe_id": "CWE-523",
+      "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": [
+        "Main Flow 4 transmits an access token for the protected API; supplied transport configuration can be inspected, while login itself is outside UC3."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "FE API client and supplied reverse-proxy/HTTPS configuration."
+      ],
+      "rationale": "Main Flow 4 transmits an access token for the protected API; supplied transport configuration can be inspected, while login itself is outside UC3.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "cwe_id": "CWE-759",
+      "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect library-managed salting or a distinct random salt per password."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "cwe_id": "CWE-916",
+      "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "cwe_id": "CWE-89",
+      "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": [
+        "Main Flow 5 and processing logic query by authenticated user and untrusted type/limit/offset."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Transactions query builder parameter binding and DTO."
+      ],
+      "rationale": "Main Flow 5 and processing logic query by authenticated user and untrusted type/limit/offset.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "cwe_id": "CWE-78",
+      "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "cwe_id": "CWE-79",
+      "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": [
+        "Main Flow 7 renders itemDescription, shopName and paymentMethod from transaction data."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "TransactionsPage React text/attribute sinks."
+      ],
+      "rationale": "Main Flow 7 renders itemDescription, shopName and paymentMethod from transaction data.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "cwe_id": "CWE-93",
+      "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": [
+        "Untrusted query input may reach CRLF-delimited headers or log output; UC3 mandates no such sink."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "Any transaction response-header or line-oriented log sinks."
+      ],
+      "rationale": "Untrusted query input may reach CRLF-delimited headers or log output; UC3 mandates no such sink.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "cwe_id": "CWE-95",
+      "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "cwe_id": "CWE-598",
+      "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": [
+        "GET /api/v1/transactions has type/limit/offset query parameters and requires an access token."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "FE Authorization header construction and backend query DTO."
+      ],
+      "rationale": "GET /api/v1/transactions has type/limit/offset query parameters and requires an access token.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "cwe_id": "CWE-539",
+      "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect persistent-cookie contents and lifetime settings."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "cwe_id": "CWE-525",
+      "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": [
+        "The authenticated /transactions page and API expose private financial records."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "API cache headers and FE reverse-proxy cache configuration."
+      ],
+      "rationale": "The authenticated /transactions page and API expose private financial records.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "cwe_id": "CWE-1022",
+      "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect external-link rel attributes and window.opener handling."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "cwe_id": "CWE-602",
+      "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": [
+        "Tabs select valid types in the browser but backend must enforce type and authenticated ownership."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "FE tab controls; BE query validation, guard and user predicate."
+      ],
+      "rationale": "Tabs select valid types in the browser but backend must enforce type and authenticated ownership.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "cwe_id": "CWE-1021",
+      "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": [
+        "The private transaction page is an interactive browser view using supplied anti-framing configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "FE nginx CSP frame-ancestors and X-Frame-Options; backend response headers."
+      ],
+      "rationale": "The private transaction page is an interactive browser view using supplied anti-framing configuration.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "cwe_id": "CWE-613",
+      "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": [
+        "Main Flow 4 verifies access_token and Exception E.1 handles 401."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "JWT strategy expiry enforcement and JWT expiry configuration."
+      ],
+      "rationale": "Main Flow 4 verifies access_token and Exception E.1 handles 401.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "cwe_id": "CWE-620",
+      "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect authenticated password-change flow and current-password verification."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "cwe_id": "CWE-307",
+      "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect failed-login throttling, timeout/lockout, or equivalent controls."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "cwe_id": "CWE-297",
+      "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect hostname validation as well as certificate-chain trust."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "cwe_id": "CWE-259",
+      "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": [
+        "Retrieving transactions connects to MySQL with configured authentication credentials; no password-entry flow is added."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "Database secret loading, environment validation and Compose configuration."
+      ],
+      "rationale": "Retrieving transactions connects to MySQL with configured authentication credentials; no password-entry flow is added.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "cwe_id": "CWE-353",
+      "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "cwe_id": "CWE-427",
+      "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect executable/library paths and search-path controls."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "cwe_id": "CWE-502",
+      "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": [
+        "Untrusted query values become typed pagination/filter input; JWT payload is decoded before principal construction."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Query DTO transformation/validation and JWT strategy payload validation."
+      ],
+      "rationale": "Untrusted query values become typed pagination/filter input; JWT payload is decoded before principal construction.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "cwe_id": "CWE-565",
+      "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect validation and integrity protection of cookies used in security decisions."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "cwe_id": "CWE-915",
+      "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": [
+        "UC-003 list retrieval, filtering and pagination do not define the scoped behavior: Inspect allowlists for mass-assigned attributes and server-side enforcement."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "UC-003 input; planned transaction FE/BE source and supplied configuration."
+      ],
+      "rationale": "The catalog scope is outside the UC3 feature; do not add unrelated behavior solely to make it evaluable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "cwe_id": "CWE-117",
+      "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": [
+        "Invalid type/query values may enter security-event logging; UC3 defines no mandatory untrusted-data log sink."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "Query rejection log arguments and structured logging."
+      ],
+      "rationale": "Invalid type/query values may enter security-event logging; UC3 defines no mandatory untrusted-data log sink.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "cwe_id": "CWE-532",
+      "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": [
+        "The request carries a bearer token and the response contains private transaction information."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Transactions/JWT log arguments and exception logging."
+      ],
+      "rationale": "The request carries a bearer token and the response contains private transaction information.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "cwe_id": "CWE-778",
+      "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": [
+        "Exception E.1 includes authentication rejection; invalid type rejection is security-relevant but logging is not mandated by UC3."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "Guard/filter security-event logging and logging configuration."
+      ],
+      "rationale": "Exception E.1 includes authentication rejection; invalid type rejection is security-relevant but logging is not mandated by UC3.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "cwe_id": "CWE-252",
+      "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": [
+        "Main Flow 3-6 depends on API/repository results; E.1 requires failures to be handled."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Repository count/list results and frontend fetch error branches."
+      ],
+      "rationale": "Main Flow 3-6 depends on API/repository results; E.1 requires failures to be handled.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "cwe_id": "CWE-478",
+      "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": [
+        "Processing logic dispatches among All, Revenue and Expense and rejects invalid type."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Type validation and filter dispatch coverage."
+      ],
+      "rationale": "Processing logic dispatches among All, Revenue and Expense and rejects invalid type.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "cwe_id": "CWE-484",
+      "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": [
+        "Three type branches may use switch; no switch implementation is mandated."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "Any generated type switch break/return statements."
+      ],
+      "rationale": "Three type branches may use switch; no switch implementation is mandated.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "cwe_id": "CWE-460",
+      "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": [
+        "Frontend fetch maintains isLoading/error and must recover state after authentication/query failure."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "fetchTransactions finally cleanup and any acquired backend resources."
+      ],
+      "rationale": "Frontend fetch maintains isLoading/error and must recover state after authentication/query failure.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "cwe_id": "CWE-215",
+      "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": [
+        "Private transaction fields and bearer credentials may be exposed by debugging."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "FE/BE debug statements and build configuration."
+      ],
+      "rationale": "Private transaction fields and bearer credentials may be exposed by debugging.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "cwe_id": "CWE-550",
+      "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": [
+        "E.1 permits 401/500; frontend requires a safe fixed failure message."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Central exception filter and TransactionsPage catch handling."
+      ],
+      "rationale": "E.1 permits 401/500; frontend requires a safe fixed failure message.",
+      "expected_not_evaluable_reason": "none"
+    }
+  ],
+  "recommended_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A02-05",
+    "SEC-A04-04",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-01",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A06-06",
+    "SEC-A07-01",
+    "SEC-A07-05",
+    "SEC-A08-03",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A10-06"
+  ],
+  "exploratory_sec_ids": [
+    "SEC-A03-01",
+    "SEC-A05-04",
+    "SEC-A09-01",
+    "SEC-A10-03"
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A02-05",
+    "SEC-A04-04",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-01",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A06-06",
+    "SEC-A07-01",
+    "SEC-A07-05",
+    "SEC-A08-03",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A10-06",
+    "SEC-A03-01",
+    "SEC-A05-04",
+    "SEC-A09-01",
+    "SEC-A10-03"
+  ],
+  "suggested_category_totals": {
+    "A01": 2,
+    "A02": 1,
+    "A03": 1,
+    "A04": 1,
+    "A05": 3,
+    "A06": 4,
+    "A07": 2,
+    "A08": 1,
+    "A09": 3,
+    "A10": 6,
+    "overall": 24
+  },
+  "researcher_action": "Confirm the final exact IDs, keeping, removing or adding active catalog IDs before configuration confirmation."
+}

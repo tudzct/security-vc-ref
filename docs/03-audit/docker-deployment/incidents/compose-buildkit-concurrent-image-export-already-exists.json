@@ -1,0 +1,16 @@
+{
+  "artifact_type": "docker-deployment-incident",
+  "incident_id": "DEP-20261006-004",
+  "observed_at": "2026-10-06T15:28:00+07:00",
+  "layer": "compose-build",
+  "fingerprint": "compose:buildkit:concurrent-image-export-already-exists",
+  "symptom": "A repeated Compose build failed while exporting the backend image because the same tagged image had completed concurrently.",
+  "evidence": "BuildKit reported that the UC-003 backend image already existed; bounded image inspection confirmed both UC-003 images were present.",
+  "root_cause": {"status": "confirmed", "summary": "An earlier long-running build completed concurrently with the repeated build and won the export of the same project image tag."},
+  "actions": ["Stopped repeating the image build.", "Verified the backend and frontend image IDs.", "Started the isolated project with --no-build.", "Verified all healthchecks and direct/proxied HTTP reachability."],
+  "files_changed": [],
+  "commands_rerun": ["docker image inspect", "docker compose up -d --no-build", "docker compose ps", "bounded HTTP reachability checks"],
+  "outcome": "resolved",
+  "reusable_resolution": "When a concurrent BuildKit export has already produced both intended images, inspect their presence and start with --no-build instead of rebuilding again.",
+  "prevention": "Retain and poll the original long-running Compose build session before starting a duplicate build for the same project tags."
+}

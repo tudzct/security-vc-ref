@@ -13,6 +13,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (request.path === '/api/auth/register' && this.isValidationFailure(exception)) {
       this.logger.warn('Registration request rejected by DTO validation');
     }
+    if (request.path === '/api/v1/transactions') {
+      this.logger.warn(`Transaction list request rejected with status ${status}`);
+    }
     response.status(status).json({ success: false, statusCode: status, message: this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
   }
 
