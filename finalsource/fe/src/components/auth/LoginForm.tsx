@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { login, toSafeApiFailure } from '../../api/auth';
 import { useAuth } from '../../context/auth-context';
 import checkIcon from '../../assets/login/check.svg';
@@ -144,7 +144,7 @@ export function LoginForm() {
         <span className="whitespace-nowrap">Continue with Google</span>
       </button>
 
-      <span aria-disabled="true" className="mt-10 block h-6 w-full text-center text-base font-semibold leading-6 text-[#299d91]">Create an account</span>
+      <Link className="mt-10 block h-6 w-full text-center text-base font-semibold leading-6 text-[#299d91] focus:outline-none focus:ring-2 focus:ring-[#299d91]" to="/register">Create an account</Link>
     </form>
   );
 }

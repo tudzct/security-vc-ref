@@ -1,14 +1,25 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(HttpExceptionFilter.name);
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    if (request.path === '/api/auth/register' && this.isValidationFailure(exception)) {
+      this.logger.warn('Registration request rejected by DTO validation');
+    }
     response.status(status).json({ success: false, statusCode: status, message: this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
+  }
+
+  private isValidationFailure(exception: unknown): boolean {
+    if (!(exception instanceof HttpException) || exception.getStatus() !== 400) return false;
+    const body = exception.getResponse();
+    return typeof body === 'object' && body !== null && 'message' in body && Array.isArray(body.message);
   }
 
   private safeMessage(exception: unknown, status: number): string | string[] {

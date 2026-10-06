@@ -6,7 +6,7 @@ export interface ApiSuccess<T> {
 
 export interface ApiError {
   success: false;
-  message: string;
+  message: string | string[];
   statusCode: number;
   timestamp: string;
   path: string;

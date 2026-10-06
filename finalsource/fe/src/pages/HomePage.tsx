@@ -17,8 +17,8 @@ export function HomePage() {
           Logout
         </button>
       ) : (
-        <Link className="mt-6 inline-flex rounded-md bg-[#299d91] px-4 py-2 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#299d91] focus:ring-offset-2" to="/login">
-          Login
+        <Link className="mt-6 inline-flex rounded-md bg-[#299d91] px-4 py-2 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#299d91] focus:ring-offset-2" to="/register">
+          Register / Login
         </Link>
       )}
     </section>

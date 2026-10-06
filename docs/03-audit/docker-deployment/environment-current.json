@@ -1,11 +1,11 @@
 {
   "artifact_type": "docker-environment-current",
-  "observed_at": "2026-10-04T18:23:00Z",
-  "repository_revision": "2b268e03210bf45c1e704df85f2b1e7972b54f6b",
+  "observed_at": "2026-10-05T16:31:55Z",
+  "repository_revision": "77d9bdf88607938c1c6aa6e8a2ce4d61bd1da2a4",
   "docker": {
-    "cli": "29.7.2",
-    "compose": "5.3.1",
-    "daemon": "29.7.2"
+    "cli": "28.4.0",
+    "compose": "2.39.2-desktop.1",
+    "daemon": "28.4.0"
   },
   "configuration": {
     "env_present": true,
@@ -13,23 +13,11 @@
     "compose_valid": true
   },
   "services": {
-    "database": {
-      "state": "running",
-      "health": "healthy"
-    },
-    "backend": {
-      "state": "running",
-      "health": "healthy",
-      "direct_health_http_status": 200
-    },
-    "frontend": {
-      "state": "running",
-      "health": "healthy",
-      "ui_http_status": 200,
-      "proxied_health_http_status": 200
-    }
+    "database": {"state": "running", "health": "healthy"},
+    "backend": {"state": "running", "health": "healthy", "direct_health_http_status": 200, "host_port": 3092},
+    "frontend": {"state": "running", "health": "healthy", "ui_http_status": 200, "proxied_health_http_status": 200, "host_port": 8092}
   },
   "security_tools_preflight": null,
   "status": "PASS",
-  "next_action": "Use the loopback research URLs for researcher inspection; the researcher accepted the localhost-only HTTP/TLS residual risk for RUN-UC001-001."
+  "next_action": "Inspect UC-002 at http://127.0.0.1:8092/register; the isolated project security-vibe-coding-uc002 is healthy and the localhost-only HTTP residual risk is researcher-accepted for this run."
 }

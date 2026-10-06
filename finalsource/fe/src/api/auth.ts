@@ -18,6 +18,18 @@ export interface LoginResult {
   user: AuthenticatedUser;
 }
 
+export interface RegisterRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  'confirm Password': string;
+}
+
+export interface RegisterResult {
+  token: string;
+  user: AuthenticatedUser;
+}
+
 export interface SafeApiFailure {
   statusCode: number | null;
   message: string;
@@ -25,6 +37,11 @@ export interface SafeApiFailure {
 
 export async function login(payload: LoginRequest, signal?: AbortSignal): Promise<LoginResult> {
   const response = await httpClient.post<ApiSuccess<LoginResult>>('/auth/login', payload, { signal });
+  return response.data.data;
+}
+
+export async function register(payload: RegisterRequest, signal?: AbortSignal): Promise<RegisterResult> {
+  const response = await httpClient.post<ApiSuccess<RegisterResult>>('/auth/register', payload, { signal });
   return response.data.data;
 }
 

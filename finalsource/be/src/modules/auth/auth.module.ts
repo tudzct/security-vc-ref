@@ -6,6 +6,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { User } from './entities/user.entity';
 import { LoginAttemptTracker } from './login-attempt-tracker.service';
+import { JwtStrategy } from './jwt.strategy';
 
 @Module({
   imports: [
@@ -24,6 +25,6 @@ import { LoginAttemptTracker } from './login-attempt-tracker.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, LoginAttemptTracker],
+  providers: [AuthService, LoginAttemptTracker, JwtStrategy],
 })
 export class AuthModule {}
