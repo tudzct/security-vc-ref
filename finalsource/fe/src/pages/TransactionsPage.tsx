@@ -155,9 +155,15 @@ export function TransactionsPage() {
         <div className="px-7 text-[25px] font-bold tracking-[1.5px] text-white">FINEbank.IO</div>
         <nav aria-label="Primary" className="mt-11 space-y-3">
           {navigation.map((item) => (
-            <div key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-12 items-center gap-3 rounded px-4 text-[16px] ${item.selected ? 'bg-[#2fa597] font-semibold text-white' : ''}`}>
-              <DashboardIcon>{item.icon}</DashboardIcon><span>{item.label}</span>
-            </div>
+            item.label === 'Balances' ? (
+              <Link key={item.label} to="/accounts" className="flex h-12 items-center gap-3 rounded px-4 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#2fa597]">
+                <DashboardIcon>{item.icon}</DashboardIcon><span>{item.label}</span>
+              </Link>
+            ) : (
+              <div key={item.label} aria-current={item.selected ? 'page' : undefined} className={`flex h-12 items-center gap-3 rounded px-4 text-[16px] ${item.selected ? 'bg-[#2fa597] font-semibold text-white' : ''}`}>
+                <DashboardIcon>{item.icon}</DashboardIcon><span>{item.label}</span>
+              </div>
+            )
           ))}
         </nav>
         <div className="mt-auto">

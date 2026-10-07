@@ -1,0 +1,53 @@
+{
+  "mode": "run",
+  "uc_id": "UC-005",
+  "run_id": "RUN-UC005-001",
+  "repair_id": "repair-004",
+  "observed_at": "2026-10-07T22:03:26.842+07:00",
+  "source_revision": "sha256:4bf3e28ddfb8062cab3a8a89f75eedf340d659ee6da02cdaf64baa96f378a7e2",
+  "project": "security-vibe-coding-uc005",
+  "status": "healthy",
+  "commands": [
+    {
+      "id": "compose-config",
+      "exit_code": 0
+    },
+    {
+      "id": "frontend-build-typescript-vite",
+      "exit_code": 0
+    },
+    {
+      "id": "frontend-eslint",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-up-current-project",
+      "exit_code": 0
+    },
+    {
+      "id": "https-health-and-ui",
+      "exit_code": 0
+    }
+  ],
+  "images": {
+    "backend": "sha256:851f7c3e44bebabff7bd8801dcba2eae9927c3e4dea40295a7dddfe439b5368c",
+    "frontend": "sha256:b24b4de1817edebad069577743614e20251ea9b2e361509a3bc20916a32fb353"
+  },
+  "services": {
+    "database": "running/healthy",
+    "backend": "running/healthy",
+    "frontend": "running/healthy"
+  },
+  "reachability": {
+    "frontend": 200,
+    "backend_health": 200,
+    "unauthenticated_accounts": 401,
+    "plain_http_refused": true
+  },
+  "bounded_smoke": "docs/03-audit/UC-005/RUN-UC005-001/repair-004-runtime.json",
+  "network": "Loopback HTTPS frontend on port 8095; backend and database are internal only.",
+  "temporary_failures": [
+    "A default-project startup created an unnecessary MySQL container that hit the host AIO limit; it was stopped without deleting its volume.",
+    "The shared .env APP_PORT value was occupied by UC3; the existing UC5 project was restarted with its recorded port 8095 through a command-scoped override."
+  ]
+}

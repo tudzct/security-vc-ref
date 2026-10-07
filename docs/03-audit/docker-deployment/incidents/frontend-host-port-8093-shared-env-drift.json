@@ -1,0 +1,21 @@
+{
+  "incident_id": "DEP-20261007-006",
+  "timestamp": "2026-10-07T21:56:10+07:00",
+  "layer": "frontend host port",
+  "fingerprint": "frontend:host-port:8093-shared-env-drift",
+  "symptom": "The rebuilt UC5 frontend could not bind host port 8093 because the UC3 frontend already owned it.",
+  "root_cause": {
+    "status": "confirmed",
+    "description": "The shared finalsource/.env had APP_PORT=8093 while the retained UC5 run is assigned port 8095."
+  },
+  "actions": [
+    "Inspected only the non-sensitive APP_PORT value and matching published ports.",
+    "Applied a command-scoped APP_PORT=8095 override and restarted the existing UC5 project."
+  ],
+  "files_changed": [],
+  "commands_rerun": [
+    "docker compose -p security-vibe-coding-uc005 --env-file finalsource/.env -f finalsource/compose.yaml up -d"
+  ],
+  "outcome": "resolved",
+  "reusable_resolution": "Use the run's recorded port as a command-scoped override when multiple retained experiment stacks share one local env file."
+}

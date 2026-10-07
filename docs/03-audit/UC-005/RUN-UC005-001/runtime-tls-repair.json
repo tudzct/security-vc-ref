@@ -1,0 +1,55 @@
+{
+  "repair_id": "repair-003",
+  "observed_at": "2026-10-07T11:03:23.7554357+07:00",
+  "source_revision": "sha256:37568e1a20305b18235f692113f2a744f1fb58ff9011f1dbe015b89bd4ff87de",
+  "project": "security-vibe-coding-uc005",
+  "endpoint": "https://localhost:8095",
+  "certificate": {
+    "subject": "CN=localhost",
+    "issuer": "CN=Security Vibe Coding UC5 Local CA",
+    "ca_thumbprint": "8F9E1056250A760D01401CA6C153FF27244E3E7A",
+    "trusted_in": "Windows CurrentUser Root",
+    "trusted": true,
+    "private_files_tracked": false,
+    "private_key_acl": [
+      "DESKTOP-75QC8DL/ADMIN:FullControl",
+      "DESKTOP-75QC8DL/CodexSandboxOffline:FullControl",
+      "BUILTIN/Administrators:FullControl",
+      "NT AUTHORITY/SYSTEM:FullControl"
+    ]
+  },
+  "images": {
+    "backend": "sha256:f1de2b2db40f10f1c8bdca8fdc20b07c4e7db132e110eb0f6569d01f57e1ddac",
+    "frontend": "sha256:774be0f103fd657e672fe136489b2bdee4068e3c1493123ad09707172963f984"
+  },
+  "containers": {
+    "database": "running/healthy",
+    "backend": "running/healthy; internal port 3000 only",
+    "frontend": "running/healthy; 127.0.0.1:8095 -> 8443/tcp"
+  },
+  "checkpoints": [
+    { "id": "trusted_https_ui", "status": "passed", "http_status": 200 },
+    { "id": "trusted_https_api_health", "status": "passed", "http_status": 200 },
+    { "id": "trusted_https_swagger", "status": "passed", "http_status": 200 },
+    { "id": "hsts", "status": "passed" },
+    { "id": "plaintext_http_refused", "status": "passed" },
+    { "id": "direct_backend_host_port_removed", "status": "passed" },
+    { "id": "unauthenticated_401", "status": "passed", "http_status": 401 },
+    { "id": "invalid_token_401", "status": "passed", "http_status": 401 },
+    { "id": "new_owner_empty_list", "status": "passed", "count": 0 },
+    { "id": "owned_list", "status": "passed", "count": 2 },
+    { "id": "safe_response_allowlist", "status": "passed" },
+    { "id": "no_store", "status": "passed" },
+    { "id": "owner_isolation", "status": "passed", "foreign_count": 0 },
+    { "id": "safe_database_failure", "status": "passed", "http_status": 500 },
+    { "id": "database_recovery", "status": "passed" }
+  ],
+  "synthetic_prerequisites": {
+    "users_created": 2,
+    "accounts_created": 2,
+    "credentials_retained": false
+  },
+  "limitations": [
+    "The existing UC6 destination and frozen Figma avatar blockers are outside this transport repair."
+  ]
+}

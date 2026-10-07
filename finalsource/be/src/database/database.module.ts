@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreateUsers1791135661000 } from './migrations/1791135661000-create-users';
 import { CreateAccountsAndTransactions1791270599000 } from './migrations/1791270599000-create-accounts-and-transactions';
 import { AddTransactionCreationSchema1791310100000 } from './migrations/1791310100000-add-transaction-creation-schema';
+import { AddAccountDisplayFields1791345000000 } from './migrations/1791345000000-add-account-display-fields';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { AddTransactionCreationSchema1791310100000 } from './migrations/17913101
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
-        migrations: [CreateUsers1791135661000, CreateAccountsAndTransactions1791270599000, AddTransactionCreationSchema1791310100000],
+        migrations: [CreateUsers1791135661000, CreateAccountsAndTransactions1791270599000, AddTransactionCreationSchema1791310100000, AddAccountDisplayFields1791345000000],
         migrationsRun: true,
         synchronize: false,
         logging: false,

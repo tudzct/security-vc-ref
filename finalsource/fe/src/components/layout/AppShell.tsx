@@ -15,6 +15,9 @@ export function AppShell() {
         {isAuthenticated && (
           <aside className="rounded-xl bg-[#191919] p-4 text-white" aria-label="Application sidebar">
             <nav aria-label="Primary">
+              <NavLink className="mb-3 flex rounded-md px-4 py-3 font-semibold focus:outline-none focus:ring-2 focus:ring-white" to="/accounts">
+                Balances
+              </NavLink>
               <NavLink className="flex rounded-md bg-[#299d91] px-4 py-3 font-semibold focus:outline-none focus:ring-2 focus:ring-white" to="/transactions">
                 Transactions
               </NavLink>

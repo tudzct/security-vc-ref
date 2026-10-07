@@ -10,6 +10,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    if (request.path === '/api/v1/accounts' && status === 401) {
+      this.logger.warn('Account list authentication rejected');
+    }
     if (request.path === '/api/auth/register' && this.isValidationFailure(exception)) {
       this.logger.warn('Registration request rejected by DTO validation');
     }
