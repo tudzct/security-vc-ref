@@ -1,5 +1,6 @@
 import { Check, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { Account } from './account.entity';
+import { Category } from './category.entity';
 
 export type TransactionType = 'Revenue' | 'Expense';
 
@@ -8,6 +9,7 @@ export type TransactionType = 'Revenue' | 'Expense';
 @Check('chk_transactions_amount_positive', '`amount` > 0')
 @Index('idx_transactions_account_date_id', ['accountId', 'transactionDate', 'id'])
 @Index('idx_transactions_account_type_date_id', ['accountId', 'type', 'transactionDate', 'id'])
+@Index('idx_transactions_category_id', ['categoryId'])
 export class TransactionEntity {
   @PrimaryGeneratedColumn({ type: 'int', unsigned: true, name: 'id', primaryKeyConstraintName: 'pk_transactions' })
   declare id: number;
@@ -18,6 +20,13 @@ export class TransactionEntity {
   @ManyToOne(() => Account, { nullable: false, onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'account_id', foreignKeyConstraintName: 'fk_transactions_accounts' })
   declare account: Account;
+
+  @Column({ type: 'int', unsigned: true, name: 'category_id' })
+  declare categoryId: number;
+
+  @ManyToOne(() => Category, { nullable: false, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'category_id', foreignKeyConstraintName: 'fk_transactions_categories' })
+  declare category: Category;
 
   @Column({ type: 'datetime', precision: 3, name: 'transaction_date' })
   declare transactionDate: Date;

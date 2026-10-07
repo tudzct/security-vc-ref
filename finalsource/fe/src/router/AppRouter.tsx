@@ -5,6 +5,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { LoginPage } from '../pages/LoginPage';
 import { RegistrationPage } from '../pages/RegistrationPage';
 import { TransactionsPage } from '../pages/TransactionsPage';
+import { AddTransactionPage } from '../pages/AddTransactionPage';
 import { useAuth } from '../context/auth-context';
 
 function ProtectedTransactionsPage() {
@@ -12,10 +13,16 @@ function ProtectedTransactionsPage() {
   return isAuthenticated ? <TransactionsPage /> : <Navigate to="/login" replace />;
 }
 
+function ProtectedAddTransactionPage() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <AddTransactionPage /> : <Navigate to="/login" replace />;
+}
+
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegistrationPage /> },
   { path: '/transactions', element: <ProtectedTransactionsPage /> },
+  { path: '/transactions/new', element: <ProtectedAddTransactionPage /> },
   {
     path: '/',
     element: <AppShell />,

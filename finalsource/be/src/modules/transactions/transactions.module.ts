@@ -2,13 +2,15 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 import { Account } from './entities/account.entity';
+import { Category } from './entities/category.entity';
 import { TransactionEntity } from './entities/transaction.entity';
+import { AccountOptionsController, CategoryOptionsController } from './transaction-options.controller';
 import { TransactionsController } from './transactions.controller';
 import { TransactionsService } from './transactions.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Account, TransactionEntity]), AuthModule],
-  controllers: [TransactionsController],
+  imports: [TypeOrmModule.forFeature([Account, Category, TransactionEntity]), AuthModule],
+  controllers: [TransactionsController, AccountOptionsController, CategoryOptionsController],
   providers: [TransactionsService],
 })
 export class TransactionsModule {}

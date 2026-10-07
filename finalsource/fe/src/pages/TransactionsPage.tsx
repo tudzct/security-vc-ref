@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { listTransactions, type Transaction, type TransactionFilter } from '../api/transactions';
 import { useAuth } from '../context/auth-context';
 
@@ -89,7 +90,16 @@ export function TransactionsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const requestSequence = useRef(0);
+
+  useEffect(() => {
+    const message = sessionStorage.getItem('finebank.toast');
+    if (message === 'Transaction added successfully.') {
+      sessionStorage.removeItem('finebank.toast');
+      setToast(message);
+    }
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -176,7 +186,8 @@ export function TransactionsPage() {
         </header>
 
         <section className="px-6 pb-20 pt-5 lg:px-12" aria-labelledby="transactions-heading">
-          <h1 id="transactions-heading" className="text-[24px] font-normal text-[#8b8b8b]">Recent Transaction</h1>
+          <div className="flex items-center justify-between gap-4"><h1 id="transactions-heading" className="text-[24px] font-normal text-[#8b8b8b]">Recent Transaction</h1><Link to="/transactions/new" className="rounded-xl bg-[#2fa597] px-5 py-3 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#2fa597] focus:ring-offset-2">Add transaction</Link></div>
+          {toast && <div role="status" className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{toast}</div>}
           <div className="mt-5 flex gap-9" role="tablist" aria-label="Transaction type">
             {tabs.map((tab) => (
               <button key={tab.value} type="button" role="tab" aria-selected={activeTab === tab.value} onClick={() => setActiveTab(tab.value)} className={`border-b-2 px-2 pb-2 text-[16px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#2fa597] focus:ring-offset-2 ${activeTab === tab.value ? 'border-[#2fa597] text-[#2fa597]' : 'border-transparent text-[#555]'}`}>

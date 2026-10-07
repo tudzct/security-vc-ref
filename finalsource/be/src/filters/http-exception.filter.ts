@@ -14,9 +14,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       this.logger.warn('Registration request rejected by DTO validation');
     }
     if (request.path === '/api/v1/transactions') {
-      this.logger.warn(`Transaction list request rejected with status ${status}`);
+      this.logger.warn(`Transaction request rejected with status ${status}`);
     }
-    response.status(status).json({ success: false, statusCode: status, message: this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
+    const message = request.method === 'POST' && request.path === '/api/v1/transactions' && status === 400
+      ? 'Invalid or missing transaction data'
+      : this.safeMessage(exception, status);
+    response.status(status).json({ success: false, statusCode: status, message, timestamp: new Date().toISOString(), path: request.url });
   }
 
   private isValidationFailure(exception: unknown): boolean {

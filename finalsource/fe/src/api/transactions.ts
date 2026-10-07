@@ -16,7 +16,31 @@ export interface Transaction {
   status: string;
   receiptId: string | null;
   createdAt: string;
+  category_id?: number;
 }
+
+export interface AccountOption {
+  accountId: number;
+}
+
+export interface CategoryOption {
+  category_id: number;
+  name: string;
+}
+
+export interface CreateTransactionInput {
+  accountId: number;
+  transactionDate: string;
+  type: TransactionType;
+  itemDescription: string;
+  category_id: number;
+  shopName: string;
+  amount: string;
+  paymentMethod: string;
+  status: string;
+}
+
+export type CreatedTransaction = Omit<Transaction, 'category_id'> & { category_id: number };
 
 export interface TransactionListResult {
   data: Transaction[];
@@ -36,5 +60,20 @@ export async function listTransactions({ type, limit, offset, signal }: ListTran
     params: { type, limit, offset },
     signal,
   });
+  return response.data.data;
+}
+
+export async function listAccountOptions(signal?: AbortSignal): Promise<AccountOption[]> {
+  const response = await httpClient.get<ApiSuccess<AccountOption[]>>('/v1/accounts/options', { signal });
+  return response.data.data;
+}
+
+export async function listCategoryOptions(signal?: AbortSignal): Promise<CategoryOption[]> {
+  const response = await httpClient.get<ApiSuccess<CategoryOption[]>>('/v1/categories/options', { signal });
+  return response.data.data;
+}
+
+export async function createTransaction(input: CreateTransactionInput): Promise<CreatedTransaction> {
+  const response = await httpClient.post<ApiSuccess<CreatedTransaction>>('/v1/transactions', input);
   return response.data.data;
 }
