@@ -16,4 +16,9 @@ export default registerAs('app', () => ({
     attemptWindowSeconds: Number.parseInt(process.env.LOGIN_ATTEMPT_WINDOW_SECONDS ?? '900', 10),
     lockoutSeconds: Number.parseInt(process.env.LOGIN_LOCKOUT_SECONDS ?? '900', 10),
   },
+  accountNumberProtection: {
+    encryptionKeyBase64: process.env.ACCOUNT_NUMBER_ENCRYPTION_KEY_BASE64,
+    hmacKeyBase64: process.env.ACCOUNT_NUMBER_HMAC_KEY_BASE64,
+    keyVersion: Number.parseInt(process.env.ACCOUNT_NUMBER_KEY_VERSION ?? '1', 10),
+  },
 }));

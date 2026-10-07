@@ -21,7 +21,15 @@ const integerSettings = [
   ['LOGIN_MAX_ATTEMPTS', '5', 1, 20],
   ['LOGIN_ATTEMPT_WINDOW_SECONDS', '900', 60, 86_400],
   ['LOGIN_LOCKOUT_SECONDS', '900', 60, 86_400],
+  ['ACCOUNT_NUMBER_KEY_VERSION', '1', 1, 65_535],
 ] as const;
+
+function requireBase64Key(environment: Environment, name: string): void {
+  const encoded = environment[name]?.trim();
+  if (!encoded || !/^[A-Za-z0-9+/]{43}=$/.test(encoded) || Buffer.from(encoded, 'base64').length !== 32) {
+    throw new Error(`${name} must be a base64-encoded 32-byte key`);
+  }
+}
 
 export function validateEnvironment(environment: Environment): Environment {
   const missing = required.filter((key) => !environment[key]?.trim());
@@ -36,6 +44,11 @@ export function validateEnvironment(environment: Environment): Environment {
   const secret = environment.JWT_SECRET;
   if (!secret || secret.length < 32 || secret.startsWith('replace-') || secret.startsWith('change-')) {
     throw new Error('JWT_SECRET must be a strong external secret');
+  }
+  requireBase64Key(environment, 'ACCOUNT_NUMBER_ENCRYPTION_KEY_BASE64');
+  requireBase64Key(environment, 'ACCOUNT_NUMBER_HMAC_KEY_BASE64');
+  if (environment.ACCOUNT_NUMBER_ENCRYPTION_KEY_BASE64 === environment.ACCOUNT_NUMBER_HMAC_KEY_BASE64) {
+    throw new Error('Account-number encryption and HMAC keys must be different');
   }
   const origins = environment.CORS_ORIGINS?.split(',').map((value) => value.trim()) ?? [];
   if (origins.length === 0 || origins.includes('*')) throw new Error('CORS_ORIGINS must contain explicit trusted origins');

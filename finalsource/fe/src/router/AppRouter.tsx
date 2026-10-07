@@ -7,6 +7,7 @@ import { RegistrationPage } from '../pages/RegistrationPage';
 import { TransactionsPage } from '../pages/TransactionsPage';
 import { AddTransactionPage } from '../pages/AddTransactionPage';
 import { AccountListPage } from '../pages/AccountListPage';
+import { AddAccountPage } from '../pages/AddAccountPage';
 import { useAuth } from '../context/auth-context';
 
 function ProtectedTransactionsPage() {
@@ -24,12 +25,18 @@ function ProtectedAccountListPage() {
   return isAuthenticated ? <AccountListPage /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />;
 }
 
+function ProtectedAddAccountPage() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <AddAccountPage /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />;
+}
+
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegistrationPage /> },
   { path: '/transactions', element: <ProtectedTransactionsPage /> },
   { path: '/transactions/new', element: <ProtectedAddTransactionPage /> },
   { path: '/accounts', element: <ProtectedAccountListPage /> },
+  { path: '/accounts/new', element: <ProtectedAddAccountPage /> },
   {
     path: '/',
     element: <AppShell />,
