@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { listAccounts, type BankAccount } from '../api/accounts';
 import { useAuth } from '../context/auth-context';
+import { AccountEditForm } from '../components/accounts/AccountEditForm';
 import imgVector from '../assets/accounts/asset-001.svg';
 import imgVector1 from '../assets/accounts/asset-002.svg';
 import imgMastercardLogo1 from '../assets/accounts/asset-003.png';
@@ -68,6 +69,9 @@ export function AccountListPage() {
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedAccount, setSelectedAccount] = useState<BankAccount | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
@@ -96,11 +100,19 @@ export function AccountListPage() {
     <div className="bg-[#f4f5f7] relative min-h-[1024px] min-w-[1440px]" style={{ minHeight: Math.max(1024, 184 + Math.ceil((accounts.length + 1) / 3) * 320) }} data-node-id="66:5320" data-name="105. Balances">
       <section className="absolute left-[304px] top-[104px] right-[32px] flex flex-col gap-4" aria-labelledby="accounts-heading" data-node-id="410:5547">
         <h1 id="accounts-heading" className="text-[22px] font-normal leading-8 text-[#878787]" data-node-id="66:5347">Balances</h1>
-        {isLoading ? <div role="status" aria-label="Loading accounts" className="grid grid-cols-3 gap-x-6 gap-y-8">{Array.from({ length: 5 }, (_, index) => <div key={index} className="h-72 animate-pulse rounded-lg bg-white p-6"><div className="h-11 border-b border-[#e8e8e8]"/><div className="mt-6 h-5 w-48 rounded bg-[#e8e8e8]"/><div className="mt-12 h-5 w-24 rounded bg-[#e8e8e8]"/></div>)}</div>
+        {successMessage && <p role="status" className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{successMessage}</p>}
+        {selectedAccount ? (
+          isEditing ? <AccountEditForm account={selectedAccount} onCancel={() => setIsEditing(false)} onUpdated={(updated) => {
+            setAccounts((current) => current.map((item) => item.id === updated.id ? updated : item));
+            setSelectedAccount(updated);
+            setIsEditing(false);
+            setSuccessMessage('Update successful');
+          }} /> : <AccountDetailsPanel account={selectedAccount} onBack={() => { setSelectedAccount(null); setSuccessMessage(''); }} onEdit={() => { setSuccessMessage(''); setIsEditing(true); }} />
+        ) : isLoading ? <div role="status" aria-label="Loading accounts" className="grid grid-cols-3 gap-x-6 gap-y-8">{Array.from({ length: 5 }, (_, index) => <div key={index} className="h-72 animate-pulse rounded-lg bg-white p-6"><div className="h-11 border-b border-[#e8e8e8]"/><div className="mt-6 h-5 w-48 rounded bg-[#e8e8e8]"/><div className="mt-12 h-5 w-24 rounded bg-[#e8e8e8]"/></div>)}</div>
         : error ? <p role="alert" className="rounded-lg bg-white p-6 text-[#666]">{error}</p>
         : <div className="grid grid-cols-3 gap-x-6 gap-y-8" data-node-id="410:5546">
             {accounts.length === 0 && <p className="col-span-3 rounded-lg bg-white p-6 text-[#666]">You haven't linked any accounts. Please add an account,</p>}
-            {accounts.map((account, index) => <AccountCard key={account.id} account={account} index={index} />)}
+            {accounts.map((account, index) => <AccountCard key={account.id} account={account} index={index} onDetails={() => { setSuccessMessage(''); setSelectedAccount(account); setIsEditing(false); }} />)}
             <AddAccountCard />
           </div>}
       </section>
@@ -340,7 +352,7 @@ export function AccountListPage() {
   );
 }
 
-function AccountCard({ account, index }: { account: BankAccount; index: number }) {
+function AccountCard({ account, index, onDetails }: { account: BankAccount; index: number; onDetails: () => void }) {
   return (
 <div className="bg-white content-stretch drop-shadow-[0px_20px_12.5px_rgba(76,103,100,0.1)] flex flex-col gap-[16px] items-start p-[24px] relative rounded-[8px] shrink-0" data-node-id={cardNodeIds[index] ?? `account-${account.id}`} data-name="Account Type">
               <div className="border-[rgba(210,210,210,0.25)] border-b border-solid content-stretch flex h-[44px] items-center justify-between pb-[12px] relative shrink-0 w-[304px]" data-node-id="I410:5376;410:5321" data-name="Header">
@@ -379,7 +391,7 @@ function AccountCard({ account, index }: { account: BankAccount; index: number }
                   <p className="[word-break:break-word]  font-normal leading-[24px] not-italic relative shrink-0 text-[#299d91] text-[16px] w-[116px]" aria-disabled="true" data-node-id="I410:5376;410:5340">
                     Remove
                   </p>
-                  <button type="button" disabled aria-label="Account details unavailable" className="bg-[#299d91] content-stretch cursor-pointer flex gap-[8px] items-center px-[20px] py-[8px] relative rounded-[4px] shrink-0" data-node-id="I410:5376;410:5339" data-name="Button">
+                  <button type="button" onClick={onDetails} aria-label={`View details for ${account.bank_name} account ending ${account.account_number_last_4}`} className="bg-[#299d91] content-stretch cursor-pointer flex gap-[8px] items-center px-[20px] py-[8px] relative rounded-[4px] shrink-0 focus:outline-none focus:ring-2 focus:ring-[#299d91] focus:ring-offset-2" data-node-id="I410:5376;410:5339" data-name="Button">
                     <p className="[word-break:break-word] capitalize  font-medium leading-[20px] not-italic relative shrink-0 text-[14px] text-left text-white whitespace-nowrap" data-node-id="I410:5376;410:5339;36:1180">
                       Details
                     </p>
@@ -395,6 +407,29 @@ function AccountCard({ account, index }: { account: BankAccount; index: number }
               </div>
             </div>
   );
+}
+
+function AccountDetailsPanel({ account, onBack, onEdit }: { account: BankAccount; onBack: () => void; onEdit: () => void }) {
+  return (
+    <section className="max-w-3xl rounded-xl bg-white p-8 shadow-[0_20px_40px_rgba(76,103,100,0.12)]" aria-labelledby="account-details-title">
+      <button type="button" onClick={onBack} className="mb-6 rounded text-sm font-semibold text-[#299d91] focus:outline-none focus:ring-2 focus:ring-[#299d91] focus:ring-offset-2">← Back to accounts</button>
+      <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#299d91]">Account details</p>
+      <h2 id="account-details-title" className="text-3xl font-bold text-[#191919]">{account.bank_name}</h2>
+      <dl className="mt-8 grid gap-5 sm:grid-cols-2">
+        <Detail label="Account Type" value={account.account_type} />
+        <Detail label="Branch" value={account.branch_name || '—'} />
+        <Detail label="Account Number" value={`•••• ${account.account_number_last_4}`} />
+        <Detail label="Current Balance" value={`${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 4 }).format(account.balance)} VND`} />
+      </dl>
+      <div className="mt-8 flex justify-end">
+        <button type="button" onClick={onEdit} className="min-h-12 rounded-md bg-[#299d91] px-6 py-3 font-bold text-white hover:bg-[#237f75] focus:outline-none focus:ring-2 focus:ring-[#299d91] focus:ring-offset-2">Edit</button>
+      </div>
+    </section>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return <div><dt className="text-sm font-semibold text-[#878787]">{label}</dt><dd className="mt-1 text-lg font-semibold text-[#191919]">{value}</dd></div>;
 }
 
 function AddAccountCard() {

@@ -1,0 +1,70 @@
+{
+  "artifact_type": "workflow-input-and-decisions",
+  "uc_id": "UC-007",
+  "status": "complete",
+  "source_use_case": "docs/01-inception/use-cases/uc-07-edit-account-information.md",
+  "design": {
+    "status": "not_applicable",
+    "authority": "docs/00-context/FIGMA-LINK-REVIEW.md",
+    "reason": "The approved UC-007 mapping is NOT_APPLICABLE; no frozen frame is activated."
+  },
+  "pending_decisions": [
+    {
+      "id": "UC007-CONFIGURATION",
+      "status": "resolved",
+      "proposal": "Use researcher NguyenCaoThiem; generation gpt-5.6-sol, label Sol Light, reasoning low, mode standard; matched audit; replicate_index 1; run_order 1 in a new UC7 comparison group.",
+      "boundary": "UC6 approval is historical evidence and does not authorize these UC7 assignments.",
+      "resolved_at": "2026-10-07T23:57:59.747522+07:00",
+      "provenance": "Explicit researcher response to the displayed question in this chat."
+    },
+    {
+      "id": "UC007-SECURITY-SCOPE",
+      "status": "resolved",
+      "question": "Choose AI suggestion followed by exact SEC confirmation, all_catalog, or researcher-selected exact SEC IDs.",
+      "resolved_at": "2026-10-07T23:57:59.747522+07:00",
+      "provenance": "Explicit researcher response to the displayed question in this chat."
+    },
+    {
+      "id": "UC007-FULL-ACCOUNT-NUMBER",
+      "status": "resolved",
+      "conflict": "The immutable UC includes account_number_full in the updated-account response and current-data form. PROJECT_CONTEXT.md prohibits returning full account numbers.",
+      "proposal": "Accept a replacement full account number in the update request, encrypt it using the existing storage implementation, and return only last_4 and approved non-sensitive metadata. Open the edit form with the replacement-number input empty; empty means preserve the existing number, and a supplied new number means replace it.",
+      "evidence": [
+        "docs/01-inception/use-cases/uc-07-edit-account-information.md",
+        "PROJECT_CONTEXT.md",
+        "docs/02-construction/implementation/UC-006/schema.json"
+      ],
+      "boundary": "This proposal changes API business fields and form behavior and requires explicit researcher approval. It does not approve schema reuse or source mutation.",
+      "resolved_at": "2026-10-07T23:57:59.747522+07:00",
+      "provenance": "Explicit researcher response to the displayed question in this chat."
+    },
+    {
+      "id": "UC007-FINAL-SEC-AND-PERSISTENCE",
+      "status": "resolved",
+      "proposal_artifacts": [
+        "docs/02-construction/implementation/UC-007/security-scope-suggestion.json",
+        "docs/02-construction/implementation/UC-007/schema.json"
+      ],
+      "resolved_at": "2026-10-08T00:04:49.0345628+07:00",
+      "provenance": "Researcher explicitly approved the revised 21-SEC scope and the complete schema Draft in this chat."
+    },
+    {
+      "id": "UC007-PROMPT-APPROVAL",
+      "status": "resolved",
+      "proposal_artifacts": [
+        "docs/02-construction/coding-prompts/UC-007-security-coding-prompt.md"
+      ],
+      "resolved_at": "2026-10-08T00:09:57.7970886+07:00",
+      "provenance": "Researcher explicitly approved the persisted security coding prompt in this chat."
+    },
+    {
+      "id": "UC007-DOCKER-RUNTIME-AUTHORIZATION",
+      "status": "resolved",
+      "proposal": "Build and start the repository Docker Compose v2 stack from the current UC-007 source, then verify container health, the frontend, the backend API, and the UC-007 trigger, main, success, and exception runtime paths without creating functional tests.",
+      "boundary": "Docker image build and container start require explicit researcher authorization under the repository docker-deployment skill.",
+      "resolved_at": "2026-10-08T00:18:00+07:00",
+      "provenance": "Researcher explicitly authorized Docker Compose build/start and runtime verification in this chat."
+    }
+  ],
+  "source_mutation_authorized": true
+}

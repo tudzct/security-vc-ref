@@ -1,15 +1,27 @@
-import { ConflictException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Account } from '../transactions/entities/account.entity';
 import { AccountListResponseDto } from './dto/account-list-response.dto';
-import { AccountNumberCryptoService } from './account-number-crypto.service';
+import { AccountNumberCryptoService, type ProtectedAccountNumber } from './account-number-crypto.service';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { CreateAccountResponseDto } from './dto/create-account-response.dto';
+import { UpdateAccountDto } from './dto/update-account.dto';
+import { UpdateAccountResponseDto } from './dto/update-account-response.dto';
 
 const safeSystemError = 'A system error has occurred, please try again later.';
 const safeCreateSystemError = 'Unable to add account at this time. Please try again later.';
 const duplicateMessage = 'This account already exists in your list.';
+const forbiddenUpdateMessage = 'You do not have permission to edit this account information.';
+const safeUpdateSystemError = 'An error occurred while saving the data. Please try again later.';
 
 function serializeBalance(value: string): number {
   const result = Number(value);
@@ -28,6 +40,7 @@ export class AccountsService {
   constructor(
     @InjectRepository(Account) private readonly accounts: Repository<Account>,
     private readonly accountNumbers: AccountNumberCryptoService,
+    private readonly dataSource: DataSource,
   ) {}
 
   async list(userId: number): Promise<AccountListResponseDto> {
@@ -104,6 +117,96 @@ export class AccountsService {
       protectedNumber.lookupHash.fill(0);
     }
   }
+
+  async update(userId: number, accountId: number, input: UpdateAccountDto): Promise<UpdateAccountResponseDto> {
+    let protectedNumber: ProtectedAccountNumber | undefined;
+    try {
+      const result = await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const repository = manager.getRepository(Account);
+        const account = await repository
+          .createQueryBuilder('account')
+          .where('account.id = :accountId', { accountId })
+          .setLock('pessimistic_write')
+          .getOne();
+
+        if (!account) throw new NotFoundException('Account not found.');
+        if (account.userId !== userId) {
+          this.logger.warn('Account update rejected by ownership check');
+          throw new ForbiddenException(forbiddenUpdateMessage);
+        }
+
+        if (input.account_number_full) {
+          protectedNumber = this.accountNumbers.protect(input.account_number_full);
+          if (input.account_number_last_4 && input.account_number_last_4 !== protectedNumber.last4) {
+            throw new BadRequestException('account_number_last_4 must match account_number_full');
+          }
+          const duplicate = await repository
+            .createQueryBuilder('candidate')
+            .select('candidate.id')
+            .where('candidate.user_id = :userId', { userId })
+            .andWhere('candidate.id <> :accountId', { accountId })
+            .andWhere('candidate.account_number_lookup_hash = :lookupHash', { lookupHash: protectedNumber.lookupHash })
+            .getOne();
+          if (duplicate) {
+            this.logger.warn('Account update rejected because the owner already linked the replacement account');
+            throw new ConflictException(duplicateMessage);
+          }
+        } else if (input.account_number_last_4 && input.account_number_last_4 !== account.accountNumberLast4) {
+          throw new BadRequestException('account_number_last_4 must match the current account number');
+        }
+
+        account.bankName = input.bank_name;
+        account.accountType = input.account_type;
+        account.branchName = input.branch_name ?? account.branchName;
+        account.balance = input.balance.toFixed(4);
+        if (protectedNumber) {
+          account.accountNumberLast4 = protectedNumber.last4;
+          account.accountNumberCiphertext = protectedNumber.ciphertext;
+          account.accountNumberIv = protectedNumber.iv;
+          account.accountNumberAuthTag = protectedNumber.authTag;
+          account.accountNumberKeyVersion = protectedNumber.keyVersion;
+          account.accountNumberLookupHash = protectedNumber.lookupHash;
+        }
+
+        const saved = await repository.save(account);
+        return {
+          account: {
+            account_id: saved.id,
+            user_id: saved.userId,
+            bank_name: saved.bankName,
+            account_type: saved.accountType,
+            branch_name: saved.branchName,
+            account_number_last_4: saved.accountNumberLast4,
+            balance: serializeBalance(saved.balance),
+            updated_at: saved.updatedAt.toISOString(),
+          },
+        };
+      });
+      this.logger.log('Account updated for authenticated owner');
+      return result;
+    } catch (error: unknown) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof ConflictException ||
+        error instanceof ForbiddenException ||
+        error instanceof NotFoundException
+      ) {
+        throw error;
+      }
+      if (isDuplicateEntry(error)) throw new ConflictException(duplicateMessage);
+      this.logger.error('Account update failed');
+      throw new InternalServerErrorException(safeUpdateSystemError);
+    } finally {
+      if (protectedNumber) clearProtectedNumber(protectedNumber);
+    }
+  }
+}
+
+function clearProtectedNumber(value: ProtectedAccountNumber): void {
+  value.ciphertext.fill(0);
+  value.iv.fill(0);
+  value.authTag.fill(0);
+  value.lookupHash.fill(0);
 }
 
 function isDuplicateEntry(error: unknown): boolean {

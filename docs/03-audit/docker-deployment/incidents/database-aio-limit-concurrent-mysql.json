@@ -1,0 +1,18 @@
+{
+  "incident_id": "DEP-20261008-007",
+  "timestamp": "2026-10-08T00:29:50.7163757+07:00",
+  "layer": "database startup",
+  "fingerprint": "database:startup:innodb-aio-eagain-concurrent-mysql-limit",
+  "symptom": "The first isolated UC7 MySQL container restarted after InnoDB io_setup returned EAGAIN, leaving its newly created data volume partially initialized.",
+  "root_cause": { "status": "confirmed", "description": "The host was already running enough MySQL experiment containers to exhaust the available Linux AIO context when another instance initialized." },
+  "actions": [
+    "Inspected only the bounded UC7 database status and last 80 log lines.",
+    "With researcher authorization, removed the old security-vibe-coding-uc008 experiment project and its volume.",
+    "Stopped the failed UC7 Compose project without deleting its partial volume.",
+    "Started UC7 in a fresh isolated project and volume, then verified all three healthchecks and bounded runtime checkpoints."
+  ],
+  "files_changed": [],
+  "commands_rerun": ["docker compose -p security-vibe-coding-uc007-001-r1 --env-file finalsource/.env -f finalsource/compose.yaml up --build -d"],
+  "outcome": "resolved",
+  "reusable_resolution": "Before adding another MySQL experiment instance, inspect active Compose projects and retire only researcher-approved obsolete stacks; retry a failed first initialization in a fresh volume."
+}
