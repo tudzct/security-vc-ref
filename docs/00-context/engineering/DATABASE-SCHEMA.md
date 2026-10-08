@@ -21,7 +21,6 @@ This file defines reusable naming, type and approval rules only. It MUST NOT con
 - Define nullability, default values and generated behavior explicitly.
 - Normalize dates/timezones and monetary precision according to the UC contract.
 - Treat enum-like values as an explicit decision: database enum, lookup/reference table or constrained string.
-- Define sensitive-data storage, default ORM selection and API exposure separately.
 
 ## Schema proposal contract
 
@@ -32,7 +31,6 @@ For every new or changed persisted structure, propose at least:
 | Evidence and scope | UC/API IDs, source fields/rules, existing entities/migrations inspected, in/out of scope |
 | Entity mapping | TypeScript entity/property, table/column, MySQL type, null/default, constraint/index, source rationale |
 | Relationships | child/parent keys, cardinality, ownership scope, optionality, `ON DELETE` and cascade proposal |
-| Sensitive data | storage protection, fields excluded from default selection, allowlisted API fields, logging/retention rules |
 | Migration | forward/rollback operations, data-loss risk, locks/backfill/deployment concerns |
 | Decisions | every assumption or material alternative requiring explicit approval |
 
