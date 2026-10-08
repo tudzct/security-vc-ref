@@ -11,8 +11,8 @@ This directory contains the pre-existing platform baseline shared by every exper
 
 ## Backend baseline
 
-- NestJS bootstrap, `/api` prefix, DTO validation and constrained CORS.
-- Secure headers, normalized success/error responses and development-only Swagger.
+- NestJS bootstrap, `/api` prefix and global DTO transformation (`ValidationPipe({ transform: true })`).
+- Normalized success/error responses and development-only Swagger. The baseline deliberately contains no application security controls (no security headers, no DTO allowlisting, no CORS policy, no secret-strength checks) so that every such control in a run is generated output.
 - Validated environment/configuration and TypeORM/MySQL wiring with `synchronize: false`.
 - A minimal health endpoint and empty `modules/` extension directory.
 

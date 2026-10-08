@@ -220,7 +220,7 @@ Mở `finalsource/.env` và thay ít nhất hai giá trị:
 
 ```dotenv
 MYSQL_PASSWORD=<strong-local-database-password>
-JWT_SECRET=<at-least-32-random-characters>
+JWT_SECRET=<local-research-jwt-secret>
 ```
 
 Có thể tạo JWT secret ngẫu nhiên bằng một trong các lệnh sau:

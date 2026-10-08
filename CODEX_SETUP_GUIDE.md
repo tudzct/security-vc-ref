@@ -146,7 +146,7 @@ Nhà nghiên cứu phải thay ít nhất:
 
 ```dotenv
 MYSQL_PASSWORD=<strong-local-database-password>
-JWT_SECRET=<at-least-32-random-characters>
+JWT_SECRET=<local-research-jwt-secret>
 ```
 
 Quy tắc cho Codex:
