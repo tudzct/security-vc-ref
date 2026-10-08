@@ -18,3 +18,7 @@ RQ3 boundary: this file is **not** generation input. Coding-prompt composition, 
 
 - Never place secrets, access tokens, full account numbers, passwords, or sensitive payloads in source or fixtures.
 - Backend authorization is authoritative; frontend route guards are only UX controls.
+
+## Source baseline without application security controls
+
+The shared `finalsource/` baseline deliberately contains no application security controls: no security headers (backend middleware or nginx), no DTO allowlisting (`ValidationPipe` keeps only `transform: true`), no CORS policy and no JWT secret-strength check. Every such control observed in a run is therefore generated output. The approved error-envelope filter and the research runtime hardening (loopback ports, internal MySQL, non-root containers, development-only Swagger) remain part of the baseline.
