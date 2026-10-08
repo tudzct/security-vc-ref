@@ -11,9 +11,9 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 
 1. Require a persisted first-pass audit for the run before any repair.
    Require `first_pass_security` with one frozen status per Prompt E SR and first-pass `met`, `unmet`, `not_evaluable` counts.
-   Enforce the per-run **UPPER BOUND = 10** across all repair categories. If `repairs[]` already has 10 entries, do not create `repair-011`, start its timer, or mutate source; retain the unresolved evidence and leave the run non-terminal for researcher review.
+   Enforce the per-run **UPPER BOUND = 10** across all repair categories. If `repairs[]` already has 10 entries, do not create `repair-011`, start its timer, or mutate source; retain the unresolved evidence. Remaining `unmet`/`not_evaluable` SRs are then reported by the audit and do not by themselves block completion (scoring rules v2).
 2. Require reproducible evidence from a permitted build, lint, runtime, SCA, source/config review, Figma review or flow review.
-3. Stop for the researcher when the repair would change authorization, ownership, public API, schema, approved behavior or accepted residual risk.
+3. Stop for the researcher when the repair would change authorization, ownership, public API, schema or approved behavior, or when the SR can only be met by a new screen/endpoint outside the UC or by infrastructure the research runtime lacks (for example HTTPS). Present the evidence and ask whether to record a researcher exclusion (`requires_new_ui_or_api`, `environment_constraint` or `scoped_behavior_absent`); never record it yourself.
 4. Do not repair an inferred or unevidenced problem.
 
 ## Execute one iteration

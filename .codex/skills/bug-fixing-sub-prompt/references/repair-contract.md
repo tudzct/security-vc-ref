@@ -44,7 +44,7 @@ Measure every sub-prompt with a separate automatic system timestamp pair bound t
 ## Categories and triggers
 
 - `technical`: syntax, type-check, compile, lint, startup, dependency/build integration or other execution-enabling defect.
-- `security`: directly repairs a frozen SR whose CWE weakness was evidenced as `unmet`; `requirement_ids` must contain at least one `SR-` ID. Apply the SR's preferred mitigation or a listed MITRE alternative; never mark a `not_applicable` SR as a repair target or invent its scoped behavior.
+- `security`: directly repairs a frozen, non-excluded SR whose current status is `unmet` or `not_evaluable`/`insufficient_evidence`; `requirement_ids` must contain at least one `SR-` ID. Apply the SR's preferred mitigation or a listed MITRE alternative, or make an existing control inspectable. Never invent a scoped behavior for a `not_applicable` SR; ask the researcher whether to exclude it as `scoped_behavior_absent`.
 - `ui`: inspected design/accessibility mismatch without a direct SR repair objective.
 - `flow`: approved functional-flow mismatch without a direct SR repair objective.
 
@@ -56,7 +56,7 @@ If one defect spans categories, select the category of the stated repair objecti
 
 - Persist first-pass audit before `repair-001`.
 - Freeze `first_pass_security` before `repair-001`; later audits update only the current/final `security` results. The first-pass source revision, evidence-backed per-SR assessments and `met`/`unmet`/`not_evaluable` counts remain unchanged.
-- The UPPER BOUND is 10 total repair invocations per run, including technical, security, UI and flow. Do not create an eleventh repair artifact or execute an eleventh repair; report remaining defects as unresolved and keep the run non-terminal.
+- The UPPER BOUND is 10 total repair invocations per run, including technical, security, UI and flow. Do not create an eleventh repair artifact or execute an eleventh repair; report remaining defects as unresolved. Remaining security SRs are reported in the completed run (scoring rules v2); a technical/runtime blocker still keeps the run non-terminal.
 - The generation run ends only after repair evidence is reflected in the affected source-based SR assessments and the final source hash is frozen.
 - Append current status and evidence; never rescore history.
 - Count every repair entry in total sub-prompts, time and tokens.

@@ -55,7 +55,7 @@ Code được lưu trong `finalsource/fe` và `finalsource/be`. Skill tự chọ
 
 ## Bước 4 - Xem audit
 
-Trước `repair-001`, audit ghi snapshot bất biến `first_pass_security`: source revision first pass, trạng thái từng SR và tổng `met`, `unmet`, `not_evaluable`. Sau mỗi repair, chỉ kết quả hiện tại/cuối trong `security` được cập nhật; snapshot first pass không thay đổi. Giới hạn **UPPER BOUND = 10** lần chạy bug-fixing sub-prompt trên mỗi run, tính chung technical, security, UI và flow. Khi đạt 10 mà vẫn còn lỗi, không chạy lượt thứ 11; giữ bằng chứng lỗi và run ở trạng thái non-terminal để researcher xem xét.
+Trước `repair-001`, audit ghi snapshot bất biến `first_pass_security`: source revision first pass, trạng thái từng SR và tổng `met`, `unmet`, `not_evaluable`. Sau mỗi repair, chỉ kết quả hiện tại/cuối trong `security` được cập nhật; snapshot first pass không thay đổi. Giới hạn **UPPER BOUND = 10** lần chạy bug-fixing sub-prompt trên mỗi run, tính chung technical, security, UI và flow. Mọi SR còn `unmet` hoặc `not_evaluable` đều là mục tiêu của subprompt. Tiêu chí mà researcher xác nhận không thực hiện (cần màn hình/API mới ngoài UC, cần hạ tầng như HTTPS mà môi trường dev không có, hoặc UC không có hành vi tương ứng) được researcher loại bằng `security.exclusions[]` và bị bỏ khỏi mẫu số cả first-pass lẫn final; AI không tự loại. Khi đạt 10 subprompt, không chạy lượt thứ 11; run vẫn được `complete` và báo rõ số SR còn `unmet`/`not_evaluable`. Lỗi technical/runtime còn tồn tại vẫn giữ run non-terminal.
 
 Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu phát hiện lỗi, hệ thống tạo sub-prompt trong `docs/02-construction/implementation/UC-001/sub-prompts/`, sửa tối thiểu và audit lại.
 
