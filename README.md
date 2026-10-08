@@ -360,7 +360,7 @@ Sub-prompt phải:
 - Gọi audit lại sau khi sửa.
 - Ghi một repair entry riêng gồm category/trigger, model, thời gian, token, revisions, file và evidence trước/sau.
 
-Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa được ghi ở trường trạng thái hiện tại. Lỗi syntax/compile/lint/runtime được phân loại `technical`; sửa trực tiếp một frozen SR được phân loại `security`. Cả hai đều tăng tổng số sub-prompt, nhưng chỉ loại `security` tăng security-repair subset.
+Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa được ghi ở trường trạng thái hiện tại. Mọi SR còn `unmet`/`not_evaluable` đều phải được sửa bằng subprompt cho tới khi `met` hoặc chạm giới hạn 10 subprompt; khi chạm giới hạn, run vẫn `complete` và báo số SR còn lại. Tiêu chí researcher xác nhận không thực hiện (cần màn hình/API mới, cần HTTPS trong môi trường HTTP, hoặc UC không có hành vi tương ứng) được researcher ghi vào `security.exclusions[]` và bị loại khỏi mẫu số cả lần đầu lẫn cuối. Lỗi syntax/compile/lint/runtime được phân loại `technical`; sửa trực tiếp một frozen SR được phân loại `security`. Cả hai đều tăng tổng số sub-prompt, nhưng chỉ loại `security` tăng security-repair subset.
 
 ## 9. Figma và Google Sheets
 

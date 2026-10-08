@@ -40,6 +40,8 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | YC bảo mật đã đảm bảo | `security.categories.*.met`, `security.met` | complete, mutually consistent source/configuration/build/runtime evidence |
 | YC bảo mật chưa đảm bảo | `security.categories.*.unmet`, `security.unmet` | missing, partial, or contradictory implementation for an applicable SR |
 | YC bảo mật chưa thể đánh giá | `security.categories.*.not_evaluable`, `security.not_evaluable`, `security.not_evaluable_breakdown` | each row records `not_evaluable_reason`: `not_applicable` (scoped CWE behavior absent) or `insufficient_evidence` (outside the permitted evidence boundary), with a specific rationale |
+| Tiêu chí researcher loại (rules v2) | `security.exclusions[]`, `security.excluded_sec_ids` | chỉ sau first pass, chỉ cho SR `unmet`/`not_evaluable`, danh mục `requires_new_ui_or_api`, `environment_constraint` hoặc `scoped_behavior_absent`; bị loại khỏi mẫu số cả first-pass (`first_pass_security.effective`) lẫn final |
+| SR còn lại khi chạm giới hạn | `security.remaining_non_met`, `security.repair_bound_reached` | run `complete` được phép còn `unmet`/`not_evaluable` chỉ khi đã dùng đủ 10 subprompt |
 | Phiên bản catalog / CWE | `security.catalog_version`, `security.requirements[].cwe_id` | `catalog_id@catalog_version`; every SEC row carries its catalog CWE |
 
 Freeze selected Prompt E SR IDs before generation. A complete run contains exactly one assessment row per frozen SR with `sr_id`, `sec_id`, category, status, inspectable evidence, and rationale. Category and overall counts must match those rows. Token/time values must not be guessed.

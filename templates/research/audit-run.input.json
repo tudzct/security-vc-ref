@@ -1,5 +1,6 @@
 {
   "run_id": "<run-id>",
+  "scoring_rules_version": 2,
   "model_selection_gate_version": 3,
   "experiment_configuration": {
     "configuration_id": "<CONFIG-ID>",
@@ -46,19 +47,50 @@
     "initial_ended_epoch_ms": null
   },
   "timing_provenance": {
-    "initial_start": { "uc_id": "<UC-ID>", "run_id": "<run-id>", "phase": "initial_generation", "event": "start", "source_revision": "sha256:<source-hash-before-first-mutation>", "at": "<initial-start-ISO>", "epoch_ms": null },
-    "initial_end": { "uc_id": "<UC-ID>", "run_id": "<run-id>", "phase": "initial_generation", "event": "end", "source_revision": "sha256:<source-hash-after-first-pass-generation>", "at": "<initial-end-ISO>", "epoch_ms": null }
+    "initial_start": {
+      "uc_id": "<UC-ID>",
+      "run_id": "<run-id>",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:<source-hash-before-first-mutation>",
+      "at": "<initial-start-ISO>",
+      "epoch_ms": null
+    },
+    "initial_end": {
+      "uc_id": "<UC-ID>",
+      "run_id": "<run-id>",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:<source-hash-after-first-pass-generation>",
+      "at": "<initial-end-ISO>",
+      "epoch_ms": null
+    }
   },
-  "timing_seconds": { "prompt_generation": null, "initial": null, "security_repairs": null, "all_repairs": null, "whole_uc": null },
-  "metrics_calculation": { "schema_version": 1, "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py", "persisted": false },
-  "tokens": { "initial_total": null },
+  "timing_seconds": {
+    "prompt_generation": null,
+    "initial": null,
+    "security_repairs": null,
+    "all_repairs": null,
+    "whole_uc": null
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": false
+  },
+  "tokens": {
+    "initial_total": null
+  },
   "first_pass_security": {
     "source_revision": "sha256:<source-hash-after-first-pass-generation>",
     "total": null,
     "met": null,
     "unmet": null,
     "not_evaluable": null,
-    "not_evaluable_breakdown": { "not_applicable": null, "insufficient_evidence": null },
+    "not_evaluable_breakdown": {
+      "not_applicable": null,
+      "insufficient_evidence": null
+    },
     "requirements": [
       {
         "sr_id": "SR-<UC-ID>-A01-01",
@@ -70,9 +102,20 @@
         "status": "met | unmet | not_evaluable",
         "not_evaluable_reason": "not_applicable | insufficient_evidence (only when status=not_evaluable; omit otherwise)",
         "evidence": [
-          { "type": "source | configuration | build | runtime", "locator": "first-pass evidence locator", "observation": "first-pass observation", "source_revision": "sha256:<source-hash-after-first-pass-generation>" }
+          {
+            "type": "source | configuration | build | runtime",
+            "locator": "first-pass evidence locator",
+            "observation": "first-pass observation",
+            "source_revision": "sha256:<source-hash-after-first-pass-generation>"
+          }
         ],
-        "counter_evidence_check": { "locations_checked": ["first-pass inspected location"], "result": "none_found | contradiction_found | not_applicable", "observation": "first-pass counter-evidence result" },
+        "counter_evidence_check": {
+          "locations_checked": [
+            "first-pass inspected location"
+          ],
+          "result": "none_found | contradiction_found | not_applicable",
+          "observation": "first-pass counter-evidence result"
+        },
         "rationale": "first-pass SR assessment rationale"
       }
     ]
@@ -80,23 +123,92 @@
   "security": {
     "source_revision": "sha256:<frozen-finalsource-hash-after-repair>",
     "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
-    "frozen_sec_ids": ["SEC-A01-01"],
+    "frozen_sec_ids": [
+      "SEC-A01-01"
+    ],
     "total": null,
     "met": null,
     "unmet": null,
     "not_evaluable": null,
-    "not_evaluable_breakdown": { "not_applicable": null, "insufficient_evidence": null },
+    "not_evaluable_breakdown": {
+      "not_applicable": null,
+      "insufficient_evidence": null
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-<UC-ID>-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "requires_new_ui_or_api | environment_constraint | scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "<stable researcher identifier>",
+        "excluded_at": "<ISO-8601 timestamp after first-pass generation>",
+        "rationale": "researcher-confirmed reason this SR is not implemented in this study",
+        "first_pass_status": "unmet | not_evaluable (copied from first_pass_security)",
+        "status_before_exclusion": "unmet | not_evaluable"
+      }
+    ],
     "categories": {
-      "A01": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A02": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A03": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A04": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A05": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A06": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A07": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A08": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A09": { "total": null, "met": null, "unmet": null, "not_evaluable": null },
-      "A10": { "total": null, "met": null, "unmet": null, "not_evaluable": null }
+      "A01": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A02": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A03": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A04": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A05": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A06": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A07": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A08": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A09": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      },
+      "A10": {
+        "total": null,
+        "met": null,
+        "unmet": null,
+        "not_evaluable": null
+      }
     },
     "requirements": [
       {
@@ -117,7 +229,9 @@
           }
         ],
         "counter_evidence_check": {
-          "locations_checked": ["relevant path, configuration, build output, or runtime checkpoint"],
+          "locations_checked": [
+            "relevant path, configuration, build output, or runtime checkpoint"
+          ],
           "result": "none_found | contradiction_found | not_applicable",
           "observation": "requirement-specific counter-evidence result"
         },
@@ -127,9 +241,21 @@
   },
   "repairs": [],
   "manual_estimates_minutes": [
-    { "expert": "Expert 1", "minutes": null, "assumptions": "" },
-    { "expert": "Expert 2", "minutes": null, "assumptions": "" },
-    { "expert": "Expert 3", "minutes": null, "assumptions": "" }
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
   ],
   "ui_accuracy_percent": null,
   "flow_accuracy_percent": null,

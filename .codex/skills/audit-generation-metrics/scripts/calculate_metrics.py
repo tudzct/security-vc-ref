@@ -30,6 +30,79 @@ REPAIR_UPPER_BOUND = 10
 REPO_ROOT = Path(__file__).resolve().parents[4]
 CATALOG_PATH = REPO_ROOT / "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json"
 NOT_EVALUABLE_REASONS = ("not_applicable", "insufficient_evidence")
+# Scoring rules v2: researcher exclusions leave the denominator; a complete run
+# may keep unmet/not_evaluable SRs only after the repair UPPER BOUND is reached.
+SCORING_RULES_VERSION = 2
+EXCLUSION_CATEGORIES = ("requires_new_ui_or_api", "environment_constraint", "scoped_behavior_absent")
+
+
+def parse_iso(value, field):
+    raw = required_text(value, field)
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"{field} must be an ISO-8601 timestamp") from None
+    if parsed.tzinfo is None:
+        raise ValueError(f"{field} must include a timezone")
+    return parsed
+
+
+def validate_exclusions(data, cwe_by_sec):
+    """Return the SEC IDs a researcher excluded after first-pass generation (rules v2)."""
+    security = data.get("security", {})
+    exclusions = security.get("exclusions", [])
+    if data.get("scoring_rules_version") != SCORING_RULES_VERSION:
+        if exclusions:
+            raise ValueError("security.exclusions requires scoring_rules_version=2")
+        return set()
+    if data.get("residual_risk_acceptances"):
+        raise ValueError("scoring_rules_version=2 replaces residual_risk_acceptances with security.exclusions")
+    if not isinstance(exclusions, list):
+        raise ValueError("security.exclusions must be an array")
+    frozen = security.get("frozen_sec_ids") or []
+    first_pass_rows = {
+        row.get("sec_id"): row for row in data.get("first_pass_security", {}).get("requirements", []) if isinstance(row, dict)
+    }
+    initial_end = data.get("timing_wall_clock", {}).get("initial_ended_at")
+    excluded = set()
+    for index, item in enumerate(exclusions):
+        field = f"security.exclusions[{index}]"
+        if not isinstance(item, dict):
+            raise ValueError(f"{field} must be an object")
+        sec_id = required_text(item.get("sec_id"), f"{field}.sec_id")
+        if sec_id in excluded or sec_id not in frozen:
+            raise ValueError(f"{field}.sec_id must be a unique frozen SEC ID")
+        if item.get("cwe_id") != cwe_by_sec.get(sec_id):
+            raise ValueError(f"{field}.cwe_id must match the canonical catalog CWE for {sec_id}")
+        required_text(item.get("sr_id"), f"{field}.sr_id")
+        if item.get("category") not in EXCLUSION_CATEGORIES:
+            raise ValueError(f"{field}.category must be one of {', '.join(EXCLUSION_CATEGORIES)}")
+        if item.get("phase") != "post_generation":
+            raise ValueError(f"{field}.phase must be post_generation; pre-generation exclusion is non-selection in the configuration")
+        required_text(item.get("researcher_id"), f"{field}.researcher_id")
+        excluded_at = parse_iso(item.get("excluded_at"), f"{field}.excluded_at")
+        if initial_end and excluded_at < parse_iso(initial_end, "timing_wall_clock.initial_ended_at"):
+            raise ValueError(f"{field}.excluded_at must follow first-pass generation")
+        required_text(item.get("rationale"), f"{field}.rationale")
+        first_pass_row = first_pass_rows.get(sec_id)
+        if first_pass_row is None or item.get("first_pass_status") != first_pass_row.get("status"):
+            raise ValueError(f"{field}.first_pass_status must preserve the frozen first-pass status")
+        if item.get("status_before_exclusion") not in {"unmet", "not_evaluable"}:
+            raise ValueError(f"{field}.status_before_exclusion must be unmet or not_evaluable; a met SR is never excluded")
+        excluded.add(sec_id)
+    security["excluded_sec_ids"] = sorted(excluded)
+    return excluded
+
+
+def effective_counts(rows, excluded):
+    kept = [row for row in rows if isinstance(row, dict) and row.get("sec_id") not in excluded]
+    counts = {"total": len(kept), "met": 0, "unmet": 0, "not_evaluable": 0}
+    for row in kept:
+        if row.get("status") in counts:
+            counts[row["status"]] += 1
+    counts["not_evaluable_breakdown"] = not_evaluable_breakdown(kept)
+    counts["acceptance_percent"] = None if not counts["total"] else round(counts["met"] / counts["total"] * 100, 2)
+    return counts
 
 
 def load_catalog_identity():
@@ -59,7 +132,7 @@ def apply_breakdown(container, rows, field):
     container["not_evaluable_breakdown"] = derived
 
 
-def validate_first_pass_security(data, repairs, cwe_by_sec):
+def validate_first_pass_security(data, repairs, cwe_by_sec, excluded=frozenset()):
     snapshot = data.get("first_pass_security")
     if snapshot is None:
         has_assessments = bool(data.get("security", {}).get("requirements"))
@@ -99,13 +172,16 @@ def validate_first_pass_security(data, repairs, cwe_by_sec):
     current_rows = data.get("security", {}).get("requirements", [])
     if isinstance(current_rows, list) and current_rows:
         current_pairs = {(row.get("sr_id"), row.get("sec_id")) for row in current_rows if isinstance(row, dict)}
-        first_pass_pairs = {(row["sr_id"], row["sec_id"]) for row in rows}
+        first_pass_pairs = {(row["sr_id"], row["sec_id"]) for row in rows if row["sec_id"] not in excluded}
         if not current_pairs.issubset(first_pass_pairs) or (data.get("run_status") == "complete" and current_pairs != first_pass_pairs):
             raise ValueError("first_pass_security SR/SEC mapping must match current security requirements")
     for key, value in {"total": len(rows), **statuses}.items():
         if type(snapshot.get(key)) is not int or snapshot.get(key) != value:
             raise ValueError(f"first_pass_security.{key} must equal frozen first-pass rows")
     apply_breakdown(snapshot, rows, "first_pass_security")
+    if data.get("scoring_rules_version") == SCORING_RULES_VERSION:
+        # The frozen rows stay untouched; the comparable first-pass result excludes researcher-excluded SRs.
+        snapshot["effective"] = effective_counts(rows, excluded)
 
 
 def validate_security_evidence(requirement, index, source_revision, status, cwe_by_sec):
@@ -378,6 +454,10 @@ def main(path_string, mode="preview"):
     catalog_version, cwe_by_sec = load_catalog_identity()
     if run_complete and security.get("catalog_version") != catalog_version:
         raise ValueError(f"security.catalog_version must be {catalog_version}")
+    rules_v2 = data.get("scoring_rules_version") == SCORING_RULES_VERSION
+    if data.get("scoring_rules_version") not in (None, SCORING_RULES_VERSION):
+        raise ValueError(f"scoring_rules_version must be {SCORING_RULES_VERSION} for new runs")
+    excluded = validate_exclusions(data, cwe_by_sec)
     source_revision = security.get("source_revision")
     if run_complete:
         source_revision = required_text(source_revision, "security.source_revision")
@@ -469,8 +549,11 @@ def main(path_string, mode="preview"):
     apply_breakdown(security, requirements, "security")
     if run_complete:
         frozen_sec_ids = security.get("frozen_sec_ids")
-        if not isinstance(frozen_sec_ids, list) or len(frozen_sec_ids) != security_total or set(frozen_sec_ids) != seen_sec_ids:
-            raise ValueError("security.requirements SEC IDs must exactly match security.frozen_sec_ids")
+        if (
+            not isinstance(frozen_sec_ids, list) or seen_sec_ids & excluded
+            or len(frozen_sec_ids) - len(excluded) != security_total or set(frozen_sec_ids) != seen_sec_ids | excluded
+        ):
+            raise ValueError("security.requirements plus security.exclusions must exactly match security.frozen_sec_ids")
         for status, count in requirement_counts.items():
             if security.get(status) != count:
                 raise ValueError(f"security.{status} must equal source-based requirement rows")
@@ -533,7 +616,16 @@ def main(path_string, mode="preview"):
         raise ValueError("repairs must be an array")
     if len(repairs) > REPAIR_UPPER_BOUND:
         raise ValueError(f"repair UPPER BOUND exceeded: at most {REPAIR_UPPER_BOUND} sub-prompts per run")
-    validate_first_pass_security(data, repairs, cwe_by_sec)
+    validate_first_pass_security(data, repairs, cwe_by_sec, excluded)
+    if rules_v2:
+        remaining = security_unmet + security_unknown if None not in (security_unmet, security_unknown) else None
+        security["repair_bound_reached"] = len(repairs) >= REPAIR_UPPER_BOUND
+        security["remaining_non_met"] = remaining
+        if run_complete and remaining and not security["repair_bound_reached"]:
+            raise ValueError(
+                "complete runs must repair every remaining unmet/not_evaluable SR, record a researcher exclusion, "
+                f"or reach the {REPAIR_UPPER_BOUND}-repair UPPER BOUND"
+            )
     allowed_repair_categories = {"technical", "security", "ui", "flow"}
     allowed_repair_triggers = {"syntax", "compile", "lint", "runtime", "sca", "security_review", "ui_review", "flow_review"}
     seen_repair_ids = set()
