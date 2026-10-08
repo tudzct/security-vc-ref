@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, Req, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -19,6 +19,7 @@ import { AccountsService } from './accounts.service';
 import { AccountListEnvelopeDto, AccountListResponseDto } from './dto/account-list-response.dto';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { CreateAccountEnvelopeDto, CreateAccountResponseDto } from './dto/create-account-response.dto';
+import { DeleteAccountEnvelopeDto, DeleteAccountResponseDto } from './dto/delete-account-response.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
 import { UpdateAccountEnvelopeDto, UpdateAccountResponseDto } from './dto/update-account-response.dto';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
@@ -75,5 +76,23 @@ export class AccountsController {
     @Body() input: UpdateAccountDto,
   ): Promise<UpdateAccountResponseDto> {
     return this.accounts.update(request.user.userId, accountId, input);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ResponseMessage('Account deleted successfully')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Delete an owned account and all of its transactions' })
+  @ApiOkResponse({ type: DeleteAccountEnvelopeDto, description: 'Account deleted successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid account identifier' })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required' })
+  @ApiForbiddenResponse({ description: 'You do not have permission to perform this operation.' })
+  @ApiNotFoundResponse({ description: 'Account not found or not owned by current user' })
+  @ApiInternalServerErrorResponse({ description: 'A system error occurred; it was not possible to delete the account and related transactions.' })
+  remove(
+    @Req() request: Request & { user: AuthenticatedPrincipal },
+    @Param('id', ParseIntPipe) accountId: number,
+  ): Promise<DeleteAccountResponseDto> {
+    return this.accounts.remove(request.user.userId, accountId);
   }
 }

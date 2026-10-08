@@ -13,6 +13,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (request.path === '/api/v1/accounts' && status === 401) {
       this.logger.warn('Account list authentication rejected');
     }
+    if (request.method === 'DELETE' && /^\/api\/v1\/accounts\/[^/]+$/.test(request.path)) {
+      this.logger.warn(`Account deletion request rejected with status ${status}`);
+    }
     if (request.path === '/api/auth/register' && this.isValidationFailure(exception)) {
       this.logger.warn('Registration request rejected by DTO validation');
     }

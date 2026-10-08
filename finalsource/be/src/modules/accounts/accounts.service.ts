@@ -10,6 +10,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Account } from '../transactions/entities/account.entity';
+import { TransactionEntity } from '../transactions/entities/transaction.entity';
 import { AccountListResponseDto } from './dto/account-list-response.dto';
 import { AccountNumberCryptoService, type ProtectedAccountNumber } from './account-number-crypto.service';
 import { CreateAccountDto } from './dto/create-account.dto';
@@ -22,6 +23,9 @@ const safeCreateSystemError = 'Unable to add account at this time. Please try ag
 const duplicateMessage = 'This account already exists in your list.';
 const forbiddenUpdateMessage = 'You do not have permission to edit this account information.';
 const safeUpdateSystemError = 'An error occurred while saving the data. Please try again later.';
+const forbiddenDeleteMessage = 'You do not have permission to perform this operation.';
+const notFoundDeleteMessage = 'Account not found or not owned by current user';
+const safeDeleteSystemError = 'A system error occurred; it was not possible to delete the account and related transactions.';
 
 function serializeBalance(value: string): number {
   const result = Number(value);
@@ -198,6 +202,52 @@ export class AccountsService {
       throw new InternalServerErrorException(safeUpdateSystemError);
     } finally {
       if (protectedNumber) clearProtectedNumber(protectedNumber);
+    }
+  }
+
+  async remove(userId: number, accountId: number): Promise<{ deleted_account_id: number }> {
+    if (!Number.isSafeInteger(accountId) || accountId <= 0) throw new BadRequestException('Invalid account identifier');
+
+    try {
+      const deletedAccountId = await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const account = await manager
+          .getRepository(Account)
+          .createQueryBuilder('account')
+          .select(['account.id', 'account.userId'])
+          .where('account.id = :accountId', { accountId })
+          .setLock('pessimistic_write')
+          .getOne();
+
+        if (!account) throw new NotFoundException(notFoundDeleteMessage);
+        if (account.userId !== userId) {
+          this.logger.warn('Account deletion rejected by ownership check');
+          throw new ForbiddenException(forbiddenDeleteMessage);
+        }
+
+        await manager
+          .createQueryBuilder()
+          .delete()
+          .from(TransactionEntity)
+          .where('account_id = :accountId', { accountId })
+          .execute();
+
+        const deletion = await manager
+          .createQueryBuilder()
+          .delete()
+          .from(Account)
+          .where('id = :accountId', { accountId })
+          .andWhere('user_id = :userId', { userId })
+          .execute();
+        if (deletion.affected !== 1) throw new Error('Account deletion did not affect exactly one row');
+        return accountId;
+      });
+
+      this.logger.log('Account and related transactions deleted for authenticated owner');
+      return { deleted_account_id: deletedAccountId };
+    } catch (error: unknown) {
+      if (error instanceof BadRequestException || error instanceof ForbiddenException || error instanceof NotFoundException) throw error;
+      this.logger.error('Account deletion failed and was rolled back');
+      throw new InternalServerErrorException(safeDeleteSystemError);
     }
   }
 }
