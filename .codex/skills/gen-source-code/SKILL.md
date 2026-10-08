@@ -13,7 +13,7 @@ Accept a coding-prompt path as the only required input, for example:
 
 1. Resolve one approved `*-coding-prompt.md` with `artifact_type: coding-prompt` and Prompts A-D only.
 2. Resolve the immutable UC, connected-source provenance, project/technical rules, schema decision and compact run activation receipt. Reject unresolved blocking functional decisions or traceability mismatches.
-3. Do not read or resolve the security resource, security-scope activation contents, selected SEC/SR IDs, security catalog projection, security audit rows or historical security findings. Do not accept any of them through chat. This is a forced RQ3 context boundary.
+3. Do not read or resolve the security resource, security-scope activation contents, selected SEC/SR IDs, security catalog projection, `docs/00-context/security/` (including `SECURITY-INVARIANTS-AUDIT-ONLY.md`), security audit rows or historical security findings. Do not accept any of them through chat. This is a forced RQ3 context boundary.
 4. Resolve the assignment only by executing `scripts/resolve_run_assignment.py <run-activation.json>`. The script validates the receipt and raw Confirmed configuration internally but emits only the selected run/model, replicate, order and audit-protocol fields. Never open, print, search or parse the raw experiment configuration with `cat`, `sed`, `jq`, `rg`, a generic script, or a file-reading tool during generation or repair.
 5. If security resource content or selected SEC/SR details become visible in phase 1, stop before further source mutation and resume from the preserved source revision in a clean context.
 

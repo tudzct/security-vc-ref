@@ -12,7 +12,7 @@ Read the approved A-D coding prompt, current non-security audit/evidence, curren
 1. Require persisted immutable first-pass generation telemetry.
 2. Require reproducible syntax, compile, lint, runtime, UI or functional-flow evidence.
 3. Require current `all_sub_prompt_count < 10`; otherwise stop the loop without source mutation.
-4. Do not read security resources, SEC/SR selections, security assessment rows, SAST/DAST findings or scanner observations.
+4. Do not read security resources, SEC/SR selections, `docs/00-context/security/` (including `SECURITY-INVARIANTS-AUDIT-ONLY.md`), security assessment rows, SAST/DAST findings or scanner observations.
 5. Ask the researcher only when the change requires a material decision about approved behavior, authorization, ownership, public API, schema, destructive migration or accepted residual risk. Ordinary bounded repairs are automatic.
 6. Require a checksum-verified run-only projection produced by `$gen-source-code`'s `scripts/resolve_run_assignment.py`; never open the raw experiment configuration to obtain repair model fields.
 7. If security resource content or selected SEC/SR details become visible in the repair context, stop before creating or executing a repair prompt and resume from the preserved source revision in a clean context.

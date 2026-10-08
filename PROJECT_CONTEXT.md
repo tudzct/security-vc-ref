@@ -52,17 +52,10 @@ Technical coding conventions and framework rules are routed by `docs/00-context/
 
 Generic database naming, type, proposal and approval rules are defined in `docs/00-context/engineering/DATABASE-SCHEMA.md`; it contains no concrete UC schema. For new runs, store the Draft and its later approval in one `docs/02-construction/implementation/<UC-ID>/schema.json`; historical proposal/decision Markdown pairs remain read-only evidence. The backend skill must proactively derive a self-contained proposal from the UC, project context, database policy, target source and documented assumptions; sample/reference source is optional and never required. Wait for explicit approval before entity/migration edits; reuse another UC's concrete decision only when the current prompt explicitly references it and the semantics remain compatible.
 
-## Trust boundaries and invariants
+## Input and provenance invariants
 
-- Browser input and client state are untrusted.
-- Authenticate protected APIs and enforce object ownership on every object lookup/mutation; never trust a client-provided user ID.
-- Select response fields explicitly. Never return password hashes or full account numbers.
-- Validate/transform DTOs globally with an allowlist and rejection of unknown fields.
-- Use parameterized TypeORM operations; constrain sorting/filter fields and pagination.
-- Store passwords only as adaptive hashes. JWT/config secrets come from validated environment variables; tokens never enter logs.
-- Use least-privilege CORS, production-safe config, dependency pinning and reviewed lockfile changes.
-- Render untrusted browser content as text; raw HTML requires sanitization and justification.
-- Define transactions and concurrency behavior for financial mutations.
+Security invariants for the generated application were moved to `docs/00-context/security/SECURITY-INVARIANTS-AUDIT-ONLY.md` (RQ3: audit/researcher reference only; coding-prompt composition, source generation and repair must not read it).
+
 - Figma and Google Sheets are connected external inputs. Access them only through installed plugins, record source provenance, and never store connector credentials in the repository.
 - Immutable UCs define behavior; checksum-valid frozen Figma datasets define the complete visual implementation target. Never edit either input or invent a business rule. Figma-backed UI generation is autonomous and has no researcher UI-mapping approval gate: AI must reconstruct every visible component/group, attach UC-defined behavior where applicable, and keep Figma-only controls visual-only without inventing navigation or APIs. When a UC-required control/state is absent from the captured frame, AI may place the smallest required control by reusing the same frame's hierarchy and design tokens, and must record that visual inference downstream. Stop only for an incomplete/invalid dataset or a material behavioral, authorization, API or schema conflict.
 - Do not create a detailed UI mapping by default. Create one only for an inference, mismatch, omission dispute or reviewer request; it is not an approval artifact or source-generation gate. Silent omission is prohibited. The React skill owns full dataset reconstruction, runtime screenshot comparison, 100% visible-node coverage and a perceptual-similarity target of `>= 0.90` in a deterministic environment.

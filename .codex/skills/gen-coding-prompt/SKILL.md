@@ -29,7 +29,7 @@ Do not ask the researcher to paste the use case or template when files are reada
 
 1. Require a Confirmed configuration and compact security-scope activation receipt.
 2. Invoke `$gen-security-coding-resource` as an isolated resource-write phase to write `docs/02-construction/security-resources/<UC-ID>-security.json` with the selected frozen SR denominator. Retain only its completion status, path and checksum; do not return its content to the prompt-composition phase.
-3. Treat that resource as post-generation audit input only. Do not read, copy, summarize, paraphrase, cite or otherwise use its requirements when composing Prompts A-D, metadata, priorities or implementation instructions.
+3. Treat that resource, the catalog and `docs/00-context/security/SECURITY-INVARIANTS-AUDIT-ONLY.md` as post-generation audit input only. Do not read, copy, summarize, paraphrase, cite or otherwise use its requirements when composing Prompts A-D, metadata, priorities or implementation instructions.
 4. Do not place a security-resource path, selected SEC/SR IDs, security totals or security-scope activation path in the coding-prompt artifact. This separation is mandatory for the RQ3 comparison.
 
 ## Generate the coding prompt
