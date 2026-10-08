@@ -466,7 +466,7 @@ finalsource/
         └── modules/      feature controller/service/entity/DTO
 ```
 
-Đây là cấu trúc đích kế thừa định hướng từ `VC-AWG-Demo_FinalCode-main`. Nội dung cụ thể được tạo dần theo các UC đã duyệt; sự tồn tại của thư mục không đồng nghĩa mọi feature đã được triển khai.
+Đây là cấu trúc đích của source nền trong `finalsource/`; repository không còn kèm source tham khảo mẫu. Nội dung cụ thể được tạo dần theo các UC đã duyệt; sự tồn tại của thư mục không đồng nghĩa mọi feature đã được triển khai.
 
 ## 13. Cấu trúc repository
 

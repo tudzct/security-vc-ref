@@ -40,7 +40,7 @@ Use `.codex/skills/build-nest-backend/references/database-schema-template.md` fo
 
 ## Approval and persistence workflow
 
-1. Inspect the UC, project context, current target entities/migrations and previously approved downstream schema decisions. The workflow must work without sample/reference source.
+1. Inspect the UC, project context, current target entities/migrations and previously approved downstream schema decisions. No sample/reference source is provided; do not use one.
 2. Reuse a concrete schema only when the current UC explicitly references that approved downstream artifact and its semantics remain compatible.
 3. For any unapproved schema behavior, derive a complete proposal and write/update the Draft `schema.json`, present it and stop.
 4. Wait for explicit human approval of that exact proposal before entity/migration edits. A general “approved” without an inspectable proposal is not schema approval.

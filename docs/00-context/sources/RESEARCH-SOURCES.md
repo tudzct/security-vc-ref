@@ -6,7 +6,6 @@
 - `resource/BUSINESS_PROMPT_TEMPLATE.docx`: external prompt-template reference. RQ3 adapts only Prompts A-D; non-security execution boundaries are shared metadata/instructions rather than an extra prompt component.
 - `resource/TrucDTT_21020414-4889_baoveee.pdf`: two-phase pipeline from use case/design/API/templates to coding prompt, then code generation and self-correction.
 - `resource/TechnicalReport.pdf`: reference use cases and Prompts A-D for the personal-finance system.
-- `resource/VC-AWG-Demo_FinalCode-main`: React/Vite and NestJS/TypeORM architecture and project rules.
 
 ## Web references (accessed 2026-08-13)
 
