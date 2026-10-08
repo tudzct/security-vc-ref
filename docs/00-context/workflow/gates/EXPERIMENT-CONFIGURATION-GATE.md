@@ -28,13 +28,13 @@ One configuration identifies a comparison group and contains:
 
 ## Logical gate 1 — security scope activation
 
-Before generating the security resource or Prompt E, validate the selected UC's `security_scope` entry. It must contain `researcher_selected` plus exact active SEC IDs from the CWE/MITRE catalog; `ai_suggested_researcher_confirmed` plus a pre-confirmation suggestion artifact and the researcher's final exact active IDs; or `all_catalog` plus all 50 active IDs (A01=7, A02=6, A03=1, A04=6, A05=5, A06=6, A07=5, A08=5, A09=3, A10=6, overall=50). Freeze the canonical JSON catalog checksum and project the decision to:
+Before generating the independent security resource, validate the selected UC's `security_scope` entry. It must contain `researcher_selected` plus exact active SEC IDs from the CWE/MITRE catalog; `ai_suggested_researcher_confirmed` plus the required pre-confirmation suggestion artifact and the exact final active SEC IDs confirmed by the researcher; or `all_catalog` plus all 50 active IDs (A01=7, A02=6, A03=1, A04=6, A05=5, A06=6, A07=5, A08=5, A09=3, A10=6, overall=50). Freeze the canonical JSON catalog checksum and project the decision to:
 
 ```text
 docs/02-construction/implementation/<UC-ID>/security-scope-activation.json
 ```
 
-The receipt records `configuration_artifact` and `configuration_checksum`. Prompt generation remains blocked until it exists; resolve actual scope fields from the configuration. Security-tool policy or approval is never a prompt-generation gate.
+The receipt records `configuration_artifact` and `configuration_checksum`. Coding-prompt generation remains blocked until it exists, but the resolved security scope/resource must not appear in the A-D coding prompt or source-generation/repair context. Security-tool policy or approval is never a prompt-generation gate.
 
 ## Logical gate 2 — run activation
 

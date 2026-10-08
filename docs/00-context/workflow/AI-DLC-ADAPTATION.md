@@ -9,24 +9,25 @@ Quy trình nghiên cứu chỉ giữ bốn bước:
 ```text
 1. USE CASE
    ↓
-2. SECURITY CODING PROMPT
+2. CODING PROMPT
    - gate chọn điểm: researcher_selected, ai_suggested_researcher_confirmed hoặc all_catalog
    - Prompts A-D: chức năng, giao diện, luồng và xử lý lỗi
-   - Prompt E: Security Requirements
-   - Prompt F: ngữ cảnh triển khai
+   - chỉ Prompts A-D
+   - security resource được đóng băng riêng và không đi vào context sinh source
    ↓ nhà nghiên cứu xem và phê duyệt
 3. SOURCE CODE
    - kích hoạt run/model bắt buộc trước khi sửa source
    - finalsource/fe
    - finalsource/be
    ↓
-4. AUDIT VÀ SỬA LỖI
+4. SỬA LỖI VÀ ĐO LƯỜNG
    - đo kết quả lần sinh đầu
-   - tạo sub-prompt khi có lỗi
-   - sửa tối thiểu và audit lại
+   - AI tự soạn và lưu chính xác repair prompt khi có lỗi technical/UI/flow
+   - tối đa 10 repair; sau đó đóng vòng sửa
+   - đánh giá security resource độc lập trên final source, không kích hoạt repair
 ```
 
-Unified experiment configuration nằm phía trên quy trình và được nhập một lần. Logical gate 1 chỉ kích hoạt security scope để tạo Prompt E; logical gate 2 chỉ kích hoạt một `run_id` sau khi prompt/schema đã được duyệt. Không có source mutation giữa hai mốc này.
+Unified experiment configuration nằm phía trên quy trình và được nhập một lần. Logical gate 1 đóng băng security resource làm mẫu số đo hậu kỳ; logical gate 2 kích hoạt một `run_id` sau khi coding prompt/schema đã được duyệt. Security resource không được đưa vào context sinh hoặc sửa source.
 
 ## Bốn thành phần cốt lõi
 
@@ -34,25 +35,23 @@ Unified experiment configuration nằm phía trên quy trình và được nhậ
 
 Use case mô tả chức năng cần xây dựng: actor, điều kiện, luồng chính/ngoại lệ, input/output và acceptance criteria từ baseline TechnicalReport. Nhà nghiên cứu chỉ cần cung cấp file `uc-*.md`; không cần tự điền `BUSINESS_PROMPT_TEMPLATE` tham khảo.
 
-### 2. Security coding prompt - đặc tả cho AI sinh code
+### 2. Coding prompt - đặc tả cho AI sinh code
 
-`$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết. Trước khi sinh security resource, researcher chọn trực tiếp, dùng toàn catalog, hoặc yêu cầu AI tạo proposal theo baseline rồi xác nhận danh sách cuối. Sau đó skill sinh security resource và prompt A-F.
-
-Skill lưu thời gian sinh prompt từ lúc mọi input/gate để tạo Draft đã sẵn sàng và AI bắt đầu thực hiện, đến lúc Draft hoàn chỉnh được ghi xuống artifact để researcher xác nhận. Phép đo dùng cặp system timestamp ISO/epoch và chênh lệch epoch như source generation/sub-prompt; không bao gồm thời gian chờ input hoặc thời gian researcher review/phê duyệt.
+`$gen-coding-prompt <use-case.md>` tự đọc use case, project context, Google Sheets và Figma khi có liên kết. Skill đóng băng security resource theo lựa chọn `researcher_selected`, `ai_suggested_researcher_confirmed` hoặc `all_catalog`; với mode AI-suggested, chỉ danh sách SEC cuối cùng do researcher xác nhận mới được dùng. Coding prompt chỉ có A-D và không chứa đường dẫn, ID hay nội dung của resource đó.
 
 ### 3. Source code - kết quả sinh mã
 
-Sau khi nhà nghiên cứu xem và đặt prompt ở trạng thái `Approved`, `$gen-source-code <security-coding-prompt.md>` tự đọc toàn bộ artifact liên quan và sinh code vào `finalsource/`. Nhà nghiên cứu không paste prompt vào chat.
+Sau khi researcher đặt coding prompt ở trạng thái `Approved`, `$gen-source-code <coding-prompt.md>` sinh code vào `finalsource/` mà không đọc security resource. Researcher không paste prompt vào chat.
 
-### 4. Audit và bug-fixing sub-prompt - vòng lặp hiệu chỉnh
+### 4. Repair và security measurement độc lập
 
-`$audit-generation-metrics` lưu telemetry sinh code, thời gian, token, UI accuracy, flow accuracy, độ phức tạp UC, từng repair iteration và đúng một source-based assessment cho mỗi frozen Prompt E SR. Trước repair đầu tiên, audit đóng băng `first_pass_security` gồm bằng chứng/trạng thái từng SR và tổng `met`, `unmet`, `not_evaluable`; các audit sau chỉ cập nhật kết quả hiện tại trong `security`. Khi có lỗi có bằng chứng từ generation audit, hệ thống gọi `$bug-fixing-sub-prompt`, sửa tối thiểu rồi ghi telemetry và assessment lại. UPPER BOUND là 10 lần chạy sub-prompt cho mỗi run, tính chung mọi loại repair; lỗi còn lại sau lượt thứ 10 giữ run non-terminal để researcher xem xét. Không tạo business-correctness metrics.
+Hệ thống lưu first-pass telemetry, rồi tự gọi `$bug-fixing-sub-prompt` cho lỗi technical/UI/flow có bằng chứng. Mỗi lần lưu nguyên văn prompt do AI tự soạn và cùng chia sẻ giới hạn tối đa 10 lần. Khi vòng sửa đã đóng, `$audit-generation-metrics` mới được đọc security resource để gán `met`, `unmet` hoặc `not_evaluable` cho final source theo `scoring_contract` của catalog CWE/MITRE (giống thực nghiệm chính, không có researcher exclusions). Kết quả này chỉ phục vụ đo lường, không được kích hoạt repair. Không tạo business-correctness metrics.
 
 ## Các điểm nhà nghiên cứu cần quyết định
 
 1. Xác nhận unified experiment configuration; security scope được kích hoạt trước khi sinh security resource.
-2. Phê duyệt security coding prompt trước khi sinh source code.
-3. Quyết định khi yêu cầu còn mơ hồ hoặc việc sửa lỗi phải thay đổi nghiệp vụ, API, schema hay chính sách bảo mật.
+2. Phê duyệt coding prompt A-D trước khi sinh source code.
+3. Quyết định khi yêu cầu còn mơ hồ hoặc repair phải thay đổi nghiệp vụ, authorization/ownership, public API, schema, destructive migration hay accepted residual risk; repair thông thường không cần duyệt.
 4. Kích hoạt cấu hình model/replicate/run order đầy đủ của đúng run trước khi sinh source. Các assignment có thể được nhập một lần từ đầu nhưng chỉ run đang kích hoạt mới được phép sửa source.
 
 ## Những phần không sử dụng trong nghiên cứu

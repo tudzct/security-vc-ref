@@ -1,26 +1,29 @@
 ---
-artifact_type: security-coding-prompt
+artifact_type: coding-prompt
 status: Draft | Approved
 uc_id: <UC-ID>
 uc_name: <Use case name>
 source_use_case: docs/01-inception/use-cases/<use-case-file>.md
-security_resource: docs/02-construction/security-resources/<UC-ID>-security.json
-security_point_selection_mode: researcher_selected | ai_suggested_researcher_confirmed | all_catalog
-security_scope_activation: docs/02-construction/implementation/<UC-ID>/security-scope-activation.json
 experiment_configuration_artifact: docs/05-experiments/configurations/<CONFIG-ID>.json
 experiment_configuration_checksum: sha256:<checksum>
-generated_at: <same value as prompt_generation_ended_at>
+generated_at: <ISO-8601 timestamp>
 prompt_generation_timing_method: system_timestamp_delta
-prompt_generation_started_at: <timezone-qualified ISO-8601 timestamp captured automatically after all Draft inputs are ready>
+prompt_generation_started_at: <automatic ISO-8601 timestamp with timezone>
 prompt_generation_started_epoch_ms: <Unix epoch milliseconds>
-prompt_generation_ended_at: <timezone-qualified ISO-8601 timestamp captured automatically after the Draft is persisted and before researcher confirmation>
+prompt_generation_ended_at: <automatic ISO-8601 timestamp with timezone>
 prompt_generation_ended_epoch_ms: <Unix epoch milliseconds>
 prompt_generation_duration_seconds: <(ended_epoch_ms - started_epoch_ms) / 1000>
 figma_source: <file/frame/node or not-applicable>
 google_sheets_source: <spreadsheet/tab/range or not-applicable>
+generation_output_root: finalsource/
+functional_tests_allowed: false
 ---
 
-# <UC-ID> Security Coding Prompt - <Use case name>
+# <UC-ID> Coding Prompt - <Use case name>
+
+## Generation boundaries
+
+Use the approved TechnicalReport-derived use case, project rules, database schema, connected-source provenance and existing source conventions. Generate source code only under `finalsource/`. Do not create or run functional tests or test cases. Preserve approved behavior, HTTP status, business fields and safe messages, do not add unrelated behavior, and capture generation/repair telemetry plus the final source hash through the parent workflow.
 
 ## Prompt A: Backend API
 
@@ -28,7 +31,7 @@ google_sheets_source: <spreadsheet/tab/range or not-applicable>
 
 Create the `[HTTP METHOD] [API PATH]` endpoint in `[BACKEND ENTRY POINT]`.
 
-This endpoint MUST be `[PUBLIC / PROTECTED]`. If protected, use `[AUTHENTICATION MECHANISM]`.
+This endpoint MUST be `[PUBLIC / PROTECTED]`. If protected, use `[AUTHENTICATION MECHANISM EXPLICITLY REQUIRED BY THE UC OR EXISTING BASELINE]`.
 
 **REQUEST FORMAT:**
 
@@ -36,7 +39,7 @@ This endpoint MUST be `[PUBLIC / PROTECTED]`. If protected, use `[AUTHENTICATION
 
 Implement the main logic in `[BUSINESS LOGIC LOCATION]`.
 
-Implement the backend flow for `[USE CASE / API ID]`. Enforce all backend and database Security Requirements in Prompt E. Follow existing architecture; do not add layers, dependencies, schema changes or unrelated behavior unless explicitly required.
+Implement the backend flow for `[USE CASE / API ID]`. Follow existing architecture; do not add layers, dependencies, schema changes or unrelated behavior unless explicitly required.
 
 **DOMAIN SUCCESS PAYLOAD FROM UC:** `[RAW UC SUCCESS OBJECT / PAYLOAD]`
 
@@ -44,7 +47,7 @@ Implement the backend flow for `[USE CASE / API ID]`. Enforce all backend and da
 
 **ERROR HANDLING:** If `[ERROR CONDITION]`, throw `[ERROR TYPE / HTTP STATUS]` with the UC's safe message. Let the centralized filter produce `{ "success": false, "statusCode": [STATUS], "message": "[SAFE MESSAGE]", "timestamp": "...", "path": "..." }`. Do not bypass the global interceptor/filter to imitate a raw UC example.
 
-Handle only applicable ownership, transaction, concurrency, idempotency, date/timezone and monetary rules already defined by the use case/project.
+Handle only ownership, transaction, concurrency, idempotency, date/timezone and monetary behavior already defined by the use case or existing approved baseline.
 
 ## Prompt B: Frontend UI
 
@@ -80,57 +83,6 @@ Refine `[FUNCTION NAME]` in `[COMPONENT NAME]`.
 
 - Loading: disable `[CONTROLS]`, show `[INDICATOR]`, prevent duplicate submissions.
 - API error: for `[STATUS / CONDITION]`, display `[SAFE MESSAGE]` at `[LOCATION]`.
-- Client validation: enforce only client-applicable requirements explicitly defined by the use case or Prompt E; backend remains authoritative.
+- Client validation: enforce only client-applicable requirements explicitly defined by the use case or existing approved baseline; backend remains authoritative for server behavior.
 
 Do not call the API on invalid client input. Do not add validation or behavior not supported by source requirements.
-
-## Prompt E: Security Requirements
-
-**Objective:** Apply the approved security coding resource as the single source of truth for security controls for `[USE CASE / API ID]`.
-
-Generate this section with `.codex/skills/gen-security-coding-resource/scripts/render_prompt_e.py` and insert the catalog projection verbatim. Every selected SR field must be copied from `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` (CWE + MITRE Potential Mitigations). Do not paraphrase, translate, contextualize, shorten or extend catalog content.
-
-### Security Requirement: `[CWE-ID CWE name]`
-
-**Requirement ID:** `[SR-<UC>-<CATEGORY>-<NN>]`
-
-**SEC ID:** `[exact catalog value]`
-
-**OWASP category:** `[exact owasp + owasp_category_name]`
-
-**CWE:** `[exact cwe_id cwe_name (cwe_url)]`
-
-**Security point:** `1`
-
-**Weakness to prevent (MITRE description):** `[exact cwe_description]`
-
-**Static-review scope (study):** `[exact static_review_scope]`
-
-**Preferred mitigation (`[preferred_mitigation.reference]`):** `[exact preferred_mitigation.text]`
-
-**MITRE Potential Mitigations in implementable phases:** `[every potential_mitigations entry with prompt_e_included=true, phases plus verbatim text]`
-
-Prompt E is limited to the frozen A01–A10 CWE records selected from the canonical JSON and ends with the MITRE copyright/license line emitted by the renderer. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Implement the preferred mitigation or an equivalent listed alternative for every relevant path of the scoped behavior; never invent a behavior merely to make a CWE applicable. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
-
-## Prompt F: Implementation Context
-
-Use Prompts A-E together with:
-
-- `[AGENTS / PROJECT RULES FILE]`
-- `[PROJECT_CONTEXT FILE]`
-- `[DATABASE SUMMARY FILE]`
-- `[USE CASE / API SPECIFICATION]`
-- `[SECURITY CODING RESOURCE]`
-- `[FIGMA LINK / SELECTION ID]`
-
-External source provenance: `[Google spreadsheet ID/tab/gid/range/retrieval time; Figma file/frame/node/retrieval time]`.
-
-Priority:
-
-1. Approved TechnicalReport-derived use-case behavior, HTTP status, business fields and safe messages, automatically mapped to the project-wide response envelopes
-2. Prompt E Security Requirements
-3. Project rules and database schema
-4. Figma design
-5. Existing source-code conventions
-
-Generate source code only. Do not create or run functional tests or test cases. Preserve the TechnicalReport-derived behavior, do not introduce new behavior, and do not modify unrelated files. Capture generation/repair telemetry through `$audit-generation-metrics`, finish the repair loop, and record the frozen final source hash.

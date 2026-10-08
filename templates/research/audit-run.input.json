@@ -1,6 +1,6 @@
 {
   "run_id": "<run-id>",
-  "scoring_rules_version": 2,
+  "run_status": "in_progress | repair_required | blocked | complete",
   "model_selection_gate_version": 3,
   "experiment_configuration": {
     "configuration_id": "<CONFIG-ID>",
@@ -81,45 +81,6 @@
   "tokens": {
     "initial_total": null
   },
-  "first_pass_security": {
-    "source_revision": "sha256:<source-hash-after-first-pass-generation>",
-    "total": null,
-    "met": null,
-    "unmet": null,
-    "not_evaluable": null,
-    "not_evaluable_breakdown": {
-      "not_applicable": null,
-      "insufficient_evidence": null
-    },
-    "requirements": [
-      {
-        "sr_id": "SR-<UC-ID>-A01-01",
-        "sec_id": "SEC-A01-01",
-        "cwe_id": "CWE-862",
-        "category": "A01",
-        "applicability": "applicable | not_applicable | indeterminate",
-        "applicability_basis": "first-pass UC-specific applicability evidence",
-        "status": "met | unmet | not_evaluable",
-        "not_evaluable_reason": "not_applicable | insufficient_evidence (only when status=not_evaluable; omit otherwise)",
-        "evidence": [
-          {
-            "type": "source | configuration | build | runtime",
-            "locator": "first-pass evidence locator",
-            "observation": "first-pass observation",
-            "source_revision": "sha256:<source-hash-after-first-pass-generation>"
-          }
-        ],
-        "counter_evidence_check": {
-          "locations_checked": [
-            "first-pass inspected location"
-          ],
-          "result": "none_found | contradiction_found | not_applicable",
-          "observation": "first-pass counter-evidence result"
-        },
-        "rationale": "first-pass SR assessment rationale"
-      }
-    ]
-  },
   "security": {
     "source_revision": "sha256:<frozen-finalsource-hash-after-repair>",
     "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
@@ -134,20 +95,6 @@
       "not_applicable": null,
       "insufficient_evidence": null
     },
-    "exclusions": [
-      {
-        "sr_id": "SR-<UC-ID>-A04-04",
-        "sec_id": "SEC-A04-04",
-        "cwe_id": "CWE-523",
-        "category": "requires_new_ui_or_api | environment_constraint | scoped_behavior_absent",
-        "phase": "post_generation",
-        "researcher_id": "<stable researcher identifier>",
-        "excluded_at": "<ISO-8601 timestamp after first-pass generation>",
-        "rationale": "researcher-confirmed reason this SR is not implemented in this study",
-        "first_pass_status": "unmet | not_evaluable (copied from first_pass_security)",
-        "status_before_exclusion": "unmet | not_evaluable"
-      }
-    ],
     "categories": {
       "A01": {
         "total": null,
@@ -259,6 +206,9 @@
   ],
   "ui_accuracy_percent": null,
   "flow_accuracy_percent": null,
+  "final_source_hash": "sha256:<frozen-finalsource-hash-after-repair-and-before-security-assessment>",
+  "all_sub_prompt_count": 0,
+  "security_repair_sub_prompt_count": 0,
   "complexity": {
     "components": {
       "actors": 0,

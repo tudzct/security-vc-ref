@@ -2,8 +2,8 @@
 
 ## Local materials
 
-- `resource/Draft paper_VibeCoding-security.docx`: research questions, focus on OWASP A01/A02/A03, Prompt E, repair sub-prompts and experiment metrics.
-- `resource/BUSINESS_PROMPT_TEMPLATE.docx`: external business-focused prompt-template reference. Only its general A-D/F structure is adapted; its Business Rules Compliance prompt is excluded and replaced by the study's Security Requirements Prompt E.
+- `resource/Draft paper_VibeCoding-security.docx`: research questions, OWASP focus, repair behavior and experiment metrics; RQ3 deliberately ablates security content from generation prompts.
+- `resource/BUSINESS_PROMPT_TEMPLATE.docx`: external prompt-template reference. RQ3 adapts only Prompts A-D; non-security execution boundaries are shared metadata/instructions rather than an extra prompt component.
 - `resource/TrucDTT_21020414-4889_baoveee.pdf`: two-phase pipeline from use case/design/API/templates to coding prompt, then code generation and self-correction.
 - `resource/TechnicalReport.pdf`: reference use cases and Prompts A-D for the personal-finance system.
 - `resource/VC-AWG-Demo_FinalCode-main`: React/Vite and NestJS/TypeORM architecture and project rules.
@@ -18,7 +18,7 @@
 - AWS Labs, [AI-DLC workflows](https://github.com/awslabs/aidlc-workflows): current upstream workflow repository referenced by AWS samples.
 - AWS Samples, [AI-DLC Lite](https://github.com/aws-samples/sample-aidlc-lite): three phases, approval gates, audit logging and state tracking; useful for proportional ceremony.
 
-AI-DLC web references provide background only. For this research product, the executable workflow intentionally retains: use case → security coding prompt → source code → audit/repair. Enterprise role separation, PRD/TAR documents, extensive guard gates and a standalone Operations phase are not runtime requirements. No company-internal AI-DLC material is included in this repository.
+AI-DLC web references provide background only. The executable RQ3 workflow is: use case → A-D coding prompt plus isolated security denominator → source and bounded non-security repair → independent post-generation security measurement. Enterprise role separation, PRD/TAR documents, extensive guard gates and a standalone Operations phase are not runtime requirements.
 
 ## Official technical-stack references
 

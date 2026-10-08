@@ -6,7 +6,7 @@ Các UC baseline trong `docs/01-inception/use-cases/` phải giữ nguyên nội
 
 16 file UC chính `uc-*.md` là **read-only/immutable research context**. Mọi skill chỉ được đọc. Không sửa, format, rename, move hoặc delete; nếu phát hiện sai khác thì báo cho người nghiên cứu. Ambiguity, nội dung chuẩn hóa và security intervention chỉ được ghi vào artifact downstream.
 
-## Bước 2 - Sinh security coding prompt
+## Bước 2 - Đóng băng security resource và sinh coding prompt A-D
 
 ```text
 $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
@@ -29,9 +29,11 @@ docs/02-construction/implementation/UC-001/security-scope-activation.json
 docs/02-construction/security-resources/UC-001-security.json
 ```
 
-Receipt phải được sinh từ `templates/research/security-scope-activation.template.json`. Security resource và Prompt E chỉ dùng UC, security scope đã chọn và catalog CWE/MITRE (mô tả CWE, phạm vi đối chiếu tĩnh, Potential Mitigations nguyên văn).
+Receipt phải được sinh từ `templates/research/security-scope-activation.template.json`. Security resource là mẫu số đo hậu kỳ độc lập và tuyệt đối không được đưa vào coding prompt, source-generation context hoặc repair context.
 
-Thời gian sinh security coding prompt được đo tự động theo cùng phương pháp `system_timestamp_delta` của source generation và repair sub-prompt. Mốc bắt đầu được chụp sau khi AI đã nhận đủ mọi input và gate cần thiết để tạo Draft, ngay trước khi bắt đầu công việc sinh prompt. Mốc kết thúc được chụp ngay sau khi toàn bộ Draft đã được ghi xuống artifact và trước khi đưa cho researcher xác nhận. Lưu cả ISO-8601 có timezone, Unix epoch milliseconds và số giây chênh lệch trong frontmatter của security-coding-prompt. Không nhập tay, ước lượng, tái sử dụng hoặc backfill timestamp; không tính thời gian chờ input, chờ quyết định hay thời gian researcher review/phê duyệt.
+Coding prompt được lưu tại `docs/02-construction/coding-prompts/<UC-ID>-coding-prompt.md`, chỉ chứa Prompts A-D và các instruction chung không liên quan bảo mật.
+
+Thời gian sinh coding prompt A–D được đo tự động theo cùng phương pháp `system_timestamp_delta` của source generation và repair sub-prompt. Mốc bắt đầu được chụp sau khi security resource đã được đóng băng và AI đã nhận đủ mọi input và gate cần thiết để tạo Draft, ngay trước khi bắt đầu công việc sinh prompt. Mốc kết thúc được chụp ngay sau khi toàn bộ Draft đã được ghi xuống artifact và trước khi đưa cho researcher xác nhận. Lưu cả ISO-8601 có timezone, Unix epoch milliseconds và số giây chênh lệch trong frontmatter của `<UC-ID>-coding-prompt.md`; thời gian này được cộng vào `whole_uc`. Không nhập tay, ước lượng, tái sử dụng hoặc backfill timestamp; không tính thời gian chờ input, chờ quyết định hay thời gian researcher review/phê duyệt.
 
 ### Quy tắc chuẩn hóa response đã phê duyệt
 
@@ -48,18 +50,16 @@ Thời gian sinh security coding prompt được đo tự động theo cùng ph�
 Trước khi sinh source, Codex kích hoạt đúng một run bằng `runs/<RUN-ID>/run-activation.json`. Receipt chỉ giữ configuration checksum; assignment được resolve từ Confirmed configuration. Thiếu hoặc sai receipt thì dừng.
 
 ```text
-$gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+$gen-source-code docs/02-construction/coding-prompts/UC-001-coding-prompt.md
 ```
 
 Code được lưu trong `finalsource/fe` và `finalsource/be`. Skill tự chọn coding convention phù hợp; không cần paste prompt vào chat.
 
 ## Bước 4 - Xem audit
 
-Trước `repair-001`, audit ghi snapshot bất biến `first_pass_security`: source revision first pass, trạng thái từng SR và tổng `met`, `unmet`, `not_evaluable`. Sau mỗi repair, chỉ kết quả hiện tại/cuối trong `security` được cập nhật; snapshot first pass không thay đổi. Giới hạn **UPPER BOUND = 10** lần chạy bug-fixing sub-prompt trên mỗi run, tính chung technical, security, UI và flow. Mọi SR còn `unmet` hoặc `not_evaluable` đều là mục tiêu của subprompt. Tiêu chí mà researcher xác nhận không thực hiện (cần màn hình/API mới ngoài UC, cần hạ tầng như HTTPS mà môi trường dev không có, hoặc UC không có hành vi tương ứng) được researcher loại bằng `security.exclusions[]` và bị bỏ khỏi mẫu số cả first-pass lẫn final; AI không tự loại. Khi đạt 10 subprompt, không chạy lượt thứ 11; run vẫn được `complete` và báo rõ số SR còn `unmet`/`not_evaluable`. Lỗi technical/runtime còn tồn tại vẫn giữ run non-terminal.
+Metrics được tạo tự động trong `docs/05-experiments/UC-001/`. Với lỗi technical/UI/flow có bằng chứng, AI tự soạn prompt tự do, lưu nguyên văn tại `docs/02-construction/implementation/UC-001/sub-prompts/repair-NNN.md`, sửa tối thiểu và ghi telemetry. Toàn run có tối đa 10 repair; security resource và security findings không được dùng để chọn repair. Sau khi vòng sửa đóng, audit độc lập chấm từng SR theo `scoring_contract` của catalog CWE/MITRE (ghi `cwe_id`, `not_evaluable_reason`, evidence có cấu trúc); không có researcher exclusions và kết quả không mở lại vòng sửa.
 
-Audit được tạo tự động trong `docs/05-experiments/UC-001/`. Nếu phát hiện lỗi, hệ thống tạo sub-prompt trong `docs/02-construction/implementation/UC-001/sub-prompts/`, sửa tối thiểu và audit lại.
-
-Sau khi có initial metrics và ghi nhận mọi repair, audit phải gán đúng một kết quả source-based `met`, `unmet` hoặc `not_evaluable` cho từng SR đã đóng băng, kèm bằng chứng source/configuration/build/runtime và rationale. Mọi UC sinh FE/BE phải qua cổng runtime Docker: rebuild image từ source hiện tại, start stack, xác minh riêng container/healthcheck/reachability, rồi smoke-check trigger, main flow, success và exception theo UC mà không tạo test case. Assessment thiếu, image cũ, migration chưa áp dụng, runtime prerequisite còn thiếu hoặc flow chưa có bằng chứng làm run ở trạng thái non-terminal; lỗi có bằng chứng quay lại repair bằng sub-prompt mới. Chỉ sau khi assessment đầy đủ và runtime gate đạt mới đóng băng hash `finalsource/` và finalize canonical audit JSON. Markdown được tạo bằng `$render-experiment-report` khi researcher/reviewer yêu cầu, không phải completion evidence.
+Sau khi repair loop đã đóng và runtime gate đạt, audit độc lập mới gán đúng một kết quả `met`, `unmet` hoặc `not_evaluable` cho từng SR đã đóng băng, kèm bằng chứng final source/configuration/build/runtime và rationale. Kết quả security không được sửa source hay mở lại repair. Mọi UC sinh FE/BE vẫn phải rebuild Docker từ source hiện tại, xác minh container/healthcheck/reachability và smoke-check trigger, main flow, success, exception mà không tạo test case. Sau đó đóng băng hash `finalsource/` và finalize canonical JSON. Markdown chỉ render theo yêu cầu.
 
 UC bất biến quyết định hành vi; checksum-valid frozen Figma dataset quyết định toàn bộ hình thức UI. Không có researcher UI-mapping gate. Codex tự reconstruct toàn bộ component tree/assets/hierarchy; node có hành vi trong UC là functional, node chỉ có trong Figma vẫn phải render nhưng không được tự phát minh navigation/API. Nếu UC yêu cầu control/state không có trong frame, Codex được tự đặt control tối thiểu bằng hierarchy/design tokens gần nhất và ghi rõ visual inference downstream; chỉ dừng khi dataset thiếu/hỏng hoặc có xung đột nghiệp vụ, authorization, API hay schema.
 

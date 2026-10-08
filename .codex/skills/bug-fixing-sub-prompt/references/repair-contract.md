@@ -44,21 +44,22 @@ Measure every sub-prompt with a separate automatic system timestamp pair bound t
 ## Categories and triggers
 
 - `technical`: syntax, type-check, compile, lint, startup, dependency/build integration or other execution-enabling defect.
-- `security`: directly repairs a frozen, non-excluded SR whose current status is `unmet` or `not_evaluable`/`insufficient_evidence`; `requirement_ids` must contain at least one `SR-` ID. Apply the SR's preferred mitigation or a listed MITRE alternative, or make an existing control inspectable. Never invent a scoped behavior for a `not_applicable` SR; ask the researcher whether to exclude it as `scoped_behavior_absent`.
-- `ui`: inspected design/accessibility mismatch without a direct SR repair objective.
-- `flow`: approved functional-flow mismatch without a direct SR repair objective.
+- `ui`: inspected design/accessibility mismatch.
+- `flow`: approved functional-flow mismatch.
 
-Allowed triggers are `syntax`, `compile`, `lint`, `runtime`, `sca`, `security_review`, `ui_review` and `flow_review`.
+Allowed triggers are `syntax`, `compile`, `lint`, `runtime`, `ui_review` and `flow_review`.
+
+Security resources, SR assessment rows, SAST/DAST findings and scanner observations are excluded from repair selection. Category `security` and triggers `sca`/`security_review` are prohibited in RQ3.
 
 If one defect spans categories, select the category of the stated repair objective and list all affected IDs. Do not duplicate one invocation as multiple repair entries.
 
 ## Audit invariants
 
-- Persist first-pass audit before `repair-001`.
-- Freeze `first_pass_security` before `repair-001`; later audits update only the current/final `security` results. The first-pass source revision, evidence-backed per-SR assessments and `met`/`unmet`/`not_evaluable` counts remain unchanged.
-- The UPPER BOUND is 10 total repair invocations per run, including technical, security, UI and flow. Do not create an eleventh repair artifact or execute an eleventh repair; report remaining defects as unresolved. Remaining security SRs are reported in the completed run (scoring rules v2); a technical/runtime blocker still keeps the run non-terminal.
-- The generation run ends only after repair evidence is reflected in the affected source-based SR assessments and the final source hash is frozen.
+- Persist first-pass non-security telemetry/evidence before `repair-001`.
+- Persist the exact free-form AI-authored repair prompt at `sub_prompt_path`; no repair template is used.
+- The repair loop closes before the isolated source-based SR assessment begins.
 - Append current status and evidence; never rescore history.
 - Count every repair entry in total sub-prompts, time and tokens.
 - Preserve each repair's own raw endpoint pairs and duration; aggregate durations are derived and never replace per-repair values.
-- Count only category `security` in the security-repair subset.
+- Enforce at most 10 repair records per generation run; never create `repair-011`.
+- Retain `security_repair_sub_prompt_count` as `0` for schema compatibility.

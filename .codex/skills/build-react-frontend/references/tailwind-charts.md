@@ -12,7 +12,7 @@
 
 - Keep chart data typed and transform it outside JSX. Use stable `dataKey` values matching the typed view model.
 - Wrap responsive charts in `ResponsiveContainer` whose parent has a defined usable size.
-- Provide axis/legend/unit labels and safe tooltip formatters. Do not expose raw sensitive data in tooltips.
+- Provide axis/legend/unit labels and tooltip formatters consistent with the approved display contract.
 - Preserve the accessibility layer and provide a text summary/table when the visualization alone cannot convey the result accessibly.
 - Format currency/date consistently with project utilities; never rely on floating-point display defaults for financial values.
 
@@ -21,4 +21,3 @@ Official basis:
 - https://tailwindcss.com/docs/responsive-design
 - https://recharts.github.io/en-US/api/ResponsiveContainer/
 - https://recharts.github.io/en-US/api/PieChart/
-

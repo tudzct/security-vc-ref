@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Validate and calculate deterministic use-case generation audit metrics."""
+"""Validate and calculate deterministic RQ3 generation audit metrics.
+
+RQ3 isolates the security resource: source generation and every repair are
+security-blind, and the frozen SRs are assessed once, after the repair loop closes.
+"""
 
 import argparse
 import json
@@ -30,79 +34,18 @@ REPAIR_UPPER_BOUND = 10
 REPO_ROOT = Path(__file__).resolve().parents[4]
 CATALOG_PATH = REPO_ROOT / "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json"
 NOT_EVALUABLE_REASONS = ("not_applicable", "insufficient_evidence")
-# Scoring rules v2: researcher exclusions leave the denominator; a complete run
-# may keep unmet/not_evaluable SRs only after the repair UPPER BOUND is reached.
-SCORING_RULES_VERSION = 2
-EXCLUSION_CATEGORIES = ("requires_new_ui_or_api", "environment_constraint", "scoped_behavior_absent")
+RQ3_FORBIDDEN_FIELDS = ("first_pass_security", "scoring_rules_version", "residual_risk_acceptances")
+RQ3_REPAIR_CATEGORIES = {"technical", "ui", "flow"}
+RQ3_REPAIR_TRIGGERS = {"syntax", "compile", "lint", "runtime", "ui_review", "flow_review"}
 
 
-def parse_iso(value, field):
-    raw = required_text(value, field)
-    try:
-        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-    except ValueError:
-        raise ValueError(f"{field} must be an ISO-8601 timestamp") from None
-    if parsed.tzinfo is None:
-        raise ValueError(f"{field} must include a timezone")
-    return parsed
-
-
-def validate_exclusions(data, cwe_by_sec):
-    """Return the SEC IDs a researcher excluded after first-pass generation (rules v2)."""
-    security = data.get("security", {})
-    exclusions = security.get("exclusions", [])
-    if data.get("scoring_rules_version") != SCORING_RULES_VERSION:
-        if exclusions:
-            raise ValueError("security.exclusions requires scoring_rules_version=2")
-        return set()
-    if data.get("residual_risk_acceptances"):
-        raise ValueError("scoring_rules_version=2 replaces residual_risk_acceptances with security.exclusions")
-    if not isinstance(exclusions, list):
-        raise ValueError("security.exclusions must be an array")
-    frozen = security.get("frozen_sec_ids") or []
-    first_pass_rows = {
-        row.get("sec_id"): row for row in data.get("first_pass_security", {}).get("requirements", []) if isinstance(row, dict)
-    }
-    initial_end = data.get("timing_wall_clock", {}).get("initial_ended_at")
-    excluded = set()
-    for index, item in enumerate(exclusions):
-        field = f"security.exclusions[{index}]"
-        if not isinstance(item, dict):
-            raise ValueError(f"{field} must be an object")
-        sec_id = required_text(item.get("sec_id"), f"{field}.sec_id")
-        if sec_id in excluded or sec_id not in frozen:
-            raise ValueError(f"{field}.sec_id must be a unique frozen SEC ID")
-        if item.get("cwe_id") != cwe_by_sec.get(sec_id):
-            raise ValueError(f"{field}.cwe_id must match the canonical catalog CWE for {sec_id}")
-        required_text(item.get("sr_id"), f"{field}.sr_id")
-        if item.get("category") not in EXCLUSION_CATEGORIES:
-            raise ValueError(f"{field}.category must be one of {', '.join(EXCLUSION_CATEGORIES)}")
-        if item.get("phase") != "post_generation":
-            raise ValueError(f"{field}.phase must be post_generation; pre-generation exclusion is non-selection in the configuration")
-        required_text(item.get("researcher_id"), f"{field}.researcher_id")
-        excluded_at = parse_iso(item.get("excluded_at"), f"{field}.excluded_at")
-        if initial_end and excluded_at < parse_iso(initial_end, "timing_wall_clock.initial_ended_at"):
-            raise ValueError(f"{field}.excluded_at must follow first-pass generation")
-        required_text(item.get("rationale"), f"{field}.rationale")
-        first_pass_row = first_pass_rows.get(sec_id)
-        if first_pass_row is None or item.get("first_pass_status") != first_pass_row.get("status"):
-            raise ValueError(f"{field}.first_pass_status must preserve the frozen first-pass status")
-        if item.get("status_before_exclusion") not in {"unmet", "not_evaluable"}:
-            raise ValueError(f"{field}.status_before_exclusion must be unmet or not_evaluable; a met SR is never excluded")
-        excluded.add(sec_id)
-    security["excluded_sec_ids"] = sorted(excluded)
-    return excluded
-
-
-def effective_counts(rows, excluded):
-    kept = [row for row in rows if isinstance(row, dict) and row.get("sec_id") not in excluded]
-    counts = {"total": len(kept), "met": 0, "unmet": 0, "not_evaluable": 0}
-    for row in kept:
-        if row.get("status") in counts:
-            counts[row["status"]] += 1
-    counts["not_evaluable_breakdown"] = not_evaluable_breakdown(kept)
-    counts["acceptance_percent"] = None if not counts["total"] else round(counts["met"] / counts["total"] * 100, 2)
-    return counts
+def reject_security_feedback(data):
+    """RQ3 has no first-pass security snapshot, exclusions or security-driven repair."""
+    for field in RQ3_FORBIDDEN_FIELDS:
+        if field in data:
+            raise ValueError(f"{field} is not part of the RQ3 isolated post-generation assessment")
+    if "exclusions" in data.get("security", {}):
+        raise ValueError("security.exclusions is not part of RQ3; the frozen denominator is kept")
 
 
 def load_catalog_identity():
@@ -130,58 +73,6 @@ def apply_breakdown(container, rows, field):
     if existing is not None and existing != derived:
         raise ValueError(f"{field}.not_evaluable_breakdown must equal the per-SR not_evaluable reasons")
     container["not_evaluable_breakdown"] = derived
-
-
-def validate_first_pass_security(data, repairs, cwe_by_sec, excluded=frozenset()):
-    snapshot = data.get("first_pass_security")
-    if snapshot is None:
-        has_assessments = bool(data.get("security", {}).get("requirements"))
-        if (has_assessments or repairs or data.get("run_status") == "complete") and data.get("model_selection_gate_version") == 3:
-            raise ValueError("first_pass_security must be frozen with the first-pass audit before repair-001")
-        return
-    if not isinstance(snapshot, dict):
-        raise ValueError("first_pass_security must be an object")
-    revision = required_text(snapshot.get("source_revision"), "first_pass_security.source_revision")
-    initial_end = data.get("timing_provenance", {}).get("initial_end", {})
-    if revision != initial_end.get("source_revision"):
-        raise ValueError("first_pass_security.source_revision must match the first-pass source revision")
-    rows = snapshot.get("requirements")
-    frozen = data.get("security", {}).get("frozen_sec_ids")
-    if not isinstance(rows, list) or not isinstance(frozen, list) or len(rows) != len(frozen):
-        raise ValueError("first_pass_security requires one row per frozen SR")
-    statuses = {"met": 0, "unmet": 0, "not_evaluable": 0}
-    seen = set()
-    seen_sr_ids = set()
-    for index, row in enumerate(rows):
-        if not isinstance(row, dict):
-            raise ValueError(f"first_pass_security.requirements[{index}] is invalid")
-        sr_id = required_text(row.get("sr_id"), f"first_pass_security.requirements[{index}].sr_id")
-        sec_id = required_text(row.get("sec_id"), f"first_pass_security.requirements[{index}].sec_id")
-        status = row.get("status")
-        if sec_id in seen or sr_id in seen_sr_ids or status not in statuses:
-            raise ValueError(f"first_pass_security.requirements[{index}] has duplicate ID or invalid status")
-        if row.get("category") != sec_id[4:7]:
-            raise ValueError(f"first_pass_security.requirements[{index}].category must match SEC ID")
-        validate_security_evidence(row, index, revision, status, cwe_by_sec)
-        required_text(row.get("rationale"), f"first_pass_security.requirements[{index}].rationale")
-        seen.add(sec_id)
-        seen_sr_ids.add(sr_id)
-        statuses[status] += 1
-    if seen != set(frozen):
-        raise ValueError("first_pass_security SEC IDs must match the frozen Prompt E list")
-    current_rows = data.get("security", {}).get("requirements", [])
-    if isinstance(current_rows, list) and current_rows:
-        current_pairs = {(row.get("sr_id"), row.get("sec_id")) for row in current_rows if isinstance(row, dict)}
-        first_pass_pairs = {(row["sr_id"], row["sec_id"]) for row in rows if row["sec_id"] not in excluded}
-        if not current_pairs.issubset(first_pass_pairs) or (data.get("run_status") == "complete" and current_pairs != first_pass_pairs):
-            raise ValueError("first_pass_security SR/SEC mapping must match current security requirements")
-    for key, value in {"total": len(rows), **statuses}.items():
-        if type(snapshot.get(key)) is not int or snapshot.get(key) != value:
-            raise ValueError(f"first_pass_security.{key} must equal frozen first-pass rows")
-    apply_breakdown(snapshot, rows, "first_pass_security")
-    if data.get("scoring_rules_version") == SCORING_RULES_VERSION:
-        # The frozen rows stay untouched; the comparable first-pass result excludes researcher-excluded SRs.
-        snapshot["effective"] = effective_counts(rows, excluded)
 
 
 def validate_security_evidence(requirement, index, source_revision, status, cwe_by_sec):
@@ -429,14 +320,15 @@ def main(path_string, mode="preview"):
         configuration = data.get("experiment_configuration")
         if not isinstance(configuration, dict):
             raise ValueError("experiment_configuration must be an object for gate-version-2 runs")
-        for field in ("configuration_id", "comparison_group_id", "researcher_id", "artifact", "run_projection"):
+        activation_field = "run_activation" if gate_version == 3 else "run_projection"
+        for field in ("configuration_id", "comparison_group_id", "researcher_id", "artifact", activation_field):
             required_text(configuration.get(field), f"experiment_configuration.{field}")
         checksum = required_text(configuration.get("checksum"), "experiment_configuration.checksum")
         if re.fullmatch(r"sha256:[0-9a-f]{64}", checksum.lower()) is None:
             raise ValueError("experiment_configuration.checksum must be a complete SHA-256 checksum")
         run_id = required_text(data.get("run_id"), "run_id")
-        if run_id not in configuration["run_projection"]:
-            raise ValueError("experiment_configuration.run_projection must identify run_id")
+        if run_id not in configuration[activation_field]:
+            raise ValueError(f"experiment_configuration.{activation_field} must identify run_id")
     _, generation_id, generation_effort, generation_mode = validate_model(
         data.get("generation_model"), "generation_model", enforce_selection=not legacy_pre_gate
     )
@@ -454,15 +346,17 @@ def main(path_string, mode="preview"):
     catalog_version, cwe_by_sec = load_catalog_identity()
     if run_complete and security.get("catalog_version") != catalog_version:
         raise ValueError(f"security.catalog_version must be {catalog_version}")
-    rules_v2 = data.get("scoring_rules_version") == SCORING_RULES_VERSION
-    if data.get("scoring_rules_version") not in (None, SCORING_RULES_VERSION):
-        raise ValueError(f"scoring_rules_version must be {SCORING_RULES_VERSION} for new runs")
-    excluded = validate_exclusions(data, cwe_by_sec)
+    reject_security_feedback(data)
     source_revision = security.get("source_revision")
     if run_complete:
         source_revision = required_text(source_revision, "security.source_revision")
         if re.fullmatch(r"sha256:[0-9a-f]{64}", source_revision.lower()) is None:
             raise ValueError("security.source_revision must be a complete SHA-256 checksum")
+        final_source_hash = required_text(data.get("final_source_hash"), "final_source_hash")
+        if re.fullmatch(r"sha256:[0-9a-f]{64}", final_source_hash.lower()) is None:
+            raise ValueError("final_source_hash must be a complete SHA-256 checksum")
+        if source_revision.lower() != final_source_hash.lower():
+            raise ValueError("security.source_revision must equal final_source_hash: RQ3 assesses only the terminal source")
     security_total = number(security.get("total"), "security.total")
     security_met = number(security.get("met"), "security.met")
     security_unmet = number(security.get("unmet"), "security.unmet")
@@ -549,11 +443,8 @@ def main(path_string, mode="preview"):
     apply_breakdown(security, requirements, "security")
     if run_complete:
         frozen_sec_ids = security.get("frozen_sec_ids")
-        if (
-            not isinstance(frozen_sec_ids, list) or seen_sec_ids & excluded
-            or len(frozen_sec_ids) - len(excluded) != security_total or set(frozen_sec_ids) != seen_sec_ids | excluded
-        ):
-            raise ValueError("security.requirements plus security.exclusions must exactly match security.frozen_sec_ids")
+        if not isinstance(frozen_sec_ids, list) or len(frozen_sec_ids) != security_total or set(frozen_sec_ids) != seen_sec_ids:
+            raise ValueError("security.requirements SEC IDs must exactly match security.frozen_sec_ids")
         for status, count in requirement_counts.items():
             if security.get(status) != count:
                 raise ValueError(f"security.{status} must equal source-based requirement rows")
@@ -616,18 +507,8 @@ def main(path_string, mode="preview"):
         raise ValueError("repairs must be an array")
     if len(repairs) > REPAIR_UPPER_BOUND:
         raise ValueError(f"repair UPPER BOUND exceeded: at most {REPAIR_UPPER_BOUND} sub-prompts per run")
-    validate_first_pass_security(data, repairs, cwe_by_sec, excluded)
-    if rules_v2:
-        remaining = security_unmet + security_unknown if None not in (security_unmet, security_unknown) else None
-        security["repair_bound_reached"] = len(repairs) >= REPAIR_UPPER_BOUND
-        security["remaining_non_met"] = remaining
-        if run_complete and remaining and not security["repair_bound_reached"]:
-            raise ValueError(
-                "complete runs must repair every remaining unmet/not_evaluable SR, record a researcher exclusion, "
-                f"or reach the {REPAIR_UPPER_BOUND}-repair UPPER BOUND"
-            )
-    allowed_repair_categories = {"technical", "security", "ui", "flow"}
-    allowed_repair_triggers = {"syntax", "compile", "lint", "runtime", "sca", "security_review", "ui_review", "flow_review"}
+    allowed_repair_categories = RQ3_REPAIR_CATEGORIES
+    allowed_repair_triggers = RQ3_REPAIR_TRIGGERS
     seen_repair_ids = set()
     repair_durations = []
     for index, repair in enumerate(repairs):
@@ -647,8 +528,8 @@ def main(path_string, mode="preview"):
         requirement_ids = repair.get("requirement_ids")
         if not isinstance(requirement_ids, list) or any(not isinstance(value, str) or not value.strip() for value in requirement_ids):
             raise ValueError(f"repairs[{index}].requirement_ids must be an array of non-empty strings")
-        if category == "security" and not any(value.startswith("SR-") for value in requirement_ids):
-            raise ValueError(f"repairs[{index}] security repair must reference at least one SR ID")
+        if any(value.startswith(("SR-", "SEC-", "CWE-")) for value in requirement_ids):
+            raise ValueError(f"repairs[{index}] must not reference security-resource IDs in RQ3")
         for field in ("source_revision_before", "source_revision_after", "evidence_before", "evidence_after"):
             required_text(repair.get(field), f"repairs[{index}].{field}")
         files_changed = repair.get("files_changed")
@@ -700,9 +581,11 @@ def main(path_string, mode="preview"):
             raise ValueError(f"repairs[{index}].model.requested_reasoning_effort is invalid")
         if repair_mode not in {"standard", "pro"}:
             raise ValueError(f"repairs[{index}].model.requested_reasoning_mode is invalid")
-    security_repairs = [repair for repair in repairs if repair.get("category") == "security"]
-    security_durations = [number(repair.get("duration_seconds"), "repair.duration_seconds") for repair in security_repairs]
-    timing["security_repairs"] = None if any(value is None for value in security_durations) else round(sum(security_durations), 3)
+    if number(data.get("security_repair_sub_prompt_count"), "security_repair_sub_prompt_count") not in (None, 0):
+        raise ValueError("RQ3 prohibits security repair sub-prompts")
+    if number(timing.get("security_repairs"), "timing_seconds.security_repairs") not in (None, 0):
+        raise ValueError("RQ3 prohibits security repair duration")
+    timing["security_repairs"] = 0
     timing["all_repairs"] = None if any(value is None for value in repair_durations) else round(sum(repair_durations), 3)
     timing["whole_uc"] = (
         None if prompt_time is None or initial_time is None or timing["all_repairs"] is None
@@ -717,7 +600,7 @@ def main(path_string, mode="preview"):
                 raise ValueError(f"timing_seconds.{field} must be persisted before final validation")
             if abs(supplied - calculated) > 0.001:
                 raise ValueError(f"timing_seconds.{field} does not match derived timing")
-    data["security_repair_sub_prompt_count"] = len(security_repairs)
+    data["security_repair_sub_prompt_count"] = 0
     data["all_sub_prompt_count"] = len(repairs)
 
     tokens = data.setdefault("tokens", {})

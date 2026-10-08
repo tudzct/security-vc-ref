@@ -18,4 +18,4 @@
 
 **MITRE Potential Mitigations in implementable phases:** [every potential_mitigations entry whose prompt_e_included is true, rendered as its phases followed by its verbatim text]
 
-Do not paraphrase, translate or invent any field. Potential Mitigations rows whose prompt_e_included is false (for example Operation-only or Requirements-only phases) stay in the catalog and are not projected into Prompt E. Reproduce the catalog's MITRE copyright and license URL once at the end of Prompt E.
+Do not paraphrase, translate or invent any field. Potential Mitigations rows whose prompt_e_included is false (for example Operation-only or Requirements-only phases) stay in the catalog and are not projected. Reproduce the catalog's MITRE copyright and license URL once at the end of the security-resource projection. RQ3: this projection is assessment input only and never enters the coding prompt.

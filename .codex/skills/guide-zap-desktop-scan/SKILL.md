@@ -16,7 +16,7 @@ Guide the researcher through one authorized scan track at a time. ZAP runs in th
 5. In AI-guided or handbook-troubleshooting mode, give exactly one actionable UI step at a time. State the expected visible result and wait for the researcher's confirmation before continuing.
 6. Do not require screenshots for routine progress or result verification. When the researcher reports confusion, a mismatch, an error, or asks for help with a configuration step, suggest a screenshot of the relevant non-sensitive UI area and use it to troubleshoot. Never ask for screenshots containing credentials, tokens, session identifiers, or sensitive request/response data.
 7. Never ask the researcher to paste passwords, JWTs, cookies, session identifiers, full account numbers, or sensitive response bodies into chat or tracked evidence.
-8. Treat alerts as scanner observations requiring researcher triage. Do not change source, create repair prompts, or convert alerts into Prompt E assessments.
+8. Treat alerts as scanner observations requiring researcher triage. Do not change source, create repair prompts, or convert alerts into post-generation security-resource metrics.
 9. At completion, instruct the researcher to generate the track's required raw report in the printed Git-ignored `raw_report_directory`, then update the sanitized receipt. Do not read, analyze, sanitize, copy, or render the report unless the researcher asks for reporting assistance.
 10. After the raw report exists and the receipt is updated, ask whether the researcher wants a report or analysis and which available template/format to use. Do not choose a reporting template or produce findings commentary by default.
 

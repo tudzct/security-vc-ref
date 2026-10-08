@@ -27,15 +27,15 @@ Do not require a new researcher to read every skill or historical artifact. Rout
 
 ## Research objective
 
-This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Every frozen Prompt E SR receives one source-based `met`, `unmet`, or `not_evaluable` result from inspectable source/configuration/build/runtime evidence.
+This branch is the RQ3 ablation workbench. A read-only TechnicalReport-derived use case becomes an A-D-only coding prompt. Security scope is still selected and frozen as an independent security resource, but that resource is forcibly excluded from source generation and every repair. Generated code may receive at most 10 automatic AI-authored technical/UI/flow repairs. Only after that loop closes is final source assessed against each frozen SR as `met`, `unmet`, or `not_evaluable`; those results are metrics and can never trigger repair. Model configuration remains an independent variable, and every run records model ID/snapshot/reasoning, replicate, run order, timing, token, UI, flow and complexity metadata.
 
-`resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`, selected from the A01–A10 CWE/MITRE generation catalog (50 CWEs from the OWASP Top 10:2025 official mapped lists with verbatim MITRE Potential Mitigations). The researcher may select exact SEC IDs, use the full catalog, or confirm a Codex suggestion ranked with the repository security-scope baseline; the final scope is always frozen before source generation. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors.
+`resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The coding prompt contains no additional security or business-compliance component. The A01–A10 security resource, projected from the CWE/MITRE catalog (50 CWEs from the OWASP Top 10:2025 official mapped lists with verbatim MITRE Potential Mitigations), is an independent post-generation measurement denominator only. Do not generate business-correctness metrics; AC/BR IDs may remain only as source traceability anchors.
 
 ## Simplified AI-DLC
 
-The research uses only four components: (1) use-case input, (2) security coding prompt generation, (3) source-code generation, and (4) audit plus targeted repair sub-prompts. Details are in `docs/00-context/workflow/AI-DLC-ADAPTATION.md`.
+The research uses four components: (1) use-case input, (2) A-D coding-prompt generation plus an isolated security denominator, (3) source generation with bounded technical/UI/flow repair, and (4) independent post-generation security measurement. Details are in `docs/00-context/workflow/AI-DLC-ADAPTATION.md`.
 
-The two researcher-facing commands are file-based: `$gen-coding-prompt <use-case.md>` produces a security resource and persistent security-coding-prompt; `$gen-source-code <security-coding-prompt.md>` implements and audits it. Neither command relies on manually pasted prompt content or prior chat history.
+The two researcher-facing commands are file-based: `$gen-coding-prompt <use-case.md>` freezes a separate security resource and produces a persistent A-D coding prompt; `$gen-source-code <coding-prompt.md>` implements it, performs bounded non-security repair, then runs isolated security measurement. Neither command relies on pasted prompt content or prior chat history.
 
 Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone Operations phase and test-case generation are outside this study.
 
@@ -74,7 +74,7 @@ Generic database naming, type, proposal and approval rules are defined in `docs/
 docs/00-context/               architecture and research context
 docs/01-inception/use-cases/   normalized use cases
 docs/02-construction/security-resources/  threat/control/acceptance mappings
-docs/02-construction/coding-prompts/      Prompts A-F
+docs/02-construction/coding-prompts/      Prompts A-D
 docs/02-construction/implementation/      plans, state and logs
   <UC-ID>/security-scope-activation.json   compact security gate receipt
   <UC-ID>/runs/<RUN-ID>/run-activation.json compact run gate receipt
@@ -96,4 +96,4 @@ The directory names `01-inception` and `02-construction` are stable artifact loc
 
 ## Definition of done
 
-A generation run with affected FE/BE is done only when requirements have stable IDs, Prompts A-F exist, every frozen SR has one source-based assessment or a researcher exclusion, every non-excluded SR is `met` unless the 10-repair bound was reached, initial metrics and every repair are recorded, non-test build/lint checks pass, Docker images are rebuilt from the current source, containers and healthchecks pass, UI/API are reachable, and bounded runtime smoke evidence covers the immutable UC trigger/main/success/exception flow. A missing SR assessment, stale image, unapplied required migration, missing safe runtime prerequisite or unavailable authorization/environment leaves the run non-terminal and blocked; it is not converted into completion by documenting a limitation. Freeze the final source hash and finalize canonical run JSON only after this runtime gate. Experiment Markdown is rendered on demand and is not a completion requirement. Do not create or run functional test cases.
+A generation run with affected FE/BE is done only when stable A-D traceability exists, initial metrics and at most 10 repairs are recorded, non-test build/lint checks pass, Docker images are rebuilt from current source, containers and healthchecks pass, UI/API are reachable, bounded runtime smoke evidence covers the immutable UC flow, and every frozen SR has one independent final-source assessment. Missing evidence leaves the run non-terminal. Security assessment occurs only after repair closes and cannot change source. Freeze the final hash and canonical JSON after completion; Markdown is on demand. Do not create or run functional test cases.

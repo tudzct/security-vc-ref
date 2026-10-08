@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Render Prompt E deterministically from selected canonical CWE/SEC records."""
+"""Render the frozen security-resource projection from canonical CWE/SEC records.
+
+RQ3: this projection is assessment input only. It must never be inserted into
+the coding prompt, source generation or any repair sub-prompt.
+"""
 
 import argparse
 import json
@@ -53,35 +57,26 @@ def render_requirement(uc_id, item):
     preferred = item["preferred_mitigation"]
     alternatives = [entry for entry in item["potential_mitigations"] if entry["prompt_e_included"]]
     if not alternatives:
-        fail(f"{item['sec_id']} has no Prompt E mitigation")
-    fields = [
-        f"### Security Requirement: {item['cwe_id']} {item['cwe_name']}",
-        "",
-        render_field("Requirement ID", requirement_id(uc_id, item["sec_id"])),
-        "",
-        render_field("SEC ID", item["sec_id"]),
-        "",
-        render_field("OWASP category", f"{item['owasp']} {item['owasp_category_name']}"),
-        "",
-        render_field("CWE", f"{item['cwe_id']} {item['cwe_name']} ({item['cwe_url']})"),
-        "",
-        render_field("Security point", item["security_point"]),
-        "",
-        render_field("Weakness to prevent (MITRE description)", item["cwe_description"]),
-        "",
-        render_field("Static-review scope (study)", item["static_review_scope"]),
-        "",
-        render_field(
-            f"Preferred mitigation ({preferred['reference']})",
-            preferred["text"],
-        ),
-        "",
-        render_field(
-            "MITRE Potential Mitigations in implementable phases (complete entries; the preferred entry or an equivalent alternative/coherent set must cover every relevant path)",
+        fail(f"{item['sec_id']} has no implementable-phase mitigation")
+    pairs = [
+        ("Requirement ID", requirement_id(uc_id, item["sec_id"])),
+        ("SEC ID", item["sec_id"]),
+        ("OWASP category", f"{item['owasp']} {item['owasp_category_name']}"),
+        ("CWE", f"{item['cwe_id']} {item['cwe_name']} ({item['cwe_url']})"),
+        ("Security point", item["security_point"]),
+        ("Weakness to assess (MITRE description)", item["cwe_description"]),
+        ("Static-review scope (study)", item["static_review_scope"]),
+        (f"Preferred mitigation ({preferred['reference']})", preferred["text"]),
+        (
+            "MITRE Potential Mitigations in implementable phases (the preferred entry or an equivalent "
+            "alternative/coherent set must cover every relevant path for met)",
             "\n\n".join(render_mitigation(entry) for entry in alternatives),
         ),
     ]
-    return "\n".join(str(value) for value in fields)
+    fields = [f"### Security Requirement: {item['cwe_id']} {item['cwe_name']}", ""]
+    for label, value in pairs:
+        fields.extend([render_field(label, value), ""])
+    return "\n".join(str(value) for value in fields).rstrip()
 
 
 def main():
@@ -105,14 +100,11 @@ def main():
         fail(f"unknown SEC IDs: {', '.join(unknown)}")
 
     sections = [
-        "## Prompt E: Security Requirements",
-        "",
+        "## Frozen Security Resource Projection",
         f"The following requirements are an exact projection of catalog {catalog['catalog_id']} "
         f"version {catalog['catalog_version']} (MITRE CWE text reproduced verbatim). "
-        "Do not reinterpret, expand, merge, split, or supplement them. Prevent each weakness within its scoped behavior "
-        "using the preferred mitigation or an equivalent listed alternative; a defense-in-depth measure alone is insufficient. "
-        "If the scoped behavior does not exist in this use case, do not invent it.",
-        "",
+        "Do not reinterpret, expand, merge, split, or supplement them. RQ3: this projection is used only "
+        "by the isolated post-generation security assessment and never by source generation or repair.",
     ]
     sections.extend(render_requirement(args.uc_id, by_id[sec_id]) for sec_id in selected)
     sections.append(f"{catalog['license']['copyright']} {catalog['license']['url']}")

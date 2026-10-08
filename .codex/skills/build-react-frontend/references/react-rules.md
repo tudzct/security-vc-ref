@@ -22,7 +22,6 @@
 - Keep local/transient state local. Promote state to Context/Zustand only when multiple distant consumers need it.
 - Model async UI explicitly: idle, loading, success/empty, safe error. Ignore stale responses and updates after unmount.
 - Preserve semantic HTML, label/control association, keyboard operation, focus feedback and meaningful alternative text.
-- Render untrusted strings as text. Raw HTML requires an approved sanitizer and security rationale.
+- Render ordinary content through JSX text bindings. Introduce raw-HTML rendering only when the approved UI contract requires HTML content and document that boundary.
 
 Official basis: React Rules of React and Hooks guidance: https://react.dev/reference/rules
-

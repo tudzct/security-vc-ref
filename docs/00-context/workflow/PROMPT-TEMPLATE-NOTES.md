@@ -1,18 +1,11 @@
-# Prompt template adaptation
+# RQ3 coding-prompt template notes
 
-The canonical project template at `templates/construction/coding-prompt.template.md` is adapted from the external reference `resource/BUSINESS_PROMPT_TEMPLATE.docx`. That reference focuses on business compliance; this research does not adopt that focus.
-
-## Research baseline and deliberate removal
-
-- The implementation baseline is `resource/TechnicalReport.pdf`: its use-case, API, UI, flow, validation and error-handling content supplies Prompts A-D.
-- This research adds one experimental prompt dimension only: `SECURITY_REQUIREMENT` in Prompt E.
-- `Prompt E: Business Rules Compliance` from `BUSINESS_PROMPT_TEMPLATE.docx` is deliberately excluded. The project must not recreate, rename or invoke a separate business-requirement prompt/component.
-- Business correctness metrics are outside the study. TechnicalReport-derived UC/AC/BR content is used only as source-generation context and traceability, not as a scored result.
-
-- Prompts A-D retain backend, UI, integration, validation and error-handling responsibilities.
-- Original `Prompt E: Business Rules Compliance` is replaced by `Prompt E: Security Requirements`.
-- Prompt E is restricted to active SEC/CWE records selected through `gates/SECURITY-POINT-SELECTION-GATE.md`: the researcher's explicit or AI-suggested-and-confirmed list, or all 50 active catalog items. Each instantiated SR is one point. AI must use only `../security/OWASP-2025-SECURITY-CATALOG.json` for SEC/CWE IDs, MITRE descriptions, static-review scope, preferred and alternative mitigations, URLs and scoring. `OWASP-2025-SECURITY-SCORING.md` is human-readable documentation only; do not parse it for generation.
-- Each Prompt E item follows `resource/format_security.md` as an exact selected-record projection from the canonical JSON. AI must not rewrite or add SR content. Only a required field that is empty or explicitly not specified/not populated may receive a separately labeled supplement from that same record's declared primary source URL, with provenance.
-- Prompt F retains implementation context and explicitly prohibits generating/running tests or test cases.
-- TechnicalReport-derived functional/API requirements remain authoritative baseline inputs and are audited separately; they are not regenerated or redefined inside Prompt E.
-- Every initial generation and bug-fixing sub-prompt must invoke the audit skill.
+- `resource/TechnicalReport.pdf` remains the functional baseline for Prompts A-D.
+- The generated artifact is `<UC-ID>-coding-prompt.md` and contains only Prompts A-D.
+- Do not create, rename or embed an additional security-requirement or business-compliance prompt component.
+- Non-security execution boundaries—source-only output, no tests/test cases, output root, telemetry and final hash—belong in artifact metadata and the shared `Generation boundaries` section.
+- Security scope selection remains unchanged. Exact selected SEC/CWE records from the CWE/MITRE catalog are frozen in `docs/02-construction/security-resources/<UC-ID>-security.json` as an independent post-generation measurement denominator.
+- The coding prompt must not contain the security-resource path, SEC/SR IDs, selected scope or equivalent security guidance.
+- Generation and every repair must not read security resources, security assessments or scanner findings.
+- Repair prompts have no template. AI writes and persists the exact free-form prompt used for each technical/UI/flow repair, with a run-wide maximum of 10.
+- After the repair loop is closed, an independent audit may read the security resource and score final source `met`, `unmet` or `not_evaluable`. Those results never trigger repair.

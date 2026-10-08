@@ -6,7 +6,7 @@ For new runs, persist structured evidence once as canonical JSON. Markdown is re
 
 ## Core evidence
 
-Retain the immutable UC, Confirmed experiment configuration, resolved security coding prompt, every executed repair prompt, final source and hash, canonical source-based run JSON, referenced Figma manifest/checksums/reference image, and approved schema record when applicable.
+Retain the immutable UC, Confirmed experiment configuration, isolated security resource, approved A-D coding prompt, every exact AI-authored repair prompt, final source and hash, canonical run JSON, referenced Figma evidence, and approved schema record when applicable.
 
 ## Canonical new-run artifacts
 
@@ -15,7 +15,7 @@ Retain the immutable UC, Confirmed experiment configuration, resolved security c
 - `docs/02-construction/implementation/<UC-ID>/runs/<RUN-ID>/run-activation.json`
 - `docs/02-construction/security-resources/<UC-ID>-security.json`
 - `docs/02-construction/implementation/<UC-ID>/schema.json` when schema approval is required
-- `docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md`
+- `docs/02-construction/coding-prompts/<UC-ID>-coding-prompt.md`
 - `docs/02-construction/implementation/<UC-ID>/sub-prompts/repair-NNN.md`
 - `docs/05-experiments/<UC-ID>/<RUN-ID>.json`
 
@@ -23,7 +23,7 @@ Activation JSON files are receipts, not projections. They contain only identity,
 
 `schema.json` begins as Draft and is updated in place to Approved with approval provenance. Preserve the approved contract in the same file; do not create a second full copy.
 
-The security-coding-prompt frontmatter retains the primary Draft-generation timing evidence: automatic timezone-qualified ISO-8601 and epoch-millisecond start/end pairs, `system_timestamp_delta`, and the derived duration in seconds. The interval starts only when every input/gate required to produce the Draft is ready and ends after the Draft is persisted but before researcher confirmation; waiting and researcher review/approval are excluded. Each canonical run JSON copies these endpoints into `timing_wall_clock.prompt_generation_*`; the calculator verifies `timing_seconds.prompt_generation` and includes it in `timing_seconds.whole_uc`. Multiple runs may reference the same approved prompt timing.
+The A-D coding-prompt frontmatter retains the primary Draft-generation timing evidence: automatic timezone-qualified ISO-8601 and epoch-millisecond start/end pairs, `system_timestamp_delta`, and the derived duration in seconds. The interval starts only when every input/gate required to produce the Draft is ready and ends after the Draft is persisted but before researcher confirmation; waiting and researcher review/approval are excluded. Each canonical run JSON copies these endpoints into `timing_wall_clock.prompt_generation_*`; the calculator verifies `timing_seconds.prompt_generation` and includes it in `timing_seconds.whole_uc`. Multiple runs may reference the same approved prompt timing.
 
 ## On-demand artifacts
 
@@ -38,7 +38,8 @@ Read the smallest artifact slice needed for the active step. Prefer validators/q
 - Generation must not read unrelated Docker history.
 - Docker run reads current environment state, not the complete history.
 - Troubleshooting reads an incident index first, then only a matching incident.
-- Audit reads the active SR entries and run assignment, not duplicated Markdown projections.
+- Generation and repair must not read security-resource artifacts, SR IDs or security-assessment rows.
+- Only the independent post-generation assessment reads active SR entries after the repair loop is closed.
 - Figma resolution uses an explicitly referenced dataset. Unreferenced versions are cold evidence and must not be selected automatically.
 
 ## Figma and logs

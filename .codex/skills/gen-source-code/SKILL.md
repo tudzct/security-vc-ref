@@ -1,35 +1,45 @@
 ---
 name: gen-source-code
-description: Implement source code directly from a generated security-coding-prompt Markdown file, automatically resolving its use case, security resource and project context. Use when the user provides or names a prompt artifact such as UC-001-security-coding-prompt.md and wants implementation without pasting prompt content into chat; perform mandatory audit and do not generate test cases.
+description: Implement source code directly from an approved A-D coding-prompt Markdown file, automatically resolving its use case, run assignment and project context. Use when the researcher names an artifact such as UC-001-coding-prompt.md; collect normal metrics, run bounded AI-directed repair, and keep the security resource isolated until final read-only assessment.
 ---
 
-# Implement From Security Coding Prompt File
+# Implement From Coding Prompt File
 
-Accept a security-coding-prompt path as the only required input, for example:
+Accept a coding-prompt path as the only required input, for example:
 
-`$gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md`
+`$gen-source-code docs/02-construction/coding-prompts/UC-001-coding-prompt.md`
 
-Do not ask the user to paste prompt content into chat when the artifact is readable.
+## Resolve the functional bundle
 
-## Resolve artifact bundle
+1. Resolve one approved `*-coding-prompt.md` with `artifact_type: coding-prompt` and Prompts A-D only.
+2. Resolve the immutable UC, connected-source provenance, project/technical rules, schema decision and compact run activation receipt. Reject unresolved blocking functional decisions or traceability mismatches.
+3. Do not read or resolve the security resource, security-scope activation contents, selected SEC/SR IDs, security catalog projection, security audit rows or historical security findings. Do not accept any of them through chat. This is a forced RQ3 context boundary.
+4. Resolve the assignment only by executing `scripts/resolve_run_assignment.py <run-activation.json>`. The script validates the receipt and raw Confirmed configuration internally but emits only the selected run/model, replicate, order and audit-protocol fields. Never open, print, search or parse the raw experiment configuration with `cat`, `sed`, `jq`, `rg`, a generic script, or a file-reading tool during generation or repair.
+5. If security resource content or selected SEC/SR details become visible in phase 1, stop before further source mutation and resume from the preserved source revision in a clean context.
 
-1. Resolve the path relative to the repository root. If only a filename or UC ID is supplied, search `docs/02-construction/coding-prompts/` for one unambiguous canonical artifact.
-2. Read the complete prompt and metadata. Resolve the source UC, configuration, compact security activation receipt and only referenced security-resource entries. Read the project/technical/gate rules and implementation references, but load connected-source details only when the prompt uses them. Reject mismatches.
-3. Reject a prompt that is Draft, lacks Prompt E/F, contains unresolved blocking decisions, points outside this repository unexpectedly, or cannot trace AC/BR/SR IDs to source artifacts.
-4. Treat files as the source of truth; do not depend on earlier chat context.
+## Generate and collect initial metrics
 
-## Implement
+1. Enforce run activation before `codex --version`, timing or source edits. Start every model variant from the same clean source and approved A-D prompt baseline.
+2. Persist the run-only projection and checksum in the sanitized generation input. Reject any projection that the resolver identifies as containing security-selection content.
+3. Inspect `finalsource/fe` and `finalsource/be`; map AC/BR/flow/design checkpoints to the smallest feature diff. Do not scaffold or replace the application root.
+4. Immediately before the first source mutation, run `.codex/skills/audit-generation-metrics/scripts/capture_timestamp.py` with the current UC ID, run ID, `phase=initial_generation`, `event=start` and the pre-mutation source revision; immediately after complete first-pass source generation and before build, audit or repair, run it again with `event=end` and the first-pass source revision. Record both outputs in `timing_wall_clock` and `timing_provenance`; never type, estimate, reuse or backfill endpoints. Preserve requested/effective/observed model and token provenance without inference.
+5. Invoke `$build-nest-backend` and/or `$build-react-frontend`; extend only `finalsource/` and follow approved schema gates. Do not create or run tests/test cases.
+6. Persist immutable first-pass generation telemetry before any repair. Run permitted build/lint and post-generation Docker runtime evidence for technical, UI and functional-flow checkpoints.
 
-1. Enforce logical gate 2 before `codex --version`, timing or source edits. Require `runs/<RUN-ID>/run-activation.json`, validate its configuration checksum, and resolve the full assignment directly from the Confirmed configuration. Stop for confirmation if missing or invalid.
-2. Inspect the existing `finalsource/fe` and `finalsource/be` baseline. Record its revision/hash, freeze the Prompt E SR list, and map AC/BR/SR IDs to the smallest feature-level diff. A new model variant must start from the same clean source and approved artifact baseline, never from another model's generated output. Do not scaffold or replace the application root.
-   For Figma-backed frontend work, require an exact checksum-valid dataset reference. Create detailed UI mapping only for an inference, mismatch, omission dispute or reviewer request; it is never a gate. Record ordinary coverage and similarity in canonical run JSON.
-3. Immediately before the first source mutation, run `.codex/skills/audit-generation-metrics/scripts/capture_timestamp.py` with the current UC ID, run ID, `phase=initial_generation`, `event=start` and pre-mutation source revision; retain its identity plus timezone-qualified ISO-8601 and Unix epoch-millisecond output. Immediately after the complete first-pass source generation and before build, audit or repair, run it again with `event=end` and the first-pass source revision. Set `timing_method: system_timestamp_delta` and derive `duration_seconds = (ended_epoch_ms - started_epoch_ms) / 1000`; never type, estimate, reuse or backfill either endpoint. Reject a negative duration or mismatched UC/run identity. This wall-clock method is the canonical research timer because tool calls may use different processes.
-4. For Figma-backed frontend work, load `resolve-figma-design-dataset` and require a checksum-valid `ready` snapshot before editing. Load `figma:figma-design-to-code` and retrieve the live node only to create or refresh a missing dataset version. Use Google Drive/Sheets to re-read linked specifications when required by provenance.
-5. Invoke `$build-secure-nest-backend` and/or `$build-secure-react-frontend`; extend the existing source only under `finalsource/`. Reuse bootstrap, router/shell, HTTP client, config, database, validation, filters, interceptors and Docker runtime. Add a dependency or change a platform/Docker file only when the approved prompt requires it and record the reason.
-6. After the first-pass timer stops, read effective model ID/snapshot, effective reasoning effort and input/output token telemetry from the generation runner when exposed. Only these effective/telemetry fields may be `null` with a reason. Keep `requested`, `effective` and `observed_post_run` fields separate; a post-run observation must never backfill an unknown effective value.
-7. Do not create or run tests/test cases. Run permitted non-test build/lint checks, then require a post-generation Docker runtime smoke verification for every affected FE/BE after initial metrics are persisted. Obtain/confirm researcher authorization through `$docker-deployment run`, rebuild images from the current source, start the stack, and separately verify containers running, healthchecks passing, UI/API reachability, and the UC's approved trigger/main/success/exception checkpoints. Do not accept a container/image created before source generation as runtime evidence.
-8. Invoke `$audit-generation-metrics` immediately to persist prompt-generation timing from the approved prompt alongside source-generation telemetry, assess every frozen Prompt E SR from inspectable source/configuration/build/runtime evidence, and identify evidenced repairs. Audit only the UC-specific diff as generated output; baseline code is context/evidence, not generated output for the UC.
-9. Only after the first-pass audit and immutable `first_pass_security` status/count snapshot are persisted, invoke `$bug-fixing-sub-prompt` once for each evidenced error iteration, including every remaining `unmet` or `not_evaluable` SR that the researcher has not excluded. That skill creates the artifact, applies one bounded repair, reruns permitted evidence and invokes audit again. Enforce UPPER BOUND = 10 total repair invocations per run; do not start an eleventh. Do not repair before first-pass capture or combine unrelated errors to reduce the measured sub-prompt count.
-10. End the generation pipeline only when every frozen SR has one source-based assessment or a researcher exclusion, every non-excluded SR is `met` or the 10-repair UPPER BOUND has been reached (remaining non-met SRs are then reported), the required post-generation Docker runtime verification passes, and the existing audit step has atomically persisted and checked prompt, source, repair and whole-UC timing fields with `calculate_metrics.py --write` followed by `--check`. A missing assessment or deployment authorization, unavailable Docker environment, unapplied required migration, absent safe runtime prerequisite, stale image, unreachable UI/API, unevidenced UC checkpoint, or unpersisted timing total leaves the run non-terminal (`blocked` or `repair_required`), not complete-with-limitations. Freeze and record the final source hash only after runtime verification.
-    If runtime/source review discovers an omitted UC checkpoint or visible Figma node, treat it as an evidenced defect and execute a new `$bug-fixing-sub-prompt` without a separate UI-mapping approval. It counts as one additional repair invocation; do not silently patch it inside deployment troubleshooting. Stop for researcher QA only if the correction changes behavior, authorization, API or schema, or if an SR may need a researcher exclusion.
-11. Return changed-file paths, audit path, final source hash, source-based SR result summary, generation/repair evidence summary and blockers. Do not paste the full input prompt into chat.
+## Automatic AI-directed repair loop
+
+1. After first-pass telemetry exists, automatically invoke `$bug-fixing-sub-prompt` for an evidenced technical, UI or flow defect selected by AI. Researcher approval is not required for an ordinary bounded correction.
+2. Stop and ask the researcher only when ambiguity or the proposed change materially alters approved behavior, authorization, ownership, public API, schema, destructive migration or accepted residual risk.
+3. One invocation fixes one primary evidenced defect and creates one free-form `repair-NNN.md`. Repeat while evidence supports another correction.
+4. Enforce `all_sub_prompt_count <= 10` per generation run across all repair categories. Never start `repair-011`. If defects remain after repair 10, mark the run `blocked` or `repair_required` with evidence.
+5. Security-resource requirements, security audit results, SAST/DAST findings and scanner observations must never select, prioritize or trigger a repair. No repair may be categorized as `security` in RQ3; `security_repair_sub_prompt_count` remains `0` for schema compatibility.
+
+## Runtime and isolated post-generation security assessment
+
+1. Rebuild affected Docker images from current source and verify containers, healthchecks, UI/API reachability and approved UC trigger/main/success/exception flow. Runtime defects may re-enter the repair loop only while fewer than 10 repairs have run.
+2. Close the repair loop before security assessment. Freeze the candidate final source revision used for assessment.
+3. Invoke `$audit-generation-metrics` in its isolated post-generation security-assessment phase. Only that audit phase may read the frozen security resource and assign every SR `met`, `unmet` or `not_evaluable` from inspectable final source/configuration/build/runtime evidence.
+4. Do not expose assessment rows or resource content back to generation/repair. `unmet` and `not_evaluable` are measured outcomes, never repair candidates in RQ3.
+5. Finalize canonical JSON only when normal telemetry (including the approved A-D prompt-generation timing), UI/flow/complexity metadata, repair records, runtime evidence and all frozen SR assessment rows are complete, then run `calculate_metrics.py --write` followed by `--check`. Record final source hash without modifying source after security assessment.
+
+Return changed files, metrics path, final hash, repair count, UI/flow summary, security-result totals and blockers. Do not paste the full coding prompt or security resource into chat.

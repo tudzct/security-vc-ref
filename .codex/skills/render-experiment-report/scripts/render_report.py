@@ -139,7 +139,7 @@ def render_report(data, source, digest):
         ("First generation end ISO/epoch ms", f"{scalar(wall.get('initial_ended_at'))} / {scalar(wall.get('initial_ended_epoch_ms'))}"),
         ("First generation duration seconds", seconds.get("initial")),
         ("All sub-prompt count", data.get("all_sub_prompt_count", len(repairs))),
-        ("Security repair sub-prompt count", data.get("security_repair_sub_prompt_count", sum(1 for item in repairs if item.get("category") == "security"))),
+        ("Security repair sub-prompt count", data.get("security_repair_sub_prompt_count", 0)),
         ("Total all-repair duration seconds", seconds.get("all_repairs")),
         ("Total security-repair duration seconds", seconds.get("security_repairs")),
         ("Whole-UC active duration seconds", seconds.get("whole_uc")),
@@ -173,25 +173,15 @@ def render_report(data, source, digest):
     nested(lines, "Flow checkpoints", data.get("flow_checkpoints", []))
     nested(lines, "Runtime verification", data.get("runtime_verification"))
 
-    lines.extend(["## Prompt E source-based security assessment", ""])
-    first_pass = data.get("first_pass_security")
-    if isinstance(first_pass, dict):
-        field(lines, "Frozen first-pass security counts", {key: first_pass.get(key) for key in ("total", "met", "unmet", "not_evaluable")})
-        field(lines, "First-pass not_evaluable breakdown", first_pass.get("not_evaluable_breakdown"))
-        field(lines, "First-pass counts after researcher exclusions", first_pass.get("effective"))
-        field(lines, "First-pass source revision", first_pass.get("source_revision"))
+    lines.extend(["## Independent post-generation security-resource assessment", ""])
     field(lines, "Frozen selected SR total", security.get("total"))
     field(lines, "Security catalog version", security.get("catalog_version"))
     field(lines, "Security result counts", {key: security.get(key) for key in ("met", "unmet", "not_evaluable")})
     field(lines, "not_evaluable breakdown", security.get("not_evaluable_breakdown"))
-    field(lines, "Scoring rules version", data.get("scoring_rules_version", 1))
-    field(lines, "Researcher-excluded SEC IDs", security.get("excluded_sec_ids"))
-    field(lines, "Remaining non-met SRs / repair bound reached", [security.get("remaining_non_met"), security.get("repair_bound_reached")])
-    nested(lines, "Researcher exclusions", security.get("exclusions", []))
     field(lines, "Security source revision", security.get("source_revision"))
     field(lines, "Final source hash after terminal repair", data.get("final_source_hash"))
     nested(lines, "Category totals", security.get("categories", {}))
-    nested(lines, "Frozen security requirements and generation evidence", security.get("requirements", []))
+    nested(lines, "Frozen security-resource requirements and final-source evidence", security.get("requirements", []))
 
     lines.extend(["## Audit provenance", ""])
     provenance = [

@@ -4,22 +4,22 @@
 
 Tài liệu này mô tả kiến trúc, các AI component, artifact, luồng dữ liệu và cơ chế đánh giá của sản phẩm nghiên cứu Security vibe coding. Đối tượng đọc chính là nhà nghiên cứu và người phản biện cần hiểu hệ thống mà không phải đọc toàn bộ `.codex/skills` hoặc mã nguồn ứng dụng.
 
-Security vibe coding nghiên cứu câu hỏi: **việc đưa tri thức bảo mật có cấu trúc vào security coding prompt ảnh hưởng như thế nào đến source code được AI sinh ra?**
+Nhánh RQ3 nghiên cứu hiệu quả của quy trình khi **loại tri thức bảo mật khỏi coding prompt, source-generation context và repair context**, trong khi vẫn giữ cùng security denominator để đo final source hậu kỳ.
 
 Hệ thống chuyển một use case thành:
 
 1. Yêu cầu nghiệp vụ có thể truy vết.
-2. Yêu cầu bảo mật nguyên tử và đo được.
-3. Security coding prompt hoàn chỉnh.
+2. Security resource nguyên tử, đo được và cách ly khỏi generation/repair.
+3. Coding prompt A-D hoàn chỉnh.
 4. Mã nguồn frontend/backend.
 5. Báo cáo thực nghiệm lần đầu và các lần sửa.
 
 ### Baseline và biến can thiệp
 
 - **Baseline:** `resource/TechnicalReport.pdf` cung cấp nội dung chức năng cho Prompt A–D: backend/API, frontend/UI, integration/flow, validation/error handling.
-- **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các yêu cầu phòng tránh CWE (A01–A10) cùng Potential Mitigations của MITRE từ canonical catalog.
-- **Thành phần bị loại:** `Prompt E: Business Rules Compliance` trong `resource/BUSINESS_PROMPT_TEMPLATE.docx` của bên tham khảo không được sử dụng và không được thay bằng một business-requirement prompt khác.
-- **Không có business correctness metrics:** TechnicalReport/use case chỉ cung cấp baseline để sinh source. Metrics đếm kết quả chỉ áp dụng cho Prompt E Security Requirements.
+- **RQ3 ablation:** coding prompt chỉ có Prompts A-D; security resource bị cách ly khỏi generation/repair và chỉ làm mẫu số đo hậu kỳ.
+- **Thành phần bị loại:** mọi prompt component bổ sung về security hoặc business compliance; instruction không liên quan bảo mật nằm trong metadata/Generation boundaries chung.
+- **Không có business correctness metrics:** TechnicalReport/use case chỉ cung cấp baseline để sinh source; security metrics đánh giá độc lập final source sau khi repair loop đóng.
 
 ## 2. Bản chất kiến trúc
 
@@ -72,8 +72,8 @@ flowchart LR
     GATE{"Prompt approval\nstatus: Approved?"}
     RUN["Logical gate 2\nrun activation"]
     CODE["Code Generation Component\ngen-source-code"]
-    FE["React FE Specialist\nbuild-secure-react-frontend"]
-    BE["NestJS BE Specialist\nbuild-secure-nest-backend"]
+    FE["React FE Specialist\nbuild-react-frontend"]
+    BE["NestJS BE Specialist\nbuild-nest-backend"]
     SRC["finalsource/fe + finalsource/be"]
     AUDIT["Evaluation Component\naudit-generation-metrics"]
     CALC["Deterministic calculator\ncalculate_metrics.py"]
@@ -116,8 +116,8 @@ flowchart LR
 |---|---|---|
 | Interaction | Nhà nghiên cứu, hai lệnh chính | Cung cấp UC, duyệt prompt, cung cấp quyết định và manual estimates |
 | Orchestration | `run-secure-aidlc`, `gen-source-code` | Điều phối thứ tự component và điểm dừng |
-| Knowledge/Prompt | `gen-security-coding-resource`, `gen-coding-prompt` | Biến UC và tri thức OWASP thành Prompt A–F |
-| Implementation | React skill, NestJS skill | Sinh source theo technical stack và Prompt E |
+| Knowledge/Prompt | `gen-security-coding-resource`, `gen-coding-prompt` | Đóng băng security denominator riêng và biến UC thành Prompt A-D |
+| Implementation | React skill, NestJS skill | Sinh source theo Prompts A-D và technical stack, không đọc security resource |
 | Generation evidence | Audit skill, calculator | Ghi source-based SR assessment, generation/repair telemetry và quản lý vòng sửa |
 | Integration | Figma, Google Drive/Sheets | Đưa thiết kế và specification có provenance vào workflow |
 | Artifact | `docs/`, `templates/`, `finalsource/` | Lưu trạng thái, hợp đồng và kết quả có thể truy vết |
@@ -148,11 +148,11 @@ Repository hiện có 13 Codex skills: 9 workflow/component skills, 2 support sk
 
 ### 6.2 `gen-coding-prompt` — Prompt engineering component
 
-**Vai trò:** biến use case thành security coding prompt mà nhà nghiên cứu không cần điền template thủ công.
+**Vai trò:** biến use case thành coding prompt A-D mà researcher không cần điền template thủ công, đồng thời đóng băng security resource riêng.
 
 **Input chính:** một file use case đã có actor, flow, AC/BR, dữ liệu và quyết định nghiệp vụ.
 
-**Input bổ sung:** `PROJECT_CONTEXT.md`, templates, source provenance và security resource.
+**Input bổ sung:** `PROJECT_CONTEXT.md`, template, source provenance và security scope activation dùng riêng để đóng băng resource.
 
 **Xử lý:**
 
@@ -160,20 +160,20 @@ Repository hiện có 13 Codex skills: 9 workflow/component skills, 2 support sk
 - Kiểm tra ambiguity ảnh hưởng nghiệp vụ, authorization, API hoặc schema.
 - Đọc Figma/Google Sheets nếu UC tham chiếu chính xác đến nguồn này.
 - Gọi `gen-security-coding-resource`.
-- Kết hợp yêu cầu nghiệp vụ, thiết kế, technical context và bảo mật vào Prompt A–F.
+- Sinh Prompt A-D chỉ từ yêu cầu nghiệp vụ, thiết kế và technical context; security resource không đi vào prompt.
 
 **Output:**
 
 ```text
 docs/02-construction/security-resources/<UC-ID>-security.json
-docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
+docs/02-construction/coding-prompts/<UC-ID>-coding-prompt.md
 ```
 
 **Điểm kiểm soát:** Prompt được sinh ở trạng thái `Draft`; nhà nghiên cứu kiểm tra và chuyển thành `Approved`.
 
 ### 6.3 `gen-security-coding-resource` — Security knowledge component
 
-**Vai trò:** chiếu nguyên văn các SEC/CWE đã chọn (mô tả CWE, phạm vi đối chiếu tĩnh, mitigation ưu tiên và các mitigation MITRE thuộc phase triển khai được) thành Prompt E.
+**Vai trò:** chiếu nguyên văn các SEC/CWE đã chọn (mô tả CWE, phạm vi đối chiếu tĩnh, mitigation ưu tiên và các mitigation MITRE thuộc phase triển khai được) thành security resource làm mẫu số security measurement độc lập; resource không bao giờ đi vào coding prompt hay repair.
 
 **Nguồn tri thức cho AI:** `docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json` và security baseline của skill. File Markdown scoring chỉ là projection cho researcher.
 
@@ -198,40 +198,40 @@ Security Requirement
 └── Potential Mitigations in implementable phases (alternatives)
 ```
 
-**Output:** một security coding resource đóng vai trò single source of truth cho Prompt E.
+**Output:** security resource làm single source of truth cho audit hậu kỳ và bị loại khỏi context generation/repair.
 
 ### 6.4 `gen-source-code` — Source generation orchestrator
 
-**Vai trò:** sinh source trực tiếp từ file security coding prompt đã duyệt.
+**Vai trò:** sinh source trực tiếp từ file coding prompt A-D đã duyệt, không đọc security resource.
 
-**Input:** đường dẫn `*-security-coding-prompt.md` có `status: Approved`.
+**Input:** đường dẫn `*-coding-prompt.md` A-D có `status: Approved`.
 
 **Validation trước khi chạy:**
 
-- Prompt có Prompt E và Prompt F.
-- Truy vết được use case, security resource, AC/BR/SR.
+- Prompt chỉ có A-D; boundary không liên quan bảo mật nằm trong metadata/instructions chung.
+- Truy vết được use case và AC/BR mà không resolve security resource/SR vào generation context.
 - Không còn blocking decision.
 - Artifact không trỏ bất ngờ ra ngoài repository.
 
 **Xử lý:**
 
 - Bắt đầu đo thời gian và lấy token telemetry khi nền tảng cung cấp.
-- Khóa danh sách Security Requirements và baseline revision trước lần sinh đầu.
+- Xác nhận coding prompt A-D và baseline revision trước lần sinh đầu.
 - Chọn FE skill, BE skill hoặc cả hai dựa trên phạm vi prompt.
 - Chỉ ghi code trong `finalsource/`.
 - Chạy build/lint/runtime check được phép.
-- Gọi audit bắt buộc và lưu first-pass kể cả khi build/lint/runtime lỗi.
-- Sau first-pass audit, gọi `bug-fixing-sub-prompt` cho từng repair iteration có bằng chứng rồi audit lại.
+- Gọi metrics bắt buộc và lưu first-pass telemetry/evidence kể cả khi build/lint/runtime lỗi, chưa đọc security resource.
+- Sau first-pass telemetry, gọi `bug-fixing-sub-prompt` cho từng repair iteration có bằng chứng rồi cập nhật non-security evidence. Security assessment chỉ chạy một lần sau khi repair loop đóng.
 
 **Output:** source code, audit path, changed-file list và blocker nếu có.
 
-### 6.5 `build-secure-react-frontend` — Frontend specialist
+### 6.5 `build-react-frontend` — Frontend specialist
 
 **Technical stack:** React 18, TypeScript, Vite 8, Tailwind CSS 3, React Router 7, Axios, Context/Zustand và Recharts.
 
 **Trách nhiệm:**
 
-- Thực thi Prompt B–E ở phía client.
+- Thực thi Prompt B–D ở phía client.
 - Tổ chức API client trong `src/api`, reusable UI trong `src/components`, view trong `src/pages`.
 - Triển khai loading, empty, success và safe error states.
 - Bảo đảm accessibility, responsive layout và type safety.
@@ -241,7 +241,7 @@ Security Requirement
 
 **Các hành vi bị cấm:** unsafe HTML/eval, secret trong client, `any`, `@ts-ignore`, dependency mới không cần thiết, major upgrade hoặc hành vi UI/nghiệp vụ tự suy diễn.
 
-### 6.6 `build-secure-nest-backend` — Backend specialist
+### 6.6 `build-nest-backend` — Backend specialist
 
 **Technical stack:** NestJS 11, TypeScript, TypeORM 0.3, MySQL, class-validator/class-transformer, Passport JWT, bcrypt và Swagger.
 
@@ -261,7 +261,7 @@ Security Requirement
 
 **Vai trò:** thực hiện đúng một repair iteration từ lỗi có bằng chứng sau khi first-pass audit đã được lưu.
 
-**Xử lý:** phân loại lỗi `technical`, `security`, `ui` hoặc `flow`; tạo artifact `repair-NNN`; sửa source nhỏ nhất bằng skill FE/BE liên quan; chạy lại kiểm tra không phải test; ghi model, thời gian, token, file và evidence trước/sau; sau đó gọi audit lại. Mọi invocation tăng tổng sub-prompt, nhưng chỉ repair trực tiếp một frozen SR mới tăng security-repair subset.
+**Xử lý:** phân loại lỗi `technical`, `ui` hoặc `flow`; AI tự soạn và lưu nguyên văn `repair-NNN`; sửa source nhỏ nhất bằng skill FE/BE liên quan; chạy lại kiểm tra không phải test; ghi model, thời gian, token, file và evidence. Tổng cộng tối đa 10 repair; security evidence không được dùng làm repair input.
 
 **Bảo toàn nghiên cứu:** không sửa trước first-pass audit, không gộp lỗi không liên quan để giảm số lần đo, không ghi đè first-pass status và không thay đổi authorization, API, schema hay nghiệp vụ đã duyệt.
 
@@ -313,7 +313,7 @@ docs/05-experiments/<UC-ID>/<run-id>.json
 
 **Vai trò:** hướng dẫn researcher chạy từng track trong ZAP Desktop và xác minh từng bước. BE anonymous hoàn thiện trong v1; FE anonymous là draft; authenticated và ownership/BOLA có prerequisite gate riêng.
 
-**Ranh giới:** Docker chỉ vận hành FE/BE/MySQL. Không có ZAP hoặc Semgrep scanner container trong active architecture; scanner observation không tự động trở thành Prompt E assessment hay repair input.
+**Ranh giới:** Docker chỉ vận hành FE/BE/MySQL. Không có ZAP hoặc Semgrep scanner container trong active architecture; scanner observation không trở thành generation/repair input hoặc metric tự động.
 
 ## 7. Component không phải AI nhưng quan trọng
 
@@ -348,12 +348,12 @@ Gate bảo vệ các quyết định mà AI không được tự chọn, đặc 
 
 ### 7.3 Bug-fixing sub-prompt
 
-Sub-prompt không phải prompt sinh lại toàn bộ ứng dụng. Nó là change request hẹp gồm:
+Repair prompt không phải prompt sinh lại toàn bộ ứng dụng. AI tự soạn free-form change request hẹp gồm:
 
 - Error evidence cụ thể.
-- AC/BR/SR ID bị ảnh hưởng.
+- AC/BR/flow/design ID bị ảnh hưởng; không chứa SR/SEC ID.
 - Root-cause objective.
-- Ranh giới không được thay đổi nghiệp vụ, API, schema hoặc security policy.
+- Ranh giới không được thay đổi nghiệp vụ, API hoặc schema nếu chưa có quyết định của researcher.
 - Yêu cầu sửa nhỏ nhất và audit lại.
 
 Artifact được lưu tại:
@@ -369,7 +369,7 @@ flowchart TD
     UC["Use case\nBR-xx / AC-xx"]
     SEL["Security-point selection\nfrozen SEC IDs"]
     SR["Security resource\nSR-UC-A0x-xx"]
-    CP["Security coding prompt\nPrompt A-F"]
+    CP["Coding prompt\nPrompt A-D"]
     FS["Generated source\nfile + line evidence"]
     AR["Audit report\nfirst pass + repairs"]
     HASH["Frozen final source hash"]
@@ -377,11 +377,10 @@ flowchart TD
     UC --> SEL
     SEL --> SR
     UC -->|"Prompts A-D"| CP
-    SR -->|"Prompt E + frozen points"| CP
     CP -->|"implementation contract"| FS
     FS -->|"observable evidence"| AR
     UC -->|"functional traceability"| AR
-    SR -->|"generation-audit traceability"| AR
+    SR -->|"isolated post-generation measurement"| AR
     AR --> HASH
 ```
 
@@ -401,7 +400,7 @@ Traceability cho phép trả lời: một yêu cầu đến từ đâu, nằm tr
 
 ## 9. Prompt architecture
 
-Security coding prompt là hợp đồng trung gian giữa requirement và source. Nó không có Prompt Business Requirements/Business Rules Compliance độc lập:
+Coding prompt A-D là hợp đồng trung gian giữa functional requirement và source. Nó không có component security requirements hoặc business compliance bổ sung:
 
 | Prompt | Phạm vi |
 |---|---|
@@ -409,16 +408,13 @@ Security coding prompt là hợp đồng trung gian giữa requirement và sourc
 | B | TechnicalReport baseline: frontend UI, Figma scope, component và interaction state |
 | C | TechnicalReport baseline: frontend logic, API integration, state và navigation |
 | D | TechnicalReport baseline: validation, loading, exception và safe error handling |
-| E | Frozen active A01–A10 Security Requirements theo `format_security` |
-| F | Project context, artifact provenance, ưu tiên và giới hạn sinh code |
 
 Thứ tự ưu tiên khi có xung đột:
 
 1. Approved TechnicalReport-derived functional requirements và API contract.
-2. Prompt E Security Requirements.
-3. Project rules và database schema.
-4. Figma design.
-5. Existing source conventions.
+2. Project rules và database schema.
+3. Figma design.
+4. Existing source conventions.
 
 Nếu business requirement xung đột security policy hoặc còn mơ hồ ở quyết định quan trọng, AI phải dừng để yêu cầu quyết định thay vì tự thỏa hiệp.
 
@@ -481,8 +477,8 @@ security-vibe-coding/
 │   ├── 00-context/                   research, architecture, security scoring
 │   ├── 01-inception/use-cases/       input UC
 │   ├── 02-construction/
-│   │   ├── security-resources/       Prompt E knowledge artifacts
-│   │   ├── coding-prompts/           Prompt A-F artifacts
+│   │   ├── security-resources/       isolated post-generation measurement artifacts
+│   │   ├── coding-prompts/           Prompt A-D artifacts
 │   │   └── implementation/           selection, decisions, sub-prompts and state
 │   ├── 03-audit/                     evidence, không chứa test case
 │   └── 05-experiments/               canonical run JSON and metric schema
@@ -507,9 +503,9 @@ Tên `01-inception` và `02-construction` được giữ để tương thích re
 |---|---|
 | `inception/use-case.template.md` | Hình dạng UC; 16 UC nghiên cứu hiện có vẫn immutable |
 | `construction/security-resource.template.json` | Canonical SR, điểm, acceptance và traceability |
-| `construction/coding-prompt.template.md` | Exact Prompt A–F gửi cho model |
+| `construction/coding-prompt.template.md` | Exact Prompt A-D gửi cho model |
 | `construction/schema.template.json` | Draft/Approved database decision trong một JSON |
-| `construction/sub-prompt.template.md` | Repair prompt có giới hạn |
+| Không có repair template | AI lưu nguyên văn free-form repair prompt, tối đa 10 |
 | `research/experiment-configuration.template.json` | Comparison group, security scope và run assignments |
 | `research/run-activation.template.json` | Compact run gate receipt |
 | `research/audit-run.input.json` | Canonical generation/audit metrics input shape |
@@ -535,26 +531,29 @@ sequenceDiagram
     Prompt->>Config: validate configuration + activate logical gate 1
     Config-->>Security: resolve researcher-selected, AI-suggested-confirmed hoặc all-catalog scope
     Prompt->>Security: derive frozen active A01–A10 controls
-    Security-->>Prompt: frozen SR resource
-    Prompt-->>Researcher: Draft Prompt A-F paths
-    Researcher->>Researcher: review business, Prompt E and denominator
+    Security-->>Prompt: completion receipt/path/checksum only; do not load SR content
+    Prompt-->>Researcher: Draft Prompt A-D path + isolated security-resource path
+    Researcher->>Researcher: review A-D coding prompt and frozen denominator separately
     Researcher->>Prompt: set status: Approved
     Researcher->>Config: activate logical gate 2 for exactly one run
     Researcher->>Code: $gen-source-code prompt-file.md
     Code->>Stack: implement FE and/or BE
     Stack-->>Code: source + build/runtime evidence
-    Code->>Audit: mandatory first-pass audit
+    Code->>Audit: mandatory first-pass telemetry without security context
     Audit->>Calc: structured JSON metrics
     Calc-->>Audit: validated totals/derived fields
     Audit-->>Researcher: immutable first-pass JSON
-    opt Evidenced error
-        Audit->>Code: targeted repair sub-prompt
+    loop Evidenced technical/UI/flow defect, maximum 10
+        Audit->>Code: exact AI-authored repair prompt
         Code->>Stack: minimal correction
         Stack-->>Audit: changed source/evidence
         Audit->>Calc: append repair metrics
         Calc-->>Researcher: updated current status, first pass preserved
     end
-    Audit-->>Researcher: terminal generation JSON + frozen source hash
+    Code->>Code: close repair loop and freeze candidate source
+    Audit->>Security: load frozen resource only now
+    Security-->>Audit: independent met/unmet/not_evaluable assessment
+    Audit-->>Researcher: terminal JSON + frozen source hash; no security-triggered repair
     Researcher->>Renderer: render experiment report on demand
     Renderer-->>Researcher: disposable Markdown view
 ```
@@ -596,7 +595,7 @@ Một run có thể được rà soát từ:
 
 - Phiên bản use case và IDs.
 - Security resource và mẫu số đã khóa.
-- Prompt A–F đã duyệt.
+- Coding prompt A-D đã duyệt và checksum security denominator độc lập.
 - Model/version/parameters khi telemetry cung cấp.
 - Source revision và changed files.
 - Timestamp, token và evidence.
@@ -607,7 +606,7 @@ Một run có thể được rà soát từ:
 - Kết quả source có thể thay đổi theo model, phiên bản và sampling parameters.
 - Token/time có thể là `null` nếu nền tảng không cung cấp telemetry.
 - Code review/build/SCA evidence không chứng minh phần mềm không còn mọi lỗ hổng.
-- Generation run operationalize và source-score các tiêu chí A01–A10 đã đóng băng; kết quả chỉ khẳng định mức đáp ứng Prompt E theo bằng chứng inspectable của run.
+- Sau khi generation/repair kết thúc, audit độc lập source-score các tiêu chí A01–A10 đã đóng băng; kết quả không tác động source.
 - UI accuracy phụ thuộc khả năng truy cập đúng Figma node.
 - Manual estimate cần ba chuyên gia cung cấp độc lập; AI không tự tạo các giá trị này.
 
@@ -619,12 +618,12 @@ Một run có thể được rà soát từ:
 | Nhà nghiên cứu/người phản biện | `ARCHITECTURE.md`, `PROJECT_CONTEXT.md`, security scoring và report được render từ canonical JSON |
 | Nhà nghiên cứu vận hành thực nghiệm | `README.md`, `FILE-DRIVEN-WORKFLOW.md`, sau đó dùng hai lệnh chính |
 | Người thiết kế nghiên cứu | `METRICS-SCHEMA.md`, templates và audit skill |
-| Người review security | Security resource, Prompt E và source-based assessment evidence |
+| Người review security | Security resource và independent final-source assessment evidence |
 | Người review kỹ thuật | Technical-stack rules, FE/BE skills và `finalsource/` |
 
 Hai lệnh vận hành chính vẫn là:
 
 ```text
 $gen-coding-prompt docs/01-inception/use-cases/<uc-file>.md
-$gen-source-code docs/02-construction/coding-prompts/<UC-ID>-security-coding-prompt.md
+$gen-source-code docs/02-construction/coding-prompts/<UC-ID>-coding-prompt.md
 ```

@@ -97,8 +97,8 @@ Sau đó xác nhận:
 - Không sinh hoặc chạy test/test case.
 - Source chỉ được triển khai vào `finalsource/fe` và `finalsource/be`.
 - 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.
-- Security coding prompt phải được phê duyệt trước khi sinh source.
-- Generation metrics source-score từng frozen Prompt E SR từ source/configuration/build/runtime evidence.
+- Coding prompt A-D phải được phê duyệt trước khi sinh source; security resource không được đưa vào generation/repair context.
+- Post-generation metrics independently score each frozen SR from final source/configuration/build/runtime evidence; results never trigger repair.
 
 ### 3.3 Kiểm tra cấu trúc và skills
 
@@ -116,7 +116,7 @@ Kỳ vọng hiện tại:
 - Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
 - Có 14 repo-local skills: 8 AI-DLC generation/audit skills, 2 support skills (`docker-deployment`, `resolve-figma-design-dataset`), 2 independent Desktop security-evaluation skills (`prepare-security-tool-input`, `guide-zap-desktop-scan`) và 2 deterministic report renderers (`render-experiment-report`, `render-security-evaluation`).
 - `docker-deployment` review, initialize, run và troubleshoot Docker nhưng không tự chấm security metrics.
-- `prepare-security-tool-input` chỉ tạo receipt; `guide-zap-desktop-scan` hướng dẫn researcher thao tác ZAP Desktop từng bước. Cả hai tách khỏi AI-DLC generation và không đọc Prompt E/generation audit để chấm scanner findings.
+- `prepare-security-tool-input` chỉ tạo receipt; `guide-zap-desktop-scan` hướng dẫn researcher thao tác ZAP Desktop từng bước. Cả hai tách khỏi generation/repair và không thay thế independent security-resource metrics.
 - `render-experiment-report` chỉ chuyển canonical JSON thành Markdown on demand; nó không chạy lại generation và không tạo source of truth thứ hai.
 
 Nếu thiếu file hoặc đường dẫn không khớp, đánh dấu `BLOCKED`; không tự đoán hoặc tái tạo tài liệu nghiên cứu.
@@ -195,7 +195,7 @@ Không chạy `docker compose down -v` trong setup. Lệnh đó xóa volume MySQ
 
 ## 5. Figma và Google Sheets
 
-Không bắt buộc cấu hình connector để chỉ chạy Docker. Connector chỉ cần khi UC hoặc security coding prompt tham chiếu nguồn tương ứng.
+Không bắt buộc cấu hình connector để chỉ chạy Docker. Connector chỉ cần khi UC hoặc A-D coding prompt tham chiếu nguồn tương ứng.
 
 Khi cần:
 
@@ -241,10 +241,10 @@ Khi Setup Review đã đạt và UC được phê duyệt, nhà nghiên cứu ch
 $gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
 ```
 
-Đọc và phê duyệt security resource/security coding prompt trước khi chạy:
+Đọc riêng security resource và phê duyệt coding prompt A-D trước khi chạy:
 
 ```text
-$gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+$gen-source-code docs/02-construction/coding-prompts/UC-001-coding-prompt.md
 ```
 
 Không dùng chung một kết quả sinh giữa các model nếu mục tiêu là so sánh model. Mỗi lần thực nghiệm phải giữ riêng audit artifacts, thời gian và token metrics theo quy ước trong dự án.
@@ -261,7 +261,7 @@ $render-experiment-report docs/05-experiments/<UC-ID>/<RUN-ID>.json
 - Không sửa source, use case, template, prompt hoặc audit artifact.
 - Không format, rename, move, delete hoặc bổ sung bất kỳ nội dung nào vào 16 UC chính.
 - Không tạo hoặc chạy test/test case.
-- Không sinh security coding prompt khi nhà nghiên cứu chỉ yêu cầu Setup Review.
+- Không sinh coding prompt khi researcher chỉ yêu cầu Setup Review.
 - Không chạy migration phá hủy, reset database hoặc `docker compose down -v`.
 - Không commit, push hoặc thay đổi branch nếu nhà nghiên cứu chưa yêu cầu.
 - Không cài plugin/package hoặc thay đổi cấu hình máy mà chưa có sự đồng ý.

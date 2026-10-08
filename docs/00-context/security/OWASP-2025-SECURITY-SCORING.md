@@ -78,6 +78,8 @@ Researcher-facing projection of `OWASP-2025-SECURITY-CATALOG.json`. Generation a
 
 ## License
 
+This catalog governs independent security-resource generation and post-generation source-based measurement.
+
 Copyright © 2006–2026, The MITRE Corporation. CWE, CWSS, CWRAF, and the CWE logo are trademarks of The MITRE Corporation.
 
 CWE™ is free to use by any organization or individual for any research, development, and/or commercial purposes, per these CWE Terms of Use. Accordingly, The MITRE Corporation hereby grants you a non-exclusive, royalty-free license to use CWE for research, development, and commercial purposes. Any copy you make for such purposes is authorized on the condition that you reproduce MITRE’s copyright designation and this license in any such copy. CWE is a trademark of The MITRE Corporation.

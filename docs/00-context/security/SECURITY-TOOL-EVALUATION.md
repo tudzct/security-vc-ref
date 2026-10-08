@@ -4,7 +4,7 @@ ZAP Desktop and any future approved Semgrep workflow are independent, SR-blind e
 
 ## Separation contract
 
-The researcher authorizes one local target and track, prepares a sanitized receipt with `$prepare-security-tool-input`, and operates the scanner through its Desktop workflow. Findings require researcher triage; they never become Prompt E assessments or trigger source mutation automatically.
+The researcher authorizes one local target and track, prepares a sanitized receipt with `$prepare-security-tool-input`, and operates the scanner through its Desktop workflow. Findings require researcher triage; they never become generation/repair input or replace independent post-generation security-resource metrics.
 
 Docker Compose v2 remains mandatory for FE, BE and MySQL. ZAP and Semgrep images, services and runners are not part of the active Docker architecture.
 

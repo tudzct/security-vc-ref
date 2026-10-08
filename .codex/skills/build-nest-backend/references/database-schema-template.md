@@ -28,21 +28,17 @@ Follow the project contract:
 |---|---|---|---|---|---|
 | | | | | | |
 
-## Relationships and ownership
+## Relationships
 
-| Child table/column | Parent table/column | Cardinality | Owner/tenant scope | `ON DELETE` / cascade proposal | Rationale |
-|---|---|---|---|---|---|
-| | | | | | |
+| Child table/column | Parent table/column | Cardinality | `ON DELETE` / cascade proposal | Rationale |
+|---|---|---|---|---|
+| | | | | |
 
-State how every user-owned lookup/mutation is scoped. Never infer a cascade or accept a client-provided owner ID as authorization.
+## Data lifecycle and API mapping
 
-## Sensitive data and exposure
-
-- Sensitive/credential fields and storage protection:
-- Fields excluded from default ORM selection:
-- Allowlisted API response fields:
-- Retention or deletion behavior:
-- Logging/export restrictions:
+- Fields returned by each affected API:
+- Retention or deletion behavior required by the UC:
+- Import/export behavior required by the UC:
 
 ## Migration plan
 
@@ -54,6 +50,6 @@ State how every user-owned lookup/mutation is scoped. Never infer a cascade or a
 
 ## Assumptions and decisions requiring approval
 
-List each assumption separately, including types, length/precision, nullability, uniqueness, relationship optionality, ownership, cascade/delete policy, indexes and migration risk. Offer alternatives only when they materially change behavior, integrity, security or deployment.
+List each assumption separately, including types, length/precision, nullability, uniqueness, relationship optionality, cascade/delete policy, indexes and migration risk. Offer alternatives only when they materially change behavior, integrity or deployment.
 
 End with one explicit approval question. After approval, update the same `schema.json` to `status: Approved` with approval provenance/timestamp; do not copy or rewrite the contract. Reference it from prompt/audit.

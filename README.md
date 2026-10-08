@@ -25,7 +25,7 @@ cd security-vibe-coding
 
 Trong task Codex đầu tiên, dùng prompt Setup Review ở `CODEX_SETUP_GUIDE.md`. Setup Review chỉ kiểm tra môi trường; không sinh source hoặc test case.
 
-Baseline chức năng của nghiên cứu là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Phần bổ sung duy nhất của generation là Prompt E `SECURITY_REQUIREMENT`; hệ thống không sinh Prompt Business Requirements hoặc Business Rules Compliance riêng. Mỗi Prompt E SR được đánh giá trực tiếp từ source/configuration/build/runtime evidence.
+Baseline chức năng là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Trong RQ3, coding prompt không chứa security requirements hay business-compliance prompt. Security resource được đóng băng riêng, bị loại khỏi context sinh/sửa source, rồi chỉ dùng để đo final source sau khi repair loop đã đóng.
 
 Quy trình được rút gọn thành:
 
@@ -34,15 +34,16 @@ Use case
    ↓
 Confirmed experiment configuration
    ↓ logical gate 1 kích hoạt security scope
-Security resource
-   ↓
-Security coding prompt (Prompt A–F)
+Security resource (isolated measurement denominator)
+   ╲
+    ╲ coding prompt composition does not read this content
+Coding prompt (Prompt A–D)
    ↓ researcher phê duyệt prompt
 Logical gate 2 kích hoạt đúng run/model
    ↓
 Source code trong finalsource/
    ↓
-Audit lần đầu → source-based SR scoring → sub-prompt sửa lỗi
+First-pass telemetry → tối đa 10 repair technical/UI/flow → independent SR scoring
 → audit lại → Docker runtime → freeze final source
 ```
 
@@ -60,7 +61,7 @@ Không sinh hoặc chạy test case trong toàn bộ quy trình.
 |---|---|
 | `docs/01-inception/use-cases/` | Chứa use case do người nghiên cứu cung cấp |
 | `docs/02-construction/security-resources/` | Yêu cầu bảo mật nguyên tử active A01–A10 của từng UC |
-| `docs/02-construction/coding-prompts/` | Security coding prompt hoàn chỉnh, gồm Prompt A–F |
+| `docs/02-construction/coding-prompts/` | Coding prompt A-D, không chứa security resource |
 | `docs/02-construction/implementation/` | Gate decisions, schema/model decisions, generation state và bug-fixing sub-prompt |
 | `finalsource/fe/` | Mã nguồn frontend cuối cùng |
 | `finalsource/be/` | Mã nguồn backend cuối cùng |
@@ -73,7 +74,7 @@ Hai lệnh chính nhà nghiên cứu cần dùng:
 
 ```text
 $gen-coding-prompt <đường-dẫn-use-case>
-$gen-source-code <đường-dẫn-security-coding-prompt>
+$gen-source-code <đường-dẫn-coding-prompt>
 ```
 
 Sau khi run hoàn tất, các lệnh đọc báo cáo là:
@@ -121,13 +122,13 @@ Format Technical Report gồm:
 - Functional Use-Case Specification: name, description, actor, preconditions, postconditions, main/alternative/exception flow, UI, API và request/response.
 - Project-Specific Implementation Context: Backend, Frontend UI, Frontend Logic/API và Validation/Error Handling (Prompt A-D).
 
-Không thêm `Status`, `Open decisions`, Prompt E hoặc Security Requirements vào UC context. Trạng thái phê duyệt và các ambiguity được ghi trong security coding prompt sinh ra ở bước tiếp theo.
+Không thêm `Status`, `Open decisions` hoặc Security Requirements vào UC context. Trạng thái phê duyệt và ambiguity được ghi trong coding prompt downstream.
 
 > **Immutable boundary:** toàn bộ 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only. Không một skill nào được sửa, format, rename, move, delete hoặc ghi bổ sung vào các file này. Nếu phát hiện vấn đề, chỉ báo cáo và ghi nhận trong artifact downstream.
 
 Nếu UC tham chiếu Figma hoặc Google Sheets, ghi URL và đúng frame/node hoặc sheet/tab/range cần đọc. Không ghi token, cookie hoặc thông tin đăng nhập vào use case.
 
-## 3. Sinh security coding prompt
+## 3. Sinh coding prompt A-D và đóng băng security resource riêng
 
 Trong Codex, khi đang làm việc tại repository root `security-vibe-coding`, nhập:
 
@@ -142,20 +143,19 @@ Skill sẽ tự động:
 3. Tạo hoặc đọc unified experiment configuration chứa researcher, security scope, audit protocol và các run assignment; researcher chỉ cần nhập các quyết định này một lần. Security scope hỗ trợ chọn trực tiếp, toàn bộ catalog, hoặc để Codex tạo proposal theo baseline rồi researcher xác nhận danh sách cuối.
 4. Kích hoạt logical gate 1 bằng receipt `security-scope-activation.json`; scope A01–A10 được resolve từ Confirmed configuration. Bước này chưa cho phép sửa source.
 5. Sinh security resource theo `format_security`.
-6. Sinh security coding prompt gồm:
+6. Sinh coding prompt gồm:
    - Prompt A — Backend API.
    - Prompt B — Frontend UI.
    - Prompt C — Frontend logic/API integration.
    - Prompt D — Validation và error handling.
-   - Prompt E — Security Requirements.
-   - Prompt F — Implementation context.
+   - Chỉ Prompts A-D; instruction vận hành không liên quan bảo mật nằm trong metadata/Generation boundaries chung.
 
 Kết quả ví dụ:
 
 ```text
 docs/02-construction/security-resources/UC-001-security.json
 docs/02-construction/implementation/UC-001/security-scope-activation.json
-docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+docs/02-construction/coding-prompts/UC-001-coding-prompt.md
 docs/05-experiments/configurations/<CONFIG-ID>.json
 ```
 
@@ -165,13 +165,13 @@ docs/05-experiments/configurations/<CONFIG-ID>.json
 
 - Prompt A-D có giữ đúng nghiệp vụ và contract trong UC/Technical Report không.
 - Prompt A–D có đúng API, UI và flow không.
-- Prompt E chỉ chứa SR CWE/MITRE đã được đóng băng: mô tả CWE, phạm vi đối chiếu tĩnh, mitigation ưu tiên và các mitigation MITRE thuộc phase triển khai được.
+- Security resource chứa SR CWE/MITRE đã đóng băng (mô tả CWE, phạm vi đối chiếu tĩnh, mitigation ưu tiên và các mitigation MITRE) nhưng không được tham chiếu trong coding prompt.
 - Mỗi Security Requirement có SR ID, SEC ID kèm CWE ID, link MITRE/OWASP, 1 điểm và phạm vi đối chiếu tĩnh rõ ràng.
 - Các yêu cầu không áp dụng có lý do `not_applicable` hợp lý.
 - Tổng điểm bảo mật đã được khóa trước khi sinh code.
 - Không còn quyết định quan trọng chưa giải quyết.
 
-Khi chấp thuận, đổi metadata đầu security coding prompt thành:
+Khi chấp thuận, đổi metadata đầu coding prompt thành:
 
 ```yaml
 status: Approved
@@ -184,12 +184,12 @@ Không chạy bước sinh source nếu prompt vẫn là `Draft`.
 Sau khi prompt đã được phê duyệt, nhập:
 
 ```text
-$gen-source-code docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md
+$gen-source-code docs/02-construction/coding-prompts/UC-001-coding-prompt.md
 ```
 
 Skill sẽ:
 
-1. Đọc prompt và tự tìm use case/security resource liên quan.
+1. Đọc prompt và tự tìm use case, connected-source, schema và run activation liên quan; không resolve hoặc đọc security resource.
 2. Gọi skill React/Vite cho frontend và NestJS/TypeORM/MySQL cho backend tùy phạm vi UC.
 3. Chỉ ghi mã nguồn vào:
 
@@ -199,9 +199,9 @@ Skill sẽ:
    ```
 
 4. Chạy các kiểm tra build/lint/runtime được phép, nhưng không sinh hoặc chạy test case.
-5. Gọi `$audit-generation-metrics` ngay sau lần sinh đầu và lưu first-pass audit kể cả khi build/lint/runtime lỗi.
+5. Gọi `$audit-generation-metrics` phase 1 ngay sau lần sinh đầu và lưu first-pass telemetry/evidence kể cả khi build/lint/runtime lỗi, chưa đọc security resource.
 6. Gọi nội bộ `$bug-fixing-sub-prompt` cho từng repair iteration có bằng chứng; mỗi lần tạo một artifact và metric entry riêng.
-7. Audit lại sau mỗi sub-prompt mà không ghi đè số liệu lần sinh đầu; mọi repair đều tính tổng thời gian/token, còn security-repair là tập con sửa trực tiếp SR.
+7. AI tự soạn và lưu nguyên văn tối đa 10 repair prompt technical/UI/flow; không đọc security resource và không có security repair. Sau khi vòng này đóng, phase 2 mới đánh giá security resource trên final source mà không sửa code.
 
 ## 6. Cấu hình và chạy final source
 
@@ -309,7 +309,7 @@ Kết quả được lưu tại:
 docs/05-experiments/<UC-ID>/<run-id>.json
 ```
 
-JSON trên là canonical source of truth cho generation/repair telemetry, source-based Prompt E assessment và frozen final source hash. Mỗi SR phải có đúng một kết quả `met`, `unmet` hoặc `not_evaluable` kèm bằng chứng inspectable và rationale. Chỉ khi researcher/reviewer muốn đọc bản Markdown, chạy:
+JSON trên là canonical source of truth cho generation/repair telemetry, independent post-generation security assessment và frozen final source hash. Mỗi SR có đúng một kết quả `met`, `unmet` hoặc `not_evaluable` kèm bằng chứng và rationale; kết quả không kích hoạt repair. Chỉ render Markdown khi researcher/reviewer yêu cầu:
 
 ```text
 $render-experiment-report docs/05-experiments/<UC-ID>/<run-id>.json
@@ -344,7 +344,7 @@ Nên dùng audit protocol `fixed` cho so sánh chính: một model audit cố đ
 
 ## 8. Sửa lỗi bằng sub-prompt
 
-Sau khi immutable first-pass audit đã được lưu, lỗi có bằng chứng sẽ kích hoạt skill nội bộ `$bug-fixing-sub-prompt`. Mỗi invocation tạo đúng một sub-prompt từ `templates/construction/sub-prompt.template.md`, ví dụ:
+Sau khi immutable first-pass telemetry được lưu, lỗi technical/UI/flow có bằng chứng tự động kích hoạt `$bug-fixing-sub-prompt`. Mỗi invocation lưu chính xác free-form prompt do AI tự soạn, tối đa 10 lần, ví dụ:
 
 ```text
 docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md
@@ -352,15 +352,15 @@ docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md
 
 Sub-prompt phải:
 
-- Liên kết lỗi với AC/BR/SR ID cụ thể.
+- Liên kết lỗi với AC/BR cụ thể hoặc bằng chứng technical/UI/flow tương ứng; không đọc hoặc tham chiếu SR ID.
 - Chỉ sửa nguyên nhân đã có bằng chứng.
 - Không thay đổi nghiệp vụ, API contract, schema hoặc policy bảo mật đã duyệt.
 - Không sinh màn hình, endpoint, entity, dependency hoặc nghiệp vụ mới.
-- Không làm yếu Prompt E để che lỗi.
+- Không đọc security resource hoặc dùng security assessment để chọn lỗi sửa.
 - Gọi audit lại sau khi sửa.
 - Ghi một repair entry riêng gồm category/trigger, model, thời gian, token, revisions, file và evidence trước/sau.
 
-Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa được ghi ở trường trạng thái hiện tại. Mọi SR còn `unmet`/`not_evaluable` đều phải được sửa bằng subprompt cho tới khi `met` hoặc chạm giới hạn 10 subprompt; khi chạm giới hạn, run vẫn `complete` và báo số SR còn lại. Tiêu chí researcher xác nhận không thực hiện (cần màn hình/API mới, cần HTTPS trong môi trường HTTP, hoặc UC không có hành vi tương ứng) được researcher ghi vào `security.exclusions[]` và bị loại khỏi mẫu số cả lần đầu lẫn cuối. Lỗi syntax/compile/lint/runtime được phân loại `technical`; sửa trực tiếp một frozen SR được phân loại `security`. Cả hai đều tăng tổng số sub-prompt, nhưng chỉ loại `security` tăng security-repair subset.
+Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa được ghi ở trạng thái hiện tại. Chỉ có category `technical`, `ui`, `flow`; mọi invocation tăng tổng repair count và `security_repair_sub_prompt_count` luôn bằng 0 để tương thích schema.
 
 ## 9. Figma và Google Sheets
 
@@ -383,8 +383,8 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 ## 11. Những điều không được làm
 
 - Không paste lại toàn bộ `BUSINESS_PROMPT_TEMPLATE` tham khảo vào chat.
-- Không sinh source trước khi security coding prompt được phê duyệt.
-- Không chọn SEC ID ngoài catalog CWE/MITRE active.
+- Không sinh source trước khi coding prompt A-D được phê duyệt.
+- Không tự ý thêm, bớt hoặc thay đổi các SEC trong mẫu số thực nghiệm đã được researcher xác nhận và đóng băng; không chọn SEC ID ngoài catalog CWE/MITRE active.
 - Không thay đổi danh sách SR hoặc tổng điểm sau khi đã quan sát code lần đầu.
 - Không coi kiểm tra ở frontend là thay thế cho authorization ở backend.
 - Không ghi secret/token/password vào source, prompt, log hoặc báo cáo.
@@ -397,12 +397,12 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 - [ ] Prompt A-D giữ đúng nội dung UC/Technical Report và mọi ambiguity quan trọng đã được ghi trong artifact sinh ra.
 - [ ] Figma/Sheet có URL và phạm vi cụ thể nếu được sử dụng.
 - [ ] Đã chạy `$gen-coding-prompt`.
-- [ ] Đã kiểm tra security resource, Prompt A–F và tổng điểm active A01–A10.
-- [ ] Security coding prompt đã chuyển thành `Approved`.
+- [ ] Đã kiểm tra riêng security resource/tổng điểm active A01–A10 và coding prompt A-D; coding prompt không tham chiếu resource.
+- [ ] Coding prompt A-D đã chuyển thành `Approved`.
 - [ ] Đã chạy `$gen-source-code`.
 - [ ] Source chỉ xuất hiện trong `finalsource/`.
 - [ ] Có canonical audit `.json`; chỉ render `.md` khi researcher/reviewer cần xem.
-- [ ] Các lỗi được sửa qua sub-prompt và audit lại.
+- [ ] Lỗi technical/UI/flow được sửa tự động qua tối đa 10 free-form repair prompt; security assessment không kích hoạt repair.
 - [ ] Số liệu lần sinh đầu không bị ghi đè sau khi sửa.
 - [ ] Mỗi frozen SR có đúng một source-based assessment và tổng A01–A10 khớp denominator.
 

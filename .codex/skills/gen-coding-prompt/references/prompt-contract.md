@@ -1,18 +1,12 @@
-# Prompts A-F contract
+# Prompts A-D contract for RQ3
 
-- Prompt A: NestJS endpoint, DTO, service, repository/entity impact and response/error contract. Preserve UC status, payload fields and safe messages while automatically adapting raw examples to the approved global success/error envelopes.
+- Prompt A: NestJS endpoint, DTO, service, repository/entity impact and normalized response/error contract from the UC.
 - Prompt B: exact-scope Figma UI, components, accessibility and visual states.
 - Prompt C: typed API service, state/data flow, routing and success behavior.
-- Prompt D: client validation, loading, exceptions, recovery and safe errors.
-- Prompt E: exact selected-record projection from the canonical CWE/MITRE security catalog JSON using `format_security` (CWE identity and description, static-review scope, preferred mitigation, implementable-phase Potential Mitigations, MITRE copyright). Only Requirement ID is mechanically derived. No external supplement is permitted.
-- Prompt F: project context and priority; source code only; no functional tests/test cases; preserve TechnicalReport-derived behavior; record generation/repair telemetry and freeze final source without invoking security tools.
+- Prompt D: client validation, loading, exceptions, recovery and safe errors from the UC or existing baseline.
 
-Prompts A-D are the functional baseline derived from `resource/TechnicalReport.pdf` and the approved UC/API artifacts. `resource/BUSINESS_PROMPT_TEMPLATE.docx` is an external structural reference only. Prompt E is the only added experimental component and contains Security Requirements. Do not generate a separate Business Requirements/Business Rules Compliance prompt. AC/BR IDs remain only for source traceability, not scored metrics.
+The coding prompt contains no Prompt E, Prompt F, security-resource path, SEC/SR IDs or equivalent security instructions. The independently frozen security resource is excluded from source-generation context and used only by the post-generation metrics audit.
 
-## Approved response normalization
+Non-security execution boundaries formerly carried by Prompt F belong in artifact metadata and the shared Generation boundaries section: source-only output, no functional tests/test cases, approved UC behavior, output root, telemetry and final source hash.
 
-- Raw UC success objects define the domain payload. Put them under `data` in `{ success: true, message, data }`, retaining any UC business message as the envelope message rather than duplicating it inside `data` when semantically equivalent.
-- Raw UC errors define the HTTP status and safe message. Emit them through `{ success: false, statusCode, message, timestamp, path }` and never preserve unsafe internal details.
-- Frontend prompts must consume the normalized envelope.
-- This mapping is a standing project decision, not an ambiguity and not a reason to ask the user again.
-- Stop only if normalization cannot preserve the UC's status, business fields or message meaning without changing the public contract.
+Raw UC success objects define the domain payload under `data` in `{ success: true, message, data }`. Raw UC errors preserve status and safe message through `{ success: false, statusCode, message, timestamp, path }`.

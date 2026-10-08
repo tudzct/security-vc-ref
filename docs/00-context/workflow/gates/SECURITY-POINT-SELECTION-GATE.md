@@ -1,6 +1,6 @@
 # Security point selection gate
 
-Run this logical gate before generating a security resource or security coding prompt. Read the researcher decision from a Confirmed unified configuration; never infer or default it.
+Run this logical gate before freezing the independent security resource and generating the separate A-D coding prompt. Read the researcher decision from a Confirmed unified configuration; never infer or default it. Never project the selected scope into generation or repair context.
 
 ## Modes
 

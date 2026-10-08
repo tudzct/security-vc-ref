@@ -1,5 +1,5 @@
-# Implementation loop
+# RQ3 implementation loop
 
-`context -> require model -> freeze SRs/baseline -> generate -> capture initial telemetry -> permitted build/runtime evidence -> repair until terminal -> freeze final source hash -> stop`
+`A-D coding prompt -> run activation -> generate -> first-pass telemetry -> build/runtime/UI/flow evidence -> AI-directed repair (max 10) -> close repair loop -> isolated read-only security assessment -> final metrics/hash`
 
-Require requested configuration through `docs/00-context/workflow/gates/MODEL-SELECTION-GATE.md`; never use `null`, `unknown` or `not-requested` requested fields. Record requested/effective/observed-post-run configuration separately. A client version is not a model ID. Keep only unavailable effective/runner telemetry `null` with a reason. Categorize repairs as security, UI, flow or technical; business repair metrics are outside this study. Every invocation counts as one total sub-prompt, while only a direct frozen-SR repair counts as a security sub-prompt. Do not create/run test cases.
+Generation and repair contexts must not read the security resource, selected SRs or security assessment. Every repair counts in total time/tokens and `all_sub_prompt_count`; `security_repair_sub_prompt_count` is retained as `0`. Do not create or run test cases.

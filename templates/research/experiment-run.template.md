@@ -15,8 +15,8 @@
 - Security-point selection artifact:
 - Input-bundle/code revision:
 - Confirmed model-selection artifact:
-- Run-specific model-selection projection:
-- Model-selection gate version: `2`
+- Run-specific activation receipt:
+- Model-selection gate version: `3`
 - Generation model requested label:
 - Generation requested model ID / reasoning effort / reasoning mode:
 - Generation effective model ID / snapshot / reasoning effort:
@@ -68,7 +68,7 @@
 - UI accuracy percentage, rubric and evidence:
 - Flow accuracy percentage, rubric and evidence:
 
-## Prompt E source-based security assessment
+## Independent post-generation security-resource assessment
 
 - Frozen first-pass source revision and met / unmet / not-evaluable totals before repair:
 - Frozen selected SR IDs and totals:
@@ -76,7 +76,7 @@
 - Met / unmet / not-evaluable totals by A01-A10 and overall (not-evaluable split into not_applicable / insufficient_evidence):
 - One assessment row per frozen SR with source/configuration/build/runtime evidence and rationale:
 - Final source hash after terminal repair:
-- Generation-audit limitations:
+- Independent security-assessment limitations:
 
 ## Audit provenance
 

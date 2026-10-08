@@ -66,4 +66,4 @@ Error Response:
 
 <Prompt D content from Technical Report>
 
-<!-- Preserve Technical Report content. Do not add Prompt E/Security Requirements here. -->
+<!-- Preserve Technical Report content. Do not add Security Requirements here. -->
