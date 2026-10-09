@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { listAccounts, type BankAccount } from '../api/accounts';
 import { useAuth } from '../context/auth-context';
 import { AccountEditForm } from '../components/accounts/AccountEditForm';
@@ -67,6 +67,10 @@ function formatBalance(value: number): string {
 export function AccountListPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const routeMessage = typeof location.state === 'object' && location.state !== null && 'message' in location.state && typeof location.state.message === 'string'
+    ? location.state.message
+    : '';
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +106,7 @@ export function AccountListPage() {
     <div className="bg-[#f4f5f7] relative min-h-[1024px] min-w-[1440px]" style={{ minHeight: Math.max(1024, 184 + Math.ceil((accounts.length + 1) / 3) * 320) }} data-node-id="66:5320" data-name="105. Balances">
       <section className="absolute left-[304px] top-[104px] right-[32px] flex flex-col gap-4" aria-labelledby="accounts-heading" data-node-id="410:5547">
         <h1 id="accounts-heading" className="text-[22px] font-normal leading-8 text-[#878787]" data-node-id="66:5347">Balances</h1>
+        {routeMessage && <p role="alert" className="rounded-md bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">{routeMessage}</p>}
         {successMessage && <p role="status" className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{successMessage}</p>}
         {selectedAccount ? (
           isEditing ? <AccountEditForm account={selectedAccount} onCancel={() => setIsEditing(false)} onUpdated={(updated) => {
@@ -114,7 +119,7 @@ export function AccountListPage() {
         : error ? <p role="alert" className="rounded-lg bg-white p-6 text-[#666]">{error}</p>
         : <div className="grid grid-cols-3 gap-x-6 gap-y-8" data-node-id="410:5546">
             {accounts.length === 0 && <p className="col-span-3 rounded-lg bg-white p-6 text-[#666]">You haven't linked any accounts. Please add an account,</p>}
-            {accounts.map((account, index) => <AccountCard key={account.id} account={account} index={index} onDetails={() => { setSuccessMessage(''); setSelectedAccount(account); setIsEditing(false); }} onRemove={() => { setSuccessMessage(''); setAccountToDelete(account); }} />)}
+            {accounts.map((account, index) => <AccountCard key={account.id} account={account} index={index} onDetails={() => navigate(`/accounts/${encodeURIComponent(String(account.id))}`)} onRemove={() => { setSuccessMessage(''); setAccountToDelete(account); }} />)}
             <AddAccountCard />
           </div>}
       </section>

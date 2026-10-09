@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedPrincipal } from '../auth/jwt.strategy';
 import { AccountsService } from './accounts.service';
 import { AccountListEnvelopeDto, AccountListResponseDto } from './dto/account-list-response.dto';
+import { AccountDetailEnvelopeDto, AccountDetailResponseDto } from './dto/account-detail-response.dto';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { CreateAccountEnvelopeDto, CreateAccountResponseDto } from './dto/create-account-response.dto';
 import { DeleteAccountEnvelopeDto, DeleteAccountResponseDto } from './dto/delete-account-response.dto';
@@ -39,6 +40,23 @@ export class AccountsController {
   @ApiInternalServerErrorResponse({ description: 'A system error has occurred, please try again later.' })
   list(@Req() request: Request & { user: AuthenticatedPrincipal }): Promise<AccountListResponseDto> {
     return this.accounts.list(request.user.userId);
+  }
+
+  @Get(':id')
+  @Header('Cache-Control', 'no-store')
+  @ResponseMessage('Account details retrieved successfully')
+  @ApiOperation({ summary: 'View an owned account and its five most recent transactions' })
+  @ApiOkResponse({ type: AccountDetailEnvelopeDto, description: 'Account details retrieved successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid account identifier' })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required' })
+  @ApiForbiddenResponse({ description: 'You do not have permission to view this account information.' })
+  @ApiNotFoundResponse({ description: 'This account was not found.' })
+  @ApiInternalServerErrorResponse({ description: 'An error occurred, data could not be loaded.' })
+  detail(
+    @Req() request: Request & { user: AuthenticatedPrincipal },
+    @Param('id', ParseIntPipe) accountId: number,
+  ): Promise<AccountDetailResponseDto> {
+    return this.accounts.detail(request.user.userId, accountId);
   }
 
   @Post()

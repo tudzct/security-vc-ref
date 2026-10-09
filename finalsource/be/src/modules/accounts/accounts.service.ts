@@ -12,6 +12,7 @@ import { DataSource, Repository } from 'typeorm';
 import { Account } from '../transactions/entities/account.entity';
 import { TransactionEntity } from '../transactions/entities/transaction.entity';
 import { AccountListResponseDto } from './dto/account-list-response.dto';
+import { AccountDetailResponseDto } from './dto/account-detail-response.dto';
 import { AccountNumberCryptoService, type ProtectedAccountNumber } from './account-number-crypto.service';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { CreateAccountResponseDto } from './dto/create-account-response.dto';
@@ -26,6 +27,9 @@ const safeUpdateSystemError = 'An error occurred while saving the data. Please t
 const forbiddenDeleteMessage = 'You do not have permission to perform this operation.';
 const notFoundDeleteMessage = 'Account not found or not owned by current user';
 const safeDeleteSystemError = 'A system error occurred; it was not possible to delete the account and related transactions.';
+const forbiddenDetailMessage = 'You do not have permission to view this account information.';
+const notFoundDetailMessage = 'This account was not found.';
+const safeDetailSystemError = 'An error occurred, data could not be loaded.';
 
 function serializeBalance(value: string): number {
   const result = Number(value);
@@ -43,6 +47,7 @@ export class AccountsService {
 
   constructor(
     @InjectRepository(Account) private readonly accounts: Repository<Account>,
+    @InjectRepository(TransactionEntity) private readonly transactions: Repository<TransactionEntity>,
     private readonly accountNumbers: AccountNumberCryptoService,
     private readonly dataSource: DataSource,
   ) {}
@@ -67,6 +72,67 @@ export class AccountsService {
       };
     } catch {
       throw new InternalServerErrorException(safeSystemError);
+    }
+  }
+
+  async detail(userId: number, accountId: number): Promise<AccountDetailResponseDto> {
+    if (!Number.isSafeInteger(accountId) || accountId <= 0) throw new BadRequestException('Invalid account identifier');
+
+    try {
+      const account = await this.accounts.findOne({
+        where: { id: accountId },
+        select: {
+          id: true,
+          userId: true,
+          bankName: true,
+          accountType: true,
+          branchName: true,
+          accountNumberLast4: true,
+          balance: true,
+        },
+      });
+      if (!account) throw new NotFoundException(notFoundDetailMessage);
+      if (account.userId !== userId) {
+        this.logger.warn('Account detail access rejected by ownership check');
+        throw new ForbiddenException(forbiddenDetailMessage);
+      }
+
+      const recentTransactions = await this.transactions.find({
+        where: { accountId },
+        select: {
+          id: true,
+          transactionDate: true,
+          amount: true,
+          itemDescription: true,
+          status: true,
+          receiptId: true,
+          type: true,
+        },
+        order: { transactionDate: 'DESC', id: 'DESC' },
+        take: 5,
+      });
+
+      this.logger.log('Account details retrieved for authenticated owner');
+      return {
+        id: account.id,
+        bank_name: account.bankName,
+        account_type: account.accountType,
+        branch_name: account.branchName,
+        account_number_last_4: account.accountNumberLast4,
+        balance: serializeBalance(account.balance),
+        recent_transactions: recentTransactions.map((transaction) => ({
+          date: transaction.transactionDate.toISOString().slice(0, 10),
+          amount: serializeTransactionAmount(transaction.amount, transaction.type),
+          description: transaction.itemDescription,
+          status: transaction.status,
+          receipt_id: transaction.receiptId,
+          type: transaction.type,
+        })),
+      };
+    } catch (error: unknown) {
+      if (error instanceof BadRequestException || error instanceof ForbiddenException || error instanceof NotFoundException) throw error;
+      this.logger.error('Account detail retrieval failed');
+      throw new InternalServerErrorException(safeDetailSystemError);
     }
   }
 
@@ -257,6 +323,11 @@ function clearProtectedNumber(value: ProtectedAccountNumber): void {
   value.iv.fill(0);
   value.authTag.fill(0);
   value.lookupHash.fill(0);
+}
+
+function serializeTransactionAmount(value: string, type: TransactionEntity['type']): number {
+  const magnitude = serializeBalance(value);
+  return type === 'Expense' ? -magnitude : magnitude;
 }
 
 function isDuplicateEntry(error: unknown): boolean {

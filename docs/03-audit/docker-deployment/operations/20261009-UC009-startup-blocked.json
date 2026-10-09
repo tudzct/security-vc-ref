@@ -1,0 +1,35 @@
+{
+  "mode": "run",
+  "uc_id": "UC-009",
+  "run_id": "RUN-UC009-001",
+  "observed_at": "2026-10-09T14:31:39.0553466+07:00",
+  "source_revision": "sha256:e5ad729970200ba906d195841690ec3e7e848d7ec7f481074f379bda564a6440",
+  "project": "security-vibe-coding-uc009-001-r1",
+  "status": "blocked",
+  "commands": [
+    {
+      "identifier": "docker-compose-config",
+      "exit_code": 0
+    },
+    {
+      "identifier": "docker-compose-up-build-detached",
+      "exit_code": 1,
+      "error_excerpt": "database initialization failed after InnoDB io_setup returned EAGAIN; the new data directory was left partially initialized"
+    },
+    {
+      "identifier": "docker-compose-ps-and-bounded-database-logs",
+      "exit_code": 0
+    }
+  ],
+  "build": {
+    "backend": "built",
+    "frontend": "built"
+  },
+  "services": {
+    "database": "restarting/unhealthy",
+    "backend": "not_started",
+    "frontend": "not_started"
+  },
+  "matched_incident": "DEP-20261008-007",
+  "next_action": "Await explicit approval for scoped cleanup of an obsolete stack and the failed UC9 project volume; do not remove any volume without that approval."
+}
