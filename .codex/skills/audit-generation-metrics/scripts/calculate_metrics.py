@@ -2,6 +2,7 @@
 """Validate and calculate deterministic use-case generation audit metrics."""
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -721,10 +722,36 @@ def main(path_string, mode="preview"):
     data["all_sub_prompt_count"] = len(repairs)
 
     tokens = data.setdefault("tokens", {})
+    for field in ("initial_input", "initial_output", "initial_total"):
+        value = tokens.get(field)
+        if value is not None and (type(value) is not int or value < 0):
+            raise ValueError(f"tokens.{field} must be a non-negative integer or null")
     initial_tokens = number(tokens.get("initial_total"), "tokens.initial_total")
+    if initial_tokens is not None:
+        if tokens.get("initial_input") is None or tokens.get("initial_output") is None or initial_tokens != tokens["initial_input"] + tokens["initial_output"]:
+            raise ValueError("initial token total requires matching input/output telemetry")
+    for index, repair in enumerate(repairs):
+        if repair.get("total_tokens") is not None and (type(repair["total_tokens"]) is not int or repair["total_tokens"] < 0):
+            raise ValueError(f"repairs[{index}].total_tokens must be a non-negative integer or null")
     repair_values = [number(r.get("total_tokens"), "repair.total_tokens") for r in repairs]
-    tokens["all_repairs_total"] = None if any(v is None for v in repair_values) else sum(repair_values)
-    tokens["whole_uc_total"] = None if initial_tokens is None or tokens["all_repairs_total"] is None else initial_tokens + tokens["all_repairs_total"]
+    derived_tokens = {"all_repairs_total": None if any(v is None for v in repair_values) else sum(repair_values)}
+    derived_tokens["whole_uc_total"] = None if initial_tokens is None or derived_tokens["all_repairs_total"] is None else initial_tokens + derived_tokens["all_repairs_total"]
+    for field, calculated in derived_tokens.items():
+        if mode == "check" and tokens.get(field) != calculated:
+            raise ValueError(f"tokens.{field} does not match derived telemetry")
+        tokens[field] = calculated
+    observation = tokens.get("workflow_observation")
+    workflow_fields = ("workflow_input", "workflow_output", "workflow_total", "workflow_tool_calls")
+    if observation is not None:
+        measurement_script = REPO_ROOT / ".codex/skills/measure-uc-workflow-tokens/scripts/measure_uc_tokens.py"
+        spec = importlib.util.spec_from_file_location("uc_token_measurement", measurement_script)
+        measurement = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(measurement)
+        measurement.validate_observation(observation, data)
+        if any(field not in tokens for field in workflow_fields):
+            raise ValueError("workflow observation requires all four workflow aggregate fields")
+    elif any(tokens.get(field) is not None for field in workflow_fields):
+        raise ValueError("workflow token totals require inspectable workflow_observation")
 
     estimates = data.get("manual_estimates_minutes", [])
     values = [number(e.get("minutes"), "manual_estimates_minutes.minutes") for e in estimates]

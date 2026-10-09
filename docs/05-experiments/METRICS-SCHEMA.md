@@ -32,6 +32,8 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Token lần sinh đầu | `tokens.initial_total` | model/tool telemetry |
 | Token các sub-prompt | `tokens.all_repairs_total` | all repair telemetry sum |
 | Token toàn UC | `tokens.whole_uc_total` | initial plus all repairs |
+| Token toàn workflow hậu kỳ | `tokens.workflow_input`, `workflow_output`, `workflow_total`, `workflow_tool_calls` | cumulative telemetry deltas over selected completed user turns; includes approvals, prompt, source, audit, repairs, runtime and finalization; measured in a later turn |
+| Bằng chứng token workflow | `tokens.workflow_observation` | new observations use schema 3 with UC/run/source/time binding, workflow anchors, frozen telemetry-prefix checksums, selected turns and phase totals; calculator validates retained integrity; `verify --session-root` replays raw telemetry |
 | Độ chính xác giao diện | `ui_accuracy_percent` | weighted UI rubric |
 | Độ chính xác flow | `flow_accuracy_percent` | satisfied/evaluable checkpoints |
 | Độ phức tạp UC | `complexity.score`, `level` | seven-component rubric |
@@ -45,6 +47,8 @@ Do not create or report `business.*` metrics. TechnicalReport supplies the funct
 | Phiên bản catalog / CWE | `security.catalog_version`, `security.requirements[].cwe_id` | `catalog_id@catalog_version`; every SEC row carries its catalog CWE |
 
 Freeze selected Prompt E SR IDs before generation. A complete run contains exactly one assessment row per frozen SR with `sr_id`, `sec_id`, category, status, inspectable evidence, and rationale. Category and overall counts must match those rows. Token/time values must not be guessed.
+
+Token counters are non-negative integers. Cached input and reasoning output are subsets of input and output, not additional totals. `whole_uc_total` and `workflow_total` have different boundaries; mixed-phase turns cannot supply exact generation/repair token splits. Unavailable telemetry remains `null` with a reason. A run may finalize before its post-run workflow measurement; pending workflow totals are explicitly unavailable until a subsequent measurement turn. Historical observations are not silently rewritten or upgraded.
 
 Each `$bug-fixing-sub-prompt` invocation appends exactly one `repairs[]` record using `.codex/skills/bug-fixing-sub-prompt/references/repair-contract.md`.
 
