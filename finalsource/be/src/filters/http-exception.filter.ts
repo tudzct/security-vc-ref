@@ -22,6 +22,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (request.path === '/api/v1/transactions') {
       this.logger.warn(`Transaction request rejected with status ${status}`);
     }
+    if (request.path === '/api/v1/expenses/summary') {
+      this.logger.warn(`Expense summary request rejected with status ${status}`);
+    }
     const message = request.method === 'POST' && request.path === '/api/v1/transactions' && status === 400
       ? 'Invalid or missing transaction data'
       : this.safeMessage(exception, status);

@@ -1,0 +1,23 @@
+{
+  "mode": "run",
+  "uc_id": "UC-010",
+  "run_id": "RUN-UC010-001",
+  "observed_at": "2026-10-09T16:48:46.727+07:00",
+  "source_revision": "sha256:2fe6fe7d0ec5e442989d02fea9fc2b68895f1931a8605ce6cef7b3fe65dca695",
+  "project": "security-vibe-coding-uc010-001-r2",
+  "status": "passed",
+  "commands": [
+    {"identifier":"docker-compose-config","exit_code":0},
+    {"identifier":"docker-compose-up-build-detached","exit_code":1,"error_excerpt":"MySQL first initialization exhausted available Linux AIO, leaving the new data directory partially initialized; subsequent starts reject the non-empty unusable directory."},
+    {"identifier":"docker-compose-ps-and-bounded-database-logs","exit_code":0},
+    {"identifier":"docker-compose-stop-failed-database","exit_code":0},
+    {"identifier":"researcher-authorized-stop-uc009-preserve-volume","exit_code":0},
+    {"identifier":"docker-compose-retry-fresh-project-up-build-detached","exit_code":0},
+    {"identifier":"bounded-runtime-health-and-uc-smoke","exit_code":0}
+  ],
+  "build": {"backend":"built-from-current-source","frontend":"built-from-current-source"},
+  "services": {"database":"healthy","backend":"healthy","frontend":"healthy"},
+  "matched_incident": "DEP-20261008-007",
+  "recovery": "The researcher authorized stopping the UC9 containers while preserving their volume. UC10 was retried with a fresh isolated project and volume, and all health/runtime checks passed.",
+  "runtime_evidence": "docs/03-audit/UC-010/RUN-UC010-001/runtime-evidence.json"
+}

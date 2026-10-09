@@ -7,10 +7,11 @@ import { TransactionEntity } from './entities/transaction.entity';
 import { AccountOptionsController, CategoryOptionsController } from './transaction-options.controller';
 import { TransactionsController } from './transactions.controller';
 import { TransactionsService } from './transactions.service';
+import { ExpensesController } from './expenses.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Account, Category, TransactionEntity]), AuthModule],
-  controllers: [TransactionsController, AccountOptionsController, CategoryOptionsController],
+  controllers: [TransactionsController, ExpensesController, AccountOptionsController, CategoryOptionsController],
   providers: [TransactionsService],
 })
 export class TransactionsModule {}

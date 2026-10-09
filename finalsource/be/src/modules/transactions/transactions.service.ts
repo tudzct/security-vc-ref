@@ -9,6 +9,7 @@ import { AccountOptionDto, CategoryOptionDto } from './dto/transaction-option.dt
 import { Account } from './entities/account.entity';
 import { Category } from './entities/category.entity';
 import { TransactionEntity, type TransactionType } from './entities/transaction.entity';
+import { ExpenseSummaryResponseDto, MonthlyExpenseDto } from './dto/expense-summary-response.dto';
 
 const transactionTypes: readonly TransactionType[] = ['Revenue', 'Expense'];
 
@@ -63,6 +64,35 @@ export class TransactionsService {
     const data = entities.map((transaction) => this.toResponseItem(transaction));
     this.logger.log('Transaction list request completed');
     return { data, total, hasMore: query.offset + data.length < total };
+  }
+
+  async expenseSummary(userId: number): Promise<ExpenseSummaryResponseDto> {
+    const currentYear = new Date().getUTCFullYear();
+    const yearStart = new Date(Date.UTC(currentYear, 0, 1));
+    const nextYearStart = new Date(Date.UTC(currentYear + 1, 0, 1));
+
+    try {
+      const rows = await this.transactions
+        .createQueryBuilder('transaction')
+        .innerJoin('transaction.account', 'account')
+        .select('MONTH(transaction.transactionDate)', 'monthNumber')
+        .addSelect('SUM(transaction.amount)', 'totalExpense')
+        .where('account.userId = :userId', { userId })
+        .andWhere('transaction.type = :type', { type: 'Expense' })
+        .andWhere('transaction.transactionDate >= :yearStart', { yearStart })
+        .andWhere('transaction.transactionDate < :nextYearStart', { nextYearStart })
+        .groupBy('MONTH(transaction.transactionDate)')
+        .orderBy('MONTH(transaction.transactionDate)', 'ASC')
+        .getRawMany<{ monthNumber: string; totalExpense: string }>();
+
+      const data = rows.map((row) => this.toMonthlyExpense(row));
+      this.logger.log('Monthly expense summary request completed');
+      return { data };
+    } catch (error: unknown) {
+      if (error instanceof InternalServerErrorException) throw error;
+      this.logger.error('Monthly expense summary query failed');
+      throw new InternalServerErrorException('Cannot load data for Expense.');
+    }
   }
 
   async listAccountOptions(userId: number): Promise<AccountOptionDto[]> {
@@ -157,5 +187,15 @@ export class TransactionsService {
       createdAt: transaction.createdAt.toISOString(),
       category_id: transaction.categoryId,
     };
+  }
+
+  private toMonthlyExpense(row: { monthNumber: string; totalExpense: string }): MonthlyExpenseDto {
+    const monthNumber = Number(row.monthNumber);
+    const totalExpense = Number(row.totalExpense);
+    const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][monthNumber - 1];
+    if (!month || !Number.isFinite(totalExpense) || totalExpense < 0 || totalExpense > Number.MAX_SAFE_INTEGER) {
+      throw new InternalServerErrorException('Cannot load data for Expense.');
+    }
+    return { month, totalExpense };
   }
 }
