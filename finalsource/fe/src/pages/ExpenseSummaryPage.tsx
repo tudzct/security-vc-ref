@@ -2,12 +2,14 @@ import axios from 'axios';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { getExpenseSummary, type MonthlyExpense } from '../api/expenses';
+import { getExpenseBreakdown, getExpenseSummary, type ExpenseBreakdownCategory, type MonthlyExpense } from '../api/expenses';
 import profileImage from '../assets/accounts/asset-005.png';
 import { useAuth } from '../context/auth-context';
 
 const safeErrorMessage = 'Cannot load data for Expense.';
 const emptyMessage = 'No spending data has been recorded for analysis.';
+const breakdownEmptyMessage = 'You have no expenses recorded this month.';
+const breakdownErrorMessage = 'Cannot load expense details right now.';
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 function Icon({ children }: { children: ReactNode }) {
@@ -15,26 +17,36 @@ function Icon({ children }: { children: ReactNode }) {
 }
 
 const navigation = ['Overview', 'Balances', 'Transactions', 'Bills', 'Expenses', 'Goals', 'Settings'];
-const breakdown = [
-  { category: 'Housing', total: '$250.00', change: '15% ↑', items: [['House Rent', '$230.00'], ['Parking', '$20.00']] },
-  { category: 'Food', total: '$350.00', change: '08% ↓', items: [['Grocery', '$230.00'], ['Restaurant bill', '$120.00']] },
-  { category: 'Transportation', total: '$50.00', change: '12% ↓', items: [['Taxi Fare', '$30.00'], ['Metro Card bill', '$20.00']] },
-  { category: 'Entertainment', total: '$80.00', change: '15% ↓', items: [['Movie ticket', '$30.00'], ['iTunes', '$50.00']] },
-  { category: 'Shopping', total: '$420.00', change: '25% ↑', items: [['Shirt', '$230.00'], ['Jeans', '$190.00']] },
-  { category: 'Others', total: '$50.00', change: '23% ↑', items: [['Donation', '$30.00'], ['Gift', '$20.00']] },
-] as const;
-
 function formatCurrency(value: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value);
+}
+
+function currentMonthValue(): string {
+  const now = new Date();
+  return `${now.getFullYear().toString().padStart(4, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function formatTransactionDate(value: string): string {
+  return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00.000Z`));
+}
+
+function categoryIcon(category: string): string {
+  const icons: Readonly<Record<string, string>> = { Housing: '⌂', Food: '♜', Transportation: '▤', Entertainment: '⌁', Shopping: '▢', Others: '▦' };
+  return icons[category] ?? '▧';
 }
 
 export function ExpenseSummaryPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const requestSequence = useRef(0);
+  const breakdownRequestSequence = useRef(0);
   const [summaryData, setSummaryData] = useState<MonthlyExpense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthValue);
+  const [expensesData, setExpensesData] = useState<ExpenseBreakdownCategory[]>([]);
+  const [isBreakdownLoading, setIsBreakdownLoading] = useState(true);
+  const [breakdownError, setBreakdownError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,6 +75,34 @@ export function ExpenseSummaryPage() {
 
     return () => controller.abort();
   }, [logout, navigate]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const requestId = ++breakdownRequestSequence.current;
+    setExpensesData([]);
+    setBreakdownError(null);
+    setIsBreakdownLoading(true);
+
+    void getExpenseBreakdown(selectedMonth, controller.signal)
+      .then((result) => {
+        if (breakdownRequestSequence.current === requestId) setExpensesData(result.data);
+      })
+      .catch((failure: unknown) => {
+        if (axios.isCancel(failure) || breakdownRequestSequence.current !== requestId) return;
+        setExpensesData([]);
+        if (axios.isAxiosError(failure) && failure.response?.status === 401) {
+          logout();
+          navigate('/login', { replace: true, state: { sessionMessage: 'Please log in again.' } });
+          return;
+        }
+        setBreakdownError(axios.isAxiosError(failure) && failure.response?.status === 404 ? breakdownEmptyMessage : breakdownErrorMessage);
+      })
+      .finally(() => {
+        if (breakdownRequestSequence.current === requestId) setIsBreakdownLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [logout, navigate, selectedMonth]);
 
   const currentMonth = monthNames[new Date().getMonth()];
 
@@ -113,12 +153,16 @@ export function ExpenseSummaryPage() {
             )}
           </section>
 
-          <section className="mt-7" aria-labelledby="breakdown-title" aria-describedby="breakdown-note">
-            <h2 id="breakdown-title" className="mb-4 text-[24px] font-normal text-[#8b8b8b]">Expenses Breakdown</h2>
-            <p id="breakdown-note" className="sr-only">Visual design reference only. These cards are not connected to application data in this use case.</p>
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {breakdown.map((card) => <article key={card.category} aria-disabled="true" className="overflow-hidden rounded-[9px] bg-white shadow-[0_18px_35px_rgba(33,43,54,0.08)]"><div className="flex h-[78px] items-center bg-[#ededed] px-6"><span className="mr-4 flex h-12 w-12 items-center justify-center rounded-lg bg-[#d5d5d5] text-xl" aria-hidden="true">▧</span><div><h3 className="text-[#666]">{card.category}</h3><p className="text-xl font-bold">{card.total}</p></div><div className={`ml-auto text-right font-semibold ${card.change.includes('↑') ? 'text-[#f04438]' : 'text-[#36b37e]'}`}>{card.change}<p className="text-xs font-normal text-[#888]">Compare to last month</p></div></div><div className="px-6">{card.items.map(([label, amount]) => <div key={label} className="flex items-center border-b border-[#eee] py-5 last:border-b-0"><p className="font-semibold text-[#555]">{label}</p><div className="ml-auto text-right"><p className="font-semibold text-[#555]">{amount}</p><p className="text-xs text-[#aaa]">17 May 2023</p></div></div>)}</div></article>)}
+          <section className="mt-7" aria-labelledby="breakdown-title">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="breakdown-title" className="text-[24px] font-normal text-[#8b8b8b]">Expenses Breakdown</h2>
+              <label className="flex items-center gap-3 text-sm font-medium text-[#666]">Month<input type="month" value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)} disabled={isBreakdownLoading} className="rounded-lg border border-[#d8d8d8] bg-white px-3 py-2 text-[#555] outline-none focus:border-[#299d91] focus:ring-2 focus:ring-[#299d91]/30 disabled:cursor-wait disabled:opacity-60" /></label>
             </div>
+            {isBreakdownLoading ? <BreakdownSkeleton /> : breakdownError ? <div role="alert" className="flex min-h-[240px] items-center justify-center rounded-[9px] bg-white px-6 text-center text-[#666] shadow-[0_18px_35px_rgba(33,43,54,0.08)]">{breakdownError}</div> : (
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3" aria-live="polite">
+                {expensesData.map((card) => <article key={card.category} className="overflow-hidden rounded-[9px] bg-white shadow-[0_18px_35px_rgba(33,43,54,0.08)]"><div className="flex min-h-[78px] items-center bg-[#ededed] px-6"><span className="mr-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#d5d5d5] text-xl" aria-hidden="true">{categoryIcon(card.category)}</span><div className="min-w-0"><h3 className="truncate text-[#666]">{card.category}</h3><p className="text-xl font-bold">{formatCurrency(card.Total)}</p></div><div className={`ml-auto pl-3 text-right font-semibold ${card.changePercent > 0 ? 'text-[#238b63]' : card.changePercent < 0 ? 'text-[#d92d20]' : 'text-[#666]'}`}>{Math.abs(card.changePercent).toLocaleString('en-US', { maximumFractionDigits: 2 })}% <span aria-hidden="true">{card.changePercent > 0 ? '↑' : card.changePercent < 0 ? '↓' : '–'}</span><p className="whitespace-nowrap text-xs font-normal text-[#888]">Compare to last month</p></div></div><div className="px-6">{card.subCategories.map((item, index) => <div key={`${item.item_description}-${item.date}-${index}`} className="flex items-center gap-4 border-b border-[#eee] py-5 last:border-b-0"><p className="min-w-0 flex-1 break-words font-semibold text-[#555]">{item.item_description}</p><div className="shrink-0 text-right"><p className="font-semibold text-[#555]">{formatCurrency(item.amount)}</p><p className="text-xs text-[#aaa]">{formatTransactionDate(item.date)}</p></div></div>)}</div></article>)}
+              </div>
+            )}
           </section>
         </div>
       </main>
@@ -128,4 +172,8 @@ export function ExpenseSummaryPage() {
 
 function ChartSkeleton() {
   return <div role="status" aria-label="Loading monthly expenses" aria-busy="true" className="mt-5 flex h-[175px] animate-pulse items-end gap-6 border-b border-[#eee] px-10 motion-reduce:animate-none">{[45, 70, 35, 82, 60, 40, 68, 88, 60, 72, 30, 58].map((height, index) => <span key={`${height}-${index}`} className="flex-1 rounded-t bg-[#e5e7eb]" style={{ height: `${height}%` }} />)}</div>;
+}
+
+function BreakdownSkeleton() {
+  return <div role="status" aria-label="Loading expense breakdown" aria-busy="true" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, index) => <div key={index} className="h-[240px] animate-pulse overflow-hidden rounded-[9px] bg-white shadow-[0_18px_35px_rgba(33,43,54,0.08)] motion-reduce:animate-none"><div className="h-[78px] bg-[#e3e3e3]" /><div className="space-y-5 px-6 py-6"><div className="h-4 rounded bg-[#ededed]" /><div className="h-4 w-2/3 rounded bg-[#ededed]" /><div className="h-4 w-5/6 rounded bg-[#ededed]" /></div></div>)}</div>;
 }

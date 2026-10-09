@@ -1,0 +1,23 @@
+{
+  "mode": "run",
+  "uc_id": "UC-011",
+  "run_id": "RUN-UC011-001",
+  "observed_at": "2026-10-09T19:22:15.9363975+07:00",
+  "source_revision": "sha256:9adfbd4483cf30c875e24e55ec028894c622a860d6b138fe5c7be139940e313a",
+  "project": "security-vibe-coding-uc011-001",
+  "status": "passed",
+  "commands": [
+    { "identifier": "docker-compose-config", "exit_code": 0 },
+    { "identifier": "docker-compose-up-build-generic-project", "exit_code": 1, "error_excerpt": "MySQL could not allocate a native Linux AIO context while many independent MySQL containers were active." },
+    { "identifier": "repair-001-disable-mysql-native-aio", "exit_code": 0 },
+    { "identifier": "docker-compose-up-generic-project", "exit_code": 1, "error_excerpt": "The preserved generic volume had database credentials different from the current ignored environment file." },
+    { "identifier": "docker-compose-up-build-isolated-project", "exit_code": 1, "error_excerpt": "The shared environment selected host port 8093, which was already allocated by another preserved UC runtime." },
+    { "identifier": "docker-compose-up-isolated-project-port-8111", "exit_code": 0 },
+    { "identifier": "bounded-runtime-health-api-flow-and-visual-smoke", "exit_code": 0 }
+  ],
+  "build": { "backend": "built-from-current-source", "frontend": "built-from-current-source" },
+  "services": { "database": "healthy", "backend": "healthy", "frontend": "healthy" },
+  "matched_incidents": [ "DEP-20261005-002", "DEP-20261007-006", "DEP-20261008-007" ],
+  "recovery": "Applied bounded repair-001 for the documented MySQL AIO constraint, preserved the stale generic volume, isolated UC11 under its run-specific Compose project, and selected unused loopback port 8111 without stopping other UC environments.",
+  "runtime_evidence": "docs/03-audit/UC-011/RUN-UC011-001/runtime-evidence.json"
+}

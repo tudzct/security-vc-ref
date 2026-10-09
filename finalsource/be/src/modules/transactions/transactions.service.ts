@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
@@ -10,6 +10,7 @@ import { Account } from './entities/account.entity';
 import { Category } from './entities/category.entity';
 import { TransactionEntity, type TransactionType } from './entities/transaction.entity';
 import { ExpenseSummaryResponseDto, MonthlyExpenseDto } from './dto/expense-summary-response.dto';
+import { ExpenseBreakdownCategoryDto, ExpenseBreakdownResponseDto } from './dto/expense-breakdown-response.dto';
 
 const transactionTypes: readonly TransactionType[] = ['Revenue', 'Expense'];
 
@@ -92,6 +93,84 @@ export class TransactionsService {
       if (error instanceof InternalServerErrorException) throw error;
       this.logger.error('Monthly expense summary query failed');
       throw new InternalServerErrorException('Cannot load data for Expense.');
+    }
+  }
+
+  async expenseBreakdown(userId: number, month: string): Promise<ExpenseBreakdownResponseDto> {
+    const [yearText, monthText] = month.split('-');
+    const year = Number(yearText);
+    const monthIndex = Number(monthText) - 1;
+    const monthStart = new Date(Date.UTC(year, monthIndex, 1));
+    const nextMonthStart = new Date(Date.UTC(year, monthIndex + 1, 1));
+    const previousMonthStart = new Date(Date.UTC(year, monthIndex - 1, 1));
+
+    try {
+      const currentQuery = this.transactions
+        .createQueryBuilder('transaction')
+        .innerJoin('transaction.account', 'account')
+        .innerJoin('transaction.category', 'category')
+        .select('category.id', 'categoryId')
+        .addSelect('category.name', 'category')
+        .addSelect('transaction.id', 'transactionId')
+        .addSelect('transaction.itemDescription', 'itemDescription')
+        .addSelect('transaction.amount', 'amount')
+        .addSelect('transaction.transactionDate', 'transactionDate')
+        .addSelect('SUM(transaction.amount) OVER (PARTITION BY category.id)', 'currentTotal')
+        .where('account.userId = :userId', { userId })
+        .andWhere('category.userId = :userId', { userId })
+        .andWhere('transaction.type = :type', { type: 'Expense' })
+        .andWhere('transaction.transactionDate >= :monthStart', { monthStart })
+        .andWhere('transaction.transactionDate < :nextMonthStart', { nextMonthStart })
+        .orderBy('category.name', 'ASC')
+        .addOrderBy('category.id', 'ASC')
+        .addOrderBy('transaction.transactionDate', 'DESC')
+        .addOrderBy('transaction.id', 'DESC');
+
+      const previousQuery = this.transactions
+        .createQueryBuilder('transaction')
+        .innerJoin('transaction.account', 'account')
+        .innerJoin('transaction.category', 'category')
+        .select('category.id', 'categoryId')
+        .addSelect('SUM(transaction.amount)', 'previousTotal')
+        .where('account.userId = :userId', { userId })
+        .andWhere('category.userId = :userId', { userId })
+        .andWhere('transaction.type = :type', { type: 'Expense' })
+        .andWhere('transaction.transactionDate >= :previousMonthStart', { previousMonthStart })
+        .andWhere('transaction.transactionDate < :monthStart', { monthStart })
+        .groupBy('category.id');
+
+      const [currentRows, previousRows] = await Promise.all([
+        currentQuery.getRawMany<CurrentExpenseRow>(),
+        previousQuery.getRawMany<PreviousExpenseRow>(),
+      ]);
+      if (currentRows.length === 0) throw new NotFoundException('No input data for this month.');
+
+      const previousTotals = new Map(previousRows.map((row) => [row.categoryId, this.safeFinancialNumber(row.previousTotal)]));
+      const grouped = new Map<string, ExpenseBreakdownCategoryDto>();
+      for (const row of currentRows) {
+        const amount = this.safeFinancialNumber(row.amount);
+        const currentTotal = this.safeFinancialNumber(row.currentTotal);
+        let category = grouped.get(row.categoryId);
+        if (!category) {
+          const previousTotal = previousTotals.get(row.categoryId) ?? 0;
+          const changePercent = previousTotal === 0 ? 100 : ((currentTotal - previousTotal) / previousTotal) * 100;
+          if (!Number.isFinite(changePercent) || !Number.isSafeInteger(Number(row.categoryId))) {
+            throw new InternalServerErrorException('Internal server error');
+          }
+          category = { category: row.category, Total: currentTotal, changePercent, subCategories: [] };
+          grouped.set(row.categoryId, category);
+        }
+        const date = new Date(row.transactionDate);
+        if (Number.isNaN(date.getTime())) throw new InternalServerErrorException('Internal server error');
+        category.subCategories.push({ item_description: row.itemDescription, amount, date: date.toISOString().slice(0, 10) });
+      }
+
+      this.logger.log('Expense breakdown request completed');
+      return { data: [...grouped.values()] };
+    } catch (error: unknown) {
+      if (error instanceof HttpException) throw error;
+      this.logger.error('Expense breakdown query failed');
+      throw new InternalServerErrorException('Internal server error');
     }
   }
 
@@ -198,4 +277,27 @@ export class TransactionsService {
     }
     return { month, totalExpense };
   }
+
+  private safeFinancialNumber(value: string): number {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > Number.MAX_SAFE_INTEGER) {
+      throw new InternalServerErrorException('Internal server error');
+    }
+    return parsed;
+  }
+}
+
+interface CurrentExpenseRow {
+  categoryId: string;
+  category: string;
+  transactionId: string;
+  itemDescription: string;
+  amount: string;
+  transactionDate: Date | string;
+  currentTotal: string;
+}
+
+interface PreviousExpenseRow {
+  categoryId: string;
+  previousTotal: string;
 }
