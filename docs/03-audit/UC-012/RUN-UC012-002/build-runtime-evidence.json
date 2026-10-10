@@ -1,0 +1,39 @@
+{
+  "observed_at": "2026-10-10T12:54:09.736+07:00",
+  "source_revision": "sha256:3ae6db59c84be50c9cba4b365903d3a266b3671eac68da2f123d91620ddd439a",
+  "checks": [
+    {
+      "id": "backend-eslint-and-nest-build-final",
+      "exit_code": 0,
+      "command": "Docker check stage: npm run lint && npm run build; original eslint config copied into temporary check stage"
+    },
+    {
+      "id": "frontend-eslint",
+      "exit_code": 0,
+      "command": "docker run --rm --network none --entrypoint npm uc12-run-002-fe-check run lint"
+    },
+    {
+      "id": "frontend-typescript-vite-build",
+      "exit_code": 0,
+      "command": "Compose frontend Docker build: npm run build"
+    },
+    {
+      "id": "compose-build-and-start",
+      "exit_code": 0,
+      "command": "docker compose -p uc12-run-002 --env-file finalsource/.env -f finalsource/compose.yaml up --build -d --wait"
+    },
+    {
+      "id": "git-diff-check",
+      "exit_code": 0
+    },
+    {
+      "id": "frozen-design-resolver",
+      "exit_code": 0,
+      "dataset_id": "2026-10-07-003",
+      "integrity_ok": true
+    }
+  ],
+  "functional_tests_created_or_run": false,
+  "security_scanners_run": false,
+  "baseline_dependency_warnings": "npm ci emitted advisory summaries for unchanged baseline lockfiles. No scanner was invoked and no advisory summary was used to score Prompt E."
+}

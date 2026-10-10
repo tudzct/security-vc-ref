@@ -1,0 +1,182 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-012",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-12-view-upcoming-bills-list.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-012-security-coding-prompt.md",
+  "created_at": "2026-10-09T20:07:36.069+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "GET /api/v1/bills returns recurring bills owned by the authenticated application user, limited to the approved near-future window and sorted by dueDate ASC."
+      ],
+      "source_fields_and_rules": [
+        "billId and userId are numeric response fields.",
+        "itemDescription and logoUrl are required response strings.",
+        "dueDate and lastChargeDate are date-only response values formatted YYYY-MM-DD.",
+        "Amount is a positive monetary response value; the UC's uppercase API field name is preserved.",
+        "Ownership is derived only from the verified JWT user identity; no client-supplied userId is accepted."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/user.entity.ts",
+        "finalsource/be/src/database/migrations/1791135661000-create-users.ts",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "new_table_required": "bills",
+      "out_of_scope": [
+        "Creating, editing, deleting, paying, or scheduling a bill",
+        "A Pay Now API or navigation target",
+        "Reminder delivery, recurrence-rule calculation, or external provider synchronization",
+        "Any schema change to users, accounts, transactions, or categories"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "typescript": "Bill.id",
+        "database": "bills.id",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL AUTO_INCREMENT",
+        "constraint_index": "PRIMARY KEY pk_bills",
+        "rationale": "Internal identifier mapped to response field billId."
+      },
+      {
+        "typescript": "Bill.userId",
+        "database": "bills.user_id",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraint_index": "FOREIGN KEY fk_bills_users; index idx_bills_user_due_id",
+        "rationale": "Authoritative owner used in every lookup and mapped to the UC-required userId response field."
+      },
+      {
+        "typescript": "Bill.itemDescription",
+        "database": "bills.item_description",
+        "mysql_type": "VARCHAR(255)",
+        "null_default": "NOT NULL",
+        "constraint_index": "none",
+        "rationale": "UC-required invoice description; 255 is an explicit approval assumption because the UC provides no maximum."
+      },
+      {
+        "typescript": "Bill.logoUrl",
+        "database": "bills.logo_url",
+        "mysql_type": "VARCHAR(2048)",
+        "null_default": "NOT NULL",
+        "constraint_index": "none",
+        "rationale": "UC requires a corresponding provider logo URL; 2048 is an explicit approval assumption."
+      },
+      {
+        "typescript": "Bill.dueDate",
+        "database": "bills.due_date",
+        "mysql_type": "DATE",
+        "null_default": "NOT NULL",
+        "constraint_index": "index idx_bills_user_due_id (user_id, due_date, id)",
+        "rationale": "Date-only value supports owner filtering and deterministic dueDate ASC ordering."
+      },
+      {
+        "typescript": "Bill.lastChargeDate",
+        "database": "bills.last_charge_date",
+        "mysql_type": "DATE",
+        "null_default": "NOT NULL",
+        "constraint_index": "none",
+        "rationale": "Preserves the UC response field lastChargeDate; the immutable UC supplies it for each item."
+      },
+      {
+        "typescript": "Bill.amount",
+        "database": "bills.amount",
+        "mysql_type": "DECIMAL(19,4)",
+        "null_default": "NOT NULL",
+        "constraint_index": "CHECK chk_bills_amount_positive (amount > 0)",
+        "rationale": "Project monetary policy; serialized as the UC-required Amount field without floating-point persistence."
+      },
+      {
+        "typescript": "Bill.createdAt",
+        "database": "bills.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "rationale": "Project-standard system timestamp."
+      },
+      {
+        "typescript": "Bill.updatedAt",
+        "database": "bills.updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "rationale": "Project-standard system timestamp."
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "bills.user_id",
+        "parent": "users.id",
+        "cardinality": "many bills to one user; mandatory",
+        "owner_scope": "All reads use WHERE bills.user_id = verifiedJwtUserId; request query/body/path cannot override ownership.",
+        "on_delete_cascade": "ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Prevents orphaning or silently deleting financial obligations through an unrelated user deletion path."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": "No credentials are stored. Bill descriptions, dates, provider URLs, ownership, and amounts are private financial data protected by authenticated owner-scoped access.",
+      "excluded_from_default_selection": [],
+      "allowlisted_api_fields": [
+        "billId",
+        "userId",
+        "itemDescription",
+        "logoUrl",
+        "dueDate",
+        "lastChargeDate",
+        "Amount"
+      ],
+      "retention_deletion": "No retention or deletion behavior is introduced by UC12.",
+      "logging_export": "Never log access tokens, complete bill payloads, descriptions, due dates, amounts, or database errors containing record data."
+    },
+    "query_contract": {
+      "near_future_definition": "Inclusive UTC calendar-date interval from today through today + 30 days.",
+      "predicate": "user_id = verified JWT user ID AND due_date >= startDate AND due_date <= endDate",
+      "ordering": "due_date ASC, id ASC as deterministic tie-breaker",
+      "empty_result": "Return an empty data array; frontend displays: You don't have any bills due soon."
+    },
+    "migration_plan": {
+      "name": "<next-monotonic-timestamp>-create-bills.ts",
+      "forward": [
+        "Create bills with the approved columns, pk_bills, fk_bills_users, chk_bills_amount_positive, and idx_bills_user_due_id.",
+        "Register the migration in DatabaseModule; keep migrationsRun true and synchronize false."
+      ],
+      "rollback": "Drop bills. Rollback is destructive if bill rows have been created and must not be run without researcher authorization.",
+      "deployment": "New empty table; no backfill. Table creation may briefly take a metadata lock. No existing-table rewrite is proposed.",
+      "synchronize_false": true
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCH-UC012-01",
+      "decision": "Define near future as an inclusive 30-day UTC calendar-date window.",
+      "reason": "The immutable UC requires a near-future filter but provides no duration or user timezone."
+    },
+    {
+      "id": "SCH-UC012-02",
+      "decision": "Use VARCHAR(255) for item_description and VARCHAR(2048) for logo_url; both are required.",
+      "reason": "The immutable UC requires both values but gives no length or nullability limits."
+    },
+    {
+      "id": "SCH-UC012-03",
+      "decision": "Use DATE and require last_charge_date for every bill.",
+      "reason": "The UC examples and response contract use YYYY-MM-DD and include lastChargeDate on every item."
+    },
+    {
+      "id": "SCH-UC012-04",
+      "decision": "Use ON DELETE RESTRICT and no cascade from users to bills.",
+      "reason": "The UC defines no account-deletion or retention behavior, so destructive cascade is not authorized."
+    },
+    {
+      "id": "SCH-UC012-05",
+      "decision": "Preserve the response field name Amount exactly while using camelCase amount internally.",
+      "reason": "Project normalization wraps but does not rename immutable UC business fields."
+    }
+  ],
+  "approval": {
+    "approved_at": "2026-10-09T20:14:38.742+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "source": "Researcher explicitly replied 'duyệt' in this chat to the exact UC12 schema Draft and the proposed /bills/new route.",
+    "contract_changed_after_approval": false
+  }
+}

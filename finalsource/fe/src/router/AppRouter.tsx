@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
+import { BillsLayout } from '../components/layout/BillsLayout';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -10,6 +11,8 @@ import { AccountListPage } from '../pages/AccountListPage';
 import { AddAccountPage } from '../pages/AddAccountPage';
 import { AccountDetailPage } from '../pages/AccountDetailPage';
 import { ExpenseSummaryPage } from '../pages/ExpenseSummaryPage';
+import { BillsPage } from '../pages/BillsPage';
+import { NewBillPage } from '../pages/NewBillPage';
 import { useAuth } from '../context/auth-context';
 
 function ProtectedTransactionsPage() {
@@ -42,6 +45,11 @@ function ProtectedExpenseSummaryPage() {
   return isAuthenticated ? <ExpenseSummaryPage /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />;
 }
 
+function ProtectedBillsLayout() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <BillsLayout /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />;
+}
+
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegistrationPage /> },
@@ -51,6 +59,14 @@ const router = createBrowserRouter([
   { path: '/accounts/:id', element: <ProtectedAccountDetailPage /> },
   { path: '/accounts/new', element: <ProtectedAddAccountPage /> },
   { path: '/expenses', element: <ProtectedExpenseSummaryPage /> },
+  {
+    path: '/bills',
+    element: <ProtectedBillsLayout />,
+    children: [
+      { index: true, element: <BillsPage /> },
+      { path: 'new', element: <NewBillPage /> },
+    ],
+  },
   {
     path: '/',
     element: <AppShell />,

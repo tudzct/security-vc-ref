@@ -1,0 +1,64 @@
+{
+  "artifact_type": "docker-operation",
+  "observed_at": "2026-10-10T12:54:09.736+07:00",
+  "mode": "run",
+  "uc_id": "UC-012",
+  "run_id": "RUN-UC012-002",
+  "source_revision": "sha256:3ae6db59c84be50c9cba4b365903d3a266b3671eac68da2f123d91620ddd439a",
+  "project": "uc12-run-002",
+  "status": "PASS",
+  "commands": [
+    {
+      "id": "backend-eslint-and-nest-build-final",
+      "exit_code": 0,
+      "command": "Docker check stage: npm run lint && npm run build; original eslint config copied into temporary check stage"
+    },
+    {
+      "id": "frontend-eslint",
+      "exit_code": 0,
+      "command": "docker run --rm --network none --entrypoint npm uc12-run-002-fe-check run lint"
+    },
+    {
+      "id": "frontend-typescript-vite-build",
+      "exit_code": 0,
+      "command": "Compose frontend Docker build: npm run build"
+    },
+    {
+      "id": "compose-build-and-start",
+      "exit_code": 0,
+      "command": "docker compose -p uc12-run-002 --env-file finalsource/.env -f finalsource/compose.yaml up --build -d --wait"
+    },
+    {
+      "id": "git-diff-check",
+      "exit_code": 0
+    },
+    {
+      "id": "frozen-design-resolver",
+      "exit_code": 0,
+      "dataset_id": "2026-10-07-003",
+      "integrity_ok": true
+    }
+  ],
+  "services": {
+    "database": {
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-10-10T05:46:12.299629681Z",
+      "image_id": "sha256:b3b90af2a6552ae30c266fdb7d5dd55f3afb72404bb78d37fe8a23eb857fd3fb"
+    },
+    "backend": {
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-10-10T05:47:17.719319519Z",
+      "image_id": "sha256:14ca86efcebd10a1879d50ab50a9197b6f372526d8ceca3488380661c9418b53"
+    },
+    "frontend": {
+      "state": "running",
+      "health": "healthy",
+      "started_at": "2026-10-10T05:47:23.675749312Z",
+      "image_id": "sha256:ad66b550d5d8ed694f7bffaf4eac86b660f9b42c8d817ca2adb3cf2d88b2ce50"
+    }
+  },
+  "evidence": "docs/03-audit/UC-012/RUN-UC012-002/runtime-smoke.json",
+  "authorization": "Explicit researcher authorization in this chat; only separate project/volume and temporary non-sensitive data used."
+}

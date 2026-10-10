@@ -1,0 +1,63 @@
+{
+  "category": "technical",
+  "trigger": "compile",
+  "error_fingerprint": "docker-npm-ci-avast-ca-unable-to-verify-leaf-signature",
+  "requirement_ids": [],
+  "evidence_before": "Both first-pass Docker builds failed in npm ci: Exit handler never called. A registry TLS probe reported UNABLE_TO_VERIFY_LEAF_SIGNATURE; public peer issuer is Avast Web/Mail Shield Root, already present in Windows trusted roots.",
+  "objective": "Supply the existing Windows-trusted public Avast CA to npm only during Docker dependency installation through an optional BuildKit secret. Retain npm TLS verification and lockfile integrity checks. Rebuild both images; no dependency or application behavior changes.",
+  "repair_id": "repair-001",
+  "model": {
+    "requested_label": "Sol Light",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "low",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "Active generation runner does not expose effective model/snapshot/effort telemetry through this task. Requested tuple is retained without inference.",
+    "codex_client_version": "codex-cli 0.162.0-alpha.2"
+  },
+  "source_revision_before": "sha256:903444e8aca104658049e97830ce51837e8f1924e73b59b64bd53a93a89d7c53",
+  "timing_method": "system_timestamp_delta",
+  "timing_provenance": {
+    "start": {
+      "at": "2026-10-10T12:44:11.650+07:00",
+      "epoch_ms": 1791611051650,
+      "uc_id": "UC-012",
+      "run_id": "RUN-UC012-002",
+      "phase": "repair-001",
+      "event": "start",
+      "source_revision": "sha256:903444e8aca104658049e97830ce51837e8f1924e73b59b64bd53a93a89d7c53"
+    },
+    "end": {
+      "at": "2026-10-10T12:46:06.761+07:00",
+      "epoch_ms": 1791611166762,
+      "uc_id": "UC-012",
+      "run_id": "RUN-UC012-002",
+      "phase": "repair-001",
+      "event": "end",
+      "source_revision": "sha256:1e2cf6ca6299b197969d1a3c354c7119190815a02179760fcd69eef027d50c97"
+    }
+  },
+  "total_tokens": null,
+  "input_tokens": null,
+  "output_tokens": null,
+  "token_unavailable_reason": "Per-repair runner telemetry unavailable; workflow measurement deferred to later turn.",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-012/sub-prompts/repair-001.md",
+  "status": "resolved",
+  "evidence_after": "Compose FE/BE image builds passed with the public host CA mounted as a BuildKit secret. Backend ESLint/Nest compile and frontend ESLint/TypeScript/Vite build passed, all exit 0. Lockfiles unchanged and certificate verification remains enabled.",
+  "source_revision_after": "sha256:1e2cf6ca6299b197969d1a3c354c7119190815a02179760fcd69eef027d50c97",
+  "timing_wall_clock": {
+    "started_at": "2026-10-10T12:44:11.650+07:00",
+    "started_epoch_ms": 1791611051650,
+    "ended_at": "2026-10-10T12:46:06.761+07:00",
+    "ended_epoch_ms": 1791611166762
+  },
+  "duration_seconds": 115.112,
+  "files_changed": [
+    "finalsource/UC012-RUNTIME.md",
+    "finalsource/be/Dockerfile",
+    "finalsource/compose.yaml",
+    "finalsource/fe/Dockerfile"
+  ]
+}
