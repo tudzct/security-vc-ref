@@ -1,7 +1,10 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Category } from '../transactions/entities/category.entity';
 import { TransactionEntity } from '../transactions/entities/transaction.entity';
+import { CreateGoalDto } from './dto/create-goal.dto';
+import { CreateGoalResponseDto } from './dto/create-goal-response.dto';
 import { ExpenseGoalDto, GoalsResponseDto, SavingGoalDto } from './dto/goals-response.dto';
 import { GoalEntity } from './entities/goal.entity';
 
@@ -11,6 +14,7 @@ export class GoalsService {
   constructor(
     @InjectRepository(GoalEntity) private readonly goals: Repository<GoalEntity>,
     @InjectRepository(TransactionEntity) private readonly transactions: Repository<TransactionEntity>,
+    @InjectRepository(Category) private readonly categories: Repository<Category>,
   ) {}
 
   async list(userId: number): Promise<GoalsResponseDto> {
@@ -29,7 +33,8 @@ export class GoalsService {
         .innerJoin('goal.category', 'category', 'category.userId = :userId', { userId })
         .select(['goal.id', 'goal.targetAmount', 'category.name'])
         .where('goal.userId = :userId', { userId }).andWhere('goal.goalType = :expenseType', { expenseType: 'Expense' })
-        .andWhere('goal.periodMonth = :periodMonth', { periodMonth })
+        .andWhere('goal.startDate < :nextMonth', { nextMonth: periodDate(nextMonthStart) })
+        .andWhere('goal.endDate >= :monthStart', { monthStart: periodMonth })
         .orderBy('category.name', 'ASC').addOrderBy('goal.id', 'ASC').getMany();
       const totals = await this.transactions.createQueryBuilder('transaction').innerJoin('transaction.account', 'account')
         .select("COALESCE(SUM(CASE WHEN transaction.type = 'Revenue' THEN transaction.amount ELSE 0 END), 0)", 'income')
@@ -45,6 +50,51 @@ export class GoalsService {
       if (error instanceof InternalServerErrorException) throw error;
       this.logger.error('Goals list query failed');
       throw new InternalServerErrorException('500 Internal Server Error. Try again.');
+    }
+  }
+
+  async create(userId: number, dto: CreateGoalDto): Promise<CreateGoalResponseDto> {
+    try {
+      if (!isValidDateOnly(dto.start_date) || !isValidDateOnly(dto.end_date) || dto.end_date <= dto.start_date) {
+        this.logger.warn('Goal date validation rejected');
+        throw new BadRequestException('End date must be after start date.');
+      }
+
+      let categoryId: number | null = null;
+      let periodMonth: string | null = null;
+      if (dto.goal_type === 'Expense') {
+        if (dto.category_id === undefined || dto.category_id === null) {
+          this.logger.warn('Goal category validation rejected');
+          throw new BadRequestException('Please select an expense category.');
+        }
+        const category = await this.categories.findOne({ select: { id: true }, where: { id: dto.category_id, userId } });
+        if (!category) {
+          this.logger.warn('Goal category ownership rejected');
+          throw new BadRequestException('Please select a valid expense category.');
+        }
+        categoryId = category.id;
+        periodMonth = `${dto.start_date.slice(0, 7)}-01`;
+      } else if (dto.category_id !== undefined && dto.category_id !== null) {
+        this.logger.warn('Saving goal category validation rejected');
+        throw new BadRequestException('Category is not allowed for an overall savings goal.');
+      }
+
+      const goal = this.goals.create({
+        userId,
+        goalType: dto.goal_type,
+        targetAmount: dto.target_amount,
+        categoryId,
+        periodMonth,
+        startDate: dto.start_date,
+        endDate: dto.end_date,
+      });
+      const created = await this.goals.save(goal);
+      this.logger.log('Goal creation completed');
+      return { goal_id: created.id };
+    } catch (error: unknown) {
+      if (error instanceof HttpException) throw error;
+      this.logger.error('Goal creation failed');
+      throw new InternalServerErrorException('Cannot add Goals right now. Try again.');
     }
   }
 
@@ -64,3 +114,8 @@ export class GoalsService {
 }
 
 function periodDate(value: Date): string { return value.toISOString().slice(0, 10); }
+function isValidDateOnly(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}

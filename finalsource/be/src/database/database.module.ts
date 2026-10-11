@@ -8,6 +8,7 @@ import { AddAccountDisplayFields1791345000000 } from './migrations/1791345000000
 import { AddEncryptedAccountNumber1791347800000 } from './migrations/1791347800000-add-encrypted-account-number';
 import { CreateBills1791600000000 } from './migrations/1791600000000-create-bills';
 import { CreateGoals1791728321000 } from './migrations/1791728321000-create-goals';
+import { AlignGoalsDateRanges1791746799000 } from './migrations/1791746799000-align-goals-date-ranges';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { CreateGoals1791728321000 } from './migrations/1791728321000-create-goal
           AddEncryptedAccountNumber1791347800000,
           CreateBills1791600000000,
           CreateGoals1791728321000,
+          AlignGoalsDateRanges1791746799000,
         ],
         migrationsRun: true,
         synchronize: false,

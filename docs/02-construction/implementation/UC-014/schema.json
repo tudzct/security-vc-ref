@@ -1,0 +1,226 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-014",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-14-create-new-goal.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-014-security-coding-prompt.md",
+  "created_at": "2026-10-11T22:11:17.298+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_operations": [
+        "UC-014 Create a New Goal",
+        "POST /api/v1/goals"
+      ],
+      "source_fields_and_rules": [
+        "The authenticated application user creates a Saving or Expense goal; user_id comes only from the verified JWT.",
+        "The request contains goal_type, category_id, target_amount, start_date and end_date.",
+        "target_amount must be greater than zero and end_date must be strictly after start_date.",
+        "Expense requires a valid category owned or available to the authenticated user; Saving requires category_id to be null.",
+        "The success payload returns only goal_id and the safe success message."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/goals/entities/goal.entity.ts",
+        "finalsource/be/src/database/migrations/1791728321000-create-goals.ts",
+        "finalsource/be/src/modules/transactions/entities/category.entity.ts",
+        "docs/02-construction/implementation/UC-013/schema.json"
+      ],
+      "new_table_or_change": [
+        "Reuse the existing goals table, GoalEntity, users relation and categories relation.",
+        "Change the Expense goal shape so start_date and end_date are required rather than null.",
+        "Retain period_month as a persistence-only compatibility key derived from Expense start_date.",
+        "Make the database date-range check apply strictly to both Saving and Expense rows.",
+        "Update current-month Expense reads to use date-range overlap so a multi-month Expense goal remains visible throughout its approved timeframe."
+      ],
+      "out_of_scope": [
+        "Do not add another goal table, a goal-history table, recurring-goal behavior, deletion, adjustment, or notification behavior.",
+        "Do not change users, accounts, transactions or categories schemas.",
+        "Do not persist frontend loading/error state or target_achieved.",
+        "Do not add a client-supplied user_id column or public API field."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "typescript": "GoalEntity.id",
+        "database": "goals.id",
+        "mysql_type": "INT UNSIGNED AUTO_INCREMENT",
+        "null_default": "NOT NULL; generated",
+        "constraint_or_index": "pk_goals",
+        "rationale": "Existing identifier returned as goal_id."
+      },
+      {
+        "typescript": "GoalEntity.userId",
+        "database": "goals.user_id",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraint_or_index": "fk_goals_users; existing owner indexes",
+        "rationale": "Authoritative owner is derived from JWT and never accepted from the request body."
+      },
+      {
+        "typescript": "GoalEntity.goalType",
+        "database": "goals.goal_type",
+        "mysql_type": "VARCHAR(16)",
+        "null_default": "NOT NULL",
+        "constraint_or_index": "chk_goals_type",
+        "rationale": "Preserves the existing constrained values Saving and Expense."
+      },
+      {
+        "typescript": "GoalEntity.targetAmount",
+        "database": "goals.target_amount",
+        "mysql_type": "DECIMAL(19,4)",
+        "null_default": "NOT NULL",
+        "constraint_or_index": "chk_goals_target_amount_positive",
+        "rationale": "Existing fixed-precision storage supports the UC monetary rule."
+      },
+      {
+        "typescript": "GoalEntity.categoryId",
+        "database": "goals.category_id",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NULL",
+        "constraint_or_index": "fk_goals_categories; uq_goals_user_category_period",
+        "rationale": "Required for Expense and null for Saving; service validates category ownership before persistence."
+      },
+      {
+        "typescript": "GoalEntity.periodMonth",
+        "database": "goals.period_month",
+        "mysql_type": "DATE",
+        "null_default": "NULL",
+        "constraint_or_index": "chk_goals_period_month_first_day; uq_goals_user_category_period",
+        "rationale": "Retained for compatibility with the approved UC-013 schema and derived as the first day of Expense start_date's month; not accepted from or exposed through UC-014."
+      },
+      {
+        "typescript": "GoalEntity.startDate",
+        "database": "goals.start_date",
+        "mysql_type": "DATE",
+        "null_default": "NOT NULL for every valid goal through chk_goals_shape",
+        "constraint_or_index": "chk_goals_shape; chk_goals_date_range; idx_goals_user_type_dates",
+        "rationale": "UC-014 sends a start_date for the created goal, including Expense."
+      },
+      {
+        "typescript": "GoalEntity.endDate",
+        "database": "goals.end_date",
+        "mysql_type": "DATE",
+        "null_default": "NOT NULL for every valid goal through chk_goals_shape",
+        "constraint_or_index": "chk_goals_shape; chk_goals_date_range; idx_goals_user_type_dates",
+        "rationale": "UC-014 sends an end_date and requires it to be strictly after start_date."
+      },
+      {
+        "typescript": "GoalEntity.createdAt / updatedAt",
+        "database": "goals.created_at / goals.updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "Existing NOT NULL timestamp defaults",
+        "constraint_or_index": "none",
+        "rationale": "Preserve repository-standard audit timestamps without public exposure."
+      }
+    ],
+    "checks_and_uniqueness": [
+      {
+        "name": "chk_goals_type",
+        "expression": "goal_type IN ('Saving', 'Expense')",
+        "change": "unchanged"
+      },
+      {
+        "name": "chk_goals_target_amount_positive",
+        "expression": "target_amount > 0",
+        "change": "unchanged"
+      },
+      {
+        "name": "chk_goals_shape",
+        "expression": "(goal_type = 'Saving' AND category_id IS NULL AND period_month IS NULL AND start_date IS NOT NULL AND end_date IS NOT NULL) OR (goal_type = 'Expense' AND category_id IS NOT NULL AND period_month IS NOT NULL AND start_date IS NOT NULL AND end_date IS NOT NULL)",
+        "change": "replace the existing Expense branch that requires null dates"
+      },
+      {
+        "name": "chk_goals_date_range",
+        "expression": "end_date > start_date",
+        "change": "replace chk_goals_saving_date_range, which currently allows equality and applies only to Saving"
+      },
+      {
+        "name": "chk_goals_period_month_first_day",
+        "expression": "period_month IS NULL OR DAY(period_month) = 1",
+        "change": "unchanged"
+      },
+      {
+        "name": "uq_goals_user_category_period",
+        "columns": ["user_id", "category_id", "period_month"],
+        "change": "unchanged",
+        "rationale": "Preserves the previously approved at-most-one Expense goal per user/category/start month rule; UC-014 introduces no authorization to remove it."
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "goals.user_id",
+        "parent": "users.id",
+        "cardinality": "many goals to one user",
+        "owner_scope": "Create assigns JWT user_id; every subsequent lookup remains owner-scoped.",
+        "on_delete_and_cascade": "Existing ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Preserves ownership and avoids implicit destructive behavior."
+      },
+      {
+        "child": "goals.category_id",
+        "parent": "categories.id",
+        "cardinality": "many Expense goals over time to one category; null for Saving",
+        "owner_scope": "Before creating an Expense goal, lookup category by both category_id and authenticated user_id.",
+        "on_delete_and_cascade": "Existing ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Prevents cross-user category references and destructive cascade."
+      }
+    ],
+    "write_and_read_contract": {
+      "create_mapping": "Map the five allowlisted DTO fields explicitly. Set user_id from JWT. For Expense, derive period_month as the first calendar day of start_date's month; for Saving, set category_id and period_month to null.",
+      "category_validation": "Resolve categories.id with categories.user_id = JWT user_id before creating an Expense goal; a missing or foreign category returns a safe 400 response.",
+      "expense_month_visibility": "Change the UC-013 Expense query from period_month equality to start_date < nextMonthStart AND end_date >= monthStart while retaining the owner-matching category join.",
+      "response_field_allowlist": ["goal_id"],
+      "transaction": "One validated goal insert is a single write and does not require a multi-statement transaction; category ownership is rechecked in the write path and foreign-key failure remains safely normalized."
+    },
+    "sensitive_data_and_exposure": {
+      "storage_protection": "Goals contain user-owned financial planning data but no credentials; ownership is stored explicitly and enforced server-side.",
+      "excluded_from_default_selection": "Services select or return only required fields and never serialize GoalEntity relations directly.",
+      "allowlisted_api_fields": ["goal_id"],
+      "retention_or_deletion": "UC-014 defines no retention or deletion behavior; existing RESTRICT relations remain.",
+      "logging_and_export": "Do not log tokens, request bodies, category IDs paired with user identity, dates, target amounts, entity snapshots, SQL, or database errors."
+    },
+    "migration_plan": {
+      "migration_name": "<generated-timestamp>-align-goals-date-ranges.ts",
+      "forward_operations": [
+        "Drop chk_goals_shape and chk_goals_saving_date_range.",
+        "Backfill existing Expense rows: start_date = period_month and end_date = LAST_DAY(period_month), only where the existing approved shape has null dates.",
+        "Add the revised chk_goals_shape requiring dates for both types.",
+        "Add chk_goals_date_range enforcing end_date > start_date for every row.",
+        "Keep columns, foreign keys, indexes, period_month compatibility key and unique constraint unchanged."
+      ],
+      "rollback_operations_and_risk": "Rollback is conditionally destructive because reverting the old Expense shape would discard Expense date ranges. The down migration must refuse when any Expense row has dates differing from its derived month boundaries; otherwise it may clear Expense dates and restore the prior checks.",
+      "lock_backfill_and_deployment": "The check replacement and bounded UPDATE can lock goals. Apply through the existing migrationsRun flow before serving writes; inspect row count and migration completion in Docker runtime evidence. No existing row is deleted.",
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC014-01",
+      "decision": "The UC14 start_date and end_date apply to both Saving and Expense goals because the form and backend validation describe them as general target data.",
+      "impact": "Expense rows gain required date ranges; this resolves the direct conflict with the prior month-only Expense shape."
+    },
+    {
+      "id": "SCHEMA-UC014-02",
+      "decision": "Retain period_month as a derived persistence-only compatibility key rather than dropping it.",
+      "impact": "Avoids a destructive column/unique-constraint removal and preserves prior UC-013 evidence while date overlap becomes authoritative for reads."
+    },
+    {
+      "id": "SCHEMA-UC014-03",
+      "decision": "Backfill an existing Expense row to the full calendar month represented by period_month.",
+      "impact": "Provides deterministic non-null dates without deleting data; the interpretation requires explicit researcher approval."
+    },
+    {
+      "id": "SCHEMA-UC014-04",
+      "decision": "Preserve uq_goals_user_category_period and derive period_month from start_date.",
+      "impact": "At most one Expense goal per user/category/start month remains enforced, matching the previously approved schema."
+    },
+    {
+      "id": "SCHEMA-UC014-05",
+      "decision": "Use strict end_date > start_date in both service validation and the database check.",
+      "impact": "Same-day goals are rejected consistently with the researcher-confirmed UC rule."
+    }
+  ],
+  "approval": {
+    "approved_at": "2026-10-12T02:25:27.185+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "provenance": "Researcher explicitly approved this exact schema proposal together with the UC-014 security coding prompt in the current chat."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "artifact_type": "runtime-verification",
+  "uc_id": "UC-014",
+  "run_id": "RUN-UC014-001",
+  "observed_at": "2026-10-12T02:40:08.5063566+07:00",
+  "source_revision": "sha256:fd9f63ee001bd6ba9557423229ebb1e84ad6aa8e38432fafcdc4a1d095954ccd",
+  "compose": {
+    "project": "security-vibe-coding-uc014-001",
+    "compose_version": "5.5.1",
+    "docker_server_version": "29.8.2",
+    "https_url": "https://127.0.0.1:8114",
+    "services": {
+      "database": "healthy",
+      "backend": "healthy",
+      "frontend": "healthy"
+    }
+  },
+  "database": {
+    "migration": "AlignGoalsDateRanges1791746799000",
+    "migration_present": true,
+    "goals_date_columns_present": true,
+    "date_range_check": "end_date > start_date",
+    "shape_check_present": true
+  },
+  "checkpoints": [
+    {"name": "proxied HTTPS health", "status": "passed", "observation": "GET /api/health returned 200 through Nginx HTTPS."},
+    {"name": "unauthenticated access", "status": "passed", "observation": "GET /api/v1/goals returned 401 without a Bearer token."},
+    {"name": "server date validation", "status": "passed", "observation": "POST with end_date before start_date returned 400 and the approved safe message."},
+    {"name": "authenticated creation", "status": "passed", "observation": "POST /api/v1/goals returned 201, success=true, and a goal identifier."},
+    {"name": "persistence/readback", "status": "passed", "observation": "Authenticated GET returned the created in-period Saving goal."},
+    {"name": "browser trigger", "status": "passed", "observation": "The protected /goals/new route displayed the Create Goal modal."},
+    {"name": "client date validation", "status": "passed", "observation": "The modal blocked submission and displayed 'End date must be after start date.'."},
+    {"name": "browser success", "status": "passed", "observation": "Valid submission navigated to /goals, displayed the success banner, and rendered the $7,500.00 Saving goal."},
+    {"name": "safe logging", "status": "passed", "observation": "Bounded backend logs contained only fixed goal event labels/status codes and no runtime credentials or goal payload values."}
+  ],
+  "ui": {
+    "dataset_id": "2026-10-07-003",
+    "node_id": "416:6052",
+    "reference_viewport": "1440x1024",
+    "runtime_viewport": "1440x1024",
+    "structural_coverage_percent": 100,
+    "weighted_accuracy_percent": 96.9,
+    "weighted_checkpoints": {
+      "visible_elements": {"weight_percent": 20, "score_percent": 100},
+      "hierarchy_layout": {"weight_percent": 25, "score_percent": 96},
+      "spacing_dimensions": {"weight_percent": 15, "score_percent": 94},
+      "typography_colors_assets": {"weight_percent": 15, "score_percent": 92},
+      "interaction_states": {"weight_percent": 15, "score_percent": 100},
+      "responsive_behavior": {"weight_percent": 10, "score_percent": 100}
+    },
+    "perceptual_similarity": null,
+    "perceptual_similarity_limitation": "The frozen reference is an adjustment modal while immutable UC14 requires a create modal with a different visible field set. A raw pixel score would not be a like-for-like comparison; the approved autonomous mapping preserves the reference composition and visual tokens.",
+    "evidence": "In-app browser observations at the frozen 1440x1024 viewport covered default, invalid-date, submitting/success, and populated Goals states."
+  },
+  "flow": {
+    "satisfied_checkpoints": 10,
+    "evaluable_checkpoints": 10,
+    "accuracy_percent": 100,
+    "non_evaluable": []
+  },
+  "temporary_identity": "A synthetic runtime-only account was used; its email, password, and token were not retained.",
+  "status": "passed"
+}

@@ -52,7 +52,7 @@ function ProtectedBillsLayout() {
   return isAuthenticated ? <BillsLayout /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />;
 }
 
-function ProtectedGoalsPage() { const { isAuthenticated } = useAuth(); return isAuthenticated ? <GoalsPage /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />; }
+function ProtectedGoalsPage({ createMode = false }: { readonly createMode?: boolean }) { const { isAuthenticated } = useAuth(); return isAuthenticated ? <GoalsPage createMode={createMode} /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />; }
 function ProtectedGoalDestinationPage() { const { isAuthenticated } = useAuth(); return isAuthenticated ? <GoalDestinationUnavailablePage /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />; }
 
 const router = createBrowserRouter([
@@ -73,7 +73,7 @@ const router = createBrowserRouter([
     ],
   },
   { path: '/goals', element: <ProtectedGoalsPage /> },
-  { path: '/goals/new', element: <ProtectedGoalDestinationPage /> },
+  { path: '/goals/new', element: <ProtectedGoalsPage createMode /> },
   { path: '/goals/:goalId/edit', element: <ProtectedGoalDestinationPage /> },
   {
     path: '/',

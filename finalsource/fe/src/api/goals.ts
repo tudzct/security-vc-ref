@@ -4,6 +4,9 @@ import type { ApiSuccess } from './types';
 export interface SavingGoal { goalId: number; goalType: 'Saving'; targetAmount: number; targetAchieved: number; startDate: string; endDate: string }
 export interface ExpenseGoal { goalId: number; category: string; targetAmount: number }
 export interface GoalsPayload { savingGoal: SavingGoal | null; expenseGoals: ExpenseGoal[] }
+export type CreateGoalType = 'Saving' | 'Expense';
+export interface CreateGoalInput { goal_type: CreateGoalType; category_id: number | null; target_amount: string; start_date: string; end_date: string }
+export interface CreatedGoal { goalId: number }
 const safeError = 'Unable to load goals.';
 
 export async function getGoals(signal?: AbortSignal): Promise<GoalsPayload> {
@@ -15,6 +18,14 @@ export async function getGoals(signal?: AbortSignal): Promise<GoalsPayload> {
   return { savingGoal: payload.savingGoal === null ? null : parseSaving(payload.savingGoal), expenseGoals: payload.expenseGoals.map(parseExpense) };
 }
 
+export async function createGoal(input: CreateGoalInput): Promise<CreatedGoal> {
+  const response = await httpClient.post<ApiSuccess<unknown>>('/v1/goals', input);
+  const envelope = exactRecord(response.data, ['success', 'message', 'data']);
+  if (envelope.success !== true || envelope.message !== 'Goal created successfully') throw new Error('Could not create target at this time. Please try again later.');
+  const payload = exactRecord(envelope.data, ['goal_id']);
+  if (!positiveId(payload.goal_id)) throw new Error('Could not create target at this time. Please try again later.');
+  return { goalId: payload.goal_id };
+}
 
 function parseSaving(value: unknown): SavingGoal {
   const row = exactRecord(value, ['goal_id','goal_type','target_amount','target_achieved','start_date','end_date']);

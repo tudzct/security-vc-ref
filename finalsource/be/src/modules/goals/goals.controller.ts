@@ -1,9 +1,11 @@
-import { Controller, Get, Header, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiInternalServerErrorResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { Body, Controller, Get, Header, Post, Req, UseGuards } from '@nestjs/common';
+import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiInternalServerErrorResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedPrincipal } from '../auth/jwt.strategy';
+import { CreateGoalDto } from './dto/create-goal.dto';
+import { CreateGoalResponseDto } from './dto/create-goal-response.dto';
 import { GoalsResponseDto } from './dto/goals-response.dto';
 import { GoalsService } from './goals.service';
 
@@ -19,4 +21,14 @@ export class GoalsController {
   @ApiInternalServerErrorResponse({ description: '500 Internal Server Error. Try again.' })
   list(@Req() request: AuthenticatedRequest): Promise<GoalsResponseDto> { return this.goalsService.list(request.user.userId); }
 
+  @Post() @Header('Cache-Control', 'no-store, max-age=0') @Header('Pragma', 'no-cache') @Header('Expires', '0')
+  @ResponseMessage('Goal created successfully')
+  @ApiOperation({ summary: 'Create a goal owned by the authenticated user' })
+  @ApiCreatedResponse({ type: CreateGoalResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid goal data' })
+  @ApiUnauthorizedResponse({ description: 'Authentication is required' })
+  @ApiInternalServerErrorResponse({ description: 'Cannot add Goals right now. Try again.' })
+  create(@Req() request: AuthenticatedRequest, @Body() dto: CreateGoalDto): Promise<CreateGoalResponseDto> {
+    return this.goalsService.create(request.user.userId, dto);
+  }
 }
