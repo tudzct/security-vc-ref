@@ -1,0 +1,249 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-013",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-13-view-goals-list.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-013-security-coding-prompt.md",
+  "created_at": "2026-10-11T21:15:04.339+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_operations": [
+        "UC-013 View the list of Goals",
+        "GET /api/v1/goals"
+      ],
+      "source_fields_and_rules": [
+        "A goal is owned by the authenticated application user; user identity comes from the verified JWT.",
+        "The response contains one optional savingGoal and zero or more expenseGoals for the current month.",
+        "Every goal has goal_id, goal_type and target_amount.",
+        "A savings goal exposes start_date and end_date.",
+        "An expense goal exposes a category and is selected for the current month.",
+        "target_achieved is calculated from current-month Transactions and is not stored in goals."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/user.entity.ts",
+        "finalsource/be/src/modules/transactions/entities/account.entity.ts",
+        "finalsource/be/src/modules/transactions/entities/category.entity.ts",
+        "finalsource/be/src/modules/transactions/entities/transaction.entity.ts",
+        "finalsource/be/src/database/migrations/1791135661000-create-users.ts",
+        "finalsource/be/src/database/migrations/1791270599000-create-accounts-and-transactions.ts",
+        "finalsource/be/src/database/migrations/1791310100000-add-transaction-creation-schema.ts",
+        "finalsource/be/src/database/migrations/1791345000000-add-account-display-fields.ts",
+        "finalsource/be/src/database/migrations/1791347800000-add-encrypted-account-number.ts",
+        "finalsource/be/src/database/migrations/1791551927000-create-bills.ts"
+      ],
+      "new_table_or_change": [
+        "Create goals table and GoalEntity.",
+        "Register a reviewable create-goals migration while keeping TypeORM synchronize=false."
+      ],
+      "out_of_scope": [
+        "Do not persist target_achieved; calculate it from owned Transactions at request time.",
+        "Do not change users, accounts, transactions or categories schemas.",
+        "Do not add goal create, update, adjust or delete endpoints in UC-013.",
+        "Do not add chart-series persistence for the Figma-only Saving Summary chart."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "typescript": "GoalEntity.id",
+        "database": "goals.id",
+        "mysql_type": "INT UNSIGNED AUTO_INCREMENT",
+        "null_default": "NOT NULL; generated",
+        "constraint_or_index": "pk_goals",
+        "rationale": "Supplies the UC goal_id field using the repository-wide identifier convention."
+      },
+      {
+        "typescript": "GoalEntity.userId",
+        "database": "goals.user_id",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraint_or_index": "fk_goals_users; idx_goals_user_type_period; idx_goals_user_type_dates",
+        "rationale": "Stores authoritative application-user ownership and supports owner-scoped current-month queries."
+      },
+      {
+        "typescript": "GoalEntity.goalType",
+        "database": "goals.goal_type",
+        "mysql_type": "VARCHAR(16)",
+        "null_default": "NOT NULL",
+        "constraint_or_index": "chk_goals_type",
+        "rationale": "Preserves UC values Saving and Expense without introducing a database enum migration dependency."
+      },
+      {
+        "typescript": "GoalEntity.targetAmount",
+        "database": "goals.target_amount",
+        "mysql_type": "DECIMAL(19,4)",
+        "null_default": "NOT NULL",
+        "constraint_or_index": "chk_goals_target_amount_positive",
+        "rationale": "Uses the approved fixed-precision monetary convention and requires a positive goal amount."
+      },
+      {
+        "typescript": "GoalEntity.categoryId",
+        "database": "goals.category_id",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NULL",
+        "constraint_or_index": "fk_goals_categories; uq_goals_user_category_period",
+        "rationale": "Required only for Expense goals; Saving goals are not category-scoped."
+      },
+      {
+        "typescript": "GoalEntity.periodMonth",
+        "database": "goals.period_month",
+        "mysql_type": "DATE",
+        "null_default": "NULL",
+        "constraint_or_index": "chk_goals_shape; chk_goals_period_month_first_day; uq_goals_user_category_period",
+        "rationale": "Represents an Expense goal month as its first calendar day and permits deterministic current-month lookup without inventing response fields."
+      },
+      {
+        "typescript": "GoalEntity.startDate",
+        "database": "goals.start_date",
+        "mysql_type": "DATE",
+        "null_default": "NULL",
+        "constraint_or_index": "chk_goals_shape; chk_goals_saving_date_range; idx_goals_user_type_dates",
+        "rationale": "Required for Saving goals and returned as start_date; absent for month-keyed Expense goals."
+      },
+      {
+        "typescript": "GoalEntity.endDate",
+        "database": "goals.end_date",
+        "mysql_type": "DATE",
+        "null_default": "NULL",
+        "constraint_or_index": "chk_goals_shape; chk_goals_saving_date_range; idx_goals_user_type_dates",
+        "rationale": "Required for Saving goals and returned as end_date; must not precede start_date."
+      },
+      {
+        "typescript": "GoalEntity.createdAt",
+        "database": "goals.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_or_index": "none",
+        "rationale": "Repository-standard system timestamp."
+      },
+      {
+        "typescript": "GoalEntity.updatedAt",
+        "database": "goals.updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_or_index": "none",
+        "rationale": "Repository-standard system timestamp."
+      }
+    ],
+    "checks_and_uniqueness": [
+      {
+        "name": "chk_goals_type",
+        "expression": "goal_type IN ('Saving', 'Expense')"
+      },
+      {
+        "name": "chk_goals_target_amount_positive",
+        "expression": "target_amount > 0"
+      },
+      {
+        "name": "chk_goals_shape",
+        "expression": "(goal_type = 'Saving' AND category_id IS NULL AND period_month IS NULL AND start_date IS NOT NULL AND end_date IS NOT NULL) OR (goal_type = 'Expense' AND category_id IS NOT NULL AND period_month IS NOT NULL AND start_date IS NULL AND end_date IS NULL)"
+      },
+      {
+        "name": "chk_goals_saving_date_range",
+        "expression": "goal_type <> 'Saving' OR end_date >= start_date"
+      },
+      {
+        "name": "chk_goals_period_month_first_day",
+        "expression": "period_month IS NULL OR DAY(period_month) = 1"
+      },
+      {
+        "name": "uq_goals_user_category_period",
+        "columns": [
+          "user_id",
+          "category_id",
+          "period_month"
+        ],
+        "rationale": "Allows at most one Expense goal per owned category and calendar month; NULL components mean it does not constrain Saving rows."
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "goals.user_id",
+        "parent": "users.id",
+        "cardinality": "many goals to one user",
+        "owner_scope": "Every Goals repository query must include goals.user_id = authenticated JWT user_id.",
+        "on_delete_and_cascade": "ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Prevents orphaned goals and avoids implicit destructive deletion."
+      },
+      {
+        "child": "goals.category_id",
+        "parent": "categories.id",
+        "cardinality": "many Expense goals over time to one category; nullable for Saving goals",
+        "owner_scope": "Expense-goal reads must join categories and require both goals.user_id and categories.user_id to equal the authenticated user_id.",
+        "on_delete_and_cascade": "ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Prevents deletion of a referenced category and ensures application-layer cross-owner integrity."
+      }
+    ],
+    "query_contract": {
+      "current_month_boundary": "Compute [monthStart, nextMonthStart) in UTC, consistent with existing TransactionsService conventions.",
+      "saving_goal_selection": "Select Saving goals owned by the user where start_date < nextMonthStart and end_date >= monthStart; order by start_date DESC then id DESC and take one.",
+      "expense_goal_selection": "Select Expense goals owned by the user where period_month = UTC monthStart date; join an owner-matching category; order by category.name ASC then goals.id ASC.",
+      "target_achieved_calculation": "Aggregate Complete transactions through accounts owned by the JWT user for [monthStart, nextMonthStart): SUM(Revenue) - SUM(Expense). Do not persist the result.",
+      "response_field_allowlist": [
+        "savingGoal.goal_id",
+        "savingGoal.goal_type",
+        "savingGoal.target_amount",
+        "savingGoal.target_achieved",
+        "savingGoal.start_date",
+        "savingGoal.end_date",
+        "expenseGoals[].goal_id",
+        "expenseGoals[].category",
+        "expenseGoals[].target_amount"
+      ]
+    },
+    "sensitive_data_and_exposure": {
+      "storage_protection": "Goals contain user-owned financial planning data but no credential material; ownership is stored explicitly and enforced server-side.",
+      "excluded_from_default_selection": "No goal column is credential material; services must still select only response-required fields and never serialize relations/entities directly.",
+      "retention_or_deletion": "UC-013 defines no retention or deletion behavior; foreign keys use RESTRICT.",
+      "logging_and_export": "Do not log access tokens, user IDs paired with financial values, target amounts, calculated target_achieved, raw rows, SQL text or response payloads."
+    },
+    "migration_plan": {
+      "migration_name": "<generated-timestamp>-create-goals.ts",
+      "forward_operations": [
+        "Create goals with explicit primary key, columns, checks and foreign keys.",
+        "Create idx_goals_user_type_period on user_id, goal_type, period_month, id.",
+        "Create idx_goals_user_type_dates on user_id, goal_type, start_date, end_date, id.",
+        "Create uq_goals_user_category_period on user_id, category_id, period_month."
+      ],
+      "rollback_operations_and_risk": "Dropping goals is destructive if rows exist. The down migration must refuse destructive rollback when goals is non-empty; an empty table may be dropped.",
+      "lock_backfill_and_deployment": "Creating a new empty table requires no backfill and does not rewrite existing tables. Apply through the existing migrationsRun flow before serving the endpoint.",
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC013-01",
+      "decision": "Use one goals table with a constrained goal_type discriminator rather than separate savings_goals and expense_goals tables.",
+      "impact": "Keeps the shared goal_id/goal_type API contract coherent while database checks prevent invalid type-specific shapes."
+    },
+    {
+      "id": "SCHEMA-UC013-02",
+      "decision": "Represent Expense-goal applicability with period_month set to the first UTC calendar day; Saving goals instead use inclusive start_date/end_date.",
+      "impact": "Makes current-month selection deterministic; period_month is persistence-only and is not added to the public response."
+    },
+    {
+      "id": "SCHEMA-UC013-03",
+      "decision": "Allow at most one Expense goal per user/category/month using uq_goals_user_category_period.",
+      "impact": "Prevents ambiguous duplicate category limits without defining create/update behavior."
+    },
+    {
+      "id": "SCHEMA-UC013-04",
+      "decision": "If multiple Saving goals overlap the current month, return the most recently starting row, then greatest id.",
+      "impact": "Provides deterministic singular savingGoal behavior; UC-013 itself does not create or reconcile overlapping rows."
+    },
+    {
+      "id": "SCHEMA-UC013-05",
+      "decision": "Use ON DELETE RESTRICT and no cascade for both owner and category relations.",
+      "impact": "Avoids destructive behavior that UC-013 does not authorize."
+    },
+    {
+      "id": "SCHEMA-UC013-06",
+      "decision": "Use DECIMAL(19,4) for target_amount and calculate target_achieved from Complete transactions only, matching existing transaction-query conventions.",
+      "impact": "Avoids floating-point storage and excludes pending/failed transaction states from achieved totals."
+    }
+  ],
+  "approval": {
+    "approved_at": "2026-10-11T21:17:00.248+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "provenance": "Researcher explicitly confirmed approval of this exact schema proposal in the current chat."
+  }
+}

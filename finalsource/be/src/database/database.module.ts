@@ -7,6 +7,7 @@ import { AddTransactionCreationSchema1791310100000 } from './migrations/17913101
 import { AddAccountDisplayFields1791345000000 } from './migrations/1791345000000-add-account-display-fields';
 import { AddEncryptedAccountNumber1791347800000 } from './migrations/1791347800000-add-encrypted-account-number';
 import { CreateBills1791600000000 } from './migrations/1791600000000-create-bills';
+import { CreateGoals1791728321000 } from './migrations/1791728321000-create-goals';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CreateBills1791600000000 } from './migrations/1791600000000-create-bill
           AddAccountDisplayFields1791345000000,
           AddEncryptedAccountNumber1791347800000,
           CreateBills1791600000000,
+          CreateGoals1791728321000,
         ],
         migrationsRun: true,
         synchronize: false,

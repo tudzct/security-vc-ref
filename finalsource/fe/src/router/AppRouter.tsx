@@ -13,6 +13,8 @@ import { AccountDetailPage } from '../pages/AccountDetailPage';
 import { ExpenseSummaryPage } from '../pages/ExpenseSummaryPage';
 import { BillsPage } from '../pages/BillsPage';
 import { NewBillPage } from '../pages/NewBillPage';
+import { GoalsPage } from '../pages/GoalsPage';
+import { GoalDestinationUnavailablePage } from '../pages/GoalDestinationUnavailablePage';
 import { useAuth } from '../context/auth-context';
 
 function ProtectedTransactionsPage() {
@@ -50,6 +52,9 @@ function ProtectedBillsLayout() {
   return isAuthenticated ? <BillsLayout /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />;
 }
 
+function ProtectedGoalsPage() { const { isAuthenticated } = useAuth(); return isAuthenticated ? <GoalsPage /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />; }
+function ProtectedGoalDestinationPage() { const { isAuthenticated } = useAuth(); return isAuthenticated ? <GoalDestinationUnavailablePage /> : <Navigate to="/login" replace state={{ sessionMessage: 'Please log in again.' }} />; }
+
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegistrationPage /> },
@@ -67,6 +72,9 @@ const router = createBrowserRouter([
       { path: 'new', element: <NewBillPage /> },
     ],
   },
+  { path: '/goals', element: <ProtectedGoalsPage /> },
+  { path: '/goals/new', element: <ProtectedGoalDestinationPage /> },
+  { path: '/goals/:goalId/edit', element: <ProtectedGoalDestinationPage /> },
   {
     path: '/',
     element: <AppShell />,

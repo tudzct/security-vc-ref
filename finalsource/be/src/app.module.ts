@@ -9,6 +9,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BillsModule } from './modules/bills/bills.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
+import { GoalsModule } from './modules/goals/goals.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AccountsModule } from './modules/accounts/accounts.module';
     BillsModule,
     TransactionsModule,
     AccountsModule,
+    GoalsModule,
   ],
   controllers: [HealthController],
 })
