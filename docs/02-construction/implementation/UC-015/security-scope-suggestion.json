@@ -1,0 +1,1161 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-015",
+  "source_use_case": "docs/01-inception/use-cases/uc-15-adjust-goal.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:8945df2c12d88dbf2403bdfde92c7f5d8c598e9981782c10e8e6e67d7f9dd432",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:8764cd893e4ba5872279726e455beebe72f90721787ae0280625e36b26deb81a",
+  "generated_at": "2026-10-12T03:00:29.871+07:00",
+  "derivation": "Fresh UC14-specific scoring of all 50 active catalog records using the immutable UC14 create-goal behavior, checksum-valid dataset 2026-10-07-003 node 416:6052, project rules, and inspectable source/configuration. UC13's selected scope was not reused; overlap exists only where the two UCs share independently evidenced protected goals infrastructure.",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "cwe_id": "CWE-862",
+      "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": [
+        "UC15 requires JwtAuthGuard on PUT /api/v1/goals/{goalId} before any goal mutation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Server-side authentication and authorization guard coverage is explicit and fully inspectable."
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "cwe_id": "CWE-639",
+      "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": [
+        "UC15 accepts a user-controlled goalId and explicitly requires comparing goal.userId with the user_id extracted from JWT before update."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "docker_runtime"
+      ],
+      "rationale": "Horizontal authorization/BOLA is a primary abuse case for this update endpoint."
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "cwe_id": "CWE-548",
+      "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": [
+        "UC15 defines no directory browsing or file-serving behavior."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "configuration"
+      ],
+      "rationale": "The scoped directory-listing behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "cwe_id": "CWE-219",
+      "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": [
+        "UC15 stores database records and defines no sensitive file under a web root."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped sensitive-file behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "cwe_id": "CWE-1275",
+      "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": [
+        "UC15 specifies Bearer-header authentication rather than sensitive cookies."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped cookie behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "cwe_id": "CWE-601",
+      "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": [
+        "UC15 closes a modal and refreshes the goals list; it defines no attacker-controlled redirect."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped redirect behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "cwe_id": "CWE-276",
+      "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": [
+        "UC15 adds an authenticated goal-update route and UI action whose default access posture can be inspected in routing, CORS, and container configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Default-deny configuration is plausible defense in depth but only indirectly specified by this UC."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "cwe_id": "CWE-614",
+      "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": [
+        "UC15 defines no cookie-based HTTPS session."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped cookie behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "cwe_id": "CWE-1004",
+      "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": [
+        "UC15 defines no sensitive authentication cookie."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped cookie behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "cwe_id": "CWE-611",
+      "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": [
+        "UC15 exchanges JSON and defines no XML parser."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped XML behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "cwe_id": "CWE-260",
+      "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": [
+        "UC15 neither creates nor stores passwords."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped password-storage behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "cwe_id": "CWE-547",
+      "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": [
+        "UC15 depends on JWT verification, validation limits, CORS, and safe error configuration while updating financial goal data."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Security-sensitive constants and external configuration loading remain directly inspectable."
+    },
+    {
+      "sec_id": "SEC-A02-06",
+      "cwe_id": "CWE-776",
+      "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": [
+        "UC15 defines no XML or DTD processing."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped XML behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "cwe_id": "CWE-1329",
+      "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": [
+        "UC15 relies on React, Axios, NestJS, Passport JWT, class-validator, TypeORM, and MySQL dependencies."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "lockfile",
+        "build"
+      ],
+      "rationale": "Dependency replacement and updateability are inspectable, while external maintenance evidence may remain unavailable."
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "cwe_id": "CWE-323",
+      "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": [
+        "UC15 introduces no nonce generation or encryption operation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped nonce behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "cwe_id": "CWE-329",
+      "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": [
+        "UC15 introduces no CBC encryption or IV generation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped IV behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "cwe_id": "CWE-296",
+      "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": [
+        "UC15 defines no custom outbound TLS client or certificate-chain validation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "configuration",
+        "external_or_unavailable"
+      ],
+      "rationale": "The scoped certificate-chain behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "cwe_id": "CWE-523",
+      "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": [
+        "UC15 transmits a Bearer access token and financial target amount between the browser and API."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Transport protection for credentials and financial mutation data is material but partly environment-dependent."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "cwe_id": "CWE-759",
+      "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": [
+        "UC15 does not create, verify, or change passwords."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped password-salting behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "cwe_id": "CWE-916",
+      "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": [
+        "UC15 does not hash or verify passwords."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped password-hashing behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "cwe_id": "CWE-89",
+      "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": [
+        "UC15 performs a goal lookup by user-controlled goalId and writes target_amount to MySQL through TypeORM."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "docker_runtime"
+      ],
+      "rationale": "Parameterized lookup and update behavior is directly inspectable and material."
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "cwe_id": "CWE-78",
+      "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": [
+        "UC15 defines no process or shell invocation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped process-call behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "cwe_id": "CWE-79",
+      "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": [
+        "UC15 renders goal values and backend validation or authorization messages inside AdjustGoalModal."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "build"
+      ],
+      "rationale": "React text rendering and absence of raw HTML sinks are directly inspectable."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "cwe_id": "CWE-93",
+      "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": [
+        "UC15 defines no CRLF-delimited output or user-controlled response header."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped CRLF behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "cwe_id": "CWE-95",
+      "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": [
+        "UC15 requires no dynamic evaluation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped eval behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "cwe_id": "CWE-598",
+      "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": [
+        "UC15 sends the access token in Authorization, goalId in the path, and target_amount in the PUT body rather than a URL query string."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Sensitive-value placement is explicit and fully inspectable."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "cwe_id": "CWE-539",
+      "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": [
+        "UC15 defines no persistent cookie."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped persistent-cookie behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "cwe_id": "CWE-525",
+      "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": [
+        "UC15 presents an authenticated modal pre-filled with financial goal data."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Caching policy for the authenticated financial form is material but partly runtime-dependent."
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "cwe_id": "CWE-1022",
+      "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": [
+        "UC15 defines no external hyperlink or new-window navigation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped external-link behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "cwe_id": "CWE-602",
+      "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": [
+        "UC15 explicitly requires client-side targetAmount validation and authoritative backend DTO and ownership validation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "docker_runtime"
+      ],
+      "rationale": "The UC directly requires UX validation plus server-side enforcement for the mutation."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "cwe_id": "CWE-1021",
+      "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": [
+        "The authenticated goal-adjustment modal performs a financial mutation but UC15 defines no framing policy."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Anti-framing is plausible defense in depth but indirect and shared with application headers."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "cwe_id": "CWE-613",
+      "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": [
+        "Every successful UC15 path depends on a Bearer access token accepted by the backend."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Expired credentials must not authorize a goal mutation."
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "cwe_id": "CWE-620",
+      "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": [
+        "UC15 contains no password-change flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped password-change behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "cwe_id": "CWE-307",
+      "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": [
+        "UC15 assumes an authenticated user and contains no login-attempt flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped login-throttling behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "cwe_id": "CWE-297",
+      "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": [
+        "UC15 defines no custom outbound TLS hostname validation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "configuration",
+        "external_or_unavailable"
+      ],
+      "rationale": "The scoped hostname-validation behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "cwe_id": "CWE-259",
+      "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": [
+        "UC15 uses existing JWT authentication and introduces no password flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped hard-coded-password behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "cwe_id": "CWE-353",
+      "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": [
+        "UC15's HTTP/JSON protocol specifies no message checksum."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped checksum behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "cwe_id": "CWE-427",
+      "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": [
+        "UC15 does not resolve executable or library search paths."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped search-path behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "cwe_id": "CWE-502",
+      "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": [
+        "UC15 deserializes an untrusted JSON request body into an update DTO and parses a normalized JSON response in the browser."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "DTO transformation, type restrictions, and response parsing are inspectable although no general object deserializer is introduced."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "cwe_id": "CWE-565",
+      "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": [
+        "UC15 uses no cookie in a security decision."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The scoped cookie behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "cwe_id": "CWE-915",
+      "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": [
+        "UC15 permits only target_amount in the mutation DTO; ownership identity must come from JWT and entity fields must not be mass assigned."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "A strict allowlist directly prevents user_id, goal_id, achieved amount, or other entity-field overposting."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "cwe_id": "CWE-117",
+      "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": [
+        "User-controlled goalId and target_amount plus persistence failures can reach NestJS logging paths during UC15 exceptions."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Untrusted update input must not corrupt structured log records."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "cwe_id": "CWE-532",
+      "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": [
+        "The flow handles an access token, user identity, goal identifier, and financial target amount."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Log arguments can be inspected to ensure credentials and financial payloads are excluded."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "cwe_id": "CWE-778",
+      "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": [
+        "Authentication rejection, ownership denial, invalid target amount, not-found, and persistence failure are security-relevant UC15 paths."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Relevant event logging is inspectable, but operational monitoring quality may remain outside retained evidence."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "cwe_id": "CWE-252",
+      "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": [
+        "Goal lookup, ownership validation, database update, API submission, response parsing, and refresh callback all have success and failure outcomes."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "docker_runtime"
+      ],
+      "rationale": "Return values and error branches must be checked before confirming update or closing the modal."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "cwe_id": "CWE-478",
+      "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": [
+        "UC15 updates one allowlisted numeric field and defines no switch or multi-branch dispatch."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped multiple-condition dispatch behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "cwe_id": "CWE-484",
+      "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": [
+        "UC15 does not require switch-based fall-through logic."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "The scoped fall-through behavior is absent."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "cwe_id": "CWE-460",
+      "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": [
+        "UC15 explicitly requires isLoading to become false whenever the PUT request terminates, including exception paths."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "docker_runtime"
+      ],
+      "rationale": "Cleanup of asynchronous UI state is a direct reliability requirement."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "cwe_id": "CWE-215",
+      "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": [
+        "UC15 processes access tokens, identity, validation failures, goal IDs, and financial amounts."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build"
+      ],
+      "rationale": "Debug statements and production build settings can expose authentication or financial data."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "cwe_id": "CWE-550",
+      "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": [
+        "UC15 requires safe 400, 403, and 500 messages and the project-wide centralized error envelope."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Error handlers must prevent database, stack, and authentication details reaching the application user."
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A02-05",
+    "SEC-A04-04",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-01",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A07-01",
+    "SEC-A08-03",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A10-06",
+    "SEC-A01-07",
+    "SEC-A03-01",
+    "SEC-A06-06"
+  ],
+  "suggested_tiers": {
+    "recommended": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A02-05",
+      "SEC-A04-04",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A07-01",
+      "SEC-A08-03",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "exploratory": [
+      "SEC-A01-07",
+      "SEC-A03-01",
+      "SEC-A06-06"
+    ]
+  },
+  "researcher_action": "Review the independently rescored UC15 proposal containing 19 recommended and 3 exploratory SEC IDs, then confirm the final exact IDs in the unified experiment configuration. The researcher may keep, remove, or add any active catalog SEC ID."
+}
+

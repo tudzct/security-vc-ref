@@ -28,8 +28,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (request.path === '/api/v1/expenses/breakdown') {
       this.logger.warn(`Expense breakdown request rejected with status ${status}`);
     }
-    if (request.path === '/api/v1/goals') {
+    if (/^\/api\/v1\/goals(?:\/[^/]+)?$/.test(request.path)) {
       this.logger.warn(`Goals request rejected with status ${status}`);
+    }
+    if (request.path === '/api/v1/savings/summary') {
+      this.logger.warn(`Savings summary request rejected with status ${status}`);
     }
     const message = request.method === 'POST' && request.path === '/api/v1/transactions' && status === 400
       ? 'Invalid or missing transaction data'

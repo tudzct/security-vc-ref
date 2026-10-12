@@ -1,4 +1,4 @@
-import { BadRequestException, HttpException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Category } from '../transactions/entities/category.entity';
@@ -6,6 +6,8 @@ import { TransactionEntity } from '../transactions/entities/transaction.entity';
 import { CreateGoalDto } from './dto/create-goal.dto';
 import { CreateGoalResponseDto } from './dto/create-goal-response.dto';
 import { ExpenseGoalDto, GoalsResponseDto, SavingGoalDto } from './dto/goals-response.dto';
+import { UpdateGoalDto } from './dto/update-goal.dto';
+import { UpdateGoalResponseDto } from './dto/update-goal-response.dto';
 import { GoalEntity } from './entities/goal.entity';
 
 @Injectable()
@@ -95,6 +97,29 @@ export class GoalsService {
       if (error instanceof HttpException) throw error;
       this.logger.error('Goal creation failed');
       throw new InternalServerErrorException('Cannot add Goals right now. Try again.');
+    }
+  }
+
+  async update(userId: number, goalId: number, dto: UpdateGoalDto): Promise<UpdateGoalResponseDto> {
+    try {
+      if (!Number.isSafeInteger(goalId) || goalId <= 0) throw new BadRequestException('Invalid goal identifier.');
+      const goal = await this.goals.findOne({ select: { id: true, userId: true }, where: { id: goalId } });
+      if (!goal) {
+        this.logger.warn('Goal adjustment lookup rejected');
+        throw new NotFoundException('Goal not found.');
+      }
+      if (goal.userId !== userId) {
+        this.logger.warn('Goal adjustment ownership rejected');
+        throw new ForbiddenException('You do not have permission to edit this target.');
+      }
+
+      await this.goals.save({ ...goal, targetAmount: dto.target_amount });
+      this.logger.log('Goal adjustment completed');
+      return { updated_goal: { goal_id: goalId, target_amount: this.money(dto.target_amount) } };
+    } catch (error: unknown) {
+      if (error instanceof HttpException) throw error;
+      this.logger.error('Goal adjustment failed');
+      throw new InternalServerErrorException('Cannot update now. Try again.');
     }
   }
 

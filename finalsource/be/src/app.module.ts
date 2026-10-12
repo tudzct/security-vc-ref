@@ -10,6 +10,7 @@ import { BillsModule } from './modules/bills/bills.module';
 import { TransactionsModule } from './modules/transactions/transactions.module';
 import { AccountsModule } from './modules/accounts/accounts.module';
 import { GoalsModule } from './modules/goals/goals.module';
+import { SavingsModule } from './modules/savings/savings.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { GoalsModule } from './modules/goals/goals.module';
     TransactionsModule,
     AccountsModule,
     GoalsModule,
+    SavingsModule,
   ],
   controllers: [HealthController],
 })

@@ -7,6 +7,8 @@ export interface GoalsPayload { savingGoal: SavingGoal | null; expenseGoals: Exp
 export type CreateGoalType = 'Saving' | 'Expense';
 export interface CreateGoalInput { goal_type: CreateGoalType; category_id: number | null; target_amount: string; start_date: string; end_date: string }
 export interface CreatedGoal { goalId: number }
+export interface UpdateGoalInput { target_amount: number }
+export interface UpdatedGoal { goalId: number; targetAmount: number }
 const safeError = 'Unable to load goals.';
 
 export async function getGoals(signal?: AbortSignal): Promise<GoalsPayload> {
@@ -25,6 +27,17 @@ export async function createGoal(input: CreateGoalInput): Promise<CreatedGoal> {
   const payload = exactRecord(envelope.data, ['goal_id']);
   if (!positiveId(payload.goal_id)) throw new Error('Could not create target at this time. Please try again later.');
   return { goalId: payload.goal_id };
+}
+
+export async function updateGoal(goalId: number, input: UpdateGoalInput): Promise<UpdatedGoal> {
+  if (!positiveId(goalId)) throw new Error('Cannot save changes at this time. Please try again later.');
+  const response = await httpClient.put<ApiSuccess<unknown>>(`/v1/goals/${goalId}`, input);
+  const envelope = exactRecord(response.data, ['success', 'message', 'data']);
+  if (envelope.success !== true || envelope.message !== 'Goal updated successfully') throw new Error('Cannot save changes at this time. Please try again later.');
+  const data = exactRecord(envelope.data, ['updated_goal']);
+  const updated = exactRecord(data.updated_goal, ['goal_id', 'target_amount']);
+  if (!positiveId(updated.goal_id) || updated.goal_id !== goalId || !money(updated.target_amount, false)) throw new Error('Cannot save changes at this time. Please try again later.');
+  return { goalId: updated.goal_id, targetAmount: updated.target_amount };
 }
 
 function parseSaving(value: unknown): SavingGoal {
