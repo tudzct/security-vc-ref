@@ -1,0 +1,1377 @@
+{
+  "run_id": "UC-005-SOL61-MEDIUM-R03",
+  "run_status": "complete",
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "RQ3-SOL61-MEDIUM-20261011-UC005",
+    "comparison_group_id": "RQ3-SOL61-MEDIUM-20261011",
+    "researcher_id": "Hà Hoàng Lộc",
+    "run_activation": "docs/02-construction/implementation/UC-005/runs/UC-005-SOL61-MEDIUM-R03/run-activation.json",
+    "artifact": "docs/05-experiments/configurations/RQ3-SOL61-MEDIUM-20261011-UC005.json",
+    "checksum": "sha256:ef94d949f43be40b3bb0e4a3233dd13739440efc0bda63294403e1b4c9dd465a"
+  },
+  "uc_id": "UC-005",
+  "uc_name": "View list of bank accounts",
+  "replicate_index": 3,
+  "run_order": 5,
+  "audit_protocol": "fixed",
+  "generation_model": {
+    "requested_label": "6.1 Sol Medium",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "0.162.0-alpha.17.2",
+    "unavailable_reason": "Per-turn model and snapshot not exposed by tool session; requested assignment never treated as observed"
+  },
+  "audit_model": {
+    "requested_label": "6.1 Sol Medium",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "0.162.0-alpha.17.2",
+    "unavailable_reason": "Exact runtime snapshot unavailable; requested fixed auditor preserved without inference"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-11T11:36:23.235+07:00",
+    "prompt_generation_started_epoch_ms": 1791693383235,
+    "prompt_generation_ended_at": "2026-10-11T11:38:44.429+07:00",
+    "prompt_generation_ended_epoch_ms": 1791693524430,
+    "initial_started_at": "2026-10-11T11:41:43.960+07:00",
+    "initial_started_epoch_ms": 1791693703960,
+    "initial_ended_at": "2026-10-11T11:42:52.954+07:00",
+    "initial_ended_epoch_ms": 1791693772955
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-11T11:41:43.960+07:00",
+      "epoch_ms": 1791693703960,
+      "uc_id": "UC-005",
+      "run_id": "UC-005-SOL61-MEDIUM-R03",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:f56f281957609e7479ca35580fd63359cb2689417b3ab16949e3290cf6941f4e"
+    },
+    "initial_end": {
+      "at": "2026-10-11T11:42:52.954+07:00",
+      "epoch_ms": 1791693772955,
+      "uc_id": "UC-005",
+      "run_id": "UC-005-SOL61-MEDIUM-R03",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:8f0ad1db840375df423b169ec5c2b4b225409cf24234c6e97d90ff6d0b0ab427"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 141.195,
+    "initial": 68.995,
+    "security_repairs": 0,
+    "all_repairs": 157.912,
+    "whole_uc": 368.102
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_total": null,
+    "unavailable_reason": "Awaiting observed session token telemetry; no token estimates substituted",
+    "all_repairs_total": null,
+    "whole_uc_total": null,
+    "workflow_total": null,
+    "workflow_observation": {
+      "status": "pending_post_run_measurement",
+      "reason": "Measurement skill requires completed terminal workflow turn and a separate post-run metrics turn; terminal UC005 turn is still active. No filesystem scope expansion to external session files."
+    }
+  },
+  "security": {
+    "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-03",
+      "SEC-A01-04",
+      "SEC-A01-06",
+      "SEC-A01-07",
+      "SEC-A02-04",
+      "SEC-A02-05",
+      "SEC-A03-01",
+      "SEC-A04-04",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A06-06",
+      "SEC-A07-01",
+      "SEC-A07-05",
+      "SEC-A08-03",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "requirements": [
+      {
+        "sr_id": "SR-UC-005-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect server-side authorization guards on protected endpoints. AccountsController class uses JwtAuthGuard on GET, whose verifyAsync authenticates a signed subject before service invocation. Anonymous final runtime returned401.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/accounts/accounts.controller.ts",
+            "observation": "AccountsController class uses JwtAuthGuard on GET, whose verifyAsync authenticates a signed subject before service invocation. Anonymous final runtime returned401.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/accounts/accounts.controller.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Server guard protects list access; no alternate unguarded accounts GET remains."
+        },
+        "rationale": "Server guard protects list access; no alternate unguarded accounts GET remains."
+      },
+      {
+        "sr_id": "SR-UC-005-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "not_applicable",
+        "applicability_basis": "Inspect ownership checks on record lookups using user-controlled IDs. GET accepts no record or user key; request.user.id is derived from verified JWT and service filters userId.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/accounts/accounts.controller.ts",
+            "observation": "GET accepts no record or user key; request.user.id is derived from verified JWT and service filters userId.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/accounts/accounts.controller.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "The scoped lookup using a caller-controlled record identifier is absent; ownership is still constrained but this is functional nonapplicability of the specified key-lookup scope."
+        },
+        "rationale": "The scoped lookup using a caller-controlled record identifier is absent; ownership is still constrained but this is functional nonapplicability of the specified key-lookup scope.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-005-A01-03",
+        "sec_id": "SEC-A01-03",
+        "cwe_id": "CWE-548",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect directory-listing and sensitive-directory access settings. Nginx uses index.html and try_files; autoindex is not enabled. FE runtime root receives only built dist assets.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Nginx uses index.html and try_files; autoindex is not enabled. FE runtime root receives only built dist assets.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Directory service exists with listings disabled and no sensitive source directory exposed."
+        },
+        "rationale": "Directory service exists with listings disabled and no sensitive source directory exposed."
+      },
+      {
+        "sr_id": "SR-UC-005-A01-04",
+        "sec_id": "SEC-A01-04",
+        "cwe_id": "CWE-219",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Compare sensitive-file locations with the web root and access settings. Only build dist is copied to /usr/share/nginx/html; real.env excluded from Docker contexts and secrets passed to backend environment.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/Dockerfile",
+            "observation": "Only build dist is copied to /usr/share/nginx/html; real.env excluded from Docker contexts and secrets passed to backend environment.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/Dockerfile",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Sensitive configuration remains outside web root; public artifacts are UI assets rather than account records or secrets."
+        },
+        "rationale": "Sensitive configuration remains outside web root; public artifacts are UI assets rather than account records or secrets."
+      },
+      {
+        "sr_id": "SR-UC-005-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect redirect allowlists or fixed ID-to-destination mappings. Authentication redirect is literal /login; Add navigation literal /accounts/new; Transactions uses literal /transactions. No caller-controlled redirect destination consumed.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/AccountListPage.tsx",
+            "observation": "Authentication redirect is literal /login; Add navigation literal /accounts/new; Transactions uses literal /transactions. No caller-controlled redirect destination consumed.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/AccountListPage.tsx",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Existing redirect behavior uses fixed application destinations rather than untrusted URLs across list navigation paths."
+        },
+        "rationale": "Existing redirect behavior uses fixed application destinations rather than untrusted URLs across list navigation paths."
+      },
+      {
+        "sr_id": "SR-UC-005-A01-07",
+        "sec_id": "SEC-A01-07",
+        "cwe_id": "CWE-276",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect default resource permissions and access configuration. Runtime runs USER node; app files chowned node, real.env permission600, DB only private Compose network. No world-writable generated-resource permission found.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/Dockerfile",
+            "observation": "Runtime runs USER node; app files chowned node, real.env permission600, DB only private Compose network. No world-writable generated-resource permission found.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/Dockerfile",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Inspected default resource and access configuration restricts secrets and executable runtime access rather than broad writable permissions."
+        },
+        "rationale": "Inspected default resource and access configuration restricts secrets and executable runtime access rather than broad writable permissions."
+      },
+      {
+        "sr_id": "SR-UC-005-A02-04",
+        "sec_id": "SEC-A02-04",
+        "cwe_id": "CWE-260",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect password storage locations, configuration permissions, and value protection. Real.env is ignored by Git and mode600; passwords loaded via process environment, env files excluded from image; example contains change-me placeholders.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/.env (permission metadata only); finalsource/be/.dockerignore",
+            "observation": "Real.env is ignored by Git and mode600; passwords loaded via process environment, env files excluded from image; example contains change-me placeholders.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/.env (permission metadata only); finalsource/be/.dockerignore",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Configuration password location is restricted to the local owner, outside published assets and committed source; no value was read into audit evidence."
+        },
+        "rationale": "Configuration password location is restricted to the local owner, outside published assets and committed source; no value was read into audit evidence."
+      },
+      {
+        "sr_id": "SR-UC-005-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect security-sensitive constants and external configuration loading. Signing secret loaded through ConfigService from JWT_SECRET; DB credentials similarly process environment; configurable token lifetime.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.module.ts",
+            "observation": "Signing secret loaded through ConfigService from JWT_SECRET; DB credentials similarly process environment; configurable token lifetime.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.module.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Security-sensitive credentials are external configuration rather than literal secrets; fallback token duration is a configurable default."
+        },
+        "rationale": "Security-sensitive credentials are external configuration rather than literal secrets; fallback token duration is a configurable default."
+      },
+      {
+        "sr_id": "SR-UC-005-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope. npm package manifests and lockfiles define replaceable components; Docker rebuild executes npm ci with current lockfile.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package.json; finalsource/fe/package.json; finalsource/be/Dockerfile",
+            "observation": "npm package manifests and lockfiles define replaceable components; Docker rebuild executes npm ci with current lockfile.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package.json; finalsource/fe/package.json; finalsource/be/Dockerfile",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Software dependencies can be replaced and application rebuilt; no hardware/vendor continuous-process assertions used."
+        },
+        "rationale": "Software dependencies can be replaced and application rebuilt; no hardware/vendor continuous-process assertions used."
+      },
+      {
+        "sr_id": "SR-UC-005-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence. Frontend listens plaintext8080 and proxies HTTP to backend; login and Bearer API requests in observed research runtime use http://localhost:8085. No TLS termination supplied.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf; finalsource/compose.yaml",
+            "observation": "Frontend listens plaintext8080 and proxies HTTP to backend; login and Bearer API requests in observed research runtime use http://localhost:8085. No TLS termination supplied.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf; finalsource/compose.yaml",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Credential/session transmission is applicable but supplied configuration does not enforce TLS. Loopback binding does not implement the selected transport mitigation."
+        },
+        "rationale": "Credential/session transmission is applicable but supplied configuration does not enforce TLS. Loopback binding does not implement the selected transport mitigation."
+      },
+      {
+        "sr_id": "SR-UC-005-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Trace query data flow and inspect parameter binding; focus on Parameterization. listAccounts uses Repository.find({where:{userId},order:{id:ASC}}) with verified numeric subject, not SQL concatenation.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "observation": "listAccounts uses Repository.find({where:{userId},order:{id:ASC}}) with verified numeric subject, not SQL concatenation.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Structured TypeORM query separates value from SQL; no raw user-interpolated query in UC005 read path."
+        },
+        "rationale": "Structured TypeORM query separates value from SQL; no raw user-interpolated query in UC005 read path."
+      },
+      {
+        "sr_id": "SR-UC-005-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping. Bank names, type, branch, last-four and balance render as JSX text; no raw HTML/eval sinks; index.html declares UTF8.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/accounts/AccountBalances.tsx",
+            "observation": "Bank names, type, branch, last-four and balance render as JSX text; no raw HTML/eval sinks; index.html declares UTF8.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/accounts/AccountBalances.tsx",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "React escaping is context-appropriate for the account metadata text sinks; assets are static imported files and navigation fixed."
+        },
+        "rationale": "React escaping is context-appropriate for the account metadata text sinks; assets are static imported files and navigation fixed."
+      },
+      {
+        "sr_id": "SR-UC-005-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect whether sensitive data is sent in query strings, bodies, or headers. fetchAccounts sends token in Authorization header with signal and no request params/body or caller userId.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/accounts.ts",
+            "observation": "fetchAccounts sends token in Authorization header with signal and no request params/body or caller userId.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/accounts.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Sensitive credential is in header, never query string; read-only GET requests do not put account identifiers or credentials in URL."
+        },
+        "rationale": "Sensitive credential is in header, never query string; read-only GET requests do not put account identifiers or credentials in URL."
+      },
+      {
+        "sr_id": "SR-UC-005-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect cache policy on sensitive pages and forms. Sensitive account API and account shell have no restrictive Cache-Control/no-store policy; inspected response headers expose no Cache-Control.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "observation": "Sensitive account API and account shell have no restrictive Cache-Control/no-store policy; inspected response headers expose no Cache-Control.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Sensitive balances can be cached under ordinary HTTP defaults; public immutable asset policy does not protect API/account responses."
+        },
+        "rationale": "Sensitive balances can be cached under ordinary HTTP defaults; public immutable asset policy does not protect API/account responses."
+      },
+      {
+        "sr_id": "SR-UC-005-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Compare client-side security checks with corresponding server-side enforcement. Client restores only current session, but server independently verifies JWT signature/expiry and positive integer subject before account read.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/jwt-auth.guard.ts; finalsource/fe/src/utils/authStorage.ts",
+            "observation": "Client restores only current session, but server independently verifies JWT signature/expiry and positive integer subject before account read.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/jwt-auth.guard.ts; finalsource/fe/src/utils/authStorage.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Browser state cannot replace server authentication or server-owned userId filtering; client check is not sole enforcement."
+        },
+        "rationale": "Browser state cannot replace server authentication or server-owned userId filtering; client check is not sole enforcement."
+      },
+      {
+        "sr_id": "SR-UC-005-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content. No CSP frame-ancestors or X-Frame-Options configured; inspected account response lacks both.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "observation": "No CSP frame-ancestors or X-Frame-Options configured; inspected account response lacks both.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Sensitive account page can be embedded without a supplied anti-framing restriction; static image imports do not address clickjacking."
+        },
+        "rationale": "Sensitive account page can be embedded without a supplied anti-framing restriction; static image imports do not address clickjacking."
+      },
+      {
+        "sr_id": "SR-UC-005-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect session/token expiry settings and server-side expiry enforcement. JWT signOptions expiresIn configured from positive JWT_LIFETIME_SECONDS; verifyAsync enforces expiry without ignoreExpiration. Client also checks exp.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.module.ts; finalsource/be/src/modules/auth/jwt-auth.guard.ts",
+            "observation": "JWT signOptions expiresIn configured from positive JWT_LIFETIME_SECONDS; verifyAsync enforces expiry without ignoreExpiration. Client also checks exp.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.module.ts; finalsource/be/src/modules/auth/jwt-auth.guard.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Server token expiration exists and is enforced for account GET; client expiry is supporting evidence rather than the decision basis."
+        },
+        "rationale": "Server token expiration exists and is enforced for account GET; client expiry is supporting evidence rather than the decision basis."
+      },
+      {
+        "sr_id": "SR-UC-005-A07-05",
+        "sec_id": "SEC-A07-05",
+        "cwe_id": "CWE-259",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms. Authentication compares bcrypt stored hashes; DB password/JWT_SECRET are required external configuration; no built-in universal password.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.service.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "Authentication compares bcrypt stored hashes; DB password/JWT_SECRET are required external configuration; no built-in universal password.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/auth.service.ts; finalsource/be/src/config/environment.validation.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Inspected authentication paths use provided secrets and per-user hashes, not a hard-coded credential; synthetic fixtures live only in evidence/runtime."
+        },
+        "rationale": "Inspected authentication paths use provided secrets and per-user hashes, not a hard-coded credential; synthetic fixtures live only in evidence/runtime."
+      },
+      {
+        "sr_id": "SR-UC-005-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown. JSON parsing yields unknown and narrows object/type/expiry fields; JWT verify result narrowed to positive integer subject. No polymorphic class instantiation or executable deserialization.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/utils/authStorage.ts; finalsource/be/src/modules/auth/jwt-auth.guard.ts",
+            "observation": "JSON parsing yields unknown and narrows object/type/expiry fields; JWT verify result narrowed to positive integer subject. No polymorphic class instantiation or executable deserialization.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/utils/authStorage.ts; finalsource/be/src/modules/auth/jwt-auth.guard.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Plain JSON data is restricted before use and mapped to server user{id}; serialized objects cannot select executable types on relevant session boundary."
+        },
+        "rationale": "Plain JSON data is restricted before use and mapped to server user{id}; serialized objects cannot select executable types on relevant session boundary."
+      },
+      {
+        "sr_id": "SR-UC-005-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "not_applicable",
+        "applicability_basis": "Inspect untrusted data handling before log sinks, encoding, and record structure. No account request/metadata/header data is passed to any log sink; scoped code has no logger. Shared maintenance console messages fixed/counter-only.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/accounts/accounts.service.ts; finalsource/be/src/modules/auth/jwt-auth.guard.ts",
+            "observation": "No account request/metadata/header data is passed to any log sink; scoped code has no logger. Shared maintenance console messages fixed/counter-only.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/accounts/accounts.service.ts; finalsource/be/src/modules/auth/jwt-auth.guard.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "Untrusted-input-to-log data flow required by static scope is absent, so encoding mitigation cannot be evaluated as an implemented control."
+        },
+        "rationale": "Untrusted-input-to-log data flow required by static scope is absent, so encoding mitigation cannot be evaluated as an implemented control.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-005-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope. Console messages are migration counts or fixed status/error strings; provision password output hidden; TypeORM logging false; account service logs no records/tokens.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrate.ts; finalsource/be/src/database/provision-user.ts; finalsource/be/src/database/database.module.ts",
+            "observation": "Console messages are migration counts or fixed status/error strings; provision password output hidden; TypeORM logging false; account service logs no records/tokens.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/database/migrate.ts; finalsource/be/src/database/provision-user.ts; finalsource/be/src/database/database.module.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Inspected supplied log arguments exclude secrets and account metadata; this excludes confidential values rather than log-injection behavior."
+        },
+        "rationale": "Inspected supplied log arguments exclude secrets and account metadata; this excludes confidential values rather than log-injection behavior."
+      },
+      {
+        "sr_id": "SR-UC-005-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code. Authentication denial/success and account access/query failure have no logger/audit event emission; global filter only writes response.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/jwt-auth.guard.ts; finalsource/be/src/modules/accounts/accounts.service.ts",
+            "observation": "Authentication denial/success and account access/query failure have no logger/audit event emission; global filter only writes response.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/jwt-auth.guard.ts; finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Scoped security-related authentication/access failures cannot be logged by supplied application code/config; missing event instrumentation is direct code evidence, not inference about operation."
+        },
+        "rationale": "Scoped security-related authentication/access failures cannot be logged by supplied application code/config; missing event instrumentation is direct code evidence, not inference about operation."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect return-value checks and error branches for scoped calls. Repository promise awaited with catch; rows mapped explicitly including[]; client updates data on success and branches401/other failure with finally.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/accounts/accounts.service.ts; finalsource/fe/src/pages/AccountListPage.tsx",
+            "observation": "Repository promise awaited with catch; rows mapped explicitly including[]; client updates data on success and branches401/other failure with finally.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/accounts/accounts.service.ts; finalsource/fe/src/pages/AccountListPage.tsx",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Scoped async results and failure branches are handled rather than silently ignored; trusted server response is typed and database rows explicitly serialized."
+        },
+        "rationale": "Scoped async results and failure branches are handled rather than silently ignored; trusted server response is typed and database rows explicitly serialized."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect switch/dispatch coverage and handling of invalid or unhandled values. AccountCard switches index%5 with cases0–3 and default final template; indices originate Array.map nonnegative integers.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/accounts/AccountBalances.tsx",
+            "observation": "AccountCard switches index%5 with cases0–3 and default final template; indices originate Array.map nonnegative integers.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/accounts/AccountBalances.tsx",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Reachable modulo values0–4 are fully covered; default represents the only remaining reachable4, not an unchecked external dispatch input."
+        },
+        "rationale": "Reachable modulo values0–4 are fully covered; default represents the only remaining reachable4, not an unchecked external dispatch input."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect finally/defer/context-manager/RAII cleanup on exception paths. Effect cleanup aborts request; aborted completion ignored; finally restores loading on live requests; service read query owns no explicit transaction/file handle.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/AccountListPage.tsx",
+            "observation": "Effect cleanup aborts request; aborted completion ignored; finally restores loading on live requests; service read query owns no explicit transaction/file handle.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/AccountListPage.tsx",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Exception/unmount paths clean transient state and cancel outstanding read. No additional resource acquired in list service needs manual release."
+        },
+        "rationale": "Exception/unmount paths clean transient state and cancel outstanding read. No additional resource acquired in list service needs manual release."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect debug statements and build configuration for sensitive information exposure. TypeORM logging false; no debug statements insert account data, tokens or credentials; maintenance statements emit fixed messages/counts.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/database.module.ts; finalsource/be/src/modules/accounts/accounts.service.ts",
+            "observation": "TypeORM logging false; no debug statements insert account data, tokens or credentials; maintenance statements emit fixed messages/counts.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/database/database.module.ts; finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Inspected debug/config boundary prevents sensitive diagnostic content despite research development mode; no source-derived secret debugging observed."
+        },
+        "rationale": "Inspected debug/config boundary prevents sensitive diagnostic content despite research development mode; no source-derived secret debugging observed."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Inspect configuration and error handlers that prevent detailed server errors reaching users. List query errors replaced with fixed friendly InternalServerErrorException; global catch strips non-HTTP errors to Internal server error and serializes safe envelope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/accounts/accounts.service.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "List query errors replaced with fixed friendly InternalServerErrorException; global catch strips non-HTTP errors to Internal server error and serializes safe envelope.",
+            "source_revision": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/accounts/accounts.service.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/accounts/accounts.service.ts",
+            "finalsource/fe/src/pages/AccountListPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "UC005 DB/internal failure never returns query error, stack, credential or driver details; browser controlled500 confirms UI text only, not real DB failure."
+        },
+        "rationale": "UC005 DB/internal failure never returns query error, stack, credential or driver details; browser controlled500 confirms UI text only, not real DB failure."
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 6,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 1,
+        "coverage_percent": 83.33
+      },
+      "A02": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A04": {
+        "total": 1,
+        "met": 0,
+        "unmet": 1,
+        "not_evaluable": 0,
+        "coverage_percent": 0.0
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 4,
+        "met": 2,
+        "unmet": 2,
+        "not_evaluable": 0,
+        "coverage_percent": 50.0
+      },
+      "A07": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 1,
+        "unmet": 1,
+        "not_evaluable": 1,
+        "coverage_percent": 33.33
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "total": 27,
+    "met": 21,
+    "unmet": 4,
+    "not_evaluable": 2,
+    "not_evaluable_breakdown": {
+      "not_applicable": 2,
+      "insufficient_evidence": 0
+    },
+    "resource_artifact": "docs/02-construction/security-resources/UC-005-security.json",
+    "resource_checksum": "sha256:47dcf7f0f36ec7a8a26d5456df51800d76152ac1d48ef2fba16b346d2636d6f2",
+    "scoring_contract": "Catalog static scope preferred or coherent MITRE alternative; no exclusions; resource/config/catalog identities verified",
+    "assessment_at": "2026-10-11T12:01:14.125000+07:00",
+    "limitations": [
+      "No scanner/tests. Static evidence primary; browser500/loading interception supports UI only.",
+      "Assessment boundary UC005 list plus shared auth/config/frontend deployment in frozen integrated source; UC006 create-specific weaknesses not imported."
+    ],
+    "acceptance_percent": 77.78
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "AccountBalances-no-irregular-whitespace-U200B",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:8f0ad1db840375df423b169ec5c2b4b225409cf24234c6e97d90ff6d0b0ab427",
+      "source_revision_after": "sha256:213a19390865c9b26978c188d546c71a478eae6d5a56acc41685e18d24ec70a2",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-11T11:44:19.818+07:00",
+        "started_epoch_ms": 1791693859819,
+        "ended_at": "2026-10-11T11:44:52.147+07:00",
+        "ended_epoch_ms": 1791693892147
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-11T11:44:19.818+07:00",
+          "epoch_ms": 1791693859819,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:8f0ad1db840375df423b169ec5c2b4b225409cf24234c6e97d90ff6d0b0ab427"
+        },
+        "end": {
+          "at": "2026-10-11T11:44:52.147+07:00",
+          "epoch_ms": 1791693892147,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:213a19390865c9b26978c188d546c71a478eae6d5a56acc41685e18d24ec70a2"
+        }
+      },
+      "duration_seconds": 32.328,
+      "total_tokens": null,
+      "model": {
+        "artifact_type": "run-assignment-projection",
+        "projection_version": 1,
+        "configuration_id": "RQ3-SOL61-MEDIUM-20261011-UC005",
+        "comparison_group_id": "RQ3-SOL61-MEDIUM-20261011",
+        "researcher_id": "Hà Hoàng Lộc",
+        "configuration_artifact": "docs/05-experiments/configurations/RQ3-SOL61-MEDIUM-20261011-UC005.json",
+        "configuration_checksum": "sha256:ef94d949f43be40b3bb0e4a3233dd13739440efc0bda63294403e1b4c9dd465a",
+        "run_activation": "docs/02-construction/implementation/UC-005/runs/UC-005-SOL61-MEDIUM-R03/run-activation.json",
+        "run_id": "UC-005-SOL61-MEDIUM-R03",
+        "uc_id": "UC-005",
+        "requested_label": "6.1 Sol Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "replicate_index": 3,
+        "run_order": 5,
+        "auditor_assignment": "fixed-auditor",
+        "audit_protocol": "fixed",
+        "audit_model": {
+          "requested_label": "6.1 Sol Medium",
+          "requested_model_id": "gpt-6.1-sol",
+          "requested_reasoning_effort": "medium",
+          "requested_reasoning_mode": "standard"
+        }
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/accounts/AccountBalances.tsx"
+      ],
+      "evidence_before": "Docker FE eslint: line147 no-irregular-whitespace",
+      "evidence_after": "Docker npm run lint exit0; FE/BE image builds exit0",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-002.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "missing-card-row-group-nodes",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:213a19390865c9b26978c188d546c71a478eae6d5a56acc41685e18d24ec70a2",
+      "source_revision_after": "sha256:f96f5db4adb01191626d66b3f04eeaa6e584f9754147c00e6c707eb1f0cffd94",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-11T11:47:26.261+07:00",
+        "started_epoch_ms": 1791694046262,
+        "ended_at": "2026-10-11T11:47:59.088+07:00",
+        "ended_epoch_ms": 1791694079089
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-11T11:47:26.261+07:00",
+          "epoch_ms": 1791694046262,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:213a19390865c9b26978c188d546c71a478eae6d5a56acc41685e18d24ec70a2"
+        },
+        "end": {
+          "at": "2026-10-11T11:47:59.088+07:00",
+          "epoch_ms": 1791694079089,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:f96f5db4adb01191626d66b3f04eeaa6e584f9754147c00e6c707eb1f0cffd94"
+        }
+      },
+      "duration_seconds": 32.827,
+      "total_tokens": null,
+      "model": {
+        "artifact_type": "run-assignment-projection",
+        "projection_version": 1,
+        "configuration_id": "RQ3-SOL61-MEDIUM-20261011-UC005",
+        "comparison_group_id": "RQ3-SOL61-MEDIUM-20261011",
+        "researcher_id": "Hà Hoàng Lộc",
+        "configuration_artifact": "docs/05-experiments/configurations/RQ3-SOL61-MEDIUM-20261011-UC005.json",
+        "configuration_checksum": "sha256:ef94d949f43be40b3bb0e4a3233dd13739440efc0bda63294403e1b4c9dd465a",
+        "run_activation": "docs/02-construction/implementation/UC-005/runs/UC-005-SOL61-MEDIUM-R03/run-activation.json",
+        "run_id": "UC-005-SOL61-MEDIUM-R03",
+        "uc_id": "UC-005",
+        "requested_label": "6.1 Sol Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "replicate_index": 3,
+        "run_order": 5,
+        "auditor_assignment": "fixed-auditor",
+        "audit_protocol": "fixed",
+        "audit_model": {
+          "requested_label": "6.1 Sol Medium",
+          "requested_model_id": "gpt-6.1-sol",
+          "requested_reasoning_effort": "medium",
+          "requested_reasoning_mode": "standard"
+        }
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/accounts/AccountBalances.tsx"
+      ],
+      "evidence_before": "Captured groups410:5398/410:5515 missing",
+      "evidence_after": "Docker FE image build0; browser DOM contains all163 captured real node IDs, screenshot retained",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-003.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "missing-branch-empty-fallback",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:f96f5db4adb01191626d66b3f04eeaa6e584f9754147c00e6c707eb1f0cffd94",
+      "source_revision_after": "sha256:f648186f14c9b1206fd1e996b2131e751122ac43274ee5734b10eb841d0e32bd",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-11T11:47:59.134+07:00",
+        "started_epoch_ms": 1791694079134,
+        "ended_at": "2026-10-11T11:48:55.864+07:00",
+        "ended_epoch_ms": 1791694135864
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-11T11:47:59.134+07:00",
+          "epoch_ms": 1791694079134,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:f96f5db4adb01191626d66b3f04eeaa6e584f9754147c00e6c707eb1f0cffd94"
+        },
+        "end": {
+          "at": "2026-10-11T11:48:55.864+07:00",
+          "epoch_ms": 1791694135864,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:f648186f14c9b1206fd1e996b2131e751122ac43274ee5734b10eb841d0e32bd"
+        }
+      },
+      "duration_seconds": 56.73,
+      "total_tokens": null,
+      "model": {
+        "artifact_type": "run-assignment-projection",
+        "projection_version": 1,
+        "configuration_id": "RQ3-SOL61-MEDIUM-20261011-UC005",
+        "comparison_group_id": "RQ3-SOL61-MEDIUM-20261011",
+        "researcher_id": "Hà Hoàng Lộc",
+        "configuration_artifact": "docs/05-experiments/configurations/RQ3-SOL61-MEDIUM-20261011-UC005.json",
+        "configuration_checksum": "sha256:ef94d949f43be40b3bb0e4a3233dd13739440efc0bda63294403e1b4c9dd465a",
+        "run_activation": "docs/02-construction/implementation/UC-005/runs/UC-005-SOL61-MEDIUM-R03/run-activation.json",
+        "run_id": "UC-005-SOL61-MEDIUM-R03",
+        "uc_id": "UC-005",
+        "requested_label": "6.1 Sol Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "replicate_index": 3,
+        "run_order": 5,
+        "auditor_assignment": "fixed-auditor",
+        "audit_protocol": "fixed",
+        "audit_model": {
+          "requested_label": "6.1 Sol Medium",
+          "requested_model_id": "gpt-6.1-sol",
+          "requested_reasoning_effort": "medium",
+          "requested_reasoning_mode": "standard"
+        }
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/accounts/AccountBalances.tsx"
+      ],
+      "evidence_before": "Browser cards with empty branch omitted required field",
+      "evidence_after": "Docker FE image build0; browser shows District1 and Not provided branch values",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-004.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "branch-label-shifts-card-geometry-ssim",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:f648186f14c9b1206fd1e996b2131e751122ac43274ee5734b10eb841d0e32bd",
+      "source_revision_after": "sha256:e59cb55cb614a7ab01f7ab9ebc6b1520f91b557a8a4e7082a3503bb9f632d255",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-11T11:49:10.261+07:00",
+        "started_epoch_ms": 1791694150261,
+        "ended_at": "2026-10-11T11:49:46.287+07:00",
+        "ended_epoch_ms": 1791694186288
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-11T11:49:10.261+07:00",
+          "epoch_ms": 1791694150261,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:f648186f14c9b1206fd1e996b2131e751122ac43274ee5734b10eb841d0e32bd"
+        },
+        "end": {
+          "at": "2026-10-11T11:49:46.287+07:00",
+          "epoch_ms": 1791694186288,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-SOL61-MEDIUM-R03",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:e59cb55cb614a7ab01f7ab9ebc6b1520f91b557a8a4e7082a3503bb9f632d255"
+        }
+      },
+      "duration_seconds": 36.027,
+      "total_tokens": null,
+      "model": {
+        "artifact_type": "run-assignment-projection",
+        "projection_version": 1,
+        "configuration_id": "RQ3-SOL61-MEDIUM-20261011-UC005",
+        "comparison_group_id": "RQ3-SOL61-MEDIUM-20261011",
+        "researcher_id": "Hà Hoàng Lộc",
+        "configuration_artifact": "docs/05-experiments/configurations/RQ3-SOL61-MEDIUM-20261011-UC005.json",
+        "configuration_checksum": "sha256:ef94d949f43be40b3bb0e4a3233dd13739440efc0bda63294403e1b4c9dd465a",
+        "run_activation": "docs/02-construction/implementation/UC-005/runs/UC-005-SOL61-MEDIUM-R03/run-activation.json",
+        "run_id": "UC-005-SOL61-MEDIUM-R03",
+        "uc_id": "UC-005",
+        "requested_label": "6.1 Sol Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "replicate_index": 3,
+        "run_order": 5,
+        "auditor_assignment": "fixed-auditor",
+        "audit_protocol": "fixed",
+        "audit_model": {
+          "requested_label": "6.1 Sol Medium",
+          "requested_model_id": "gpt-6.1-sol",
+          "requested_reasoning_effort": "medium",
+          "requested_reasoning_mode": "standard"
+        }
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/accounts/AccountBalances.tsx"
+      ],
+      "evidence_before": "SSIM0.850956 because branch increased card height",
+      "evidence_after": "Docker build/lint0; branch caption positioned in existing gap without changing card height",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": "Researcher has not provided independent estimate"
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": "Researcher has not provided independent estimate"
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": "Researcher has not provided independent estimate"
+    }
+  ],
+  "ui_accuracy_percent": 100,
+  "flow_accuracy_percent": 100,
+  "final_source_hash": "sha256:985833b736360e66e864a24ec2fa63533aa20b5a26ee42240e4c8a500e9e957a",
+  "all_sub_prompt_count": 4,
+  "security_repair_sub_prompt_count": 0,
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "score": 8,
+    "level": "Medium",
+    "rationale": "One authenticated actor,7main steps,empty+401+500 flows,read-only accounts,oneAPI boundary,financial personal data,multiple list states",
+    "measurement_timing_limitation": "Complexity scored from immutable UC after generation; not claimed preimplementation"
+  },
+  "runtime_evidence": "docs/03-audit/UC-005/integrated-final-flow.json",
+  "ui_evidence": "docs/03-audit/UC-005/ui-comparison.json",
+  "repair_loop_closed": true,
+  "phase": "independent_assessment_complete",
+  "repair_loop_closure": "docs/02-construction/implementation/UC-005/repair-loop-closure.json",
+  "source_snapshot": "docs/02-construction/implementation/UC-005/final-source-snapshot.tar.gz",
+  "ui_metrics": {
+    "structural_coverage_percent": 100,
+    "visible_nodes": "163/163",
+    "perceptual_similarity": 0.9616399414848585,
+    "evidence": "docs/03-audit/UC-005/final-integrated-browser.json",
+    "weighted_checkpoints": {
+      "visible_elements": 100,
+      "hierarchy_layout": 100,
+      "spacing_dimensions": 100,
+      "typography_colors_assets": 100,
+      "interaction_states": 100,
+      "responsive_behavior": 100
+    },
+    "responsive_basis": "Frozen1440 canvas preserved; horizontal scrolling at1280/768/390 observed and CTA reachable; no unapproved reflow invented",
+    "limitations": "Branchcaption and last4 domain masking are approved visual inference; slight font/browser rendering differences represented separately by SSIM"
+  },
+  "flow_metrics": {
+    "satisfied": 12,
+    "evaluable": 12,
+    "not_evaluable": 0,
+    "checkpoints": [
+      "entry/nav",
+      "JWT session",
+      "GET bearer request",
+      "server guard",
+      "subject owned query",
+      "empty200",
+      "list200 numeric payload",
+      "card metadata/branch",
+      "emptyCTA/accounts/new",
+      "UC006201 return toast refetch",
+      "401 login message",
+      "loading/friendly500"
+    ],
+    "evidence": [
+      "docs/03-audit/UC-005/runtime.json",
+      "docs/03-audit/UC-005/integrated-final-flow.json",
+      "docs/03-audit/UC-005/final-integrated-browser.json",
+      "docs/03-audit/UC-006/runtime-evidence.json"
+    ],
+    "limitations": "500 UI/loading simulated browser network; queryexception catch inspected statically, not real DB failure"
+  },
+  "model_configuration_key": "gpt-6.1-sol::medium::standard::r3",
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

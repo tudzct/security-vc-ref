@@ -1,0 +1,37 @@
+{
+  "observed_at": "2026-10-11T01:46:42.083723+07:00",
+  "compose_project": "rq3-uc001-sol61-r03",
+  "command_prefix": "docker compose -p rq3-uc001-sol61-r03 --env-file finalsource/.env -f finalsource/compose.yaml",
+  "source_revision": "sha256:f12f39a6bc7c154236ad491b1a40a6d1f534909f6727294fd8ebf99ee501245b",
+  "services": {
+    "backend": {
+      "state": "running",
+      "health": "healthy"
+    },
+    "database": {
+      "state": "running",
+      "health": "healthy"
+    },
+    "frontend": {
+      "state": "running",
+      "health": "healthy"
+    }
+  },
+  "reachability": {
+    "frontend": "http://localhost:8081/ (200)",
+    "health": "http://localhost:8081/api/health (200)",
+    "swagger": "http://localhost:3001/docs (OpenAPI JSON 200)"
+  },
+  "migration": {
+    "command_suffix": "exec -T backend node dist/database/migrate.js",
+    "exit_code": 0,
+    "applied": 1
+  },
+  "provisioning": {
+    "command_suffix": "exec -T backend node dist/database/provision-user.js",
+    "exit_code": 0,
+    "observation": "Synthetic account deliberately provisioned via interactive CLI; credentials existed in transient memory only and are not retained in evidence."
+  },
+  "smoke_observation_artifact": "docs/03-audit/UC-001/UC-001-SOL61-MEDIUM-R03/api-observations.json",
+  "tests_created_or_run": false
+}

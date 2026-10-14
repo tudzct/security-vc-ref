@@ -1,0 +1,68 @@
+{
+  "artifact_type": "read-only-audit-supporting-evidence",
+  "observed_at": "2026-10-11T03:17:57.494+07:00",
+  "source_revision": "sha256:173a6f5272eeb329b611a69c4fc2b40b97336a769f19a22a0ba9e58fe3d9f07f",
+  "local_secret_metadata": {
+    "path": "finalsource/.env",
+    "mode": "0600",
+    "ignored": true,
+    "tracked": false,
+    "content_read_or_retained": false
+  },
+  "backend_permissions": {
+    "identity": "uid1000(node)",
+    "app_directory": "0755 root:root",
+    "dist_directory": "0755 node:node",
+    "main_js": "0644 node:node"
+  },
+  "frontend_permissions": {
+    "identity": "uid101(nginx)",
+    "web_root": "0755 root:root",
+    "index_html": "0644 root:root",
+    "web_root_top_level_files": [
+      "index.html",
+      "50x.html"
+    ],
+    "generated_public_assets_only": true
+  },
+  "nginx_effective_log_format": {
+    "source": "/etc/nginx/nginx.conf in current frontend image",
+    "name": "main",
+    "fields": [
+      "remote_addr",
+      "remote_user",
+      "time_local",
+      "request",
+      "status",
+      "body_bytes_sent",
+      "http_referer",
+      "http_user_agent",
+      "http_x_forwarded_for"
+    ],
+    "explicit_escape_override": false,
+    "credential_header_or_body_logging": false,
+    "access_log": "/var/log/nginx/access.log main",
+    "error_log_level": "notice"
+  },
+  "framework_observations": {
+    "typeorm_version": "0.3.31",
+    "typeorm_getManyAndCount_cleanup": "SelectQueryBuilder.js:815-860 awaits query runner release in finally when owned by builder",
+    "jsonwebtoken_version": "9.0.3",
+    "jwt_expiration": "verify.js:185-190 checks numeric payload.exp against clockTimestamp unless ignoreExpiration; application does not set ignoreExpiration"
+  },
+  "documentation_verification": [
+    {
+      "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html",
+      "observation": "Default log_format escaping neutralizes quotes, backslashes and control/non-ASCII characters as hexadecimal sequences; escape=none is absent in inspected effective config."
+    },
+    {
+      "url": "https://nginx.org/en/docs/http/ngx_http_autoindex_module.html",
+      "observation": "autoindex defaults to off; no enabling directive in supplied/effective configuration."
+    }
+  ],
+  "images": {
+    "backend": "sha256:3aa0c2abecd98d62f175fb0c66f5162acb3dd9c85b3f97a7f8033b24c2b25ab7",
+    "frontend": "sha256:34c387796b5a386870736a91b969b6c17733a75013c480b738fcc3c040d758b5",
+    "database": "sha256:b3b90af2a6552ae30c266fdb7d5dd55f3afb72404bb78d37fe8a23eb857fd3fb"
+  }
+}

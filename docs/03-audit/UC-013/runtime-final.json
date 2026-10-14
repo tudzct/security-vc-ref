@@ -1,0 +1,61 @@
+{
+  "observed_at": "2026-10-11T21:36:47.225950+07:00",
+  "source_revision": "sha256:b574329f1517401682301b304e805a7bdd59a59b5a924ab9bc9d058685b4181b",
+  "compose_project": "rq3-uc008-sol61-r03-resume",
+  "ports": {
+    "frontend": 8088,
+    "backend": 3008
+  },
+  "build": {
+    "backend": "passed",
+    "frontend": "passed"
+  },
+  "lint": {
+    "backend": "passed in disposable Docker node22 container",
+    "frontend": "passed in Docker build-stage image"
+  },
+  "migration": "Applied 1 migration(s).",
+  "health": {
+    "database": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy"
+  },
+  "reachability": {
+    "/goals": 200,
+    "/api/health": 200,
+    "/api/v1/goals_without_token": 401
+  },
+  "synthetic_fixture": {
+    "goals": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "new_categories": [],
+    "actor": "Existing synthetic UC-011 Runtime actor, inspected in UI; no real credentials/tokens retained"
+  },
+  "flow_checkpoints": {
+    "navigation_to_goals": "observed Bills -> Goals at /goals",
+    "loading": "observed Loading goals",
+    "populated": "HTTP200 normalized response; savingGoal target20000 achieved-1200 dates2026-10-01/31; six category cards observed",
+    "empty": "exact confirmed message and disabled create affordance observed before additive synthetic fixture",
+    "unauthorized": "anonymous origin127.0.0.1 redirected /goals to /login",
+    "system_error": "temporarily stopped DB; UI displayed exact safe loading error; database then restarted and populated navigation recovered"
+  },
+  "screenshots": [
+    "docs/03-audit/UC-013/empty.png",
+    "docs/03-audit/UC-013/populated-first-pass.png",
+    "docs/03-audit/UC-013/system-error.png",
+    "docs/03-audit/UC-013/unauthorized-login.png",
+    "docs/03-audit/UC-013/goals-final.png"
+  ],
+  "deployment_incidents": {
+    "default_project_stale_socket": "resolved by database container recreate preserving named volume",
+    "default_project_credentials": "default project volume rejects current credentials; used canonical current healthy project from environment-current.json; no credential change, DB reset or volume deletion"
+  },
+  "health_reverified_at": "2026-10-11T21:42:22.370101+07:00"
+}

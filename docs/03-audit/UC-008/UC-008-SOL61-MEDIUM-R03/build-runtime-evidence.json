@@ -1,0 +1,48 @@
+{
+  "artifact_type": "build-runtime-evidence",
+  "uc_id": "UC-008",
+  "run_id": "UC-008-SOL61-MEDIUM-R03",
+  "observed_at": "2026-10-11T16:51:58.047+07:00",
+  "source_revision": "sha256:50ba243277d1b0cd87b72a1c9cf3bf0a141decc39dc45753b1dc75f67545793d",
+  "checks": [
+    {
+      "command": "dockerized frontend npm run lint (first pass)",
+      "exit_code": 1,
+      "result": "react-hooks/exhaustive-deps warning at DeleteAccountModal.tsx:23:52; cleanup reads mutable dialog.current."
+    },
+    {
+      "command": "dockerized backend npm run lint",
+      "exit_code": 0,
+      "result": "ESLint completed; subsequent host-mounted backend build did not complete before Docker became unresponsive."
+    },
+    {
+      "command": "Compose image build from first-pass source",
+      "exit_code": 0,
+      "result": "Both images built successfully, frontend TypeScript/Vite and backend Nest build completed."
+    },
+    {
+      "command": "Compose up first-pass images",
+      "exit_code": 1,
+      "result": "database dependency failed to start; backend/frontend were not verified running or reachable."
+    },
+    {
+      "command": "dockerized frontend lint/build after repair-001",
+      "exit_code": 125,
+      "result": "Docker Error response from daemon: commit failed: input/output error."
+    },
+    {
+      "command": "docker info --format ServerVersion (12-second timeout)",
+      "result": "timeout",
+      "exit_code": null
+    }
+  ],
+  "host_storage": {
+    "initial_available": "116 MiB",
+    "after_local_cleanup_available": "534 MiB",
+    "capacity_percent": 100,
+    "cleanup": "Removed only regenerable finalsource/be/node_modules, finalsource/fe/node_modules and finalsource/be/dist created by this run."
+  },
+  "blocker": "Docker daemon unavailable after storage exhaustion/input-output failure.",
+  "runtime_flow": "not_evaluated",
+  "repair_loop_closed": false
+}

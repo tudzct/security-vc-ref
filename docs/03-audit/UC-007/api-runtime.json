@@ -1,0 +1,146 @@
+{
+  "artifact_type": "bounded-runtime-observations",
+  "synthetic_data_only": true,
+  "checkpoints": [
+    {
+      "checkpoint": "fixture account creation",
+      "http_status": 201,
+      "success": true,
+      "message": "Account created successfully",
+      "envelope_keys": [
+        "success",
+        "message",
+        "data"
+      ]
+    },
+    {
+      "checkpoint": "read detail",
+      "http_status": 200,
+      "success": true,
+      "message": "Account details retrieved successfully",
+      "envelope_keys": [
+        "success",
+        "message",
+        "data"
+      ]
+    },
+    {
+      "checkpoint": "save account",
+      "http_status": 200,
+      "success": true,
+      "message": "Account updated successfully",
+      "envelope_keys": [
+        "success",
+        "message",
+        "data"
+      ],
+      "updated_fields_verified": true
+    },
+    {
+      "checkpoint": "read persisted update",
+      "http_status": 200,
+      "success": true,
+      "message": "Account details retrieved successfully",
+      "envelope_keys": [
+        "success",
+        "message",
+        "data"
+      ]
+    },
+    {
+      "checkpoint": "invalid balance",
+      "http_status": 400,
+      "success": false,
+      "message": [
+        "balance must not be less than 0"
+      ],
+      "envelope_keys": [
+        "success",
+        "statusCode",
+        "message",
+        "timestamp",
+        "path"
+      ]
+    },
+    {
+      "checkpoint": "last-four mismatch",
+      "http_status": 400,
+      "success": false,
+      "message": [
+        "account_number_last_4 must match account_number_full"
+      ],
+      "envelope_keys": [
+        "success",
+        "statusCode",
+        "message",
+        "timestamp",
+        "path"
+      ]
+    },
+    {
+      "checkpoint": "duplicate number",
+      "http_status": 409,
+      "success": false,
+      "message": "This account already exists in your list.",
+      "envelope_keys": [
+        "success",
+        "statusCode",
+        "message",
+        "timestamp",
+        "path"
+      ]
+    },
+    {
+      "checkpoint": "missing account",
+      "http_status": 404,
+      "success": false,
+      "message": "Account not found",
+      "envelope_keys": [
+        "success",
+        "statusCode",
+        "message",
+        "timestamp",
+        "path"
+      ]
+    },
+    {
+      "checkpoint": "unauthenticated",
+      "http_status": 401,
+      "success": false,
+      "message": "Unauthorized",
+      "envelope_keys": [
+        "success",
+        "statusCode",
+        "message",
+        "timestamp",
+        "path"
+      ]
+    },
+    {
+      "checkpoint": "non-owner edit",
+      "http_status": 403,
+      "success": false,
+      "message": "You do not have permission to edit this account information.",
+      "envelope_keys": [
+        "success",
+        "statusCode",
+        "message",
+        "timestamp",
+        "path"
+      ]
+    },
+    {
+      "checkpoint": "non-owner read",
+      "http_status": 403,
+      "success": false,
+      "message": "You do not have permission to edit this account information.",
+      "envelope_keys": [
+        "success",
+        "statusCode",
+        "message",
+        "timestamp",
+        "path"
+      ]
+    }
+  ]
+}

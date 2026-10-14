@@ -1,0 +1,46 @@
+{
+  "artifact_type": "functional-decisions",
+  "uc_id": "UC-002",
+  "status": "Approved",
+  "created_at": "2026-10-11T02:12:28.170433+07:00",
+  "source_use_case": "docs/01-inception/use-cases/uc-02-user-registration.md",
+  "decisions": [
+    {
+      "id": "FD-001",
+      "topic": "HTTP statuses omitted from the UC",
+      "proposal": {
+        "success": 201,
+        "duplicate_email": 409,
+        "invalid_fields_or_mismatched_passwords": 400,
+        "unexpected_server_failure": 500
+      },
+      "rationale": "Explicit approval needed for the public API; UC does not state numeric HTTP statuses."
+    },
+    {
+      "id": "FD-002",
+      "topic": "Request field spelling",
+      "proposal": "Preserve the literal JSON key \"confirm Password\"; use confirmPassword for internal form state only.",
+      "rationale": "Both UC request examples and request-content instructions use the spaced key."
+    },
+    {
+      "id": "FD-003",
+      "topic": "Duplicate email message punctuation",
+      "proposal": "Use \"This email is already registered.\" consistently.",
+      "rationale": "Alternative Flow omits the final period; API examples and Backend Error Handling include it."
+    },
+    {
+      "id": "FD-004",
+      "topic": "Session integration and routing",
+      "proposal": "Registration returns data.token and data.user; adapt internally to existing AuthContext accessToken/user, store in Context through the established session mechanism, and redirect to /. Add /register route and Homepage Register/Login entry point while preserving existing /login.",
+      "rationale": "UC explicitly permits Context and requires session creation and Homepage navigation."
+    }
+  ],
+  "response_normalization": "Apply the approved project envelopes; no separate confirmation is required for envelope shape.",
+  "approval": {
+    "researcher_id": "Hà Hoàng Lộc",
+    "approved_at": "2026-10-11T02:15:41.381585+07:00",
+    "source": "Researcher message after presentation of this exact proposal",
+    "user_statement": "bạn được toàn quyền xử lí tình huống này. tiếp tục",
+    "scope": "Complete persisted proposal; researcher explicitly delegates resolution and continuation."
+  }
+}

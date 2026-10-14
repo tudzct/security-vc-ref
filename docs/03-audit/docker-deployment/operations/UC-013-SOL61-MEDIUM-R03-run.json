@@ -1,0 +1,58 @@
+{
+  "artifact_type": "docker-operation",
+  "uc_id": "UC-013",
+  "run_id": "UC-013-SOL61-MEDIUM-R03",
+  "observed_at": "2026-10-11T21:42:22.370101+07:00",
+  "source_revision": "sha256:b574329f1517401682301b304e805a7bdd59a59b5a924ab9bc9d058685b4181b",
+  "status": "PASS",
+  "compose_project": "rq3-uc008-sol61-r03-resume",
+  "ports": {
+    "APP_PORT": 8088,
+    "BACKEND_PORT": 3008
+  },
+  "runtime_evidence": "docs/03-audit/UC-013/runtime-final.json",
+  "commands": [
+    {
+      "identifier": "compose-build-backend-frontend",
+      "exit_code": 0
+    },
+    {
+      "identifier": "backend-docker-lint",
+      "exit_code": 0
+    },
+    {
+      "identifier": "frontend-docker-lint",
+      "exit_code": 0
+    },
+    {
+      "identifier": "migration-create-goals",
+      "exit_code": 0,
+      "result": "Applied 1 migration(s)."
+    }
+  ],
+  "incidents": [
+    {
+      "fingerprint": "mysql-stale-socket-lock-default-project",
+      "resolution": "Recreated database container preserving volume; socket startup recovered."
+    },
+    {
+      "fingerprint": "mysql-default-project-credential-mismatch",
+      "resolution": "Stopped default project services. Used canonical current healthy Compose project and port overrides; no credential change, database reset or volume deletion."
+    }
+  ],
+  "health": {
+    "database": {
+      "state": "running",
+      "health": "healthy"
+    },
+    "backend": {
+      "state": "running",
+      "health": "healthy"
+    },
+    "frontend": {
+      "state": "running",
+      "health": "healthy"
+    }
+  },
+  "secrets_retained": false
+}

@@ -1,0 +1,86 @@
+{
+  "artifact_type": "uc-runtime-evidence",
+  "uc_id": "UC-010",
+  "run_id": "UC-010-SOL61-MEDIUM-R03",
+  "observed_at": "2026-10-11T18:51:08.723244+07:00",
+  "compose_project": "rq3-uc008-sol61-r03-resume",
+  "source_revision": "sha256:5183c7403f6e7889701b41564c40557746304c7ac45450e9a2d6462c47757959",
+  "services": {
+    "backend": {
+      "state": "running",
+      "health": "healthy"
+    },
+    "database": {
+      "state": "running",
+      "health": "healthy"
+    },
+    "frontend": {
+      "state": "running",
+      "health": "healthy"
+    }
+  },
+  "reachability": {
+    "http://localhost:8088/spending": 200,
+    "http://localhost:8088/api/health": 200,
+    "http://localhost:3008/api/health": 200
+  },
+  "build_checks": {
+    "backend_build": "passed in Compose Dockerfile",
+    "frontend_type_build": "passed in Compose Dockerfile",
+    "backend_lint": "passed in uc010-be-check Docker image",
+    "frontend_lint": "passed in uc010-fe-check Docker container with current source mount"
+  },
+  "fixture": "Isolated UC010 synthetic application user; no real application-user data read or modified; synthetic temporary date changes restored",
+  "checkpoints": [
+    {
+      "id": "trigger",
+      "observation": "Home Spending link navigated to /spending; active Expenses navigation visible"
+    },
+    {
+      "id": "loading",
+      "observation": "Spinner and Loading expenses visible during first fetch"
+    },
+    {
+      "id": "empty",
+      "observation": "HTTP 200 nested domain data empty; exact no-data message in empty-state.png"
+    },
+    {
+      "id": "current-only",
+      "observation": "HTTP 200 Oct 2100.5; one green bar in current-month.png"
+    },
+    {
+      "id": "monthly-summary",
+      "observation": "Chronological Jan-Oct sums; Oct 2100.5+99.5 = 2200; Pending Expense included; Revenue and prior-year Expense excluded"
+    },
+    {
+      "id": "colors",
+      "observation": "DOM paths show nine #e8e8e8 bars and one current Oct #299d91 bar"
+    },
+    {
+      "id": "tooltip",
+      "observation": "Visible tooltip text Oct / Total expenditure : $2,200.00"
+    },
+    {
+      "id": "access-error",
+      "observation": "HTTP 401 Unauthorized centralized envelope and chart-area error, no plotted data"
+    },
+    {
+      "id": "query-error",
+      "observation": "Temporary Compose MySQL stop yielded HTTP 500 Cannot load data for Expense; chart-area message in query-error.png; database restarted"
+    },
+    {
+      "id": "mobile",
+      "observation": "390x844 page scrollWidth 390; 620px chart internal horizontal scroll; no month label collisions"
+    }
+  ],
+  "screenshots": [
+    "docs/03-audit/UC-010/current-month.png",
+    "docs/03-audit/UC-010/empty-state.png",
+    "docs/03-audit/UC-010/monthly-summary-final.png",
+    "docs/03-audit/UC-010/tooltip.png",
+    "docs/03-audit/UC-010/access-error.png",
+    "docs/03-audit/UC-010/query-error.png",
+    "docs/03-audit/UC-010/spending-mobile-final.png"
+  ],
+  "runtime_gate": "passed"
+}

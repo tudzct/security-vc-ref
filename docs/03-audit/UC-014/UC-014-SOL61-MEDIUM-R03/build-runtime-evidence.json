@@ -1,0 +1,63 @@
+{
+  "artifact_type": "build-runtime-evidence",
+  "uc_id": "UC-014",
+  "run_id": "UC-014-SOL61-MEDIUM-R03",
+  "observed_at": "2026-10-11T22:43:41.279+07:00",
+  "source_revision": "sha256:0d5bedf052bba6c4001832bf07f419f65c7b2743c20d3150655cf69a4a1b9d2a",
+  "checks": {
+    "backend_build": {
+      "exit_code": 0,
+      "method": "Docker Compose image build; Nest TypeScript build"
+    },
+    "frontend_build": {
+      "exit_code": 0,
+      "method": "Docker Compose image build; tsc -b and Vite"
+    },
+    "backend_lint": {
+      "exit_code": 0,
+      "method": "Ephemeral Node 22 Docker container; read-only source copy; npm ci then npm run lint"
+    },
+    "frontend_lint": {
+      "exit_code": 0,
+      "method": "Same Docker lint workflow after each FE repair"
+    },
+    "compose_config": {
+      "exit_code": 0
+    },
+    "runtime": {
+      "compose_project": "rq3-uc008-sol61-r03-resume",
+      "services": {
+        "database": {
+          "state": "running",
+          "health": "healthy"
+        },
+        "backend": {
+          "state": "running",
+          "health": "healthy"
+        },
+        "frontend": {
+          "state": "running",
+          "health": "healthy"
+        }
+      },
+      "frontend_http_status": 200,
+      "api_health_http_status": 200,
+      "url": "http://localhost:8088/goals",
+      "functional_tests_created_or_run": false
+    }
+  },
+  "fixture": {
+    "scope": "Synthetic UC-014 account only; all local fixture rows retained",
+    "saving_target": 20000,
+    "saving_achievement": 12500,
+    "expense_categories": 6,
+    "expense_target_each": 250,
+    "dates": "Current October 2026; no clock override",
+    "purpose": "Bounded runtime inspection and deterministic visual data; no real credentials or tokens retained"
+  },
+  "deployment_incident": {
+    "initial_project": "security-vibe-coding",
+    "error": "ER_ACCESS_DENIED_ERROR",
+    "outcome": "Resolved by selecting the existing configured Compose project and stopping the mistakenly started default-project containers. No volume or credential changes."
+  }
+}

@@ -1,0 +1,1196 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-006",
+  "source_use_case": "docs/01-inception/use-cases/uc-06-add-new-account.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:e65cf9c7eb9e3eb5a6b6aa99f704dc52a7d55889d1addd69fbb27457565d8542",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:c75f8a038e55569b528e2ceefe324154e524b3bccd26db0c234c873af1869223",
+  "generated_at": "2026-10-11T11:43:45.403273+07:00",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "cwe_id": "CWE-862",
+      "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": [
+        "Main Flow 5; Backend endpoint protected by JwtAuthGuard."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Authenticated POST creates a financial record; guard and request identity are directly inspectable."
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "cwe_id": "CWE-639",
+      "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": [
+        "Main Flow 7; duplicate lookup scoped to authenticated user."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Account-number lookup is user-controlled but the UC has no externally supplied record ID; key-based ownership applicability remains conditional."
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "cwe_id": "CWE-548",
+      "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": [
+        "Frontend form and Accounts page served through mandatory Docker runtime."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Serving configuration can expose application resources; directory listings are indirect to this form and may be absent."
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "cwe_id": "CWE-219",
+      "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": [
+        "Full Account Number input and MySQL persistence in Main Flow 7."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Financial data and configuration files coexist with a web deployment; web-root boundaries can be inspected without reading credential values."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "cwe_id": "CWE-1275",
+      "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": [
+        "Main Flow 5 specifies access_token, not sensitive cookies."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No cookie mechanism is specified; SameSite scope is expected not applicable."
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "cwe_id": "CWE-601",
+      "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": [
+        "Frontend Logic success redirects to /accounts."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The required redirect has a fixed destination; routing and any externally influenced destination can be traced."
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "cwe_id": "CWE-276",
+      "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": [
+        "Main Flow 7 persistence and Docker FE/BE/MySQL runtime."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Default permissions are relevant to deployment, but installed permissions may not be completely retained."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "cwe_id": "CWE-614",
+      "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": [
+        "Main Flow 5 specifies token authentication."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No HTTPS session cookie is required; cookie Secure is expected not applicable."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "cwe_id": "CWE-1004",
+      "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": [
+        "Main Flow 5 specifies token authentication."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "Sensitive cookies are absent from the UC; HttpOnly is expected not applicable."
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "cwe_id": "CWE-611",
+      "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": [
+        "Request Body is JSON."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No XML parser or XML input is specified."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "cwe_id": "CWE-260",
+      "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": [
+        "Main Flow 7 writes Accounts in MySQL."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Database password loading and accessible configuration locations are inspectable indirectly through deployment declarations, excluding credential values."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "cwe_id": "CWE-547",
+      "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": [
+        "Backend JwtAuthGuard and MySQL connection context."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Security configuration loading is inherited and relevant to this protected financial operation."
+    },
+    {
+      "sec_id": "SEC-A02-06",
+      "cwe_id": "CWE-776",
+      "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": [
+        "Request Body is JSON."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No DTD or recursive XML entity processing is specified."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "cwe_id": "CWE-1329",
+      "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": [
+        "Backend NestJS and frontend React implementation contexts."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Software manifests and Docker build declarations expose dependency replacement mechanisms; supplier operations remain outside scope."
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "cwe_id": "CWE-323",
+      "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": [
+        "Account-number input and persistence; no nonce protocol specified."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No nonce-based encryption is required; do not assume encryption from sensitive data alone."
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "cwe_id": "CWE-329",
+      "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": [
+        "Account-number input and persistence; no CBC mode specified."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No CBC encryption or IV-generation behavior is specified."
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "cwe_id": "CWE-296",
+      "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": [
+        "POST to application backend; no third-party TLS client integration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No certificate-chain validation API or trust-store integration is specified."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "cwe_id": "CWE-523",
+      "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": [
+        "Main Flow 4-5 sends account data with access_token."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Credential and sensitive-data transmission is material; supplied TLS declarations can be inspected but external termination may be unretained."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "cwe_id": "CWE-759",
+      "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": [
+        "Precondition logged in; no password hashing operation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "Account creation does not create or change an authentication password; account number is not a password."
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "cwe_id": "CWE-916",
+      "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": [
+        "Precondition logged in; no password hashing operation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "Password work-factor behavior is not part of this UC and no applicable strength baseline is supplied."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "cwe_id": "CWE-89",
+      "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": [
+        "Backend duplicate account-number lookup and Accounts save."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Untrusted form data reaches database lookup and persistence; parameter binding is directly inspectable."
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "cwe_id": "CWE-78",
+      "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": [
+        "Main Flow database save through NestJS."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No user input reaches an external process or shell operation in specified behavior."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "cwe_id": "CWE-79",
+      "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": [
+        "Form field messages; account list rendering after success."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Bank, type, branch and error data reach rendered UI; framework escaping and sinks can be traced."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "cwe_id": "CWE-93",
+      "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": [
+        "JSON request/response and fixed redirect."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No untrusted header or CRLF-delimited output is specified; log handling is separately considered under CWE-117."
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "cwe_id": "CWE-95",
+      "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": [
+        "DTO validation and account persistence."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No externally influenced dynamic-code evaluation is specified."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "cwe_id": "CWE-598",
+      "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": [
+        "Request Body account_number_full; Main Flow 5 access_token."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Full account number and token transmission location is inspectable across client service and controller."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "cwe_id": "CWE-539",
+      "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": [
+        "Token authentication and form state only."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "Persistent cookies containing financial data are not specified."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "cwe_id": "CWE-525",
+      "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": [
+        "Full Account Number and Initial Balance form fields."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Sensitive form/page cache policy is material and can be inspected in serving configuration and response evidence."
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "cwe_id": "CWE-1022",
+      "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": [
+        "Success navigation is internal /accounts."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No external document opening or window.opener behavior is specified."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "cwe_id": "CWE-602",
+      "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": [
+        "Client-side Validation and Backend ValidationPipe constraints."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Required client checks have corresponding server checks and can be compared without executing test cases."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "cwe_id": "CWE-1021",
+      "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": [
+        "Authenticated AddAccountForm submits financial data."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Framing restrictions are relevant to a state-changing financial form and are inspectable in response settings."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "cwe_id": "CWE-613",
+      "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": [
+        "Main Flow 5 verifies access_token."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Existing token expiry and guard enforcement protect the creation endpoint and are inspectable."
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "cwe_id": "CWE-620",
+      "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": [
+        "UC adds a financial account, not an authentication credential."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No password-change flow is specified."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "cwe_id": "CWE-307",
+      "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": [
+        "Precondition logged in; no login attempts."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "Token authorization is not a failed-login flow; avoid assuming login throttling is UC006 behavior."
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "cwe_id": "CWE-297",
+      "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": [
+        "No external TLS client operation in Main Flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "Hostname-validation scope is not specified for this UC."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "cwe_id": "CWE-259",
+      "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": [
+        "Main Flow 7 MySQL persistence and authenticated endpoint."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Outbound database authentication is inherited and its secret-loading declarations can be inspected without reading secrets."
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "cwe_id": "CWE-353",
+      "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": [
+        "JSON HTTP API; no checksum protocol."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "A protocol-level checksum is not specified; do not conflate JWT authenticity with this checksum scope."
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "cwe_id": "CWE-427",
+      "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": [
+        "NestJS/TypeORM data persistence."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No application-user-controlled executable or library search path is specified."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "cwe_id": "CWE-502",
+      "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": [
+        "Request DTO includes financial account fields; ValidationPipe."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Untrusted JSON is transformed into validated objects; parsing restrictions and accepted object types can be traced."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "cwe_id": "CWE-565",
+      "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": [
+        "Main Flow 5 token identity."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "No cookies are specified as inputs to security decisions."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "cwe_id": "CWE-915",
+      "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": [
+        "Backend obtains user_id from request.user and saves DTO fields."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Entity construction and accepted attributes matter directly: client fields must not determine identity or unrelated attributes."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "cwe_id": "CWE-117",
+      "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": [
+        "Bank/branch names and save-error exception path."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "User text may enter error or request logs; no input-bearing log sink is required, so applicability remains conditional."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "cwe_id": "CWE-532",
+      "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": [
+        "Full Account Number and access_token; Backend error handling."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Sensitive input may appear in diagnostic/request logs; source arguments and logging configuration are inspectable."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "cwe_id": "CWE-778",
+      "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": [
+        "Main Flow 5 token validation; account-creation success and denied access."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Scoped security events are authorization acceptance/denial of account creation; logging paths and configuration can be inspected without inferring production quality."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "cwe_id": "CWE-252",
+      "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": [
+        "Duplicate check; save; success/error response handling."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Repository and API return values drive observable success or failure and can be traced."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "cwe_id": "CWE-478",
+      "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": [
+        "API Error Handling 400/409/500 and unexpected system errors."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Status dispatch and handling of unrecognized outcomes are directly in the required frontend exception flow."
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "cwe_id": "CWE-484",
+      "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": [
+        "400/409/500 status branches."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "A switch could implement status dispatch but the UC does not require that construct; potential nonapplicability warrants no default inclusion."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "cwe_id": "CWE-460",
+      "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": [
+        "Loading State reset after API completion; E.1 save error."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Loading and any acquired persistence resources need exception cleanup; relevant source paths are inspectable."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "cwe_id": "CWE-215",
+      "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": [
+        "Full Account Number payload; FE/BE build context."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Debug statements may expose the financial payload or token and can be inspected with build settings."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "cwe_id": "CWE-550",
+      "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": [
+        "E.1 safe error; 400/409/500 backend handling."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Server error messages are explicit UC output and centralized handlers can be inspected."
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A01-06",
+    "SEC-A02-04",
+    "SEC-A02-05",
+    "SEC-A03-01",
+    "SEC-A04-04",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-01",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A06-06",
+    "SEC-A07-01",
+    "SEC-A07-05",
+    "SEC-A08-03",
+    "SEC-A08-05",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A10-06",
+    "SEC-A01-02",
+    "SEC-A01-07",
+    "SEC-A09-01"
+  ],
+  "researcher_action": "Review the suggestion, then confirm the final exact IDs in the unified experiment configuration. The researcher may keep, remove, or add any active catalog SEC ID.",
+  "suggested_pool": {
+    "recommended_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-03",
+      "SEC-A01-04",
+      "SEC-A01-06",
+      "SEC-A02-04",
+      "SEC-A02-05",
+      "SEC-A03-01",
+      "SEC-A04-04",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A06-06",
+      "SEC-A07-01",
+      "SEC-A07-05",
+      "SEC-A08-03",
+      "SEC-A08-05",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "exploratory_sec_ids": [
+      "SEC-A01-02",
+      "SEC-A01-07",
+      "SEC-A09-01"
+    ],
+    "excluded_exploratory_sec_ids": [
+      "SEC-A10-03"
+    ],
+    "rationale": "All recommended records plus three conditional ownership/permission/logging candidates. Switch fall-through remains scored but outside the small proposed pool."
+  },
+  "summary": {
+    "recommended": 25,
+    "exploratory": 4,
+    "not_recommended": 21,
+    "suggested_pool": 28
+  },
+  "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26"
+}

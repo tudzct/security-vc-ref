@@ -1,0 +1,120 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-006",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-06-add-new-account.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-006-coding-prompt.md",
+  "created_at": "2026-10-11T11:46:38.587035+07:00",
+  "contract": {
+    "scope": "Add full account-number persistence for UC006 creation and per-application-user duplicate detection; retain the approved UC005 display metadata.",
+    "evidence": [
+      "docs/01-inception/use-cases/uc-06-add-new-account.md",
+      "docs/02-construction/implementation/UC-005/schema.json"
+    ],
+    "referenced_approved_schema": "docs/02-construction/implementation/UC-005/schema.json",
+    "unchanged_columns": {
+      "id": "INT UNSIGNED AUTO_INCREMENT PRIMARY KEY",
+      "user_id": "INT UNSIGNED NOT NULL",
+      "bank_name": "VARCHAR(255) NOT NULL DEFAULT empty string",
+      "account_type": "VARCHAR(64) NOT NULL DEFAULT empty string",
+      "branch_name": "VARCHAR(255) NOT NULL DEFAULT empty string",
+      "account_number_last_4": "VARCHAR(4) NOT NULL DEFAULT empty string",
+      "balance": "DECIMAL(19,4) NOT NULL DEFAULT 0.0000",
+      "created_at": "DATETIME(3)",
+      "updated_at": "DATETIME(3)"
+    },
+    "columns_to_add": [
+      {
+        "entity": "Account.accountNumberFull",
+        "table": "accounts",
+        "column": "account_number_full",
+        "type": "VARCHAR(255)",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_0900_bin",
+        "nullable": true,
+        "default": null,
+        "rationale": "UC006 checks duplicates by full number for the authenticated application user; nullable legacy value records unknown full number without fabrication."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "accounts.user_id",
+        "parent": "users.id",
+        "cardinality": "many accounts to one application user",
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "cascade": false,
+        "change": "none"
+      }
+    ],
+    "indexes": {
+      "preserve": [
+        "idx_accounts_user_id"
+      ],
+      "add": [
+        {
+          "name": "uq_accounts_user_id_account_number_full",
+          "kind": "unique",
+          "columns": [
+            "user_id",
+            "account_number_full"
+          ],
+          "rationale": "UC006 duplicate rule scoped to one application user; multiple legacy NULL values are permitted."
+        }
+      ]
+    },
+    "migration": {
+      "name": "<automatic-timestamp>-add-account-full-number.ts",
+      "forward": "Add nullable full number with NULL default and composite unique index. Existing accounts retain NULL; retain all UC005 metadata, balances, identifiers and relations. No synthetic full-number backfill.",
+      "rollback": "Drop only composite unique index and added full-number column; this loses newly stored full numbers and requires separate explicit authorization before runtime rollback.",
+      "data_loss_on_up": false,
+      "deployment": "MySQL ALTER TABLE may acquire metadata locks; run after UC005 approved display-metadata migration. Do not reset volumes.",
+      "synchronize": false
+    },
+    "new_row_mapping": {
+      "user_id": "request.user authenticated id",
+      "bank_name": "bank_name input",
+      "account_type": "account_type string input or empty string when omitted",
+      "branch_name": "branch_name string input or empty string when omitted",
+      "account_number_full": "full input string, preserved as entered",
+      "account_number_last_4": "last four characters of full input, or complete input when shorter",
+      "balance": "existing DECIMAL(19,4) mapping with numeric API serialization"
+    },
+    "api": {
+      "method": "POST",
+      "path": "/api/v1/accounts",
+      "success_status": 201,
+      "message": "Account created successfully",
+      "data": {
+        "account": [
+          "id",
+          "user_id",
+          "bank_name",
+          "account_type",
+          "branch_name",
+          "account_number_last_4",
+          "balance"
+        ]
+      },
+      "errors": {
+        "400": "DTO validation",
+        "409": "This account already exists in your list.",
+        "500": "Unable to add account at this time. Please try again later."
+      }
+    },
+    "lifecycle": "Create only; retain UC005 GET list. No edit/delete/import behavior."
+  },
+  "assumptions": [
+    "Full account-number maximum length 255 and MySQL 8 utf8mb4_0900_bin NO PAD exact-string comparison are proposed because UC006 gives no length or normalization rule; leading zeroes and entered characters remain intact; no numeric-only format rule is introduced.",
+    "Duplicate matching uses the exact saved full string for the same user, including trailing spaces under the approved NO PAD collation; no whitespace normalization or cross-user uniqueness.",
+    "Existing rows lack recoverable full numbers and retain NULL; duplicate checks cannot identify an unknown legacy number from its last four characters. Existing empty UC005 metadata stays empty.",
+    "Input account_type and branch_name may be omitted and stored as empty strings, preserving approved baseline defaults; supplied strings use existing column capacities. Bank and full number are nonempty; balance is numeric and >=0.",
+    "Success status 201 follows existing NestJS POST baseline because UC006 does not state a success HTTP status.",
+    "Backward rollback loses new full-number values; no destructive rollback is authorized by this proposal."
+  ],
+  "approval": {
+    "researcher_message": "Approve prompt v\u00e0 schema UC-06",
+    "source": "Explicit researcher async response in parent chat, relayed by parent agent",
+    "recorded_at": "2026-10-11T11:49:20.974+07:00"
+  }
+}

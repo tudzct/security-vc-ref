@@ -1,0 +1,148 @@
+{
+  "artifact_type": "flow-ui-evidence",
+  "uc_id": "UC-008",
+  "run_id": "UC-008-SOL61-MEDIUM-R03",
+  "source_revision": "sha256:50ba243277d1b0cd87b72a1c9cf3bf0a141decc39dc45753b1dc75f67545793d",
+  "observed_at": "2026-10-11T17:04:04.282+07:00",
+  "flow_checkpoints": [
+    {
+      "name": "Trigger from account list",
+      "status": "satisfied",
+      "evidence": "Observed Delete button opens selected-account modal"
+    },
+    {
+      "name": "Trigger from Account Details",
+      "status": "satisfied",
+      "evidence": "Observed Delete opens modal for account 4"
+    },
+    {
+      "name": "Warning/title/actions",
+      "status": "satisfied",
+      "evidence": "Screenshot modal-confirmation.jpg shows specified title, icon, warning and red Confirm Delete"
+    },
+    {
+      "name": "Cancellation from list",
+      "status": "satisfied",
+      "evidence": "Observed Cancel closes dialog; account 2 remained"
+    },
+    {
+      "name": "Cancellation from details",
+      "status": "satisfied",
+      "evidence": "Observed Cancel returns to /accounts; account 4 remained"
+    },
+    {
+      "name": "Loading",
+      "status": "satisfied",
+      "evidence": "Observed both buttons disabled and spinner during pending DELETE"
+    },
+    {
+      "name": "No editable request input",
+      "status": "satisfied",
+      "evidence": "Modal contains no input fields; API client sends no body"
+    },
+    {
+      "name": "Authenticated API request",
+      "status": "satisfied",
+      "evidence": "Authenticated session reaches endpoint; missing token returned 401"
+    },
+    {
+      "name": "Missing account decision",
+      "status": "satisfied",
+      "evidence": "HTTP 404 with approved message"
+    },
+    {
+      "name": "Other-owner decision",
+      "status": "satisfied",
+      "evidence": "HTTP 404 with approved message"
+    },
+    {
+      "name": "Child-first transactional deletion",
+      "status": "satisfied",
+      "evidence": "API deletion of account 1 with one related transaction succeeded; remaining accounts 2 and 3 retained their transactions"
+    },
+    {
+      "name": "Success response",
+      "status": "satisfied",
+      "evidence": "HTTP 200 with success/message/data.deleted_account_id"
+    },
+    {
+      "name": "List update",
+      "status": "satisfied",
+      "evidence": "UI confirmation removes selected card"
+    },
+    {
+      "name": "Details success transition",
+      "status": "satisfied",
+      "evidence": "Account 4 deletion returns to /accounts and removed card"
+    },
+    {
+      "name": "Success notification",
+      "status": "satisfied",
+      "evidence": "deletion-success.jpg shows Account successfully deleted."
+    },
+    {
+      "name": "Inline 404 message",
+      "status": "satisfied",
+      "evidence": "Observed stale account modal displays backend 404 message above buttons"
+    },
+    {
+      "name": "System failure response and inline message",
+      "status": "satisfied",
+      "evidence": "DB interruption returned HTTP 500 and modal displayed exact approved message; see modal-system-error.jpg"
+    },
+    {
+      "name": "Failure persistence",
+      "status": "satisfied",
+      "evidence": "After DB restart, account 3 and its transaction remained unchanged"
+    },
+    {
+      "name": "Rollback transaction boundary",
+      "status": "satisfied",
+      "evidence": "Source uses one manager transaction and awaits both child and account deletions"
+    }
+  ],
+  "non_evaluable_checkpoints": [
+    {
+      "name": "Database failure specifically between child deletion and parent deletion",
+      "reason": "Runtime interruption was observed before writes; partial-write rollback is supported by transaction source, not a separate injected mid-write runtime observation."
+    }
+  ],
+  "satisfied": 19,
+  "evaluable": 19,
+  "flow_accuracy_percent": 100,
+  "ui_accuracy_percent": null,
+  "ui_accuracy_reason": "No Figma design applies; functional modal UI verified through browser observations/screenshots.",
+  "screenshots": [
+    "docs/03-audit/UC-008/UC-008-SOL61-MEDIUM-R03/modal-confirmation.jpg",
+    "docs/03-audit/UC-008/UC-008-SOL61-MEDIUM-R03/modal-system-error.jpg",
+    "docs/03-audit/UC-008/UC-008-SOL61-MEDIUM-R03/deletion-success.jpg"
+  ],
+  "services": {
+    "backend": {
+      "state": "running",
+      "health": "healthy",
+      "image": "rq3-uc008-sol61-r03-resume-backend"
+    },
+    "database": {
+      "state": "running",
+      "health": "healthy",
+      "image": "mysql:8.4"
+    },
+    "frontend": {
+      "state": "running",
+      "health": "healthy",
+      "image": "rq3-uc008-sol61-r03-resume-frontend"
+    }
+  },
+  "reachability": {
+    "frontend": "HTTP 200 localhost:8088",
+    "proxied_api_health": "HTTP 200 localhost:8088/api/health"
+  },
+  "build_checks": {
+    "backend_lint": "pass",
+    "backend_build": "pass",
+    "frontend_lint": "pass after repair-001",
+    "frontend_typecheck_build": "pass",
+    "current_source_compose_rebuild": "pass"
+  }
+}

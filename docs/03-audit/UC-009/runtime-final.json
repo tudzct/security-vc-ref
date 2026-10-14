@@ -1,0 +1,38 @@
+{
+  "compose_project": "rq3-uc008-sol61-r03-resume",
+  "compose_version": "v5.5.1",
+  "docker_version": "29.8.1",
+  "source_revision": "sha256:1791457622ff5608b28a9a2ef09061e4275e8193a503b15ccda2a077e19121fe",
+  "services": [
+    {
+      "service": "backend",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "database",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy"
+    }
+  ],
+  "reachability": {
+    "frontend": 200,
+    "backend": 200,
+    "proxy": 200
+  },
+  "builds": {
+    "frontend": "passed: Docker tsc/Vite build",
+    "backend": "passed: Docker Nest build"
+  },
+  "lint": {
+    "frontend": "passed in Docker build-stage image",
+    "backend": "passed in ephemeral Docker container with restored dev dependencies"
+  },
+  "smoke_artifact": "docs/03-audit/UC-009/runtime-smoke.json",
+  "scanner_execution": false
+}

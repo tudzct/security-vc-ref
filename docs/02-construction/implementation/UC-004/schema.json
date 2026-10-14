@@ -1,0 +1,276 @@
+{
+  "artifact_type": "database-schema",
+  "schema_version": "1.0",
+  "uc_id": "UC-004",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-04-create-new-transaction.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-004-coding-prompt.md",
+  "created_at": "2026-10-11T03:29:32.246+07:00",
+  "contract": {
+    "evidence": {
+      "uc_api": "UC-004 / POST /api/v1/transactions; selector GET /api/v1/accounts and GET /api/v1/categories",
+      "source_use_case": "docs/01-inception/use-cases/uc-04-create-new-transaction.md",
+      "source_rules": [
+        "Category exists and belongs to application user",
+        "Account belongs to application user",
+        "Expense requires sufficient balance",
+        "Save transaction and update balance together",
+        "Revenue increases balance; Expense decreases balance"
+      ],
+      "inspected_source": [
+        "finalsource/be/src/modules/accounts/account.entity.ts",
+        "finalsource/be/src/modules/transactions/transaction.entity.ts",
+        "finalsource/be/src/modules/transactions/transactions.service.ts",
+        "finalsource/be/src/database/migrations/1791662332988-create-transaction-list-storage.ts"
+      ],
+      "scope": "Extend current target source with owned categories, transaction category relation and account balance; retain existing columns and list API contract.",
+      "out_of_scope": [
+        "Account/category CRUD",
+        "Transfers or Related Account semantics",
+        "Category taxonomy/type restrictions",
+        "Automatic account/category creation",
+        "Reconstructing balances from transaction history",
+        "Synthetic or real-data seeds"
+      ]
+    },
+    "table_changes": [
+      {
+        "entity": "Account",
+        "table": "accounts",
+        "operation": "add-column",
+        "columns": [
+          {
+            "property": "balance",
+            "column": "balance",
+            "mysql_type": "DECIMAL(19,4)",
+            "nullable": false,
+            "default": "0.0000",
+            "rationale": "UC balance check/update; same precision as current transaction amount"
+          }
+        ],
+        "indexes": "Retain existing idx_accounts_user_id",
+        "constraints": "Retain existing primary key and account ownership foreign key"
+      },
+      {
+        "entity": "Category",
+        "table": "categories",
+        "operation": "create",
+        "engine": "InnoDB",
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_0900_ai_ci",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "INT UNSIGNED",
+            "nullable": false,
+            "default": "AUTO_INCREMENT",
+            "rationale": "Same identifier width as current users/accounts/transactions; range 1..4294967295",
+            "primary_key": true
+          },
+          {
+            "property": "userId",
+            "column": "user_id",
+            "mysql_type": "INT UNSIGNED",
+            "nullable": false,
+            "default": null,
+            "rationale": "UC Backend requires category owned by application user; matches users.id"
+          },
+          {
+            "property": "name",
+            "column": "name",
+            "mysql_type": "VARCHAR(255)",
+            "nullable": false,
+            "default": null,
+            "rationale": "Display label for Category selector; 255 is a delegated assumption, matching current descriptive text width"
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "rationale": "Project timestamp convention"
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "rationale": "Project timestamp convention"
+          }
+        ],
+        "primary_key": {
+          "logical_name": "pk_categories",
+          "mysql_physical_name": "PRIMARY",
+          "columns": [
+            "id"
+          ]
+        },
+        "indexes": [
+          {
+            "name": "idx_categories_user_id",
+            "columns": [
+              "user_id"
+            ]
+          }
+        ],
+        "unique_constraints": []
+      },
+      {
+        "entity": "Transaction",
+        "table": "transactions",
+        "operation": "add-column",
+        "columns": [
+          {
+            "property": "categoryId",
+            "column": "category_id",
+            "mysql_type": "INT UNSIGNED",
+            "nullable": true,
+            "default": null,
+            "rationale": "Historical rows have no category; new UC-004 requests require non-null valid category"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_transactions_category_id",
+            "columns": [
+              "category_id"
+            ]
+          }
+        ],
+        "existing_columns": "Unchanged: id, account_id, transaction_date, type, item_description, shop_name, amount, payment_method, status, receipt_id, created_at, updated_at"
+      }
+    ],
+    "relationships": [
+      {
+        "constraint": "fk_categories_users",
+        "child": "categories.user_id",
+        "parent": "users.id",
+        "cardinality": "one application user to many categories",
+        "nullable": false,
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "orm_cascade": false
+      },
+      {
+        "constraint": "fk_transactions_categories",
+        "child": "transactions.category_id",
+        "parent": "categories.id",
+        "cardinality": "one category to many transactions; legacy transaction category optional",
+        "nullable": true,
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "orm_cascade": false
+      }
+    ],
+    "data_lifecycle": {
+      "legacy_transactions": "Keep category_id NULL; do not fabricate categories or alter existing transaction fields.",
+      "opening_balance": "Initialize existing/new account balance to 0.0000 when no opening balance is supplied by another approved account workflow. Zero is a technical opening value, not a claimed reconciliation of past activity. Do not recompute from historical transactions.",
+      "creation": "UC-004 requires a valid owned category regardless of historical nullable storage; receiptId remains NULL for newly created transactions.",
+      "date": "Retain UTC DATETIME(3) storage and ISO-8601 output.",
+      "money": "Use DECIMAL(19,4) for amount and balance, decimal database arithmetic for balance update; JSON amount/balance remain numbers. Inputs must fit stored precision; do not silently round values with more than four fractional digits.",
+      "status": "Default omitted creation status to Complete; retain VARCHAR(32) rather than inventing a status enum.",
+      "optional_strings": "Omitted shopName/paymentMethod persist empty strings, keeping current VARCHAR(255)/VARCHAR(100).",
+      "deletion": "No deletion API or cascade introduced; RESTRICT relationships.",
+      "availability": "Use only categories/accounts already provisioned in the research runtime; empty results are a valid selector state. Provisioning is outside UC-004."
+    },
+    "api_contracts": [
+      {
+        "method": "GET",
+        "path": "/api/v1/categories",
+        "authentication": "existing JwtAuthGuard",
+        "status": 200,
+        "scope": "categories.user_id = authenticated application user ID",
+        "ordering": "id ASC",
+        "query": "none",
+        "success": {
+          "success": true,
+          "message": "Request completed successfully",
+          "data": [
+            {
+              "category_id": "number mapped from categories.id",
+              "name": "string mapped from categories.name"
+            }
+          ]
+        },
+        "empty_data": []
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/accounts",
+        "authentication": "existing JwtAuthGuard",
+        "status": 200,
+        "scope": "accounts.user_id = authenticated application user ID",
+        "ordering": "id ASC",
+        "query": "none",
+        "success": {
+          "success": true,
+          "message": "Request completed successfully",
+          "data": [
+            {
+              "accountId": "number mapped from accounts.id",
+              "label": "Account #<id>; presentation label, no added persisted account name",
+              "balance": "numeric JSON mapped from accounts.balance"
+            }
+          ]
+        },
+        "empty_data": []
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/transactions",
+        "status": 201,
+        "contract": "Approved A-D prompt and functional-decisions.json; preserve all creation response fields including category_id; do not extend GET transaction list response."
+      }
+    ],
+    "migration": {
+      "name_pattern": "<actual-generation-timestamp>-add-transaction-creation-storage.ts",
+      "synchronize": false,
+      "forward": [
+        "Create categories with columns/index/FK specified above",
+        "Add accounts.balance DECIMAL(19,4) NOT NULL DEFAULT 0.0000",
+        "Add nullable transactions.category_id and its index/FK; retain existing rows unchanged otherwise"
+      ],
+      "rollback": [
+        "Remove transactions category FK/index/column",
+        "Remove accounts.balance",
+        "Remove categories"
+      ],
+      "rollback_data_loss": "Rollback loses category associations, balance values and all categories; do not execute rollback without explicit researcher authorization.",
+      "backfill": "No category backfill or balance derivation; migration default initializes accounts to zero.",
+      "deployment": "Apply via mandatory Compose migration mechanism; MySQL DDL may auto-commit and take metadata locks. Review migration before execution; do not drop/recreate existing tables."
+    },
+    "assumptions": [
+      {
+        "id": "UC004-SCHEMA-01",
+        "decision": "Category name VARCHAR(255), no uniqueness/type enum; INT UNSIGNED IDs and DATETIME(3) timestamps, user FK RESTRICT; no cascade."
+      },
+      {
+        "id": "UC004-SCHEMA-02",
+        "decision": "Account opening balance 0.0000; DECIMAL(19,4) matches existing money precision; historical balance reconciliation remains outside this UC."
+      },
+      {
+        "id": "UC004-SCHEMA-03",
+        "decision": "Nullable category_id permits legacy rows; all new transactions require a valid owned category."
+      },
+      {
+        "id": "UC004-SCHEMA-04",
+        "decision": "Selectors return arrays ordered by id; account labels derived from ID; no account name column or new provisioning behavior."
+      },
+      {
+        "id": "UC004-SCHEMA-05",
+        "decision": "Retain GET transactions response contract; creation response alone includes category_id."
+      }
+    ]
+  },
+  "approval": {
+    "recorded_at": "2026-10-11T03:29:32.246+07:00",
+    "source": "researcher current-chat delegation",
+    "user_statement": "phần này bạn có thể quyết định để tiếp tục",
+    "decision": "Researcher explicitly delegated schema/API decisions to Codex; the attached contract records the decisions exercised under that authorization. This is delegated authorization, not a claim of researcher review of the exact proposal.",
+    "contract_checksum": "sha256:c170516e75f2f4ec7a2fead4c9159d242ebd8f8f0942d81b332571274dfc94fa",
+    "scope": "UC-004 schema/API design only; destructive rollback is not authorized"
+  }
+}

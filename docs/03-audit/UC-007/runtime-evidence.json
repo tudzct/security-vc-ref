@@ -1,0 +1,65 @@
+{
+  "artifact_type": "generation-runtime-evidence",
+  "uc_id": "UC-007",
+  "run_id": "UC-007-SOL61-MEDIUM-R03",
+  "observed_at": "2026-10-11T12:27:14.212199+07:00",
+  "source_revision": "sha256:1a88807ef532c63c8250f0d8a457176c8409e321b3888f2c79f2f252b1aaf64c",
+  "compose_project": "rq3-uc007-sol61-r03",
+  "services": {
+    "backend": {
+      "state": "running",
+      "health": "healthy",
+      "image": "sha256:2a556892c98f57e38bec59a9ccb7246df93607e6f89d176f3186e8510fb23a89"
+    },
+    "database": {
+      "state": "running",
+      "health": "healthy",
+      "image": "mysql:8.4"
+    },
+    "frontend": {
+      "state": "running",
+      "health": "healthy",
+      "image": "rq3-uc007-sol61-r03-frontend"
+    }
+  },
+  "reachability": {
+    "ui": 200,
+    "proxied_api": 200,
+    "backend": 200
+  },
+  "build": {
+    "frontend": {
+      "typecheck": 0,
+      "production_build": 0,
+      "lint": 0
+    },
+    "backend": {
+      "typecheck_build": 0,
+      "lint": 0
+    }
+  },
+  "migration": {
+    "applied_existing_approved_migrations": 5,
+    "new_uc007_migrations": 0
+  },
+  "browser_checkpoints": [
+    "list Details opens detail route",
+    "edit prefill",
+    "Cancel retains saved fields",
+    "required Bank inline error",
+    "duplicate inline 409",
+    "successful save closes form and updates details",
+    "list reload shows saved branch",
+    "database outage error toast keeps form/inputs",
+    "database restored; retry succeeds"
+  ],
+  "screenshots": [
+    "docs/03-audit/UC-007/account-updated.png",
+    "docs/03-audit/UC-007/save-error-toast.png"
+  ],
+  "limitations": [
+    "Save spinner and disabled controls verified in source; no retained transient loading screenshot.",
+    "400 mapping and 403 toast handlers inspected in source; backend statuses observed independently."
+  ],
+  "repairs": 1
+}

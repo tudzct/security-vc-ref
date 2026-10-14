@@ -1,0 +1,281 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "status": "Approved",
+  "uc_id": "UC-013",
+  "source_use_case": "docs/01-inception/use-cases/uc-13-view-goals-list.md",
+  "api": "GET /api/v1/goals",
+  "evidence_and_scope": {
+    "source_fields": [
+      "goal_id",
+      "goal_type",
+      "target_amount",
+      "target_achieved",
+      "start_date",
+      "end_date",
+      "category"
+    ],
+    "existing_source_inspected": [
+      "finalsource/be/src/modules/users/user.entity.ts",
+      "finalsource/be/src/modules/accounts/account.entity.ts",
+      "finalsource/be/src/modules/categories/category.entity.ts",
+      "finalsource/be/src/modules/transactions/transaction.entity.ts",
+      "finalsource/be/src/modules/expenses/expenses.service.ts",
+      "finalsource/be/src/database/migrations/1791662332988-create-transaction-list-storage.ts",
+      "finalsource/be/src/database/data-source.ts"
+    ],
+    "finding": "No goals entity/table or goal migration exists in the target source. Users, accounts, categories and transactions already exist. Transactions belong to application users through accounts; Revenue represents income.",
+    "change": "Add goals only; reuse existing user, category, account and transaction structures without altering them.",
+    "out_of_scope": [
+      "Create or adjust goal APIs",
+      "Savings-summary API",
+      "Additional UI filter APIs",
+      "Changes to existing UC schema",
+      "Persisted target_achieved"
+    ]
+  },
+  "entity_mapping": {
+    "entity": "Goal",
+    "table": "goals",
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_0900_ai_ci",
+    "columns": [
+      {
+        "property": "id",
+        "column": "id",
+        "mysql_type": "INT UNSIGNED",
+        "nullable": false,
+        "default": "AUTO_INCREMENT",
+        "constraints": [
+          "PRIMARY KEY"
+        ],
+        "rationale": "Map UC goal_id to existing integer identifier convention; API integer output."
+      },
+      {
+        "property": "userId",
+        "column": "user_id",
+        "mysql_type": "INT UNSIGNED",
+        "nullable": false,
+        "default": "none",
+        "constraints": [
+          "fk_goals_user_id"
+        ],
+        "rationale": "UC queries goals by user_id."
+      },
+      {
+        "property": "categoryId",
+        "column": "category_id",
+        "mysql_type": "INT UNSIGNED",
+        "nullable": true,
+        "default": "NULL",
+        "constraints": [
+          "fk_goals_category_id",
+          "chk_goals_type_category"
+        ],
+        "rationale": "Expense goal identifies an existing category; savings goal has no category."
+      },
+      {
+        "property": "goalType",
+        "column": "goal_type",
+        "mysql_type": "ENUM('Saving','Expense')",
+        "nullable": false,
+        "default": "none",
+        "constraints": [
+          "chk_goals_type_category"
+        ],
+        "rationale": "Saving is explicit in UC; Expense is proposed persisted label for spending goals."
+      },
+      {
+        "property": "targetAmount",
+        "column": "target_amount",
+        "mysql_type": "DECIMAL(19,4)",
+        "nullable": false,
+        "default": "none",
+        "constraints": [],
+        "rationale": "Reuse target-source monetary precision; amounts stored as decimal strings in TypeORM. No additional positivity rule is inferred for this viewing UC."
+      },
+      {
+        "property": "startDate",
+        "column": "start_date",
+        "mysql_type": "DATE",
+        "nullable": false,
+        "default": "none",
+        "constraints": [
+          "chk_goals_date_order"
+        ],
+        "rationale": "UC returns date-only goal period; apply period to both goal types as proposed assumption."
+      },
+      {
+        "property": "endDate",
+        "column": "end_date",
+        "mysql_type": "DATE",
+        "nullable": false,
+        "default": "none",
+        "constraints": [
+          "chk_goals_date_order"
+        ],
+        "rationale": "Inclusive period end; required to resolve current-month relevance."
+      },
+      {
+        "property": "createdAt",
+        "column": "created_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3)",
+        "constraints": [],
+        "rationale": "Project system timestamp policy."
+      },
+      {
+        "property": "updatedAt",
+        "column": "updated_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3)",
+        "on_update": "CURRENT_TIMESTAMP(3)",
+        "constraints": [],
+        "rationale": "Project system timestamp policy."
+      }
+    ],
+    "checks": [
+      {
+        "name": "chk_goals_date_order",
+        "expression": "end_date >= start_date",
+        "approval_required": true
+      },
+      {
+        "name": "chk_goals_type_category",
+        "expression": "(goal_type = 'Saving' AND category_id IS NULL) OR (goal_type = 'Expense' AND category_id IS NOT NULL)",
+        "approval_required": true
+      }
+    ],
+    "indexes": [
+      {
+        "name": "idx_goals_user_id_goal_type_start_date_end_date_id",
+        "columns": [
+          "user_id",
+          "goal_type",
+          "start_date",
+          "end_date",
+          "id"
+        ],
+        "unique": false,
+        "rationale": "Current-month lookup and deterministic saving selection."
+      },
+      {
+        "name": "idx_goals_category_id",
+        "columns": [
+          "category_id"
+        ],
+        "unique": false,
+        "rationale": "Category foreign-key lookup."
+      }
+    ],
+    "primary_key_naming": "Use MySQL physical PRIMARY key name; pk_goals is the logical project identifier. MySQL does not retain an arbitrary physical primary-key constraint name.",
+    "unique_constraints": [],
+    "explicit_typeorm_names_required": true
+  },
+  "relationships": [
+    {
+      "child": "goals.user_id",
+      "parent": "users.id",
+      "constraint": "fk_goals_user_id",
+      "cardinality": "Many goals to one application user",
+      "optional": false,
+      "on_delete": "RESTRICT",
+      "on_update": "RESTRICT",
+      "orm_cascade": false,
+      "rationale": "Reuse existing relation lifecycle conventions; UC-013 defines no deletion flow."
+    },
+    {
+      "child": "goals.category_id",
+      "parent": "categories.id",
+      "constraint": "fk_goals_category_id",
+      "cardinality": "Many expense goals to one category; saving goals have no category",
+      "optional": true,
+      "on_delete": "RESTRICT",
+      "on_update": "RESTRICT",
+      "orm_cascade": false,
+      "rationale": "Reuse existing category model. Expense category must belong to the same application user; current FK alone does not enforce that cross-row rule."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "ownership": "Filter goals by user_id from JWT; transactions are scoped through accounts.user_id; expense category joins use the same application user's category. No alternate owner is introduced.",
+    "current_month": "Use the existing UTC data-source convention: UTC first day 00:00:00 inclusive, next UTC month first day exclusive. Goal dates overlap when start_date < next-month date and end_date >= current-month first date.",
+    "saving_selection": "If several saving goals overlap, select greatest start_date, then greatest id. No uniqueness constraint is introduced because UC-013 does not prohibit multiple stored goals.",
+    "expense_selection": "Return every overlapping expense goal ordered by id ASC; do not collapse duplicate categories.",
+    "target_achieved": "Compute current-month SUM(Revenue.amount) - SUM(Expense.amount) through owned accounts, with zero when no transactions exist. All statuses are included because UC-013 defines no status restriction. Preserve negative results.",
+    "money_serialization": "Persist DECIMAL(19,4); compute with decimal or scaled-integer arithmetic; return JSON numbers as shown in UC and existing API conventions. Numbers can lose precision at extreme DECIMAL values; approving this proposal retains that serialization choice without adding a new string API contract.",
+    "saving_fields": [
+      "id -> goal_id",
+      "goal_type",
+      "target_amount",
+      "computed target_achieved",
+      "start_date",
+      "end_date"
+    ],
+    "expense_fields": [
+      "id -> goal_id",
+      "categories.name -> category",
+      "target_amount"
+    ],
+    "empty_payload": {
+      "savingGoal": null,
+      "expenseGoals": []
+    },
+    "response": "HTTP 200 through the global success envelope; existing default success message. HTTP 401 authentication failure. HTTP 500 server message: 500 Internal Server Error. Try again.",
+    "confirmed_empty_ui_message": "You haven't set any goals yet. Please create your first goal!",
+    "confirmed_empty_ui_message_source": "Researcher reply to the empty-state question in this chat.",
+    "retention": "No deletion or retention operation added by this viewing UC.",
+    "import_export": "None required. Do not add an import/export API or production demonstration rows."
+  },
+  "migration": {
+    "name": "<generation-timestamp>-create-goals.ts",
+    "forward": [
+      "Create goals table with listed columns, named checks, indexes and FKs",
+      "Register Goal and migration in the existing TypeORM runtime/migration configuration"
+    ],
+    "rollback": [
+      "Drop goals table only"
+    ],
+    "rollback_data_loss": "Rollback deletes all rows in the new goals table. Do not execute a rollback without separate researcher authorization.",
+    "forward_data_loss": "No existing table modification, deletion or backfill.",
+    "deployment": "Migration requires metadata locks when referencing users/categories; apply through the existing Docker Compose migration workflow. An existing conflicting goals table blocks execution for diagnosis.",
+    "synchronize": false
+  },
+  "decisions_requiring_approval": [
+    {
+      "id": "D1",
+      "proposal": "Use UTC current month and inclusive goal-date overlap, including dates on both goal types."
+    },
+    {
+      "id": "D2",
+      "proposal": "Resolve overlapping saving goals by latest start_date then highest id; return every expense goal in id order."
+    },
+    {
+      "id": "D3",
+      "proposal": "Use savingGoal null and expenseGoals [] for missing goals with HTTP 200; partial results remain populated views."
+    },
+    {
+      "id": "D4",
+      "proposal": "Approve every proposed column type, precision, null/default, enum label, check, index and RESTRICT relationship; no cascading deletion or extra unique constraint."
+    },
+    {
+      "id": "D5",
+      "proposal": "Count transactions of all statuses for the month and preserve negative achieved amounts; numeric monetary API output follows the UC despite extreme-value precision limitations."
+    },
+    {
+      "id": "D6",
+      "proposal": "Approve additive create-goals migration; rollback risk is documented but rollback execution is not authorized by approval."
+    },
+    {
+      "id": "D7",
+      "proposal": "Render adjustment/create affordances without new navigation/API because UC-013 specifies neither destination nor action flow; Figma-only selectors and savings chart remain visual-only."
+    }
+  ],
+  "approval_question": "Nhà nghiên cứu có phê duyệt Draft A–D và toàn bộ đề xuất schema UC-013, gồm D1–D7, hay yêu cầu chỉnh điểm nào?",
+  "approval": {
+    "researcher_id": "Hà Hoàng Lộc",
+    "approved_at": "2026-10-11T21:25:15.872735+07:00",
+    "source": "Researcher message: approve; approval covers both Draft artifacts and D1–D7"
+  }
+}

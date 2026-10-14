@@ -1,0 +1,59 @@
+{
+  "artifact_type": "bounded-runtime-observations",
+  "uc_id": "UC-012",
+  "run_id": "UC-012-SOL61-MEDIUM-R03",
+  "observed_at": "2026-10-11T13:48:09.388Z",
+  "observations": [
+    {
+      "checkpoint": "live API authenticated upcoming list",
+      "status": 200,
+      "count": 2,
+      "pass": true,
+      "detail": "Synthetic rows verify today and +30 inclusive, exclude overdue and +31, isolate current user, dueDate ascending, numeric Amount and one normalized array."
+    },
+    {
+      "checkpoint": "live unauthenticated request",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "checkpoint": "loading then live success UI",
+      "pass": true,
+      "detail": "Live Docker API response populated two rows after visible loading state."
+    },
+    {
+      "checkpoint": "reference viewport reconstruction",
+      "pass": true,
+      "detail": "1440x1024 Chrome; deterministic visual fixture only replaces bill payload to match reference dates; API evidence remains separately live."
+    },
+    {
+      "checkpoint": "responsive viewport",
+      "pass": true,
+      "detail": "390x844 screen; horizontally scrollable table and stacked navigation."
+    },
+    {
+      "checkpoint": "live empty state",
+      "pass": true,
+      "detail": "Authenticated second synthetic user has no bills; exact approved message and disabled setup link."
+    },
+    {
+      "checkpoint": "live HTTP401 UI",
+      "pass": true
+    },
+    {
+      "checkpoint": "HTTP500 UI presentation",
+      "pass": true,
+      "detail": "Browser response simulation for UI exception presentation; backend query failure inspected in source, not induced on shared database."
+    }
+  ],
+  "screenshots": [
+    "docs/03-audit/UC-012/loading.png",
+    "docs/03-audit/UC-012/live-success.png",
+    "docs/03-audit/UC-012/design-comparison.png",
+    "docs/03-audit/UC-012/mobile.png",
+    "docs/03-audit/UC-012/empty.png",
+    "docs/03-audit/UC-012/unauthorized.png",
+    "docs/03-audit/UC-012/server-error-ui.png"
+  ],
+  "synthetic_cleanup": "Removed only users and bills created for this bounded inspection."
+}

@@ -1,0 +1,50 @@
+{
+  "artifact_type": "functional-api-decision",
+  "uc_id": "UC-005",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-05-view-user-account-list.md",
+  "evidence": [
+    "finalsource/be/src/modules/transactions/transaction-lookups.controller.ts",
+    "finalsource/fe/src/api/transactions.ts",
+    "finalsource/fe/src/components/transactions/AddTransactionForm.tsx"
+  ],
+  "conflict": {
+    "endpoint": "GET /api/v1/accounts",
+    "current_envelope_data": [
+      {
+        "accountId": 1,
+        "label": "Account #1",
+        "balance": 4000000
+      }
+    ],
+    "required_uc005_envelope_data": {
+      "user_id": 1,
+      "accounts": [
+        {
+          "id": 1,
+          "bank_name": "Vietcombank",
+          "account_type": "Checking",
+          "branch_name": "District 1",
+          "account_number_last_4": "0123",
+          "balance": 4000000
+        }
+      ]
+    },
+    "materiality": "A single unparameterized endpoint cannot simultaneously return both approved data shapes. Existing frontend getTransactionOptions currently expects the selector array."
+  },
+  "recommended_decision": {
+    "endpoint_contract": "Replace existing selector GET /api/v1/accounts with UC005 AccountsController using the exact UC005 domain payload inside the global success envelope.",
+    "repository_consumer_compatibility": "Update getTransactionOptions to read data.accounts and map id to accountId, label to bank_name when available otherwise existing Account #<id>, balance unchanged. AddTransactionForm receives the same AccountOption[] shape as before.",
+    "duplicate_route": "Remove only the conflicting listAccounts handler from TransactionLookupsController; preserve GET /api/v1/categories.",
+    "external_clients": "Clients outside this repository that consume the old selector shape must adapt; none are evidenced by this repository. Do not claim backward compatibility for those clients.",
+    "business_semantics": "Preserve UC004 account selection, transaction creation and balance semantics; no extra selector endpoint or query flag is invented."
+  },
+  "alternatives": [
+    "Keep the old selector at a separately approved path and update UC004 client to that path; introduces an additional public API requiring its own decision."
+  ],
+  "approval": {
+    "researcher_message": "approve",
+    "source": "Researcher reply to presented exact four-column schema and endpoint reconciliation in parent chat; delegated approval provenance",
+    "recorded_at": "2026-10-11T11:41:07.061829+07:00"
+  }
+}

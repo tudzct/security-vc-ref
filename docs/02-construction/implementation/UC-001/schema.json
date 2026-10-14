@@ -1,0 +1,165 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-001",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-01-login.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-001-coding-prompt.md",
+  "created_at": "2026-10-11T01:20:31.792635+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "api": "POST /api/auth/login",
+      "source_fields": [
+        "email",
+        "password",
+        "user.id",
+        "user.fullName",
+        "user.email"
+      ],
+      "source_sections": [
+        "Preconditions: a valid account is already present",
+        "Backend Implementation Context: find user by email and compare password"
+      ],
+      "existing_entities_and_migrations": [],
+      "inspection": "finalsource/be/src contains database wiring but no user entity or migrations",
+      "in_scope": [
+        "users table",
+        "User entity",
+        "create-table migration",
+        "explicit researcher-operated account-provisioning command for the valid-account precondition"
+      ],
+      "out_of_scope": [
+        "registration endpoint",
+        "password reset",
+        "OAuth",
+        "financial tables",
+        "logout endpoint"
+      ]
+    },
+    "entity": "User",
+    "table": "users",
+    "engine": "InnoDB",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_0900_ai_ci",
+    "columns": [
+      {
+        "property": "id",
+        "column": "id",
+        "mysql_type": "INT UNSIGNED",
+        "nullable": false,
+        "default": null,
+        "generated": "AUTO_INCREMENT",
+        "constraint": "PRIMARY KEY (MySQL physical name PRIMARY; logical name pk_users)",
+        "rationale": "Numeric id in UC; 1..4294967295 proposed range fits JSON number."
+      },
+      {
+        "property": "fullName",
+        "column": "full_name",
+        "mysql_type": "VARCHAR(255)",
+        "nullable": false,
+        "default": null,
+        "generated": false,
+        "rationale": "Returned fullName; 255 is an approval-required assumption, not a UC constraint."
+      },
+      {
+        "property": "email",
+        "column": "email",
+        "mysql_type": "VARCHAR(254)",
+        "nullable": false,
+        "default": null,
+        "generated": false,
+        "constraint": "uq_users_email",
+        "rationale": "Lookup identifier; 254 length and case-insensitive collation are assumptions requiring approval."
+      },
+      {
+        "property": "passwordHash",
+        "column": "password_hash",
+        "mysql_type": "VARCHAR(60)",
+        "nullable": false,
+        "default": null,
+        "generated": false,
+        "rationale": "Project bcrypt baseline; store its encoded hash instead of request password."
+      },
+      {
+        "property": "createdAt",
+        "column": "created_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3)",
+        "generated": "on insert",
+        "rationale": "Project timestamp convention."
+      },
+      {
+        "property": "updatedAt",
+        "column": "updated_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3)",
+        "generated": "ON UPDATE CURRENT_TIMESTAMP(3)",
+        "rationale": "Project timestamp convention."
+      }
+    ],
+    "indexes": [
+      {
+        "name": "uq_users_email",
+        "columns": [
+          "email"
+        ],
+        "unique": true,
+        "rationale": "One account per email and indexed login lookup; no additional index proposed."
+      }
+    ],
+    "relationships": [],
+    "cascade_and_deletion": "No relations or cascade; UC defines no deletion/retention behavior.",
+    "api_mapping": {
+      "request": [
+        "email",
+        "password"
+      ],
+      "response": [
+        "accessToken",
+        "user.id",
+        "user.fullName",
+        "user.email"
+      ],
+      "not_returned": [
+        "passwordHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "migration": {
+      "name": "CreateUsers",
+      "forward": [
+        "Create users table with approved columns and unique email constraint."
+      ],
+      "rollback": [
+        "Drop users table only when explicitly requested; this destroys stored account data."
+      ],
+      "data_loss_risk": "Forward creates a new table; rollback is destructive and is not authorized by schema approval alone.",
+      "locks_backfill": "New table requires metadata lock; no existing table alteration or backfill. If users already exists, stop rather than overwrite it.",
+      "synchronize": false,
+      "execution": "Explicit TypeORM migration in Docker Compose v2; never native host MySQL."
+    },
+    "account_provisioning": {
+      "method": "Researcher-operated CLI inside backend Compose service using approved User mapping; email, full name and password supplied at runtime through interactive input.",
+      "password_input": "Hidden interactive input; no real credentials in source, prompts or evidence.",
+      "automatic_seed": false,
+      "api_added": false,
+      "password_representation": "bcrypt encoded hash; proposed cost factor 10."
+    }
+  },
+  "assumptions": [
+    "INT UNSIGNED AUTO_INCREMENT identifier; VARCHAR(255) full name; VARCHAR(254) email; VARCHAR(60) bcrypt hash.",
+    "All user fields required; no silent defaults for full name, email or password hash.",
+    "Unique email with utf8mb4_0900_ai_ci comparison; no new email trim or canonicalization rule.",
+    "UTC database/application timestamps with DATETIME(3) precision.",
+    "No relationships, cascade, deletion endpoint, registration or reset workflow in UC-001.",
+    "Account provisioning is an explicit researcher-operated command, not automatic seeding; bcrypt cost 10."
+  ],
+  "approval": {
+    "researcher_id": "Hà Hoàng Lộc",
+    "approved_at": "2026-10-11T01:21:29.760446+07:00",
+    "source": "Researcher message in this chat: approve",
+    "scope": "Complete persisted proposal"
+  }
+}

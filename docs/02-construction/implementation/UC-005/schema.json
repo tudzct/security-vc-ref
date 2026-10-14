@@ -1,0 +1,110 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-005",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-05-view-user-account-list.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-005-coding-prompt.md",
+  "created_at": "2026-10-11T11:36:23.235+07:00",
+  "contract": {
+    "scope": "Add display metadata to existing accounts; preserve existing ownership, balance and transactions.",
+    "evidence": [
+      "finalsource/be/src/modules/accounts/account.entity.ts",
+      "finalsource/be/src/database/migrations/1791662332988-create-transaction-list-storage.ts",
+      "finalsource/be/src/database/migrations/1791664525181-add-transaction-creation-storage.ts"
+    ],
+    "unchanged_columns": {
+      "id": "INT UNSIGNED AUTO_INCREMENT PRIMARY KEY",
+      "user_id": "INT UNSIGNED NOT NULL",
+      "balance": "DECIMAL(19,4) NOT NULL DEFAULT 0.0000",
+      "created_at": "DATETIME(3)",
+      "updated_at": "DATETIME(3)"
+    },
+    "columns_to_add": [
+      {
+        "entity": "Account.bankName",
+        "table": "accounts",
+        "column": "bank_name",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "default": "",
+        "rationale": "UC005 bank_name; length and legacy empty default are proposed assumptions."
+      },
+      {
+        "entity": "Account.accountType",
+        "table": "accounts",
+        "column": "account_type",
+        "type": "VARCHAR(64)",
+        "nullable": false,
+        "default": "",
+        "rationale": "UC005 account_type; constrained database enum would invent domain categories."
+      },
+      {
+        "entity": "Account.branchName",
+        "table": "accounts",
+        "column": "branch_name",
+        "type": "VARCHAR(255)",
+        "nullable": false,
+        "default": "",
+        "rationale": "UC005 branch_name; length and legacy empty default are proposed assumptions."
+      },
+      {
+        "entity": "Account.accountNumberLast4",
+        "table": "accounts",
+        "column": "account_number_last_4",
+        "type": "VARCHAR(4)",
+        "nullable": false,
+        "default": "",
+        "rationale": "UC005 stores only last four characters; full account number is not needed; legacy unavailable metadata stays empty."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "accounts.user_id",
+        "parent": "users.id",
+        "cardinality": "many accounts to one application user",
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "cascade": false,
+        "change": "none"
+      }
+    ],
+    "indexes": {
+      "preserve": [
+        "idx_accounts_user_id"
+      ],
+      "add": []
+    },
+    "migration": {
+      "name": "<automatic-timestamp>-add-account-display-metadata.ts",
+      "forward": "Add four non-null columns with empty string defaults; preserve all existing rows, IDs, balance and relations.",
+      "rollback": "Drop only the four added columns; loses any newly populated account metadata and requires separate explicit authorization before runtime rollback.",
+      "data_loss_on_up": false,
+      "deployment": "MySQL ALTER TABLE may require metadata locking; no destructive reset or deletion of existing volumes.",
+      "synchronize": false
+    },
+    "api": {
+      "method": "GET",
+      "path": "/api/v1/accounts",
+      "status": 200,
+      "data": {
+        "user_id": "authenticated application user id",
+        "accounts": "array containing id, bank_name, account_type, branch_name, account_number_last_4, numeric balance"
+      },
+      "empty": {
+        "user_id": "authenticated application user id",
+        "accounts": []
+      }
+    },
+    "lifecycle": "UC005 is read-only; no account creation, modification or deletion endpoint is added. No uniqueness constraint inferred for bank names, branches, types or last four characters."
+  },
+  "assumptions": [
+    "VARCHAR lengths 255/64/255/4 and NOT NULL empty defaults require approval because the immutable UC supplies no length or historical backfill rule.",
+    "Existing rows have no account metadata to recover. Empty fields are returned honestly and UI uses 'Not provided' labels; never fabricate bank names or last digits for real rows.",
+    "Balance continues existing DECIMAL(19,4) persistence and numeric API serialization; this UC introduces no arithmetic or precision change."
+  ],
+  "approval": {
+    "researcher_message": "approve",
+    "source": "Researcher reply to presented exact four-column schema and endpoint reconciliation in parent chat; delegated approval provenance",
+    "recorded_at": "2026-10-11T11:41:07.061829+07:00"
+  }
+}

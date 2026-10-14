@@ -20,6 +20,8 @@ Do not ask the researcher to paste the use case or template when files are reada
 
 ## Resolve input and connected sources
 
+First execute `python3 .codex/skills/run-secure-aidlc/scripts/resolve_prompt_context.py <UC-ID>`. Use its explicit allowlist projection for configuration identity, checksums and design activation. Never read or print raw configuration, suggestion or workflow-state JSON during prompt composition, including via an ad-hoc filter. Nested `use_cases[].security_scope` survives a top-level denylist. On `ready`, reuse the verified frozen denominator and confirmed decisions; skip resource regeneration. On `input-required`, complete the isolated configuration/resource phase; on `blocked`, stop for workflow diagnosis. A prior contaminated-context flag does not contaminate a new clean conversation by itself.
+
 1. Resolve the use-case path and canonical UC ID.
 2. Read the complete UC, project/file contracts, experiment gates and `templates/construction/coding-prompt.template.md`.
 3. Resolve frozen Figma/Sheets inputs only when referenced, using their dedicated skills/plugins and recorded provenance.

@@ -1,0 +1,20 @@
+{
+  "artifact_type": "docker-incident",
+  "incident_id": "DEP-20261011-002",
+  "observed_at": "2026-10-11T22:44:54.415+07:00",
+  "fingerprint": "default-compose-project-backend-mysql-access-denied",
+  "layer": "database-authentication",
+  "symptom": "Default Compose project backend rejected by MySQL with ER_ACCESS_DENIED_ERROR.",
+  "root_cause_status": "confirmed wrong Compose project; persistent-volume credential mismatch suspected",
+  "actions": [
+    "Inspect indexed Docker current state without exposing env values.",
+    "Identify healthy previously configured project and port overrides.",
+    "Stop default-project containers started by this run.",
+    "Build and start current source in the previously configured project.",
+    "Verify healthy services and HTTP 200 FE/API."
+  ],
+  "files_changed": [],
+  "outcome": "resolved",
+  "resolution": "Use the Compose project identity and runtime port overrides recorded in environment-current.json.",
+  "prevention": "Read current Docker state before selecting the Compose project; do not reset a volume or alter database credentials to compensate."
+}

@@ -21,5 +21,7 @@ export function validateEnvironment(environment: Environment): Environment {
     const port = Number(value);
     if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error(`${name} must be a valid TCP port`);
   }
+  const jwtLifetime = Number(environment.JWT_LIFETIME_SECONDS ?? '86400');
+  if (!Number.isInteger(jwtLifetime) || jwtLifetime < 1) throw new Error('JWT_LIFETIME_SECONDS must be a positive integer');
   return environment;
 }

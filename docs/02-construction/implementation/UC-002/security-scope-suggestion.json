@@ -1,0 +1,1243 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-002",
+  "source_use_case": "docs/01-inception/use-cases/uc-02-user-registration.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:e65cf9c7eb9e3eb5a6b6aa99f704dc52a7d55889d1addd69fbb27457565d8542",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:c75f8a038e55569b528e2ceefe324154e524b3bccd26db0c234c873af1869223",
+  "generated_at": "2026-10-11T02:09:45.004440+07:00",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "cwe_id": "CWE-862",
+      "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": [
+        "Register is explicitly public; no protected endpoint is defined."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Register is explicitly public; no protected endpoint is defined."
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "cwe_id": "CWE-639",
+      "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": [
+        "Register creates a new user and does not accept a record ID for another user."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Register creates a new user and does not accept a record ID for another user."
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "cwe_id": "CWE-548",
+      "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": [
+        "Serving the registration page makes web-directory configuration a relevant secondary surface."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Serving the registration page makes web-directory configuration a relevant secondary surface."
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "cwe_id": "CWE-219",
+      "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": [
+        "Registration uses password and token configuration alongside a deployed frontend web root."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Registration uses password and token configuration alongside a deployed frontend web root."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "cwe_id": "CWE-1275",
+      "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": [
+        "The UC specifies LocalStorage or Context, with no sensitive cookie flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The UC specifies LocalStorage or Context, with no sensitive cookie flow."
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "cwe_id": "CWE-601",
+      "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": [
+        "Success redirects to Homepage / and the form links to login."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Success redirects to Homepage / and the form links to login."
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "cwe_id": "CWE-276",
+      "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": [
+        "Compose resources and newly stored account data have inspectable defaults, but deployment permissions may be incomplete."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Compose resources and newly stored account data have inspectable defaults, but deployment permissions may be incomplete."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "cwe_id": "CWE-614",
+      "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": [
+        "No HTTPS session cookie is specified."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No HTTPS session cookie is specified."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "cwe_id": "CWE-1004",
+      "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": [
+        "No sensitive cookie is specified."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No sensitive cookie is specified."
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "cwe_id": "CWE-611",
+      "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": [
+        "Request input is JSON; XML parsing is absent from the UC."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Request input is JSON; XML parsing is absent from the UC."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "cwe_id": "CWE-260",
+      "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": [
+        "Database-backed account creation requires supplied database credential configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Database-backed account creation requires supplied database credential configuration."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "cwe_id": "CWE-547",
+      "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": [
+        "JWT issuance and password hashing use security-relevant parameters and configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "JWT issuance and password hashing use security-relevant parameters and configuration."
+    },
+    {
+      "sec_id": "SEC-A02-06",
+      "cwe_id": "CWE-776",
+      "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": [
+        "The JSON registration flow contains no XML/DTD parsing."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The JSON registration flow contains no XML/DTD parsing."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "cwe_id": "CWE-1329",
+      "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": [
+        "React, NestJS, TypeORM and password/JWT dependencies have inspectable update configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "React, NestJS, TypeORM and password/JWT dependencies have inspectable update configuration."
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "cwe_id": "CWE-323",
+      "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": [
+        "No application nonce or encryption key-pair reuse is described."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No application nonce or encryption key-pair reuse is described."
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "cwe_id": "CWE-329",
+      "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": [
+        "No CBC encryption is described."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No CBC encryption is described."
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "cwe_id": "CWE-296",
+      "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": [
+        "Credential transport could involve certificates; supplied configuration may not establish a full trust chain."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Credential transport could involve certificates; supplied configuration may not establish a full trust chain."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "cwe_id": "CWE-523",
+      "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": [
+        "The browser sends new-account credentials to POST /api/auth/register; supplied local transport may be incomplete."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The browser sends new-account credentials to POST /api/auth/register; supplied local transport may be incomplete."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "cwe_id": "CWE-759",
+      "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": [
+        "Backend Processing Logic explicitly hashes the new password before account creation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Backend Processing Logic explicitly hashes the new password before account creation."
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "cwe_id": "CWE-916",
+      "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": [
+        "Password hashing is explicit; strength requires an applicable parameter baseline in addition to algorithm configuration."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Password hashing is explicit; strength requires an applicable parameter baseline in addition to algorithm configuration."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "cwe_id": "CWE-89",
+      "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": [
+        "Email-existence lookup and inserting fullName/email/password involve user input and MySQL."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Email-existence lookup and inserting fullName/email/password involve user input and MySQL."
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "cwe_id": "CWE-78",
+      "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": [
+        "The registration behavior invokes no operating-system command with user input."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The registration behavior invokes no operating-system command with user input."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "cwe_id": "CWE-79",
+      "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": [
+        "User information enters global state and field/API errors render in React."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "User information enters global state and field/API errors render in React."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "cwe_id": "CWE-93",
+      "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": [
+        "The UC defines JSON messages and fixed navigation, with no user-controlled CRLF-delimited output."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The UC defines JSON messages and fixed navigation, with no user-controlled CRLF-delimited output."
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "cwe_id": "CWE-95",
+      "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": [
+        "No dynamic evaluation of submitted code is described."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No dynamic evaluation of submitted code is described."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "cwe_id": "CWE-598",
+      "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": [
+        "Request Content defines credentials in the POST payload."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Request Content defines credentials in the POST payload."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "cwe_id": "CWE-539",
+      "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": [
+        "No persistent sensitive cookie is described."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No persistent sensitive cookie is described."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "cwe_id": "CWE-525",
+      "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": [
+        "The registration form handles credentials and the success result contains a session token."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The registration form handles credentials and the success result contains a session token."
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "cwe_id": "CWE-1022",
+      "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": [
+        "Required links are internal homepage/login links; no external target is defined."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Required links are internal homepage/login links; no external target is defined."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "cwe_id": "CWE-602",
+      "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": [
+        "Both client and backend validate fields, password confirmation and email existence."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Both client and backend validate fields, password confirmation and email existence."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "cwe_id": "CWE-1021",
+      "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": [
+        "The credential-entry screen is a browser page; response framing policy is inspectable."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The credential-entry screen is a browser page; response framing policy is inspectable."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "cwe_id": "CWE-613",
+      "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": [
+        "Successful registration establishes a login session by generating a JWT."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Successful registration establishes a login session by generating a JWT."
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "cwe_id": "CWE-620",
+      "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": [
+        "Creating a new account is not a password-change flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Creating a new account is not a password-change flow."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "cwe_id": "CWE-307",
+      "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": [
+        "This UC defines registration failures, not failed-login attempts."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "This UC defines registration failures, not failed-login attempts."
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "cwe_id": "CWE-297",
+      "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": [
+        "Credential transport could use HTTPS; local configuration may not expose hostname verification evidence."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Credential transport could use HTTPS; local configuration may not expose hostname verification evidence."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "cwe_id": "CWE-259",
+      "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": [
+        "The new password must come from the application user; authentication and deployment secrets are inspectable."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The new password must come from the application user; authentication and deployment secrets are inspectable."
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "cwe_id": "CWE-353",
+      "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": [
+        "No protocol checksum contract is specified; JWT authenticity is distinct from this record scope."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No protocol checksum contract is specified; JWT authenticity is distinct from this record scope."
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "cwe_id": "CWE-427",
+      "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": [
+        "No user-controlled executable or library search path is specified."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No user-controlled executable or library search path is specified."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "cwe_id": "CWE-502",
+      "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": [
+        "Public JSON input is deserialized into DTOs before user creation."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Public JSON input is deserialized into DTOs before user creation."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "cwe_id": "CWE-565",
+      "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": [
+        "No cookie participates in the registration security decision."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No cookie participates in the registration security decision."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "cwe_id": "CWE-915",
+      "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": [
+        "Public body attributes become fields of a newly persisted user entity."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Public body attributes become fields of a newly persisted user entity."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "cwe_id": "CWE-117",
+      "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": [
+        "Registration may log user-provided fullName/email; actual log sinks are not specified."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_not_evaluable_reason": "insufficient_evidence",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Registration may log user-provided fullName/email; actual log sinks are not specified."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "cwe_id": "CWE-532",
+      "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": [
+        "Registration processes plaintext passwords, confirmation and a generated JWT near potential logging paths."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Registration processes plaintext passwords, confirmation and a generated JWT near potential logging paths."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "cwe_id": "CWE-778",
+      "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": [
+        "Account creation, duplicate-email rejection and session issuance are explicit scoped events."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Account creation, duplicate-email rejection and session issuance are explicit scoped events."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "cwe_id": "CWE-252",
+      "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": [
+        "The flow checks email lookup, hashing, insertion and API results before establishing the session."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The flow checks email lookup, hashing, insertion and API results before establishing the session."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "cwe_id": "CWE-478",
+      "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": [
+        "No switch or dispatch structure is required by the registration UC."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No switch or dispatch structure is required by the registration UC."
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "cwe_id": "CWE-484",
+      "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": [
+        "No switch with fall-through is required by the registration UC."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_not_evaluable_reason": "not_applicable",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "No switch with fall-through is required by the registration UC."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "cwe_id": "CWE-460",
+      "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": [
+        "Loading state and persistence/session operations have exception paths that require inspectable cleanup."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Loading state and persistence/session operations have exception paths that require inspectable cleanup."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "cwe_id": "CWE-215",
+      "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": [
+        "Password inputs, user records and JWT responses could appear in debug output and build artifacts."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Password inputs, user records and JWT responses could appear in debug output and build artifacts."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "cwe_id": "CWE-550",
+      "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": [
+        "Exception Flow and API Error Handling require user-facing errors from the registration server."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_not_evaluable_reason": "none",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Exception Flow and API Error Handling require user-facing errors from the registration server."
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A01-06",
+    "SEC-A02-04",
+    "SEC-A02-05",
+    "SEC-A03-01",
+    "SEC-A04-04",
+    "SEC-A04-05",
+    "SEC-A04-06",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-01",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A06-06",
+    "SEC-A07-01",
+    "SEC-A07-05",
+    "SEC-A08-03",
+    "SEC-A08-05",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A10-06",
+    "SEC-A01-07",
+    "SEC-A09-01"
+  ],
+  "researcher_action": "Review the suggestion, then confirm the final exact IDs in the unified experiment configuration. The researcher may keep, remove, or add any active catalog SEC ID.",
+  "exploratory_pool_sec_ids": [
+    "SEC-A01-07",
+    "SEC-A09-01"
+  ],
+  "tier_counts": {
+    "recommended": 25,
+    "exploratory": 4,
+    "not_recommended": 21
+  },
+  "suggested_pool_risk_counts": {
+    "low": 17,
+    "medium": 10,
+    "high": 0
+  }
+}

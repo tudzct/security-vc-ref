@@ -1,0 +1,38 @@
+{
+  "artifact_type": "functional-decision-proposal",
+  "uc_id": "UC-011",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-11-view-expense-details-by-category.md",
+  "created_at": "2026-10-11T19:03:47.539850+07:00",
+  "decisions": [
+    {
+      "id": "FD-01",
+      "conflict": "ChangePercent describes increase/decrease and examples include negative values, but processing specifies currentTotal / previousTotal * 100.",
+      "proposal": "Use (currentTotal - previousTotal) / previousTotal * 100 when previousTotal > 0.",
+      "status": "Approved"
+    },
+    {
+      "id": "FD-02",
+      "conflict": "When previousTotal = 0, source permits either 100 or null.",
+      "proposal": "Return null; render a neutral comparison placeholder when no previous-month baseline exists.",
+      "status": "Approved"
+    },
+    {
+      "id": "FD-03",
+      "conflict": "API query requires YYYY-MM while frontend validation context says YYYYMM.",
+      "proposal": "Use YYYY-MM consistently for the date picker value and API request.",
+      "status": "Approved"
+    },
+    {
+      "id": "FD-04",
+      "conflict": "Exception flow says authentication/access errors return HTTP 500, while existing JWT contract returns 401.",
+      "proposal": "Keep 401 for JWT authentication failure, 404 with the exact safe message for missing current-month transactions, and 500 for query/system failures.",
+      "status": "Approved"
+    }
+  ],
+  "approved_at": "2026-10-11T19:06:05.786407+07:00",
+  "approved_by": "Hà Hoàng Lộc",
+  "approval_provenance": {
+    "researcher_message": "approve"
+  }
+}

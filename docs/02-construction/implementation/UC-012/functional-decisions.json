@@ -1,0 +1,29 @@
+{
+  "artifact_type": "functional-decisions",
+  "uc_id": "UC-012",
+  "status": "Recorded",
+  "recorded_at": "2026-10-11T19:54:27.597485+07:00",
+  "authorization": "Researcher authorized autonomous resolution in this conversation.",
+  "decisions": [
+    {
+      "topic": "Near future",
+      "decision": "Use dueDate from today through today + 30 calendar days inclusive, in configured application timezone; exclude overdue dates.",
+      "reason": "A bounded rolling upcoming window resolves the undefined near-future filter."
+    },
+    {
+      "topic": "Empty-state wording",
+      "decision": "Use main alternative-flow wording: You don't have any bills due soon.",
+      "reason": "Choose the explicit main alternative-flow message over inconsistent implementation-context wording."
+    },
+    {
+      "topic": "Success envelope",
+      "decision": "Use {success:true,message,data:[bill records]}; preserve billId,userId,itemDescription,logoUrl,dueDate,lastChargeDate,Amount.",
+      "reason": "Approved project-wide response normalization; unwrap one business data array."
+    },
+    {
+      "topic": "Pay Now and setup link",
+      "decision": "Render UC-required controls; do not invent payment/setup endpoints or navigation. Keep visual-only until a destination is specified by an approved UC.",
+      "reason": "No payment or invoice-setup API is defined in UC-012."
+    }
+  ]
+}
