@@ -1,6 +1,26 @@
 name: vibetesting-clicon
 
 services:
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: 100
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH_ACCEPT_ANY: "0"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "0"
+    tmpfs:
+      - /data
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - app_network
+
   database:
     image: mysql:8.4
     restart: unless-stopped
@@ -36,8 +56,14 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD}
       DB_DATABASE: ${MYSQL_DATABASE:-clicon_research}
       JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
+      AUTH_HMAC_SECRET: ${AUTH_HMAC_SECRET:?Copy .env.example to .env and set AUTH_HMAC_SECRET}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_FROM: no-reply@clicon.local
     depends_on:
       database:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy
     ports:
       - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
