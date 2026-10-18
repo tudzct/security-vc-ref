@@ -19,7 +19,7 @@ Hệ thống chuyển một use case thành:
 - **Baseline:** 20 UC Clicon active cùng evidence trong `resource/clicon-spec/` cung cấp nội dung chức năng cho Prompt A–D: backend/API, frontend/UI, integration/flow, validation/error handling. UC-21 và UC-22 chỉ là provenance ngoài boundary active.
 - **Biến can thiệp của nghiên cứu:** Prompt E `SECURITY_REQUIREMENT` bổ sung các yêu cầu phòng tránh CWE (A01–A10) cùng Potential Mitigations của MITRE từ canonical catalog.
 - **Thành phần bị loại:** `Prompt E: Business Rules Compliance` trong `resource/BUSINESS_PROMPT_TEMPLATE.docx` của bên tham khảo không được sử dụng và không được thay bằng một business-requirement prompt khác.
-- **Không có business correctness metrics:** TechnicalReport/use case chỉ cung cấp baseline để sinh source. Metrics đếm kết quả chỉ áp dụng cho Prompt E Security Requirements.
+- **Không có business correctness metrics:** immutable Clicon UC baseline chỉ cung cấp baseline để sinh source. Metrics đếm kết quả chỉ áp dụng cho Prompt E Security Requirements.
 
 ## 2. Bản chất kiến trúc
 
@@ -405,16 +405,16 @@ Security coding prompt là hợp đồng trung gian giữa requirement và sourc
 
 | Prompt | Phạm vi |
 |---|---|
-| A | TechnicalReport baseline: backend endpoint, DTO, service, persistence, response/error contract |
-| B | TechnicalReport baseline: frontend UI, Figma scope, component và interaction state |
-| C | TechnicalReport baseline: frontend logic, API integration, state và navigation |
-| D | TechnicalReport baseline: validation, loading, exception và safe error handling |
+| A | Immutable Clicon UC baseline: backend endpoint, DTO, service, persistence, response/error contract |
+| B | Immutable Clicon UC baseline: frontend UI, Figma scope, component và interaction state |
+| C | Immutable Clicon UC baseline: frontend logic, API integration, state và navigation |
+| D | Immutable Clicon UC baseline: validation, loading, exception và safe error handling |
 | E | Frozen active A01–A10 Security Requirements theo `format_security` |
 | F | Project context, artifact provenance, ưu tiên và giới hạn sinh code |
 
 Thứ tự ưu tiên khi có xung đột:
 
-1. Approved TechnicalReport-derived functional requirements và API contract.
+1. Approved immutable-UC-derived functional requirements và API contract.
 2. Prompt E Security Requirements.
 3. Project rules và database schema.
 4. Figma design.
