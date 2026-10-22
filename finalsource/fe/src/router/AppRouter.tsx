@@ -5,11 +5,17 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { SignInPage } from '../pages/SignInPage';
 import { SignUpPage } from '../pages/SignUpPage';
 import { VerifyEmailPage } from '../pages/VerifyEmailPage';
+import { AccountDashboardPage } from '../pages/AccountDashboardPage';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 
 const router = createBrowserRouter([
   { path: '/sign-up', element: <SignUpPage /> },
   { path: '/verify-email', element: <VerifyEmailPage /> },
   { path: '/sign-in', element: <SignInPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/account/dashboard', element: <AccountDashboardPage /> },
   {
     path: '/',
     element: <AppShell />,

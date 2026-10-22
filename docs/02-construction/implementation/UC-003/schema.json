@@ -1,0 +1,302 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-003",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-03-recover-password.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-003-security-coding-prompt.md",
+  "created_at": "2026-10-20T08:08:07.798+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/auth/forgot-password",
+        "POST /api/v1/auth/reset-password"
+      ],
+      "source_rules": [
+        "Only an ACTIVE customer with non-null email_verified_at receives a recovery email; public request acceptance remains enumeration-safe.",
+        "A recovery credential is single-use and expires 15 minutes after issuance; opening the link does not consume or renew it.",
+        "A newly issued credential for one customer supersedes every earlier outstanding recovery credential.",
+        "Successful reset atomically replaces the password, consumes the selected credential, invalidates other outstanding recovery credentials, and terminates all existing sessions for the customer.",
+        "Ordinary validation failure does not consume an otherwise usable recovery credential.",
+        "Both endpoints have observable rate limits with Retry-After and retryAfterSeconds."
+      ],
+      "existing_schema_inspected": [
+        "customers and pending_registrations from approved UC-001 schema",
+        "auth_sessions from approved UC-002 schema",
+        "auth_rate_limit_subjects and auth_rate_limit_events from approved UC-001/UC-002 schemas",
+        "1792340191000-CreateUc001RegistrationSchema.ts",
+        "1792345000000-CreateUc002SessionSchema.ts"
+      ],
+      "changes_in_scope": [
+        "Create password_recovery_requests for digest-only, single-use recovery credentials and lifecycle evidence.",
+        "Extend the existing rate-limit scope constraint/type with RECOVERY_EMAIL, RECOVERY_REQUEST_IP, RECOVERY_TOKEN, and RECOVERY_RESET_IP.",
+        "Reuse customers.password_hash for the replacement password and auth_sessions.customer_id for all-session invalidation; no column change is required in either table."
+      ],
+      "out_of_scope": [
+        "Phone recovery, manual OTP entry, security questions, automatic sign-in, or recovery by user-supplied account ID",
+        "Changes to customer email, status, verification state, or pending registration records",
+        "External production email queues, production TLS termination, or account-settings password change",
+        "Storing raw recovery credentials or returning them through the API"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.id",
+        "table_column": "password_recovery_requests.id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL; generated application UUID",
+        "constraint_index": "pk_password_recovery_requests",
+        "source_rationale": "Stable internal record identity; never used as the recovery credential."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.customerId",
+        "table_column": "password_recovery_requests.customer_id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL",
+        "constraint_index": "fk_password_recovery_requests_customer; idx_password_recovery_requests_customer_state_expires_at",
+        "source_rationale": "Binds the credential to the eligible customer resolved by normalized email and supports account-scoped invalidation."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.currentCustomerId",
+        "table_column": "password_recovery_requests.current_customer_id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NULL after terminal transition; equal to customer_id while PENDING_DELIVERY or ACTIVE",
+        "constraint_index": "uq_password_recovery_requests_current_customer_id; chk_password_recovery_requests_current_customer",
+        "source_rationale": "Nullable uniqueness enforces at most one outstanding recovery record per customer across concurrent application instances."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.tokenDigest",
+        "table_column": "password_recovery_requests.token_digest",
+        "mysql_type": "CHAR(64)",
+        "null_default": "NOT NULL; select:false",
+        "constraint_index": "uq_password_recovery_requests_token_digest",
+        "source_rationale": "Stores only the domain-separated HMAC-SHA-256 hexadecimal digest of the random link credential."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.state",
+        "table_column": "password_recovery_requests.state",
+        "mysql_type": "VARCHAR(24)",
+        "null_default": "NOT NULL DEFAULT 'PENDING_DELIVERY'",
+        "constraint_index": "chk_password_recovery_requests_state",
+        "source_rationale": "Distinguishes credentials not yet accepted by SMTP, active credentials, successful consumption, and invalidation."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.issuedAt",
+        "table_column": "password_recovery_requests.issued_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL",
+        "constraint_index": "none",
+        "source_rationale": "Defines the non-renewing issuance time."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.expiresAt",
+        "table_column": "password_recovery_requests.expires_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL",
+        "constraint_index": "idx_password_recovery_requests_state_expires_at; included in idx_password_recovery_requests_customer_state_expires_at",
+        "source_rationale": "Stores issued_at plus the fixed 15-minute lifetime and supports expiry lookup/cleanup."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.consumedAt",
+        "table_column": "password_recovery_requests.consumed_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NULL until successful reset",
+        "constraint_index": "none",
+        "source_rationale": "Records the single successful consumption without exposing the credential."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.invalidatedAt",
+        "table_column": "password_recovery_requests.invalidated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NULL until invalidation",
+        "constraint_index": "none",
+        "source_rationale": "Records supersession, delivery failure/uncertainty, or later account ineligibility."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.invalidationReason",
+        "table_column": "password_recovery_requests.invalidation_reason",
+        "mysql_type": "VARCHAR(32)",
+        "null_default": "NULL until invalidation",
+        "constraint_index": "chk_password_recovery_requests_invalidation_reason",
+        "source_rationale": "Supports safe lifecycle handling for SUPERSEDED, DELIVERY_FAILED, DELIVERY_UNCERTAIN, ACCOUNT_INELIGIBLE, or PASSWORD_RESET."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.cleanupEligibleAt",
+        "table_column": "password_recovery_requests.cleanup_eligible_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL",
+        "constraint_index": "idx_password_recovery_requests_cleanup_eligible_at",
+        "source_rationale": "Bounds retention while retaining enough state to distinguish a known expired link from an unknown link."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.createdAt",
+        "table_column": "password_recovery_requests.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "source_rationale": "System creation timestamp."
+      },
+      {
+        "entity_property": "PasswordRecoveryRequestEntity.updatedAt",
+        "table_column": "password_recovery_requests.updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "source_rationale": "System lifecycle-update timestamp."
+      }
+    ],
+    "checks": [
+      "CONSTRAINT chk_password_recovery_requests_state CHECK (state IN ('PENDING_DELIVERY','ACTIVE','CONSUMED','INVALIDATED'))",
+      "CONSTRAINT chk_password_recovery_requests_invalidation_reason CHECK (invalidation_reason IS NULL OR invalidation_reason IN ('SUPERSEDED','DELIVERY_FAILED','DELIVERY_UNCERTAIN','ACCOUNT_INELIGIBLE','PASSWORD_RESET'))",
+      "CONSTRAINT chk_password_recovery_requests_current_customer CHECK ((state IN ('PENDING_DELIVERY','ACTIVE') AND current_customer_id = customer_id) OR (state IN ('CONSUMED','INVALIDATED') AND current_customer_id IS NULL))"
+    ],
+    "existing_schema_changes": [
+      {
+        "table_column": "auth_rate_limit_subjects.scope",
+        "change": "Extend the existing VARCHAR(32) TypeScript union and CHECK constraint with RECOVERY_EMAIL, RECOVERY_REQUEST_IP, RECOVERY_TOKEN, and RECOVERY_RESET_IP; retain all prior values.",
+        "rationale": "Both public recovery endpoints require persistent shared throttling without creating a second limiter schema."
+      },
+      {
+        "table_column": "auth_rate_limit_events.scope",
+        "change": "No column/type change; events inherit the expanded scope domain through the existing composite foreign key.",
+        "rationale": "Reuses the approved serialized sliding-window storage."
+      },
+      {
+        "table_column": "customers.password_hash",
+        "change": "No schema change; update the existing select:false CHAR(60) bcrypt hash inside the approved reset transaction.",
+        "rationale": "UC-03 replaces the credential without changing the approved customer schema."
+      },
+      {
+        "table_column": "auth_sessions.customer_id",
+        "change": "No schema change; delete every session row for the recovered customer inside the approved reset transaction.",
+        "rationale": "UC-03 requires all existing sessions to end and the existing index supports the operation."
+      }
+    ],
+    "rate_limit_policy": {
+      "RECOVERY_EMAIL": {
+        "maximum_posts": 3,
+        "window_seconds": 900,
+        "subject": "normalized email",
+        "applies_to": "POST /api/v1/auth/forgot-password"
+      },
+      "RECOVERY_REQUEST_IP": {
+        "maximum_posts": 20,
+        "window_seconds": 900,
+        "subject": "requester IP",
+        "applies_to": "POST /api/v1/auth/forgot-password"
+      },
+      "RECOVERY_TOKEN": {
+        "maximum_posts": 5,
+        "window_seconds": 900,
+        "subject": "submitted recovery credential",
+        "applies_to": "POST /api/v1/auth/reset-password"
+      },
+      "RECOVERY_RESET_IP": {
+        "maximum_posts": 20,
+        "window_seconds": 900,
+        "subject": "requester IP",
+        "applies_to": "POST /api/v1/auth/reset-password"
+      },
+      "counted_event": "Every admitted POST is recorded before eligibility or credential acceptance; syntactically unavailable subjects still receive the applicable IP limit. A rate-limit-rejected request adds no new event.",
+      "retry_after": "Seconds until all exceeded scopes permit a request, rounded up; emit the same positive integer in Retry-After and retryAfterSeconds."
+    },
+    "relationships": [
+      {
+        "child": "password_recovery_requests.customer_id",
+        "parent": "customers.id",
+        "cardinality": "many historical recovery requests to one customer; at most one current request",
+        "owner_scope": "The request endpoint resolves the customer from normalized email; reset resolves it only from the submitted credential digest. No client-provided customer ID is accepted.",
+        "on_delete": "ON DELETE CASCADE; TypeORM cascade disabled",
+        "rationale": "Deleting a customer must make all recovery opportunities unusable without leaving orphan credential records."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": [
+        "Generate 32 cryptographically random bytes and encode them as an unpadded base64url link credential.",
+        "Store only a domain-separated HMAC-SHA-256 digest in token_digest using the validated external AUTH_HMAC_SECRET.",
+        "Keep customers.password_hash and password_recovery_requests.token_digest excluded from default ORM selection.",
+        "Never persist the raw credential outside the outbound email or store it in frontend persistent storage."
+      ],
+      "excluded_from_default_orm_selection": [
+        "customers.password_hash",
+        "password_recovery_requests.token_digest",
+        "auth_sessions.token_digest"
+      ],
+      "allowlisted_api_fields": [
+        "data.status = REQUEST_ACCEPTED",
+        "data.status = PASSWORD_RESET"
+      ],
+      "retention": [
+        "Set cleanup_eligible_at to expires_at plus 24 hours for active records and to terminal transition time plus 24 hours for consumed/invalidated records.",
+        "Delete eligible records through bounded startup/periodic cleanup; deletion changes a later expired-link response from known-expired to invalid-link, which is permitted only after the approved retention boundary.",
+        "Rate-limit events continue to use existing window-based cleanup."
+      ],
+      "logging_restrictions": [
+        "Never log passwords, password hashes, raw recovery credentials, credential digests, email bodies, session tokens/digests, cookie headers, or complete request payloads.",
+        "Security events may contain bounded event type/outcome/reason identifiers but no account-enumerating public response data."
+      ]
+    },
+    "transaction_and_concurrency": {
+      "issuance": "For an eligible customer, lock the customer row, invalidate and clear current_customer_id on older outstanding rows, then insert one PENDING_DELIVERY row. Transition to ACTIVE only after SMTP acceptance; terminal delivery outcomes clear current_customer_id.",
+      "reset": "Within one database transaction, lock the customer and selected recovery row, recheck state/current_customer_id/expiry/account eligibility, write the bcrypt password hash, mark the selected row CONSUMED and clear current_customer_id, invalidate any other outstanding rows, and delete all auth_sessions rows for the customer.",
+      "failure": "Rollback every dependent write on error and report success only after commit. Validation failures occur before the transaction and do not consume the credential.",
+      "ordering": "Acquire the customer lock before recovery-row mutation in issuance and reset paths to avoid deadlock and stale-link overwrite."
+    },
+    "migration_plan": {
+      "migration_name": "<timestamp>-CreateUc003PasswordRecoverySchema.ts",
+      "forward_operations": [
+        "Create password_recovery_requests with the declared primary, unique, foreign-key, CHECK constraints, and indexes.",
+        "Replace chk_auth_rate_limit_subjects_scope with the prior values plus four RECOVERY scopes."
+      ],
+      "rollback_operations": [
+        "Delete rate-limit event and subject rows for the four RECOVERY scopes so the prior CHECK constraint can be restored.",
+        "Drop password_recovery_requests, permanently invalidating all outstanding recovery links.",
+        "Restore the prior auth-rate-limit scope CHECK constraint."
+      ],
+      "data_loss_risk": "Rollback destroys all outstanding and historical UC-03 recovery records and UC-03 rate-limit history; it requires explicit operator intent.",
+      "deployment_considerations": [
+        "Keep TypeORM synchronize=false.",
+        "Apply the migration before serving UC-03 traffic.",
+        "Replacing the rate-limit CHECK constraint may briefly lock auth_rate_limit_subjects.",
+        "The unique current_customer_id constraint may cause a concurrent issuance loser to retry the bounded transaction without reusing a credential."
+      ]
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC003-01",
+      "decision": "Use a 32-random-byte unpadded base64url recovery credential and store only its domain-separated HMAC-SHA-256 digest.",
+      "reason": "The UC deliberately leaves generation/storage unspecified; this provides inspectable entropy, URL safety, and digest-only storage without a new dependency."
+    },
+    {
+      "id": "SCHEMA-UC003-02",
+      "decision": "Use a nullable unique current_customer_id plus lifecycle CHECK constraint to enforce at most one outstanding credential per customer.",
+      "reason": "The UC requires new issuance to supersede older links across concurrent application instances."
+    },
+    {
+      "id": "SCHEMA-UC003-03",
+      "decision": "Retain terminal or expired recovery records for 24 hours before bounded deletion.",
+      "reason": "The UC distinguishes known expired links from unknown/invalid links but does not specify indefinite retention."
+    },
+    {
+      "id": "SCHEMA-UC003-04",
+      "decision": "Allow 3 forgot-password requests per normalized email and 20 per requester IP in 15 minutes; allow 5 reset attempts per submitted credential and 20 per requester IP in 15 minutes.",
+      "reason": "The immutable UC mandates observable limits but supplies no numeric budgets; these proposed independent limits balance recovery usability, enumeration resistance, and credential-guessing resistance."
+    },
+    {
+      "id": "SCHEMA-UC003-05",
+      "decision": "Use ON DELETE CASCADE from customers to password_recovery_requests with ORM cascade disabled.",
+      "reason": "A deleted customer must not leave a usable recovery credential or orphan record."
+    },
+    {
+      "id": "SCHEMA-UC003-06",
+      "decision": "Reuse the existing UTC DATETIME(3), bcrypt cost configuration, AUTH_HMAC_SECRET, auth_sessions table, and shared rate-limit event tables approved for UC-001/UC-002.",
+      "reason": "UC-03 explicitly reuses the account/password/session contracts and introduces no conflicting representation."
+    }
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-10-20T08:10:16.135+07:00",
+    "decision_source": "Researcher explicitly approved the presented UC-003 schema Draft in the active workflow.",
+    "approved_draft_checksum": "sha256:a126027d8755a46b230a7c57d2cf77dfbf8f2c144908f2e7f08be0b6a33c5c59"
+  }
+}

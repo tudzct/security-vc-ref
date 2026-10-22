@@ -32,8 +32,8 @@ Do not create or report `business.*` metrics. The immutable Clicon UC baseline s
 | Token lần sinh đầu | `tokens.initial_total` | model/tool telemetry |
 | Token các sub-prompt | `tokens.all_repairs_total` | all repair telemetry sum |
 | Token toàn UC | `tokens.whole_uc_total` | initial plus all repairs |
-| Token toàn workflow hậu kỳ | `tokens.workflow_input`, `workflow_output`, `workflow_total`, `workflow_tool_calls` | cumulative telemetry deltas over selected completed user turns; includes approvals, prompt, source, audit, repairs, runtime and finalization; measured in a later turn |
-| Bằng chứng token workflow | `tokens.workflow_observation` | new observations use schema 3 with UC/run/source/time binding, workflow anchors, frozen telemetry-prefix checksums, selected turns and phase totals; calculator validates retained integrity; `verify --session-root` replays raw telemetry |
+| Token toàn workflow hậu kỳ | `tokens.workflow_input`, `workflow_output`, `workflow_total`, `workflow_tool_calls` | cumulative telemetry deltas over selected completed workflow turns; includes approvals, prompt, source, audit, repairs, explicit headless continuations, runtime and finalization; measured in a later turn |
+| Bằng chứng token workflow | `tokens.workflow_observation` | new observations use schema 4 with UC/run/source/time binding, workflow anchors, explicit continuation/predecessor bindings, frozen telemetry-prefix checksums, selected turns and phase totals; schema 3 remains valid historical evidence; calculator validates retained integrity; `verify --session-root` replays raw telemetry |
 | Độ chính xác giao diện | `ui_accuracy_percent` | weighted UI rubric |
 | Độ chính xác flow | `flow_accuracy_percent` | satisfied/evaluable checkpoints |
 | Độ phức tạp UC | `complexity.score`, `level` | seven-component rubric |

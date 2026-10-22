@@ -26,6 +26,7 @@ import footerArrow from '../../assets/clicon/f5548.svg';
 interface Props {
   readonly trail: readonly string[];
   readonly children: ReactNode;
+  readonly mainClassName?: string;
 }
 
 const socialIcons = [twitter, facebook, pinterest, reddit, youtube, instagram];
@@ -35,7 +36,7 @@ function Icon({ src, alt = '' }: { readonly src: string; readonly alt?: string }
   return <span className="clicon-icon"><img src={src} alt={alt} /></span>;
 }
 
-export function CliconAuthLayout({ trail, children }: Props) {
+export function CliconAuthLayout({ trail, children, mainClassName }: Props) {
   return (
     <div className="clicon-page">
       <header>
@@ -44,7 +45,7 @@ export function CliconAuthLayout({ trail, children }: Props) {
         <div className="clicon-nav"><div className="clicon-shell clicon-nav-inner"><nav><span className="category-button">All Category⌄</span><span><Icon src={mapPin} />Track Order</span><span><Icon src={compare} />Compare</span><span><Icon src={headphones} />Customer Support</span><span><Icon src={info} />Need Help</span></nav><span className="clicon-phone"><Icon src={phone} />+1-202-555-0104</span></div></div>
       </header>
       <div className="clicon-breadcrumb"><div className="clicon-shell breadcrumb-inner"><Icon src={home} />{trail.map((item, index) => <span key={`${item}-${index}`} className={index === trail.length - 1 ? 'breadcrumb-active' : ''}>{index > 0 && <Icon src={caret} />}{item}</span>)}</div></div>
-      <main className="clicon-auth-main">{children}</main>
+      <main className={`clicon-auth-main${mainClassName ? ` ${mainClassName}` : ''}`}>{children}</main>
       <footer className="clicon-footer"><div className="clicon-shell footer-grid"><section><div className="clicon-logo"><img src={logoDark} alt="" /><strong>CLICON</strong></div><small>Customer Supports:</small><b>(629) 555-0129</b><p>4517 Washington Ave.<br />Manchester, Kentucky 39495</p><b>info@kinbo.com</b></section><section><h2>TOP CATEGORY</h2>{['Computer & Laptop','SmartPhone','Headphone','Accessories','Camera & Photo','TV & Homes'].map((item) => <span key={item} className={item === 'Accessories' ? 'footer-selected' : ''}>{item}</span>)}<b className="footer-more">Browse All Product <Icon src={footerArrow} /></b></section><section><h2>QUICK LINKS</h2>{['Shop Product','Shoping Cart','Wishlist','Compare','Track Order','Customer Help','About Us'].map((item) => <span key={item}>{item}</span>)}</section><section><h2>DOWNLOAD APP</h2><div className="store-button"><Icon src={googlePlay} /><span><small>Get it now</small><b>Google Play</b></span></div><div className="store-button"><Icon src={appStore} /><span><small>Get it now</small><b>App Store</b></span></div></section><section><h2>POPULAR TAG</h2><div className="tag-list">{tags.map((tag) => <span key={tag} className={tag === 'Graphics Card' ? 'tag-selected' : ''}>{tag}</span>)}</div></section></div><div className="copyright">Kinbo - eCommerce Template © 2021. Design by Templatecookie</div></footer>
     </div>
   );

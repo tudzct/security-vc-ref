@@ -18,7 +18,7 @@ export class AuthCryptoService {
     return this.digest(`code\0${registrationId}\0${version}\0${code}`);
   }
 
-  digestSubject(domain: 'email' | 'ip' | 'registration', value: string): string {
+  digestSubject(domain: 'email' | 'ip' | 'registration' | 'session' | 'recovery', value: string): string {
     return this.digest(`${domain}\0${value}`);
   }
 

@@ -1,6 +1,6 @@
-import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import { CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 
-export type RateLimitScope = 'VERIFY_REGISTRATION' | 'VERIFY_IP' | 'REGISTER_EMAIL' | 'REGISTER_IP';
+export type RateLimitScope = 'VERIFY_REGISTRATION' | 'VERIFY_IP' | 'REGISTER_EMAIL' | 'REGISTER_IP' | 'LOGIN_EMAIL' | 'LOGIN_IP' | 'RECOVERY_EMAIL' | 'RECOVERY_REQUEST_IP' | 'RECOVERY_TOKEN' | 'RECOVERY_RESET_IP';
 
 @Entity({ name: 'auth_rate_limit_subjects' })
 export class AuthRateLimitSubjectEntity {
