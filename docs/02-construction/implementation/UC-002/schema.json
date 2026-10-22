@@ -1,0 +1,199 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-002",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-02-sign-in.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-002-security-coding-prompt.md",
+  "created_at": "2026-10-19T00:22:38.612+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/auth/login",
+        "GET /api/v1/auth/session"
+      ],
+      "source_rules": [
+        "Create one browser session valid for eight hours.",
+        "Session reads do not renew expiry.",
+        "Only ACTIVE customers with non-null email_verified_at may authenticate.",
+        "No authentication token is returned in JSON.",
+        "A sign-in limit returns HTTP 429 with Retry-After and retryAfterSeconds."
+      ],
+      "existing_schema_inspected": [
+        "customers",
+        "pending_registrations",
+        "auth_rate_limit_subjects",
+        "auth_rate_limit_events",
+        "1792340191000-CreateUc001RegistrationSchema.ts"
+      ],
+      "changes_in_scope": [
+        "Create auth_sessions for server-side eight-hour sessions.",
+        "Extend auth rate-limit scope constraint/type with LOGIN_EMAIL and LOGIN_IP."
+      ],
+      "out_of_scope": [
+        "Registration and verification schema changes",
+        "Password recovery",
+        "Social-provider authentication",
+        "Logout/revocation API",
+        "Dashboard data",
+        "Account-status mutation from throttling"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "AuthSessionEntity.id",
+        "table_column": "auth_sessions.id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL; generated application UUID",
+        "constraint_index": "pk_auth_sessions",
+        "source_rationale": "Stable internal session record identity; never exposed as an authentication credential."
+      },
+      {
+        "entity_property": "AuthSessionEntity.customerId",
+        "table_column": "auth_sessions.customer_id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL",
+        "constraint_index": "fk_auth_sessions_customer; idx_auth_sessions_customer_expires_at",
+        "source_rationale": "Binds the authenticated session to the existing customer account and supports bounded account-session cleanup."
+      },
+      {
+        "entity_property": "AuthSessionEntity.tokenDigest",
+        "table_column": "auth_sessions.token_digest",
+        "mysql_type": "CHAR(64)",
+        "null_default": "NOT NULL; select:false",
+        "constraint_index": "uq_auth_sessions_token_digest",
+        "source_rationale": "Stores only a SHA-256/HMAC-SHA-256 hexadecimal digest of a cryptographically random cookie token; the raw token exists only in the browser cookie."
+      },
+      {
+        "entity_property": "AuthSessionEntity.expiresAt",
+        "table_column": "auth_sessions.expires_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL",
+        "constraint_index": "idx_auth_sessions_expires_at; included in idx_auth_sessions_customer_expires_at",
+        "source_rationale": "Enforces the fixed eight-hour absolute expiry without renewal on reads."
+      },
+      {
+        "entity_property": "AuthSessionEntity.createdAt",
+        "table_column": "auth_sessions.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "source_rationale": "Records session creation time for the eight-hour lifecycle and audit evidence."
+      }
+    ],
+    "existing_schema_changes": [
+      {
+        "table_column": "auth_rate_limit_subjects.scope",
+        "change": "Extend CHECK constraint and TypeScript RateLimitScope union with LOGIN_EMAIL and LOGIN_IP; retain VARCHAR(32), composite primary key, and existing values.",
+        "rationale": "UC-02 requires server-authoritative throttling by normalized email and requester IP without altering account status."
+      },
+      {
+        "table_column": "auth_rate_limit_events.scope",
+        "change": "No column/type change; it inherits the expanded parent scope through the existing composite foreign key.",
+        "rationale": "Reuse the existing serialized, parameterized sliding-window event storage."
+      }
+    ],
+    "rate_limit_policy": {
+      "LOGIN_EMAIL": {
+        "maximum_posts": 5,
+        "window_seconds": 900,
+        "subject": "normalized email"
+      },
+      "LOGIN_IP": {
+        "maximum_posts": 20,
+        "window_seconds": 900,
+        "subject": "requester IP"
+      },
+      "counted_event": "Every POST /api/v1/auth/login attempt is counted before credential acceptance.",
+      "retry_after": "Seconds until the oldest event causing the exceeded limit leaves its 900-second window; emit the same positive integer in Retry-After and retryAfterSeconds."
+    },
+    "relationships": [
+      {
+        "child": "auth_sessions.customer_id",
+        "parent": "customers.id",
+        "cardinality": "many sessions to one customer",
+        "owner_scope": "Session identity is resolved only from the validated cookie; no client-provided customer ID is accepted.",
+        "on_delete": "ON DELETE CASCADE; TypeORM cascade disabled",
+        "rationale": "Deleting a customer must invalidate all sessions; this destructive cascade is part of the explicit approval."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": [
+        "Generate at least 32 random bytes for the raw session token.",
+        "Store only a fixed-length digest in token_digest and mark it select:false by default.",
+        "Never persist or log the raw cookie token."
+      ],
+      "excluded_from_default_orm_selection": [
+        "auth_sessions.token_digest",
+        "customers.password_hash"
+      ],
+      "allowlisted_api_fields": [
+        "user.id",
+        "user.fullName",
+        "user.email",
+        "user.status",
+        "user.emailVerified",
+        "session.expiresAt"
+      ],
+      "retention": [
+        "Expired sessions are rejected unconditionally.",
+        "Expired rows are eligible for bounded opportunistic or periodic deletion; reads never extend expires_at.",
+        "Rate-limit events reuse existing window-based cleanup."
+      ],
+      "logging_restrictions": [
+        "Never log passwords, password hashes, raw session tokens, token digests, cookie headers, or credential payloads."
+      ]
+    },
+    "migration_plan": {
+      "migration_name": "<timestamp>-CreateUc002SessionSchema.ts",
+      "forward_operations": [
+        "Create auth_sessions with the declared primary, unique, foreign-key, and indexes.",
+        "Replace chk_auth_rate_limit_subjects_scope with existing values plus LOGIN_EMAIL and LOGIN_IP."
+      ],
+      "rollback_operations": [
+        "Delete LOGIN_EMAIL/LOGIN_IP rate-limit event and subject rows required by the old constraint.",
+        "Drop auth_sessions, invalidating remaining browser sessions.",
+        "Restore the original auth-rate-limit scope CHECK constraint."
+      ],
+      "data_loss_risk": "Rollback destroys active UC-02 sessions and UC-02 rate-limit history; it requires explicit operator intent.",
+      "deployment_considerations": [
+        "Keep TypeORM synchronize=false.",
+        "Apply migration before serving UC-02 traffic.",
+        "DDL may briefly lock auth_rate_limit_subjects while replacing its CHECK constraint."
+      ]
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC002-01",
+      "decision": "Use server-side opaque sessions with a random browser token and digest-only database storage.",
+      "reason": "Satisfies no-token-in-JSON and inspectable expiry enforcement."
+    },
+    {
+      "id": "SCHEMA-UC002-02",
+      "decision": "Allow multiple concurrent eight-hour sessions per customer.",
+      "reason": "UC-02 does not require single-session replacement or logout semantics."
+    },
+    {
+      "id": "SCHEMA-UC002-03",
+      "decision": "Use ON DELETE CASCADE from customers to auth_sessions with ORM cascade disabled.",
+      "reason": "Prevents orphaned valid sessions after account deletion."
+    },
+    {
+      "id": "SCHEMA-UC002-04",
+      "decision": "Reuse auth_rate_limit_subjects/events and add only LOGIN_EMAIL and LOGIN_IP.",
+      "reason": "Avoids a duplicate limiter schema."
+    },
+    {
+      "id": "BEHAVIOR-UC002-01",
+      "decision": "Count every login POST; allow 5 per normalized email and 20 per requester IP in a 900-second window; calculate retry from the oldest event causing the exceeded limit.",
+      "status": "approved",
+      "reason": "Researcher resolved the missing public throttling policy after reviewing the UC-02 schema Draft."
+    }
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-10-19T00:24:09.744+07:00",
+    "decision_source": "Researcher explicitly approved the presented UC-02 schema and proposed sign-in limit policy in the active workflow.",
+    "approved_draft_checksum": "sha256:df54248208e126c2cd2b3e63327bb6746e75ccc08605077d640509d620981d27"
+  }
+}

@@ -9,7 +9,7 @@ import { SecurityEventLogger } from './security-event-logger.service';
 export interface LimitRequest {
   readonly scope: RateLimitScope;
   readonly subject: string;
-  readonly domain: 'email' | 'ip' | 'registration';
+  readonly domain: 'email' | 'ip' | 'registration' | 'recovery';
   readonly maximum: number;
   readonly windowSeconds: number;
 }
@@ -20,7 +20,8 @@ export class RateLimitService {
 
   async admit(requests: readonly LimitRequest[]): Promise<void> {
     const normalized = requests.map((item) => ({ ...item, subjectHash: this.crypto.digestSubject(item.domain, item.subject) })).sort((a, b) => `${a.scope}:${a.subjectHash}`.localeCompare(`${b.scope}:${b.subjectHash}`));
-    await this.dataSource.transaction('SERIALIZABLE', async (manager) => {
+    const countsRejectedAttempts = normalized.some((item) => item.scope === 'LOGIN_EMAIL' || item.scope === 'LOGIN_IP');
+    const waits = await this.dataSource.transaction('SERIALIZABLE', async (manager) => {
       const now = new Date();
       const waits: number[] = [];
       for (const item of normalized) {
@@ -39,10 +40,12 @@ export class RateLimitService {
       }
       if (waits.length > 0) {
         this.securityEvents.record('AUTH_RATE_LIMIT', 'BLOCKED', 'LIMIT_EXCEEDED');
-        throw authError.rateLimited(Math.max(...waits));
+        if (!countsRejectedAttempts) throw authError.rateLimited(Math.max(...waits));
       }
       await manager.getRepository(AuthRateLimitEventEntity).save(normalized.map((item) => ({ scope: item.scope, subjectHash: item.subjectHash, occurredAt: now })));
+      return waits;
     });
+    if (waits.length > 0) throw authError.loginRateLimited(Math.max(...waits));
   }
 
   private async lockSubject(manager: EntityManager, scope: RateLimitScope, subjectHash: string): Promise<void> {

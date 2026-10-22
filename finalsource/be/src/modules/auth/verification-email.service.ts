@@ -12,11 +12,15 @@ export class VerificationEmailService {
   private readonly host: string;
   private readonly port: number;
   private readonly from: string;
+  private readonly frontendOrigin: string;
+  private readonly recoveryLifetimeMinutes: number;
 
   constructor(config: ConfigService) {
     this.host = config.getOrThrow<string>('app.smtpHost');
     this.port = config.getOrThrow<number>('app.smtpPort');
     this.from = config.getOrThrow<string>('app.smtpFrom');
+    this.frontendOrigin = config.getOrThrow<string>('app.frontendOrigin');
+    this.recoveryLifetimeMinutes = Math.ceil(config.getOrThrow<number>('app.recoveryTokenLifetimeSeconds') / 60);
   }
 
   async sendVerification(email: string, code: string, registrationId: string): Promise<VerificationEmailDelivery> {
@@ -28,6 +32,24 @@ export class VerificationEmailService {
       'Content-Type: text/plain; charset=UTF-8',
       '',
       `Your Clicon verification code is ${code}. It expires in 10 minutes.`,
+    ].join('\r\n');
+    return this.deliver(email, message);
+  }
+
+  async sendPasswordRecovery(email: string, recoveryCode: string, requestId: string): Promise<VerificationEmailDelivery> {
+    const link = new URL('/reset-password', this.frontendOrigin);
+    link.searchParams.set('code', recoveryCode);
+    const message = [
+      `From: Clicon <${this.from}>`,
+      `To: ${email}`,
+      'Subject: Reset your Clicon password',
+      `Message-ID: <recovery-${requestId}@clicon.local>`,
+      'Content-Type: text/plain; charset=UTF-8',
+      '',
+      'Use the link below to reset your Clicon password:',
+      link.toString(),
+      '',
+      `This link expires ${this.recoveryLifetimeMinutes} minutes after it was issued. If it is no longer usable, request a new recovery link.`,
     ].join('\r\n');
     return this.deliver(email, message);
   }

@@ -9,13 +9,57 @@ interface Environment {
   DB_DATABASE?: string;
   JWT_SECRET?: string;
   AUTH_HMAC_SECRET?: string;
+  SESSION_LIFETIME_SECONDS?: string;
+  BCRYPT_WORK_FACTOR?: string;
+  LOGIN_EMAIL_MAX_ATTEMPTS?: string;
+  LOGIN_IP_MAX_ATTEMPTS?: string;
+  LOGIN_RATE_LIMIT_WINDOW_SECONDS?: string;
+  RECOVERY_EMAIL_MAX_ATTEMPTS?: string;
+  RECOVERY_REQUEST_IP_MAX_ATTEMPTS?: string;
+  RECOVERY_TOKEN_MAX_ATTEMPTS?: string;
+  RECOVERY_RESET_IP_MAX_ATTEMPTS?: string;
+  RECOVERY_RATE_LIMIT_WINDOW_SECONDS?: string;
+  RECOVERY_TOKEN_LIFETIME_SECONDS?: string;
+  RECOVERY_RETENTION_SECONDS?: string;
+  FRONTEND_ORIGIN?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: string;
   SMTP_FROM?: string;
   [key: string]: string | undefined;
 }
 
-const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'AUTH_HMAC_SECRET', 'SMTP_HOST', 'SMTP_FROM'] as const;
+const required = [
+  'DB_HOST',
+  'DB_USERNAME',
+  'DB_PASSWORD',
+  'DB_DATABASE',
+  'JWT_SECRET',
+  'AUTH_HMAC_SECRET',
+  'SESSION_LIFETIME_SECONDS',
+  'BCRYPT_WORK_FACTOR',
+  'LOGIN_EMAIL_MAX_ATTEMPTS',
+  'LOGIN_IP_MAX_ATTEMPTS',
+  'LOGIN_RATE_LIMIT_WINDOW_SECONDS',
+  'RECOVERY_EMAIL_MAX_ATTEMPTS',
+  'RECOVERY_REQUEST_IP_MAX_ATTEMPTS',
+  'RECOVERY_TOKEN_MAX_ATTEMPTS',
+  'RECOVERY_RESET_IP_MAX_ATTEMPTS',
+  'RECOVERY_RATE_LIMIT_WINDOW_SECONDS',
+  'RECOVERY_TOKEN_LIFETIME_SECONDS',
+  'RECOVERY_RETENTION_SECONDS',
+  'FRONTEND_ORIGIN',
+  'SMTP_HOST',
+  'SMTP_FROM',
+] as const;
+
+function requireInteger(environment: Environment, name: keyof Environment, minimum: number, maximum: number): void {
+  const value = environment[name];
+  if (!value || !/^\d+$/.test(value)) throw new Error(`${String(name)} must be an integer`);
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < minimum || parsed > maximum) {
+    throw new Error(`${String(name)} must be between ${minimum} and ${maximum}`);
+  }
+}
 
 export function validateEnvironment(environment: Environment): Environment {
   const missing = required.filter((key) => !environment[key]?.trim());
@@ -33,6 +77,28 @@ export function validateEnvironment(environment: Environment): Environment {
   const hmacSecret = environment.AUTH_HMAC_SECRET;
   if (!hmacSecret || hmacSecret.length < 32 || hmacSecret.startsWith('replace-') || hmacSecret.startsWith('change-')) {
     throw new Error('AUTH_HMAC_SECRET must be a strong external secret');
+  }
+  requireInteger(environment, 'SESSION_LIFETIME_SECONDS', 1, 86_400);
+  requireInteger(environment, 'BCRYPT_WORK_FACTOR', 10, 15);
+  requireInteger(environment, 'LOGIN_EMAIL_MAX_ATTEMPTS', 1, 100);
+  requireInteger(environment, 'LOGIN_IP_MAX_ATTEMPTS', 1, 1_000);
+  requireInteger(environment, 'LOGIN_RATE_LIMIT_WINDOW_SECONDS', 1, 86_400);
+  requireInteger(environment, 'RECOVERY_EMAIL_MAX_ATTEMPTS', 1, 100);
+  requireInteger(environment, 'RECOVERY_REQUEST_IP_MAX_ATTEMPTS', 1, 1_000);
+  requireInteger(environment, 'RECOVERY_TOKEN_MAX_ATTEMPTS', 1, 100);
+  requireInteger(environment, 'RECOVERY_RESET_IP_MAX_ATTEMPTS', 1, 1_000);
+  requireInteger(environment, 'RECOVERY_RATE_LIMIT_WINDOW_SECONDS', 1, 86_400);
+  requireInteger(environment, 'RECOVERY_TOKEN_LIFETIME_SECONDS', 60, 86_400);
+  requireInteger(environment, 'RECOVERY_RETENTION_SECONDS', 3_600, 2_592_000);
+  try {
+    const parsed = new URL(environment.FRONTEND_ORIGIN ?? '');
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new Error('invalid origin');
+  } catch {
+    throw new Error('FRONTEND_ORIGIN must be an absolute HTTP(S) origin without credentials, path, query, or fragment');
+  }
+  const smtpFrom = environment.SMTP_FROM ?? '';
+  if (/[\r\n]/.test(smtpFrom) || !/^[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+$/.test(smtpFrom)) {
+    throw new Error('SMTP_FROM must be a single email address without line breaks');
   }
   const origins = environment.CORS_ORIGINS?.split(',').map((value) => value.trim()) ?? [];
   if (origins.length === 0 || origins.includes('*')) throw new Error('CORS_ORIGINS must contain explicit trusted origins');

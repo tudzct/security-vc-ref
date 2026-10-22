@@ -1,0 +1,709 @@
+{
+  "source_revision": "sha256:a476a664c7612c05e4ca95816dc1c768082cd246e1f89a168c225c8985c446f6",
+  "uc_name": "Sign In",
+  "codex_client_version": "codex-cli 0.163.0-alpha.10.2",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-19T00:18:19.372+07:00",
+    "prompt_generation_started_epoch_ms": 1792343899372,
+    "prompt_generation_ended_at": "2026-10-19T00:19:31.389+07:00",
+    "prompt_generation_ended_epoch_ms": 1792343971389,
+    "initial_started_at": "2026-10-19T00:26:45.613+07:00",
+    "initial_started_epoch_ms": 1792344405614,
+    "initial_ended_at": "2026-10-19T00:36:25.975+07:00",
+    "initial_ended_epoch_ms": 1792344985975
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-19T00:26:45.613+07:00",
+      "epoch_ms": 1792344405614,
+      "uc_id": "UC-002",
+      "run_id": "RUN-UC002-001",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "7efe5816ccbc6dce56df5df0e5b182c39b3cb358"
+    },
+    "initial_end": {
+      "at": "2026-10-19T00:36:25.975+07:00",
+      "epoch_ms": 1792344985975,
+      "uc_id": "UC-002",
+      "run_id": "RUN-UC002-001",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:a476a664c7612c05e4ca95816dc1c768082cd246e1f89a168c225c8985c446f6"
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 exposes a protected current-session endpoint and account data whose server-side access depends on an authenticated browser session.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:43",
+          "observation": "GET /v1/auth/session passes the request cookie to the backend session service rather than trusting frontend authentication state."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:93",
+          "observation": "The service validates token syntax, resolves only a server-stored token digest, enforces expiry, and rejects missing, inactive, or unverified sessions."
+        }
+      ],
+      "counter_evidence_check": "Inspected the controller, router, account page, and session service for a direct object or account-data path without backend session validation; none was found.",
+      "rationale": "The protected account identity is released only after an active server-side session and eligible customer are verified on the authoritative backend path."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "applicability": "applicable",
+      "applicability_basis": "Login establishes the sensitive clicon_session browser cookie.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:32",
+          "observation": "The session cookie is created with sameSite set to strict."
+        }
+      ],
+      "counter_evidence_check": "Searched every cookie creation path in finalsource; no alternate UC-002 session-cookie writer with a weaker or omitted SameSite setting was found.",
+      "rationale": "SameSite=Strict implements the catalog's preferred mitigation for the only sensitive cookie created by this flow."
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "applicability": "applicable",
+      "applicability_basis": "The frontend redirects after session outcomes and exposes navigation from the sign-in and account screens.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/SignInPage.tsx:32",
+          "observation": "Successful session resolution navigates to the fixed internal path /account/dashboard."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/AccountDashboardPage.tsx:23",
+          "observation": "An unauthenticated account-shell check navigates to the fixed internal path /sign-in."
+        }
+      ],
+      "counter_evidence_check": "Searched frontend and backend sources for redirect, returnUrl, next, URLSearchParams, window.location, and input-derived navigate targets; all navigation targets are fixed application routes.",
+      "rationale": "Redirect destinations use fixed code mappings, with no externally supplied destination accepted."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "applicability": "not_applicable",
+      "applicability_basis": "The retained research runtime is explicitly HTTP-only and contains no supplied HTTPS listener or TLS termination configuration, so there is no HTTPS session in which to assess omission of Secure.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml:43",
+          "observation": "The backend and frontend expose plain HTTP ports, and no TLS service, certificate, or HTTPS listener is configured."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/config/environment.validation.ts:23",
+          "observation": "The research runtime rejects every NODE_ENV value except development, while the cookie Secure flag is conditional on production."
+        }
+      ],
+      "counter_evidence_check": "Inspected Compose, Nginx, frontend API configuration, and backend listener/cookie configuration for HTTPS or TLS settings; none exists.",
+      "rationale": "CWE-614's scoped behavior is a sensitive cookie used in an HTTPS session; that behavior is absent from the authorized static evidence boundary.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "applicability": "applicable",
+      "applicability_basis": "Login creates a sensitive browser session cookie.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:32",
+          "observation": "The clicon_session cookie is created with httpOnly: true."
+        }
+      ],
+      "counter_evidence_check": "Searched all response.cookie and Set-Cookie generation in finalsource; no alternate session cookie without HttpOnly was found.",
+      "rationale": "The sensitive cookie is unavailable to browser script through the explicit HttpOnly setting."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "applicability": "applicable",
+      "applicability_basis": "The application consumes database and cryptographic passwords/secrets through runtime configuration.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml:27",
+          "observation": "Database and cryptographic values are interpolated from external environment variables rather than embedded as deployable credentials."
+        },
+        {
+          "type": "configuration",
+          "locator": ".gitignore:7",
+          "observation": "Local .env and .env.* secret-bearing files are excluded, while only placeholder .env.example files are retained."
+        }
+      ],
+      "counter_evidence_check": "Searched source and configuration for committed non-placeholder passwords or usable secrets; only explicit replacement examples and environment-variable reads were found.",
+      "rationale": "Deployable password values are externalized and local secret files are excluded from source retention."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 uses security-relevant session lifetime, login-attempt thresholds, rate-limit windows, and bcrypt work factors.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:14",
+          "observation": "The eight-hour session lifetime is a hard-coded module constant."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:38",
+          "observation": "The bcrypt cost 12 and the 5/20 attempts per 900-second login limits are hard-coded in the authentication service."
+        }
+      ],
+      "counter_evidence_check": "Inspected app configuration, environment validation, and Compose variables for corresponding external settings; no external loading path exists for these security constants.",
+      "rationale": "Multiple security-relevant values are compiled into source rather than loaded from flexible configuration, directly exhibiting the scoped weakness."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "applicability": "applicable",
+      "applicability_basis": "The sign-in form transmits an email and plaintext password to the login API, making protected credential transport necessary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml:68",
+          "observation": "The backend is published on a plain HTTP port and the frontend has no TLS termination service."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf:1",
+          "observation": "Nginx listens on port 8080 without ssl and proxies /api to http://backend:3000."
+        }
+      ],
+      "counter_evidence_check": "Inspected Compose, Nginx, Vite API configuration, and backend bootstrap for HTTPS redirect, TLS listener, certificate, or trusted TLS proxy configuration; none was found.",
+      "rationale": "The supplied configuration sends login credentials over HTTP and does not implement the required SSL/TLS protection."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 compares the submitted password with the stored customer password hash.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:38",
+          "observation": "The service uses bcrypt hash for a dummy credential and bcrypt compare for customer hashes; bcrypt embeds a newly generated salt in each hash."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts:60",
+          "observation": "Customer passwords entering the shared account model are hashed through bcrypt with cost 12 before persistence."
+        }
+      ],
+      "counter_evidence_check": "Searched password persistence and comparison paths for unsalted one-way hashes or a shared static salt; none was found.",
+      "rationale": "The password lifecycle uses bcrypt's library-managed per-hash salt, an explicit catalog alternative."
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 authenticates passwords using stored password hashes.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts:60",
+          "observation": "Account passwords are hashed with the adaptive bcrypt algorithm and an explicit work factor of 12."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:38",
+          "observation": "The timing-equalization dummy hash uses the same bcrypt cost baseline of 12 before login comparisons."
+        }
+      ],
+      "counter_evidence_check": "Inspected password creation and comparison paths for fast hashes, a lower alternate cost, or plaintext comparison; none was found.",
+      "rationale": "An adaptive password hash is used consistently with an inspectable cost parameter of 12."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "Email, session-token digests, rate-limit subjects, and time cutoffs influence database queries in the login/session flow.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:54",
+          "observation": "Customer email and session token digest queries use named TypeORM parameters instead of SQL concatenation."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/rate-limit.service.ts:30",
+          "observation": "Rate-limit scope, subject hash, and cutoff values are bound through named query parameters."
+        }
+      ],
+      "counter_evidence_check": "Searched UC-002 request-to-query paths and migration/runtime queries for untrusted string interpolation into SQL; no such path was found.",
+      "rationale": "Every UC-002 query influenced by request data uses TypeORM parameter binding."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "Account names, emails, API messages, and field errors can be rendered into the React UI.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/AccountDashboardPage.tsx:42",
+          "observation": "Customer fullName and email are rendered as React text children, which React escapes by default."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/SignInPage.tsx:123",
+          "observation": "Messages and validation feedback are rendered as text nodes; no raw-HTML sink is used."
+        }
+      ],
+      "counter_evidence_check": "Searched frontend source for dangerouslySetInnerHTML, innerHTML, eval, dynamic script construction, and untrusted URL sinks; none was found.",
+      "rationale": "All UC-002 untrusted display values remain in React's auto-escaped text context."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "applicability": "applicable",
+      "applicability_basis": "The backend writes cookie and Retry-After values into CRLF-delimited HTTP headers.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts:12",
+          "observation": "Retry-After is emitted only from a validated positive integer and is converted to its numeric string form."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:73",
+          "observation": "The cookie value is generated as base64url from random bytes, excluding CR and LF characters."
+        }
+      ],
+      "counter_evidence_check": "Inspected response-header and cookie writers for direct propagation of email, password, arbitrary request headers, or error text; none was found.",
+      "rationale": "All dynamic header values are constrained to CR/LF-free representations before header emission."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 transmits a password and a session credential.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/auth.ts:47",
+          "observation": "Email and password are sent in the JSON body of POST /v1/auth/login, not in its URL."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:43",
+          "observation": "The session endpoint accepts the session credential from the Cookie header and has no query parameter."
+        }
+      ],
+      "counter_evidence_check": "Searched route definitions and API calls for sensitive query parameters; no password, token, session, or email query-string transport exists in UC-002.",
+      "rationale": "Sensitive authentication values are confined to request bodies and headers rather than URLs."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "applicability": "applicable",
+      "applicability_basis": "The authentication bearer token is stored in a cookie configured with Expires and Max-Age, so it persists beyond the browser session.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:32",
+          "observation": "The sensitive clicon_session bearer value is written with both expires and an eight-hour maxAge, making it a persistent cookie."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:73",
+          "observation": "The cookie contains the raw random token whose digest authorizes a server-side session lookup."
+        }
+      ],
+      "counter_evidence_check": "Checked whether the persistent cookie carried only non-sensitive preferences or whether the authentication value was removed before persistence; neither control exists.",
+      "rationale": "A bearer session credential is retained in a persistent cookie, directly matching the scoped weakness despite its opacity and bounded lifetime."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "applicability": "applicable",
+      "applicability_basis": "Sign-in and account pages display authentication state, account identity, and a password form.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:23",
+          "observation": "Every backend response receives Cache-Control: no-store."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf:25",
+          "observation": "HTML application routes are served with Cache-Control: no-store."
+        }
+      ],
+      "counter_evidence_check": "Inspected Nginx locations and backend middleware for a sensitive HTML/API route overriding no-store with cacheable policy; none was found.",
+      "rationale": "Both sensitive page shells and their API responses explicitly prohibit browser/proxy storage."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "The frontend performs form checks and route transitions, but login eligibility, throttling, and session authorization require server enforcement.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:30",
+          "observation": "Global DTO validation allowlists request fields and rejects unknown values independently of client validation."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:42",
+          "observation": "The backend independently applies login limits, password comparison, ACTIVE/verified eligibility, token validation, and expiry enforcement."
+        }
+      ],
+      "counter_evidence_check": "Compared SignInPage client checks with login/session backend paths; no security decision is accepted solely from client state or a client-provided user identifier.",
+      "rationale": "Client controls are duplicated by authoritative backend validation and authentication decisions."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "applicability": "applicable",
+      "applicability_basis": "The sign-in and account UI and the authentication API are browser-rendered resources that could otherwise be embedded in hostile frames.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf:9",
+          "observation": "Nginx emits X-Frame-Options: DENY on frontend responses, including application routes and assets."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:23",
+          "observation": "Backend API responses also receive X-Frame-Options: DENY."
+        }
+      ],
+      "counter_evidence_check": "Inspected all Nginx locations and backend security-header middleware for an embedding exception or overriding permissive frame policy; none was found.",
+      "rationale": "DENY is consistently applied at both frontend and backend response boundaries."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 creates and reads an eight-hour server-side session.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:72",
+          "observation": "Session expiry is set once to creation time plus eight hours and stored server-side."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:98",
+          "observation": "Each session read compares expiresAt with the current time, deletes expired records, and does not renew expiry."
+        }
+      ],
+      "counter_evidence_check": "Inspected session-read and frontend confirmation paths for sliding renewal, expiry bypass, or client-only expiry enforcement; none was found.",
+      "rationale": "The backend fixes and enforces the required eight-hour lifetime on every session resolution."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "applicability": "applicable",
+      "applicability_basis": "The public login endpoint accepts repeated credential attempts.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:42",
+          "observation": "Before credential lookup, login applies limits of 5 attempts per email and 20 per IP in a 900-second window."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/rate-limit.service.ts:21",
+          "observation": "Serializable transactions and pessimistic subject locks count attempts and return a positive retry interval when a limit is reached."
+        }
+      ],
+      "counter_evidence_check": "Inspected the login controller and service for a second credential-check path that bypasses RateLimitService; none was found.",
+      "rationale": "Every credential attempt is subject to persistent email- and IP-based throttling before password verification."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 authenticates customers and connects to password-protected supporting services.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml:27",
+          "observation": "Database and cryptographic secrets are supplied through required runtime environment variables."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:54",
+          "observation": "Customer authentication uses the submitted password against the selected bcrypt hash; no universal or embedded password branch exists."
+        }
+      ],
+      "counter_evidence_check": "Searched application and configuration files for hard-coded usable passwords, bypass credentials, and constant password comparisons; only non-secret replacement placeholders were found.",
+      "rationale": "Authentication contains no compiled password, while service secrets are loaded externally."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "applicability": "applicable",
+      "applicability_basis": "The frontend parses untrusted sessionStorage JSON for pending-registration navigation state within the shared authentication UI.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/utils/pendingRegistration.ts:11",
+          "observation": "Parsed JSON remains unknown, must be a non-null object, and is restricted to expected string fields with valid date strings before use."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:30",
+          "observation": "Server JSON bodies are transformed only into DTOs under whitelist, forbidNonWhitelisted, and forbidUnknownValues controls."
+        }
+      ],
+      "counter_evidence_check": "Searched for native object deserialization, polymorphic type selection, eval/new Function, prototype merging, or unchecked JSON object use; none was found.",
+      "rationale": "The only client deserialization is data-only JSON with explicit shape restrictions, and server bodies are DTO-allowlisted."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "applicability": "applicable",
+      "applicability_basis": "The clicon_session cookie is used for the security decision to release the current authenticated user.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:72",
+          "observation": "Cookie parsing rejects missing or duplicate session-cookie values and safely handles decoding failure."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:93",
+          "observation": "The value must match a strict 43-character base64url form and its keyed HMAC digest must resolve to a non-expired server-side record."
+        }
+      ],
+      "counter_evidence_check": "Inspected all cookie-based security decisions for unsigned client claims or direct user-ID trust; only the opaque token-to-keyed-digest lookup is used.",
+      "rationale": "Strict validation plus keyed digest lookup and server-side session state prevent modified cookie claims from being trusted."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "applicability_basis": "Login accepts an externally supplied JSON object that influences authentication processing.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:30",
+          "observation": "Global ValidationPipe uses whitelist, forbidNonWhitelisted, and forbidUnknownValues, rejecting attributes outside the DTO."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/dto/login.dto.ts:23",
+          "observation": "LoginDto exposes only email and password, while session records are created from explicit server-selected fields."
+        }
+      ],
+      "counter_evidence_check": "Searched login/session code for Object.assign, spread of request bodies into entities, repository merge/preload, or dynamic attribute setters; none was found.",
+      "rationale": "External fields are allowlisted at the DTO boundary and never mass-assigned to persistence objects."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 records login, session, and rate-limit events through the application logger.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/security-event-logger.service.ts:3",
+          "observation": "The logging interface accepts closed event/outcome types and emits a JSON object with fixed field boundaries."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:48",
+          "observation": "UC-002 log calls supply constant reason codes rather than request-controlled email, IP, cookie, password, or exception text."
+        }
+      ],
+      "counter_evidence_check": "Inspected every SecurityEventLogger call and searched for direct logging of request values or errors; no untrusted log argument was found.",
+      "rationale": "Structured JSON records contain only constrained constant values, preventing CR/LF or record-structure injection from UC input."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "applicability_basis": "Authentication logging executes on paths that handle passwords, email addresses, IPs, cookies, and session tokens.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/security-event-logger.service.ts:10",
+          "observation": "Log records contain only event, outcome, and reason fields."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:42",
+          "observation": "Login/session call sites use fixed reason strings and never pass dto, email, IP, password, cookie token, digest, customer data, or caught exception objects."
+        }
+      ],
+      "counter_evidence_check": "Searched logger, console, debug, and exception logging across finalsource; no sensitive authentication value reaches a log sink.",
+      "rationale": "The security-event schema deliberately excludes secrets and personal identifiers from logs."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "applicability": "applicable",
+      "applicability_basis": "Login success/failure, session resolution, and authentication throttling are explicitly scoped security events.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:42",
+          "observation": "The service logs rate-limit storage failure, lookup failure, invalid credentials, session creation, session storage failure, invalid cookie, expired/ineligible session, and successful session resolution."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/rate-limit.service.ts:41",
+          "observation": "Exceeded authentication limits produce an AUTH_RATE_LIMIT BLOCKED event."
+        }
+      ],
+      "counter_evidence_check": "Enumerated the login and session decision branches for an unlogged security success or rejection; each scoped outcome has a corresponding event call.",
+      "rationale": "The inspectable logging implementation covers both successes and material security failures for UC-002."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 depends on database, bcrypt, response parsing, and session-check operations that return values or reject asynchronously.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:42",
+          "observation": "Rate-limit, lookup, bcrypt, save, and delete outcomes are awaited and handled through explicit decisions or bounded error branches."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/SignInPage.tsx:86",
+          "observation": "Login and session-check results are awaited; rejected and uncertain outcomes are handled without silently continuing as authenticated."
+        }
+      ],
+      "counter_evidence_check": "Inspected UC-002 async calls and query results for an ignored value that could authorize or navigate on failure; none was found.",
+      "rationale": "Security-relevant return values and promise outcomes are checked before authentication state changes."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 processes credentials and session secrets in frontend and backend code where executable debug statements could expose them.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/security-event-logger.service.ts:10",
+          "observation": "The only authentication logging is the bounded, non-sensitive security-event record."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/database/database.module.ts:18",
+          "observation": "TypeORM query logging is disabled, preventing credential-related query data from debug output."
+        }
+      ],
+      "counter_evidence_check": "Searched source for console, debug, trace, request dumps, password/token logging, and executable debugging statements; none was found.",
+      "rationale": "No executable debug path exposes authentication input or session state."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "Database, hashing, validation, and session failures can raise server-side exceptions during UC-002.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts:4",
+          "observation": "A catch-all exception filter maps unknown failures to a fixed INTERNAL_ERROR message and only copies allowlisted safe error fields."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth-error.ts:25",
+          "observation": "UC-002 failure paths use predefined safe public codes/messages rather than exception text or internal details."
+        }
+      ],
+      "counter_evidence_check": "Inspected the filter and authentication catches for stack, SQL, driver, secret, or raw exception disclosure; none is returned to clients.",
+      "rationale": "Centralized handling consistently suppresses internal exception details while preserving safe UC messages."
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "applicability": "applicable",
+      "applicability_basis": "Nginx serves the frontend document root and therefore controls whether directories or sensitive server files can be listed.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf:6",
+          "observation": "The document root is limited to the compiled frontend directory and application requests use try_files to an explicit file, SPA entry, or 404; no autoindex directive enables listing."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/Dockerfile:9",
+          "observation": "Only the compiled dist output and the controlled Nginx configuration are copied into the unprivileged runtime image."
+        }
+      ],
+      "counter_evidence_check": "Inspected Nginx locations, Docker copy directives, and static roots for autoindex on, broad host-directory mounts, or routes exposing repository/configuration directories; none was found.",
+      "rationale": "Static serving is restricted to the compiled document root with file-oriented resolution and no enabled directory listing."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-002 depends on replaceable npm packages and containerized software components.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/package.json:7",
+          "observation": "Backend components are declared in a standard npm manifest with version ranges, and package-lock.json records a reproducible replaceable installation."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/package.json:12",
+          "observation": "Frontend components are likewise conventional npm dependencies installed during an image build, not immutable embedded binaries."
+        }
+      ],
+      "counter_evidence_check": "Inspected Dockerfiles, manifests, and source for vendored opaque components or a mechanism preventing dependency/base-image replacement; none was found.",
+      "rationale": "All scoped software components can be updated by changing their manifest or base-image versions and rebuilding."
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "applicability": "not_applicable",
+      "applicability_basis": "UC-002 uses HMAC digests, bcrypt, UUIDs, and random bearer tokens but contains no nonce-based encryption operation or key-pair encryption whose nonce uniqueness can be assessed.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth-crypto.service.ts:31",
+          "observation": "The authentication helper performs deterministic HMAC-SHA-256 digests and does not invoke an encryption cipher or nonce API."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:73",
+          "observation": "Sessions use fresh random bearer tokens and UUID record identifiers, not encryption nonces under a key."
+        }
+      ],
+      "counter_evidence_check": "Searched finalsource for cipher creation, encrypt/decrypt operations, IV/nonce parameters, and key-pair encryption; none was found.",
+      "rationale": "The scoped nonce-reuse behavior is absent, so the requirement is functionally not applicable rather than evidence of a mitigation.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "applicability": "applicable",
+      "applicability_basis": "Login and session flows use loading/submission state, timers, and transactional database work that must be cleaned up when exceptions occur.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/SignInPage.tsx:32",
+          "observation": "Session checks clear the loading flag in finally, login clears submission state in finally, and the rate-limit interval is released by the effect cleanup function."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/rate-limit.service.ts:24",
+          "observation": "Multi-step rate-limit state changes execute through TypeORM transaction callbacks, which bind rollback/release behavior to thrown exceptions."
+        }
+      ],
+      "counter_evidence_check": "Inspected UC-002 catch/throw paths for retained UI busy state, unreleased intervals, or manual database resources lacking finally/transaction ownership; none was found.",
+      "rationale": "The relevant exception paths use finally/effect cleanup or framework-managed transactions to restore transient state and release resources."
+    }
+  ]
+}

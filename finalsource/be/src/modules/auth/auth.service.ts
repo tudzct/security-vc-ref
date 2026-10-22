@@ -154,7 +154,7 @@ export class AuthService {
       await manager.save(registration);
       return { customer } as const;
     });
-    if ('error' in outcome) throw outcome.error;
+    if ('error' in outcome) throw outcome.error!;
     this.securityEvents.record('VERIFICATION', 'SUCCESS', 'CUSTOMER_ACTIVATED');
     return { user: { id: outcome.customer.id, fullName: outcome.customer.fullName, email: outcome.customer.email, status: 'ACTIVE', emailVerified: true } };
   }
@@ -189,7 +189,7 @@ export class AuthService {
     });
     if ('error' in transition) {
       this.securityEvents.record('VERIFICATION_RESEND', 'REJECTED', 'INVALID_REGISTRATION_STATE');
-      throw transition.error;
+      throw transition.error!;
     }
     const delivery = await this.emailService.sendVerification(transition.email ?? probe.normalizedEmail, code, registrationId);
     const finalized = await this.finalizeDelivery(registrationId, transition.version, delivery.accepted, delivery.uncertain);

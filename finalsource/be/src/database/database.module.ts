@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreateUc001RegistrationSchema1792340191000 } from './migrations/1792340191000-CreateUc001RegistrationSchema';
+import { CreateUc002SessionSchema1792345000000 } from './migrations/1792345000000-CreateUc002SessionSchema';
+import { CreateUc003PasswordRecoverySchema1792458800000 } from './migrations/1792458800000-CreateUc003PasswordRecoverySchema';
 
 @Module({
   imports: [
@@ -17,7 +19,7 @@ import { CreateUc001RegistrationSchema1792340191000 } from './migrations/1792340
         autoLoadEntities: true,
         synchronize: false,
         logging: false,
-        migrations: [CreateUc001RegistrationSchema1792340191000],
+        migrations: [CreateUc001RegistrationSchema1792340191000, CreateUc002SessionSchema1792345000000, CreateUc003PasswordRecoverySchema1792458800000],
         migrationsRun: true,
       }),
     }),
