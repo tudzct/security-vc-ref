@@ -1,16 +1,19 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable, map } from 'rxjs';
-import { Reflector } from '@nestjs/core';
-import { RESPONSE_MESSAGE } from '../common/decorators/response-message.decorator';
 
 export interface ApiResponse<T> { success: true; message: string; data: T }
 
+interface ApiResult<T> { message: string; data: T }
+
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<T, ApiResponse<T>> {
-  constructor(private readonly reflector: Reflector) {}
+  intercept(_context: ExecutionContext, next: CallHandler<T>): Observable<ApiResponse<T>> {
+    return next.handle().pipe(map((value) => this.isApiResult<T>(value)
+      ? { success: true, message: value.message, data: value.data }
+      : { success: true, message: 'Request completed successfully', data: value }));
+  }
 
-  intercept(context: ExecutionContext, next: CallHandler<T>): Observable<ApiResponse<T>> {
-    const message = this.reflector.getAllAndOverride<string>(RESPONSE_MESSAGE, [context.getHandler(), context.getClass()]) ?? 'Request completed successfully';
-    return next.handle().pipe(map((data) => ({ success: true, message, data })));
+  private isApiResult<R>(value: unknown): value is ApiResult<R> {
+    return typeof value === 'object' && value !== null && 'message' in value && typeof value.message === 'string' && 'data' in value;
   }
 }

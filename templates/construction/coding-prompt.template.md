@@ -110,7 +110,7 @@ Generate this section with `.codex/skills/gen-security-coding-resource/scripts/r
 
 **MITRE Potential Mitigations in implementable phases:** `[every potential_mitigations entry with prompt_e_included=true, phases plus verbatim text]`
 
-Prompt E is limited to the frozen A01–A10 CWE records selected from the canonical JSON and ends with the MITRE copyright/license line emitted by the renderer. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Implement the preferred mitigation or an equivalent listed alternative for every relevant path of the scoped behavior; never invent a behavior merely to make a CWE applicable. Prompts A-D remain the TechnicalReport-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
+Prompt E is limited to the frozen A01–A10 CWE records selected from the canonical JSON and ends with the MITRE copyright/license line emitted by the renderer. The only derived field is Requirement ID, mechanically formed from UC ID and SEC ID. Implement the preferred mitigation or an equivalent listed alternative for every relevant path of the scoped behavior; never invent a behavior merely to make a CWE applicable. Prompts A-D remain the immutable-UC-derived functional baseline and MUST implement Prompt E without weakening, duplicating or inventing controls. If a catalog requirement conflicts with that approved functional/API baseline, stop and request a decision. Do not generate a Business Requirements or Business Rules Compliance prompt.
 
 ## Prompt F: Implementation Context
 
@@ -127,10 +127,10 @@ External source provenance: `[Google spreadsheet ID/tab/gid/range/retrieval time
 
 Priority:
 
-1. Approved TechnicalReport-derived use-case behavior, HTTP status, business fields and safe messages, automatically mapped to the project-wide response envelopes
+1. Approved immutable-UC-derived use-case behavior, HTTP status, business fields and safe messages, automatically mapped to the project-wide response envelopes
 2. Prompt E Security Requirements
 3. Project rules and database schema
 4. Figma design
 5. Existing source-code conventions
 
-Generate source code only. Do not create or run functional tests or test cases. Preserve the TechnicalReport-derived behavior, do not introduce new behavior, and do not modify unrelated files. Capture generation/repair telemetry through `$audit-generation-metrics`, finish the repair loop, and record the frozen final source hash.
+Generate source code only. Do not create or run functional tests or test cases. Preserve the immutable-UC-derived behavior, do not introduce new behavior, and do not modify unrelated files. Capture generation/repair telemetry through `$audit-generation-metrics`, finish the repair loop, and record the frozen final source hash.

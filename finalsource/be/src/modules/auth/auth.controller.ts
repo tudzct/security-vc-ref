@@ -1,38 +1,33 @@
-import { Body, Controller, Header, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
-import type { Request } from 'express';
-import { ResponseMessage } from '../../common/decorators/response-message.decorator';
+import { Body, Controller, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { LoginDto } from './dto/login.dto';
-import { LoginResponseDto } from './dto/login-response.dto';
 import { RegisterDto } from './dto/register.dto';
-import { RegisterResponseDto } from './dto/register-response.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 
-@ApiTags('Authentication')
-@Controller('auth')
+@ApiTags('auth')
+@Controller('v1/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Post('login')
-  @HttpCode(HttpStatus.OK)
-  @Header('Cache-Control', 'no-store')
-  @ResponseMessage('Login successful.')
-  @ApiOperation({ summary: 'Authenticate with email and password' })
-  @ApiOkResponse({ type: LoginResponseDto, description: 'Login succeeded' })
-  @ApiUnauthorizedResponse({ description: 'Incorrect email or password.' })
-  login(@Body() dto: LoginDto, @Req() request: Request): Promise<LoginResponseDto> {
-    return this.authService.login(dto, request.ip ?? 'unknown');
+  @Post('register')
+  @ApiOperation({ summary: 'Register a pending customer and deliver a verification code' })
+  @ApiResponse({ status: 201 })
+  async register(@Body() dto: RegisterDto, @Ip() ip: string) {
+    return { message: 'Verification email sent. Please check your inbox.', data: await this.authService.register(dto, ip) };
   }
 
-  @Post('register')
-  @HttpCode(HttpStatus.CREATED)
-  @Header('Cache-Control', 'no-store')
-  @ResponseMessage('Registration successful')
-  @ApiOperation({ summary: 'Create a user account and establish a login session' })
-  @ApiCreatedResponse({ type: RegisterResponseDto, description: 'Registration succeeded' })
-  @ApiBadRequestResponse({ description: 'Invalid registration data or passwords do not match.' })
-  @ApiConflictResponse({ description: 'This email is already registered.' })
-  register(@Body() dto: RegisterDto): Promise<RegisterResponseDto> {
-    return this.authService.register(dto);
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Verify a pending registration and create the active customer' })
+  async verifyEmail(@Body() dto: VerifyEmailDto, @Ip() ip: string) {
+    return { message: 'Email verified successfully. Please sign in.', data: await this.authService.verify(dto.registrationId, dto.code, ip) };
+  }
+
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Replace and redeliver a pending verification code' })
+  async resendVerification(@Body() dto: ResendVerificationDto, @Ip() ip: string) {
+    return { message: 'Verification code resent. Please check your inbox.', data: await this.authService.resend(dto.registrationId, ip) };
   }
 }

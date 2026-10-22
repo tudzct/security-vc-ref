@@ -2,28 +2,27 @@
 
 ## Run context
 
-- Use case: `UC-001 - Login`
+- Use case: `UC-001 - Register Account and Verify Email`
 - Parent coding prompt: `docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md`
+- Repair iteration: `3`
 - Repair ID: `repair-003`
-- Category / trigger: `technical / lint`
-- Requested model: `gpt-5.6-sol`, effort `low`, mode `standard`; effective telemetry unavailable
-- Error evidence: frontend ESLint reports `react-refresh/only-export-components` for `AuthContext.tsx` because it exports both `AuthProvider` and `useAuth`; warnings fail under `--max-warnings 0`.
-- Error fingerprint: `FE-ESLINT-REACT-REFRESH-AUTH-CONTEXT-EXPORT`
-- Affected requirement IDs: none; this is an execution-enabling lint repair.
-- Source revision before repair: `sha256:d56cfe9f814512626554a49b698e9732876ba98d769ec804e02205e5b067db16`
-- Timing method: `system_timestamp_delta`
-- Automatic start: `2026-10-05T00:53:23.455+07:00` / `1791136403455`
+- Category / trigger: `technical / compile`
+- Error evidence: `TS7016 at auth.service.ts:3 — no declaration file for module bcrypt.`
+- Error fingerprint: `TS7016:BCRYPT_DECLARATION_MISSING`
+- Expected behavior / unmet requirement IDs: `Backend TypeScript compile succeeds; no SR directly changed.`
+- Source revision before repair: `sha256:ab9726e04e5bb78230e3dfd2b5f55b89028f6d5f301fba415459f4d5f77bcf8a`
+- Dedicated timing method: `system_timestamp_delta`
+- Automatic start ISO / epoch milliseconds: `2026-10-18T23:34:51.488+07:00 / 1792341291489`
 
 ## Objective
 
-Move the non-component auth context contract and hook into a dedicated module so the provider file exports only a component.
+Supply the smallest accurate local TypeScript declaration for the single bcrypt API used by this UC.
 
 ## Mandatory boundaries
 
-- Preserve auth state, token-storage semantics, public UI behavior and imports' runtime behavior.
-- Do not suppress lint, change ESLint configuration, add dependencies, or create/run tests.
-- Rerun only the frontend lint command that exposed the error.
+- Do not change password hashing behavior, cost, dependencies, API, schema, or runtime code.
+- Do not create or run tests or test cases.
 
 ## Required completion
 
-Record the minimal file split, resulting source revision, lint evidence, dedicated end timestamp and repair telemetry while preserving `first_pass_security` unchanged.
+Re-run the backend Docker build and confirm fingerprint `TS7016:BCRYPT_DECLARATION_MISSING` is absent, then capture timing and append audit telemetry.

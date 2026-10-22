@@ -1,32 +1,20 @@
 import { Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthController } from './auth.controller';
+import { AuthCryptoService } from './auth-crypto.service';
 import { AuthService } from './auth.service';
-import { User } from './entities/user.entity';
-import { LoginAttemptTracker } from './login-attempt-tracker.service';
-import { JwtStrategy } from './jwt.strategy';
-import { JwtAuthGuard } from './jwt-auth.guard';
+import { AuthRateLimitEventEntity } from './entities/auth-rate-limit-event.entity';
+import { AuthRateLimitSubjectEntity } from './entities/auth-rate-limit-subject.entity';
+import { CustomerEntity } from './entities/customer.entity';
+import { PendingRegistrationEntity } from './entities/pending-registration.entity';
+import { RateLimitService } from './rate-limit.service';
+import { RegistrationCleanupService } from './registration-cleanup.service';
+import { SecurityEventLogger } from './security-event-logger.service';
+import { VerificationEmailService } from './verification-email.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([User]),
-    JwtModule.registerAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.getOrThrow<string>('app.jwt.secret'),
-        signOptions: {
-          algorithm: 'HS256',
-          expiresIn: config.getOrThrow<number>('app.jwt.expiresInSeconds'),
-          issuer: config.getOrThrow<string>('app.jwt.issuer'),
-          audience: config.getOrThrow<string>('app.jwt.audience'),
-        },
-      }),
-    }),
-  ],
+  imports: [TypeOrmModule.forFeature([CustomerEntity, PendingRegistrationEntity, AuthRateLimitSubjectEntity, AuthRateLimitEventEntity])],
   controllers: [AuthController],
-  providers: [AuthService, LoginAttemptTracker, JwtStrategy, JwtAuthGuard],
-  exports: [JwtAuthGuard],
+  providers: [AuthService, AuthCryptoService, RateLimitService, VerificationEmailService, RegistrationCleanupService, SecurityEventLogger],
 })
 export class AuthModule {}

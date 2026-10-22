@@ -2,28 +2,30 @@
 
 ## Run context
 
-- Use case: `UC-001 - Login`
+- Use case: `UC-001 - Register Account and Verify Email`
 - Parent coding prompt: `docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md`
-- Repair ID: `repair-001`
-- Category / trigger: `technical / compile`
-- Requested model: `gpt-5.6-sol`, effort `low`, mode `standard`; effective telemetry unavailable
-- Error evidence: backend `nest build` reports `TS2554` at `src/main.ts:28`: `ResponseInterceptor` requires a `Reflector` constructor argument.
-- Error fingerprint: `BE-TS2554-RESPONSE-INTERCEPTOR-REFLECTOR`
-- Affected requirement IDs: none; this is an execution-enabling compile repair.
-- Source revision before repair: `sha256:8db36d88474b3a248eee90de2e179dad1df329c031a55dc110462eb322d727a2`
-- Timing method: `system_timestamp_delta`
-- Automatic start: `2026-10-05T00:51:09.291+07:00` / `1791136269291`
+- Repair iteration: `1`
+- Repair ID and sub-prompt path: `repair-001 / docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md`
+- Category / trigger: `security / security_review`
+- Repair model requested/effective ID, snapshot, reasoning effort/mode: `gpt-5.6-sol / unavailable / unavailable / medium / standard`
+- Error source: `security review`
+- Error evidence: `SEC-A06-03 is unmet: finalsource/fe/nginx.conf and finalsource/be/src/main.ts do not emit a no-store policy for sensitive form pages and auth API responses.`
+- Error fingerprint: `SEC-A06-03:SENSITIVE_AUTH_RESPONSES_MISSING_NO_STORE`
+- Expected behavior / unmet requirement IDs: `SR-UC-001-A06-03`
+- Source revision before repair: `sha256:d9f8a40d30455d7f8ea5393661e1d50b090f5f1dd06c01910aa0e5a0c2aacdbe`
+- Dedicated timing method: `system_timestamp_delta`
+- Automatic start ISO / epoch milliseconds: `2026-10-18T23:27:25.992+07:00 / 1792340845992`
 
 ## Objective
 
-Fix only the evidenced constructor-injection compile error by supplying the application-managed `Reflector` when registering the existing global response interceptor.
+Add an explicit `Cache-Control: no-store` policy to browser-facing application documents and backend responses without changing API payloads, routes, business rules, or static fingerprinted asset caching.
 
 ## Mandatory boundaries
 
-- Do not change the approved response envelope/message behavior, public API, schema, authentication policy, Prompt E controls, or unrelated source.
-- Do not add dependencies, endpoints, entities, tests, or test cases.
-- Rerun only the backend build that exposed this error; later unrelated diagnostics remain separate repairs.
+- Change only the response cache policy in the frontend Nginx configuration and backend response middleware.
+- Preserve immutable asset caching, API contracts, response bodies, validation and authorization behavior.
+- Do not create or run tests or test cases.
 
 ## Required completion
 
-Record the minimal source change, resulting source revision, backend build evidence, dedicated end timestamp, and repair telemetry in the canonical run JSON while preserving `first_pass_security` unchanged.
+Inspect the edited configuration/source, confirm sensitive application/API responses are marked `no-store`, capture the resulting source revision and automatic end timestamp, then update the canonical run audit while preserving the frozen first-pass snapshot.

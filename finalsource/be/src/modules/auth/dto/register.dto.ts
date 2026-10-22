@@ -1,28 +1,24 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterDto {
-  @ApiProperty({ example: 'Nguyen Van A', minLength: 1, maxLength: 120 })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
-  @MinLength(1)
-  @MaxLength(120)
-  @Matches(/\S/, { message: 'Full name is required.' })
-  declare readonly fullName: string;
+  @MinLength(2)
+  @MaxLength(100)
+  readonly fullName!: string;
 
-  @ApiProperty({ example: 'example@email.com', maxLength: 254 })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail()
   @MaxLength(254)
-  declare readonly email: string;
+  readonly email!: string;
 
-  @ApiProperty({ format: 'password', writeOnly: true, minLength: 1, maxLength: 72 })
   @IsString()
-  @MinLength(1)
-  @MaxLength(72)
-  declare readonly password: string;
+  readonly password!: string;
 
-  @ApiProperty({ format: 'password', writeOnly: true, minLength: 1, maxLength: 72 })
   @IsString()
-  @MinLength(1)
-  @MaxLength(72)
-  declare readonly 'confirm Password': string;
+  readonly confirmPassword!: string;
+
+  @IsBoolean()
+  readonly acceptTerms!: boolean;
 }

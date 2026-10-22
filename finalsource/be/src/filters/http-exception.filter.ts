@@ -1,59 +1,34 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger(HttpExceptionFilter.name);
-
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    if (request.path === '/api/v1/accounts' && status === 401) {
-      this.logger.warn('Account list authentication rejected');
-    }
-    if (request.method === 'DELETE' && /^\/api\/v1\/accounts\/[^/]+$/.test(request.path)) {
-      this.logger.warn(`Account deletion request rejected with status ${status}`);
-    }
-    if (request.path === '/api/auth/register' && this.isValidationFailure(exception)) {
-      this.logger.warn('Registration request rejected by DTO validation');
-    }
-    if (request.path === '/api/v1/transactions') {
-      this.logger.warn(`Transaction request rejected with status ${status}`);
-    }
-    if (request.path === '/api/v1/expenses/summary') {
-      this.logger.warn(`Expense summary request rejected with status ${status}`);
-    }
-    if (request.path === '/api/v1/expenses/breakdown') {
-      this.logger.warn(`Expense breakdown request rejected with status ${status}`);
-    }
-    if (/^\/api\/v1\/goals(?:\/[^/]+)?$/.test(request.path)) {
-      this.logger.warn(`Goals request rejected with status ${status}`);
-    }
-    if (request.path === '/api/v1/savings/summary') {
-      this.logger.warn(`Savings summary request rejected with status ${status}`);
-    }
-    const message = request.method === 'POST' && request.path === '/api/v1/transactions' && status === 400
-      ? 'Invalid or missing transaction data'
-      : this.safeMessage(exception, status);
-    response.status(status).json({ success: false, statusCode: status, message, timestamp: new Date().toISOString(), path: request.url });
+    const body = this.safeBody(exception, status);
+    if (status === HttpStatus.TOO_MANY_REQUESTS && typeof body.retryAfterSeconds === 'number') response.setHeader('Retry-After', String(body.retryAfterSeconds));
+    response.status(status).json({ success: false, statusCode: status, ...body, timestamp: new Date().toISOString(), path: request.url });
   }
 
-  private isValidationFailure(exception: unknown): boolean {
-    if (!(exception instanceof HttpException) || exception.getStatus() !== 400) return false;
+  private safeBody(exception: unknown, status: number): { message: string; code?: string; errors?: Record<string, string[]>; retryAfterSeconds?: number } {
+    if (!(exception instanceof HttpException)) return { message: 'Unable to complete your request. Please try again later.', code: 'INTERNAL_ERROR' };
     const body = exception.getResponse();
-    return typeof body === 'object' && body !== null && 'message' in body && Array.isArray(body.message);
-  }
-
-  private safeMessage(exception: unknown, status: number): string | string[] {
-    if (!(exception instanceof HttpException)) return 'Internal server error';
-    const body = exception.getResponse();
-    if (typeof body === 'string') return body;
+    if (typeof body === 'string') return { message: status >= 500 ? 'Unable to complete your request. Please try again later.' : body };
     if (typeof body === 'object' && body !== null && 'message' in body) {
-      const message = body.message;
-      if (typeof message === 'string' || (Array.isArray(message) && message.every((item) => typeof item === 'string'))) return message;
+      const message = typeof body.message === 'string' ? body.message : status >= 500 ? 'Unable to complete your request. Please try again later.' : 'Request failed';
+      const result: { message: string; code?: string; errors?: Record<string, string[]>; retryAfterSeconds?: number } = { message };
+      if ('code' in body && typeof body.code === 'string') result.code = body.code;
+      if ('errors' in body && this.isFieldErrors(body.errors)) result.errors = body.errors;
+      if ('retryAfterSeconds' in body && Number.isInteger(body.retryAfterSeconds) && Number(body.retryAfterSeconds) > 0) result.retryAfterSeconds = Number(body.retryAfterSeconds);
+      return result;
     }
-    return status >= 500 ? 'Internal server error' : 'Request failed';
+    return { message: status >= 500 ? 'Unable to complete your request. Please try again later.' : 'Request failed' };
+  }
+
+  private isFieldErrors(value: unknown): value is Record<string, string[]> {
+    return typeof value === 'object' && value !== null && Object.values(value).every((messages) => Array.isArray(messages) && messages.length > 0 && messages.every((message) => typeof message === 'string'));
   }
 }
