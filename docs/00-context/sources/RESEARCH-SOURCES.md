@@ -5,7 +5,7 @@
 - `resource/Draft paper_VibeCoding-security.docx`: research questions, focus on OWASP A01/A02/A03, Prompt E, repair sub-prompts and experiment metrics.
 - `resource/BUSINESS_PROMPT_TEMPLATE.docx`: external business-focused prompt-template reference. Only its general A-D/F structure is adapted; its Business Rules Compliance prompt is excluded and replaced by the study's Security Requirements Prompt E.
 - `resource/TrucDTT_21020414-4889_baoveee.pdf`: two-phase pipeline from use case/design/API/templates to coding prompt, then code generation and self-correction.
-- `resource/TechnicalReport.pdf`: reference use cases and Prompts A-D for the personal-finance system.
+- `resource/clicon-spec/`: frozen Clicon specification package cloned from `BKien/figma_spec` at commit `06dc4fdd23f442bc42d833650ebce3e6cf3b834f`; its canonical boundary is UC-01 through UC-20, while UC-21 and UC-22 remain provenance-only source records.
 - `resource/VC-AWG-Demo_FinalCode-main`: React/Vite and NestJS/TypeORM architecture and project rules.
 
 ## Web references (accessed 2026-08-13)
