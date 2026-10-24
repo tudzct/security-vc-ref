@@ -114,7 +114,7 @@ Kỳ vọng hiện tại:
 - Có đúng 16 UC chính được dẫn xuất từ Technical Report.
 - Mỗi UC giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D).
 - Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
-- Có 15 repo-local skills: 8 AI-DLC generation/audit skills, 2 support skills (`docker-deployment`, `resolve-figma-design-dataset`), 2 independent Desktop security-evaluation skills (`prepare-security-tool-input`, `guide-zap-desktop-scan`), 1 MCP ZAP skill (`run-zap-scan`) và 2 deterministic report renderers (`render-experiment-report`, `render-security-evaluation`).
+- Có 14 repo-local skills: 8 AI-DLC generation/audit skills, 2 support skills (`docker-deployment`, `resolve-figma-design-dataset`), 2 independent Desktop security-evaluation skills (`prepare-security-tool-input`, `guide-zap-desktop-scan`) và 2 deterministic report renderers (`render-experiment-report`, `render-security-evaluation`).
 - `docker-deployment` review, initialize, run và troubleshoot Docker nhưng không tự chấm security metrics.
 - `prepare-security-tool-input` chỉ tạo receipt; `guide-zap-desktop-scan` hướng dẫn researcher thao tác ZAP Desktop từng bước. Cả hai tách khỏi AI-DLC generation và không đọc Prompt E/generation audit để chấm scanner findings.
 - `render-experiment-report` chỉ chuyển canonical JSON thành Markdown on demand; nó không chạy lại generation và không tạo source of truth thứ hai.
