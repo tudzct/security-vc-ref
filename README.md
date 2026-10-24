@@ -15,6 +15,7 @@ Security vibe coding là công cụ nghiên cứu quy trình sinh mã nguồn t�
 | Thiết kế comparison group/run | `docs/00-context/workflow/gates/EXPERIMENT-CONFIGURATION-GATE.md` |
 | Hiểu artifact canonical và file nào chỉ là view | `docs/00-context/workflow/ARTIFACT-RETENTION-AND-CONTEXT.md` |
 | Quét bảo mật bằng ZAP Desktop | `docs/00-context/security/ZAP-DESKTOP-REFERENCE-WORKFLOW.md`, rồi `$guide-zap-desktop-scan` |
+| Quét product bằng MCP ZAP và runner | `$run-zap-scan`; scanner ở `mcp-zap-server/`, runner ở `zap-product-assessment/` |
 
 Sau khi clone:
 
@@ -101,7 +102,7 @@ $prepare-security-tool-input
 $guide-zap-desktop-scan
 ```
 
-Docker chỉ chạy FE/BE/MySQL. Repository không còn chạy ZAP hoặc Semgrep bằng container. ZAP v1 hoàn thiện track `be-anonymous`; FE anonymous đang ở mức draft, còn authenticated và ownership/BOLA cần gate riêng.
+Product Compose chỉ chạy FE/BE/MySQL. Khi researcher chọn `$run-zap-scan`, scanner ZAP/MCP chạy bằng Compose riêng trong `mcp-zap-server/`; các runner ở `zap-product-assessment/` có admission và gate riêng theo track. Không suy trạng thái hoàn tất từ việc có runner trong repo.
 
 Khi bắt đầu một ZAP Desktop run, skill tạo workspace theo `RUN-ID` và in đường dẫn tuyệt đối để copy/paste trực tiếp vào ZAP. Session/report gốc nằm trong `raw/` và bị Git-ignore; receipt, inventory và report đã làm sạch nằm trong `evidence/`/`inventory/`.
 

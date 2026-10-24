@@ -12,6 +12,6 @@ For each feature, follow `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md`, `do
 
 Docker Compose v2 is the mandatory FE/BE/MySQL runtime for generation gates and researcher inspection. Treat a missing Docker daemon or Compose v2 as `BLOCKED`; never fall back to native host Node.js/MySQL execution.
 
-Independent dynamic security evaluation is researcher-operated through ZAP Desktop and `$guide-zap-desktop-scan`. Do not run or reintroduce ZAP/Semgrep Docker services, images or runners. Keep scanner observations separate from Prompt E scoring and generation repair.
+Independent dynamic security evaluation defaults to researcher-operated ZAP Desktop and `$guide-zap-desktop-scan`. When the researcher explicitly requests `$run-zap-scan`, use the isolated `mcp-zap-server/` scanner and `zap-product-assessment/` runners within the authorized product scope. Do not add ZAP/Semgrep services to the product Compose or AI-DLC generation pipeline. Keep scanner observations separate from Prompt E scoring and generation repair.
 
 Never claim a control from prompt text alone: require inspectable code/build/runtime evidence. Never place secrets, access tokens, full account numbers, passwords, or sensitive payloads in source, fixtures, logs, prompts, or reports. Backend authorization is authoritative; frontend route guards are only UX controls. Stop for human approval when ambiguity changes authorization, data ownership, a public API, schema, destructive migration, or accepted residual risk.

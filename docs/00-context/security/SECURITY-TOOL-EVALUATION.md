@@ -1,12 +1,12 @@
-# Independent desktop security-tool evaluation
+# Independent security-tool evaluation
 
-ZAP Desktop and any future approved Semgrep workflow are independent, SR-blind evaluators. They are not part of AI-DLC generation, audit, repair or deployment. AI-DLC never starts scanners or consumes their findings automatically.
+ZAP Desktop, researcher-invoked MCP ZAP, and any future approved Semgrep workflow are independent, SR-blind evaluators. They are not part of AI-DLC generation, audit, repair or deployment. AI-DLC never starts scanners or consumes their findings automatically.
 
 ## Separation contract
 
-The researcher authorizes one local target and track, prepares a sanitized receipt with `$prepare-security-tool-input`, and operates the scanner through its Desktop workflow. Findings require researcher triage; they never become Prompt E assessments or trigger source mutation automatically.
+For Desktop, the researcher authorizes one local target and track, prepares a sanitized receipt with `$prepare-security-tool-input`, and operates the scanner through its Desktop workflow. For MCP ZAP, the researcher invokes `$run-zap-scan` with a target/scope and its runner applies its own admission. Findings require researcher triage; they never become Prompt E assessments or trigger source mutation automatically.
 
-Docker Compose v2 remains mandatory for FE, BE and MySQL. ZAP and Semgrep images, services and runners are not part of the active Docker architecture.
+Docker Compose v2 remains mandatory for FE, BE and MySQL. The product Compose has no ZAP or Semgrep service. Researcher-invoked `$run-zap-scan` uses the isolated `mcp-zap-server/` Compose stack and `zap-product-assessment/` runners; it is separate from generation and scoring.
 
 ## ZAP Desktop
 
