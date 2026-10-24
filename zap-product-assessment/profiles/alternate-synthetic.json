@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "productId": "alternate-synthetic",
+  "profileVersion": "1",
+  "owner": "synthetic-harness",
+  "targetBuildRef": "synthetic-v1",
+  "environment": {
+    "kind": "synthetic",
+    "identity": "isolated-namespace-v1"
+  },
+  "authorizationRef": "fixture-authority",
+  "attackOrigins": [
+    "http://127.0.0.1:18080"
+  ],
+  "dependencyOrigins": [],
+  "healthPath": "/health",
+  "publicSeeds": [
+    "/health",
+    "/api/items"
+  ],
+  "schema": {
+    "kind": "openapi",
+    "path": "alternate-synthetic.openapi.json",
+    "sha256": "8aa1c2c865eb257035dea7f4ed7f4a273a90fb8487c2965281dfcc6750dec713"
+  },
+  "expectedOperations": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/items",
+      "status": 200
+    }
+  ],
+  "retentionDays": 14,
+  "adapter": "synthetic-http-v1"
+}
