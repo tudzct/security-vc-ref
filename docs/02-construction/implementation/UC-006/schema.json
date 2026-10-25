@@ -1,0 +1,129 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-006",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-06-manage-shopping-cart.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-006-security-coding-prompt.md",
+  "created_at": "2026-10-25T14:07:12.1522228+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api": "UC-006 / GET /api/v1/cart, POST /api/v1/cart/items, PUT /api/v1/cart",
+      "source_fields_and_rules": [
+        "A cart belongs to one opaque browser context independently of account authentication and remains available for seven days from its last successful mutation.",
+        "Revision starts at 0 and increases once for every successful POST or PUT; revision mismatch rejects the complete mutation.",
+        "Each variant appears at most once, lines retain first-added order, quantity is 1..99, and one cart contains at most 50 variants.",
+        "PUT atomically replaces saved quantities/removals and cannot introduce a new variant.",
+        "Current price and availability are resolved from UC-005 catalog data; unavailable lines retain last-known display identity and remain removable.",
+        "The browser identifier is never returned in an API body, accepted as a request field, or stored in plaintext."
+      ],
+      "existing_source_inspected": [
+        "finalsource/be/src/modules/catalog/entities/product-variant.entity.ts",
+        "finalsource/be/src/modules/catalog/entities/product.entity.ts",
+        "finalsource/be/src/database/migrations/1792905167163-ExtendCatalogForUc005ProductDetails.ts",
+        "docs/02-construction/implementation/UC-005/schema.json"
+      ],
+      "existing_identity_boundary": "UC-006 explicitly continues UC-005 selected variants. cart_items.variant_id reuses product_variants.id and never duplicates or replaces catalog identity, price, publication, or availability fields.",
+      "new_or_changed_structure": [
+        "Create browser_carts for an internal cart UUID, hashed opaque browser lookup token, revision, and mutation-based expiry.",
+        "Create browser_cart_items for one unique variant per cart, saved quantity, first-added order, and the last-known display snapshot required for unavailable retained lines.",
+        "Do not alter products or product_variants."
+      ],
+      "out_of_scope": [
+        "Account ownership, guest-to-account merge, or cross-browser synchronization",
+        "Inventory reservation/decrement",
+        "Coupon, discount, shipping, tax, payment, checkout, or order persistence",
+        "Cart event/audit-history tables",
+        "Background expiry scheduler or catalog administration"
+      ]
+    },
+    "entities": [
+      {
+        "typescript_entity": "BrowserCartEntity",
+        "table": "browser_carts",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_browser_carts","rationale":"Internal cart UUID; never accepted from or exposed to the browser."},
+          {"property":"lookupTokenHash","column":"lookup_token_hash","mysql_type":"CHAR(64) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","constraint_or_index":"uq_browser_carts_lookup_token_hash","rationale":"Lowercase SHA-256 hex digest of a cryptographically random opaque cookie token; the plaintext token is never persisted."},
+          {"property":"revision","column":"revision","mysql_type":"BIGINT UNSIGNED","nullable":false,"default":"0","constraint_or_index":"chk_browser_carts_revision <= 9007199254740991","rationale":"Nonnegative JSON-safe optimistic-concurrency revision."},
+          {"property":"expiresAt","column":"expires_at","mysql_type":"DATETIME(3)","nullable":false,"default":"none","constraint_or_index":"idx_browser_carts_expires_at","rationale":"Seven days after the last successful mutation; reads never extend it."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Project timestamp convention."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Tracks persisted cart changes; service does not save on GET."}
+        ]
+      },
+      {
+        "typescript_entity": "BrowserCartItemEntity",
+        "table": "browser_cart_items",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_browser_cart_items","rationale":"Stable internal line identity."},
+          {"property":"cartId","column":"cart_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"uq_browser_cart_items_cart_variant(cart_id,variant_id); uq_browser_cart_items_cart_position(cart_id,position)","rationale":"Scopes every line to exactly one browser cart."},
+          {"property":"variantId","column":"variant_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"fk_browser_cart_items_variant; idx_browser_cart_items_variant_id","rationale":"Reuses the UC-005 public variant UUID; publication changes do not delete the row."},
+          {"property":"quantity","column":"quantity","mysql_type":"TINYINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_browser_cart_items_quantity between 1 and 99","rationale":"Saved quantity contract."},
+          {"property":"position","column":"position","mysql_type":"TINYINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_browser_cart_items_position between 0 and 49","rationale":"Preserves first-added order; quantity changes do not reorder."},
+          {"property":"lastKnownProductId","column":"last_known_product_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Retained display identity when the product/variant becomes unpublished."},
+          {"property":"lastKnownSlug","column":"last_known_slug","mysql_type":"VARCHAR(160)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Retained product-detail destination while the line remains available."},
+          {"property":"lastKnownName","column":"last_known_name","mysql_type":"VARCHAR(255)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Retained nonempty display name for unavailable lines."},
+          {"property":"lastKnownColor|lastKnownSize|lastKnownMemory|lastKnownStorage","column":"last_known_color|last_known_size|last_known_memory|last_known_storage","mysql_type":"VARCHAR(100)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Mirrors UC-005 nullable option values only as the last-known display snapshot."},
+          {"property":"lastKnownImageUrl","column":"last_known_image_url","mysql_type":"VARCHAR(512)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Retains the UC-005 effective first image or null; never stores remote short-lived URLs."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"First-added timestamp."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Saved quantity/snapshot update timestamp."}
+        ]
+      }
+    ],
+    "relationships": [
+      {"child":"browser_cart_items.cart_id","parent":"browser_carts.id","cardinality":"many-to-one; maximum 50 lines enforced transactionally and by position range/uniqueness","owner_or_tenant_scope":"opaque validated browser-cart context","on_delete":"CASCADE","orm_cascade":false,"rationale":"Deleting/expiring a cart removes only its subordinate lines; ORM cascade is disabled to prevent accidental broad writes."},
+      {"child":"browser_cart_items.variant_id","parent":"product_variants.id","cardinality":"many cart lines to one catalog variant","owner_or_tenant_scope":"public catalog reference inside an already-scoped cart","on_delete":"RESTRICT","orm_cascade":false,"rationale":"UC-005 currently uses publication state rather than physical deletion for unavailability. RESTRICT prevents destroying a variant still required for retained-cart identity; future destructive catalog deletion must first make an explicit cart-retention decision."}
+    ],
+    "constraints_and_query_semantics": [
+      "Resolve a cart only by the hash of a validated high-entropy cookie token; never query by a body/query/user/account/cart identifier.",
+      "Verify cookie syntax/integrity before lookup. Invalid or unknown tokens create a new empty context without revealing whether another cart exists.",
+      "POST and PUT acquire a pessimistic write lock on the browser_carts row inside one transaction, compare expectedRevision, validate the complete result against current product_variants/products, then write lines and increment revision exactly once.",
+      "Inside transactions use only the transactional entity manager/repositories. A thrown exception rolls back every line and the cart revision/expiry update.",
+      "POST enforces the cart/variant unique constraint and merges the stored quantity. PUT rejects IDs not already in the locked cart before any write and rewrites/deletes the complete requested set without reordering retained lines.",
+      "On successful POST/PUT set expires_at to database UTC now plus seven days. GET never updates the cart row.",
+      "An expired context is treated as absent; access-time cleanup deletes that cart and lines transactionally and issues a new empty context with revision 0 only when a response needs an identifier.",
+      "Current price, maxQuantity, publication, availability, and effective image are selected from catalog tables on every response and mutation validation; no price or availability is copied into the cart tables.",
+      "Last-known display fields update only after a successful mutation involving a currently resolvable variant and remain unchanged when catalog data becomes unavailable or unpublished."
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_or_credential_fields": ["browser_carts.lookup_token_hash is security-sensitive pseudonymous access material; plaintext cookie tokens and signing/HMAC secrets are never persisted."],
+      "storage_protection": "Generate at least 256 random bits for the opaque token, store only its SHA-256 digest, compare fixed-format digests, and load any signing/HMAC secret from validated environment configuration rather than source or database.",
+      "excluded_from_default_orm_selection": ["BrowserCartEntity.lookupTokenHash uses select:false", "No entity stores the plaintext cookie token"],
+      "allowlisted_response_fields": ["Only the exact UC cart payload fields are serialized; internal cart/line IDs, token hashes, expiry timestamps, created/updated timestamps, and relations are excluded."],
+      "retention_and_deletion": "Expired carts become inaccessible immediately. Access-time cleanup hard-deletes the expired cart and its lines. No account-linked deletion or background retention process is added by UC-006.",
+      "logging_and_export": "Never log cookie headers, plaintext tokens, token hashes, full request bodies, full cart payloads, SQL, or retained display snapshots. Bounded logs may contain only event type, endpoint, result code, and non-identifying counts/revision-conflict indicator."
+    },
+    "seed_data": {
+      "required": false,
+      "strategy": "Create carts only through runtime browser interaction; reuse deterministic UC-005 catalog variants for researcher inspection.",
+      "boundary": "No shared or pre-owned cart is seeded because browser ownership must originate from a runtime-issued opaque context."
+    },
+    "migration": {
+      "proposed_file": "finalsource/be/src/database/migrations/1792912050000-CreateUc006CartSchema.ts",
+      "class_name": "CreateUc006CartSchema1792912050000",
+      "forward_operations": [
+        "Create browser_carts with the unique token-hash constraint, revision check, expiry index, and timestamps.",
+        "Create browser_cart_items with cart/variant foreign keys, unique cart+variant and cart+position constraints, quantity/position checks, retained display columns, and timestamps.",
+        "Register both entities and the migration without enabling synchronize."
+      ],
+      "rollback_operations": [
+        "Drop browser_cart_items, then browser_carts in dependency-safe order."
+      ],
+      "rollback_data_loss_risk": "Rollback permanently deletes every persisted browser cart, quantity, revision, expiry, and last-known display snapshot. It does not modify UC-004/UC-005 catalog tables or inventory.",
+      "locking_backfill_deployment": "Both tables are new and require no backfill or ALTER of catalog tables. Creating the variant foreign key takes a metadata lock on product_variants. Deploy the migration before the new cart module becomes reachable; the service must not fall back to in-memory or account-scoped carts.",
+      "synchronize_remains_false": true
+    }
+  },
+  "assumptions": [
+    {"id":"SCHEMA-UC006-A01","decision":"Use one opaque random cookie token whose SHA-256 digest uniquely resolves browser_carts; optionally authenticate the cookie value with an environment-held HMAC without storing that secret.","reason":"The UC requires browser ownership without exposing account/cart IDs, and the selected SEC scope requires cookie integrity and protection.","alternative":"Persisting plaintext identifiers or accepting cartId from the browser would weaken ownership; account sessions contradict the UC."},
+    {"id":"SCHEMA-UC006-A02","decision":"Use BIGINT UNSIGNED revision capped at JavaScript Number.MAX_SAFE_INTEGER and return it as a JSON number.","reason":"The UC specifies a nonnegative JSON integer and long-lived optimistic concurrency.","alternative":"INT would have a lower lifecycle bound; a string revision would change the public API."},
+    {"id":"SCHEMA-UC006-A03","decision":"Use normalized cart-item rows and retained scalar display columns rather than JSON blobs.","reason":"Unique variant membership, first-added order, field bounds, removals, and inspectable constraints are relational requirements.","alternative":"JSON would weaken uniqueness, bounds, and transactional line updates."},
+    {"id":"SCHEMA-UC006-A04","decision":"Reference product_variants with ON DELETE RESTRICT and represent catalog removal through existing publication state.","reason":"UC-005 has no destructive catalog API, and UC-006 must keep unavailable lines visible/removable.","alternative":"SET NULL would lose the required variantId unless a second duplicate public ID were introduced; CASCADE would silently remove cart lines."},
+    {"id":"SCHEMA-UC006-A05","decision":"Use access-time hard deletion for expired carts and add no background scheduler in this UC.","reason":"This enforces user-visible expiry without inventing an operations process or new infrastructure.","alternative":"A scheduled purge could bound storage for never-revisited carts but is outside the immutable UC."},
+    {"id":"SCHEMA-UC006-A06","decision":"Use CASCADE only from browser_carts to browser_cart_items and disable ORM cascades.","reason":"Lines have no identity outside a cart, while explicit transactional writes remain safer than broad ORM cascade behavior.","alternative":"RESTRICT would complicate expiry/rollback deletion without adding ownership protection."},
+    {"id":"SCHEMA-UC006-A07","decision":"Retain last-known product UUID, slug, name, four option values, and image URL, but never retain price or availability in cart tables.","reason":"The UC requires unavailable lines to remain identifiable while current catalog price/availability remains authoritative.","alternative":"A full serialized product snapshot would duplicate catalog data and risk stale prices or unsafe fields."}
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-25T14:10:18.1848715+07:00",
+    "approval_source": "Researcher message: xác nhận"
+  }
+}

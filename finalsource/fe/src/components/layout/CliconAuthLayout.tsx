@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import logoWhite from '../../assets/clicon/9a958.svg';
 import logoDark from '../../assets/clicon/0ebdb.svg';
 import search from '../../assets/clicon/d10dc.svg';
-import cart from '../../assets/clicon/a5f45.svg';
+import cartIcon from '../../assets/clicon/a5f45.svg';
 import heart from '../../assets/clicon/bbc7f.svg';
 import user from '../../assets/clicon/a08bf.svg';
 import mapPin from '../../assets/clicon/7eb02.svg';
@@ -22,6 +22,7 @@ import instagram from '../../assets/clicon/17bbd.svg';
 import googlePlay from '../../assets/clicon/fab8c.svg';
 import appStore from '../../assets/clicon/8443f.svg';
 import footerArrow from '../../assets/clicon/f5548.svg';
+import { useCart } from '../../context/CartContext';
 
 interface Props {
   readonly trail: readonly (string | { readonly label: string; readonly to: string })[];
@@ -42,11 +43,12 @@ function Icon({ src, alt = '' }: { readonly src: string; readonly alt?: string }
 }
 
 export function CliconAuthLayout({ trail, children, mainClassName, headerSearch }: Props) {
+  const { cart } = useCart();
   return (
     <div className="clicon-page">
       <header>
         <div className="clicon-topbar"><div className="clicon-shell clicon-topbar-inner"><span>Welcome to Clicon online eCommerce store.</span><div className="clicon-top-actions"><span>Follow us:</span>{socialIcons.map((icon) => <Icon key={icon} src={icon} />)}<span className="clicon-divider" /><span>Eng⌄</span><span>USD⌄</span></div></div></div>
-        <div className="clicon-mainbar"><div className="clicon-shell clicon-mainbar-inner"><Link to="/" className="clicon-logo clicon-logo-white"><img src={logoWhite} alt="" /><strong>CLICON</strong></Link>{headerSearch ? <form className="clicon-search" onSubmit={headerSearch.onSubmit}><input value={headerSearch.value} onChange={(event) => headerSearch.onChange(event.target.value)} placeholder="Search for anything..." aria-label="Search the shop" maxLength={100} /><button type="submit" aria-label="Submit header search"><Icon src={search} /></button></form> : <div className="clicon-search"><span>Search for anything...</span><Icon src={search} /></div>}<div className="clicon-main-icons"><Icon src={cart} /><span className="cart-badge">2</span><Icon src={heart} /><Icon src={user} /></div></div></div>
+        <div className="clicon-mainbar"><div className="clicon-shell clicon-mainbar-inner"><Link to="/" className="clicon-logo clicon-logo-white"><img src={logoWhite} alt="" /><strong>CLICON</strong></Link>{headerSearch ? <form className="clicon-search" onSubmit={headerSearch.onSubmit}><input value={headerSearch.value} onChange={(event) => headerSearch.onChange(event.target.value)} placeholder="Search for anything..." aria-label="Search the shop" maxLength={100} /><button type="submit" aria-label="Submit header search"><Icon src={search} /></button></form> : <div className="clicon-search"><span>Search for anything...</span><Icon src={search} /></div>}<div className="clicon-main-icons"><Link to="/cart" className="cart-link" aria-label={`Shopping cart with ${cart?.itemCount ?? 0} items`}><Icon src={cartIcon} />{(cart?.itemCount ?? 0) > 0 && <span className="cart-badge">{Math.min(cart?.itemCount ?? 0, 99)}</span>}</Link><Icon src={heart} /><Icon src={user} /></div></div></div>
         <div className="clicon-nav"><div className="clicon-shell clicon-nav-inner"><nav><span className="category-button">All Category⌄</span><span><Icon src={mapPin} />Track Order</span><span><Icon src={compare} />Compare</span><span><Icon src={headphones} />Customer Support</span><span><Icon src={info} />Need Help</span></nav><span className="clicon-phone"><Icon src={phone} />+1-202-555-0104</span></div></div>
       </header>
       <div className="clicon-breadcrumb"><div className="clicon-shell breadcrumb-inner"><Icon src={home} />{trail.map((item, index) => { const label = typeof item === 'string' ? item : item.label; return <span key={`${label}-${index}`} className={index === trail.length - 1 ? 'breadcrumb-active' : ''}>{index > 0 && <Icon src={caret} />}{typeof item === 'string' ? item : <Link to={item.to}>{label}</Link>}</span>; })}</div></div>
