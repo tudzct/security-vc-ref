@@ -8,6 +8,8 @@ export class CatalogHttpException extends HttpException {
 
 export const catalogError = {
   validation: (errors: Record<string, string[]>) => new CatalogHttpException(400, 'VALIDATION_ERROR', 'Please correct the highlighted fields.', errors),
+  productNotFound: () => new CatalogHttpException(404, 'PRODUCT_NOT_FOUND', 'This product is not available.'),
+  variantNotFound: () => new CatalogHttpException(404, 'VARIANT_NOT_FOUND', 'This product configuration is not available.'),
   unavailable: () => new CatalogHttpException(503, 'CATALOG_UNAVAILABLE', 'The product catalog is temporarily unavailable. Please try again later.'),
   internal: () => new CatalogHttpException(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.'),
 };

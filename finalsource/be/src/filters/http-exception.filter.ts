@@ -18,7 +18,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
   }
 
   private logCatalogSecurityEvent(request: Request, path: string, statusCode: number): void {
-    const routeFamily = path === '/api/v1/catalog/filters' ? 'catalog_filters' : path === '/api/v1/products' ? 'products' : null;
+    const routeFamily = path === '/api/v1/catalog/filters' ? 'catalog_filters' : path === '/api/v1/products' ? 'products' : path.startsWith('/api/v1/products/') ? 'product_detail' : null;
     if (routeFamily === null) return;
     const method = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) ? request.method : 'OTHER';
     const event = statusCode >= 500 ? 'catalog_service_failure' : 'catalog_request_rejected';

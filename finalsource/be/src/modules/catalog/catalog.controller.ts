@@ -1,7 +1,9 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
 import { catalogError } from './catalog-error';
 import { ProductQueryDto } from './dto/product-query.dto';
+import { ProductDetailQueryDto, ProductSlugDto } from './dto/product-detail.dto';
+import { ProductDetailService } from './product-detail.service';
 
 @Controller('v1/catalog')
 export class CatalogController {
@@ -17,10 +19,15 @@ export class CatalogController {
 
 @Controller('v1/products')
 export class ProductsController {
-  constructor(private readonly catalog: CatalogService) {}
+  constructor(private readonly catalog: CatalogService, private readonly details: ProductDetailService) {}
 
   @Get()
   getProducts(@Query() query: ProductQueryDto) {
     return this.catalog.getProducts(query);
+  }
+
+  @Get(':slug')
+  getProductDetail(@Param() params: ProductSlugDto, @Query() query: ProductDetailQueryDto) {
+    return this.details.getProductDetail(params.slug, query.variant);
   }
 }
