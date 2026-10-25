@@ -1,8 +1,10 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(HttpExceptionFilter.name);
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const response = context.getResponse<Response>();
@@ -11,7 +13,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const body = this.safeBody(exception, status);
     if (status === 429 && typeof body.retryAfterSeconds === 'number') response.setHeader('Retry-After', String(body.retryAfterSeconds));
     const path = (request.originalUrl || request.url).split('?', 1)[0];
+    this.logCatalogSecurityEvent(request, path, status);
     response.status(status).json({ success: false, statusCode: status, ...body, timestamp: new Date().toISOString(), path });
+  }
+
+  private logCatalogSecurityEvent(request: Request, path: string, statusCode: number): void {
+    const routeFamily = path === '/api/v1/catalog/filters' ? 'catalog_filters' : path === '/api/v1/products' ? 'products' : null;
+    if (routeFamily === null) return;
+    const method = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) ? request.method : 'OTHER';
+    const event = statusCode >= 500 ? 'catalog_service_failure' : 'catalog_request_rejected';
+    const record = { event, routeFamily, method, statusCode };
+    if (statusCode >= 500) this.logger.error(record);
+    else this.logger.warn(record);
   }
 
   private safeBody(exception: unknown, status: number): { message: string; code?: string; errors?: Record<string, string[]>; retryAfterSeconds?: number } {

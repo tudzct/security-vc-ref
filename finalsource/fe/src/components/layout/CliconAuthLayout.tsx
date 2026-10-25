@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import logoWhite from '../../assets/clicon/9a958.svg';
 import logoDark from '../../assets/clicon/0ebdb.svg';
@@ -27,6 +27,11 @@ interface Props {
   readonly trail: readonly string[];
   readonly children: ReactNode;
   readonly mainClassName?: string;
+  readonly headerSearch?: {
+    readonly value: string;
+    readonly onChange: (value: string) => void;
+    readonly onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  };
 }
 
 const socialIcons = [twitter, facebook, pinterest, reddit, youtube, instagram];
@@ -36,12 +41,12 @@ function Icon({ src, alt = '' }: { readonly src: string; readonly alt?: string }
   return <span className="clicon-icon"><img src={src} alt={alt} /></span>;
 }
 
-export function CliconAuthLayout({ trail, children, mainClassName }: Props) {
+export function CliconAuthLayout({ trail, children, mainClassName, headerSearch }: Props) {
   return (
     <div className="clicon-page">
       <header>
         <div className="clicon-topbar"><div className="clicon-shell clicon-topbar-inner"><span>Welcome to Clicon online eCommerce store.</span><div className="clicon-top-actions"><span>Follow us:</span>{socialIcons.map((icon) => <Icon key={icon} src={icon} />)}<span className="clicon-divider" /><span>Eng⌄</span><span>USD⌄</span></div></div></div>
-        <div className="clicon-mainbar"><div className="clicon-shell clicon-mainbar-inner"><Link to="/" className="clicon-logo clicon-logo-white"><img src={logoWhite} alt="" /><strong>CLICON</strong></Link><div className="clicon-search"><span>Search for anything...</span><Icon src={search} /></div><div className="clicon-main-icons"><Icon src={cart} /><span className="cart-badge">2</span><Icon src={heart} /><Icon src={user} /></div></div></div>
+        <div className="clicon-mainbar"><div className="clicon-shell clicon-mainbar-inner"><Link to="/" className="clicon-logo clicon-logo-white"><img src={logoWhite} alt="" /><strong>CLICON</strong></Link>{headerSearch ? <form className="clicon-search" onSubmit={headerSearch.onSubmit}><input value={headerSearch.value} onChange={(event) => headerSearch.onChange(event.target.value)} placeholder="Search for anything..." aria-label="Search the shop" maxLength={100} /><button type="submit" aria-label="Submit header search"><Icon src={search} /></button></form> : <div className="clicon-search"><span>Search for anything...</span><Icon src={search} /></div>}<div className="clicon-main-icons"><Icon src={cart} /><span className="cart-badge">2</span><Icon src={heart} /><Icon src={user} /></div></div></div>
         <div className="clicon-nav"><div className="clicon-shell clicon-nav-inner"><nav><span className="category-button">All Category⌄</span><span><Icon src={mapPin} />Track Order</span><span><Icon src={compare} />Compare</span><span><Icon src={headphones} />Customer Support</span><span><Icon src={info} />Need Help</span></nav><span className="clicon-phone"><Icon src={phone} />+1-202-555-0104</span></div></div>
       </header>
       <div className="clicon-breadcrumb"><div className="clicon-shell breadcrumb-inner"><Icon src={home} />{trail.map((item, index) => <span key={`${item}-${index}`} className={index === trail.length - 1 ? 'breadcrumb-active' : ''}>{index > 0 && <Icon src={caret} />}{item}</span>)}</div></div>

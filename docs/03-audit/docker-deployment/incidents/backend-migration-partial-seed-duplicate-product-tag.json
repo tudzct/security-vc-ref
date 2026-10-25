@@ -1,0 +1,34 @@
+{
+  "artifact_type": "docker-deployment-incident",
+  "incident_id": "DEP-20261025-001",
+  "observed_at": "2026-10-25T11:06:09.000+07:00",
+  "resolved_at": "2026-10-25T11:07:43.980+07:00",
+  "uc_id": "UC-004",
+  "run_id": "RUN-UC004-004",
+  "layer": "backend migration/runtime",
+  "fingerprint": "backend-migration-partial-seed-duplicate-product-tag",
+  "symptom": "Backend was unhealthy because UC-004 tables existed while the TypeORM migration record was absent.",
+  "evidence": "Read-only metadata showed all five tables and 31 products but only 17 product-tag links. Source review found one deterministic seed iteration attempted the same composite product-tag key twice.",
+  "root_cause": {
+    "status": "confirmed",
+    "summary": "MySQL autocommitted DDL and seed statements before a duplicate product-tag key stopped the migration, leaving a resumable partial state without a migration record."
+  },
+  "actions": [
+    "Prevented the duplicate deterministic relationship.",
+    "Made table creation and deterministic seed statements resumable without deleting existing data.",
+    "Rebuilt and restarted only the backend before bringing up the frontend.",
+    "Verified backend health, one migration record, and 41 expected unique product-tag links."
+  ],
+  "files_changed": [
+    "finalsource/be/src/database/migrations/1792853008556-CreateUc004CatalogSchema.ts"
+  ],
+  "commands_rerun": [
+    "compose-build-backend",
+    "compose-up-backend",
+    "backend-health-check",
+    "bounded-migration-metadata-check"
+  ],
+  "outcome": "resolved",
+  "reusable_resolution": "For deterministic MySQL seed migrations, avoid duplicate composite keys and make non-transactional DDL/seed operations safely resumable after an interrupted run.",
+  "sensitive_data_retained": false
+}
