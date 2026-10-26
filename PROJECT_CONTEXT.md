@@ -1,5 +1,19 @@
 # PROJECT_CONTEXT
 
+## Active branch specification
+
+This branch uses **100ms Video Conferencing and Live Streaming** as its functional specification, replacing the TechnicalReport financial-domain baseline for new work on this branch.
+
+- Active specification: `resource/project-specs/100ms-video-conferencing-and-live-streaming/README.md`.
+- Use cases: `resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/` (18 use cases).
+- API contracts: `resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/api/`.
+- Domain and assumptions: `CONTEXT.md` and `ASSUMPTIONS.md` in that package.
+- Persistence specification: `schema.dbml` and `persistence.sql` in that package; importing them does not approve or execute a migration.
+- Provenance: `resource/project-specs/100ms-video-conferencing-and-live-streaming/SOURCE-PROVENANCE.json` records the upstream commit and checksums. Imported files remain unchanged.
+
+The existing `docs/01-inception/use-cases/uc-*.md`, TechnicalReport, financial-domain Figma dataset, generated prompts and experiment evidence remain historical inputs. They do not define this branch's new application. Do not reuse historical UC identifiers, run receipts or Figma mappings for the new specification without a separate downstream mapping. Figma capture still requires the repository mapping and dataset workflow. No source-generation run is activated by this specification import.
+
+
 ## Canonical terminology and roles
 
 Use the following vocabulary consistently across documentation, skills, templates, artifacts and reports:
@@ -27,9 +41,9 @@ Do not require a new researcher to read every skill or historical artifact. Rout
 
 ## Research objective
 
-This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Every frozen Prompt E SR receives one source-based `met`, `unmet`, or `not_evaluable` result from inspectable source/configuration/build/runtime evidence.
+This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only use case from the active branch specification becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Every frozen Prompt E SR receives one source-based `met`, `unmet`, or `not_evaluable` result from inspectable source/configuration/build/runtime evidence.
 
-`resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`, selected from the A01–A10 generation catalog. The researcher may select exact SEC IDs, use the full catalog, or confirm a Codex suggestion ranked with the repository security-scope baseline; the final scope is always frozen before source generation. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors.
+The active branch specification above is the functional baseline for Prompts A-D; `resource/TechnicalReport.pdf` remains historical provenance. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`, selected from the A01–A10 generation catalog. The researcher may select exact SEC IDs, use the full catalog, or confirm a Codex suggestion ranked with the repository security-scope baseline; the final scope is always frozen before source generation. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors.
 
 ## Simplified AI-DLC
 
@@ -46,7 +60,7 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 - Backend: NestJS 11, TypeScript, TypeORM 0.3, MySQL, class-validator/class-transformer, Passport JWT, bcrypt, Swagger.
 - Architecture: component/page/service separation on FE; feature modules with controller/service/entity/DTO on BE.
 - API prefix: `/api`; success envelope `{ success, message, data }`; errors are centrally normalized as `{ success: false, statusCode, message, timestamp, path }` without internal details. For every immutable UC, preserve its HTTP status, business payload fields and safe message while automatically adapting raw response examples to these envelopes in downstream prompts/source. This approved normalization is project-wide and does not require repeated user confirmation; only a conflict in status, fields or message semantics requires a decision.
-- Domain: users own accounts, bills and goals; accounts own transactions; categories classify transactions and goals.
+- Domain: live-stream and video-conference sessions, participants, stage requests, chat, reactions, content sharing, media/view preferences and recording controls. Exact behavior and integration boundaries come from the active specification.
 
 Technical coding conventions and framework rules are routed by `docs/00-context/engineering/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
 

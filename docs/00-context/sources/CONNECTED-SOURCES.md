@@ -1,5 +1,13 @@
 # Connected design and specification sources
 
+## Active specification on this branch
+
+- Source: https://github.com/BKien/figma_spec/tree/main/100ms%20Video%20Conferencing%20and%20Live%20Streaming
+- Local immutable snapshot: `resource/project-specs/100ms-video-conferencing-and-live-streaming/`.
+- Commit and per-file SHA-256: `SOURCE-PROVENANCE.json` in that directory.
+- This package replaces the financial-domain functional baseline for new work on this branch. Existing UC files and experiment artifacts are retained as history.
+- The upstream `FIGMA.md` is imported provenance only. New capture mappings must be recorded in `docs/00-context/FIGMA-LINK-REVIEW.md` and resolved through the repository dataset skill before implementation; the financial-domain mappings are not applicable.
+
 The project uses installed Codex plugins rather than repository-stored credentials or hand-written MCP endpoints.
 
 ## Figma

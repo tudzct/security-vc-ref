@@ -1,4 +1,56 @@
-# Figma Link Review for 16 Use Cases
+# Figma Link Review
+
+## Aligned-account Drafts recheck — 2026-10-26
+
+Researcher requested another access check after switching the browser to the connector account (`1669650479781683164`). Browser inspection opened the most recently modified 100ms copy in that account's Drafts:
+
+- Candidate replacement file for access verification: `https://www.figma.com/design/4O4gyQ5vpsoBaQ5qvIDAIx/100ms`.
+- Source: observed browser navigation from the researcher-visible Drafts list, not immutable UC links.
+- Plugin access succeeded; session `0ac5ec0c-4971-49c3-a812-8193c4f2041c`.
+- The UC-01 replacements below were verified through plugin metadata: broadcaster SECTION and desktop/mobile PAGE subtrees match the reviewed targets. These supersede the inaccessible duplicate for subsequent capture. Capture remains pending.
+
+| UC | Target | Replacement URL | Capture status |
+|---|---|---|---|
+| UC-01 | Broadcaster preview flow | https://www.figma.com/design/4O4gyQ5vpsoBaQ5qvIDAIx/100ms?node-id=6007-51245 | Partial context/assets retained; pending-rate-limit |
+| UC-01 | Video conferencing desktop preview | https://www.figma.com/design/4O4gyQ5vpsoBaQ5qvIDAIx/100ms?node-id=6066-89727 | Partial context/assets retained; pending-rate-limit |
+| UC-01 | Video conferencing mobile preview | https://www.figma.com/design/4O4gyQ5vpsoBaQ5qvIDAIx/100ms?node-id=6066-89005 | Metadata retained; pending-rate-limit |
+
+Partial dataset: `resource/figma-design-dataset/2026-10-26-100ms-uc01-001/manifest.json`. Capture stopped at the Starter MCP tool-call limit. Dataset remains incomplete and inactive. All missing state contexts and export/asset limitations are listed in that manifest.
+
+
+## Drafts access recheck — 2026-10-26
+
+The researcher requested checking and using the duplicate visible in Drafts. Browser inspection opened the most recently modified 100ms copy:
+
+- Candidate replacement file: `https://www.figma.com/design/hL1WkKmYi3QfC7l0iqHqGs/100ms`.
+- Observed landing node: `4732:52930` (Hello World; not a UC-01 capture target).
+- Browser shows Drafts, editing controls and the expected preview pages.
+- Browser account ID: `1669929790142948072`; prior plugin account ID: `1669650479781683164`. These differ.
+- Authority: researcher request to use the Drafts copy shown in the attached screenshot.
+- Access verification: plugin session denied edit access (debug UUID `92986151-ccf4-4901-a589-b5fea6ce9252`); `whoami` confirms the different plugin account. Existing UC-01 target mappings remain unchanged until node identities are verified; no dataset activated.
+
+## Active 100ms specification — UC-01
+
+The researcher authorized duplication of the open 100ms file and completion of its setup in this chat on 2026-10-26 (Asia/Ho_Chi_Minh). The duplicate was created through Figma's **Duplicate to your drafts** action in Hà Hoàng Lộc's team. The browser confirms the new file is in Drafts and exposes editing controls.
+
+- Product: `100ms-video-conferencing-and-live-streaming`.
+- Source UC: `resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-01-review-join-preview-and-permissions.md`.
+- Downstream identity: `UC-01`; distinct from historical financial `UC-001`.
+- Original file: `ANYtlDoAyDRNwH6AByKGKK`, supplied/opened by the researcher.
+- Working duplicate: `UjKbtUu1XNGcc9sSy7xIPM`.
+- Duplication evidence: the new browser tab shows `(Copy) (Copy)` and the Drafts location.
+- The three UC-01 targets below are replacement capture mappings authorized by the duplication/setup request. Node existence and frame identity must be verified through the Figma plugin before any capture is marked complete. Duplication alone does not verify retained node IDs.
+- Scope: UC-01 setup only. No mapping or no-design decision is asserted for UC-02–UC-18. The historical mappings below remain unchanged and do not apply to the 100ms product.
+
+| UC | Target | Replacement URL | Capture status |
+|---|---|---|---|
+| UC-01 | Broadcaster preview flow | https://www.figma.com/design/UjKbtUu1XNGcc9sSy7xIPM/100ms?node-id=6007-51245 | Pending plugin verification and capture |
+| UC-01 | Video conferencing desktop preview | https://www.figma.com/design/UjKbtUu1XNGcc9sSy7xIPM/100ms?node-id=6066-89727 | Pending plugin verification and capture |
+| UC-01 | Video conferencing mobile preview | https://www.figma.com/design/UjKbtUu1XNGcc9sSy7xIPM/100ms?node-id=6066-89005 | Pending plugin verification and capture |
+
+These rows are the sole authority for subsequent UC-01 capture calls. Do not obtain replacement IDs from immutable UCs. A future complete 100ms dataset must add and verify mappings for its additional scope here before capture. No dataset version is activated by this mapping entry.
+
+## Historical financial specification — 16 use cases
 
 ## Mục đích và cách sử dụng
 

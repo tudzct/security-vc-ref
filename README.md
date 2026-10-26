@@ -1,5 +1,11 @@
 # Security vibe coding — Hướng dẫn sử dụng
 
+## Đặc tả hiện hành của nhánh
+
+Nhánh `100ms-Video-Conferencing-and-Live-Streaming-sol-full` được tạo từ `master` và dùng bộ [100ms Video Conferencing and Live Streaming](resource/project-specs/100ms-video-conferencing-and-live-streaming/README.md) thay cho baseline tài chính ở các phần hướng dẫn lịch sử bên dưới. Bộ đặc tả gồm 18 use case, các hợp đồng API và schema; nguồn và checksum được ghi trong [SOURCE-PROVENANCE.json](resource/project-specs/100ms-video-conferencing-and-live-streaming/SOURCE-PROVENANCE.json).
+
+Các UC tài chính, dataset Figma và artifact thực nghiệm cũ được giữ nguyên để bảo toàn lịch sử. Chưa kích hoạt run, sinh source hoặc áp dụng schema cho đặc tả mới. Xem `PROJECT_CONTEXT.md` để xác định nguồn hiện hành trước khi bắt đầu workflow.
+
 Security vibe coding là công cụ nghiên cứu quy trình sinh mã nguồn từ use case có tích hợp yêu cầu bảo mật. Người sử dụng làm việc bằng file; không cần điền `BUSINESS_PROMPT_TEMPLATE` tham khảo thủ công và không cần dán prompt vào cuộc trò chuyện.
 
 ## Bắt đầu ở đây nếu bạn vừa clone repository
