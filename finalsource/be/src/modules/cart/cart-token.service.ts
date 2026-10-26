@@ -8,7 +8,11 @@ const signaturePattern = /^[A-Za-z0-9_-]{43}$/;
 @Injectable()
 export class CartTokenService {
   private readonly secret: string;
-  constructor(private readonly config: ConfigService) { this.secret = config.getOrThrow<string>('app.authHmacSecret'); }
+  private readonly lifetimeSeconds: number;
+  constructor(private readonly config: ConfigService) {
+    this.secret = config.getOrThrow<string>('app.authHmacSecret');
+    this.lifetimeSeconds = config.getOrThrow<number>('app.browserContextLifetimeSeconds');
+  }
 
   issue(): { cookieValue: string; tokenHash: string } {
     const token = randomBytes(32).toString('base64url');
@@ -28,7 +32,7 @@ export class CartTokenService {
 
   cookieHeader(value: string): string {
     const secure = this.config.getOrThrow<string>('app.nodeEnv') === 'production' ? '; Secure' : '';
-    return `clicon_cart=${value}; Max-Age=604800; Path=/api/v1/cart; HttpOnly; SameSite=Lax${secure}`;
+    return `clicon_cart=${value}; Max-Age=${this.lifetimeSeconds}; Path=/api/v1; HttpOnly; SameSite=Lax${secure}`;
   }
 
   readCookie(header: string | undefined): string | undefined {

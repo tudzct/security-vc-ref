@@ -32,7 +32,7 @@ export function CartPage() {
           <div className="cart-table-actions"><Link to="/shop">← RETURN TO SHOP</Link><button type="button" disabled={loading} onClick={() => void persist()}>UPDATE CART</button></div>
         </>}
       </section>
-      <aside className="cart-summary"><h2>CART TOTALS</h2><dl><div><dt>Sub-total</dt><dd>{money(cart?.totals.subtotal ?? 0)}</dd></div><div><dt>Shipping</dt><dd>Calculated later</dd></div><div><dt>Discount</dt><dd>{money(cart?.totals.discount ?? 0)}</dd></div><div><dt>Tax</dt><dd>Calculated later</dd></div><div className="cart-total"><dt>Total</dt><dd>{money(cart?.totals.estimatedTotal ?? 0)}</dd></div></dl><button type="button" disabled={!cart?.eligibleForCheckout}>PROCEED TO CHECKOUT →</button><small>Checkout is not part of this use case.</small></aside>
+      <aside className="cart-summary"><h2>CART TOTALS</h2><dl><div><dt>Sub-total</dt><dd>{money(cart?.totals.subtotal ?? 0)}</dd></div><div><dt>Shipping</dt><dd>Calculated later</dd></div><div><dt>Discount</dt><dd>{money(cart?.totals.discount ?? 0)}</dd></div><div><dt>Tax</dt><dd>Calculated later</dd></div><div className="cart-total"><dt>Total</dt><dd>{money(cart?.totals.estimatedTotal ?? 0)}</dd></div></dl>{cart?.eligibleForCheckout?<Link className="cart-checkout-link" to="/checkout" onClick={(event)=>{if(loading)event.preventDefault();}}>PROCEED TO CHECKOUT →</Link>:<button type="button" disabled>PROCEED TO CHECKOUT →</button>}</aside>
       {(error || feedback) && <p className={error ? 'cart-feedback error' : 'cart-feedback'} role={error ? 'alert' : 'status'}>{error?.message ?? feedback}</p>}
     </div>
   </CliconAuthLayout>;

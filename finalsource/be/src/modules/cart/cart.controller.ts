@@ -34,8 +34,9 @@ export class CartController {
   }
 
   private context(cookie: string | undefined): { tokenHash: string; cookieHeader?: string } {
-    const verified = this.tokens.verify(this.tokens.readCookie(cookie));
-    if (verified) return verified;
+    const cookieValue = this.tokens.readCookie(cookie);
+    const verified = this.tokens.verify(cookieValue);
+    if (verified && cookieValue) return { tokenHash: verified.tokenHash, cookieHeader: this.tokens.cookieHeader(cookieValue) };
     const issued = this.tokens.issue();
     return { tokenHash: issued.tokenHash, cookieHeader: this.tokens.cookieHeader(issued.cookieValue) };
   }

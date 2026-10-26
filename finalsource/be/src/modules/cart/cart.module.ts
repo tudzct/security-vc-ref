@@ -14,5 +14,6 @@ import { BrowserCartEntity } from './entities/browser-cart.entity';
   imports: [TypeOrmModule.forFeature([BrowserCartEntity, BrowserCartItemEntity, ProductEntity, ProductVariantEntity, ProductImageEntity, ProductVariantImageEntity])],
   controllers: [CartController],
   providers: [CartService, CartTokenService],
+  exports: [CartTokenService],
 })
 export class CartModule {}
