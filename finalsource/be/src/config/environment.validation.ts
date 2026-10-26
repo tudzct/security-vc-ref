@@ -10,6 +10,7 @@ interface Environment {
   JWT_SECRET?: string;
   AUTH_HMAC_SECRET?: string;
   BROWSER_CONTEXT_LIFETIME_SECONDS?: string;
+  WISHLIST_LIFETIME_SECONDS?: string;
   SESSION_LIFETIME_SECONDS?: string;
   BCRYPT_WORK_FACTOR?: string;
   LOGIN_EMAIL_MAX_ATTEMPTS?: string;
@@ -37,6 +38,7 @@ const required = [
   'JWT_SECRET',
   'AUTH_HMAC_SECRET',
   'BROWSER_CONTEXT_LIFETIME_SECONDS',
+  'WISHLIST_LIFETIME_SECONDS',
   'SESSION_LIFETIME_SECONDS',
   'BCRYPT_WORK_FACTOR',
   'LOGIN_EMAIL_MAX_ATTEMPTS',
@@ -82,6 +84,7 @@ export function validateEnvironment(environment: Environment): Environment {
   }
   requireInteger(environment, 'SESSION_LIFETIME_SECONDS', 1, 86_400);
   requireInteger(environment, 'BROWSER_CONTEXT_LIFETIME_SECONDS', 604_800, 2_592_000);
+  requireInteger(environment, 'WISHLIST_LIFETIME_SECONDS', 604_800, 604_800);
   requireInteger(environment, 'BCRYPT_WORK_FACTOR', 10, 15);
   requireInteger(environment, 'LOGIN_EMAIL_MAX_ATTEMPTS', 1, 100);
   requireInteger(environment, 'LOGIN_IP_MAX_ATTEMPTS', 1, 1_000);

@@ -6,6 +6,7 @@ export default registerAs('app', () => ({
   corsOrigins: (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',').map((origin) => origin.trim()).filter(Boolean),
   authHmacSecret: process.env.AUTH_HMAC_SECRET,
   browserContextLifetimeSeconds: Number.parseInt(process.env.BROWSER_CONTEXT_LIFETIME_SECONDS!, 10),
+  wishlistLifetimeSeconds: Number.parseInt(process.env.WISHLIST_LIFETIME_SECONDS!, 10),
   sessionLifetimeSeconds: Number.parseInt(process.env.SESSION_LIFETIME_SECONDS!, 10),
   bcryptWorkFactor: Number.parseInt(process.env.BCRYPT_WORK_FACTOR!, 10),
   loginEmailMaxAttempts: Number.parseInt(process.env.LOGIN_EMAIL_MAX_ATTEMPTS!, 10),

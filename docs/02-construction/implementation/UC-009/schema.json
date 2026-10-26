@@ -1,0 +1,150 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-009",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-09-manage-wishlist.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-009-security-coding-prompt.md",
+  "created_at": "2026-10-26T20:47:43.0442167+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "GET /api/v1/wishlist",
+        "PUT /api/v1/wishlist/items/:variantId",
+        "DELETE /api/v1/wishlist/items/:variantId"
+      ],
+      "source_rules": [
+        "One wishlist per validated browser context; login and account identity do not own or transfer it.",
+        "At most 50 distinct variants; duplicate PUT and absent DELETE are successful and idempotent.",
+        "Successful PUT or DELETE extends expiry by seven days; GET does not extend expiry.",
+        "Entries are ordered by first save, oldest first; duplicate PUT preserves order; remove then re-save appends at the end.",
+        "Unavailable or deleted catalog records remain removable and retain last-known product, option and image identity."
+      ],
+      "existing_schema_inspected": [
+        "browser_carts and browser_cart_items from 1792912050000-CreateUc006CartSchema.ts",
+        "products and product_variants from UC-004/UC-005 migrations and entities",
+        "CartTokenService browser-token hashing/signing pattern"
+      ],
+      "new_tables": [
+        "browser_wishlists",
+        "browser_wishlist_items"
+      ],
+      "out_of_scope": [
+        "Account-owned or synchronized wishlists",
+        "Inventory reservation, notifications, sharing, sorting or pagination",
+        "Cart or catalog schema changes"
+      ]
+    },
+    "entities": [
+      {
+        "entity": "BrowserWishlistEntity",
+        "table": "browser_wishlists",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":null,"constraint":"pk_browser_wishlists","rationale":"Server-generated UUID primary key."},
+          {"property":"lookupTokenHash","column":"lookup_token_hash","mysql_type":"CHAR(64)","nullable":false,"default":null,"constraint":"uq_browser_wishlists_lookup_token_hash","rationale":"SHA-256 hex digest of the signed opaque browser token; exact lookup without storing the raw token."},
+          {"property":"expiresAt","column":"expires_at","mysql_type":"DATETIME(3)","nullable":false,"default":null,"constraint":"idx_browser_wishlists_expires_at","rationale":"Seven-day wishlist expiry evaluated on reads and mutations."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint":null,"rationale":"System creation timestamp."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint":null,"rationale":"System mutation timestamp."}
+        ],
+        "indexes": [
+          {"name":"uq_browser_wishlists_lookup_token_hash","columns":["lookup_token_hash"],"unique":true,"rationale":"One wishlist per validated browser token hash and safe concurrent get-or-create."},
+          {"name":"idx_browser_wishlists_expires_at","columns":["expires_at"],"unique":false,"rationale":"Bounded expiry cleanup lookup."}
+        ]
+      },
+      {
+        "entity": "BrowserWishlistItemEntity",
+        "table": "browser_wishlist_items",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":null,"constraint":"pk_browser_wishlist_items","rationale":"Server-generated UUID primary key and deterministic order tie-breaker."},
+          {"property":"wishlistId","column":"wishlist_id","mysql_type":"CHAR(36)","nullable":false,"default":null,"constraint":"fk_browser_wishlist_items_wishlist","rationale":"Owning browser wishlist."},
+          {"property":"variantId","column":"variant_id","mysql_type":"CHAR(36)","nullable":false,"default":null,"constraint":"uq_browser_wishlist_items_wishlist_variant","rationale":"Immutable saved variant identity retained even if the catalog row is later deleted; deliberately no catalog foreign key."},
+          {"property":"lastKnownProductId","column":"last_known_product_id","mysql_type":"CHAR(36)","nullable":false,"default":null,"constraint":null,"rationale":"Required unavailable-state product identity snapshot; deliberately no catalog foreign key."},
+          {"property":"lastKnownSlug","column":"last_known_slug","mysql_type":"VARCHAR(160)","nullable":false,"default":null,"constraint":null,"rationale":"Last-known disabled product destination and display identity."},
+          {"property":"lastKnownName","column":"last_known_name","mysql_type":"VARCHAR(255)","nullable":false,"default":null,"constraint":null,"rationale":"Required unavailable-state display name."},
+          {"property":"lastKnownColor","column":"last_known_color","mysql_type":"VARCHAR(100)","nullable":true,"default":null,"constraint":null,"rationale":"UC-05 option snapshot."},
+          {"property":"lastKnownSize","column":"last_known_size","mysql_type":"VARCHAR(100)","nullable":true,"default":null,"constraint":null,"rationale":"UC-05 option snapshot."},
+          {"property":"lastKnownMemory","column":"last_known_memory","mysql_type":"VARCHAR(100)","nullable":true,"default":null,"constraint":null,"rationale":"UC-05 option snapshot."},
+          {"property":"lastKnownStorage","column":"last_known_storage","mysql_type":"VARCHAR(100)","nullable":true,"default":null,"constraint":null,"rationale":"UC-05 option snapshot."},
+          {"property":"lastKnownImageUrl","column":"last_known_image_url","mysql_type":"VARCHAR(512)","nullable":true,"default":null,"constraint":null,"rationale":"Required unavailable-state effective image snapshot."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint":"idx_browser_wishlist_items_wishlist_created_id","rationale":"First-save ordering; duplicate PUT leaves it unchanged and remove/re-save creates a later value."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint":null,"rationale":"Snapshot and mutation timestamp."}
+        ],
+        "indexes": [
+          {"name":"uq_browser_wishlist_items_wishlist_variant","columns":["wishlist_id","variant_id"],"unique":true,"rationale":"Database-enforced duplicate-free membership under concurrency."},
+          {"name":"idx_browser_wishlist_items_wishlist_created_id","columns":["wishlist_id","created_at","id"],"unique":false,"rationale":"Oldest-first deterministic list retrieval without a bounded position counter."},
+          {"name":"idx_browser_wishlist_items_variant_id","columns":["variant_id"],"unique":false,"rationale":"Efficient current-catalog batch lookup and impact inspection."}
+        ]
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child":"browser_wishlist_items.wishlist_id",
+        "parent":"browser_wishlists.id",
+        "cardinality":"many-to-one",
+        "owner_scope":"Every lookup and mutation first resolves the wishlist from the validated server-derived lookup_token_hash; clients cannot submit wishlist or owner IDs.",
+        "on_delete":"CASCADE",
+        "cascade":"Database delete only; TypeORM persistence cascade remains disabled.",
+        "rationale":"Deleting an expired wishlist must remove only its membership rows."
+      },
+      {
+        "child":"browser_wishlist_items.variant_id",
+        "parent":"product_variants.id",
+        "cardinality":"logical optional lookup with no foreign key",
+        "owner_scope":"Variant ID is membership identity, not ownership; current catalog presence/publication is resolved separately.",
+        "on_delete":"No database relationship",
+        "cascade":"None",
+        "rationale":"A physical catalog deletion must not erase or invalidate the retained UNAVAILABLE wishlist entry."
+      }
+    ],
+    "concurrency_and_integrity": {
+      "transaction_isolation":"READ COMMITTED",
+      "locking":"Lock the owning browser_wishlists row with a pessimistic write lock for PUT/DELETE, count/load membership in the same transaction, and rely on the unique wishlist/variant constraint as the final duplicate guard.",
+      "capacity":"Check current distinct-row count before a new insert; the locked parent serializes saves for one wishlist so the count cannot exceed 50.",
+      "idempotency":"Existing PUT and absent DELETE return confirmed state without inserting/deleting; both still advance expires_at as required.",
+      "ordering":"ORDER BY created_at ASC, id ASC; duplicate PUT does not rewrite created_at; remove/re-save creates a new row."
+    },
+    "sensitive_data_and_exposure": {
+      "sensitive_fields":["browser_wishlists.lookup_token_hash"],
+      "storage_protection":"Store only a SHA-256 digest of a cryptographically random token; sign the browser cookie with the existing external HMAC secret and compare signatures in constant time.",
+      "default_orm_selection":"lookupTokenHash uses select:false and is added only to the internal exact-lookup query.",
+      "allowlisted_api_fields":["variantId","productId","slug","name","options","imageUrl","currency","price","compareAtPrice","status","itemCount","saved"],
+      "retention":"Delete an expired wishlist and its items on the next read or mutation; successful PUT/DELETE sets expires_at to current time plus exactly 604800 seconds; GET never updates it.",
+      "logging_restrictions":"Never log raw or hashed browser tokens, cookies, full request headers, wishlist snapshots, or internal database errors."
+    },
+    "migration": {
+      "name":"<timestamp>-CreateUc009WishlistSchema.ts",
+      "forward_operations":[
+        "Create browser_wishlists with primary key, unique token-hash lookup, expiry index and timestamps.",
+        "Create browser_wishlist_items with parent foreign key, retained catalog snapshot fields, uniqueness and retrieval indexes.",
+        "Add CHECK constraints validating UUID string lengths through fixed CHAR columns only; application validation remains authoritative for UUID format and the 50-row limit."
+      ],
+      "rollback_operations":[
+        "Drop browser_wishlist_items first.",
+        "Drop browser_wishlists second."
+      ],
+      "data_loss_risk":"Rollback destroys all UC-09 wishlist membership and retained snapshots. No existing table is altered or backfilled.",
+      "lock_and_deployment":"Only new empty tables are created; no existing-row rewrite is required. Register the migration in the existing TypeORM migration list and keep synchronize=false."
+    },
+    "configuration": {
+      "new_setting":"WISHLIST_LIFETIME_SECONDS=604800",
+      "validation":"Require the exact value 604800 for this UC so wishlist expiry remains independent of cart/session lifetime configuration.",
+      "cookie":"Use a separate clicon_wishlist signed opaque cookie scoped to Path=/api/v1/wishlist, HttpOnly, SameSite=Lax, Max-Age=604800, and Secure when the runtime is HTTPS/production-aware."
+    },
+    "decisions": [
+      "Approve two new tables rather than extending browser_carts, because wishlist lifetime and clearing semantics are explicitly independent from cart state.",
+      "Approve no foreign key from variant_id or last_known_product_id to catalog tables so physically removed catalog records remain as removable UNAVAILABLE entries.",
+      "Approve created_at plus id ordering rather than a mutable position column; this preserves oldest-first and remove/re-save-at-end semantics without position overflow.",
+      "Approve ON DELETE CASCADE only from browser_wishlists to browser_wishlist_items; no ORM write cascade and no catalog cascade.",
+      "Approve a separate externally configured seven-day wishlist lifetime and separate signed cookie name/path."
+    ]
+  },
+  "assumptions": [
+    "MySQL 8.4, CHAR(36) UUID storage, utf8mb4_0900_ai_ci, and DATETIME(3) remain the approved platform conventions.",
+    "The existing AUTH_HMAC_SECRET may sign a domain-separated wishlist token; no new secret value is stored in source.",
+    "Last-known catalog identity is business display data, while the raw browser token and its hash are security-sensitive and never returned."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-26T20:51:55.6441279+07:00",
+    "approval_source": "Researcher message: duyệt schema UC-009"
+  }
+}

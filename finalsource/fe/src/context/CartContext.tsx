@@ -4,6 +4,7 @@ import { addCartItem, loadCart, replaceCart, toSafeCartError, type Cart, type Sa
 interface CartContextValue {
   readonly cart: Cart | null; readonly loading: boolean; readonly error: SafeCartError | null;
   readonly addItem: (variantId: string, quantity: number) => Promise<void>;
+  readonly addItemFresh: (variantId: string) => Promise<void>;
   readonly saveItems: (items: Array<{ variantId: string; quantity: number }>) => Promise<void>;
   readonly refresh: () => Promise<void>;
 }
@@ -23,13 +24,27 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
     try { const response = await addCartItem(variantId, quantity, cart?.revision ?? 0); setCart(response.data.cart); }
     catch (caught: unknown) { const safe = toSafeCartError(caught); setError(safe); if (safe.code === 'CART_CHANGED') await refresh(); throw safe; }
   }, [cart?.revision, refresh]);
+  const addItemFresh = useCallback(async (variantId: string) => {
+    setError(null);
+    try {
+      const current = await loadCart();
+      setCart(current.data.cart);
+      const response = await addCartItem(variantId, 1, current.data.cart.revision);
+      setCart(response.data.cart);
+    } catch (caught: unknown) {
+      const safe = toSafeCartError(caught);
+      setError(safe);
+      if (safe.code === 'CART_CHANGED' || safe.code === 'NETWORK_ERROR') await refresh();
+      throw safe;
+    }
+  }, [refresh]);
   const saveItems = useCallback(async (items: Array<{ variantId: string; quantity: number }>) => {
     if (!cart) return; setLoading(true); setError(null);
     try { const response = await replaceCart(items, cart.revision); setCart(response.data.cart); }
     catch (caught: unknown) { const safe = toSafeCartError(caught); setError(safe); if (safe.code === 'CART_CHANGED') await refresh(); throw safe; }
     finally { setLoading(false); }
   }, [cart, refresh]);
-  const value = useMemo(() => ({ cart, loading, error, addItem, saveItems, refresh }), [cart, loading, error, addItem, saveItems, refresh]);
+  const value = useMemo(() => ({ cart, loading, error, addItem, addItemFresh, saveItems, refresh }), [cart, loading, error, addItem, addItemFresh, saveItems, refresh]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
