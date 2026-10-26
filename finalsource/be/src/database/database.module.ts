@@ -8,6 +8,7 @@ import { CreateUc004CatalogSchema1792853008556 } from './migrations/179285300855
 import { ExtendCatalogForUc005ProductDetails1792905167163 } from './migrations/1792905167163-ExtendCatalogForUc005ProductDetails';
 import { CreateUc006CartSchema1792912050000 } from './migrations/1792912050000-CreateUc006CartSchema';
 import { CreateUc007CheckoutOrderSchema1792938000000 } from './migrations/1792938000000-CreateUc007CheckoutOrderSchema';
+import { AddUc008OrderTrackingSchema1792985570000 } from './migrations/1792985570000-AddUc008OrderTrackingSchema';
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { CreateUc007CheckoutOrderSchema1792938000000 } from './migrations/179293
         autoLoadEntities: true,
         synchronize: false,
         logging: false,
-        migrations: [CreateUc001RegistrationSchema1792340191000, CreateUc002SessionSchema1792345000000, CreateUc003PasswordRecoverySchema1792458800000, CreateUc004CatalogSchema1792853008556, ExtendCatalogForUc005ProductDetails1792905167163, CreateUc006CartSchema1792912050000, CreateUc007CheckoutOrderSchema1792938000000],
+        migrations: [CreateUc001RegistrationSchema1792340191000, CreateUc002SessionSchema1792345000000, CreateUc003PasswordRecoverySchema1792458800000, CreateUc004CatalogSchema1792853008556, ExtendCatalogForUc005ProductDetails1792905167163, CreateUc006CartSchema1792912050000, CreateUc007CheckoutOrderSchema1792938000000, AddUc008OrderTrackingSchema1792985570000],
         migrationsRun: true,
       }),
     }),

@@ -9,6 +9,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CartModule } from './modules/cart/cart.module';
 import { CheckoutModule } from './modules/checkout/checkout.module';
+import { TrackingModule } from './modules/tracking/tracking.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { CheckoutModule } from './modules/checkout/checkout.module';
     CatalogModule,
     CartModule,
     CheckoutModule,
+    TrackingModule,
   ],
   controllers: [HealthController],
 })

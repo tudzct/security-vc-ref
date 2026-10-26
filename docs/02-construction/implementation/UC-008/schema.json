@@ -1,0 +1,288 @@
+{
+  "artifact_type": "database-schema",
+  "schema_version": "1.0",
+  "uc_id": "UC-008",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-08-track-order.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-008-security-coding-prompt.md",
+  "created_at": "2026-10-26T10:27:12.3042279+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api": "UC-008 / POST /api/v1/orders/track",
+      "source_fields_and_rules": [
+        "Lookup requires exact display orderNumber, normalized checkout billing email, and the originating browser context together; none authorizes access alone.",
+        "Tracking is read-only and returns only the saved order summary, coherent fulfillment status, delivery estimate, delivered timestamp, and complete recorded event list.",
+        "Every new UC-07 order starts at ORDER_PLACED with a placement event at placedAt; existing experiment orders require a one-time backfill from their persisted placement record.",
+        "Fulfillment stages advance ORDER_PLACED, PACKAGING, ON_THE_ROAD, DELIVERED without skipping or moving backward; multiple events in one stage are allowed.",
+        "The earliest event is sequence 1 at placedAt, later event times are nondecreasing, the latest event stage equals fulfillmentStatus, and DELIVERED requires deliveredAt equal to the first DELIVERED event.",
+        "expectedDeliveryDate is a nullable delivery-local calendar date; timestamps are UTC DATETIME(3); the California fixture uses America/Los_Angeles.",
+        "orderNumber accepts 1-100 Unicode code points, refining the current UC-07 VARCHAR(32) storage boundary."
+      ],
+      "existing_source_inspected": [
+        "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+        "finalsource/be/src/modules/checkout/entities/order-item.entity.ts",
+        "finalsource/be/src/modules/checkout/entities/checkout-quote.entity.ts",
+        "finalsource/be/src/modules/checkout/checkout.service.ts",
+        "finalsource/be/src/database/migrations/1792938000000-CreateUc007CheckoutOrderSchema.ts",
+        "docs/02-construction/implementation/UC-007/schema.json"
+      ],
+      "existing_identity_boundary": "The current order references its source checkout quote. The quote already stores the SHA-256 browser-context hash and immutable contact JSON. Tracking resolves the order through order_number plus the quote relationship, scopes the joined quote by browser_context_hash, and compares the normalized saved contact email; it does not add a client-supplied owner identifier.",
+      "new_or_changed_structure": [
+        "Widen orders.order_number from VARCHAR(32) to VARCHAR(100) without changing its unique exact-match semantics.",
+        "Add fulfillment_status, expected_delivery_date, delivery_time_zone, and delivered_at to orders.",
+        "Create order_fulfillment_events as immutable ordered activity rows owned by one order.",
+        "Backfill each existing experiment order to ORDER_PLACED with one event derived only from its persisted placed_at timestamp.",
+        "Update UC-07 order creation so the order and placement event are created atomically in the existing placement transaction."
+      ],
+      "out_of_scope": [
+        "Public or administrative fulfillment mutation APIs",
+        "Carrier integration, polling, automatic time-based advancement, email, or shipment generation",
+        "Order history, full order details, cancellation, returns, refunds, or payment-state changes",
+        "Cross-browser recovery or account-based ownership",
+        "Item-level purchase details in the tracking response",
+        "Deletion or archival policy for placed orders and fulfillment events"
+      ]
+    },
+    "database_conventions": {
+      "engine": "InnoDB",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_0900_ai_ci",
+      "identifier_style": "lowercase_snake_case",
+      "primary_key_style": "application-generated UUID stored as CHAR(36)",
+      "timestamps": "DATETIME(3) interpreted as UTC",
+      "calendar_dates": "DATE without timezone conversion",
+      "money_storage": "reuse existing orders.total_cents BIGINT UNSIGNED exact USD cents",
+      "typeorm_synchronize": false
+    },
+    "entities": [
+      {
+        "typescript_entity": "OrderEntity",
+        "table": "orders",
+        "columns": [
+          {
+            "property": "orderNumber",
+            "column": "order_number",
+            "mysql_type": "VARCHAR(100)",
+            "nullable": false,
+            "default": "none",
+            "constraint_or_index": "existing uq_orders_number remains unique",
+            "rationale": "UC-008 requires 1-100 Unicode code points and exact case-preserving comparison; the current VARCHAR(32) cannot represent the full approved contract."
+          },
+          {
+            "property": "fulfillmentStatus",
+            "column": "fulfillment_status",
+            "mysql_type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "ORDER_PLACED",
+            "constraint_or_index": "chk_orders_fulfillment_status IN ('ORDER_PLACED','PACKAGING','ON_THE_ROAD','DELIVERED')",
+            "rationale": "Stores the current fulfillment stage separately from the existing PLACED order status."
+          },
+          {
+            "property": "expectedDeliveryDate",
+            "column": "expected_delivery_date",
+            "mysql_type": "DATE",
+            "nullable": true,
+            "default": "NULL",
+            "constraint_or_index": "none",
+            "rationale": "Represents the optional delivery-local calendar estimate without converting it to midnight UTC."
+          },
+          {
+            "property": "deliveryTimeZone",
+            "column": "delivery_time_zone",
+            "mysql_type": "VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "America/Los_Angeles",
+            "constraint_or_index": "chk_orders_delivery_time_zone = 'America/Los_Angeles'",
+            "rationale": "Freezes the UC-07 California delivery-zone snapshot returned with tracking."
+          },
+          {
+            "property": "deliveredAt",
+            "column": "delivered_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "NULL",
+            "constraint_or_index": "chk_orders_delivered_at requires non-NULL exactly when fulfillment_status='DELIVERED'",
+            "rationale": "Stores the first recorded delivered-event timestamp and remains null for every non-delivered stage."
+          }
+        ]
+      },
+      {
+        "typescript_entity": "OrderFulfillmentEventEntity",
+        "table": "order_fulfillment_events",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none",
+            "constraint_or_index": "pk_order_fulfillment_events",
+            "rationale": "Stable application-generated UUID exposed as the activity event ID."
+          },
+          {
+            "property": "orderId",
+            "column": "order_id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none",
+            "constraint_or_index": "fk_order_fulfillment_events_order; uq_order_fulfillment_events_order_sequence(order_id,sequence)",
+            "rationale": "Owns every event under exactly one persisted order and scopes sequence uniqueness."
+          },
+          {
+            "property": "sequence",
+            "column": "sequence",
+            "mysql_type": "INT UNSIGNED",
+            "nullable": false,
+            "default": "none",
+            "constraint_or_index": "chk_order_fulfillment_events_sequence > 0; uq_order_fulfillment_events_order_sequence",
+            "rationale": "Defines deterministic newest-first ordering independently of equal timestamps."
+          },
+          {
+            "property": "stage",
+            "column": "stage",
+            "mysql_type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none",
+            "constraint_or_index": "chk_order_fulfillment_events_stage IN ('ORDER_PLACED','PACKAGING','ON_THE_ROAD','DELIVERED')",
+            "rationale": "Records the stage associated with each immutable activity event."
+          },
+          {
+            "property": "occurredAt",
+            "column": "occurred_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none",
+            "constraint_or_index": "idx_order_fulfillment_events_order_occurred(order_id,occurred_at)",
+            "rationale": "Persists the authoritative UTC event time used for chronology validation and display."
+          },
+          {
+            "property": "message",
+            "column": "message",
+            "mysql_type": "VARCHAR(500)",
+            "nullable": false,
+            "default": "none",
+            "constraint_or_index": "chk_order_fulfillment_events_message requires CHAR_LENGTH(message) BETWEEN 1 AND 500",
+            "rationale": "Stores the bounded plain-text activity message; rendering remains escaped text."
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "child": "order_fulfillment_events.order_id",
+        "parent": "orders.id",
+        "cardinality": "one order to one or more immutable fulfillment events",
+        "owner_or_tenant_scope": "Events inherit the order's browser-context ownership through orders.quote_id and checkout_quotes.browser_context_hash; event IDs are never lookup authority.",
+        "on_delete": "CASCADE",
+        "orm_cascade": false,
+        "rationale": "Events have no independent lifecycle; deletion is allowed only if a separately approved future operation deletes the parent order. ORM writes remain explicit."
+      }
+    ],
+    "constraints_and_lookup_semantics": [
+      "Resolve the signed opaque browser context through the existing cart-token service and hash it; never accept a browser context, account ID, cart ID, quote ID, order UUID, or fulfillment stage from the tracking request.",
+      "Use parameterized TypeORM lookup logic that filters exact order_number and joins the order's quote with exact browser_context_hash before selecting sensitive contact data; then compare the normalized saved checkout email. Every failed factor maps to the same ORDER_NOT_FOUND response.",
+      "Select only order_number, status, placed_at, total_cents, fulfillment columns, order-item quantities, and ordered event response fields after authorization. Do not expose contact JSON, quote/cart/order UUIDs, addresses, notes, payment details, or item snapshots.",
+      "Compute itemCount as the checked sum of persisted order_items.quantity and reject absent/zero/unsafe totals rather than reading the current cart or catalog.",
+      "Validate the complete fulfillment snapshot in the service on every lookup: required placement event, unique contiguous positive sequence beginning at 1, nondecreasing time, nondecreasing/no-skipped stage progression, latest stage equality, delivery estimate syntax, and deliveredAt equality. Corruption maps to TRACKING_UNAVAILABLE.",
+      "UC-07 order placement writes ORDER_PLACED state and its placement event in the same existing transaction as the order and items. A failure rolls back all placement writes.",
+      "Tracking performs no writes, lazy initialization, last-access update, or automatic repair. The migration performs the only backfill for existing rows."
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_or_credential_fields": [
+        "checkout_quotes.browser_context_hash is pseudonymous authorization material.",
+        "checkout_quotes.contact contains the normalized billing email and phone snapshot.",
+        "Order summary, total, placement time, delivery estimate, and activity are private order data."
+      ],
+      "storage_protection": "Reuse the existing hashed browser context and contact snapshot; add no plaintext cookie, token, duplicate email, or account-owner column. Keep browser hash and contact excluded from normal entity selection and explicitly select them only within the bounded authorization lookup.",
+      "excluded_from_default_orm_selection": [
+        "CheckoutQuoteEntity.browserContextHash",
+        "CheckoutQuoteEntity.contact",
+        "OrderEntity contact, delivery address, and order notes fields"
+      ],
+      "allowlisted_response_fields": [
+        "orderNumber, orderStatus, placedAt, itemCount, currency, total",
+        "fulfillmentStatus, expectedDeliveryDate, deliveryTimeZone, deliveredAt",
+        "events.id, events.sequence, events.stage, events.occurredAt, events.message"
+      ],
+      "retention_and_deletion": "Reuse UC-07's minimum seven-day originating-browser access window. UC-008 adds no order/event deletion policy. Events remain with their order until a future separately approved retention operation deletes the parent.",
+      "logging_and_export": "Never log orderNumber together with billing email/browser context, plaintext billing email, cookie/header values, browser-context hashes, contact JSON, addresses, full request/response bodies, event messages, SQL, or entity dumps. Bounded logs may use endpoint, safe result code, request correlation ID, and non-identifying failure category."
+    },
+    "seed_and_backfill": {
+      "new_orders": "The existing UC-07 placement transaction creates one UUID event with sequence 1, stage ORDER_PLACED, occurred_at equal to placed_at, and message 'Your order has been placed.'.",
+      "existing_orders": "The migration inserts exactly one placement event for each preexisting order using that row's real id and placed_at, after adding/backfilling ORDER_PLACED fulfillment state. It does not invent packaging, transit, delivery, or estimates.",
+      "advanced_fulfillment": "Optional coherent research seed data may be added only for explicitly identified non-sensitive experiment orders and must satisfy every stage/chronology constraint. No personal fixture, public mutation endpoint, timer, or carrier feed is introduced."
+    },
+    "migration": {
+      "proposed_file": "finalsource/be/src/database/migrations/<timestamp>-AddUc008OrderTrackingSchema.ts",
+      "class_name": "AddUc008OrderTrackingSchema<timestamp>",
+      "forward_operations": [
+        "Widen orders.order_number from VARCHAR(32) to VARCHAR(100) while retaining its unique index and collation.",
+        "Add fulfillment_status, expected_delivery_date, delivery_time_zone, and delivered_at to orders using an online-safe nullable/add-backfill-tighten sequence where MySQL requires it.",
+        "Create order_fulfillment_events with primary, foreign-key, unique sequence, stage, sequence, message, and ordered-access constraints/indexes.",
+        "Backfill every existing order to ORDER_PLACED and insert one event derived from orders.placed_at using a migration-generated UUID.",
+        "Add/tighten order checks only after the backfill succeeds; register the event entity without enabling synchronize."
+      ],
+      "rollback_operations": [
+        "Drop order_fulfillment_events, remove the four fulfillment columns/checks from orders, then shrink order_number only after verifying no stored value exceeds 32 characters."
+      ],
+      "rollback_data_loss_risk": "Rollback permanently deletes all fulfillment events, estimates, delivery timestamps, and stages. Shrinking order_number can truncate or reject valid post-UC-008 values longer than 32 characters, so down migration must abort rather than truncate when such rows exist. Running this rollback against retained experiment evidence requires separate researcher approval.",
+      "locking_backfill_deployment": "ALTER TABLE and index/check creation can take metadata locks; the event backfill writes one row per existing order. Apply before exposing tracking or the updated order writer. The migration must be transactional where supported and must fail safely without partial application; Docker runtime must use the migrated schema.",
+      "synchronize_remains_false": true
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC008-A01",
+      "decision": "Reuse orders.quote_id -> checkout_quotes.id to enforce browser ownership and reuse checkout_quotes.contact for normalized billing-email comparison; add no duplicate email or browser-hash column to orders.",
+      "reason": "UC-008 explicitly continues UC-07's order and originating browser context, and the current persisted quote already contains both security inputs.",
+      "alternative": "Duplicating these values on orders would expand sensitive storage and require a synchronization rule absent from the UC."
+    },
+    {
+      "id": "SCHEMA-UC008-A02",
+      "decision": "Widen order_number to VARCHAR(100) and keep the existing unique exact-match index.",
+      "reason": "The immutable UC accepts up to 100 Unicode code points and requires exact comparison without imposing the illustrative CL format.",
+      "alternative": "Keeping VARCHAR(32) would make valid UC input impossible for newly written order numbers."
+    },
+    {
+      "id": "SCHEMA-UC008-A03",
+      "decision": "Persist the four fulfillment stage values as constrained VARCHAR(16) fields rather than a MySQL ENUM.",
+      "reason": "A CHECK keeps allowed values inspectable while avoiding an ENUM migration if a future approved fulfillment UC extends the state model.",
+      "alternative": "MySQL ENUM provides a compact domain but couples future additions to a column-type alteration."
+    },
+    {
+      "id": "SCHEMA-UC008-A04",
+      "decision": "Persist expectedDeliveryDate as nullable DATE and deliveryTimeZone as required VARCHAR(64) fixed to America/Los_Angeles for the current fixture.",
+      "reason": "The UC distinguishes a delivery-local calendar date from UTC timestamps and explicitly names the fixture timezone.",
+      "alternative": "A UTC datetime would invent an instant and could shift the displayed calendar date."
+    },
+    {
+      "id": "SCHEMA-UC008-A05",
+      "decision": "Use a child order_fulfillment_events table with unique (order_id, sequence), explicit event UUIDs, and ON DELETE CASCADE with ORM cascade disabled.",
+      "reason": "The UC requires an ordered, nonempty, independently identified activity list; rows have no lifecycle outside their parent order.",
+      "alternative": "A JSON array weakens uniqueness/order constraints and makes bounded selection/audit less inspectable."
+    },
+    {
+      "id": "SCHEMA-UC008-A06",
+      "decision": "Backfill every existing order with only the real placement event derived from orders.placed_at; never synthesize later stages or estimates.",
+      "reason": "The UC mandates one-time initialization for previous experiment orders and forbids fabricating sample tracking history on lookup.",
+      "alternative": "Lazy initialization would make a read endpoint mutate data and create race-dependent evidence."
+    },
+    {
+      "id": "SCHEMA-UC008-A07",
+      "decision": "Create each new order's placement event in the same UC-07 placement transaction.",
+      "reason": "A successfully placed order must always have a required placement event, and partial order/event commits would make tracking invalid.",
+      "alternative": "A later asynchronous insert permits a visible order with missing fulfillment history."
+    },
+    {
+      "id": "SCHEMA-UC008-A08",
+      "decision": "Do not add an event-table updated_at or mutable public tracking fields; advanced events remain future integration/seed responsibilities outside the public API.",
+      "reason": "UC-008 is read-only and defines no administrative mutation or audit timestamp beyond each event's occurredAt.",
+      "alternative": "Adding mutation metadata without an approved writer invents an unsupported lifecycle."
+    }
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-26T10:30:12.7279297+07:00",
+    "approval_source": "Researcher message: duyệt"
+  }
+}

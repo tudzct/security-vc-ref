@@ -12,6 +12,7 @@ import { CheckoutQuoteEntity } from './entities/checkout-quote.entity';
 import { CheckoutQuoteItemEntity } from './entities/checkout-quote-item.entity';
 import { OrderEntity } from './entities/order.entity';
 import { OrderItemEntity } from './entities/order-item.entity';
+import { OrderFulfillmentEventEntity } from '../tracking/entities/order-fulfillment-event.entity';
 
 const SHIPPING = 500;
 const POLICY = 'UC007-V1';
@@ -76,8 +77,9 @@ export class CheckoutService {
         for (const item of quoteItems) { const v = byId.get(item.variantId); if (!v || v.availability !== 'IN_STOCK' || v.maxQuantity < item.quantity) throw checkoutError.quantity(); if (v.priceCents !== item.unitPriceCents) throw checkoutError.changed(); }
         if (quote.pricingPolicyVersion !== POLICY || Number(quote.shippingCents) !== SHIPPING) throw checkoutError.changed();
         const placedAt = new Date();
-        const order = manager.create(OrderEntity, { id: randomUUID(), orderNumber: `CL-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`, quoteId, sourceCartId: cart.id, sourceCartRevision: cart.revision, status: 'PLACED', paymentMethod: 'CASH_ON_DELIVERY', paymentStatus: 'UNPAID', currency: 'USD', totalCents: quote.totalCents, contact: quote.contact, deliveryAddress: quote.shippingAddress, orderNotes: quote.orderNotes, placedAt });
+        const order = manager.create(OrderEntity, { id: randomUUID(), orderNumber: `CL-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`, quoteId, sourceCartId: cart.id, sourceCartRevision: cart.revision, status: 'PLACED', paymentMethod: 'CASH_ON_DELIVERY', paymentStatus: 'UNPAID', currency: 'USD', totalCents: quote.totalCents, contact: quote.contact, deliveryAddress: quote.shippingAddress, orderNotes: quote.orderNotes, fulfillmentStatus: 'ORDER_PLACED', expectedDeliveryDate: null, deliveryTimeZone: 'America/Los_Angeles', deliveredAt: null, placedAt });
         await manager.save(order);
+        await manager.insert(OrderFulfillmentEventEntity, { id: randomUUID(), orderId: order.id, sequence: 1, stage: 'ORDER_PLACED', occurredAt: placedAt, message: 'Your order has been placed.' });
         await manager.insert(OrderItemEntity, quoteItems.map((i) => ({ id: randomUUID(), orderId: order.id, variantId: i.variantId, productId: i.productId, name: i.name, options: i.options, imageUrl: i.imageUrl, quantity: i.quantity, position: i.position, unitPriceCents: i.unitPriceCents, lineTotalCents: i.lineTotalCents })));
         for (const item of quoteItems) { const v = byId.get(item.variantId)!; v.maxQuantity -= item.quantity; if (v.maxQuantity === 0) v.availability = 'OUT_OF_STOCK'; await manager.save(v); }
         await manager.delete(BrowserCartItemEntity, { cartId: cart.id });
