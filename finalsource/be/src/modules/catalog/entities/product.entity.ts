@@ -25,6 +25,7 @@ export class ProductEntity {
   @Column({ name: 'currency', type: 'char', length: 3, default: 'USD' }) currency!: 'USD';
   @Column({ name: 'category_id', type: 'char', length: 36 }) categoryId!: string;
   @Column({ name: 'brand_id', type: 'char', length: 36 }) brandId!: string;
+  @Column({ name: 'seller_name', type: 'varchar', length: 255, nullable: true }) sellerName!: string | null;
   @Column({ name: 'publication_status', type: 'varchar', length: 16, default: 'DRAFT' }) publicationStatus!: PublicationStatus;
   @Column({ name: 'rating_average', type: 'decimal', precision: 3, scale: 2, nullable: true }) ratingAverage!: string | null;
   @Column({ name: 'review_count', type: 'int', unsigned: true, default: 0 }) reviewCount!: number;

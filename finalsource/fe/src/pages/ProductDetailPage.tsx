@@ -5,6 +5,7 @@ import paymentMethods from '../assets/product-detail/payment-methods.png';
 import { CliconAuthLayout } from '../components/layout/CliconAuthLayout';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useComparison } from '../context/comparison-store';
 
 type OptionKey = 'color' | 'size' | 'memory' | 'storage';
 type TabKey = 'description' | 'additional' | 'specification' | 'review';
@@ -31,6 +32,7 @@ function ProductList({ title, items }: { readonly title: string; readonly items:
 export function ProductDetailPage() {
   const { addItem } = useCart();
   const { loading: wishlistLoading, error: wishlistError, pendingVariantId, isSaved, setSaved } = useWishlist();
+  const { loading: comparisonLoading, error: comparisonError, pendingVariantId: comparisonPending, reconciliationRequired, isIncluded, setIncluded } = useComparison();
   const { slug = '' } = useParams(); const [params, setParams] = useSearchParams();
   const variantQuery = params.get('variant') ?? undefined;
   const [detail, setDetail] = useState<ProductDetail | null>(null); const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
@@ -39,6 +41,7 @@ export function ProductDetailPage() {
   const [error, setError] = useState<{ code: string; message: string } | null>(null); const [retry, setRetry] = useState(0); const [copyFeedback, setCopyFeedback] = useState('');
   const [cartFeedback, setCartFeedback] = useState(''); const [addingToCart, setAddingToCart] = useState(false);
   const [wishlistFeedback, setWishlistFeedback] = useState('');
+  const [comparisonFeedback, setComparisonFeedback] = useState('');
   const latestRequest = useRef(0);
 
   useEffect(() => {
@@ -92,6 +95,18 @@ export function ProductDetailPage() {
       setWishlistFeedback(safe.message ?? 'Unable to update your wishlist. Please try again.');
     }
   };
+  const toggleComparison = async () => {
+    if (!selectedVariant || comparisonLoading || comparisonError || comparisonPending !== null || reconciliationRequired) return;
+    setComparisonFeedback('');
+    try {
+      const next = !isIncluded(selectedVariant.id);
+      const outcome = await setIncluded(selectedVariant.id, next);
+      setComparisonFeedback(outcome.refreshError ? `${outcome.message} Saved change, refresh failed. Retry on the comparison page.` : outcome.message);
+    } catch (caught: unknown) {
+      const safe = caught as { message?: string };
+      setComparisonFeedback(safe.message ?? 'Unable to update product comparison. Please try again.');
+    }
+  };
 
   const trail = [
     { label: 'Home', to: '/' },
@@ -114,7 +129,7 @@ export function ProductDetailPage() {
           <div className="detail-options">{(Object.keys(optionLabels) as OptionKey[]).map((key) => optionValues[key].length === 0 ? null : key === 'color' ? <fieldset key={key}><legend>Color</legend><div className="color-options">{optionValues.color.map((value) => { const candidate = detail.product.variants.find((variant) => variant.options.color === value); return <button type="button" key={value} className={selectedOptions.color === value ? 'active' : ''} aria-label={value} title={value} onClick={() => chooseOption('color', value)}><span style={{ backgroundColor: candidate?.colorHex ?? '#dfe3e5' }} /></button>; })}</div></fieldset> : <label key={key}>{optionLabels[key]}<select value={selectedOptions[key] ?? ''} onChange={(event) => chooseOption(key, event.target.value)}>{optionValues[key].map((value) => <option key={value}>{value}</option>)}</select></label>)}</div>
           <div className="detail-actions"><div className="quantity"><button type="button" aria-label="Decrease quantity" disabled={!selectedVariant || quantity <= 1} onClick={() => setQuantity((value) => value - 1)}>−</button><output aria-label="Quantity">{quantity.toString().padStart(2, '0')}</output><button type="button" aria-label="Increase quantity" disabled={!selectedVariant || quantity >= selectedVariant.maxQuantity} onClick={() => setQuantity((value) => value + 1)}>+</button></div><button type="button" className="add-card" disabled={addingToCart || !selectedVariant || selectedVariant.availability !== 'IN_STOCK'} onClick={() => void addSelectedToCart()}>{addingToCart ? 'ADDING…' : 'ADD TO CART 🛒'}</button><button type="button" className="buy-now" disabled title="Buy Now is available in a separate use case">BUY NOW</button></div>
           {cartFeedback && <p className="copy-feedback" aria-live="polite">{cartFeedback} {cartFeedback === 'Added to cart.' && <Link to="/cart">View cart</Link>}</p>}
-          <div className="detail-secondary"><button type="button" disabled={!selectedVariant || wishlistLoading || wishlistError !== null || pendingVariantId !== null} onClick={() => void toggleWishlist()}>{selectedVariant && isSaved(selectedVariant.id) ? '♥ Remove from Wishlist' : '♡ Add to Wishlist'}</button><button disabled title="Compare is available in a separate use case">↻ Add to Compare</button><span>Share product: <button type="button" disabled={!selectedVariant} onClick={() => void copyLink()} aria-label="Copy product link">▣</button> <i aria-hidden>f ● p</i></span></div>{wishlistError && <p className="wishlist-inline-feedback error" role="alert">{wishlistError.message}</p>}{wishlistFeedback && <p className="wishlist-inline-feedback" aria-live="polite">{wishlistFeedback}</p>}{copyFeedback && <p className="copy-feedback" aria-live="polite">{copyFeedback}</p>}
+          <div className="detail-secondary"><button type="button" disabled={!selectedVariant || wishlistLoading || wishlistError !== null || pendingVariantId !== null} onClick={() => void toggleWishlist()}>{selectedVariant && isSaved(selectedVariant.id) ? '♥ Remove from Wishlist' : '♡ Add to Wishlist'}</button><button type="button" disabled={!selectedVariant || comparisonLoading || comparisonError !== null || comparisonPending !== null || reconciliationRequired} onClick={() => void toggleComparison()}>↻ {selectedVariant && isIncluded(selectedVariant.id) ? 'Remove from Compare' : 'Add to Compare'}</button><span>Share product: <button type="button" disabled={!selectedVariant} onClick={() => void copyLink()} aria-label="Copy product link">▣</button> <i aria-hidden>f ● p</i></span></div>{wishlistError && <p className="wishlist-inline-feedback error" role="alert">{wishlistError.message}</p>}{wishlistFeedback && <p className="wishlist-inline-feedback" aria-live="polite">{wishlistFeedback}</p>}{comparisonError && <p className="wishlist-inline-feedback error" role="alert">{comparisonError.message}</p>}{comparisonFeedback && <p className="wishlist-inline-feedback" aria-live="polite">{comparisonFeedback} {comparisonFeedback.startsWith('Added to comparison.') && <Link to="/compare">View comparison</Link>}</p>}{copyFeedback && <p className="copy-feedback" aria-live="polite">{copyFeedback}</p>}
           <div className="safe-checkout"><span>100% Guarantee Safe Checkout</span><img src={paymentMethods} alt="Accepted payment methods" /></div>
         </div>
       </section>

@@ -4,3 +4,4 @@ export * from './catalog';
 export * from './checkout';
 export * from './tracking';
 export * from './wishlist';
+export * from './comparison';

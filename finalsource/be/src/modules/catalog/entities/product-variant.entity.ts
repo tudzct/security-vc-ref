@@ -12,6 +12,8 @@ export class ProductVariantEntity {
   @Column({ name: 'size', type: 'varchar', length: 100, nullable: true }) size!: string | null;
   @Column({ name: 'memory', type: 'varchar', length: 100, nullable: true }) memory!: string | null;
   @Column({ name: 'storage', type: 'varchar', length: 100, nullable: true }) storage!: string | null;
+  @Column({ name: 'model', type: 'varchar', length: 160, nullable: true }) model!: string | null;
+  @Column({ name: 'weight', type: 'varchar', length: 100, nullable: true }) weight!: string | null;
   @Column({ name: 'color_hex', type: 'char', length: 7, nullable: true }) colorHex!: string | null;
   @Column({ name: 'price_cents', type: 'decimal', precision: 19, scale: 0 }) priceCents!: string;
   @Column({ name: 'compare_at_price_cents', type: 'decimal', precision: 19, scale: 0, nullable: true }) compareAtPriceCents!: string | null;
