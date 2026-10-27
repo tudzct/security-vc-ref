@@ -1,0 +1,258 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-011",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-11-manage-account-profile.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-011-security-coding-prompt.md",
+  "created_at": "2026-10-27T13:01:52.2426512+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-011",
+        "GET /api/v1/account/profile",
+        "PUT /api/v1/account/profile"
+      ],
+      "source_rules": [
+        "The authenticated UC-02 session selects the existing UC-01 customer; the request never supplies an owner ID.",
+        "fullName remains the canonical customers.full_name value used by registration and session responses.",
+        "Optional displayName, username, secondaryEmail, phone and location begin null; profile revision begins at 0.",
+        "A successful complete PUT atomically saves all editable fields and increments revision by one, including an accepted unchanged body.",
+        "A stale expectedRevision returns PROFILE_CHANGED and saves no subset of the request.",
+        "Location is either fully null or exactly US/CA with a five-digit postal code.",
+        "Primary email, verification, password, account status and avatar are not writable through UC-011."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+        "finalsource/be/src/modules/auth/entities/auth-session.entity.ts",
+        "finalsource/be/src/modules/auth/session-auth.service.ts",
+        "finalsource/be/src/database/migrations/1792340191000-CreateUc001RegistrationSchema.ts",
+        "finalsource/be/src/database/migrations/1792345000000-CreateUc002SessionSchema.ts",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "new_or_changed_structure": [
+        "Add profile_revision and nullable profile presentation/contact/location/avatar columns to the existing customers table.",
+        "Add database checks for nullable username syntax, nullable phone syntax and all-or-null US/CA location integrity."
+      ],
+      "out_of_scope": [
+        "No separate customer identity or user-created profile row.",
+        "No primary-email, password, verification, status or session-lifetime schema change.",
+        "No address-book, checkout/order snapshot, cart, wishlist or comparison relationship.",
+        "No username or secondary-email uniqueness, authentication or recovery semantics.",
+        "No avatar upload or mutation endpoint."
+      ]
+    },
+    "entities": [
+      {
+        "typescript_entity": "CustomerEntity",
+        "table": "customers",
+        "columns": [
+          {
+            "property": "profileRevision",
+            "column": "profile_revision",
+            "mysql_type": "INT UNSIGNED",
+            "nullable": false,
+            "default": "0",
+            "constraint_or_index": "No index; compared while the authenticated customer row is transactionally locked",
+            "rationale": "UC-011 begins at revision 0 and increments once for each accepted complete PUT. INT UNSIGNED avoids JavaScript BIGINT serialization while providing more than four billion revisions per account."
+          },
+          {
+            "property": "displayName",
+            "column": "display_name",
+            "mysql_type": "VARCHAR(100)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "select: false",
+            "rationale": "Optional trimmed 1–100-code-point presentation alias; it does not replace canonical full_name."
+          },
+          {
+            "property": "username",
+            "column": "username",
+            "mysql_type": "VARCHAR(30)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "chk_customers_profile_username; deliberately not unique; select: false",
+            "rationale": "Optional case-preserving 3–30 ASCII profile label with no login, lookup or uniqueness semantics."
+          },
+          {
+            "property": "secondaryEmail",
+            "column": "secondary_email",
+            "mysql_type": "VARCHAR(254)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "Deliberately not unique; select: false",
+            "rationale": "Optional normalized informational contact; it may equal primary email and is not an authentication or recovery identity."
+          },
+          {
+            "property": "phone",
+            "column": "phone",
+            "mysql_type": "VARCHAR(16)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "chk_customers_profile_phone; select: false",
+            "rationale": "The UC format is plus sign plus 8–15 digits, so the maximum stored length is 16 characters."
+          },
+          {
+            "property": "profileCountryCode",
+            "column": "profile_country_code",
+            "mysql_type": "CHAR(2)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "chk_customers_profile_location; select: false",
+            "rationale": "The only supported country fixture is US; a separate column preserves the API's structured location."
+          },
+          {
+            "property": "profileRegionCode",
+            "column": "profile_region_code",
+            "mysql_type": "VARCHAR(8)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "chk_customers_profile_location; select: false",
+            "rationale": "Stores the structured region code. Length 8 leaves bounded compatibility for future approved fixtures while UC-011 accepts only CA."
+          },
+          {
+            "property": "profilePostalCode",
+            "column": "profile_postal_code",
+            "mysql_type": "VARCHAR(16)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "chk_customers_profile_location; select: false",
+            "rationale": "Stores the structured postal code. Length 16 is bounded for future approved fixtures while UC-011 accepts exactly five ASCII digits."
+          },
+          {
+            "property": "avatarUrl",
+            "column": "avatar_url",
+            "mysql_type": "VARCHAR(512)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "select: false; never assigned from the UC-011 DTO",
+            "rationale": "Supports the required read-only string-or-null response and placeholder behavior without adding avatar mutation."
+          }
+        ]
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "customers.id",
+        "parent": "none; existing customer row is extended in place",
+        "cardinality": "one profile state per existing customer",
+        "owner_scope": "Every GET/PUT resolves the customer ID only from the validated server-side UC-02 session and locks/queries that exact row; no body, query or path owner ID is accepted.",
+        "on_delete": "Existing customer deletion semantics remain unchanged; added columns disappear with the customer row.",
+        "cascade_proposal": "No new relationship or cascade.",
+        "rationale": "The response ID is the existing account UUID and fullName must remain the same canonical account field used by session responses."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": [
+        "Profile contact/location values remain inside the existing MySQL account row and are never placed in cookies, URLs, logs or frontend persistent storage.",
+        "The UC-011 DTO maps only the explicit editable allowlist; primary email, password hash, status, verification, avatar and account ID are never mass-assigned."
+      ],
+      "excluded_from_default_orm_selection": [
+        "CustomerEntity.displayName",
+        "CustomerEntity.username",
+        "CustomerEntity.secondaryEmail",
+        "CustomerEntity.phone",
+        "CustomerEntity.profileCountryCode",
+        "CustomerEntity.profileRegionCode",
+        "CustomerEntity.profilePostalCode",
+        "CustomerEntity.avatarUrl",
+        "Existing CustomerEntity.passwordHash remains select: false"
+      ],
+      "allowlisted_api_fields": [
+        "profile.id",
+        "profile.revision",
+        "profile.fullName",
+        "profile.displayName",
+        "profile.username",
+        "profile.email",
+        "profile.secondaryEmail",
+        "profile.phone",
+        "profile.location.countryCode",
+        "profile.location.regionCode",
+        "profile.location.postalCode",
+        "profile.avatarUrl",
+        "locationOptions[].code",
+        "locationOptions[].name",
+        "locationOptions[].regions[].code",
+        "locationOptions[].regions[].name"
+      ],
+      "retention_and_deletion": [
+        "Profile values share the existing customer lifecycle; UC-011 introduces no independent retention period or cleanup job.",
+        "Clearing an optional field stores NULL and affects no address, order, cart, wishlist or comparison record."
+      ],
+      "logging_and_export": [
+        "Never log or export request/response bodies, fullName, displayName, username, primary/secondary email, phone, location, avatar URL or session cookie.",
+        "Use fixed event names with bounded account-event outcome metadata; do not include direct account identifiers unless an existing approved hashed identifier mechanism is used."
+      ]
+    },
+    "migration": {
+      "proposed_name": "finalsource/be/src/database/migrations/1793080912063-AddUc011AccountProfileSchema.ts",
+      "forward_operations": [
+        "ALTER customers ADD profile_revision INT UNSIGNED NOT NULL DEFAULT 0.",
+        "ALTER customers ADD nullable display_name VARCHAR(100), username VARCHAR(30), secondary_email VARCHAR(254), phone VARCHAR(16), profile_country_code CHAR(2), profile_region_code VARCHAR(8), profile_postal_code VARCHAR(16), and avatar_url VARCHAR(512).",
+        "ADD chk_customers_profile_username enforcing NULL or ASCII letters/digits/underscore length 3–30.",
+        "ADD chk_customers_profile_phone enforcing NULL or plus sign followed by 8–15 digits with first digit nonzero.",
+        "ADD chk_customers_profile_location enforcing either all three location columns NULL or country US, region CA and exactly five ASCII postal digits."
+      ],
+      "rollback_operations": [
+        "DROP chk_customers_profile_location, chk_customers_profile_phone and chk_customers_profile_username.",
+        "DROP avatar_url, profile_postal_code, profile_region_code, profile_country_code, phone, secondary_email, username, display_name and profile_revision from customers."
+      ],
+      "rollback_data_loss_risk": "Rollback irreversibly removes all UC-011 optional profile values and revision history. It requires separate explicit researcher authorization if ever executed; the forward migration is additive and initializes existing customers to revision 0 with nullable optional fields.",
+      "lock_backfill_deployment": [
+        "No data copy or semantic backfill is required; existing customers receive profile_revision 0 and NULL optional values.",
+        "ALTER TABLE may acquire a metadata lock and must run in the controlled research deployment before UC-011 traffic.",
+        "The application must compare revision and update the locked authenticated customer row inside one transaction so stale concurrent requests cannot partially overwrite data.",
+        "TypeORM synchronize remains false and the explicit migration must be registered in DatabaseModule."
+      ]
+    },
+    "decisions_requiring_approval": [
+      {
+        "id": "SCHEMA-UC011-01",
+        "decision": "Extend the existing customers table rather than create a separate customer_profiles table.",
+        "reason": "The profile ID is the existing account UUID, fullName is already canonical on customers, optional fields default naturally to NULL, and one locked row gives the smallest atomic revision boundary."
+      },
+      {
+        "id": "SCHEMA-UC011-02",
+        "decision": "Use INT UNSIGNED profile_revision with default 0 and no index.",
+        "reason": "Revision is read and compared only after authenticated primary-key lookup; INT avoids BIGINT JSON conversion and supports more than four billion accepted updates."
+      },
+      {
+        "id": "SCHEMA-UC011-03",
+        "decision": "Keep username and secondary_email non-unique and never use either for authentication or account lookup.",
+        "reason": "The immutable UC explicitly defines both as optional informational profile values."
+      },
+      {
+        "id": "SCHEMA-UC011-04",
+        "decision": "Store location in three nullable columns with one all-or-null US/CA integrity check.",
+        "reason": "This matches the structured API, supports atomic clearing and prevents partial or unsupported location state."
+      },
+      {
+        "id": "SCHEMA-UC011-05",
+        "decision": "Add nullable avatar_url VARCHAR(512) as read-only storage excluded from the update DTO.",
+        "reason": "The response requires a read-only string-or-null avatar while UC-011 forbids upload or avatar mutation."
+      },
+      {
+        "id": "SCHEMA-UC011-06",
+        "decision": "Exclude all new profile presentation/contact/location columns from default ORM selection and select them explicitly only in the profile service.",
+        "reason": "This prevents unrelated authentication/session queries from retrieving personal profile data unnecessarily."
+      },
+      {
+        "id": "SCHEMA-UC011-07",
+        "decision": "Accept the destructive rollback risk for newly stored profile data only if rollback is separately authorized.",
+        "reason": "The reverse migration necessarily drops the additive UC-011 columns; normal forward deployment preserves all existing account data."
+      }
+    ]
+  },
+  "assumptions": [
+    "The existing MySQL 8.4 runtime enforces CHECK constraints and uses the repository's current Unicode-capable table collation.",
+    "VARCHAR limits are byte-safe under the current collation and application validation remains authoritative for Unicode code-point counts and email syntax.",
+    "Future profile fixtures may use region codes up to 8 characters and postal codes up to 16 characters, but UC-011 server validation and the proposed database check accept only US/CA with five ASCII digits.",
+    "Avatar URLs remain bounded to 512 characters, consistent with existing application image URL storage; UC-011 returns NULL until another approved feature populates the field."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-27T13:06:39.7828564+07:00",
+    "approval_source": "Researcher message: duyệt schema UC-11",
+    "scope": "Exact UC-011 schema Draft created at 2026-10-27T13:01:52.2426512+07:00"
+  }
+}

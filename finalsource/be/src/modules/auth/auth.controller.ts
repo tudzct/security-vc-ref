@@ -14,7 +14,7 @@ import { SessionAuthService } from './session-auth.service';
 import { PasswordRecoveryService } from './password-recovery.service';
 
 const sessionCookieName = 'clicon_session';
-const sessionCookiePath = '/api/v1/auth';
+const sessionCookiePath = '/api/v1';
 
 @ApiTags('auth')
 @Controller('v1/auth')

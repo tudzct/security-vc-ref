@@ -103,6 +103,18 @@ export class SessionAuthService implements OnModuleInit {
   }
 
   async getSession(token: string | null): Promise<SessionPublicData> {
+    const session = await this.resolveActiveSession(token);
+    this.securityEvents.record('SESSION', 'SUCCESS', 'SESSION_RESOLVED');
+    return this.toPublicData(session.customer, session.expiresAt);
+  }
+
+  async resolveCustomerId(token: string | null): Promise<string> {
+    const session = await this.resolveActiveSession(token);
+    this.securityEvents.record('SESSION', 'SUCCESS', 'ACCOUNT_REQUEST_AUTHORIZED');
+    return session.customer.id;
+  }
+
+  private async resolveActiveSession(token: string | null): Promise<AuthSessionEntity> {
     if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
       this.securityEvents.record('SESSION', 'REJECTED', 'MISSING_OR_INVALID_COOKIE');
       throw authError.unauthenticated();
@@ -125,8 +137,7 @@ export class SessionAuthService implements OnModuleInit {
       this.securityEvents.record('SESSION', 'REJECTED', 'SESSION_NOT_ACTIVE');
       throw authError.unauthenticated();
     }
-    this.securityEvents.record('SESSION', 'SUCCESS', 'SESSION_RESOLVED');
-    return this.toPublicData(session.customer, session.expiresAt);
+    return session;
   }
 
   private toPublicData(customer: CustomerEntity, expiresAt: Date): SessionPublicData {

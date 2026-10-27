@@ -22,5 +22,6 @@ import { PasswordRecoveryCleanupService } from './password-recovery-cleanup.serv
   imports: [TypeOrmModule.forFeature([CustomerEntity, PendingRegistrationEntity, AuthRateLimitSubjectEntity, AuthRateLimitEventEntity, AuthSessionEntity, PasswordRecoveryRequestEntity])],
   controllers: [AuthController],
   providers: [AuthService, SessionAuthService, PasswordRecoveryService, PasswordRecoveryCleanupService, AuthCryptoService, RateLimitService, VerificationEmailService, RegistrationCleanupService, SecurityEventLogger, JsonContentTypeGuard],
+  exports: [SessionAuthService, JsonContentTypeGuard],
 })
 export class AuthModule {}
