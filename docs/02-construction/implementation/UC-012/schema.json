@@ -1,0 +1,177 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-012",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-12-change-password.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-012-security-coding-prompt.md",
+  "created_at": "2026-10-28T00:42:36.7449370+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-012",
+        "POST /api/v1/auth/change-password"
+      ],
+      "source_rules": [
+        "The existing authenticated session selects the active verified customer; no client-supplied account identifier is accepted.",
+        "Admit at most five change-password requests per authenticated account and thirty per client IP in any preceding fifteen minutes, independently of sign-in and recovery limits.",
+        "Every admitted authenticated request counts, including invalid bodies and incorrect current passwords; an exhausted budget is rejected before current-password verification.",
+        "Successful password replacement, termination of all account sessions and invalidation of all outstanding recovery links form one atomic current-state-correct outcome.",
+        "Competing password changes or recovery operations must not both succeed using superseded credential/session state."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/auth-rate-limit-subject.entity.ts",
+        "finalsource/be/src/modules/auth/entities/auth-rate-limit-event.entity.ts",
+        "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+        "finalsource/be/src/modules/auth/entities/auth-session.entity.ts",
+        "finalsource/be/src/modules/auth/entities/password-recovery-request.entity.ts",
+        "finalsource/be/src/modules/auth/rate-limit.service.ts",
+        "finalsource/be/src/modules/auth/session-auth.service.ts",
+        "finalsource/be/src/modules/auth/password-recovery.service.ts",
+        "finalsource/be/src/database/migrations/1792345000000-CreateUc002SessionSchema.ts",
+        "finalsource/be/src/database/migrations/1792458800000-CreateUc003PasswordRecoverySchema.ts"
+      ],
+      "new_or_changed_structure": [
+        "Extend chk_auth_rate_limit_subjects_scope with PASSWORD_CHANGE_ACCOUNT and PASSWORD_CHANGE_IP while retaining the existing generic rate-limit tables, event foreign key and indexes.",
+        "Extend chk_password_recovery_requests_invalidation_reason with PASSWORD_CHANGE so outstanding links retain an accurate reason after a successful signed-in password change.",
+        "No table, column, relationship, nullability, default, unique key, foreign key or index is added or changed."
+      ],
+      "out_of_scope": [
+        "No password-history table, replacement session, email notification or change-password result table.",
+        "No plaintext password, client IP or raw account identifier is added to rate-limit persistence; existing HMAC subject hashes remain authoritative.",
+        "No change to customer profile, primary email, verification/status, orders or shopping collections.",
+        "No change to existing session or recovery-link ownership and retention relationships."
+      ]
+    },
+    "entities": [
+      {
+        "typescript_entity": "AuthRateLimitSubjectEntity and AuthRateLimitEventEntity",
+        "table": "auth_rate_limit_subjects and auth_rate_limit_events",
+        "columns": [
+          {
+            "property": "scope",
+            "column": "scope",
+            "mysql_type": "VARCHAR(32)",
+            "nullable": false,
+            "default": null,
+            "constraint_or_index": "Existing primary/lookup keys and event foreign key remain unchanged; chk_auth_rate_limit_subjects_scope adds PASSWORD_CHANGE_ACCOUNT and PASSWORD_CHANGE_IP. The event table has no separate scope CHECK and is bounded by its composite foreign key.",
+            "rationale": "UC-12 requires two independent rolling budgets. Both new values fit the approved 32-character column and reuse the existing transactional limiter without a new schema object."
+          }
+        ]
+      },
+      {
+        "typescript_entity": "PasswordRecoveryRequestEntity",
+        "table": "password_recovery_requests",
+        "columns": [
+          {
+            "property": "invalidationReason",
+            "column": "invalidation_reason",
+            "mysql_type": "VARCHAR(32)",
+            "nullable": true,
+            "default": null,
+            "constraint_or_index": "Existing chk_password_recovery_requests_invalidation_reason adds PASSWORD_CHANGE.",
+            "rationale": "A successful UC-12 operation must invalidate outstanding links, and the existing bounded reason field is the approved mechanism for recording why."
+          }
+        ]
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "auth_rate_limit_events(scope, subject_hash)",
+        "parent": "auth_rate_limit_subjects(scope, subject_hash)",
+        "cardinality": "Existing many events to one hashed subject",
+        "owner_scope": "The account subject is derived only after server-side session resolution; the IP subject is derived from the existing trusted request-IP extraction boundary.",
+        "on_delete": "Existing ON DELETE CASCADE from subject to events remains unchanged.",
+        "cascade_proposal": "No new relationship or cascade.",
+        "rationale": "The generic limiter already serializes each scope and HMAC subject without storing raw account IDs or client IP values."
+      },
+      {
+        "child": "password_recovery_requests.customer_id",
+        "parent": "customers.id",
+        "cardinality": "Existing many recovery requests to one customer",
+        "owner_scope": "The locked customer is resolved from the authenticated session; all outstanding PENDING_DELIVERY/ACTIVE records for that customer are invalidated in the same transaction as password replacement and session deletion.",
+        "on_delete": "Existing ON DELETE CASCADE remains unchanged.",
+        "cascade_proposal": "No new relationship or cascade.",
+        "rationale": "UC-12 changes only the allowed invalidation reason, not ownership or lifecycle structure."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": [
+        "Rate-limit subjects continue to store keyed HMAC digests rather than raw account IDs or IP addresses.",
+        "The customer password remains a bcrypt hash in customers.password_hash with select: false; no new password-bearing column is introduced.",
+        "Recovery token digests remain select: false and no raw recovery token is persisted."
+      ],
+      "excluded_from_default_orm_selection": [
+        "Existing CustomerEntity.passwordHash remains select: false.",
+        "Existing PasswordRecoveryRequestEntity.tokenDigest remains select: false."
+      ],
+      "allowlisted_api_fields": [
+        "Successful data.requiresSignIn literal true",
+        "No schema-backed credential, session, recovery or rate-limit value is exposed in the success payload",
+        "Only calculated retryAfterSeconds is exposed for the 429 response"
+      ],
+      "retention_and_deletion": [
+        "Existing rate-limit event retention/cleanup behavior remains unchanged; UC-12 adds isolated scope values only.",
+        "Recovery records retain their existing cleanup_eligible_at lifecycle after invalidation with reason PASSWORD_CHANGE.",
+        "Successful UC-12 deletes all current auth_sessions for the account within the declared transaction."
+      ],
+      "logging_and_export": [
+        "Never log or export password values, hashes, session cookies, recovery tokens, raw rate-limit subjects or request bodies.",
+        "Security events use fixed event/outcome/reason labels without credential values or direct account identifiers."
+      ]
+    },
+    "migration": {
+      "proposed_name": "finalsource/be/src/database/migrations/1793122150000-ExtendAuthForUc012ChangePassword.ts",
+      "forward_operations": [
+        "Drop and recreate chk_auth_rate_limit_subjects_scope with all existing values plus PASSWORD_CHANGE_ACCOUNT and PASSWORD_CHANGE_IP; auth_rate_limit_events requires no separate constraint change because its (scope, subject_hash) foreign key references the constrained subject row.",
+        "Drop and recreate chk_password_recovery_requests_invalidation_reason with all existing values plus PASSWORD_CHANGE while preserving NULL.",
+        "Register the migration after AddUc011AccountProfileSchema1793080912063; keep TypeORM synchronize false."
+      ],
+      "rollback_operations": [
+        "Delete auth_rate_limit_events rows whose scope is PASSWORD_CHANGE_ACCOUNT or PASSWORD_CHANGE_IP, then delete matching auth_rate_limit_subjects rows.",
+        "Set password_recovery_requests.invalidation_reason to NULL where it is PASSWORD_CHANGE so existing invalidated records remain constraint-valid without being reclassified misleadingly.",
+        "Restore both changed CHECK constraints to their exact pre-UC-12 allowlists."
+      ],
+      "rollback_data_loss_risk": "Forward migration is constraint-only and preserves all existing data. Rollback intentionally loses UC-12 throttling history and the reason label on recovery rows invalidated by password change; it does not reactivate links, restore sessions or restore the old password. Any rollback requires separate explicit researcher authorization.",
+      "lock_backfill_deployment": [
+        "No forward backfill or row rewrite is required.",
+        "ALTER TABLE constraint replacement may acquire metadata locks and must run in the controlled Docker research deployment before UC-12 traffic.",
+        "Password replacement, session deletion and recovery invalidation use one SERIALIZABLE transaction with a pessimistic customer lock and transactional repositories only.",
+        "TypeORM synchronize remains false."
+      ]
+    },
+    "decisions_requiring_approval": [
+      {
+        "id": "SCHEMA-UC012-01",
+        "decision": "Reuse the existing generic rate-limit tables and add PASSWORD_CHANGE_ACCOUNT and PASSWORD_CHANGE_IP to chk_auth_rate_limit_subjects_scope; retain the event table's existing composite foreign key without adding a redundant CHECK.",
+        "reason": "The subject table already provides the scope allowlist and the event table can only reference an allowed subject; new tables or a duplicate event CHECK would duplicate the approved mechanism."
+      },
+      {
+        "id": "SCHEMA-UC012-02",
+        "decision": "Add PASSWORD_CHANGE to the existing recovery invalidation-reason CHECK constraint.",
+        "reason": "This records the exact UC-12 cause without inventing a new recovery state or mislabeling the event as PASSWORD_RESET."
+      },
+      {
+        "id": "SCHEMA-UC012-03",
+        "decision": "Make no table, column, relationship or index changes.",
+        "reason": "All UC-12 persistence fits existing bounded columns and access paths."
+      },
+      {
+        "id": "SCHEMA-UC012-04",
+        "decision": "Accept the documented destructive rollback behavior only if rollback is separately authorized.",
+        "reason": "Restoring the old CHECK constraints requires deleting new-scope rate-limit rows and clearing the new invalidation reason while keeping links invalidated."
+      }
+    ]
+  },
+  "assumptions": [
+    "The existing MySQL 8.4 Docker runtime enforces CHECK constraints and the current migration order is authoritative.",
+    "The existing generic rate-limit tables and indexes are sufficient for two additional low-cardinality scope values.",
+    "The existing recovery retention process treats INVALIDATED rows identically regardless of the allowed invalidation reason.",
+    "Forward deployment occurs before any UC-12 request can persist the new scope or invalidation values."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-28T00:44:03.8803698+07:00",
+    "approval_source": "Researcher message: phê duyệt shcema",
+    "scope": "Exact UC-012 schema Draft created at 2026-10-28T00:42:36.7449370+07:00"
+  }
+}

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
@@ -12,6 +12,10 @@ import { VerifyEmailDto } from './dto/verify-email.dto';
 import { JsonContentTypeGuard } from './json-content-type.guard';
 import { SessionAuthService } from './session-auth.service';
 import { PasswordRecoveryService } from './password-recovery.service';
+import { authError } from './auth-error';
+import { ChangePasswordAdmissionGuard, type ChangePasswordRequest } from './change-password-admission.guard';
+import { ChangePasswordService } from './change-password.service';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 const sessionCookieName = 'clicon_session';
 const sessionCookiePath = '/api/v1';
@@ -23,8 +27,28 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly sessionAuthService: SessionAuthService,
     private readonly passwordRecoveryService: PasswordRecoveryService,
+    private readonly changePasswordService: ChangePasswordService,
     private readonly config: ConfigService,
   ) {}
+
+  @Post('change-password')
+  @UseGuards(JsonContentTypeGuard, ChangePasswordAdmissionGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Replace the signed-in customer password and end all sessions' })
+  @ApiResponse({ status: 200 })
+  async changePassword(@Body() dto: ChangePasswordDto, @Query() query: Record<string, unknown>, @Req() request: ChangePasswordRequest, @Res({ passthrough: true }) response: Response) {
+    const context = request.changePasswordContext;
+    if (!context) throw authError.passwordChangeUnauthenticated();
+    if (Object.keys(query).length > 0) throw authError.validation({ query: ['Query parameters are not allowed.'] });
+    const data = await this.changePasswordService.change(context.customerId, context.sessionToken, dto);
+    response.clearCookie(sessionCookieName, {
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: this.config.getOrThrow<string>('app.nodeEnv') === 'production',
+      path: sessionCookiePath,
+    });
+    return { message: 'Password changed successfully. Please sign in.', data };
+  }
 
   @Post('forgot-password')
   @UseGuards(JsonContentTypeGuard)

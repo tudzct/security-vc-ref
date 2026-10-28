@@ -9,7 +9,7 @@ import { SecurityEventLogger } from './security-event-logger.service';
 export interface LimitRequest {
   readonly scope: RateLimitScope;
   readonly subject: string;
-  readonly domain: 'email' | 'ip' | 'registration' | 'recovery';
+  readonly domain: 'account' | 'email' | 'ip' | 'registration' | 'recovery';
   readonly maximum: number;
   readonly windowSeconds: number;
 }

@@ -2,7 +2,7 @@ import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, Primary
 import { CustomerEntity } from './customer.entity';
 
 export type PasswordRecoveryState = 'PENDING_DELIVERY' | 'ACTIVE' | 'CONSUMED' | 'INVALIDATED';
-export type PasswordRecoveryInvalidationReason = 'SUPERSEDED' | 'DELIVERY_FAILED' | 'DELIVERY_UNCERTAIN' | 'ACCOUNT_INELIGIBLE' | 'PASSWORD_RESET';
+export type PasswordRecoveryInvalidationReason = 'SUPERSEDED' | 'DELIVERY_FAILED' | 'DELIVERY_UNCERTAIN' | 'ACCOUNT_INELIGIBLE' | 'PASSWORD_RESET' | 'PASSWORD_CHANGE';
 
 @Entity({ name: 'password_recovery_requests' })
 @Index('uq_password_recovery_requests_current_customer_id', ['currentCustomerId'], { unique: true })

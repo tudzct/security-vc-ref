@@ -24,6 +24,9 @@ interface Environment {
   RECOVERY_RATE_LIMIT_WINDOW_SECONDS?: string;
   RECOVERY_TOKEN_LIFETIME_SECONDS?: string;
   RECOVERY_RETENTION_SECONDS?: string;
+  PASSWORD_CHANGE_ACCOUNT_MAX_ATTEMPTS?: string;
+  PASSWORD_CHANGE_IP_MAX_ATTEMPTS?: string;
+  PASSWORD_CHANGE_RATE_LIMIT_WINDOW_SECONDS?: string;
   FRONTEND_ORIGIN?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: string;
@@ -53,6 +56,9 @@ const required = [
   'RECOVERY_RATE_LIMIT_WINDOW_SECONDS',
   'RECOVERY_TOKEN_LIFETIME_SECONDS',
   'RECOVERY_RETENTION_SECONDS',
+  'PASSWORD_CHANGE_ACCOUNT_MAX_ATTEMPTS',
+  'PASSWORD_CHANGE_IP_MAX_ATTEMPTS',
+  'PASSWORD_CHANGE_RATE_LIMIT_WINDOW_SECONDS',
   'FRONTEND_ORIGIN',
   'SMTP_HOST',
   'SMTP_FROM',
@@ -99,6 +105,9 @@ export function validateEnvironment(environment: Environment): Environment {
   requireInteger(environment, 'RECOVERY_RATE_LIMIT_WINDOW_SECONDS', 1, 86_400);
   requireInteger(environment, 'RECOVERY_TOKEN_LIFETIME_SECONDS', 60, 86_400);
   requireInteger(environment, 'RECOVERY_RETENTION_SECONDS', 3_600, 2_592_000);
+  requireInteger(environment, 'PASSWORD_CHANGE_ACCOUNT_MAX_ATTEMPTS', 1, 100);
+  requireInteger(environment, 'PASSWORD_CHANGE_IP_MAX_ATTEMPTS', 1, 1_000);
+  requireInteger(environment, 'PASSWORD_CHANGE_RATE_LIMIT_WINDOW_SECONDS', 1, 86_400);
   try {
     const parsed = new URL(environment.FRONTEND_ORIGIN ?? '');
     if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new Error('invalid origin');

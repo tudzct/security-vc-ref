@@ -26,6 +26,10 @@ export interface PasswordResetData {
   status: 'PASSWORD_RESET';
 }
 
+export interface ChangePasswordData {
+  requiresSignIn: true;
+}
+
 export interface SafeApiError {
   readonly code: string;
   readonly message: string;
@@ -70,6 +74,15 @@ export async function requestPasswordRecovery(email: string): Promise<ApiSuccess
 export async function resetPassword(recoveryCode: string, password: string, confirmPassword: string): Promise<ApiSuccess<PasswordResetData>> {
   const response = await httpClient.post<unknown>('/v1/auth/reset-password', { recoveryCode, password, confirmPassword });
   return parseStatusResponse(response.data, 'PASSWORD_RESET');
+}
+
+export async function changePassword(currentPassword: string, newPassword: string, confirmPassword: string): Promise<ApiSuccess<ChangePasswordData>> {
+  const response = await httpClient.post<unknown>('/v1/auth/change-password', { currentPassword, newPassword, confirmPassword });
+  const value = response.data;
+  if (typeof value !== 'object' || value === null || !('success' in value) || value.success !== true || !('message' in value) || typeof value.message !== 'string' || !('data' in value)) throw new MalformedApiResponseError();
+  const data: unknown = value.data;
+  if (typeof data !== 'object' || data === null || !('requiresSignIn' in data) || data.requiresSignIn !== true) throw new MalformedApiResponseError();
+  return { success: true, message: value.message, data: { requiresSignIn: true } };
 }
 
 export function toSafeApiError(error: unknown): SafeApiError {

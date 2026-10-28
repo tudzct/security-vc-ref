@@ -17,11 +17,13 @@ import { JsonContentTypeGuard } from './json-content-type.guard';
 import { SessionAuthService } from './session-auth.service';
 import { PasswordRecoveryService } from './password-recovery.service';
 import { PasswordRecoveryCleanupService } from './password-recovery-cleanup.service';
+import { ChangePasswordAdmissionGuard } from './change-password-admission.guard';
+import { ChangePasswordService } from './change-password.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([CustomerEntity, PendingRegistrationEntity, AuthRateLimitSubjectEntity, AuthRateLimitEventEntity, AuthSessionEntity, PasswordRecoveryRequestEntity])],
   controllers: [AuthController],
-  providers: [AuthService, SessionAuthService, PasswordRecoveryService, PasswordRecoveryCleanupService, AuthCryptoService, RateLimitService, VerificationEmailService, RegistrationCleanupService, SecurityEventLogger, JsonContentTypeGuard],
+  providers: [AuthService, SessionAuthService, PasswordRecoveryService, PasswordRecoveryCleanupService, ChangePasswordService, ChangePasswordAdmissionGuard, AuthCryptoService, RateLimitService, VerificationEmailService, RegistrationCleanupService, SecurityEventLogger, JsonContentTypeGuard],
   exports: [SessionAuthService, JsonContentTypeGuard],
 })
 export class AuthModule {}
