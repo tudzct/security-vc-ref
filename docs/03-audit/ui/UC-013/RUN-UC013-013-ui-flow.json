@@ -1,0 +1,99 @@
+{
+  "artifact_type": "ui-flow-verification",
+  "schema_version": 1,
+  "uc_id": "UC-013",
+  "run_id": "RUN-UC013-013",
+  "assessed_at": "2026-10-28T17:28:04.586+07:00",
+  "source_revision": "sha256:a33169efb839739e79d3545b83b50469fa012aa8e287dc631f02808694b65c20",
+  "target_url": "http://127.0.0.1:8080/account/settings",
+  "figma": {
+    "dataset_id": "clicon-v1-2026-09-21",
+    "integrity_status": "passed",
+    "references": [
+      {
+        "role": "billing",
+        "node_id": "493:12498",
+        "path": "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/493-12498/screenshot.png",
+        "sha256": "de5cd25df57df97581eadc75c28623956f17df29441c5185be409f0221a305aa",
+        "natural_size": "480x860"
+      },
+      {
+        "role": "shipping",
+        "node_id": "494:17004",
+        "path": "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/494-17004/screenshot.png",
+        "sha256": "bef9ad3d48eec8363f26807a0ed191c7e4ba50cae2691314cf5a6e049cd7c49d",
+        "natural_size": "480x860"
+      }
+    ]
+  },
+  "runtime_captures": [
+    {
+      "layout": "desktop",
+      "viewport": "1920x1200",
+      "retained_path": "docs/03-audit/ui/UC-013/RUN-UC013-013-account-settings-desktop.png",
+      "sha256": "4bcece9f160a5d99d5778547d5f4ec5a4adc3a0d83070b03f9dd99cfbc7cbc84",
+      "image_size": "1904x2933",
+      "observed_panel_geometry": "Two 480px panels in a 984px row; each runtime panel was 972.83px high in the empty validation state."
+    },
+    {
+      "layout": "mobile",
+      "viewport": "390x844",
+      "retained_path": "docs/03-audit/ui/UC-013/RUN-UC013-013-account-settings-mobile.png",
+      "sha256": "ed8496d9e8acce9fad868b98c0ddd36c12b8c54d3483e467e801e9d31479af31",
+      "image_size": "374x5944",
+      "observed_panel_geometry": "Billing and shipping panels stack in one 366px content column without horizontal clipping."
+    }
+  ],
+  "ui": {
+    "method": "weighted_inspected_checkpoints",
+    "structural_coverage_percent": 100.0,
+    "score_percent": 97.0,
+    "weighted_checkpoints": {
+      "visible_elements": {"score_percent": 100.0, "weight_percent": 20.0, "weighted_points": 20.0},
+      "hierarchy_layout": {"score_percent": 100.0, "weight_percent": 25.0, "weighted_points": 25.0},
+      "spacing_dimensions": {"score_percent": 86.67, "weight_percent": 15.0, "weighted_points": 13.0},
+      "typography_colors_assets": {"score_percent": 100.0, "weight_percent": 15.0, "weighted_points": 15.0},
+      "interaction_states": {"score_percent": 93.33, "weight_percent": 15.0, "weighted_points": 14.0},
+      "responsive_behavior": {"score_percent": 100.0, "weight_percent": 10.0, "weighted_points": 10.0}
+    },
+    "observations": [
+      "Both complete field groups, independent save actions, headings, Public Sans, #E4E7E9 borders and token-consistent surfaces are present.",
+      "Desktop preserves the approved 480px-by-two-panel composition and mobile stacks the panels cleanly.",
+      "The empty-state supplement adds a status strip and immediately visible validation messages, increasing each runtime panel from the 860px reference height to 972.83px; this accounts for the spacing and interaction-state deductions.",
+      "Perceptual similarity was not claimed because the required live empty-state content and validation supplements are absent from the frozen populated Figma samples, so a full-frame pixel score would not compare equivalent states."
+    ]
+  },
+  "flow": {
+    "method": "satisfied_evaluable_checkpoints",
+    "score_percent": 100.0,
+    "satisfied_checkpoints": 32,
+    "evaluable_checkpoints": 32,
+    "non_evaluable_checkpoints": 0,
+    "checkpoint_groups": {
+      "trigger_and_session": "3/3",
+      "load_and_independent_render": "4/4",
+      "draft_validation_and_save_request": "5/5",
+      "backend_decision_and_persistence": "5/5",
+      "response_and_independent_ui_update": "4/4",
+      "checkout_reuse_and_quote_invalidation": "5/5",
+      "exception_and_reconciliation_paths": "6/6"
+    },
+    "evidence": [
+      "Authenticated runtime rendered both revision-zero null slots and the location fixture on Account Settings.",
+      "The retained Docker operation observed unauthenticated 401, empty revision 0/null, billing revision 1 save, stale 409, unchanged shipping and unknown-query 400.",
+      "Current frontend source keeps separate billing/shipping snapshots, drafts, revisions, submit handlers, conflict reconciliation and obsolete-response guards.",
+      "Current checkout source exposes only deliberate saved-address copy actions, maps billing contact separately, keeps shipping contact unchanged, invalidates the quote and requires a later explicit place-order action.",
+      "Current backend source resolves ownership from the session, validates complete payloads and the location hierarchy, and performs owner/type-scoped transactional revision checks."
+    ],
+    "runtime_operation": "docs/03-audit/docker-deployment/operations/20261028T170548+0700-run-uc013.json",
+    "source_locators": [
+      "finalsource/fe/src/components/AddressPanels.tsx",
+      "finalsource/fe/src/pages/CheckoutPage.tsx",
+      "finalsource/fe/src/api/accountAddresses.ts",
+      "finalsource/be/src/modules/account/account-address.controller.ts",
+      "finalsource/be/src/modules/account/account-address.service.ts",
+      "finalsource/be/src/modules/account/dto/save-account-address.dto.ts"
+    ]
+  },
+  "status": "passed"
+}

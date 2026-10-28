@@ -33,7 +33,7 @@ async function bootstrap(): Promise<void> {
     forbidUnknownValues: true,
     transform: true,
     validationError: { target: false, value: false },
-    exceptionFactory: (validationErrors: ValidationError[]) => authError.validation(Object.fromEntries(validationErrors.map((error) => [error.property, Object.values(error.constraints ?? { invalid: 'Invalid value.' })]))),
+    exceptionFactory: (validationErrors: ValidationError[]) => authError.validation(flattenValidationErrors(validationErrors)),
   }));
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());
@@ -45,3 +45,19 @@ async function bootstrap(): Promise<void> {
 }
 
 void bootstrap();
+
+function flattenValidationErrors(errors: ValidationError[], prefix = ''): Record<string, string[]> {
+  return Object.fromEntries(errors.flatMap((error) => {
+    const path = prefix ? `${prefix}.${error.property}` : error.property;
+    const current = error.constraints ? [[path, Object.values(error.constraints)] as const] : [];
+    return [...current, ...flattenValidationEntries(error.children ?? [], path)];
+  }));
+}
+
+function flattenValidationEntries(errors: ValidationError[], prefix: string): Array<readonly [string, string[]]> {
+  return errors.flatMap((error) => {
+    const path = `${prefix}.${error.property}`;
+    const current = error.constraints ? [[path, Object.values(error.constraints)] as const] : [];
+    return [...current, ...flattenValidationEntries(error.children ?? [], path)];
+  });
+}

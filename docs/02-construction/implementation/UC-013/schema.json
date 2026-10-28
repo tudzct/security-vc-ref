@@ -1,0 +1,187 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-013",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-13-manage-saved-addresses.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-013-security-coding-prompt.md",
+  "created_at": "2026-10-28T10:44:45.0531336+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-013",
+        "GET /api/v1/account/addresses",
+        "PUT /api/v1/account/addresses/:type"
+      ],
+      "source_rules": [
+        "Each active verified customer owns exactly two logical slots, billing and shipping, but a never-saved slot is represented by the absence of a row and is returned as revision 0/address null.",
+        "A first accepted PUT creates only the selected slot at revision 1; every later accepted PUT increments only that slot revision by one, including unchanged normalized values.",
+        "The session determines customer ownership; no client-supplied customer or address record identifier participates in authorization.",
+        "A stale expectedRevision is rejected atomically and must not modify either slot; rejected saves and reads do not advance revisions.",
+        "The address is stored as one complete normalized business object and remains distinct from profile location, login identity, checkout drafts, quotes and order snapshots."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+        "finalsource/be/src/modules/auth/session-auth.service.ts",
+        "finalsource/be/src/modules/account/account.module.ts",
+        "finalsource/be/src/modules/account/account-profile.service.ts",
+        "finalsource/be/src/database/database.module.ts",
+        "finalsource/be/src/database/migrations/1792340191000-CreateUc001RegistrationSchema.ts",
+        "finalsource/be/src/database/migrations/1792938000000-CreateUc007CheckoutOrderSchema.ts",
+        "finalsource/be/src/database/migrations/1793080912063-AddUc011AccountProfileSchema.ts",
+        "finalsource/be/src/database/migrations/1793122150000-ExtendAuthForUc012ChangePassword.ts"
+      ],
+      "new_or_changed_structure": [
+        "Create account_addresses with one row per saved customer/type pair and a unique (customer_id, address_type) business key.",
+        "Store all ten normalized address/contact fields together with an unsigned per-slot revision and system timestamps.",
+        "Add a required foreign key to customers with ON DELETE CASCADE so address rows cannot outlive their owning account.",
+        "Register AccountAddressEntity and one forward/rollback TypeORM migration; do not alter customers, profile fields, checkout quotes, orders or sessions."
+      ],
+      "out_of_scope": [
+        "No multiple-address book, default marker, deletion flag, soft-delete timestamp, geocoding, carrier verification, payment-card data or address history table.",
+        "No foreign key from checkout quotes/orders to mutable saved addresses and no saved-address identifier in the public API.",
+        "No duplicate email identity, profile location, session or account-verification columns.",
+        "No automatic creation/backfill of empty billing or shipping rows for existing customers."
+      ]
+    },
+    "entities": [
+      {
+        "typescript_entity": "AccountAddressEntity",
+        "table": "account_addresses",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":null,"constraint_or_index":"pk_account_addresses","rationale":"Internal stable UUID primary key; never accepted from or returned to the application user."},
+          {"property":"customerId","column":"customer_id","mysql_type":"CHAR(36)","nullable":false,"default":null,"constraint_or_index":"uq_account_addresses_customer_type; fk_account_addresses_customer","rationale":"Server-derived owner from the authenticated session."},
+          {"property":"addressType","column":"address_type","mysql_type":"VARCHAR(8)","nullable":false,"default":null,"constraint_or_index":"uq_account_addresses_customer_type; chk_account_addresses_type","rationale":"Exactly billing or shipping; length 8 fits both approved literals."},
+          {"property":"revision","column":"revision","mysql_type":"INT UNSIGNED","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_revision","rationale":"Stored rows begin at 1 and advance for each accepted replacement; absence represents revision 0."},
+          {"property":"firstName","column":"first_name","mysql_type":"VARCHAR(100)","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_first_name","rationale":"UC limit is 1–100 Unicode code points after trimming."},
+          {"property":"lastName","column":"last_name","mysql_type":"VARCHAR(100)","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_last_name","rationale":"UC limit is 1–100 Unicode code points after trimming."},
+          {"property":"company","column":"company","mysql_type":"VARCHAR(100)","nullable":true,"default":null,"constraint_or_index":"chk_account_addresses_company","rationale":"The only nullable address field; blank is normalized to null before persistence."},
+          {"property":"addressLine","column":"address_line","mysql_type":"VARCHAR(200)","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_address_line","rationale":"UC limit is 1–200 Unicode code points after trimming."},
+          {"property":"countryCode","column":"country_code","mysql_type":"VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_location","rationale":"Preserves the 1–40 uppercase-code API boundary while the current fixture restricts value to US."},
+          {"property":"regionCode","column":"region_code","mysql_type":"VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_location","rationale":"Preserves the API code boundary while the current fixture restricts value to CA."},
+          {"property":"cityCode","column":"city_code","mysql_type":"VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_location","rationale":"Current fixture permits SAN_FRANCISCO or LOS_ANGELES."},
+          {"property":"postalCode","column":"postal_code","mysql_type":"CHAR(5) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_postal_code","rationale":"Exactly five ASCII digits."},
+          {"property":"email","column":"email","mysql_type":"VARCHAR(254)","nullable":false,"default":null,"constraint_or_index":"none beyond NOT NULL; DTO/service validates and normalizes syntax","rationale":"Saved contact metadata is independent from the login email and may repeat across slots/accounts."},
+          {"property":"phone","column":"phone","mysql_type":"VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":null,"constraint_or_index":"chk_account_addresses_phone","rationale":"Plus sign plus 8–15 ASCII digits requires at most 16 characters."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System creation timestamp; not part of the public response."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System mutation timestamp; not part of the public response."}
+        ],
+        "table_constraints": [
+          "CONSTRAINT pk_account_addresses PRIMARY KEY (id)",
+          "CONSTRAINT uq_account_addresses_customer_type UNIQUE (customer_id, address_type)",
+          "CONSTRAINT chk_account_addresses_type CHECK (address_type IN ('billing','shipping'))",
+          "CONSTRAINT chk_account_addresses_revision CHECK (revision >= 1)",
+          "CHECK constraints require CHAR_LENGTH(TRIM(first_name/last_name/address_line)) within their UC bounds and company either NULL or 1–100 after trim",
+          "CONSTRAINT chk_account_addresses_location CHECK (country_code = 'US' AND region_code = 'CA' AND city_code IN ('SAN_FRANCISCO','LOS_ANGELES'))",
+          "CONSTRAINT chk_account_addresses_postal_code CHECK (postal_code REGEXP '^[0-9]{5}$')",
+          "CONSTRAINT chk_account_addresses_phone CHECK (phone REGEXP '^[+][1-9][0-9]{7,14}$')"
+        ]
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "account_addresses.customer_id",
+        "parent": "customers.id",
+        "cardinality": "Zero to two saved address rows per customer; exactly one row per customer/address_type when saved",
+        "owner_scope": "Every read and mutation first resolves customerId from the active verified session and queries by customer_id; the client never supplies or learns the row ID or owner ID.",
+        "on_delete": "ON DELETE CASCADE ON UPDATE NO ACTION",
+        "cascade_proposal": "Database cascade only for owner deletion; TypeORM relation does not enable broad insert/update cascade.",
+        "rationale": "Saved addresses are account-owned dependent data and must not outlive an account. The current product has no account-deletion API, so this does not introduce a new deletion behavior."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": [
+        "The table stores required address PII in MySQL only; no browser-persistent copy, encryption key, password, token or full account identifier is added to public contracts.",
+        "The entity marks firstName, lastName, company, addressLine, location codes, postalCode, email and phone as select: false; services explicitly select the allowlisted fields only after ownership resolution.",
+        "Optimistic revision is scoped to one owner/type pair and is not an authorization credential."
+      ],
+      "excluded_from_default_orm_selection": [
+        "first_name", "last_name", "company", "address_line", "country_code", "region_code", "city_code", "postal_code", "email", "phone"
+      ],
+      "allowlisted_api_fields": [
+        "GET: billing/shipping revision and either null or firstName, lastName, company, addressLine, countryCode, regionCode, cityCode, postalCode, email, phone",
+        "PUT: type, revision and the same ten normalized address/contact fields for only the selected slot",
+        "Never expose id, customer_id, created_at, updated_at or relation objects"
+      ],
+      "retention_and_deletion": [
+        "Rows persist across login sessions and password changes with no seven-day expiry.",
+        "No UC-013 delete endpoint or soft-delete state exists.",
+        "If an owning customer is deleted by a separately approved future workflow, the foreign-key cascade deletes its saved-address rows."
+      ],
+      "logging_and_export": [
+        "Never log or export names, street address, location, postal code, email, phone, request bodies, row IDs, customer IDs or session cookies.",
+        "Security logs use fixed event, slot type, outcome and reason labels only; slot type is not sensitive.",
+        "Database/driver errors are mapped to safe centralized envelopes without SQL or constraint details."
+      ]
+    },
+    "concurrency_and_access": {
+      "read": "After session resolution, one owner-scoped query returns both rows. Absence is mapped to revision 0/address null; database/service failure is never mapped to an empty slot.",
+      "save": "Use a transaction and transactional repositories only. Lock the authenticated customer row before looking up the selected owner/type pair, then lock an existing slot row. This makes first-row creation and revision comparison atomic. Compare expectedRevision with 0 for absence or the stored revision, reject stale values, reject revision exhaustion, then insert revision 1 or replace every address field and increment by one.",
+      "independence": "The unique owner/type key and per-row revision ensure a save never compares or increments the neighboring slot. The customer lock may serialize concurrent billing/shipping saves but cannot create a false ADDRESS_CHANGED conflict.",
+      "duplicate_handling": "Map an unexpected duplicate-key/deadlock/storage failure to the safe availability error unless a fresh owner/type lookup proves the caller's expected revision stale; never expose driver errors or auto-retry an uncertain mutation."
+    },
+    "migration": {
+      "proposed_name": "finalsource/be/src/database/migrations/1793159100000-CreateUc013AccountAddressesSchema.ts",
+      "forward_operations": [
+        "Create account_addresses after customers exists, with the columns, named primary/unique/check/foreign-key constraints and InnoDB engine defined above.",
+        "Do not backfill existing customers; missing rows intentionally represent revision 0/address null.",
+        "Register the migration after ExtendAuthForUc012ChangePassword1793122150000 and register AccountAddressEntity through the existing account module/autoLoadEntities path.",
+        "Keep TypeORM synchronize false."
+      ],
+      "rollback_operations": [
+        "Drop account_addresses. The foreign key is contained by the table, so no customer-table alteration is required."
+      ],
+      "rollback_data_loss_risk": "Forward migration is additive and non-destructive. Rollback permanently deletes every saved billing/shipping address and revision; it requires separate explicit researcher authorization and is not an ordinary repair action.",
+      "lock_backfill_deployment": [
+        "Forward creation performs no data backfill or existing-row rewrite and should only take metadata locks needed to create the new table and foreign key.",
+        "The migration must run in the controlled Docker Compose MySQL 8.4 environment before UC-013 traffic.",
+        "The service transaction uses a pessimistic lock on the authenticated customer and selected address row; it never uses the global repository inside the transaction.",
+        "No online schema-change or dual-write period is required in the research environment."
+      ]
+    },
+    "decisions_requiring_approval": [
+      {
+        "id": "SCHEMA-UC013-01",
+        "decision": "Create one normalized account_addresses table with one row per saved customer/type pair; absence represents revision 0/address null.",
+        "reason": "This preserves two independent slots without nullable ten-field groups on customers and without pre-creating empty rows."
+      },
+      {
+        "id": "SCHEMA-UC013-02",
+        "decision": "Use an internal UUID id primary key plus unique (customer_id, address_type), with address_type constrained to billing/shipping.",
+        "reason": "The project schema policy requires id as the primary key while the unique constraint enforces exactly one saved row per logical slot."
+      },
+      {
+        "id": "SCHEMA-UC013-03",
+        "decision": "Use ON DELETE CASCADE from account_addresses.customer_id to customers.id and no TypeORM insert/update cascade.",
+        "reason": "Addresses are dependent account-owned PII and should not become orphaned; the current UC adds no account-deletion endpoint."
+      },
+      {
+        "id": "SCHEMA-UC013-04",
+        "decision": "Enforce the current US/CA/two-city fixture, postal/phone shapes, nonblank lengths, type and revision invariants with named database CHECK constraints in addition to DTO/service validation.",
+        "reason": "These stable UC invariants protect stored rows if future internal paths bypass the HTTP DTO boundary."
+      },
+      {
+        "id": "SCHEMA-UC013-05",
+        "decision": "Serialize saves through a pessimistic customer lock and selected-slot lock, while comparing only that slot's revision.",
+        "reason": "This handles first-row creation races and guarantees atomic full replacement without a false cross-slot revision conflict."
+      },
+      {
+        "id": "SCHEMA-UC013-06",
+        "decision": "Accept that an explicitly authorized rollback drops account_addresses and permanently loses all saved-address data/revisions.",
+        "reason": "The additive table has no lossless down migration; rollback is destructive and must not run without separate authorization."
+      }
+    ]
+  },
+  "assumptions": [
+    "MySQL 8.4 in the mandatory Docker Compose runtime enforces the proposed CHECK constraints and utf8mb4 remains the database default for human-readable fields.",
+    "CHAR(36) is compatible with the existing customers.id representation and generated UUID convention.",
+    "A customer-row lock that serializes simultaneous billing and shipping saves is acceptable because the UC requires independent revisions, not parallel write throughput.",
+    "The current fixture remains exactly US > CA > SAN_FRANCISCO | LOS_ANGELES for this run; future location expansion requires a separately approved schema/constraint migration.",
+    "Account deletion, if introduced later, will explicitly review the already proposed dependent-data cascade rather than treating UC-013 as authorization to add a deletion API."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-28T10:46:35.6414626+07:00",
+    "approval_source": "Researcher message: Phê duyệt schema UC-013.",
+    "scope": "Exact UC-013 schema Draft created at 2026-10-28T10:44:45.0531336+07:00"
+  }
+}

@@ -1,0 +1,703 @@
+{
+  "artifact_type": "immutable-first-pass-security-assessments",
+  "uc_id": "UC-013",
+  "run_id": "RUN-UC013-013",
+  "source_revision": "sha256:0c539168772071d16912951ea13dbefbb257380936f901d4a6680e2b692b088e",
+  "scoring_rules_version": 2,
+  "assessment_boundary": "UC-013 source/configuration at the first-pass revision; build commands were attempted but tool binaries were absent, so no successful build evidence is claimed.",
+  "counts": {
+    "total": 31,
+    "met": 27,
+    "unmet": 0,
+    "not_evaluable": 4
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Both saved-address endpoints expose account-owned PII.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.service.ts",
+          "observation": "Every read/save resolves the active verified session and scopes persistence by the server-derived customerId."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "No client-supplied customer ID or row ID appears in the controller, DTO, or query."
+      },
+      "rationale": "Server-side authorization and horizontal ownership are enforced before data access."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The address API authenticates with the session cookie.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:91",
+          "observation": "The session cookie is issued with SameSite strict."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/auth.controller.ts:91"
+        ],
+        "result": "none_found",
+        "observation": "No UC-013 code issues a weaker session cookie."
+      },
+      "rationale": "The sensitive authentication cookie has an explicit strict cross-site policy."
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "status": "not_evaluable",
+      "not_evaluable_reason": "not_applicable",
+      "applicability": "not_applicable",
+      "applicability_basis": "UC-013 accepts no redirect destination and performs no redirect from untrusted input.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.controller.ts; finalsource/fe/src/components/AddressPanels.tsx",
+          "observation": "The bounded API and UI paths contain no redirect parameter or external destination sink."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.controller.ts; finalsource/fe/src/components/AddressPanels.tsx"
+        ],
+        "result": "not_applicable",
+        "observation": "Searched UC-013 controller, service, API client, and panels for redirect/URL destination behavior; none exists."
+      },
+      "rationale": "The scoped redirect behavior is absent and was not invented."
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "status": "not_evaluable",
+      "not_evaluable_reason": "not_applicable",
+      "applicability": "not_applicable",
+      "applicability_basis": "UC-013 creates database rows, not filesystem resources or install-time ACLs.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/database/migrations/1793159100000-CreateUc013AccountAddressesSchema.ts",
+          "observation": "The new resource is an owner-keyed relational table protected through application authorization; no file permission is created."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/database/migrations/1793159100000-CreateUc013AccountAddressesSchema.ts"
+        ],
+        "result": "not_applicable",
+        "observation": "No UC-013 file upload, file creation, or OS ACL configuration exists."
+      },
+      "rationale": "Default filesystem permissions are outside the implemented behavior."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Session credentials protect saved addresses.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:91",
+          "observation": "The session cookie sets Secure in production from validated application configuration."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/auth.controller.ts:91"
+        ],
+        "result": "none_found",
+        "observation": "No alternate UC-013 authentication cookie is created."
+      },
+      "rationale": "Production HTTPS sessions restrict the sensitive cookie to secure transport."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Session credentials protect saved addresses.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts:91",
+          "observation": "The session cookie is explicitly HttpOnly."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/auth.controller.ts:91"
+        ],
+        "result": "none_found",
+        "observation": "The frontend never reads or stores the session token."
+      },
+      "rationale": "Browser script cannot directly access the session credential."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "UC-013 uses the existing database connection.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/config/database.config.ts; finalsource/be/src/database/database.module.ts",
+          "observation": "The database password is loaded from DB_PASSWORD through ConfigService, not stored as a source literal."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/config/database.config.ts; finalsource/be/src/database/database.module.ts"
+        ],
+        "result": "none_found",
+        "observation": "No password or connection secret was introduced in UC-013 source or migration."
+      },
+      "rationale": "Configuration references the environment-provided secret only."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Session lifetime and authentication strength are security-relevant constants used by this feature.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/config/app.config.ts; finalsource/be/src/modules/auth/session-auth.service.ts",
+          "observation": "Session lifetime, HMAC material, and bcrypt work factor are externally configured."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/config/app.config.ts; finalsource/be/src/modules/auth/session-auth.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "UC-013 adds only domain allowlists fixed by the approved contract, not secrets or tunable security values."
+      },
+      "rationale": "Security-sensitive operational constants remain configurable."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "UC-013 depends on NestJS, React, TypeORM and validation packages.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/package.json; finalsource/fe/package.json; package-lock files",
+          "observation": "Dependencies are replaceable package-manager components with declared versions and lock records."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/package.json; finalsource/fe/package.json; package-lock files"
+        ],
+        "result": "none_found",
+        "observation": "No vendored or fused non-updateable component was introduced."
+      },
+      "rationale": "The software-component update path remains package replacement."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "status": "not_evaluable",
+      "not_evaluable_reason": "insufficient_evidence",
+      "applicability": "applicable",
+      "applicability_basis": "The session cookie and PII must be transported securely in deployment.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts; finalsource/be/src/main.ts",
+          "observation": "Production cookies request Secure and CORS is bounded, but supplied source does not terminate or prove HTTPS/TLS."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/auth.controller.ts; finalsource/be/src/main.ts"
+        ],
+        "result": "none_found",
+        "observation": "No inspectable TLS certificate, reverse-proxy TLS policy, or runtime HTTPS checkpoint is available at first pass."
+      },
+      "rationale": "Live credential transport cannot be claimed without supplied TLS/runtime evidence."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Address type and session-derived ownership flow into SQL queries.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.service.ts",
+          "observation": "All dynamic query values use TypeORM named parameters; the migration contains only fixed DDL."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "No string concatenation incorporates request values into SQL."
+      },
+      "rationale": "Parameterized ORM queries cover the UC-013 data paths."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Saved names and address data are rendered in forms.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/components/AddressPanels.tsx",
+          "observation": "Untrusted values are rendered through React text/value properties without raw HTML sinks."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/components/AddressPanels.tsx"
+        ],
+        "result": "none_found",
+        "observation": "No dangerouslySetInnerHTML, document.write, or dynamic script sink exists in UC-013 UI."
+      },
+      "rationale": "React context escaping and controlled form values prevent HTML generation injection."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "status": "not_evaluable",
+      "not_evaluable_reason": "not_applicable",
+      "applicability": "not_applicable",
+      "applicability_basis": "UC-013 does not place request address fields in response headers or CRLF-delimited output.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.controller.ts; finalsource/be/src/modules/account/account-address.service.ts",
+          "observation": "Address fields flow only to parameterized persistence and JSON bodies."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.controller.ts; finalsource/be/src/modules/account/account-address.service.ts"
+        ],
+        "result": "not_applicable",
+        "observation": "No UC-013 setHeader, cookie construction, mail, or text-protocol sink uses address input."
+      },
+      "rationale": "The scoped CRLF output sink is absent."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Saved addresses contain PII.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/accountAddresses.ts; finalsource/be/src/modules/account/account-address-request.guard.ts",
+          "observation": "PII is sent in the PUT JSON body; query parameters are rejected on UC-013 endpoints."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/api/accountAddresses.ts; finalsource/be/src/modules/account/account-address-request.guard.ts"
+        ],
+        "result": "none_found",
+        "observation": "No sensitive field is interpolated into a URL or query string."
+      },
+      "rationale": "Sensitive data does not enter request URLs."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The feature uses the session cookie.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts; finalsource/be/src/modules/auth/session-auth.service.ts",
+          "observation": "The cookie contains a random opaque token and the database stores only its digest; address PII is never placed in cookies."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/auth.controller.ts; finalsource/be/src/modules/auth/session-auth.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "UC-013 creates no persistent browser cookie or local-storage record."
+      },
+      "rationale": "Persistent client state does not contain saved-address PII."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "GET returns saved-address PII and forms display it.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:23",
+          "observation": "Every API response receives Cache-Control no-store before UC-013 handlers run."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts:23"
+        ],
+        "result": "none_found",
+        "observation": "No UC-013 handler overrides the no-store response policy."
+      },
+      "rationale": "Sensitive API responses are marked against browser caching."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The frontend validates forms and controls saved-address actions.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/dto/save-account-address.dto.ts; finalsource/be/src/modules/account/account-address.service.ts",
+          "observation": "Server DTO validation, location allowlisting, session ownership and revision checks duplicate all security-relevant client controls."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/dto/save-account-address.dto.ts; finalsource/be/src/modules/account/account-address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "No ownership or concurrency decision relies solely on React state."
+      },
+      "rationale": "Backend enforcement is authoritative."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Settings and checkout display sensitive account data.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:26",
+          "observation": "All responses set X-Frame-Options DENY."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts:26"
+        ],
+        "result": "none_found",
+        "observation": "No UC-013 path removes or weakens the anti-framing header."
+      },
+      "rationale": "The rendered UI cannot be embedded by another origin through ordinary framing."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Saved-address endpoints require an active browser session.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:111",
+          "observation": "Session resolution checks the database expiry on every request, deletes expired rows, and rejects inactive/unverified accounts."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/session-auth.service.ts:111"
+        ],
+        "result": "none_found",
+        "observation": "UC-013 does not renew or bypass session expiry."
+      },
+      "rationale": "Server-side expiration is enforced before every address operation."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "UC-013 reuses authentication.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/config/app.config.ts; finalsource/be/src/modules/auth/session-auth.service.ts",
+          "observation": "Secrets and password verification rely on environment configuration and bcrypt hashes; no hard-coded credential exists."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/config/app.config.ts; finalsource/be/src/modules/auth/session-auth.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "No password literal or bypass was added by UC-013."
+      },
+      "rationale": "Authentication has no embedded password."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The PUT endpoint deserializes untrusted JSON.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts; finalsource/be/src/modules/account/dto/save-account-address.dto.ts",
+          "observation": "Nest validation transforms only into a fixed DTO graph, forbids unknown values/properties, and validates nested address fields."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts; finalsource/be/src/modules/account/dto/save-account-address.dto.ts"
+        ],
+        "result": "none_found",
+        "observation": "No polymorphic type name or arbitrary class/object revival is accepted."
+      },
+      "rationale": "Object types and fields are fixed at the trust boundary."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The session cookie drives authorization.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/session-auth.service.ts",
+          "observation": "Cookie syntax is constrained, token material is digested, and only an active database session matching that digest authorizes access."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/session-auth.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "No account ID or privilege value is trusted directly from cookie fields."
+      },
+      "rationale": "Security decisions require server-held session state tied to unpredictable token material."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The save body is assigned into a persistence entity.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts; finalsource/be/src/modules/account/dto/save-account-address.dto.ts; finalsource/be/src/modules/account/account-address.service.ts",
+          "observation": "Global whitelist/forbidNonWhitelisted limits input to DTO fields, while owner, type, ID and revision are assigned separately by the server."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts; finalsource/be/src/modules/account/dto/save-account-address.dto.ts; finalsource/be/src/modules/account/account-address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "The request cannot bind id, customerId, addressType, revision, timestamps or relation fields."
+      },
+      "rationale": "Mass assignment is restricted to the approved ten address fields."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Reads and saves produce security-event logs.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.service.ts:85",
+          "observation": "Logs serialize only fixed enum-like event/outcome/type values."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.service.ts:85"
+        ],
+        "result": "none_found",
+        "observation": "No request text or user field reaches the logger."
+      },
+      "rationale": "Untrusted CR/LF content cannot enter UC-013 log records."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Saved-address operations handle PII.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.service.ts:85",
+          "observation": "Logs omit names, addresses, email, phone, customer ID, row ID and session token."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.service.ts:85"
+        ],
+        "result": "none_found",
+        "observation": "No request body or exception/driver object is logged."
+      },
+      "rationale": "Sensitive data is excluded from UC-013 logging."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Authorization, read, stale-write and service-failure outcomes are security relevant.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.service.ts",
+          "observation": "Read/save successes, rejections and failures are recorded through a centralized Nest Logger with bounded labels."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Both success and exception branches invoke the event recorder."
+      },
+      "rationale": "Scoped security outcomes are represented without sensitive details."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Database and API calls can return missing or malformed state.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.service.ts; finalsource/fe/src/api/accountAddresses.ts",
+          "observation": "Missing rows, save results, session results and every response shape have explicit checks/error branches."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.service.ts; finalsource/fe/src/api/accountAddresses.ts"
+        ],
+        "result": "none_found",
+        "observation": "No promise result is used as a confirmed mutation without validation."
+      },
+      "rationale": "Return states are checked before use."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Address type dispatch has two permitted values.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address-request.guard.ts; finalsource/be/src/modules/account/account-address.controller.ts",
+          "observation": "The guard rejects every type outside billing/shipping before the fixed two-way dispatch."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address-request.guard.ts; finalsource/be/src/modules/account/account-address.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "No invalid value falls through to an assumed privileged/default case."
+      },
+      "rationale": "Closed allowlisting accounts for the complete dispatch domain."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Persistence and asynchronous quote/address loads can throw.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account/account-address.service.ts; finalsource/fe/src/components/AddressPanels.tsx",
+          "observation": "TypeORM transaction scope rolls back thrown saves; component cleanup invalidates obsolete generations and checkout aborts obsolete quote requests."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account/account-address.service.ts; finalsource/fe/src/components/AddressPanels.tsx"
+        ],
+        "result": "none_found",
+        "observation": "No manual lock, open file, or connection remains to be released by UC-013 code."
+      },
+      "rationale": "Framework transaction/abort ownership provides exception cleanup."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "UC-013 handles PII and failure paths.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/account; finalsource/fe/src/api/accountAddresses.ts; finalsource/fe/src/components/AddressPanels.tsx",
+          "observation": "No console/debug statement or sensitive diagnostic payload appears in the new source."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/account; finalsource/fe/src/api/accountAddresses.ts; finalsource/fe/src/components/AddressPanels.tsx"
+        ],
+        "result": "none_found",
+        "observation": "Searched the UC-013 diff for console, debug, request-body and exception logging."
+      },
+      "rationale": "No executable sensitive debugging code was introduced."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Database, validation and malformed-response failures can occur.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts; finalsource/be/src/modules/account/account-address-error.ts",
+          "observation": "Known failures use fixed safe messages and unknown 500 errors are replaced by the centralized generic envelope."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts; finalsource/be/src/modules/account/account-address-error.ts"
+        ],
+        "result": "none_found",
+        "observation": "Driver errors, SQL text, stack traces and exception messages are not returned."
+      },
+      "rationale": "Server details are contained by the centralized safe error boundary."
+    }
+  ],
+  "uc_name": "Manage Saved Billing and Shipping Addresses",
+  "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-28T10:40:00.022+07:00",
+    "prompt_generation_started_epoch_ms": 1793158800022,
+    "prompt_generation_ended_at": "2026-10-28T10:41:20.017+07:00",
+    "prompt_generation_ended_epoch_ms": 1793158880017,
+    "initial_started_at": "2026-10-28T10:48:11.061+07:00",
+    "initial_started_epoch_ms": 1793159291061,
+    "initial_ended_at": "2026-10-28T10:53:12.632+07:00",
+    "initial_ended_epoch_ms": 1793159592632
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-28T10:48:11.061+07:00",
+      "epoch_ms": 1793159291061,
+      "uc_id": "UC-013",
+      "run_id": "RUN-UC013-013",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "25d7817985c04e4927c5649c268ae0411167fc94"
+    },
+    "initial_end": {
+      "at": "2026-10-28T10:53:12.632+07:00",
+      "epoch_ms": 1793159592632,
+      "uc_id": "UC-013",
+      "run_id": "RUN-UC013-013",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:0c539168772071d16912951ea13dbefbb257380936f901d4a6680e2b692b088e"
+    }
+  }
+}

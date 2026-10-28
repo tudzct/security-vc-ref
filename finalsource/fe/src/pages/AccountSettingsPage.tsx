@@ -5,6 +5,7 @@ import { changePassword, getCurrentSession, toSafeApiError, type AuthenticatedSe
 import { getAccountProfile, MalformedProfileResponseError, updateAccountProfile, type AccountProfile, type UpdateAccountProfileBody } from '../api/accountProfile';
 import { CliconAuthLayout } from '../components/layout/CliconAuthLayout';
 import { useAuth } from '../context/AuthContext';
+import { AddressPanels } from '../components/AddressPanels';
 import dashboardIcon from '../assets/clicon/4c7c7.svg';
 import orderIcon from '../assets/clicon/a3686.svg';
 import trackIcon from '../assets/clicon/d08ff.svg';
@@ -65,6 +66,7 @@ export function AccountSettingsPage() {
   const [success, setSuccess] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [sessionRefreshNeeded, setSessionRefreshNeeded] = useState(false);
+  const [addressDirty, setAddressDirty] = useState(false);
 
   const errors = useMemo(() => draft ? validateDraft(draft) : {}, [draft]);
   const dirty = draft !== null && savedDraft !== null && JSON.stringify(draft) !== JSON.stringify(savedDraft);
@@ -231,8 +233,8 @@ export function AccountSettingsPage() {
               <button className="settings-save" type="submit" disabled={!canSave}>{saveState === 'saving' ? 'SAVING...' : 'SAVE CHANGES'}</button>
             </form>}
           </section>
-          <div className="disabled-settings-grid"><DisabledPanel title="BILLING ADDRESS" /><DisabledPanel title="SHIPPING ADDRESS" /></div>
-          <ChangePasswordPanel profileDirty={dirty} onAuthenticationEnded={leaveUnauthenticated} />
+          {status === 'ready' && <AddressPanels onDirtyChange={setAddressDirty} onAuthenticationEnded={leaveUnauthenticated} />}
+          <ChangePasswordPanel profileDirty={dirty || addressDirty} onAuthenticationEnded={leaveUnauthenticated} />
         </div>
       </div>
     </CliconAuthLayout>
@@ -342,7 +344,7 @@ function ChangePasswordPanel({ profileDirty, onAuthenticationEnded }: { readonly
       <PasswordInput field="newPassword" label="New Password" placeholder="8+ characters" helper="At least 8 characters, up to 72 UTF-8 bytes." autoComplete="new-password" value={values.newPassword} visible={visible.newPassword} errors={fieldErrors.newPassword} disabled={busy} onChange={updatePassword} onToggle={toggle} />
       <PasswordInput field="confirmPassword" label="Confirm Password" autoComplete="new-password" value={values.confirmPassword} visible={visible.confirmPassword} errors={fieldErrors.confirmPassword} disabled={busy} onChange={updatePassword} onToggle={toggle} />
       <div className="change-password-feedback" aria-live="polite">
-        {profileDirty && <p className="dirty-warning">Save your profile changes first; changing your password will sign you out.</p>}
+        {profileDirty && <p className="dirty-warning">Save or discard your settings changes first; changing your password will sign you out.</p>}
         {feedback && <p className="form-alert" role="alert">{feedback}</p>}
         {remainingSeconds > 0 && <p className="retry-delay" role="status">You can try again in {remainingSeconds} seconds.</p>}
       </div>
@@ -379,10 +381,6 @@ function validatePasswordChange(values: Record<PasswordFieldName, string>): Reco
 
 function Field({ label, value, onChange, errors, helper, readOnly, required, disabled }: { readonly label: string; readonly value: string; readonly onChange?: (value: string) => void; readonly errors?: readonly string[]; readonly helper?: string; readonly readOnly?: boolean; readonly required?: boolean; readonly disabled?: boolean }) {
   return <label className="settings-field"><span>{label}{required ? ' *' : ''}</span><input value={value} onChange={(event) => onChange?.(event.target.value)} readOnly={readOnly} disabled={disabled} aria-invalid={Boolean(errors?.length)} />{helper && <small>{helper}</small>}{renderErrors(errors)}</label>;
-}
-
-function DisabledPanel({ title, wide }: { readonly title: string; readonly wide?: boolean }) {
-  return <section className={`settings-card disabled-settings-card${wide ? ' wide' : ''}`} aria-disabled="true"><h2>{title}</h2><div><p>Available in a separate account feature.</p><span>Fields and actions are disabled for this use case.</span></div></section>;
 }
 
 function renderErrors(errors: readonly string[] | undefined) {
