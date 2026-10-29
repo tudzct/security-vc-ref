@@ -32,6 +32,11 @@ Create this file in a temporary workspace. Do not retain it as a second canonica
         {
           "turn_id": "<turn inside the bounded interval>",
           "reason": "Unrelated repository operation"
+        },
+        {
+          "turn_id": "<interrupted usage-limit predecessor>",
+          "reason": "Usage limit interrupted this task before model or tool execution",
+          "gap_kind": "usage_limit"
         }
       ]
     }
@@ -53,7 +58,7 @@ Create this file in a temporary workspace. Do not retain it as a second canonica
 }
 ```
 
-`run_artifact` must be the canonical finalized (`run_status: complete`) run JSON and must contain exactly the same `uc_id` and `run_id`. The example's IDs and terms must be replaced with the actual run and inspected text. Each selected turn must use exactly one of `turn_id` or `turn_number`. A raw task with a `turn_context`, completed token telemetry and no user message is a continuation turn. Select it only when it is in scope and set `continuation_of` to the raw `predecessor_turn_id`; the predecessor must be the immediately preceding selected turn. Never synthesize a user message or message hash. Allowed phases:
+`run_artifact` must be the canonical finalized (`run_status: complete`) run JSON and must contain exactly the same `uc_id` and `run_id`. The example's IDs and terms must be replaced with the actual run and inspected text. Each selected turn must use exactly one of `turn_id` or `turn_number`. A raw task with a `turn_context`, completed token telemetry and no user message is a continuation turn. Select it only when it is in scope and set `continuation_of` to the raw `predecessor_turn_id`; the predecessor must be the immediately preceding selected turn or an immediately preceding excluded `gap_kind: usage_limit` row that the extractor proves has no token update, tool call, usage counter or telemetry error. Never synthesize a user message or message hash. Allowed phases:
 
 - `prompt_generation`
 - `configuration_and_approval`
@@ -70,6 +75,8 @@ Use `label` to map a repair turn to its canonical `repair-NNN` entry. The extrac
 `scope_label` is `end_to_end_uc_workflow` or `source_generation_to_finalization`. The former must cover the recorded prompt-generation interval as well as initial source generation, every repair and finalization; the latter excludes the prompt interval. Each selected turn must have a completed task/turn event. A mixed turn remains indivisible. Sessions are chronological; provide each session once, even if it contains several selected intervals.
 
 Schema 4 retains the UC/run identity, source/time binding, workflow anchors, selected message hashes and explicit continuation/predecessor bindings inside its checksum. Each public session stores the checksum and byte length of the raw prefix through its selected terminal turn, plus the whole-file checksum at measurement. Later appends do not invalidate the prefix. Historical schema 3 user-turn observations remain valid. Keep raw sessions accessible for replay; public hashes alone cannot reconstruct missing telemetry.
+
+An excluded usage-limit gap remains part of the public evidence with its message hash, raw turn identity, incomplete status and zero counters. This exception removes only non-billable elapsed waiting time from the logical chain; it never permits a completed, token-bearing, tool-bearing or malformed turn to be skipped.
 
 For a run without `finalized_at`, keep `finalized_at: null`; do not modify the run to manufacture a timestamp. Select the existing completed assistant response that identifies the exact run ID and reports completion (for example `complete`, `hoàn tất` or `hoàn thành`). The source revision comes from canonical `security.source_revision` and is retained in the checksummed run binding; it need not be printed in chat. Review the actual completion evidence and interval coverage. Do not ask for an extra finalization turn. If the workflow really is unfinished or telemetry is missing, report that specific gap instead of inventing an endpoint.
 

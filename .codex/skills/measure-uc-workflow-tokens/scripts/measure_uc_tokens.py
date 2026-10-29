@@ -44,6 +44,8 @@ ALLOWED_PHASES = {
     "finalization",
 }
 
+ALLOWED_ZERO_TOKEN_GAP_KINDS = {"usage_limit"}
+
 START_EVENTS = {"turn_started", "task_started"}
 END_EVENTS = {
     "turn_complete",
@@ -57,6 +59,24 @@ END_EVENTS = {
 
 def zero_usage() -> dict[str, int]:
     return {key: 0 for key in USAGE_KEYS}
+
+
+def validate_zero_token_gap(turn: dict, field: str) -> None:
+    """Validate an interrupted, non-billable user task retained as a raw gap."""
+    if turn.get("gap_kind") not in ALLOWED_ZERO_TOKEN_GAP_KINDS:
+        raise ValueError(f"{field}.gap_kind is invalid")
+    if (
+        turn.get("turn_kind") != "user"
+        or not turn.get("message_sha256")
+        or turn.get("completed") is not False
+        or turn.get("usage_updates") != 0
+        or turn.get("tool_call_count") != 0
+        or turn.get("usage") != zero_usage()
+        or turn.get("telemetry_errors")
+    ):
+        raise ValueError(
+            f"{field} must be an incomplete user task with zero token updates, zero tool calls and no telemetry errors"
+        )
 
 
 def normalized_usage(raw: dict | None) -> dict[str, int]:
@@ -600,6 +620,15 @@ def validate_observation(observation: dict, run: dict) -> None:
     totals = {**zero_usage(), "turn_count": 0, "tool_call_count": 0}
     phases = defaultdict(lambda: {**zero_usage(), "turn_count": 0, "tool_call_count": 0})
     seen = set()
+    zero_token_gaps = {}
+    for index, gap in enumerate(observation["excluded_turns"]):
+        if gap.get("gap_kind") is None:
+            continue
+        validate_zero_token_gap(gap, f"excluded_turns[{index}]")
+        identity = (gap["session_file_name"], gap["session_sha256"], gap.get("turn_id"))
+        if not identity[2] or identity in zero_token_gaps:
+            raise ValueError("zero-token workflow gaps require unique turn IDs")
+        zero_token_gaps[identity] = gap
     turns = observation["turns"]
     if not turns:
         raise ValueError("workflow observation has no turns")
@@ -614,8 +643,22 @@ def validate_observation(observation: dict, run: dict) -> None:
                 raise ValueError("schema-4 turns require user or continuation turn_kind")
             if turn_kind == "continuation":
                 parent = turn.get("continuation_of")
-                if not parent or parent != turn.get("predecessor_turn_id") or parent not in seen:
-                    raise ValueError("continuation turn must bind to its immediately preceding selected turn")
+                gap = zero_token_gaps.get(
+                    (turn["session_file_name"], turn["session_sha256"], parent)
+                )
+                selected_parent = parent in seen
+                excluded_zero_token_parent = (
+                    gap is not None
+                    and gap.get("turn_number") == turn.get("turn_number") - 1
+                )
+                if (
+                    not parent
+                    or parent != turn.get("predecessor_turn_id")
+                    or not (selected_parent or excluded_zero_token_parent)
+                ):
+                    raise ValueError(
+                        "continuation turn must bind to its selected predecessor or an immediately preceding verified zero-token usage-limit gap"
+                    )
                 if turn.get("message_sha256") is not None:
                     raise ValueError("continuation turn cannot contain a synthetic user-message hash")
             elif turn.get("continuation_of") is not None or not turn.get("message_sha256"):
@@ -767,6 +810,9 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
             reason = exclusion.get("reason")
             if not isinstance(reason, str) or not reason.strip():
                 raise ValueError(f"{field}.reason must be non-empty")
+            gap_kind = exclusion.get("gap_kind")
+            if gap_kind is not None:
+                validate_zero_token_gap({**turn, "gap_kind": gap_kind}, field)
             resolved_exclusions.append((exclusion, turn, field))
 
         selected_numbers = {turn["turn_number"] for _, turn, _ in resolved_selections}
@@ -827,14 +873,25 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
             phase_totals[phase]["tool_call_count"] += turn["tool_call_count"]
 
         for exclusion, turn, _ in resolved_exclusions:
-            excluded_public.append({
+            public_exclusion = {
                 "session_file_name": analyzed["session"]["file_name"],
                 "session_sha256": analyzed["session"]["sha256"],
                 "turn_number": turn.get("turn_number"),
                 "turn_id": turn.get("turn_id"),
                 "message_sha256": turn.get("message_sha256"),
                 "reason": exclusion["reason"].strip(),
-            })
+            }
+            if exclusion.get("gap_kind") is not None:
+                public_exclusion.update({
+                    "gap_kind": exclusion["gap_kind"],
+                    "turn_kind": turn.get("turn_kind"),
+                    "completed": turn.get("completed"),
+                    "usage_updates": turn.get("usage_updates"),
+                    "tool_call_count": turn.get("tool_call_count"),
+                    "usage": turn.get("usage"),
+                    "telemetry_errors": turn.get("telemetry_errors"),
+                })
+            excluded_public.append(public_exclusion)
 
     workflow_evidence = validate_workflow_evidence(selection, resolved_sessions)
     # Preserve a missing historical finalized_at instead of backfilling it.
@@ -941,6 +998,25 @@ def verify_run(path: Path, session_root: Path | None) -> dict:
                         raise ValueError(f"retained turn {stored['turn_number']} differs from raw telemetry: {key}")
                 actual_turns.append(actual)
                 replayed += 1
+            retained_gaps = [
+                gap for gap in observation["excluded_turns"]
+                if gap["session_file_name"] == session["file_name"]
+                and gap.get("gap_kind") is not None
+            ]
+            for stored_gap in retained_gaps:
+                actual_gap = find_selected_turn(
+                    analyzed["turns"], {"turn_id": stored_gap["turn_id"]}, "retained zero-token gap"
+                )
+                validate_zero_token_gap(
+                    {**actual_gap, "gap_kind": stored_gap["gap_kind"]},
+                    "retained zero-token gap",
+                )
+                for key in (
+                    "turn_number", "turn_id", "message_sha256", "turn_kind", "completed",
+                    "usage_updates", "tool_call_count", "usage", "telemetry_errors",
+                ):
+                    if stored_gap.get(key) != actual_gap.get(key):
+                        raise ValueError(f"retained zero-token gap differs from raw telemetry: {key}")
             resolved.append({"analyzed": analyzed, "selected_turns": actual_turns, "selected_numbers": {t["turn_number"] for t in actual_turns}})
         if observation["schema_version"] >= 3:
             public_evidence = validate_workflow_evidence(observation, resolved)
