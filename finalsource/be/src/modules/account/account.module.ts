@@ -15,10 +15,15 @@ import { BrowsingHistoryRequestGuard } from './browsing-history-request.guard';
 import { BrowsingHistoryService } from './browsing-history.service';
 import { BrowsingHistoryEntryEntity } from './entities/browsing-history-entry.entity';
 import { BrowsingHistoryStateEntity } from './entities/browsing-history-state.entity';
+import { OrderEntity } from '../checkout/entities/order.entity';
+import { OrderItemEntity } from '../checkout/entities/order-item.entity';
+import { AccountOrderController } from './account-order.controller';
+import { AccountOrderService } from './account-order.service';
+import { AccountOrderRequestGuard } from './account-order-request.guard';
 
 @Module({
-  imports: [AuthModule, TypeOrmModule.forFeature([CustomerEntity, AccountAddressEntity, BrowsingHistoryStateEntity, BrowsingHistoryEntryEntity, ProductEntity])],
-  controllers: [AccountProfileController, AccountAddressController, BrowsingHistoryController],
-  providers: [AccountProfileService, ProfileRequestGuard, AccountAddressService, AccountAddressRequestGuard, BrowsingHistoryService, BrowsingHistoryRequestGuard],
+  imports: [AuthModule, TypeOrmModule.forFeature([CustomerEntity, AccountAddressEntity, BrowsingHistoryStateEntity, BrowsingHistoryEntryEntity, ProductEntity, OrderEntity, OrderItemEntity])],
+  controllers: [AccountProfileController, AccountAddressController, BrowsingHistoryController, AccountOrderController],
+  providers: [AccountProfileService, ProfileRequestGuard, AccountAddressService, AccountAddressRequestGuard, BrowsingHistoryService, BrowsingHistoryRequestGuard, AccountOrderService, AccountOrderRequestGuard],
 })
 export class AccountModule {}

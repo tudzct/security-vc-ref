@@ -46,7 +46,7 @@ export function AccountDashboardPage() {
         {status === 'loading' && <p role="status">Checking your session...</p>}
         {status === 'unavailable' && <><p className="form-alert" role="alert">{message}</p><button className="primary-button" type="button" onClick={() => void resolve()}>RETRY</button></>}
         {status === 'ready' && session && <><p className="account-caption">Signed in as</p><strong>{session.user.fullName}</strong><span>{session.user.email}</span></>}
-        <div className="account-dashboard-links"><Link className="account-home-link" to="/account/settings">Settings</Link><Link className="account-home-link" to="/">Back to home</Link></div>
+        <div className="account-dashboard-links"><Link className="account-home-link" to="/account/orders">Order History</Link><Link className="account-home-link" to="/account/settings">Settings</Link><Link className="account-home-link" to="/">Back to home</Link></div>
       </section>
     </CliconAuthLayout>
   );

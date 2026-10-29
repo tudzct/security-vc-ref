@@ -1829,8 +1829,194 @@
       "assumptions": ""
     }
   ],
-  "ui_accuracy_percent": null,
-  "flow_accuracy_percent": null,
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v1-2026-09-21",
+        "integrity_status": "passed",
+        "node_ids": [
+          "478:12199"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "runtime:cua:2026-10-29:/account/browsing-history@1921x3632",
+          "observation": "Authenticated current-source Docker UI showed the Clicon shell, active Browsing History sidebar item, persisted enabled switch, search/date controls, UTC label, dated product group, product card, item count and footer."
+        }
+      ],
+      "structural_coverage_percent": 100,
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 100,
+          "evidence": [
+            {
+              "locator": "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/478-12199/screenshot.png",
+              "observation": "Every non-sample structural element required by the frozen contract has a runtime counterpart; repeated dated groups are data-driven and the current synthetic account contains one retained entry."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 92,
+          "evidence": [
+            {
+              "locator": "runtime:cua:2026-10-29:/account/browsing-history@1921x3632",
+              "observation": "Header, breadcrumb, account sidebar, heading/switch, filter row, bordered dated group and footer follow the desktop hierarchy; sparse account data leaves more vertical whitespace than the sample-heavy reference."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 86,
+          "evidence": [
+            {
+              "locator": "runtime:cua:2026-10-29:/account/browsing-history@1921x3632",
+              "observation": "Core column widths, panel alignment and card dimensions match, while the single-entry runtime state produces visibly larger empty areas than the multi-group reference."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 94,
+          "evidence": [
+            {
+              "locator": "runtime:cua:2026-10-29:/account/browsing-history@1921x3632",
+              "observation": "Public Sans styling, blue shell, orange active/switch treatment, blue price, light borders and catalog image assets visually track the dataset."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 100,
+          "evidence": [
+            {
+              "locator": "docs/03-audit/docker-deployment/operations/20261028T212200+0700-run-uc014.json",
+              "observation": "Runtime evidence covers enabled recording, repeated-view consolidation, disabled recording without deletion, invalid pagination and anonymous denial; the current capture confirms the persisted enabled state."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/index.css",
+              "observation": "Current-source responsive rules preserve the shell and history controls below the desktop reference width; desktop capture was inspected at the natural reference width."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "The browser capture surface did not provide a retained, pixel-aligned lossless artifact suitable for a deterministic similarity computation; the weighted visual inspection is retained instead."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "product-route-trigger",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "runtime:2026-10-29:synthetic-account-product-view",
+              "observation": "A published product was opened and its trusted product identity was used for the separate record request."
+            }
+          ]
+        },
+        {
+          "id": "record-current-account-view",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "POST /api/v1/account/browsing-history/views",
+              "observation": "Authenticated runtime returned recorded=true for the current account."
+            }
+          ]
+        },
+        {
+          "id": "same-day-upsert",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/docker-deployment/operations/20261028T212200+0700-run-uc014.json",
+              "observation": "Two same-product same-day writes retained exactly one entry."
+            }
+          ]
+        },
+        {
+          "id": "sidebar-navigation",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "runtime:cua:2026-10-29:/account/browsing-history@1921x3632",
+              "observation": "The account sidebar exposes and activates Browsing History."
+            }
+          ]
+        },
+        {
+          "id": "page-one-read",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET /api/v1/account/browsing-history?page=1",
+              "observation": "Authenticated runtime returned HTTP 200 with one retained entry, enabled preference and revision metadata."
+            }
+          ]
+        },
+        {
+          "id": "grouped-ui-result",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "runtime:cua:2026-10-29:/account/browsing-history@1921x3632",
+              "observation": "UI displayed the persisted switch, search/date controls, UTC date group and current product card."
+            }
+          ]
+        },
+        {
+          "id": "preference-disable-preserves-history",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/docker-deployment/operations/20261028T212200+0700-run-uc014.json",
+              "observation": "Disabling recording returned recorded=false for a subsequent view and preserved the retained history."
+            }
+          ]
+        },
+        {
+          "id": "invalid-pagination-exception",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/docker-deployment/operations/20261028T212200+0700-run-uc014.json",
+              "observation": "Invalid page-without-revision request returned HTTP 400."
+            }
+          ]
+        },
+        {
+          "id": "anonymous-auth-exception",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/docker-deployment/operations/20261028T212200+0700-run-uc014.json",
+              "observation": "Anonymous history read returned HTTP 401 without personal data."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 9,
+      "evaluable_checkpoints": 9,
+      "non_evaluable_checkpoints": 0
+    }
+  },
+  "ui_accuracy_percent": 94.0,
+  "flow_accuracy_percent": 100.0,
   "runtime_verification": {
     "status": "passed",
     "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99",
@@ -1858,11 +2044,13 @@
       "data_handling": "Ephemeral credentials and verification codes were not persisted in audit artifacts."
     },
     "ui_visual": {
-      "status": "not_evaluable",
-      "reason": "Local in-app browser control was disabled in the active Work environment; no screenshot-based score is claimed."
+      "status": "passed",
+      "viewport": "1921x3632",
+      "observed_state": "authenticated one-entry browsing-history state",
+      "assessment": "ui_flow_assessment.ui"
     },
     "evidence": "docs/03-audit/docker-deployment/operations/20261028T212200+0700-run-uc014.json",
-    "observed_at": "2026-10-28T21:22:00.855+07:00"
+    "observed_at": "2026-10-29T13:35:28.566+07:00"
   },
   "complexity": {
     "components": {

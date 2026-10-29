@@ -114,6 +114,16 @@ export class SessionAuthService implements OnModuleInit {
     return session.customer.id;
   }
 
+  async resolveOptionalCustomerId(token: string | null): Promise<string | null> {
+    if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+    try {
+      return await this.resolveCustomerId(token);
+    } catch (error: unknown) {
+      if (error instanceof AuthHttpException && error.getStatus() === 401) return null;
+      throw error;
+    }
+  }
+
   private async resolveActiveSession(token: string | null): Promise<AuthSessionEntity> {
     if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
       this.securityEvents.record('SESSION', 'REJECTED', 'MISSING_OR_INVALID_COOKIE');

@@ -10,6 +10,7 @@ export const checkoutError = {
   quantity: () => make(409, 'QUANTITY_UNAVAILABLE', 'The requested quantity is not available. Review your cart.'),
   expired: () => make(409, 'QUOTE_EXPIRED', 'Your checkout quote has expired. Review a new quote before placing your order.'),
   changed: () => make(409, 'QUOTE_CHANGED', 'Checkout prices have changed. Review a new quote before placing your order.'),
+  accountChanged: () => make(409, 'CHECKOUT_ACCOUNT_CHANGED', 'Your checkout account changed. Review a new quote before placing your order.'),
   delivery: () => make(422, 'DELIVERY_UNAVAILABLE', 'This address is outside the supported delivery area.'),
   payment: () => make(422, 'PAYMENT_METHOD_UNAVAILABLE', 'This payment method is not available.'),
   unavailable: () => make(503, 'CHECKOUT_UNAVAILABLE', 'Checkout is temporarily unavailable. Please try again later.'),

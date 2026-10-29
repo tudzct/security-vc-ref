@@ -41,7 +41,7 @@ interface SidebarItem {
 
 const sidebarItems: readonly SidebarItem[] = [
   { label: 'Dashboard', icon: dashboardIcon, to: '/account/dashboard' },
-  { label: 'Order History', icon: orderIcon },
+  { label: 'Order History', icon: orderIcon, to: '/account/orders' },
   { label: 'Track Order', icon: trackIcon, to: '/track-order' },
   { label: 'Shopping Cart', icon: cartIcon, to: '/cart' },
   { label: 'Wishlist', icon: wishlistIcon, to: '/wishlist' },

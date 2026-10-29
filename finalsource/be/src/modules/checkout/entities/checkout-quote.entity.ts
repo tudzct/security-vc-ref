@@ -2,10 +2,12 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColum
 
 @Entity({ name: 'checkout_quotes' })
 @Index('idx_checkout_quotes_browser_retain', ['browserContextHash', 'retainUntil'])
+@Index('idx_checkout_quotes_account_id', ['accountId'])
 export class CheckoutQuoteEntity {
   @PrimaryColumn({ type: 'char', length: 36 }) id!: string;
   @Column({ name: 'browser_context_hash', type: 'char', length: 64, select: false }) browserContextHash!: string;
   @Column({ name: 'cart_id', type: 'char', length: 36, nullable: true }) cartId!: string | null;
+  @Column({ name: 'account_id', type: 'char', length: 36, nullable: true }) accountId!: string | null;
   @Column({ name: 'cart_revision', type: 'bigint', unsigned: true }) cartRevision!: string;
   @Column({ type: 'varchar', length: 16 }) status!: 'READY' | 'PLACED';
   @Column({ type: 'json' }) contact!: { email: string; phone: string };

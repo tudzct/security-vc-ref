@@ -184,6 +184,12 @@ def main() -> int:
             {"expert": "Expert 2", "minutes": None, "assumptions": ""},
             {"expert": "Expert 3", "minutes": None, "assumptions": ""},
         ],
+        "ui_flow_metrics_version": 2,
+        "ui_flow_assessment": {
+            "source_revision": None,
+            "ui": {"status": "pending"},
+            "flow": {"status": "pending", "checkpoints": []},
+        },
         "ui_accuracy_percent": None,
         "flow_accuracy_percent": None,
         "runtime_verification": {"status": "pending_researcher_authorization"},

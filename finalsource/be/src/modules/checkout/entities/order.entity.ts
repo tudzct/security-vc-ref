@@ -1,10 +1,11 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn } from 'typeorm';
 @Entity({ name: 'orders' })
-@Index('uq_orders_number', ['orderNumber'], { unique: true }) @Index('uq_orders_quote', ['quoteId'], { unique: true }) @Index('uq_orders_cart_revision', ['sourceCartId', 'sourceCartRevision'], { unique: true })
+@Index('uq_orders_number', ['orderNumber'], { unique: true }) @Index('uq_orders_quote', ['quoteId'], { unique: true }) @Index('uq_orders_cart_revision', ['sourceCartId', 'sourceCartRevision'], { unique: true }) @Index('idx_orders_account_placed_id', ['accountId', 'placedAt', 'id'])
 export class OrderEntity {
   @PrimaryColumn({ type: 'char', length: 36 }) id!: string;
   @Column({ name: 'order_number', type: 'varchar', length: 100 }) orderNumber!: string;
   @Column({ name: 'quote_id', type: 'char', length: 36 }) quoteId!: string;
+  @Column({ name: 'account_id', type: 'char', length: 36, nullable: true }) accountId!: string | null;
   @Column({ name: 'source_cart_id', type: 'char', length: 36 }) sourceCartId!: string;
   @Column({ name: 'source_cart_revision', type: 'bigint', unsigned: true }) sourceCartRevision!: string;
   @Column({ type: 'varchar', length: 16 }) status!: 'PLACED';

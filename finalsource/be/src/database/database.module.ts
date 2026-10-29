@@ -15,6 +15,7 @@ import { AddUc011AccountProfileSchema1793080912063 } from './migrations/17930809
 import { ExtendAuthForUc012ChangePassword1793122150000 } from './migrations/1793122150000-ExtendAuthForUc012ChangePassword';
 import { CreateUc013AccountAddressesSchema1793159100000 } from './migrations/1793159100000-CreateUc013AccountAddressesSchema';
 import { CreateUc014BrowsingHistorySchema1793185000000 } from './migrations/1793185000000-CreateUc014BrowsingHistorySchema';
+import { AddUc015AccountOrderOwnership1793330000000 } from './migrations/1793330000000-AddUc015AccountOrderOwnership';
 
 @Module({
   imports: [
@@ -30,7 +31,7 @@ import { CreateUc014BrowsingHistorySchema1793185000000 } from './migrations/1793
         autoLoadEntities: true,
         synchronize: false,
         logging: false,
-        migrations: [CreateUc001RegistrationSchema1792340191000, CreateUc002SessionSchema1792345000000, CreateUc003PasswordRecoverySchema1792458800000, CreateUc004CatalogSchema1792853008556, ExtendCatalogForUc005ProductDetails1792905167163, CreateUc006CartSchema1792912050000, CreateUc007CheckoutOrderSchema1792938000000, AddUc008OrderTrackingSchema1792985570000, CreateUc009WishlistSchema1793022762000, CreateUc010ComparisonSchema1793065211088, AddUc011AccountProfileSchema1793080912063, ExtendAuthForUc012ChangePassword1793122150000, CreateUc013AccountAddressesSchema1793159100000, CreateUc014BrowsingHistorySchema1793185000000],
+        migrations: [CreateUc001RegistrationSchema1792340191000, CreateUc002SessionSchema1792345000000, CreateUc003PasswordRecoverySchema1792458800000, CreateUc004CatalogSchema1792853008556, ExtendCatalogForUc005ProductDetails1792905167163, CreateUc006CartSchema1792912050000, CreateUc007CheckoutOrderSchema1792938000000, AddUc008OrderTrackingSchema1792985570000, CreateUc009WishlistSchema1793022762000, CreateUc010ComparisonSchema1793065211088, AddUc011AccountProfileSchema1793080912063, ExtendAuthForUc012ChangePassword1793122150000, CreateUc013AccountAddressesSchema1793159100000, CreateUc014BrowsingHistorySchema1793185000000, AddUc015AccountOrderOwnership1793330000000],
         migrationsRun: true,
       }),
     }),

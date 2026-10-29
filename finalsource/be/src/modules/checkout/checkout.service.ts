@@ -13,6 +13,7 @@ import { CheckoutQuoteItemEntity } from './entities/checkout-quote-item.entity';
 import { OrderEntity } from './entities/order.entity';
 import { OrderItemEntity } from './entities/order-item.entity';
 import { OrderFulfillmentEventEntity } from '../tracking/entities/order-fulfillment-event.entity';
+import { SessionAuthService } from '../auth/session-auth.service';
 
 const SHIPPING = 500;
 const POLICY = 'UC007-V1';
@@ -21,13 +22,13 @@ const fifteenMinutes = 15 * 60 * 1000;
 @Injectable()
 export class CheckoutService {
   private readonly browserContextLifetimeMs: number;
-  constructor(@InjectDataSource() private readonly db: DataSource, config: ConfigService) {
+  constructor(@InjectDataSource() private readonly db: DataSource, config: ConfigService, private readonly sessions: SessionAuthService) {
     this.browserContextLifetimeMs = config.getOrThrow<number>('app.browserContextLifetimeSeconds') * 1000;
   }
 
   options() { return { message: 'Checkout options retrieved.', data: { addressHierarchy: [{ countryCode: 'US', name: 'United States', regions: [{ regionCode: 'CA', name: 'California', cities: [{ cityCode: 'SAN_FRANCISCO', name: 'San Francisco' }, { cityCode: 'LOS_ANGELES', name: 'Los Angeles' }] }] }], paymentMethods: [{ code: 'CASH_ON_DELIVERY', label: 'Cash on Delivery', enabled: true }, { code: 'VENMO', label: 'Venmo', enabled: false }, { code: 'PAYPAL', label: 'Paypal', enabled: false }, { code: 'AMAZON_PAY', label: 'Amazon Pay', enabled: false }, { code: 'CARD', label: 'Credit or Debit Card', enabled: false }], pricing: { currency: 'USD', shipping: SHIPPING, discount: 0, tax: 0 } } }; }
 
-  async createQuote(browserHash: string, input: CreateQuoteDto) {
+  async createQuote(browserHash: string, accountId: string | null, input: CreateQuoteDto) {
     this.validateBusinessInput(input);
     try {
       const quote = await this.db.transaction('READ COMMITTED', async (manager) => {
@@ -47,7 +48,7 @@ export class CheckoutService {
         }
         if (!Number.isSafeInteger(subtotal)) throw checkoutError.unavailable();
         const now = new Date();
-        const entity = manager.create(CheckoutQuoteEntity, { id: randomUUID(), browserContextHash: browserHash, cartId: cart.id, cartRevision: cart.revision, status: 'READY', contact: { email: input.contact.email, phone: input.contact.phone }, billingAddress: { ...input.billingAddress }, shippingAddress: { ...(input.shipToDifferentAddress ? input.shippingAddress! : input.billingAddress) }, orderNotes: input.orderNotes ?? null, paymentMethod: 'CASH_ON_DELIVERY', currency: 'USD', subtotalCents: String(subtotal), shippingCents: String(SHIPPING), discountCents: '0', taxCents: '0', totalCents: String(subtotal + SHIPPING), pricingPolicyVersion: POLICY, expiresAt: new Date(now.getTime() + fifteenMinutes), retainUntil: new Date(now.getTime() + this.browserContextLifetimeMs) });
+        const entity = manager.create(CheckoutQuoteEntity, { id: randomUUID(), browserContextHash: browserHash, cartId: cart.id, accountId, cartRevision: cart.revision, status: 'READY', contact: { email: input.contact.email, phone: input.contact.phone }, billingAddress: { ...input.billingAddress }, shippingAddress: { ...(input.shipToDifferentAddress ? input.shippingAddress! : input.billingAddress) }, orderNotes: input.orderNotes ?? null, paymentMethod: 'CASH_ON_DELIVERY', currency: 'USD', subtotalCents: String(subtotal), shippingCents: String(SHIPPING), discountCents: '0', taxCents: '0', totalCents: String(subtotal + SHIPPING), pricingPolicyVersion: POLICY, expiresAt: new Date(now.getTime() + fifteenMinutes), retainUntil: new Date(now.getTime() + this.browserContextLifetimeMs) });
         await manager.save(entity);
         await manager.insert(CheckoutQuoteItemEntity, cartItems.map((item) => { const v = byId.get(item.variantId)!; const unit = Number(v.priceCents); return { id: randomUUID(), quoteId: entity.id, variantId: v.id, productId: v.productId, slug: v.product.slug, name: v.product.name, options: { color: v.color, size: v.size, memory: v.memory, storage: v.storage }, imageUrl: item.lastKnownImageUrl, quantity: item.quantity, position: item.position, unitPriceCents: String(unit), lineTotalCents: String(unit * item.quantity) }; }));
         return entity;
@@ -58,13 +59,17 @@ export class CheckoutService {
 
   async readQuote(quoteId: string, browserHash: string) { return { message: 'Checkout retrieved.', data: await this.payload(quoteId, browserHash) }; }
 
-  async placeOrder(quoteId: string, browserHash: string): Promise<{ repeated: boolean; result: { message: string; data: unknown } }> {
+  async placeOrder(quoteId: string, browserHash: string, sessionToken: string | null): Promise<{ repeated: boolean; result: { message: string; data: unknown } }> {
     try {
       const repeated = await this.db.transaction('SERIALIZABLE', async (manager) => {
         const quote = await this.findQuote(manager, quoteId, browserHash, true);
         if (!quote) throw checkoutError.notFound();
         const existing = await manager.findOne(OrderEntity, { where: { quoteId } });
         if (existing) return true;
+        const currentAccountId = quote.accountId === null
+          ? await this.sessions.resolveOptionalCustomerId(sessionToken)
+          : await this.sessions.resolveCustomerId(sessionToken);
+        if (currentAccountId !== quote.accountId) throw checkoutError.accountChanged();
         if (quote.expiresAt.getTime() <= Date.now()) throw checkoutError.expired();
         if (!quote.cartId) throw checkoutError.cartChanged();
         const cart = await manager.findOne(BrowserCartEntity, { where: { id: quote.cartId }, lock: { mode: 'pessimistic_write' } });
@@ -77,7 +82,7 @@ export class CheckoutService {
         for (const item of quoteItems) { const v = byId.get(item.variantId); if (!v || v.availability !== 'IN_STOCK' || v.maxQuantity < item.quantity) throw checkoutError.quantity(); if (v.priceCents !== item.unitPriceCents) throw checkoutError.changed(); }
         if (quote.pricingPolicyVersion !== POLICY || Number(quote.shippingCents) !== SHIPPING) throw checkoutError.changed();
         const placedAt = new Date();
-        const order = manager.create(OrderEntity, { id: randomUUID(), orderNumber: `CL-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`, quoteId, sourceCartId: cart.id, sourceCartRevision: cart.revision, status: 'PLACED', paymentMethod: 'CASH_ON_DELIVERY', paymentStatus: 'UNPAID', currency: 'USD', totalCents: quote.totalCents, contact: quote.contact, deliveryAddress: quote.shippingAddress, orderNotes: quote.orderNotes, fulfillmentStatus: 'ORDER_PLACED', expectedDeliveryDate: null, deliveryTimeZone: 'America/Los_Angeles', deliveredAt: null, placedAt });
+        const order = manager.create(OrderEntity, { id: randomUUID(), orderNumber: `CL-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`, quoteId, accountId: quote.accountId, sourceCartId: cart.id, sourceCartRevision: cart.revision, status: 'PLACED', paymentMethod: 'CASH_ON_DELIVERY', paymentStatus: 'UNPAID', currency: 'USD', totalCents: quote.totalCents, contact: quote.contact, deliveryAddress: quote.shippingAddress, orderNotes: quote.orderNotes, fulfillmentStatus: 'ORDER_PLACED', expectedDeliveryDate: null, deliveryTimeZone: 'America/Los_Angeles', deliveredAt: null, placedAt });
         await manager.save(order);
         await manager.insert(OrderFulfillmentEventEntity, { id: randomUUID(), orderId: order.id, sequence: 1, stage: 'ORDER_PLACED', occurredAt: placedAt, message: 'Your order has been placed.' });
         await manager.insert(OrderItemEntity, quoteItems.map((i) => ({ id: randomUUID(), orderId: order.id, variantId: i.variantId, productId: i.productId, name: i.name, options: i.options, imageUrl: i.imageUrl, quantity: i.quantity, position: i.position, unitPriceCents: i.unitPriceCents, lineTotalCents: i.lineTotalCents })));
@@ -103,7 +108,7 @@ export class CheckoutService {
     const items = await this.db.manager.find(CheckoutQuoteItemEntity, { where: { quoteId: id }, order: { position: 'ASC' } });
     const order = await this.db.manager.findOne(OrderEntity, { where: { quoteId: id } });
     const status = order ? 'PLACED' : quote.expiresAt.getTime() <= Date.now() ? 'EXPIRED' : 'READY';
-    return { quoteId: quote.id, status, cartRevision: Number(quote.cartRevision), expiresAt: quote.expiresAt.toISOString(), contact: quote.contact, billingAddress: quote.billingAddress, shippingAddress: quote.shippingAddress, paymentMethod: quote.paymentMethod, orderNotes: quote.orderNotes, currency: quote.currency, items: items.map((i) => ({ variantId: i.variantId, productId: i.productId, slug: i.slug, name: i.name, options: i.options, imageUrl: i.imageUrl, quantity: i.quantity, unitPrice: Number(i.unitPriceCents), lineTotal: Number(i.lineTotalCents) })), totals: { subtotal: Number(quote.subtotalCents), shipping: Number(quote.shippingCents), discount: Number(quote.discountCents), tax: Number(quote.taxCents), total: Number(quote.totalCents) }, order: order ? { orderId: order.id, orderNumber: order.orderNumber, quoteId: order.quoteId, status: order.status, paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus, currency: order.currency, total: Number(order.totalCents), placedAt: order.placedAt.toISOString() } : null };
+    return { quoteId: quote.id, status, accountBinding: quote.accountId === null ? 'GUEST' : 'ACCOUNT', cartRevision: Number(quote.cartRevision), expiresAt: quote.expiresAt.toISOString(), contact: quote.contact, billingAddress: quote.billingAddress, shippingAddress: quote.shippingAddress, paymentMethod: quote.paymentMethod, orderNotes: quote.orderNotes, currency: quote.currency, items: items.map((i) => ({ variantId: i.variantId, productId: i.productId, slug: i.slug, name: i.name, options: i.options, imageUrl: i.imageUrl, quantity: i.quantity, unitPrice: Number(i.unitPriceCents), lineTotal: Number(i.lineTotalCents) })), totals: { subtotal: Number(quote.subtotalCents), shipping: Number(quote.shippingCents), discount: Number(quote.discountCents), tax: Number(quote.taxCents), total: Number(quote.totalCents) }, order: order ? { orderId: order.id, orderNumber: order.orderNumber, quoteId: order.quoteId, status: order.status, paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus, currency: order.currency, total: Number(order.totalCents), placedAt: order.placedAt.toISOString() } : null };
   }
   private rethrow(error: unknown): never { if (error instanceof CheckoutHttpException) throw error; throw checkoutError.unavailable(); }
 }
