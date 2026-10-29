@@ -44,6 +44,8 @@ ALLOWED_PHASES = {
     "finalization",
 }
 
+ALLOWED_ZERO_TOKEN_GAP_KINDS = {"usage_limit"}
+
 START_EVENTS = {"turn_started", "task_started"}
 END_EVENTS = {
     "turn_complete",
@@ -57,6 +59,24 @@ END_EVENTS = {
 
 def zero_usage() -> dict[str, int]:
     return {key: 0 for key in USAGE_KEYS}
+
+
+def validate_zero_token_gap(turn: dict, field: str) -> None:
+    """Validate an interrupted, non-billable user task retained as a raw gap."""
+    if turn.get("gap_kind") not in ALLOWED_ZERO_TOKEN_GAP_KINDS:
+        raise ValueError(f"{field}.gap_kind is invalid")
+    if (
+        turn.get("turn_kind") != "user"
+        or not turn.get("message_sha256")
+        or turn.get("completed") is not False
+        or turn.get("usage_updates") != 0
+        or turn.get("tool_call_count") != 0
+        or turn.get("usage") != zero_usage()
+        or turn.get("telemetry_errors")
+    ):
+        raise ValueError(
+            f"{field} must be an incomplete user task with zero token updates, zero tool calls and no telemetry errors"
+        )
 
 
 def normalized_usage(raw: dict | None) -> dict[str, int]:
@@ -158,6 +178,7 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
     invalid_usage_events = 0
     unassigned_usage_events = 0
     explicit_boundaries_seen = False
+    last_finished_turn_id: str | None = None
 
     def create_turn(turn_id: str, timestamp: str | None) -> dict:
         return {
@@ -170,6 +191,8 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
             "message": "",
             "assistant_message": "",
             "message_sha256": None,
+            "turn_kind": "continuation",
+            "predecessor_turn_id": last_finished_turn_id,
             "usage": zero_usage(),
             "usage_updates": 0,
             "tool_call_count": 0,
@@ -181,7 +204,7 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
         }
 
     def finish_current(end_timestamp: str | None = None) -> None:
-        nonlocal current
+        nonlocal current, last_finished_turn_id
         if current is None:
             return
         if end_timestamp:
@@ -195,6 +218,8 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
         current.pop("user_message_seen", None)
         if current.get("message_sha256") is not None or current["usage_updates"] > 0:
             turns.append(current)
+        if current.get("turn_id"):
+            last_finished_turn_id = current["turn_id"]
         current = None
 
     byte_offset = 0
@@ -254,10 +279,12 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
                 current = create_turn(payload.get("turn_id") or "", timestamp)
             current["message"] = message.strip()
             current["user_message_seen"] = True
+            current["turn_kind"] = "user"
+            current["predecessor_turn_id"] = None
             continue
 
         if top_type == "response_item":
-            if current is not None and current.get("user_message_seen") and payload.get("type") == "message" and payload.get("role") == "assistant":
+            if current is not None and (current.get("user_message_seen") or current.get("turn_context_seen")) and payload.get("type") == "message" and payload.get("role") == "assistant":
                 current["assistant_message"] += "\n" + "\n".join(
                     item["text"] for item in payload.get("content", [])
                     if isinstance(item, dict) and isinstance(item.get("text"), str)
@@ -279,6 +306,8 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
             ):
                 current["message"] = message
                 current["user_message_seen"] = True
+                current["turn_kind"] = "user"
+                current["predecessor_turn_id"] = None
                 metadata = payload.get("internal_chat_message_metadata_passthrough") or {}
                 if not current.get("turn_id"):
                     current["turn_id"] = metadata.get("turn_id") or ""
@@ -286,7 +315,7 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
 
             if (
                 current is not None
-                and current.get("user_message_seen")
+                and (current.get("user_message_seen") or current.get("turn_context_seen"))
                 and isinstance(payload_type, str)
                 and (
                     payload_type.endswith("_tool_call")
@@ -338,7 +367,10 @@ def analyze_session(session_path: Path, raw_file: bytes | None = None) -> dict:
             previous_cumulative = cumulative
             continue
         previous_cumulative = cumulative
-        if current is None or not current.get("user_message_seen"):
+        if current is None or (
+            not current.get("user_message_seen")
+            and not current.get("turn_context_seen")
+        ):
             unassigned_usage_events += 1
             continue
         add_usage(current["usage"], delta)
@@ -381,6 +413,8 @@ def public_turn(turn: dict, include_preview: bool = False) -> dict:
             "duration_seconds",
             "model",
             "message_sha256",
+            "turn_kind",
+            "predecessor_turn_id",
             "usage",
             "usage_updates",
             "tool_call_count",
@@ -506,7 +540,20 @@ def validate_workflow_evidence(
 
 
 def validate_interval_coverage(run: dict, turns: list[dict], scope: str) -> None:
-    intervals = sorted((timestamp(t["started_at"]), timestamp(t["ended_at"])) for t in turns)
+    logical_roots: dict[str, str] = {}
+    logical_intervals: dict[str, tuple[datetime, datetime]] = {}
+    for turn in sorted(turns, key=lambda item: timestamp(item["started_at"])):
+        identity = turn["turn_id"]
+        parent = turn.get("continuation_of")
+        root = logical_roots.get(parent, identity) if turn.get("turn_kind") == "continuation" else identity
+        logical_roots[identity] = root
+        start, end = timestamp(turn["started_at"]), timestamp(turn["ended_at"])
+        if root in logical_intervals:
+            lower, upper = logical_intervals[root]
+            logical_intervals[root] = (min(lower, start), max(upper, end))
+        else:
+            logical_intervals[root] = (start, end)
+    intervals = sorted(logical_intervals.values())
     merged = []
     for start, end in intervals:
         if end < start:
@@ -532,7 +579,7 @@ def validate_interval_coverage(run: dict, turns: list[dict], scope: str) -> None
 
 def observation_evidence(observation: dict) -> dict:
     keys = ["sessions", "turns", "excluded_turns"]
-    if observation["schema_version"] == 3:
+    if observation["schema_version"] >= 3:
         keys += ["uc_id", "run_id", "scope_label", "workflow_evidence", "run_binding"]
     return {key: observation[key] for key in keys}
 
@@ -556,9 +603,14 @@ def validate_workflow_turn(turn: dict) -> None:
 def validate_observation(observation: dict, run: dict) -> None:
     """Validate retained evidence; raw-session replay is a separate verification."""
     version = observation.get("schema_version")
-    if version not in {2, 3}:
+    if version not in {2, 3, 4}:
         raise ValueError("unsupported workflow observation schema")
-    if observation.get("method") != "codex_session_cumulative_delta_by_selected_user_turn" or observation.get("provenance_class") != "observed_post_run":
+    expected_method = (
+        "codex_session_cumulative_delta_by_selected_workflow_turn"
+        if version == 4
+        else "codex_session_cumulative_delta_by_selected_user_turn"
+    )
+    if observation.get("method") != expected_method or observation.get("provenance_class") != "observed_post_run":
         raise ValueError("workflow observation must use observed cumulative telemetry")
     if evidence_hash(observation_evidence(observation)) != observation.get("selection_evidence_sha256"):
         raise ValueError("workflow selection evidence checksum mismatch; remeasure from raw telemetry")
@@ -568,6 +620,15 @@ def validate_observation(observation: dict, run: dict) -> None:
     totals = {**zero_usage(), "turn_count": 0, "tool_call_count": 0}
     phases = defaultdict(lambda: {**zero_usage(), "turn_count": 0, "tool_call_count": 0})
     seen = set()
+    zero_token_gaps = {}
+    for index, gap in enumerate(observation["excluded_turns"]):
+        if gap.get("gap_kind") is None:
+            continue
+        validate_zero_token_gap(gap, f"excluded_turns[{index}]")
+        identity = (gap["session_file_name"], gap["session_sha256"], gap.get("turn_id"))
+        if not identity[2] or identity in zero_token_gaps:
+            raise ValueError("zero-token workflow gaps require unique turn IDs")
+        zero_token_gaps[identity] = gap
     turns = observation["turns"]
     if not turns:
         raise ValueError("workflow observation has no turns")
@@ -576,9 +637,35 @@ def validate_observation(observation: dict, run: dict) -> None:
         if identity not in sessions or not turn.get("turn_id") or turn["turn_id"] in seen:
             raise ValueError("missing session, missing turn ID or duplicate selected turn")
         seen.add(turn["turn_id"])
+        if version == 4:
+            turn_kind = turn.get("turn_kind")
+            if turn_kind not in {"user", "continuation"}:
+                raise ValueError("schema-4 turns require user or continuation turn_kind")
+            if turn_kind == "continuation":
+                parent = turn.get("continuation_of")
+                gap = zero_token_gaps.get(
+                    (turn["session_file_name"], turn["session_sha256"], parent)
+                )
+                selected_parent = parent in seen
+                excluded_zero_token_parent = (
+                    gap is not None
+                    and gap.get("turn_number") == turn.get("turn_number") - 1
+                )
+                if (
+                    not parent
+                    or parent != turn.get("predecessor_turn_id")
+                    or not (selected_parent or excluded_zero_token_parent)
+                ):
+                    raise ValueError(
+                        "continuation turn must bind to its selected predecessor or an immediately preceding verified zero-token usage-limit gap"
+                    )
+                if turn.get("message_sha256") is not None:
+                    raise ValueError("continuation turn cannot contain a synthetic user-message hash")
+            elif turn.get("continuation_of") is not None or not turn.get("message_sha256"):
+                raise ValueError("user turn requires a message hash and cannot declare continuation_of")
         if turn["phase"] not in ALLOWED_PHASES or type(turn.get("usage_updates")) is not int or turn["usage_updates"] < 1:
             raise ValueError("invalid workflow phase or absent token telemetry")
-        if version == 3 and (turn.get("completed") is not True or turn.get("telemetry_errors")):
+        if version >= 3 and (turn.get("completed") is not True or turn.get("telemetry_errors")):
             raise ValueError("selected turn has incomplete or invalid telemetry")
         count = turn.get("tool_call_count")
         if type(count) is not int or count < 0:
@@ -610,7 +697,7 @@ def validate_observation(observation: dict, run: dict) -> None:
     for field, key in token_fields.items():
         if field in run.get("tokens", {}) and (type(run["tokens"][field]) is not int or run["tokens"][field] != totals[key]):
             raise ValueError(f"tokens.{field} must equal workflow observation totals")
-    if version == 3:
+    if version >= 3:
         if observation["uc_id"] != run["uc_id"] or observation["run_id"] != run["run_id"]:
             raise ValueError("workflow observation UC/run mismatch")
         if observation["run_binding"] != run_binding(run):
@@ -678,6 +765,14 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
             if phase not in ALLOWED_PHASES:
                 raise ValueError(f"{field}.phase is invalid")
             turn = find_selected_turn(analyzed["turns"], selector, field)
+            if turn.get("turn_kind") == "continuation":
+                continuation_of = selector.get("continuation_of")
+                if not isinstance(continuation_of, str) or continuation_of != turn.get("predecessor_turn_id"):
+                    raise ValueError(
+                        f"{field}.continuation_of must match the raw predecessor turn ID"
+                    )
+            elif "continuation_of" in selector:
+                raise ValueError(f"{field}.continuation_of is valid only for continuation turns")
             resolved_selections.append((selector, turn, field))
 
         resolved_selections.sort(key=lambda item: item[1]["turn_number"])
@@ -715,6 +810,9 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
             reason = exclusion.get("reason")
             if not isinstance(reason, str) or not reason.strip():
                 raise ValueError(f"{field}.reason must be non-empty")
+            gap_kind = exclusion.get("gap_kind")
+            if gap_kind is not None:
+                validate_zero_token_gap({**turn, "gap_kind": gap_kind}, field)
             resolved_exclusions.append((exclusion, turn, field))
 
         selected_numbers = {turn["turn_number"] for _, turn, _ in resolved_selections}
@@ -763,6 +861,7 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
             record["session_file_name"] = analyzed["session"]["file_name"]
             record["session_sha256"] = analyzed["session"]["sha256"]
             record["phase"] = phase
+            record["continuation_of"] = selector.get("continuation_of")
             if isinstance(selector.get("label"), str) and selector["label"].strip():
                 record["label"] = selector["label"].strip()
             selected_public.append(record)
@@ -774,14 +873,25 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
             phase_totals[phase]["tool_call_count"] += turn["tool_call_count"]
 
         for exclusion, turn, _ in resolved_exclusions:
-            excluded_public.append({
+            public_exclusion = {
                 "session_file_name": analyzed["session"]["file_name"],
                 "session_sha256": analyzed["session"]["sha256"],
                 "turn_number": turn.get("turn_number"),
                 "turn_id": turn.get("turn_id"),
                 "message_sha256": turn.get("message_sha256"),
                 "reason": exclusion["reason"].strip(),
-            })
+            }
+            if exclusion.get("gap_kind") is not None:
+                public_exclusion.update({
+                    "gap_kind": exclusion["gap_kind"],
+                    "turn_kind": turn.get("turn_kind"),
+                    "completed": turn.get("completed"),
+                    "usage_updates": turn.get("usage_updates"),
+                    "tool_call_count": turn.get("tool_call_count"),
+                    "usage": turn.get("usage"),
+                    "telemetry_errors": turn.get("telemetry_errors"),
+                })
+            excluded_public.append(public_exclusion)
 
     workflow_evidence = validate_workflow_evidence(selection, resolved_sessions)
     # Preserve a missing historical finalized_at instead of backfilling it.
@@ -790,8 +900,8 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
 
     script_raw = Path(__file__).read_bytes()
     result = {
-        "schema_version": 3,
-        "method": "codex_session_cumulative_delta_by_selected_user_turn",
+        "schema_version": 4,
+        "method": "codex_session_cumulative_delta_by_selected_workflow_turn",
         "provenance_class": "observed_post_run",
         "measured_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "uc_id": uc_id,
@@ -842,7 +952,7 @@ def persist_measurement(selection_path: Path, result: dict) -> None:
     if result["run_binding"] != run_binding(run):
         raise ValueError("run changed during measurement")
     existing = run.get("tokens", {}).get("workflow_observation")
-    if existing is not None and existing.get("schema_version") != 3:
+    if existing is not None:
         raise ValueError("historical observation is read-only; export a new measurement for researcher review")
     tokens = run.setdefault("tokens", {})
     tokens["workflow_observation"] = result
@@ -872,7 +982,7 @@ def verify_run(path: Path, session_root: Path | None) -> dict:
             if len(matches) != 1:
                 raise ValueError(f"raw session {session['file_name']} resolves {len(matches)} files")
             raw = matches[0].read_bytes()
-            if observation["schema_version"] == 3:
+            if observation["schema_version"] >= 3:
                 raw = raw[:session["telemetry_prefix_bytes"]]
                 if sha256_bytes(raw) != session["sha256"]:
                     raise ValueError("raw telemetry prefix checksum mismatch")
@@ -888,8 +998,27 @@ def verify_run(path: Path, session_root: Path | None) -> dict:
                         raise ValueError(f"retained turn {stored['turn_number']} differs from raw telemetry: {key}")
                 actual_turns.append(actual)
                 replayed += 1
+            retained_gaps = [
+                gap for gap in observation["excluded_turns"]
+                if gap["session_file_name"] == session["file_name"]
+                and gap.get("gap_kind") is not None
+            ]
+            for stored_gap in retained_gaps:
+                actual_gap = find_selected_turn(
+                    analyzed["turns"], {"turn_id": stored_gap["turn_id"]}, "retained zero-token gap"
+                )
+                validate_zero_token_gap(
+                    {**actual_gap, "gap_kind": stored_gap["gap_kind"]},
+                    "retained zero-token gap",
+                )
+                for key in (
+                    "turn_number", "turn_id", "message_sha256", "turn_kind", "completed",
+                    "usage_updates", "tool_call_count", "usage", "telemetry_errors",
+                ):
+                    if stored_gap.get(key) != actual_gap.get(key):
+                        raise ValueError(f"retained zero-token gap differs from raw telemetry: {key}")
             resolved.append({"analyzed": analyzed, "selected_turns": actual_turns, "selected_numbers": {t["turn_number"] for t in actual_turns}})
-        if observation["schema_version"] == 3:
+        if observation["schema_version"] >= 3:
             public_evidence = validate_workflow_evidence(observation, resolved)
             if public_evidence != observation["workflow_evidence"]:
                 raise ValueError("retained workflow anchors differ from raw messages")
@@ -899,7 +1028,7 @@ def verify_run(path: Path, session_root: Path | None) -> dict:
         "schema_version": observation["schema_version"],
         "integrity": "passed", "raw_turns_replayed": replayed,
         "raw_telemetry": "passed" if session_root is not None else "not_checked",
-        "scope_evidence": "validated" if observation["schema_version"] == 3 else "legacy_not_retained",
+        "scope_evidence": "validated" if observation["schema_version"] >= 3 else "legacy_not_retained",
         "workflow_total": observation["totals"]["total_tokens"],
     }
 
@@ -918,7 +1047,7 @@ def main() -> None:
     measure_parser = subparsers.add_parser("measure", help="Measure selected UC workflow turns")
     measure_parser.add_argument("--selection", type=Path, required=True)
     measure_parser.add_argument("--output", type=Path)
-    measure_parser.add_argument("--write-run", action="store_true", help="Atomically persist a validated schema-3 observation into the selected run")
+    measure_parser.add_argument("--write-run", action="store_true", help="Atomically persist a validated schema-4 observation into the selected run")
     verify_parser = subparsers.add_parser("verify", help="Validate retained token evidence and optionally replay raw sessions")
     verify_parser.add_argument("--run", type=Path, required=True)
     verify_parser.add_argument("--session-root", type=Path)
