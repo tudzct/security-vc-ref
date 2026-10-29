@@ -47,7 +47,7 @@ const sidebarItems: readonly SidebarItem[] = [
   { label: 'Wishlist', icon: wishlistIcon, to: '/wishlist' },
   { label: 'Compare', icon: compareIcon, to: '/compare' },
   { label: 'Cards & Address', icon: addressIcon },
-  { label: 'Browsing History', icon: historyIcon },
+  { label: 'Browsing History', icon: historyIcon, to: '/account/browsing-history' },
   { label: 'Setting', icon: settingsIcon, to: '/account/settings', active: true },
   { label: 'Log-out', icon: logoutIcon },
 ];

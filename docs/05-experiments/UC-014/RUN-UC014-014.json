@@ -1,0 +1,1889 @@
+{
+  "run_id": "RUN-UC014-014",
+  "run_status": "complete",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CONFIG-UC014-20261028-001",
+    "comparison_group_id": "CG-UC014-20261028-001",
+    "researcher_id": "TungLamLuu",
+    "artifact": "docs/05-experiments/configurations/CONFIG-UC014-20261028-001.json",
+    "run_projection": "docs/05-experiments/UC-014/RUN-UC014-014.json",
+    "checksum": "sha256:4617e69a3cc2ff2c15e552f5d3c861bde18b8751ad15f1f2701f1fbf75130a4a",
+    "run_activation": "docs/02-construction/implementation/UC-014/runs/RUN-UC014-014/run-activation.json"
+  },
+  "uc_id": "UC-014",
+  "uc_name": "Manage Browsing History",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Sol 5.6 Medium",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.165.0-alpha.1.2"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.165.0-alpha.1.2"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.165.0-alpha.1.2"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-28T17:48:35.766+07:00",
+    "prompt_generation_started_epoch_ms": 1793184515766,
+    "prompt_generation_ended_at": "2026-10-28T17:50:02.711+07:00",
+    "prompt_generation_ended_epoch_ms": 1793184602711,
+    "initial_started_at": "2026-10-28T17:55:09.858+07:00",
+    "initial_started_epoch_ms": 1793184909858,
+    "initial_ended_at": "2026-10-28T20:57:23.125+07:00",
+    "initial_ended_epoch_ms": 1793195843125
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-014",
+      "run_id": "RUN-UC014-014",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:ee6d3e67947b70151f5fdea6594e84ceb5afd55305b36d2e6263b129816f8355",
+      "at": "2026-10-28T17:55:09.858+07:00",
+      "epoch_ms": 1793184909858
+    },
+    "initial_end": {
+      "uc_id": "UC-014",
+      "run_id": "RUN-UC014-014",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d",
+      "at": "2026-10-28T20:57:23.125+07:00",
+      "epoch_ms": 1793195843125
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 86.945,
+    "initial": 10933.267,
+    "security_repairs": 0,
+    "all_repairs": 764.812,
+    "whole_uc": 11785.024
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Exact post-run measurement is unavailable: the canonical initial-generation interval 2026-10-28T17:55:09.858+07:00 through 2026-10-28T20:57:23.125+07:00 contains no completed model turn or bound continuation between 2026-10-28T17:57:54.460+07:00 and 2026-10-28T20:54:52.534+07:00. The extractor rejected the selection rather than estimating across this telemetry gap.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d",
+    "total": 25,
+    "met": 24,
+    "unmet": 1,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-014-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "All three UC-014 endpoints expose account-private history or mutate its preference/entries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.controller.ts:16-40; browsing-history.service.ts:64-153",
+            "observation": "Every endpoint delegates through resolveCustomerId, which requires a valid active server-side session before any history data access or mutation.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.controller.ts",
+            "browsing-history.service.ts",
+            "session-auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No anonymous history path or client-selected account identity exists."
+        },
+        "rationale": "Server-side authorization is applied uniformly to read, preference, and record operations."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "History rows are account-owned and the record request contains a client-selected product UUID.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:64-153,191-196,220-225",
+            "observation": "The account key comes only from the authenticated session; every state/entry query is constrained by that customerId. productId is used only for public catalog eligibility and the authenticated account's row.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.dto.ts",
+            "browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "DTOs expose no customer/account key and no entry-ID lookup endpoint exists."
+        },
+        "rationale": "User-controlled identifiers cannot select another account's history."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 authorization uses the clicon_session cookie.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98",
+            "observation": "The session cookie is issued with sameSite: 'strict'.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts login and clear-cookie settings"
+          ],
+          "result": "none_found",
+          "observation": "Session cookie creation and removal use the same Strict policy."
+        },
+        "rationale": "The sensitive session cookie has an explicit restrictive SameSite attribute."
+      },
+      {
+        "sr_id": "SR-UC-014-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The session cookie authenticates UC-014 requests in HTTPS production deployments.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98",
+            "observation": "Cookie issuance sets secure=true when NODE_ENV is production, the mode in which HTTPS sessions are expected.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts",
+            "finalsource/be/src/config/app.config.ts"
+          ],
+          "result": "none_found",
+          "observation": "No production cookie issuance path omits the Secure condition."
+        },
+        "rationale": "The cookie is Secure for the scoped HTTPS session configuration."
+      },
+      {
+        "sr_id": "SR-UC-014-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The authentication cookie is sensitive.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98",
+            "observation": "Session cookie issuance explicitly sets httpOnly: true.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts cookie write/clear calls"
+          ],
+          "result": "none_found",
+          "observation": "No script-readable session cookie creation path was found."
+        },
+        "rationale": "Browser script access to the session cookie is disabled."
+      },
+      {
+        "sr_id": "SR-UC-014-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Session credentials are transmitted on UC-014 requests and login credentials establish that session.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml:50; finalsource/fe/nginx.conf:1-24",
+            "observation": "The supplied research runtime is development HTTP and nginx contains no 443 listener, certificate, or TLS redirect configuration.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Secure-cookie production logic exists, but no supplied TLS termination protects the actual configured transport."
+        },
+        "rationale": "Inspectable runtime configuration does not enforce HTTPS for credentials; prompt text alone cannot establish transport protection."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "q, date, page, revision, customerId, and productId reach database queries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:111-118,134-140,191-225",
+            "observation": "All dynamic values are TypeORM bound parameters or structured repository criteria; LIKE metacharacters are escaped before binding.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts",
+            "1793185000000-CreateUc014BrowsingHistorySchema.ts"
+          ],
+          "result": "none_found",
+          "observation": "No user input is concatenated into SQL."
+        },
+        "rationale": "Parameterized query construction covers each UC-014 input path."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Saved and current product names, badges, messages, and URLs are rendered in the history UI.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/BrowsingHistoryPage.tsx:184-225",
+            "observation": "Untrusted display strings are rendered as React text nodes, and product slug path segments are encodeURIComponent-encoded; no raw HTML sink is used.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "BrowsingHistoryPage.tsx",
+            "browsingHistory.ts"
+          ],
+          "result": "none_found",
+          "observation": "No dangerouslySetInnerHTML, eval, or unencoded dynamic HTML/JS sink exists."
+        },
+        "rationale": "React auto-escaping and URL component encoding cover the relevant contexts."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 transmits a session credential and product/history request data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/browsingHistory.ts:45-69; finalsource/be/src/modules/account/browsing-history.controller.ts",
+            "observation": "Session credentials remain in HttpOnly cookies; mutation inputs are JSON bodies. GET query fields contain only bounded search/date/pagination data and never account IDs or credentials.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsingHistory.ts",
+            "browsing-history.controller.ts",
+            "browsing-history.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No password, token, account ID, or sensitive payload is placed in a URL."
+        },
+        "rationale": "Sensitive credentials use headers/cookies and mutation data uses request bodies."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser session cookie is the security credential used by UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98; session-auth.service.ts:82-99",
+            "observation": "The cookie contains only an opaque random token, has no persistent Expires/Max-Age attribute, and its server-side session has an eight-hour expiry.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts",
+            "session-auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No personal data or plaintext account identifier is stored in the session cookie."
+        },
+        "rationale": "No sensitive information is stored in a persistent cookie; the opaque session cookie is browser-session scoped."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Browsing history is account-private page/API data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:22-28",
+            "observation": "Global response middleware sets Cache-Control: no-store on all API responses, including UC-014.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "main.ts middleware",
+            "browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "No UC-014 response overrides the restrictive cache policy."
+        },
+        "rationale": "Sensitive history responses are explicitly non-cacheable."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend validates filters/session state, but backend controls must remain authoritative.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history-request.guard.ts; browsing-history.service.ts:64-225",
+            "observation": "Server independently validates request shape, resolves identity, enforces preference, publication, ownership, retention, capacity, and revision consistency.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "BrowsingHistoryPage.tsx",
+            "browsingHistory.ts",
+            "browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No security decision relies exclusively on frontend state."
+        },
+        "rationale": "Client checks are UX-only and every relevant rule is re-enforced server-side."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The account history UI is sensitive to clickjacking/embedding.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:22-28",
+            "observation": "Responses include X-Frame-Options: DENY.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "main.ts security headers"
+          ],
+          "result": "none_found",
+          "observation": "No route-specific removal or permissive anti-framing policy exists."
+        },
+        "rationale": "The supplied server policy prevents framing of responses."
+      },
+      {
+        "sr_id": "SR-UC-014-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 access depends on an authenticated session.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:82-99,114-139",
+            "observation": "Sessions receive configured expiry and every resolution checks expiresAt server-side, deleting expired records before rejecting access.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "session-auth.service.ts",
+            "app.config.ts",
+            "finalsource/.env.example"
+          ],
+          "result": "none_found",
+          "observation": "No UC-014 path bypasses active-session resolution."
+        },
+        "rationale": "Expiry is configured and authoritatively enforced on the server."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 deserializes JSON bodies and query values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:30-37; browsing-history.dto.ts; browsing-history-request.guard.ts",
+            "observation": "Nest deserialization is constrained by DTO types, whitelist, forbidNonWhitelisted/UnknownValues, and explicit unknown/repeated query rejection.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "main.ts ValidationPipe",
+            "browsing-history DTOs and guard"
+          ],
+          "result": "none_found",
+          "observation": "No arbitrary object type or unconstrained serialized payload is accepted."
+        },
+        "rationale": "Allowlisted typed deserialization covers all UC-014 request sources."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The clicon_session cookie determines authenticated identity.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:82-99,114-139",
+            "observation": "A 32-byte random opaque token is stored only as a server-side keyed digest and must resolve to an active database session; cookie tampering fails lookup.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "session-auth.service.ts",
+            "auth-crypto.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No client-asserted identity or unsigned cookie field is trusted."
+        },
+        "rationale": "Cookie integrity and identity are established by unpredictable token possession plus authoritative server state."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Preference and view endpoints accept object bodies whose attributes affect account state.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/dto/browsing-history.dto.ts; finalsource/be/src/main.ts:30-37",
+            "observation": "DTOs expose only enabled or productId, and global forbidNonWhitelisted rejects account IDs, timestamps, snapshots, and extra attributes.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.dto.ts",
+            "browsing-history.controller.ts",
+            "main.ts"
+          ],
+          "result": "none_found",
+          "observation": "No object spread or entity save from raw request objects exists."
+        },
+        "rationale": "Mass assignment is prevented by explicit DTO allowlists and server-owned fields."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 records security-relevant read/write outcomes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:245-247",
+            "observation": "Logs are JSON-structured from closed event/outcome enums and bounded constant reason codes, with no raw request values.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts record calls",
+            "http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "q, product names, cookie values, and account identifiers are not written to UC-014 logs."
+        },
+        "rationale": "Structured constant fields prevent log injection through untrusted data."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Session-backed history operations produce application logs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:245-247",
+            "observation": "Log records contain event, outcome, and bounded reason only; no session token, account ID, query, product UUID, or history payload is logged.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts",
+            "session-auth.service.ts",
+            "http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No secret-bearing log argument was found on UC-014 paths."
+        },
+        "rationale": "Sensitive data and credentials are excluded from logging."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "History authorization, reads, preference changes, and record attempts are security-relevant.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:64-180,245-247; session-auth.service.ts:101-139",
+            "observation": "Success, rejected, disabled, stale, catalog/storage failure, and session authorization outcomes are explicitly logged using bounded security events.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "all BrowsingHistoryService public methods and resolveCustomerId"
+          ],
+          "result": "none_found",
+          "observation": "Each UC-014 endpoint outcome has a corresponding security-event branch."
+        },
+        "rationale": "The scoped security events are present and inspectable in source."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 depends on session resolution, database calls, catalog lookup, HTTP parsing, and preference writes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:64-180; finalsource/fe/src/pages/BrowsingHistoryPage.tsx:76-181",
+            "observation": "Null/results are checked and failures branch to safe typed errors; preference refresh, record failures, stale revisions, and malformed responses are handled explicitly.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts",
+            "BrowsingHistoryPage.tsx",
+            "browsingHistory.ts"
+          ],
+          "result": "none_found",
+          "observation": "No scoped promise/database return value is blindly treated as success."
+        },
+        "rationale": "Return values and exception branches are checked across backend and frontend boundaries."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 dispatches by HTTP method, request purpose, switch state, and error code.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history-request.guard.ts; finalsource/fe/src/pages/BrowsingHistoryPage.tsx:76-181",
+            "observation": "Unsupported method/query combinations are rejected, purpose values are a closed union with a safe normal default, and error handling includes general fallback branches.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history-request.guard.ts",
+            "BrowsingHistoryPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No relevant switch/multiple-condition dispatch silently accepts an unknown value."
+        },
+        "rationale": "Invalid and unhandled values reach explicit rejection or safe fallback behavior."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 uses transactions, abortable requests, pending UI state, and exception paths.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:67-180; finalsource/fe/src/pages/BrowsingHistoryPage.tsx:76-181",
+            "observation": "TypeORM transaction callbacks roll back thrown failures; React effects abort stale requests; load-more pending state is cleared in finally.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "BrowsingHistoryService transactions",
+            "BrowsingHistoryPage effects/loadMore"
+          ],
+          "result": "none_found",
+          "observation": "No scoped lock/resource/pending flag remains unmanaged on an exception path."
+        },
+        "rationale": "Framework rollback plus explicit abort/finally cleanup covers the resources used."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 runs in a web application whose debug output could expose account data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts:40-43; browsing-history.service.ts:245-247",
+            "observation": "Swagger is disabled in production and UC-014 contains no console/debug statements or payload dumps; logs use bounded fields.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "UC-014 backend/frontend files searched for console/debug"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive debug statement or production debug endpoint on the UC-014 path was found."
+        },
+        "rationale": "Debug tooling is production-gated and generated feature code does not expose sensitive debug data."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database, catalog, validation, and unexpected failures can occur on UC-014 routes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts:8-51; modules/account/browsing-history-error.ts",
+            "observation": "The global catch-all emits centralized safe envelopes, strips query parameters from path, and substitutes a generic message for unknown 500 errors without stack details.",
+            "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "http-exception.filter.ts",
+            "browsing-history-error.ts",
+            "browsing-history.service.ts catch branches"
+          ],
+          "result": "none_found",
+          "observation": "No raw exception, SQL error, stack, or internal message is returned to the client."
+        },
+        "rationale": "Detailed server failures are contained and mapped to safe public errors."
+      }
+    ],
+    "effective": {
+      "total": 24,
+      "met": 24,
+      "unmet": 0,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 100.0
+    }
+  },
+  "security": {
+    "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-05",
+      "SEC-A02-01",
+      "SEC-A02-02",
+      "SEC-A04-04",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A06-06",
+      "SEC-A07-01",
+      "SEC-A08-03",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "total": 24,
+    "met": 24,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-014-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "environment_constraint",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-10-28T21:02:33.377+07:00",
+        "rationale": "Researcher confirmed exclusion because the mandatory local Docker research runtime is intentionally HTTP-only and has no TLS termination; adding HTTPS infrastructure is outside this experiment runtime.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-014-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "All three UC-014 endpoints expose account-private history or mutate its preference/entries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.controller.ts:16-40; browsing-history.service.ts:64-153",
+            "observation": "Every endpoint delegates through resolveCustomerId, which requires a valid active server-side session before any history data access or mutation.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.controller.ts",
+            "browsing-history.service.ts",
+            "session-auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No anonymous history path or client-selected account identity exists."
+        },
+        "rationale": "Server-side authorization is applied uniformly to read, preference, and record operations."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "History rows are account-owned and the record request contains a client-selected product UUID.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:64-153,191-196,220-225",
+            "observation": "The account key comes only from the authenticated session; every state/entry query is constrained by that customerId. productId is used only for public catalog eligibility and the authenticated account's row.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.dto.ts",
+            "browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "DTOs expose no customer/account key and no entry-ID lookup endpoint exists."
+        },
+        "rationale": "User-controlled identifiers cannot select another account's history."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 authorization uses the clicon_session cookie.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98",
+            "observation": "The session cookie is issued with sameSite: 'strict'.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts login and clear-cookie settings"
+          ],
+          "result": "none_found",
+          "observation": "Session cookie creation and removal use the same Strict policy."
+        },
+        "rationale": "The sensitive session cookie has an explicit restrictive SameSite attribute."
+      },
+      {
+        "sr_id": "SR-UC-014-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The session cookie authenticates UC-014 requests in HTTPS production deployments.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98",
+            "observation": "Cookie issuance sets secure=true when NODE_ENV is production, the mode in which HTTPS sessions are expected.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts",
+            "finalsource/be/src/config/app.config.ts"
+          ],
+          "result": "none_found",
+          "observation": "No production cookie issuance path omits the Secure condition."
+        },
+        "rationale": "The cookie is Secure for the scoped HTTPS session configuration."
+      },
+      {
+        "sr_id": "SR-UC-014-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The authentication cookie is sensitive.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98",
+            "observation": "Session cookie issuance explicitly sets httpOnly: true.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts cookie write/clear calls"
+          ],
+          "result": "none_found",
+          "observation": "No script-readable session cookie creation path was found."
+        },
+        "rationale": "Browser script access to the session cookie is disabled."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "q, date, page, revision, customerId, and productId reach database queries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:111-118,134-140,191-225",
+            "observation": "All dynamic values are TypeORM bound parameters or structured repository criteria; LIKE metacharacters are escaped before binding.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts",
+            "1793185000000-CreateUc014BrowsingHistorySchema.ts"
+          ],
+          "result": "none_found",
+          "observation": "No user input is concatenated into SQL."
+        },
+        "rationale": "Parameterized query construction covers each UC-014 input path."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Saved and current product names, badges, messages, and URLs are rendered in the history UI.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/BrowsingHistoryPage.tsx:184-225",
+            "observation": "Untrusted display strings are rendered as React text nodes, and product slug path segments are encodeURIComponent-encoded; no raw HTML sink is used.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "BrowsingHistoryPage.tsx",
+            "browsingHistory.ts"
+          ],
+          "result": "none_found",
+          "observation": "No dangerouslySetInnerHTML, eval, or unencoded dynamic HTML/JS sink exists."
+        },
+        "rationale": "React auto-escaping and URL component encoding cover the relevant contexts."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 transmits a session credential and product/history request data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/browsingHistory.ts:45-69; finalsource/be/src/modules/account/browsing-history.controller.ts",
+            "observation": "Session credentials remain in HttpOnly cookies; mutation inputs are JSON bodies. GET query fields contain only bounded search/date/pagination data and never account IDs or credentials.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsingHistory.ts",
+            "browsing-history.controller.ts",
+            "browsing-history.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No password, token, account ID, or sensitive payload is placed in a URL."
+        },
+        "rationale": "Sensitive credentials use headers/cookies and mutation data uses request bodies."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser session cookie is the security credential used by UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/auth.controller.ts:88-98; session-auth.service.ts:82-99",
+            "observation": "The cookie contains only an opaque random token, has no persistent Expires/Max-Age attribute, and its server-side session has an eight-hour expiry.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "auth.controller.ts",
+            "session-auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No personal data or plaintext account identifier is stored in the session cookie."
+        },
+        "rationale": "No sensitive information is stored in a persistent cookie; the opaque session cookie is browser-session scoped."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Browsing history is account-private page/API data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:22-28",
+            "observation": "Global response middleware sets Cache-Control: no-store on all API responses, including UC-014.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "main.ts middleware",
+            "browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "No UC-014 response overrides the restrictive cache policy."
+        },
+        "rationale": "Sensitive history responses are explicitly non-cacheable."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend validates filters/session state, but backend controls must remain authoritative.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history-request.guard.ts; browsing-history.service.ts:64-225",
+            "observation": "Server independently validates request shape, resolves identity, enforces preference, publication, ownership, retention, capacity, and revision consistency.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "BrowsingHistoryPage.tsx",
+            "browsingHistory.ts",
+            "browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No security decision relies exclusively on frontend state."
+        },
+        "rationale": "Client checks are UX-only and every relevant rule is re-enforced server-side."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The account history UI is sensitive to clickjacking/embedding.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:22-28",
+            "observation": "Responses include X-Frame-Options: DENY.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "main.ts security headers"
+          ],
+          "result": "none_found",
+          "observation": "No route-specific removal or permissive anti-framing policy exists."
+        },
+        "rationale": "The supplied server policy prevents framing of responses."
+      },
+      {
+        "sr_id": "SR-UC-014-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 access depends on an authenticated session.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:82-99,114-139",
+            "observation": "Sessions receive configured expiry and every resolution checks expiresAt server-side, deleting expired records before rejecting access.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "session-auth.service.ts",
+            "app.config.ts",
+            "finalsource/.env.example"
+          ],
+          "result": "none_found",
+          "observation": "No UC-014 path bypasses active-session resolution."
+        },
+        "rationale": "Expiry is configured and authoritatively enforced on the server."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 deserializes JSON bodies and query values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:30-37; browsing-history.dto.ts; browsing-history-request.guard.ts",
+            "observation": "Nest deserialization is constrained by DTO types, whitelist, forbidNonWhitelisted/UnknownValues, and explicit unknown/repeated query rejection.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "main.ts ValidationPipe",
+            "browsing-history DTOs and guard"
+          ],
+          "result": "none_found",
+          "observation": "No arbitrary object type or unconstrained serialized payload is accepted."
+        },
+        "rationale": "Allowlisted typed deserialization covers all UC-014 request sources."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The clicon_session cookie determines authenticated identity.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:82-99,114-139",
+            "observation": "A 32-byte random opaque token is stored only as a server-side keyed digest and must resolve to an active database session; cookie tampering fails lookup.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "session-auth.service.ts",
+            "auth-crypto.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No client-asserted identity or unsigned cookie field is trusted."
+        },
+        "rationale": "Cookie integrity and identity are established by unpredictable token possession plus authoritative server state."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Preference and view endpoints accept object bodies whose attributes affect account state.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/dto/browsing-history.dto.ts; finalsource/be/src/main.ts:30-37",
+            "observation": "DTOs expose only enabled or productId, and global forbidNonWhitelisted rejects account IDs, timestamps, snapshots, and extra attributes.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.dto.ts",
+            "browsing-history.controller.ts",
+            "main.ts"
+          ],
+          "result": "none_found",
+          "observation": "No object spread or entity save from raw request objects exists."
+        },
+        "rationale": "Mass assignment is prevented by explicit DTO allowlists and server-owned fields."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 records security-relevant read/write outcomes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:245-247",
+            "observation": "Logs are JSON-structured from closed event/outcome enums and bounded constant reason codes, with no raw request values.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts record calls",
+            "http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "q, product names, cookie values, and account identifiers are not written to UC-014 logs."
+        },
+        "rationale": "Structured constant fields prevent log injection through untrusted data."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Session-backed history operations produce application logs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:245-247",
+            "observation": "Log records contain event, outcome, and bounded reason only; no session token, account ID, query, product UUID, or history payload is logged.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts",
+            "session-auth.service.ts",
+            "http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No secret-bearing log argument was found on UC-014 paths."
+        },
+        "rationale": "Sensitive data and credentials are excluded from logging."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "History authorization, reads, preference changes, and record attempts are security-relevant.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:64-180,245-247; session-auth.service.ts:101-139",
+            "observation": "Success, rejected, disabled, stale, catalog/storage failure, and session authorization outcomes are explicitly logged using bounded security events.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "all BrowsingHistoryService public methods and resolveCustomerId"
+          ],
+          "result": "none_found",
+          "observation": "Each UC-014 endpoint outcome has a corresponding security-event branch."
+        },
+        "rationale": "The scoped security events are present and inspectable in source."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 depends on session resolution, database calls, catalog lookup, HTTP parsing, and preference writes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:64-180; finalsource/fe/src/pages/BrowsingHistoryPage.tsx:76-181",
+            "observation": "Null/results are checked and failures branch to safe typed errors; preference refresh, record failures, stale revisions, and malformed responses are handled explicitly.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history.service.ts",
+            "BrowsingHistoryPage.tsx",
+            "browsingHistory.ts"
+          ],
+          "result": "none_found",
+          "observation": "No scoped promise/database return value is blindly treated as success."
+        },
+        "rationale": "Return values and exception branches are checked across backend and frontend boundaries."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 dispatches by HTTP method, request purpose, switch state, and error code.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history-request.guard.ts; finalsource/fe/src/pages/BrowsingHistoryPage.tsx:76-181",
+            "observation": "Unsupported method/query combinations are rejected, purpose values are a closed union with a safe normal default, and error handling includes general fallback branches.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "browsing-history-request.guard.ts",
+            "BrowsingHistoryPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No relevant switch/multiple-condition dispatch silently accepts an unknown value."
+        },
+        "rationale": "Invalid and unhandled values reach explicit rejection or safe fallback behavior."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 uses transactions, abortable requests, pending UI state, and exception paths.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/browsing-history.service.ts:67-180; finalsource/fe/src/pages/BrowsingHistoryPage.tsx:76-181",
+            "observation": "TypeORM transaction callbacks roll back thrown failures; React effects abort stale requests; load-more pending state is cleared in finally.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "BrowsingHistoryService transactions",
+            "BrowsingHistoryPage effects/loadMore"
+          ],
+          "result": "none_found",
+          "observation": "No scoped lock/resource/pending flag remains unmanaged on an exception path."
+        },
+        "rationale": "Framework rollback plus explicit abort/finally cleanup covers the resources used."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-014 runs in a web application whose debug output could expose account data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts:40-43; browsing-history.service.ts:245-247",
+            "observation": "Swagger is disabled in production and UC-014 contains no console/debug statements or payload dumps; logs use bounded fields.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "UC-014 backend/frontend files searched for console/debug"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive debug statement or production debug endpoint on the UC-014 path was found."
+        },
+        "rationale": "Debug tooling is production-gated and generated feature code does not expose sensitive debug data."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database, catalog, validation, and unexpected failures can occur on UC-014 routes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts:8-51; modules/account/browsing-history-error.ts",
+            "observation": "The global catch-all emits centralized safe envelopes, strips query parameters from path, and substitutes a generic message for unknown 500 errors without stack details.",
+            "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "http-exception.filter.ts",
+            "browsing-history-error.ts",
+            "browsing-history.service.ts catch branches"
+          ],
+          "result": "none_found",
+          "observation": "No raw exception, SQL error, stack, or internal message is returned to the client."
+        },
+        "rationale": "Detailed server failures are contained and mapped to safe public errors."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A04-04"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "fe-tsc-TS2339-history-sidebar-optional-properties",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d",
+      "source_revision_after": "sha256:75868b36c22beb7092e30417d21481869a0d3750220f39fd47b02978daafbb3f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T21:00:38.871+07:00",
+        "started_epoch_ms": 1793196038871,
+        "ended_at": "2026-10-28T21:01:14.037+07:00",
+        "ended_epoch_ms": 1793196074038
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:5472783c077ec480d201a5db07d90b55b5c1cc55eefecd3dbcc4a6c1db42b76d",
+          "at": "2026-10-28T21:00:38.871+07:00",
+          "epoch_ms": 1793196038871
+        },
+        "end": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:75868b36c22beb7092e30417d21481869a0d3750220f39fd47b02978daafbb3f",
+          "at": "2026-10-28T21:01:14.037+07:00",
+          "epoch_ms": 1793196074038
+        }
+      },
+      "duration_seconds": 35.167,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/BrowsingHistoryPage.tsx"
+      ],
+      "evidence_before": "npm run build failed with TS2339 at BrowsingHistoryPage.tsx:184 for sidebar union properties to and active.",
+      "evidence_after": "npm run build completed successfully: TypeScript project build and Vite production build passed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "be-runtime-uc014-migration-not-registered",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:75868b36c22beb7092e30417d21481869a0d3750220f39fd47b02978daafbb3f",
+      "source_revision_after": "sha256:494317549c61362ff41648248432f92baa8d3673c85567d2054e107f9f14a5c6",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T21:04:04.051+07:00",
+        "started_epoch_ms": 1793196244052,
+        "ended_at": "2026-10-28T21:05:23.858+07:00",
+        "ended_epoch_ms": 1793196323859
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:75868b36c22beb7092e30417d21481869a0d3750220f39fd47b02978daafbb3f",
+          "at": "2026-10-28T21:04:04.051+07:00",
+          "epoch_ms": 1793196244052
+        },
+        "end": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:494317549c61362ff41648248432f92baa8d3673c85567d2054e107f9f14a5c6",
+          "at": "2026-10-28T21:05:23.858+07:00",
+          "epoch_ms": 1793196323859
+        }
+      },
+      "duration_seconds": 79.807,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "evidence_before": "The UC-014 migration existed but DatabaseModule.migrations omitted it, so migrationsRun could not create the approved tables.",
+      "evidence_after": "Backend build passed and Docker startup invoked CreateUc014BrowsingHistorySchema1793185000000; this exposed a separate FK compatibility fingerprint handled by repair-003.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "mysql-fk-incompatible-customer-id-collation-uc014",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:494317549c61362ff41648248432f92baa8d3673c85567d2054e107f9f14a5c6",
+      "source_revision_after": "sha256:b208d4b3006427912c2e9b77dedcf2094dd05a065cf64d81a75eaae5a068bbee",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T21:05:24.099+07:00",
+        "started_epoch_ms": 1793196324099,
+        "ended_at": "2026-10-28T21:09:13.643+07:00",
+        "ended_epoch_ms": 1793196553643
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:494317549c61362ff41648248432f92baa8d3673c85567d2054e107f9f14a5c6",
+          "at": "2026-10-28T21:05:24.099+07:00",
+          "epoch_ms": 1793196324099
+        },
+        "end": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:b208d4b3006427912c2e9b77dedcf2094dd05a065cf64d81a75eaae5a068bbee",
+          "at": "2026-10-28T21:09:13.643+07:00",
+          "epoch_ms": 1793196553643
+        }
+      },
+      "duration_seconds": 229.544,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/database/migrations/1793185000000-CreateUc014BrowsingHistorySchema.ts",
+        "docs/02-construction/implementation/UC-014/schema.json"
+      ],
+      "evidence_before": "Docker backend migration failed because child customer_id ascii_bin was incompatible with the existing customers.id collation.",
+      "evidence_after": "Backend build passed; Docker backend became healthy; migration completed; account_browsing_history_states and account_browsing_history_entries both exist.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-004.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "typeorm-insert-ignore-state-missing-uc014",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:b208d4b3006427912c2e9b77dedcf2094dd05a065cf64d81a75eaae5a068bbee",
+      "source_revision_after": "sha256:27ca3fa5d0786350f7648b3e2955e5dab84b1dd98ac985863850563a0395b464",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T21:12:07.26+07:00",
+        "started_epoch_ms": 1793196727260,
+        "ended_at": "2026-10-28T21:14:07.154+07:00",
+        "ended_epoch_ms": 1793196847154
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:b208d4b3006427912c2e9b77dedcf2094dd05a065cf64d81a75eaae5a068bbee",
+          "at": "2026-10-28T21:12:07.26+07:00",
+          "epoch_ms": 1793196727260
+        },
+        "end": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:27ca3fa5d0786350f7648b3e2955e5dab84b1dd98ac985863850563a0395b464",
+          "at": "2026-10-28T21:14:07.154+07:00",
+          "epoch_ms": 1793196847154
+        }
+      },
+      "duration_seconds": 119.894,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/account/browsing-history.service.ts"
+      ],
+      "evidence_before": "Authenticated POST /api/account/browsing-history/views returned 503 HISTORY_UNAVAILABLE; no state row was created, while a direct SQL insert rolled back successfully.",
+      "evidence_after": "Backend build and Docker health passed, but authenticated POST still returned 503. A bounded rollback diagnostic then localized the distinct remaining failure to the overflow query with OffsetWithoutLimitNotSupportedError.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-005.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "typeorm-offset-without-limit-history-capacity",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:27ca3fa5d0786350f7648b3e2955e5dab84b1dd98ac985863850563a0395b464",
+      "source_revision_after": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T21:14:07.35+07:00",
+        "started_epoch_ms": 1793196847350,
+        "ended_at": "2026-10-28T21:19:07.75+07:00",
+        "ended_epoch_ms": 1793197147750
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:27ca3fa5d0786350f7648b3e2955e5dab84b1dd98ac985863850563a0395b464",
+          "at": "2026-10-28T21:14:07.35+07:00",
+          "epoch_ms": 1793196847350
+        },
+        "end": {
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-014",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99",
+          "at": "2026-10-28T21:19:07.75+07:00",
+          "epoch_ms": 1793197147750
+        }
+      },
+      "duration_seconds": 300.4,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/account/browsing-history.service.ts"
+      ],
+      "evidence_before": "The Docker rollback diagnostic reached the capacity query and threw TypeORM OffsetWithoutLimitNotSupportedError because skip(200) had no limit/take clause.",
+      "evidence_after": "Backend build and Docker rebuild passed. The authenticated flow recorded the same published product twice while retaining one daily row, returned the current product projection, advanced revision, preserved history when recording was disabled, returned recorded=false while disabled, and rejected page 2 without revision with HTTP 400.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": null,
+  "runtime_verification": {
+    "status": "passed",
+    "source_revision": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99",
+    "docker_authorized_by": "TungLamLuu",
+    "services": {
+      "backend": "healthy",
+      "frontend": "healthy",
+      "database": "healthy",
+      "mailpit": "healthy"
+    },
+    "reachability": {
+      "backend_health_http_status": 200,
+      "frontend_http_status": 200,
+      "proxy_health_http_status": 200
+    },
+    "smoke_flow": {
+      "registration": "passed",
+      "verification": "passed",
+      "login": "passed",
+      "same_product_same_day": "one retained row after two successful records",
+      "current_product_projection": "present",
+      "recording_disabled": "recorded=false and retained history preserved",
+      "invalid_page_without_revision": 400,
+      "anonymous_read": 401,
+      "data_handling": "Ephemeral credentials and verification codes were not persisted in audit artifacts."
+    },
+    "ui_visual": {
+      "status": "not_evaluable",
+      "reason": "Local in-app browser control was disabled in the active Work environment; no screenshot-based score is claimed."
+    },
+    "evidence": "docs/03-audit/docker-deployment/operations/20261028T212200+0700-run-uc014.json",
+    "observed_at": "2026-10-28T21:22:00.855+07:00"
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 8,
+    "level": "Medium",
+    "rationale": "One application user, eight-step read flow, three alternate outcomes, FE/API/DB boundaries, financial ownership, and responsive loading/success/empty/error UI states.",
+    "score": 8
+  },
+  "model_configuration_key": "gpt-5.6-sol::medium::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 5,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "final_source_hash": "sha256:48fff98b86995f38e29961fff46665ba901e4d815912aaf7325c88d451c58d99",
+  "final_source_hash_method": "SHA-256 of a sorted relative-path plus per-file-SHA256 manifest for finalsource, excluding runtime .env secrets and node_modules/dist/coverage/.vite build outputs"
+}

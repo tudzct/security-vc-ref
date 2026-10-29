@@ -6,6 +6,9 @@ import { CliconAuthLayout } from '../components/layout/CliconAuthLayout';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useComparison } from '../context/comparison-store';
+import { getCurrentSession, toSafeApiError } from '../api/auth';
+import { recordProductView } from '../api/browsingHistory';
+import { useAuth } from '../context/AuthContext';
 
 type OptionKey = 'color' | 'size' | 'memory' | 'storage';
 type TabKey = 'description' | 'additional' | 'specification' | 'review';
@@ -30,6 +33,7 @@ function ProductList({ title, items }: { readonly title: string; readonly items:
 }
 
 export function ProductDetailPage() {
+  const { setAuthenticated, clearAuthentication } = useAuth();
   const { addItem } = useCart();
   const { loading: wishlistLoading, error: wishlistError, pendingVariantId, isSaved, setSaved } = useWishlist();
   const { loading: comparisonLoading, error: comparisonError, pendingVariantId: comparisonPending, reconciliationRequired, isIncluded, setIncluded } = useComparison();
@@ -43,6 +47,9 @@ export function ProductDetailPage() {
   const [wishlistFeedback, setWishlistFeedback] = useState('');
   const [comparisonFeedback, setComparisonFeedback] = useState('');
   const latestRequest = useRef(0);
+  const historyVisit = useRef<string | null>(null);
+
+  useEffect(() => { historyVisit.current = null; }, [slug]);
 
   useEffect(() => {
     if (!slugPattern.test(slug) || (variantQuery !== undefined && !uuidPattern.test(variantQuery))) { setDetail(null); setError({ code: 'VALIDATION_ERROR', message: 'Please correct the highlighted fields.' }); setLoading(false); return; }
@@ -55,6 +62,22 @@ export function ProductDetailPage() {
     }).catch((caught: unknown) => { const safe = toSafeCatalogError(caught); if (requestId === latestRequest.current && safe.code !== 'CANCELLED') setError({ code: safe.code, message: safe.code === 'UNEXPECTED_RESPONSE' ? 'Unable to load product details. Please try again.' : safe.message }); }).finally(() => { if (requestId === latestRequest.current) setLoading(false); });
     return () => controller.abort();
   }, [slug, variantQuery, retry]);
+
+  useEffect(() => {
+    if (!detail || historyVisit.current === slug) return;
+    historyVisit.current = slug;
+    let active = true;
+    void getCurrentSession().then((session) => {
+      if (!active) return;
+      setAuthenticated(session.data);
+      return recordProductView({ productId: detail.product.id });
+    }).catch((caught: unknown) => {
+      if (!active) return;
+      const safe = toSafeApiError(caught);
+      if (safe.statusCode === 401 || safe.code === 'UNAUTHENTICATED') clearAuthentication();
+    });
+    return () => { active = false; };
+  }, [clearAuthentication, detail, setAuthenticated, slug]);
 
   const optionValues = useMemo(() => {
     const result: Record<OptionKey, string[]> = { color: [], size: [], memory: [], storage: [] };
