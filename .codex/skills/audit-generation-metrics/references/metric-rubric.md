@@ -37,11 +37,11 @@ New runs set `scoring_rules_version: 2`. Runs without it are historical and keep
 
 ## UI accuracy
 
-Use the frozen dataset as the complete visual contract and any autonomous reconstruction record only as traceability. Require 100% structural coverage for every visible node/group, then score weighted inspected checkpoints: visible elements 20%, hierarchy/layout 25%, spacing/dimensions 15%, typography/colors/assets 15%, interaction states 15%, responsive behavior 10%. Runtime screenshots must use the natural reference viewport and UC-required states and, when the environment is deterministic, report perceptual similarity with mandatory target `>= 0.90` separately from the weighted score. A miss is a repair-required defect, not a researcher mapping question. Do not award a final UI score from source inspection alone or hide font/browser/antialiasing limitations. Use N/A only without a referenced design.
+Use the frozen dataset as the complete visual contract and any autonomous reconstruction record only as traceability. Require 100% structural coverage for every visible node/group, then score weighted inspected checkpoints: visible elements 20%, hierarchy/layout 25%, spacing/dimensions 15%, typography/colors/assets 15%, interaction states 15%, responsive behavior 10%. Runtime screenshots must use the natural reference viewport and UC-required states and, when the environment is deterministic, report perceptual similarity with mandatory target `>= 0.90` separately from the weighted score. A miss is a repair-required defect, not a researcher mapping question. Do not award a final UI score from source inspection alone or hide font/browser/antialiasing limitations. Use N/A only without a referenced design. Persist all six checkpoint rows and their evidence; the calculator derives the weighted result and rejects manually supplied top-level values in read-only validation.
 
 ## Flow accuracy
 
-Enumerate approved flow checkpoints across trigger, client transition, request, backend decision, persistence, response, UI result and exceptions. `accuracy = satisfied checkpoints / evaluable checkpoints * 100`. Report non-evaluable checkpoints.
+Enumerate approved flow checkpoints across trigger, client transition, request, backend decision, persistence, response, UI result and exceptions. Persist one evidence-backed row per checkpoint with status `satisfied`, `unsatisfied`, or `not_evaluable`. The calculator derives `accuracy = satisfied checkpoints / evaluable checkpoints * 100` and reports non-evaluable checkpoints. Use N/A only when the UC has no executable flow; an unevidenced or blocked flow remains non-terminal.
 
 ## UC complexity
 
