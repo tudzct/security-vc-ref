@@ -7,6 +7,7 @@ export class CheckoutQuoteItemEntity {
   @Column({ name: 'product_id', type: 'char', length: 36 }) productId!: string;
   @Column({ type: 'varchar', length: 160 }) slug!: string;
   @Column({ type: 'varchar', length: 255 }) name!: string;
+  @Column({ name: 'category_name', type: 'varchar', length: 255, nullable: true }) categoryName!: string | null;
   @Column({ type: 'json' }) options!: Record<string, string | null>;
   @Column({ name: 'image_url', type: 'varchar', length: 512, nullable: true }) imageUrl!: string | null;
   @Column({ type: 'tinyint', unsigned: true }) quantity!: number;

@@ -13,7 +13,12 @@ export class OrderEntity {
   @Column({ name: 'payment_status', type: 'varchar', length: 16 }) paymentStatus!: 'UNPAID';
   @Column({ type: 'char', length: 3 }) currency!: 'USD';
   @Column({ name: 'total_cents', type: 'bigint', unsigned: true }) totalCents!: string;
+  @Column({ name: 'subtotal_cents', type: 'bigint', unsigned: true }) subtotalCents!: string;
+  @Column({ name: 'discount_cents', type: 'bigint', unsigned: true }) discountCents!: string;
+  @Column({ name: 'shipping_cents', type: 'bigint', unsigned: true }) shippingCents!: string;
+  @Column({ name: 'tax_cents', type: 'bigint', unsigned: true }) taxCents!: string;
   @Column({ type: 'json' }) contact!: Record<string, string>;
+  @Column({ name: 'billing_address', type: 'json' }) billingAddress!: Record<string, string | null>;
   @Column({ name: 'delivery_address', type: 'json' }) deliveryAddress!: Record<string, string | null>;
   @Column({ name: 'order_notes', type: 'varchar', length: 500, nullable: true }) orderNotes!: string | null;
   @Column({ name: 'fulfillment_status', type: 'varchar', length: 16, default: 'ORDER_PLACED' }) fulfillmentStatus!: 'ORDER_PLACED' | 'PACKAGING' | 'ON_THE_ROAD' | 'DELIVERED';

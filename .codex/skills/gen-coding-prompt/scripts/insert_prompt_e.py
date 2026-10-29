@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,8 +24,16 @@ def main() -> int:
 
     prompt_path = Path(args.prompt)
     content = prompt_path.read_text(encoding="utf-8")
-    if content.count(MARKER) != 1:
-        raise SystemExit(f"prompt must contain exactly one {MARKER} marker")
+    marker_count = content.count(MARKER)
+    existing_pattern = re.compile(
+        r"## Prompt E: Security Requirements.*?(?=\n## Prompt F:)",
+        re.DOTALL,
+    )
+    existing_matches = list(existing_pattern.finditer(content))
+    if marker_count != 1 and len(existing_matches) != 1:
+        raise SystemExit(
+            f"prompt must contain exactly one {MARKER} marker or one existing Prompt E section"
+        )
 
     command = [
         sys.executable,
@@ -43,7 +52,16 @@ def main() -> int:
         # Windows console output from the renderer can use the active ANSI code
         # page for the MITRE copyright symbol even when source JSON is UTF-8.
         projection = completed.stdout.decode("cp1252").rstrip()
-    prompt_path.write_text(content.replace(MARKER, projection) + ("" if content.endswith("\n") else "\n"), encoding="utf-8")
+    projection = projection.replace("\r\n", "\n").replace("\r", "\n")
+    if marker_count == 1:
+        updated = content.replace(MARKER, projection)
+    else:
+        match = existing_matches[0]
+        updated = content[:match.start()] + projection + content[match.end():]
+    if not updated.endswith("\n"):
+        updated += "\n"
+    with prompt_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(updated)
     print(f"inserted Prompt E projection for {len(args.selected)} SEC IDs into {prompt_path.as_posix()}")
     return 0
 

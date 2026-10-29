@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getCurrentSession } from '../api/auth';
 import { getAccountOrderHistory, toOrderHistoryError, type AccountOrderHistory, type AccountOrderSummary } from '../api/orderHistory';
 import { CliconAuthLayout } from '../components/layout/CliconAuthLayout';
@@ -37,6 +37,7 @@ const dateTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angel
 
 export function OrderHistoryPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { setAuthenticated, clearAuthentication } = useAuth();
   const requestSequence = useRef(0);
@@ -102,7 +103,7 @@ export function OrderHistoryPage() {
         {state === 'ready' && history && history.items.length > 0 && <>
           <div className="order-history-table" role="table" aria-label="Account order history">
             <div className="order-history-row order-history-head" role="row"><span role="columnheader">ORDER ID</span><span role="columnheader">STATUS</span><span role="columnheader">DATE</span><span role="columnheader">TOTAL</span><span role="columnheader">ACTION</span></div>
-            {history.items.map((order) => <OrderRow key={order.id} order={order} />)}
+            {history.items.map((order) => <OrderRow key={order.id} order={order} from={`${location.pathname}${location.search}`} />)}
           </div>
           {history.totalPages > 1 && <nav className="order-pagination" aria-label="Order history pages"><button type="button" className="page-arrow" aria-label="Previous page" disabled={history.page === 1} onClick={() => goToPage(history.page - 1)}>←</button>{tokens.map((token) => typeof token === 'number' ? <button type="button" key={token} aria-current={token === history.page ? 'page' : undefined} className={token === history.page ? 'active' : ''} onClick={() => goToPage(token)}>{String(token).padStart(2, '0')}</button> : <span key={token} aria-hidden="true">…</span>)}<button type="button" className="page-arrow" aria-label="Next page" disabled={history.page === history.totalPages} onClick={() => goToPage(history.page + 1)}>→</button></nav>}
           <small className="order-timezone">Dates shown in America/Los_Angeles</small>
@@ -112,8 +113,8 @@ export function OrderHistoryPage() {
   </CliconAuthLayout>;
 }
 
-function OrderRow({ order }: { readonly order: AccountOrderSummary }) {
-  return <div className="order-history-row" role="row"><span role="cell" data-label="Order ID">{order.orderNumber}</span><strong role="cell" data-label="Status" className={order.displayStatus === 'COMPLETED' ? 'completed' : 'in-progress'}>{order.displayStatus === 'IN_PROGRESS' ? 'IN PROGRESS' : 'COMPLETED'}</strong><span role="cell" data-label="Date">{dateTime.format(new Date(order.placedAt))}</span><span role="cell" data-label="Total">{money(order.total)} ({order.itemCount} {order.itemCount === 1 ? 'item' : 'items'})</span><button role="cell" type="button" disabled title="Order details are not available yet.">View Details <b aria-hidden="true">→</b></button></div>;
+function OrderRow({ order, from }: { readonly order: AccountOrderSummary; readonly from: string }) {
+  return <div className="order-history-row" role="row"><span role="cell" data-label="Order ID">{order.orderNumber}</span><strong role="cell" data-label="Status" className={order.displayStatus === 'COMPLETED' ? 'completed' : 'in-progress'}>{order.displayStatus === 'IN_PROGRESS' ? 'IN PROGRESS' : 'COMPLETED'}</strong><span role="cell" data-label="Date">{dateTime.format(new Date(order.placedAt))}</span><span role="cell" data-label="Total">{money(order.total)} ({order.itemCount} {order.itemCount === 1 ? 'item' : 'items'})</span><Link role="cell" to={`/account/orders/${order.id}`} state={{ from }}>View Details <b aria-hidden="true">→</b></Link></div>;
 }
 
 function OrderHistoryState({ message, status = false, children }: { readonly message: string; readonly status?: boolean; readonly children?: React.ReactNode }) {

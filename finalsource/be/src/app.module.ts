@@ -13,6 +13,7 @@ import { TrackingModule } from './modules/tracking/tracking.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
 import { ComparisonModule } from './modules/comparison/comparison.module';
 import { AccountModule } from './modules/account/account.module';
+import { OrderDetailsModule } from './modules/order-details/order-details.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { AccountModule } from './modules/account/account.module';
     WishlistModule,
     ComparisonModule,
     AccountModule,
+    OrderDetailsModule,
   ],
   controllers: [HealthController],
 })
