@@ -1,0 +1,64 @@
+{
+  "artifact_type": "docker-runtime-verification",
+  "uc_id": "UC-15",
+  "run_id": "100ms-uc15-20261030-01-r1",
+  "observed_at": "2026-10-30T21:49:07.563316+07:00",
+  "source_revision": "sha256:cdc4f2beafa30c8b784f6dc31425501dcfe3b3328aa202a4e31795c8063fcf67",
+  "status": "PASS",
+  "images_rebuilt_from_current_source": true,
+  "image_proof": [
+    {
+      "service": "backend",
+      "container_image": "sha256:cef2ee53457b9e1272cb539ccab29a4d7d4cecd9c9efc6d067cc624ede84c5e1",
+      "current_built_image": "sha256:cef2ee53457b9e1272cb539ccab29a4d7d4cecd9c9efc6d067cc624ede84c5e1",
+      "matches": true,
+      "source_scope": "Current first-pass backend; unchanged by font-only repair"
+    },
+    {
+      "service": "frontend",
+      "container_image": "sha256:c99d3054fc986f1bb5f6c00cc3406918546cda642e62f9dbb2e1996f799a6028",
+      "current_built_image": "sha256:c99d3054fc986f1bb5f6c00cc3406918546cda642e62f9dbb2e1996f799a6028",
+      "matches": true,
+      "source_scope": "Frontend rebuilt after repair001 at final source"
+    }
+  ],
+  "containers_running": true,
+  "configured_healthchecks_pass": true,
+  "ui_reachable": true,
+  "api_reachable": true,
+  "tls_peer_verification": true,
+  "services": [
+    {
+      "Service": "backend",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Service": "database",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Service": "frontend",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Service": "media-provider",
+      "State": "running",
+      "Health": ""
+    },
+    {
+      "Service": "provider-adapter",
+      "State": "running",
+      "Health": "healthy"
+    }
+  ],
+  "healthcheck_limit": "Media provider has no configured healthcheck; its running state is not a media-delivery assertion.",
+  "runtime_evidence": [
+    "docs/03-audit/UC-15/api-runtime.json",
+    "docs/03-audit/UC-15/browser-flow.json",
+    "docs/03-audit/UC-15/viewer-flow.json"
+  ],
+  "sensitive_values_retained": false
+}

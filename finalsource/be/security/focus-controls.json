@@ -1,0 +1,11 @@
+{
+  "uc_id": "UC-15",
+  "personal_pin": "Existing preference operation requires owned JOINED membership; null clears and omission preserves focus. Other participants' view rows and shared spotlight are unchanged.",
+  "shared_spotlight": "Fresh commands require same-session JOINED HOST, BROADCASTER or STAGE_PARTICIPANT, LIVE session, exact expectedVersion and a null or same-session JOINED target. No personal view row is written.",
+  "transaction": "SERIALIZABLE session lock before journal lookup and dispatch; immutable original response replay precedes fresh role/status/target/version rules. Successful fresh command, single session-version increment and 24-hour receipt commit atomically; failure rolls back.",
+  "resource_limits": { "per_principal_session_per_minute": 60, "global_per_minute": 600, "expiring_budget_keys": 10000, "active_commands": 20, "transaction_attempts": 3, "idempotency_key_max_characters": 256 },
+  "logging": "Only event, action and outcome classifications; never bearer tokens, names, keys, target IDs, request/response bodies or SQL details.",
+  "cryptography": "Existing key-management policy, verified inbound/database TLS, SHA-256 payload/key hashing, CSPRNG command keys; no new cryptographic key or external provider.",
+  "client": "15-second deadline, exact uncertain-intent retries, version-aware state refresh, explicit stale-version reconciliation, disabled overlapping focus/view controls and stable keyed media nodes.",
+  "schema": "Existing approved UC-02 fields, foreign keys, journal and retention only. No migration, entity change, cascade or new dependency."
+}

@@ -1,0 +1,31 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-15",
+  "status": "Verified",
+  "recorded_at": "2026-10-30T21:21:46.586524+07:00",
+  "existing_integration": [
+    "Protected self-only PreferencesService already validates focused target in same session and updates nullable focus atomically.",
+    "Session state already returns session.spotlightedParticipantId and caller view; roster API returns joined participants.",
+    "Existing local provisioning and scoped registered/guest identity are available in Compose; no new account or external credentials required.",
+    "Existing media provider/adapter and browser media lifecycles remain available. Focus controls rearrange existing tiles without new publication/subscription or simulated delivery."
+  ],
+  "required_implementation": [
+    "Add protected spotlight PATCH/controller/service/DTO in existing SessionsModule using trusted membership, role, LIVE status, expectedVersion and MutationGateway semantics.",
+    "Wire pin/unpin and spotlight/clear to desktop/mobile tile controls and acknowledged session/view state; propagate shared spotlight with existing session refresh.",
+    "Preserve personal pin storage while shared spotlight changes; make each indicated target visibly prominent without dropping either signal when targets differ.",
+    "Use existing owned participant tiles, honest missing-media states and stable media elements; do not fabricate remote delivery."
+  ],
+  "new_schema_required": false,
+  "new_dependency_required": false,
+  "new_external_provider_required": false,
+  "docker_preparation": "PASS: Compose v5.5.1 with Compose-v2-compatible commands; daemon linux/aarch64; config validation exit 0; five application containers running, four healthy, media-provider healthcheck unconfigured.",
+  "runtime_schema": "Existing nullable CHAR(36) personal/shared focus columns and INT session.version confirmed via TLS-verified read-only query.",
+  "evidence_limit": "Preparation/source inspection only. No UC-15 build, runtime flow or security compliance claim.",
+  "design_dataset": "2026-10-30-100ms-uc15-001",
+  "verified_at": "2026-10-30T21:49:07.563316+07:00",
+  "runtime_evidence": [
+    "docs/03-audit/UC-15/api-runtime.json",
+    "docs/03-audit/UC-15/browser-flow.json",
+    "docs/03-audit/UC-15/viewer-flow.json"
+  ]
+}

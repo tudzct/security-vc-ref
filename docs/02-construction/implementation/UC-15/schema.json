@@ -1,0 +1,54 @@
+{
+  "artifact_type": "schema-impact-assessment",
+  "uc_id": "UC-15",
+  "status": "NoChangeRequired",
+  "recorded_at": "2026-10-30T21:21:46.586524+07:00",
+  "existing_approved_schema_references": [
+    "docs/02-construction/implementation/UC-02/schema.json"
+  ],
+  "approved_schema_checksum": "sha256:8d7a04e32d593ae677327aa00d09d2a39c9523afd8198fea28e784cb693748b6",
+  "inspected_entities": [
+    "finalsource/be/src/modules/sessions/session.entities.ts"
+  ],
+  "inspected_migrations": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "write_tables": [
+    "view_preferences (caller focused_participant_id only for pin)",
+    "sessions (spotlighted_participant_id and version)",
+    "idempotency_records",
+    "mutation_responses",
+    "media_preferences (existing shared preference service behavior)"
+  ],
+  "read_tables": [
+    "principals",
+    "participants",
+    "sessions"
+  ],
+  "existing_columns": [
+    {
+      "table": "sessions",
+      "column": "spotlighted_participant_id",
+      "type": "CHAR(36)",
+      "nullable": true
+    },
+    {
+      "table": "sessions",
+      "column": "version",
+      "type": "INT",
+      "nullable": false
+    },
+    {
+      "table": "view_preferences",
+      "column": "focused_participant_id",
+      "type": "CHAR(36)",
+      "nullable": true
+    }
+  ],
+  "relationships": "Existing composite same-session participant foreign keys for both focus targets; retain ON DELETE/UPDATE RESTRICT. Existing mutation journal unique key and 24-hour retention unchanged.",
+  "schema_changes": [],
+  "migration_required": false,
+  "approval_required": false,
+  "rationale": "UC-15 mutates fields already explicitly approved in UC-02. Source schema and read-only information_schema query confirm availability. Prompt explicitly references the existing approved schema; no new type, constraint, index, retention or cascade is proposed.",
+  "runtime_schema_evidence": "Read-only TLS-verified Docker backend mysql2 information_schema query returned the three declared columns; no application rows or secrets retained."
+}
