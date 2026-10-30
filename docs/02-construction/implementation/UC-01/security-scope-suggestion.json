@@ -6,7 +6,7 @@
   "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-01-review-join-preview-and-permissions.md",
   "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:fe820f17eb1b09b6920563846705227668afe82599c54c0343770f8db6871613",
   "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:0a94222ff24a2b9f9da0ef92f3e5f34974535817a5fb7c2b056af96fe5869603",
-  "generated_at": "2026-10-25T16:19:32.160119+00:00",
+  "generated_at": "2026-10-28T01:45:30.539+07:00",
   "candidates": [
     {
       "sec_id": "SEC-A01-01",
@@ -28,7 +28,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "Preview permissions are browser-mediated local capabilities; UC-01 exposes no protected application service function."
+      "rationale": "Browser media consent is not authorization for a protected application service."
     },
     {
       "sec_id": "SEC-A01-02",
@@ -50,7 +50,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "participantKey is local draft identity, not an object lookup or persisted membership request."
+      "rationale": "participantKey identifies a local draft; there is no remote object read."
     },
     {
       "sec_id": "SEC-A01-03",
@@ -72,7 +72,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "No fields with distinct service-level access rights are defined in this client-local UC."
+      "rationale": "No fields with distinct access permissions are defined."
     },
     {
       "sec_id": "SEC-A01-04",
@@ -94,7 +94,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "There is no trusted application authorization service in preview; client role presentation cannot establish server authorization."
+      "rationale": "UC-01 has no trusted service authorization operation."
     },
     {
       "sec_id": "SEC-A01-05",
@@ -116,7 +116,7 @@
       "expected_evidence_locations": [
         "external_or_unavailable"
       ],
-      "rationale": "UC-01 has no tenant operations or cross-tenant boundary."
+      "rationale": "No tenant boundary exists in this local preview use case."
     },
     {
       "sec_id": "SEC-A02-01",
@@ -138,7 +138,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "UC-01 requires no service credential or service authentication; unrelated Compose services do not create UC applicability."
+      "rationale": "Preview does not authenticate to a service with credentials."
     },
     {
       "sec_id": "SEC-A02-02",
@@ -150,20 +150,17 @@
         "PROJECT_CONTEXT.md#System baseline"
       ],
       "dimension_scores": {
-        "uc_relevance": 1,
-        "implementation_evidence_availability": 2,
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 1
       },
-      "total_score": 4,
-      "recommendation_tier": "recommended",
-      "not_evaluable_risk": "low",
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "source",
-        "configuration",
-        "build",
-        "docker_runtime"
+        "source"
       ],
-      "rationale": "The planned React production bundle and Docker static server permit checking debug exposure; production deployment itself is not yet activated."
+      "rationale": "The mandated research runtime is not a production deployment; production applicability is absent."
     },
     {
       "sec_id": "SEC-A02-03",
@@ -188,7 +185,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "The preview UI is served as static web resources; static-server configuration and bounded runtime can establish listing behavior."
+      "rationale": "Compiled preview assets require a static web server; listing configuration and bounded runtime are inspectable."
     },
     {
       "sec_id": "SEC-A02-04",
@@ -210,7 +207,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "The UC declares no API, documentation, or monitoring endpoint."
+      "rationale": "No documentation or monitoring endpoint is introduced by this UC."
     },
     {
       "sec_id": "SEC-A02-05",
@@ -222,20 +219,17 @@
         "PROJECT_CONTEXT.md#System baseline"
       ],
       "dimension_scores": {
-        "uc_relevance": 1,
-        "implementation_evidence_availability": 2,
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 1
       },
-      "total_score": 4,
-      "recommendation_tier": "recommended",
-      "not_evaluable_risk": "low",
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "source",
-        "configuration",
-        "build",
-        "docker_runtime"
+        "source"
       ],
-      "rationale": "The production preview image can be checked for unnecessary development functionality through build and configuration evidence."
+      "rationale": "Production-only applicability is outside the research deployment defined for this UC."
     },
     {
       "sec_id": "SEC-A03-01",
@@ -255,11 +249,11 @@
       "recommendation_tier": "recommended",
       "not_evaluable_risk": "low",
       "expected_evidence_locations": [
-        "configuration",
         "lockfile",
+        "configuration",
         "build"
       ],
-      "rationale": "The required React/Vite stack uses third-party libraries; remediation policy documentation is inspectable alongside dependency configuration."
+      "rationale": "React and build dependencies require a documented risk-based remediation policy."
     },
     {
       "sec_id": "SEC-A03-02",
@@ -279,12 +273,12 @@
       "recommendation_tier": "recommended",
       "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "configuration",
         "lockfile",
+        "configuration",
         "build",
         "external_or_unavailable"
       ],
-      "rationale": "The frontend dependency inventory and resolved repositories are inspectable; continual upstream maintenance retains external uncertainty."
+      "rationale": "Dependency inventory and registry provenance are inspectable; continuously maintained third-party repositories need evidence beyond one run."
     },
     {
       "sec_id": "SEC-A03-03",
@@ -297,19 +291,19 @@
       ],
       "dimension_scores": {
         "uc_relevance": 1,
-        "implementation_evidence_availability": 0,
-        "security_value_for_uc": 2
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
       },
       "total_score": 3,
       "recommendation_tier": "exploratory",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "configuration",
         "lockfile",
+        "configuration",
         "build",
         "external_or_unavailable"
       ],
-      "rationale": "Dependency remediation age could matter, but complete vulnerability discovery and remediation-history evidence is not yet available; a fresh lockfile alone is insufficient."
+      "rationale": "A proposed remediation policy could make dependency age relevant; historical advisory and remediation dates may be unavailable."
     },
     {
       "sec_id": "SEC-A03-04",
@@ -329,12 +323,12 @@
       "recommendation_tier": "recommended",
       "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "configuration",
         "lockfile",
+        "configuration",
         "build",
         "external_or_unavailable"
       ],
-      "rationale": "Direct and transitive frontend packages have repository provenance; complete exclusion of dependency confusion requires evidence beyond a lockfile."
+      "rationale": "Declared and transitive packages have registry/lockfile provenance; eliminating all confusion risk can require registry evidence."
     },
     {
       "sec_id": "SEC-A03-05",
@@ -347,16 +341,19 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 1,
+        "implementation_evidence_availability": 0,
         "security_value_for_uc": 0
       },
-      "total_score": 1,
+      "total_score": 0,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "medium",
+      "not_evaluable_risk": "high",
       "expected_evidence_locations": [
-        "source"
+        "lockfile",
+        "configuration",
+        "build",
+        "external_or_unavailable"
       ],
-      "rationale": "No third-party library is documented as risky in UC-01; browser media access alone does not establish that catalog condition."
+      "rationale": "No documented risky third-party component or executable dangerous component is specified."
     },
     {
       "sec_id": "SEC-A04-01",
@@ -378,7 +375,7 @@
       "expected_evidence_locations": [
         "external_or_unavailable"
       ],
-      "rationale": "UC-01 does not manage application cryptographic keys."
+      "rationale": "Preview introduces no cryptographic key lifecycle."
     },
     {
       "sec_id": "SEC-A04-02",
@@ -391,16 +388,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "UC-01 does not implement application encryption."
+      "rationale": "Preview does not implement encryption algorithms."
     },
     {
       "sec_id": "SEC-A04-03",
@@ -413,16 +410,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "The local preview contract defines no cryptographic hash operation."
+      "rationale": "No cryptographic hash operation is specified."
     },
     {
       "sec_id": "SEC-A04-04",
@@ -444,7 +441,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "participantKey is supplied in PreviewCommand, not specified as a generated secret or non-guessable credential."
+      "rationale": "participantKey is a local identifier, not a secret that must be unpredictable."
     },
     {
       "sec_id": "SEC-A04-05",
@@ -458,10 +455,10 @@
       "dimension_scores": {
         "uc_relevance": 1,
         "implementation_evidence_availability": 1,
-        "security_value_for_uc": 2
+        "security_value_for_uc": 1
       },
-      "total_score": 4,
-      "recommendation_tier": "recommended",
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
       "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
         "source",
@@ -469,7 +466,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "Serving a media-permission UI introduces a transport and secure-context boundary; all-connection TLS evidence may exceed local Docker coverage, and localhost alone does not prove this SR."
+      "rationale": "Secure delivery is relevant to browser media access; all inbound/outbound encrypted paths exceed the local preview code boundary and need deployment evidence."
     },
     {
       "sec_id": "SEC-A05-01",
@@ -494,7 +491,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "The display name is untrusted text rendered in a browser; React text rendering and all relevant output sinks can be inspected."
+      "rationale": "The name field is untrusted text rendered in the preview UI."
     },
     {
       "sec_id": "SEC-A05-02",
@@ -516,7 +513,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "BR-JOIN-PREVIEW-07 forbids persisted participant or preference changes; this UC executes no database query."
+      "rationale": "BR-JOIN-PREVIEW-07 explicitly excludes persistent data mutations; no query is required."
     },
     {
       "sec_id": "SEC-A05-03",
@@ -538,7 +535,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "The preview has no application OS-command execution boundary; build tooling is not a UC shell operation."
+      "rationale": "The preview feature invokes no operating-system shell commands."
     },
     {
       "sec_id": "SEC-A05-04",
@@ -551,16 +548,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "No LDAP operation is specified."
+      "rationale": "No LDAP directory interaction is specified."
     },
     {
       "sec_id": "SEC-A05-05",
@@ -573,16 +570,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 2,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 2,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "low",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "No dynamic expression/code execution is specified; browser JavaScript alone does not satisfy this applicability condition."
+      "rationale": "No dynamic expression or code execution feature is specified."
     },
     {
       "sec_id": "SEC-A06-01",
@@ -607,7 +604,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "A-01 and BR-JOIN-PREVIEW-01 through 07 define name limits, permissions, hardware prerequisites, viewer mute and local-only state."
+      "rationale": "A-01 and BR-JOIN-PREVIEW-01 through 07 define name, role, permission and hardware constraints."
     },
     {
       "sec_id": "SEC-A06-02",
@@ -632,7 +629,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "Basic Flow 1-5 requires permission request and outcome before enabled preview; source state transitions and bounded runtime support review."
+      "rationale": "Basic flow requires permission action and an outcome before rendering enabled media."
     },
     {
       "sec_id": "SEC-A06-03",
@@ -657,7 +654,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "Name readiness is trimmed length 1-50; enabled tracks require permission, availability and requested state; viewers start muted."
+      "rationale": "Trimmed name length 1–50, viewer mute and permission constraints have directly inspectable logic."
     },
     {
       "sec_id": "SEC-A06-04",
@@ -679,7 +676,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "No business transaction or persisted multi-step mutation exists; do not infer database atomicity requirements from local preview rendering."
+      "rationale": "There is no persisted multi-step transactional business operation."
     },
     {
       "sec_id": "SEC-A06-05",
@@ -691,18 +688,20 @@
         "PROJECT_CONTEXT.md#System baseline"
       ],
       "dimension_scores": {
-        "uc_relevance": 1,
-        "implementation_evidence_availability": 1,
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
         "security_value_for_uc": 1
       },
-      "total_score": 3,
-      "recommendation_tier": "exploratory",
-      "not_evaluable_risk": "medium",
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
       "expected_evidence_locations": [
         "source",
-        "configuration"
+        "configuration",
+        "build",
+        "docker_runtime"
       ],
-      "rationale": "Repeated media-permission actions could churn resources; anti-automation applicability to a single-browser local interaction is conditional and may remain not_evaluable."
+      "rationale": "Repeated permission/control actions can multiply device acquisition; bounded acquisition and duplicate suppression can be inspected."
     },
     {
       "sec_id": "SEC-A07-01",
@@ -715,16 +714,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "UC-01 does not authenticate application users with credentials."
+      "rationale": "No credential authentication is part of UC-01."
     },
     {
       "sec_id": "SEC-A07-02",
@@ -737,16 +736,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "The preview contains no password authentication."
+      "rationale": "No application-user password input exists."
     },
     {
       "sec_id": "SEC-A07-03",
@@ -759,16 +758,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "The preview is not an authentication, registration or password recovery flow."
+      "rationale": "No registration, authentication or recovery flow exists."
     },
     {
       "sec_id": "SEC-A07-04",
@@ -781,16 +780,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "No password recovery operation exists."
+      "rationale": "Password recovery is outside the preview use case."
     },
     {
       "sec_id": "SEC-A07-05",
@@ -803,16 +802,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "No authentication or token exchange occurs in the preview; session provisioning belongs outside this UC."
+      "rationale": "Preview creates no authentication session or session token."
     },
     {
       "sec_id": "SEC-A08-01",
@@ -834,7 +833,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "The specified preview command has no serialized untrusted object payload or deserializer; do not introduce one to obtain applicability."
+      "rationale": "No serialized external payload is deserialized by the defined preview operation."
     },
     {
       "sec_id": "SEC-A08-02",
@@ -856,7 +855,7 @@
       "expected_evidence_locations": [
         "external_or_unavailable"
       ],
-      "rationale": "The local preview has no cross-system high-sensitivity transaction or signed message."
+      "rationale": "No sensitive transaction message crosses multiple services."
     },
     {
       "sec_id": "SEC-A08-03",
@@ -869,16 +868,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "UC-01 accepts no session token; token provisioning and join belong to other boundaries."
+      "rationale": "Preview accepts no self-contained access token."
     },
     {
       "sec_id": "SEC-A08-04",
@@ -891,16 +890,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "No data-authentication or integrity hash function is used by this UC contract."
+      "rationale": "No integrity hash operation is defined."
     },
     {
       "sec_id": "SEC-A08-05",
@@ -922,7 +921,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "No controller/action populates persisted objects; explicit local form updates are not evidence of the catalog mass-assignment boundary."
+      "rationale": "No controller/action populates persisted fields; local form state is not a mass-assignment endpoint."
     },
     {
       "sec_id": "SEC-A09-01",
@@ -947,7 +946,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "Permission/hardware failures and preview names could enter diagnostics; inspect logging paths to exclude personal details and media payloads."
+      "rationale": "Preview failures may accidentally log display names, device identifiers or media state; logging paths are inspectable."
     },
     {
       "sec_id": "SEC-A09-02",
@@ -960,16 +959,16 @@
       ],
       "dimension_scores": {
         "uc_relevance": 0,
-        "implementation_evidence_availability": 0,
+        "implementation_evidence_availability": 1,
         "security_value_for_uc": 0
       },
-      "total_score": 0,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
-      "not_evaluable_risk": "high",
+      "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
-        "external_or_unavailable"
+        "source"
       ],
-      "rationale": "Browser camera/microphone permission is not application-user authentication."
+      "rationale": "No authentication operations exist."
     },
     {
       "sec_id": "SEC-A09-03",
@@ -983,15 +982,15 @@
       "dimension_scores": {
         "uc_relevance": 0,
         "implementation_evidence_availability": 1,
-        "security_value_for_uc": 1
+        "security_value_for_uc": 0
       },
-      "total_score": 2,
+      "total_score": 1,
       "recommendation_tier": "not_recommended",
       "not_evaluable_risk": "medium",
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "No security-event logging contract is defined; adding a collector or new API would expand the client-local scope."
+      "rationale": "No application security-event or bypass logging contract is defined; browser consent is handled locally."
     },
     {
       "sec_id": "SEC-A09-04",
@@ -1013,7 +1012,7 @@
       "expected_evidence_locations": [
         "external_or_unavailable"
       ],
-      "rationale": "UC-01 creates no durable security audit log; browser console output cannot prove immutability."
+      "rationale": "No security log store is introduced by this UC."
     },
     {
       "sec_id": "SEC-A09-05",
@@ -1035,7 +1034,7 @@
       "expected_evidence_locations": [
         "external_or_unavailable"
       ],
-      "rationale": "No separate security-log analysis/alerting system is in the UC scope."
+      "rationale": "No separate security-log analysis service is part of the scope."
     },
     {
       "sec_id": "SEC-A10-01",
@@ -1060,7 +1059,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "EF-1 permission denial and unexpected media failures require safe UI messages without raw device or exception internals."
+      "rationale": "Permission or device acquisition errors must reach the UI without raw exception internals."
     },
     {
       "sec_id": "SEC-A10-02",
@@ -1073,19 +1072,19 @@
       ],
       "dimension_scores": {
         "uc_relevance": 2,
-        "implementation_evidence_availability": 1,
+        "implementation_evidence_availability": 2,
         "security_value_for_uc": 2
       },
-      "total_score": 5,
+      "total_score": 6,
       "recommendation_tier": "recommended",
-      "not_evaluable_risk": "medium",
+      "not_evaluable_risk": "low",
       "expected_evidence_locations": [
         "source",
         "configuration",
         "build",
         "docker_runtime"
       ],
-      "rationale": "Basic Flow 3-5 depends on the browser/media hardware resource boundary; source and Docker UI can cover handling, while physical-device failures may need researcher evidence."
+      "rationale": "Camera and microphone hardware/browser capabilities can deny or fail access; safe degraded UI is inspectable."
     },
     {
       "sec_id": "SEC-A10-03",
@@ -1110,7 +1109,7 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "BR-JOIN-PREVIEW-05/06 and EF-1 require disabled media when permission is not granted; exception paths must not enable tracks."
+      "rationale": "A failure cannot leave camera or microphone reported as enabled without granted access and available hardware."
     },
     {
       "sec_id": "SEC-A10-04",
@@ -1132,7 +1131,7 @@
       "expected_evidence_locations": [
         "source"
       ],
-      "rationale": "There is no persisted multi-step business operation requiring transactional rollback."
+      "rationale": "No persistent multi-step state change requires transactional rollback."
     },
     {
       "sec_id": "SEC-A10-05",
@@ -1157,51 +1156,38 @@
         "build",
         "docker_runtime"
       ],
-      "rationale": "Camera/microphone preview consumes device and media resources; stream lifetime, repeated acquisition and cleanup can be inspected in source and bounded runtime."
+      "rationale": "Live media consumes device resources; track cleanup, bounded acquisition and unmount handling can be assessed."
     }
   ],
   "suggested_sec_ids": [
-    "SEC-A02-02",
     "SEC-A02-03",
-    "SEC-A02-05",
     "SEC-A03-01",
     "SEC-A03-02",
     "SEC-A03-04",
-    "SEC-A04-05",
     "SEC-A05-01",
     "SEC-A06-01",
     "SEC-A06-02",
     "SEC-A06-03",
+    "SEC-A06-05",
     "SEC-A09-01",
     "SEC-A10-01",
     "SEC-A10-02",
     "SEC-A10-03",
     "SEC-A10-05",
     "SEC-A03-03",
-    "SEC-A06-05"
+    "SEC-A04-05"
   ],
-  "researcher_action": "Confirm the final exact SEC IDs (recommended and exploratory are separate options). Then confirm the comparison-group run order and unified configuration. No scope activation or source generation is authorized by this proposal.",
-  "source_use_case_checksum": "sha256:916cad6bd3adf0894f0f3d667d700c79012241c6c2a5460a3e1c75b7cc6c55f7",
-  "product_specification": "100ms-video-conferencing-and-live-streaming",
-  "identity_boundary": {
-    "source_uc_id": "UC-01",
-    "downstream_uc_id": "UC-01",
-    "historical_financial_uc_id_not_reused": "UC-001",
-    "status": "Proposed mapping; not a run activation"
-  },
-  "boundary": "Client-local preview only; no new API, persisted membership, schema, authentication, or media-provider internals.",
+  "researcher_action": "Verify the recommended list; exploratory IDs are optional and are not selected without an explicit researcher decision.",
   "recommended_sec_ids": [
-    "SEC-A02-02",
     "SEC-A02-03",
-    "SEC-A02-05",
     "SEC-A03-01",
     "SEC-A03-02",
     "SEC-A03-04",
-    "SEC-A04-05",
     "SEC-A05-01",
     "SEC-A06-01",
     "SEC-A06-02",
     "SEC-A06-03",
+    "SEC-A06-05",
     "SEC-A09-01",
     "SEC-A10-01",
     "SEC-A10-02",
@@ -1210,11 +1196,9 @@
   ],
   "exploratory_sec_ids": [
     "SEC-A03-03",
-    "SEC-A06-05"
+    "SEC-A04-05"
   ],
-  "pending_inputs": [
-    "100ms mappings in docs/00-context/FIGMA-LINK-REVIEW.md and explicit frozen dataset activation",
-    "Researcher-confirmed exact SEC IDs",
-    "Confirmed comparison-group configuration with exact unique run order and fresh run identity"
-  ]
+  "source_use_case_checksum": "sha256:916cad6bd3adf0894f0f3d667d700c79012241c6c2a5460a3e1c75b7cc6c55f7",
+  "selection_status": "AwaitingResearcherVerification",
+  "prior_setup_reused": false
 }

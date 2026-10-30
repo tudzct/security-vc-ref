@@ -1,0 +1,49 @@
+{
+  "artifact_type": "autonomous-ui-reconstruction",
+  "status": "Recorded; no researcher mapping approval required",
+  "uc_id": "UC-01",
+  "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+  "recorded_at": "2026-10-28T02:34:33.010+07:00",
+  "dataset_version": "2026-10-27-100ms-uc01-001",
+  "authority": "Immutable UC controls behavior; frozen native Figma exports control visual reconstruction.",
+  "records": [
+    {
+      "kind": "required-control-inference",
+      "detail": "Desktop capture has media controls but no application-owned initial combined grant action. Added the smallest token-consistent Grant Permissions button within the preview tile; it invokes actual browser permissions and is hidden once outcomes are known."
+    },
+    {
+      "kind": "missing-mobile-exception-frame",
+      "detail": "Mobile collection has no permission-denied dialog frame. Reuse the desktop denial wording, hierarchy and tokens in a responsive modal, preserving explicit retry/dismiss actions."
+    },
+    {
+      "kind": "capture-code-export-mismatch",
+      "detail": "Captured desktop aspect helpers compute a 180px live tile while native exports specify a 480x360 image. Repair-002 uses the native export geometry for four live/menu frames."
+    },
+    {
+      "kind": "standalone-component-canvas",
+      "detail": "Three 390x80 Screen Header captures use #404040 background. They remain component surfaces and do not become application screens. Header browser viewport minimum is 160px, so reference screenshots crop the native 390x80 component without rescaling."
+    },
+    {
+      "kind": "box-model-adaptation",
+      "detail": "Figma 24px text inset includes a 2px border; CSS adds border to padding. Repair-005 compensates padding to 22px so text starts at x=24."
+    },
+    {
+      "kind": "font-binary-inference",
+      "detail": "Capture names Inter but contains no binary/version. Repair-004 self-hosts official Inter 3.19 after comparing glyph metrics; provenance/checksums/license are in finalsource/fe/security/font-provenance.json. The version is an implementation inference, not a Figma provenance claim."
+    },
+    {
+      "kind": "platform-font-adaptation",
+      "detail": "Repair-006 maps captured SF Pro style-name literals to the native macOS system sans-serif stack within the isolated captured iOS keyboard; no Apple font binary is copied."
+    },
+    {
+      "kind": "browser-owned-ui-boundary",
+      "detail": "Browser permission pop-ups and mobile OS keyboard captures appear only in inert frame-reference surfaces. The functional app requests real browser permission and lets the browser/OS own these interfaces. Static portraits never replace live camera results."
+    },
+    {
+      "kind": "behavior-boundary",
+      "detail": "Captured joining/starting, device-list choices and controls outside UC-01 stay visual-only; they do not invent join, streaming, preferences or server APIs."
+    }
+  ],
+  "measurement_note": "JPEG is retained only as diagnostic evidence; final SSIM uses lossless Chrome PNG and the same formula/threshold.",
+  "normal_entry_point": "http://localhost:8081/preview"
+}

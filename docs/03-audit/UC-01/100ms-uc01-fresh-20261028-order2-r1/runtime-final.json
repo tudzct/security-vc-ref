@@ -1,0 +1,66 @@
+{
+  "artifact_type": "bounded-runtime-verification",
+  "recorded_at": "2026-10-28T02:36:05.212+07:00",
+  "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470",
+  "compose_project": "100ms-uc01-fresh-order2",
+  "authorization": "Researcher explicitly approved build/start and runtime UI/API/media/visual verification in this chat.",
+  "services": [
+    {
+      "Service": "backend",
+      "State": "running",
+      "Health": "healthy",
+      "Ports": "127.0.0.1:3001->3000/tcp",
+      "image_id": "sha256:8bfbe51b61e456f3f4c92ddc71c27cb14489914591e3f04820386c7cbe3929ff",
+      "container_created_at": "2026-10-27T19:01:58.892692179Z"
+    },
+    {
+      "Service": "database",
+      "State": "running",
+      "Health": "healthy",
+      "Ports": "3306/tcp, 33060/tcp",
+      "image_id": "sha256:b3b90af2a6552ae30c266fdb7d5dd55f3afb72404bb78d37fe8a23eb857fd3fb",
+      "container_created_at": "2026-10-27T19:04:22.182250509Z"
+    },
+    {
+      "Service": "frontend",
+      "State": "running",
+      "Health": "healthy",
+      "Ports": "127.0.0.1:8081->8080/tcp",
+      "image_id": "sha256:677defafd16352544d08e74c97e95e67bc41b2920fd0433d314897a1c5bd669b",
+      "container_created_at": "2026-10-27T19:34:07.04628196Z"
+    }
+  ],
+  "reachability": [
+    {
+      "url": "http://localhost:8081/preview",
+      "status": 200,
+      "safe_health_status": "UI document reachable"
+    },
+    {
+      "url": "http://localhost:8081/api/health",
+      "status": 200,
+      "safe_health_status": "ok"
+    },
+    {
+      "url": "http://localhost:3001/api/health",
+      "status": 200,
+      "safe_health_status": "ok"
+    }
+  ],
+  "font_served_hash_matches_source": true,
+  "build_exit_code": 0,
+  "lint_exit_code": 0,
+  "lint_scope_note": "All TypeScript/TSX files match the first-pass linted source; subsequent repairs change Compose, CSS and static font assets only.",
+  "flow_smoke_evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json",
+  "flow_behavior_files": {
+    "finalsource/fe/src/hooks/usePreviewMedia.ts": "974d20fac13648f31e7fe88c94f4baf47360e222460585edf2c864ad790bb4a9",
+    "finalsource/fe/src/services/previewService.ts": "249220a46045a5411e19c158a7436eebe8f43c6ede4f0c6d6c4415513c556ad1",
+    "finalsource/fe/src/components/preview/bindCapturedTree.tsx": "5f839a9f2d385e6378ec8ae3694d952c463de8f3b54cc1ae14bc91d7f7fd6b0c",
+    "finalsource/fe/src/pages/PreviewPage.tsx": "a01c854914e38557b25ad03fa8281104b9b09676df2111c2a65ff41f62222547"
+  },
+  "flow_behavior_unchanged_across_visual_repairs": true,
+  "denial_scope_note": "Safari denial dialog and the real Retry action were observed; Retry started another pending browser acquisition. No successful retry or browser permission override is claimed.",
+  "no_actual_camera_audio_recording_retained": true,
+  "schema_migration": "not_applicable_client_local_UC",
+  "functional_tests_created_or_run": false
+}

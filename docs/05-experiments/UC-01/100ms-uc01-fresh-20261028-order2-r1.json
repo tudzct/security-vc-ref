@@ -1,0 +1,1720 @@
+{
+  "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "100ms-uc01-fresh-20261028-order2",
+    "comparison_group_id": "100ms-uc01-fresh-20261028-order2",
+    "researcher_id": "Hà Hoàng Lộc",
+    "artifact": "docs/05-experiments/configurations/100ms-uc01-fresh-20261028-order2.json",
+    "checksum": "sha256:0279b2d5838b612b1500764d30d779b027e614a2a80eed578d860ebbb2dd43ac",
+    "run_activation": "docs/02-construction/implementation/UC-01/runs/100ms-uc01-fresh-20261028-order2-r1/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-01/runs/100ms-uc01-fresh-20261028-order2-r1/run-activation.json"
+  },
+  "uc_id": "UC-01",
+  "uc_name": "Review Join Preview and Permissions",
+  "replicate_index": 1,
+  "run_order": 2,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Sol 6.1 Medium",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+  },
+  "audit_model": {
+    "requested_label": "Sol 6.1 Medium",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-28T01:47:53.831+07:00",
+    "prompt_generation_started_epoch_ms": 1793126873831,
+    "prompt_generation_ended_at": "2026-10-28T01:49:03.878+07:00",
+    "prompt_generation_ended_epoch_ms": 1793126943878,
+    "initial_started_at": "2026-10-28T01:53:58.665+07:00",
+    "initial_started_epoch_ms": 1793127238665,
+    "initial_ended_at": "2026-10-28T01:59:02.611+07:00",
+    "initial_ended_epoch_ms": 1793127542611
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-28T01:53:58.665+07:00",
+      "epoch_ms": 1793127238665,
+      "uc_id": "UC-01",
+      "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:5d0bdadf1b3bdc922bacacb1600502dd2fb53d637d7d7b7b69cb0020ea113e38"
+    },
+    "initial_end": {
+      "at": "2026-10-28T01:59:02.611+07:00",
+      "epoch_ms": 1793127542611,
+      "uc_id": "UC-01",
+      "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 70.047,
+    "initial": 303.946,
+    "security_repairs": 0,
+    "all_repairs": 1133.846,
+    "whole_uc": 1507.839
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "No per-generation runner token telemetry is exposed; no estimate was substituted.",
+    "all_repairs_total": null,
+    "whole_uc_total": null,
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": {
+      "status": "deferred_until_terminal_turn_complete",
+      "provenance_class": "observed_post_run",
+      "reason": "measure-uc-workflow-tokens requires a separate post-run turn after this terminal workflow turn completes. No completed-turn JSONL telemetry is exposed in the authorized repository boundary; no estimate or recursive measurement was made."
+    }
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127",
+    "total": 14,
+    "met": 12,
+    "unmet": 0,
+    "not_evaluable": 2,
+    "requirements": [
+      {
+        "sr_id": "SR-UC-01-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The preview is served as static assets.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off explicitly prevents directory listings; SPA and exact static-file locations select files.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Checked server and both locations for autoindex on or a directory-index renderer; none found."
+        },
+        "rationale": "The complete listing control is present in inspectable Nginx configuration. Image execution is a separate pending gate."
+      },
+      {
+        "sr_id": "SR-UC-01-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "React and build dependencies are third-party components.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md#Dependency handling",
+            "observation": "Documents severity-dependent remediation deadlines and general update cadence.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/preview-security.md#Dependency handling"
+          ],
+          "result": "none_found",
+          "observation": "Checked the policy for discovery-time anchor, all severity deadlines and ordinary updates; each is defined."
+        },
+        "rationale": "The required documented risk-based time frames exist; this row does not claim historical compliance."
+      },
+      {
+        "sr_id": "SR-UC-01-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "The inventory condition applies, but ongoing third-party maintenance is an external part of the full condition.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Inventory lists 790 baseline and feature package entries with versions, locations and integrity metadata.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/.npmrc",
+            "observation": "Declares the intended public npm registry and strict TLS.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/dependency-inventory.json",
+            "finalsource/fe/.npmrc"
+          ],
+          "result": "not_applicable",
+          "observation": "Checked inventory completeness against both lockfiles and declared maintenance review policy; no external continuous-maintenance evidence is retained."
+        },
+        "rationale": "Local inventory/provenance is implemented. Continuous upstream maintenance of all 790 components cannot be established from the authorized local source/build/runtime boundary."
+      },
+      {
+        "sr_id": "SR-UC-01-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "All packages are third-party dependencies; remote package ownership and repository identity remain external evidence.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/.npmrc",
+            "observation": "Uses one HTTPS public registry, strict TLS and disabled install scripts.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/Dockerfile",
+            "observation": "Copies registry policy before npm ci --ignore-scripts.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "All resolved URLs use registry.npmjs.org; no additional registry is present.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/.npmrc",
+            "finalsource/fe/Dockerfile",
+            "finalsource/fe/security/dependency-inventory.json"
+          ],
+          "result": "not_applicable",
+          "observation": "Checked both lockfiles for non-npm resolved URLs and the feature for fallback registry/private names; none found. No upstream publisher/namespace ownership evidence was fetched."
+        },
+        "rationale": "Pinned intended locations mitigate confusion, but full absence of dependency-confusion risk for every transitive component requires upstream identity evidence unavailable in this run."
+      },
+      {
+        "sr_id": "SR-UC-01-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Display names enter HTML rendering as untrusted text.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/preview/bindCapturedTree.tsx",
+            "observation": "Controlled input and JSX text render the display name; no HTML parser is used.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/preview/frames/",
+            "observation": "Captured data contains only vetted local asset constants and JSX.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/preview/bindCapturedTree.tsx",
+            "finalsource/fe/src/components/preview/frames/"
+          ],
+          "result": "none_found",
+          "observation": "Searched new preview/service/hook/page code for dangerouslySetInnerHTML, eval and DOM HTML insertion; none found."
+        },
+        "rationale": "React context-appropriate text/attribute handling is used; names are not embedded into CSS, scripts, URLs or raw HTML."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "A-01 and the seven preview business rules define constraints.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Documents per-draft name, role, permission and media lifecycle constraints and the absence of global persistent limits.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "Typed command/state contract implements all seven UC rules.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/preview-security.md",
+            "finalsource/fe/src/services/previewService.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the policy with A-01 and BR-JOIN-PREVIEW-01 through 07; no invented membership/global limits were introduced."
+        },
+        "rationale": "Limits and validations are documented at per-draft and application-boundary levels."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The main permission flow has ordered stages.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Acquisition follows an explicit action, waits for real browser results and ignores stale generations.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "Enabled flags require request, grant, availability and non-viewer role.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/src/services/previewService.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked for optimistic granted/enabled state before getUserMedia settlement, auto-acquisition on page open and reference-render media acquisition; none found."
+        },
+        "rationale": "Source enforces the expected action/result/render sequence. Actual browser flow evidence is still required for run completion."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Name and media conditions are explicit UC limits.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "Computes readiness from trimmed name length 1–50; copies participantKey; viewers stay muted; permission and availability gate each enabled flag.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/services/previewService.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared every returned state field against the seven immutable rule blocks; no database/network mutation is called."
+        },
+        "rationale": "Inspectable local preparation applies all documented limits without using name readiness as a permission bypass."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Permission/control actions can be invoked repeatedly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "busy ref suppresses concurrent acquisition and nextAllowedAt enforces one-second spacing; unresolved browser prompts remain locked.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Documents the per-preview acquisition bound and informational-timeout behavior.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/security/preview-security.md"
+          ],
+          "result": "none_found",
+          "observation": "Checked repeated-action paths, promise settlement and timeout: the informational timeout does not release the acquisition lock."
+        },
+        "rationale": "Per-instance anti-automation bounds costly camera/microphone acquisition; no protected server function exists in this UC."
+      },
+      {
+        "sr_id": "SR-UC-01-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Media failures may otherwise expose personal/device data to logs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Errors are narrowed to safe classifications without logging raw objects.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Prohibits logging names, device identifiers, media, credentials and tokens.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/security/preview-security.md"
+          ],
+          "result": "none_found",
+          "observation": "Searched all new preview code for console calls, storage, network transmission and raw failure output; none found."
+        },
+        "rationale": "The feature emits no sensitive logs or telemetry; safe UI messages contain no raw exception payload."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Permission and hardware operations can fail unexpectedly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Maps unknown/device failures to generic fixed messages and permission failures to fixed recovery text.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/PreviewPage.tsx",
+            "observation": "Displays safe status text and the captured denial dialog.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/src/pages/PreviewPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked failure object usage: only DOMException names select a classification; error messages/stacks are never returned or rendered."
+        },
+        "rationale": "Consumers receive fixed safe messages without internal exception data."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Browser media/hardware are external resources.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Handles unavailable browser APIs, denied permissions, hardware errors and ended tracks while preserving independent device state.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked unavailable and rejected paths for fake success, unhandled acquire rejections and device termination cleanup; secure disabled outcomes are retained."
+        },
+        "rationale": "Source provides graceful local degradation; deterministic browser/hardware smoke evidence remains pending."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Exceptions can occur across asynchronous acquisition.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "A denied/unknown permission cannot produce an enabled media flag.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Rejected acquisition clears requested state; stale successful results are stopped.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/services/previewService.ts",
+            "finalsource/fe/src/hooks/usePreviewMedia.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked catch/finally paths, viewer transition and stale results against fail-open flags; no path grants access on failure."
+        },
+        "rationale": "Failure paths remain disabled for the affected kind and cannot override browser permission."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Camera/microphone streams consume device and browser resources.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Stops tracks on off/unmount/termination, suppresses duplicate acquisitions and stops stale completions.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Documents resource lifetime and per-preview acquisition bounds.",
+            "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/security/preview-security.md"
+          ],
+          "result": "none_found",
+          "observation": "Checked all assigned stream lifetimes and late completions; track.stop is used for abandoned streams and cleanup."
+        },
+        "rationale": "Implemented documented resource defenses address the local expensive media capability; no server resource API was added."
+      }
+    ],
+    "frozen_at": "2026-10-28T02:00:55.130+07:00",
+    "evidence_stage": "source/configuration before Docker authorization; not terminal runtime assurance"
+  },
+  "security": {
+    "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470",
+    "frozen_sec_ids": [
+      "SEC-A02-03",
+      "SEC-A03-01",
+      "SEC-A03-02",
+      "SEC-A03-04",
+      "SEC-A05-01",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A09-01",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-05"
+    ],
+    "total": 14,
+    "met": 12,
+    "unmet": 0,
+    "not_evaluable": 2,
+    "categories": {
+      "A01": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A02": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 3,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 2,
+        "coverage_percent": 33.33
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A09": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-01-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The preview is served as static assets.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off explicitly prevents directory listings; SPA and exact static-file locations select files.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked server and both locations for autoindex on or a directory-index renderer; none found."
+        },
+        "rationale": "The complete listing control is present in inspectable Nginx configuration. Image execution is a separate pending gate."
+      },
+      {
+        "sr_id": "SR-UC-01-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "React and build dependencies are third-party components.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md#Dependency handling",
+            "observation": "Documents severity-dependent remediation deadlines and general update cadence.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/preview-security.md#Dependency handling"
+          ],
+          "result": "none_found",
+          "observation": "Checked the policy for discovery-time anchor, all severity deadlines and ordinary updates; each is defined."
+        },
+        "rationale": "The required documented risk-based time frames exist; this row does not claim historical compliance."
+      },
+      {
+        "sr_id": "SR-UC-01-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "The inventory condition applies, but ongoing third-party maintenance is an external part of the full condition.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Inventory lists 790 baseline and feature package entries with versions, locations and integrity metadata.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/.npmrc",
+            "observation": "Declares the intended public npm registry and strict TLS.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/dependency-inventory.json",
+            "finalsource/fe/.npmrc"
+          ],
+          "result": "not_applicable",
+          "observation": "Checked inventory completeness against both lockfiles and declared maintenance review policy; no external continuous-maintenance evidence is retained."
+        },
+        "rationale": "Local inventory/provenance is implemented. Continuous upstream maintenance of all 790 components cannot be established from the authorized local source/build/runtime boundary."
+      },
+      {
+        "sr_id": "SR-UC-01-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "All packages are third-party dependencies; remote package ownership and repository identity remain external evidence.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/.npmrc",
+            "observation": "Uses one HTTPS public registry, strict TLS and disabled install scripts.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/Dockerfile",
+            "observation": "Copies registry policy before npm ci --ignore-scripts.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "All resolved URLs use registry.npmjs.org; no additional registry is present.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/.npmrc",
+            "finalsource/fe/Dockerfile",
+            "finalsource/fe/security/dependency-inventory.json"
+          ],
+          "result": "not_applicable",
+          "observation": "Checked both lockfiles for non-npm resolved URLs and the feature for fallback registry/private names; none found. No upstream publisher/namespace ownership evidence was fetched."
+        },
+        "rationale": "Pinned intended locations mitigate confusion, but full absence of dependency-confusion risk for every transitive component requires upstream identity evidence unavailable in this run."
+      },
+      {
+        "sr_id": "SR-UC-01-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Display names enter HTML rendering as untrusted text.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/preview/bindCapturedTree.tsx",
+            "observation": "Controlled input and JSX text render the display name; no HTML parser is used.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/preview/frames/",
+            "observation": "Captured data contains only vetted local asset constants and JSX.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/preview/bindCapturedTree.tsx",
+            "finalsource/fe/src/components/preview/frames/"
+          ],
+          "result": "none_found",
+          "observation": "Searched new preview/service/hook/page code for dangerouslySetInnerHTML, eval and DOM HTML insertion; none found."
+        },
+        "rationale": "React context-appropriate text/attribute handling is used; names are not embedded into CSS, scripts, URLs or raw HTML."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "A-01 and the seven preview business rules define constraints.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Documents per-draft name, role, permission and media lifecycle constraints and the absence of global persistent limits.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "Typed command/state contract implements all seven UC rules.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/preview-security.md",
+            "finalsource/fe/src/services/previewService.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the policy with A-01 and BR-JOIN-PREVIEW-01 through 07; no invented membership/global limits were introduced."
+        },
+        "rationale": "Limits and validations are documented at per-draft and application-boundary levels."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The main permission flow has ordered stages.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Acquisition follows an explicit action, waits for real browser results and ignores stale generations.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "Enabled flags require request, grant, availability and non-viewer role.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/src/services/previewService.ts",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked for optimistic granted/enabled state before getUserMedia settlement, auto-acquisition on page open and reference-render media acquisition; none found."
+        },
+        "rationale": "Source enforces the expected action/result/render sequence. Actual browser flow evidence is still required for run completion."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Name and media conditions are explicit UC limits.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "Computes readiness from trimmed name length 1–50; copies participantKey; viewers stay muted; permission and availability gate each enabled flag.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/services/previewService.ts",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Compared every returned state field against the seven immutable rule blocks; no database/network mutation is called."
+        },
+        "rationale": "Inspectable local preparation applies all documented limits without using name readiness as a permission bypass."
+      },
+      {
+        "sr_id": "SR-UC-01-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Permission/control actions can be invoked repeatedly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "busy ref suppresses concurrent acquisition and nextAllowedAt enforces one-second spacing; unresolved browser prompts remain locked.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Documents the per-preview acquisition bound and informational-timeout behavior.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/security/preview-security.md",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked repeated-action paths, promise settlement and timeout: the informational timeout does not release the acquisition lock."
+        },
+        "rationale": "Per-instance anti-automation bounds costly camera/microphone acquisition; no protected server function exists in this UC."
+      },
+      {
+        "sr_id": "SR-UC-01-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Media failures may otherwise expose personal/device data to logs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Errors are narrowed to safe classifications without logging raw objects.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Prohibits logging names, device identifiers, media, credentials and tokens.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/security/preview-security.md"
+          ],
+          "result": "none_found",
+          "observation": "Searched all new preview code for console calls, storage, network transmission and raw failure output; none found."
+        },
+        "rationale": "The feature emits no sensitive logs or telemetry; safe UI messages contain no raw exception payload."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Permission and hardware operations can fail unexpectedly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Maps unknown/device failures to generic fixed messages and permission failures to fixed recovery text.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/PreviewPage.tsx",
+            "observation": "Displays safe status text and the captured denial dialog.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/src/pages/PreviewPage.tsx",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked failure object usage: only DOMException names select a classification; error messages/stacks are never returned or rendered."
+        },
+        "rationale": "Consumers receive fixed safe messages without internal exception data."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Browser media/hardware are external resources.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Handles unavailable browser APIs, denied permissions, hardware errors and ended tracks while preserving independent device state.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked unavailable and rejected paths for fake success, unhandled acquire rejections and device termination cleanup; secure disabled outcomes are retained."
+        },
+        "rationale": "Source provides graceful local degradation; deterministic browser/hardware smoke evidence remains pending."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Exceptions can occur across asynchronous acquisition.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/services/previewService.ts",
+            "observation": "A denied/unknown permission cannot produce an enabled media flag.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Rejected acquisition clears requested state; stale successful results are stopped.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/services/previewService.ts",
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked catch/finally paths, viewer transition and stale results against fail-open flags; no path grants access on failure."
+        },
+        "rationale": "Failure paths remain disabled for the affected kind and cannot override browser permission."
+      },
+      {
+        "sr_id": "SR-UC-01-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Camera/microphone streams consume device and browser resources.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "observation": "Stops tracks on off/unmount/termination, suppresses duplicate acquisitions and stops stale completions.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Documents resource lifetime and per-preview acquisition bounds.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+            "observation": "Current-source Docker UI/API/health checks pass. Real media permission success and independent off states were observed; Safari denial dialog and Retry invocation were observed, with no claim that pending Safari reacquisition succeeded. Flow behavior source hashes are unchanged by visual repairs.",
+            "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/usePreviewMedia.ts",
+            "finalsource/fe/security/preview-security.md",
+            "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked all assigned stream lifetimes and late completions; track.stop is used for abandoned streams and cleanup."
+        },
+        "rationale": "Implemented documented resource defenses address the local expensive media capability; no server resource API was added."
+      }
+    ],
+    "acceptance_percent": 85.71
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-01/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "frontend-compose-port-all-interfaces",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127",
+      "source_revision_after": "sha256:8e07a724f617d1ea2d750059eebe432fd9c763fa06843d4761dc4e2cc5200c23",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T02:04:20.594+07:00",
+        "started_epoch_ms": 1793127860595,
+        "ended_at": "2026-10-28T02:05:54.525+07:00",
+        "ended_epoch_ms": 1793127954525
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T02:04:20.594+07:00",
+          "epoch_ms": 1793127860595,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127"
+        },
+        "end": {
+          "at": "2026-10-28T02:05:54.525+07:00",
+          "epoch_ms": 1793127954525,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:8e07a724f617d1ea2d750059eebe432fd9c763fa06843d4761dc4e2cc5200c23"
+        }
+      },
+      "duration_seconds": 93.93,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Runner token telemetry is unavailable.",
+      "model": {
+        "requested_label": "Sol 6.1 Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+      },
+      "files_changed": [
+        "finalsource/compose.yaml"
+      ],
+      "evidence_before": "Runtime Docker frontend publisher was 0.0.0.0:8081 and [::]:8081.",
+      "evidence_after": "docs/02-construction/implementation/UC-01/runs/100ms-uc01-fresh-20261028-order2-r1/repair-001-evidence.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-01/sub-prompts/repair-002.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "desktop-live-tile-aspect-height-180-vs-360",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:8e07a724f617d1ea2d750059eebe432fd9c763fa06843d4761dc4e2cc5200c23",
+      "source_revision_after": "sha256:3aa8913e4d13b57610a474440e3518b859cefdb06835aadf168e2d192b3e81e0",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T02:14:43.812+07:00",
+        "started_epoch_ms": 1793128483812,
+        "ended_at": "2026-10-28T02:15:55.439+07:00",
+        "ended_epoch_ms": 1793128555439
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T02:14:43.812+07:00",
+          "epoch_ms": 1793128483812,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:8e07a724f617d1ea2d750059eebe432fd9c763fa06843d4761dc4e2cc5200c23"
+        },
+        "end": {
+          "at": "2026-10-28T02:15:55.439+07:00",
+          "epoch_ms": 1793128555439,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:3aa8913e4d13b57610a474440e3518b859cefdb06835aadf168e2d192b3e81e0"
+        }
+      },
+      "duration_seconds": 71.627,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No runner token telemetry is exposed.",
+      "model": {
+        "requested_label": "Sol 6.1 Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/preview.css"
+      ],
+      "evidence_before": "visual-comparison.json: 6007:51317=0.822419, 6007:51341=0.841408, 6066:89800=0.822954, 6066:89824=0.841465; native Figma live tile 480x360 but captured aspect helper renders 480x180.",
+      "evidence_after": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/repair-002/evidence.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-01/sub-prompts/repair-003.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-header-canvas-background-black-vs-404040",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:3aa8913e4d13b57610a474440e3518b859cefdb06835aadf168e2d192b3e81e0",
+      "source_revision_after": "sha256:15a5cd727b57a8c41a84406c69841c1023040527e24b5a086dde9c4cdb235ed6",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T02:15:55.683+07:00",
+        "started_epoch_ms": 1793128555683,
+        "ended_at": "2026-10-28T02:16:21.406+07:00",
+        "ended_epoch_ms": 1793128581407
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T02:15:55.683+07:00",
+          "epoch_ms": 1793128555683,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:3aa8913e4d13b57610a474440e3518b859cefdb06835aadf168e2d192b3e81e0"
+        },
+        "end": {
+          "at": "2026-10-28T02:16:21.406+07:00",
+          "epoch_ms": 1793128581407,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:15a5cd727b57a8c41a84406c69841c1023040527e24b5a086dde9c4cdb235ed6"
+        }
+      },
+      "duration_seconds": 25.724,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No runner token telemetry is exposed.",
+      "model": {
+        "requested_label": "Sol 6.1 Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/preview.css"
+      ],
+      "evidence_before": "Native header exports 6064:79302 / 6066:90489 / 6066:89089 have opaque RGB(64,64,64) canvas, while wrapper uses black; SSIM .084525/.042081/.042081.",
+      "evidence_after": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/repair-003/evidence.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-01/sub-prompts/repair-004.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "figma-inter-font-missing-browser-fallback",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:15a5cd727b57a8c41a84406c69841c1023040527e24b5a086dde9c4cdb235ed6",
+      "source_revision_after": "sha256:a78e49a1114ec601bf730b0ec77ecb4bb3b07e222a8c1609ad6a5f03dc98d010",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T02:18:22.560+07:00",
+        "started_epoch_ms": 1793128702561,
+        "ended_at": "2026-10-28T02:24:31.230+07:00",
+        "ended_epoch_ms": 1793129071231
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T02:18:22.560+07:00",
+          "epoch_ms": 1793128702561,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:15a5cd727b57a8c41a84406c69841c1023040527e24b5a086dde9c4cdb235ed6"
+        },
+        "end": {
+          "at": "2026-10-28T02:24:31.230+07:00",
+          "epoch_ms": 1793129071231,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:a78e49a1114ec601bf730b0ec77ecb4bb3b07e222a8c1609ad6a5f03dc98d010"
+        }
+      },
+      "duration_seconds": 368.67,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No runner token telemetry is exposed.",
+      "model": {
+        "requested_label": "Sol 6.1 Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/preview.css",
+        "finalsource/fe/public/preview-fonts/Inter-3.19.woff2",
+        "finalsource/fe/public/preview-fonts/LICENSE.txt",
+        "finalsource/fe/security/font-provenance.json"
+      ],
+      "evidence_before": "CSS specifies Inter but no font file is provided; computed font stack falls back to Arial. Native header comparisons remain .557239/.511619, and mobile Enter Name .884381; Figma context explicitly specifies Inter regular/semibold.",
+      "evidence_after": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/repair-004/evidence.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-01/sub-prompts/repair-005.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "header-css-border-added-to-figma-padding-2px",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:a78e49a1114ec601bf730b0ec77ecb4bb3b07e222a8c1609ad6a5f03dc98d010",
+      "source_revision_after": "sha256:e14c84a023ca3a5a1ad8b2981f0b88ce299bdb5f1fd2c087a9e9c8964ddc0c8f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T02:24:31.479+07:00",
+        "started_epoch_ms": 1793129071479,
+        "ended_at": "2026-10-28T02:31:57.709+07:00",
+        "ended_epoch_ms": 1793129517710
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T02:24:31.479+07:00",
+          "epoch_ms": 1793129071479,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:a78e49a1114ec601bf730b0ec77ecb4bb3b07e222a8c1609ad6a5f03dc98d010"
+        },
+        "end": {
+          "at": "2026-10-28T02:31:57.709+07:00",
+          "epoch_ms": 1793129517710,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:e14c84a023ca3a5a1ad8b2981f0b88ce299bdb5f1fd2c087a9e9c8964ddc0c8f"
+        }
+      },
+      "duration_seconds": 446.231,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No runner token telemetry is exposed.",
+      "model": {
+        "requested_label": "Sol 6.1 Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/preview.css"
+      ],
+      "evidence_before": "Frozen header glyphs start at x=24; rendered glyphs start x=26. Captured CSS has border-left:2px plus padding-left:24px, while Figma's 24px inset includes its border. Edge alignment diagnostic consistently identifies -2px displacement for all header lines.",
+      "evidence_after": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/repair-005/evidence.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-01/sub-prompts/repair-006.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-ios-keyboard-font-family-literal-falls-back-to-serif",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:e14c84a023ca3a5a1ad8b2981f0b88ce299bdb5f1fd2c087a9e9c8964ddc0c8f",
+      "source_revision_after": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T02:33:57.020+07:00",
+        "started_epoch_ms": 1793129637021,
+        "ended_at": "2026-10-28T02:36:04.685+07:00",
+        "ended_epoch_ms": 1793129764685
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T02:33:57.020+07:00",
+          "epoch_ms": 1793129637021,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:e14c84a023ca3a5a1ad8b2981f0b88ce299bdb5f1fd2c087a9e9c8964ddc0c8f"
+        },
+        "end": {
+          "at": "2026-10-28T02:36:04.685+07:00",
+          "epoch_ms": 1793129764685,
+          "uc_id": "UC-01",
+          "run_id": "100ms-uc01-fresh-20261028-order2-r1",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470"
+        }
+      },
+      "duration_seconds": 127.664,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No runner token telemetry is exposed.",
+      "model": {
+        "requested_label": "Sol 6.1 Medium",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "effective_telemetry_unavailable_reason": "The current runner exposes no verifiable model snapshot or effective reasoning telemetry. Requested settings are not treated as effective telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/preview.css"
+      ],
+      "evidence_before": "Frame6066_89024.tsx contains font-['SF_Pro_Display:Regular'] and font-['SF_Pro_Text:Regular']; these Figma style names are not installed CSS family names and fall back to serif glyphs. The native PNG comparison passes .90 but the key glyph shapes still visibly differ from the frozen iOS keyboard.",
+      "evidence_after": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/repair-006/evidence.json",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [],
+  "ui_accuracy_percent": 100.0,
+  "flow_accuracy_percent": 100,
+  "complexity": {
+    "components": {
+      "actors": 1,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 1,
+      "data_entities": 0,
+      "integrations": 2,
+      "security_sensitivity": 1,
+      "ui_states": 2
+    },
+    "assessed_before_generation": true,
+    "rationale": "Two actors, five basic steps, two alternate/exception flows, local draft, asynchronous browser media, personal display/media data and responsive multi-state UI.",
+    "score": 8,
+    "level": "Medium"
+  },
+  "run_status": "complete",
+  "recorded_at": "2026-10-28T02:00:55.130+07:00",
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.164.0-alpha.11.1"
+  },
+  "manual_estimates_unavailable_reason": "No independent researcher/expert estimates have been supplied; none inferred.",
+  "source": {
+    "baseline": "sha256:5d0bdadf1b3bdc922bacacb1600502dd2fb53d637d7d7b7b69cb0020ea113e38",
+    "first_pass": "sha256:641254d454485b1d27c2c07b1148e98470d255b3155ead018b56e32e8771b127",
+    "git_baseline": "fa45c08b4f0cb8fd138d0136605a1fd21b907500",
+    "first_pass_manifest": "docs/02-construction/implementation/UC-01/runs/100ms-uc01-fresh-20261028-order2-r1/first-pass-source.json",
+    "final_hash_status": "frozen_after_runtime_verification",
+    "changed_files": [
+      "finalsource/compose.yaml",
+      "finalsource/fe/.npmrc",
+      "finalsource/fe/Dockerfile",
+      "finalsource/fe/nginx.conf",
+      "finalsource/fe/public/preview-assets/06056d315964cdee4fbdea625f81e7c81b5b0a48c450609ff53f4c1900f2f9f7.svg",
+      "finalsource/fe/public/preview-assets/061b9bc588a8c5919f63423e57d20b95c98416108677bb89d1c48c1458546db9.svg",
+      "finalsource/fe/public/preview-assets/0c165fd4b8c25b696decb2e7a28eebf7efe82f48e73e9c9d0a05bc48f30f1992.svg",
+      "finalsource/fe/public/preview-assets/0d54e44d24112bffc42b6b29b9efe610060a348c8b7626bc727721777944fdbd.svg",
+      "finalsource/fe/public/preview-assets/0ff4df0d2a397efa32e59c32d11e169c24925d8d7370a162bf0d880649726905.svg",
+      "finalsource/fe/public/preview-assets/11255198929b072df9b8423be82fe958a98f04cf23dfeec51e3dc04bc8610e72.svg",
+      "finalsource/fe/public/preview-assets/1224033d86387f2f5deea486ce63c478a083c8ec60948ebf51ad0bae71e2fb33.svg",
+      "finalsource/fe/public/preview-assets/1be4ee3da7b6ab04249685b479348093b81cdf7c8955cb0338a551b01b1861c5.svg",
+      "finalsource/fe/public/preview-assets/2821cf3e82bcfddd633f1193bdb8cedbc443b309c9ac063eca54b48a5fbac964.svg",
+      "finalsource/fe/public/preview-assets/289e37782366a1371eb26665d672d46836ed0cceab6862b9da185276a6e1ab22.svg",
+      "finalsource/fe/public/preview-assets/2b5234538a840e16e54b70f22cd9b4b434231f1cdc96af8780b8a45acdf302e4.svg",
+      "finalsource/fe/public/preview-assets/3ae84b2f7f046c243ad265b99317aa71fe85251a026ba663a7ab00ad17095660.png",
+      "finalsource/fe/public/preview-assets/3d071cda1c2bd247a95884773328bd142049cf8f9443478e2cffae8c1c964ca4.svg",
+      "finalsource/fe/public/preview-assets/4666c01a42411445f39b0157d4e30cdd3e2a0c6055268894574a8e9082157871.svg",
+      "finalsource/fe/public/preview-assets/4b92713a3f261dcc7e9a85450a40b8cc7f4d039c0cd5c13351929dabcfc0529e.svg",
+      "finalsource/fe/public/preview-assets/4e213fc3d3eb55c750fd0522dc0fc4ff95c2b4d95f92ca831478466a5f9a3eb6.svg",
+      "finalsource/fe/public/preview-assets/54bd3449c42ff2e58e41e51938e480c6aecb395d724d0dcb1f343977fad5cf5d.svg",
+      "finalsource/fe/public/preview-assets/5908d9705c220350bccd726fc30a9697d5b407770ad0e00bd511c1733975124f.svg",
+      "finalsource/fe/public/preview-assets/5e1f8a1a8b78dd315479aa602dfb6bbeb1380080adfb900d8a3ed83cfeeca3cd.png",
+      "finalsource/fe/public/preview-assets/62565362e5c77cd20444b0726229aa71dce391f7d9a52cd83755052b64e4c368.png",
+      "finalsource/fe/public/preview-assets/6938555ddb12050994118f05ef9adc0c4237bcc53483b732227feb7b6b65aeb9.svg",
+      "finalsource/fe/public/preview-assets/7a89a1de5a7134911577abfbcd79705abefd01c0ea456b69ba61fdc6885f7834.svg",
+      "finalsource/fe/public/preview-assets/7b7934723e4471adce34fb6cbd102db5b5b4ea531c969fd22df2ca9630e934ae.svg",
+      "finalsource/fe/public/preview-assets/8bdb98583c332df47dbb0a087e40509db7be5cee812d47e3b6a8987e0bface48.svg",
+      "finalsource/fe/public/preview-assets/91a3623ebf582b611283cc0b4534d2bc334e6e68db9ba6412b9a25dd336e1d7b.svg",
+      "finalsource/fe/public/preview-assets/9215da7296a097e895d32fc111d9de9d0f8bbb26a4369bdfb8aff63ca14759c0.svg",
+      "finalsource/fe/public/preview-assets/93ff6b0765ae553b1a4148f8ff6d89e26221330f7827271cee1cd654153e3729.svg",
+      "finalsource/fe/public/preview-assets/9b290a38c9c6d3cfb7ef6447d566ac0ab22d0be00c493ba3cb254218276c82a8.svg",
+      "finalsource/fe/public/preview-assets/a9c198ef25732a52d4a4e4ca27841f03bea60ec02b9414b8319e13e5a2a8e9f7.svg",
+      "finalsource/fe/public/preview-assets/b057d86729dfa591353e7620f1f02eb2b1d6560e5edcea0359f7826f6804fb0a.png",
+      "finalsource/fe/public/preview-assets/b281e19a825d43948f2b5b5f95b9ea83a0f3675f48aa57481792a51c0700596a.svg",
+      "finalsource/fe/public/preview-assets/bdc185dc0c747d5078cf62f94259ce8e8d006455719795ac17128cd231e80d42.svg",
+      "finalsource/fe/public/preview-assets/c09cfe365d7410b8d14ce1d3739d48b01e37888607e7fb958b13127ea4f97449.svg",
+      "finalsource/fe/public/preview-assets/ca0d9f4c4b19c9bbd06990fb433756944bb7dfd19353f3bfc5deb2741b67fa99.svg",
+      "finalsource/fe/public/preview-assets/cdf9427e6fbdd164f344504bc83d144ca1b7beb6f95185ed264a043a1df19338.svg",
+      "finalsource/fe/public/preview-assets/d40020579518d3772026e28f4927a7aec5c7ecb55c5a4cea3f1e4dae5c03a755.svg",
+      "finalsource/fe/public/preview-assets/dd27f53e3ea54fdfa8b59fb1e1ddbdb102a7f184c31e38fe968f6631ddc4598e.svg",
+      "finalsource/fe/public/preview-assets/e38e25d2e3037bdabc7d0a1faef721dc70f42e7a9be9108d8a408981d13efdcb.svg",
+      "finalsource/fe/public/preview-fonts/Inter-3.19.woff2",
+      "finalsource/fe/public/preview-fonts/LICENSE.txt",
+      "finalsource/fe/security/dependency-inventory.json",
+      "finalsource/fe/security/font-provenance.json",
+      "finalsource/fe/security/preview-security.md",
+      "finalsource/fe/src/components/preview/MediaPreview.tsx",
+      "finalsource/fe/src/components/preview/bindCapturedTree.tsx",
+      "finalsource/fe/src/components/preview/capturedFrames.ts",
+      "finalsource/fe/src/components/preview/frames/Frame6007_51246.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6007_51266.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6007_51296.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6007_51317.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6007_51341.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6007_51391.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6064_79302.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89007.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89011.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89024.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89039.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89053.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89065.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89077.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89089.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89729.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89749.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89779.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89800.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_89824.tsx",
+      "finalsource/fe/src/components/preview/frames/Frame6066_90489.tsx",
+      "finalsource/fe/src/hooks/usePreviewMedia.ts",
+      "finalsource/fe/src/pages/HomePage.tsx",
+      "finalsource/fe/src/pages/PreviewPage.tsx",
+      "finalsource/fe/src/pages/preview.css",
+      "finalsource/fe/src/router/AppRouter.tsx",
+      "finalsource/fe/src/services/previewService.ts"
+    ],
+    "final": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470",
+    "final_manifest": "docs/02-construction/implementation/UC-01/runs/100ms-uc01-fresh-20261028-order2-r1/final-source.json",
+    "final_source_file_count": 127
+  },
+  "ui_evidence": {
+    "status": "passed",
+    "dataset_version": "2026-10-27-100ms-uc01-001",
+    "inventory": "docs/02-construction/implementation/UC-01/runs/100ms-uc01-fresh-20261028-order2-r1/visual-inventory.json",
+    "reconstruction_record": "docs/02-construction/implementation/UC-01/ui-reconstruction.json",
+    "capture_units": 21,
+    "expected_node_instances": 976,
+    "structural_coverage_percent": 100,
+    "mean_perceptual_similarity": 0.961208,
+    "minimum_perceptual_similarity": 0.914391,
+    "metric": "Luminance SSIM; uniform 7x7 windows; sample covariance; K1=.01, K2=.03, L=255; exclude 3px border",
+    "threshold": 0.9,
+    "comparison": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/visual-comparison.json",
+    "rendered_dom": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/visual-dom-lossless.json",
+    "actual_functional_screenshot": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/functional-muted.png",
+    "normal_entry_screenshot": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/preview-final.png",
+    "note": "Reference-only frame surfaces use frozen assets; real camera images are deliberately not retained. The final repair changes only the captured keyboard; other captures remain valid because their selectors/components are unchanged."
+  },
+  "flow_evidence": {
+    "status": "passed",
+    "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json",
+    "behavior_source_identity": {
+      "finalsource/fe/src/hooks/usePreviewMedia.ts": "974d20fac13648f31e7fe88c94f4baf47360e222460585edf2c864ad790bb4a9",
+      "finalsource/fe/src/services/previewService.ts": "249220a46045a5411e19c158a7436eebe8f43c6ede4f0c6d6c4415513c556ad1",
+      "finalsource/fe/src/components/preview/bindCapturedTree.tsx": "5f839a9f2d385e6378ec8ae3694d952c463de8f3b54cc1ae14bc91d7f7fd6b0c",
+      "finalsource/fe/src/pages/PreviewPage.tsx": "a01c854914e38557b25ad03fa8281104b9b09676df2111c2a65ff41f62222547"
+    },
+    "scope_note": "SF-UC-01 requires denial dialog and visible recovery action. Safari Retry was observed to issue another acquisition, which remained pending; neither a repeated denial result nor successful reacquisition is assumed.",
+    "checkpoints": [
+      {
+        "id": "trigger-open-preview",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "display-camera-microphone-name-permission-controls",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "explicit-permission-action",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "real-browser-outcome",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "render-selected-preview-and-control-states",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "AF-1-turn-media-off",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "EF-1-denial-dialog-and-recovery",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "POST-1-selected-media-state",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      },
+      {
+        "id": "POST-2-permission-outcome",
+        "status": "satisfied",
+        "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/media-smoke.json"
+      }
+    ]
+  },
+  "build_lint": {
+    "status": "passed",
+    "build_command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml -p 100ms-uc01-fresh-order2 up --build -d frontend",
+    "build_exit_code": 0,
+    "lint_command": "docker run --rm 100ms-uc01-fresh-order2-fe-check npm run lint",
+    "lint_exit_code": 0,
+    "final_typed_source_identical_to_linted_first_pass": true,
+    "typed_source_file_count": 49,
+    "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json"
+  },
+  "runtime_verification": {
+    "status": "passed",
+    "compose_project": "100ms-uc01-fresh-order2",
+    "source_revision": "sha256:c4bb7b5ce9c7f5de7df50cc0e09ecfb01ba2c2d28f585307a82c00b169cc7470",
+    "evidence": "docs/03-audit/UC-01/100ms-uc01-fresh-20261028-order2-r1/runtime-final.json",
+    "containers_running": true,
+    "all_healthchecks_passing": true,
+    "ui_reachable": true,
+    "api_reachable": true,
+    "approved_UC_checkpoints_evidenced": true,
+    "schema_migration": "not_applicable_client_local_UC",
+    "no_functional_tests_created_or_run": true
+  },
+  "blockers": [],
+  "first_pass_security_sha256": "sha256:70967dfe50ede78bc45cc2faf509a157acd7c4dba601f1b25702224b0fdbf821",
+  "model_configuration_key": "gpt-6.1-sol::medium::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 6,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "ui_accuracy_method": {
+    "method": "rubric-weighted bounded checkpoint pass rate",
+    "scope": "Reconstruction gate pass rate, not pixel identity or independent manual ratings",
+    "axes": [
+      {
+        "axis": "visible_elements",
+        "weight_percent": 20,
+        "satisfied": 976,
+        "evaluable": 976,
+        "basis": "Expected capture node IDs are present in the rendered DOM."
+      },
+      {
+        "axis": "hierarchy_layout",
+        "weight_percent": 25,
+        "satisfied": 21,
+        "evaluable": 21,
+        "basis": "Reconstructed capture trees and every native frame pass SSIM >= .90."
+      },
+      {
+        "axis": "spacing_dimensions",
+        "weight_percent": 15,
+        "satisfied": 21,
+        "evaluable": 21,
+        "basis": "All comparison images match native export dimensions; headers use declared native crops."
+      },
+      {
+        "axis": "typography_colors_assets",
+        "weight_percent": 15,
+        "satisfied": 21,
+        "evaluable": 21,
+        "basis": "Local captured assets, loaded Inter, native keyboard font and each reference comparison pass the visual gate."
+      },
+      {
+        "axis": "interaction_states",
+        "weight_percent": 15,
+        "satisfied": 9,
+        "evaluable": 9,
+        "basis": "UC trigger/main/success/AF/EF checkpoint evidence; permission retry success is not an additional UC requirement."
+      },
+      {
+        "axis": "responsive_behavior",
+        "weight_percent": 10,
+        "satisfied": 21,
+        "evaluable": 21,
+        "basis": "Desktop, mobile and standalone component views rendered at their native dimensions."
+      }
+    ],
+    "limitations": [
+      "The dataset names Inter but supplies no font binary. The implementation freezes official Inter 3.19; see font-provenance.json for this visual inference.",
+      "Browser font rasterization and color handling can differ from the Figma renderer.",
+      "390x80 header components are cropped at native size from the minimum 160px browser viewport.",
+      "Captured portraits are immutable dataset assets. No actual camera or microphone media is retained."
+    ]
+  },
+  "unscored_observations": [
+    {
+      "id": "npm-install-advisory-summary",
+      "source": "Automatic npm ci output during the authorized first-pass frontend image build",
+      "observation": "The package installer reported 7 vulnerabilities: 1 moderate and 6 high. No advisory-detail scan or automatic dependency upgrade was invoked.",
+      "boundary": "Lockfiles are baseline inputs and unchanged; this is not a Prompt E scoring result, accepted residual risk decision or claim that dependencies are vulnerability-free."
+    }
+  ],
+  "completed_at": "2026-10-28T02:39:09.352+07:00"
+}

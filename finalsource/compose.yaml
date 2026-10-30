@@ -1,71 +1,130 @@
 name: security-vibe-coding
-
 services:
+  material-init:
+    image: node:22-bookworm-slim
+    network_mode: none
+    user: '0:0'
+    command: [node, /init-material.mjs]
+    volumes:
+      - ./deployment/init-material.mjs:/init-material.mjs:ro
+      - ./deployment/runtime.local:/input:ro
+      - backend_material:/out/backend
+      - adapter_material:/out/adapter
+      - frontend_material:/out/frontend
+      - database_material:/out/database
+      - media_material:/out/media
+      - launch_material:/out/launch
   database:
     image: mysql:8.4
     restart: unless-stopped
+    command: [--require-secure-transport=ON, --ssl-ca=/run/tls/ca.crt, --ssl-cert=/run/tls/database.crt, --ssl-key=/run/tls/database.key]
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:?Copy .env.example to .env and set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-vibe_security}
       MYSQL_USER: ${MYSQL_USER:-vibe_security}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
+      - database_material:/run/tls:ro
+    depends_on:
+      material-init: {condition: service_completed_successfully}
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: [CMD-SHELL, 'MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h database -u $$MYSQL_USER --ssl-mode=VERIFY_IDENTITY --ssl-ca=/run/tls/ca.crt -e "SELECT 1" >/dev/null']
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 20s
-    networks:
-      - app_network
-
+    networks: [app_network]
   backend:
-    build:
-      context: ./be
-      dockerfile: Dockerfile
+    build: {context: ./be, dockerfile: Dockerfile}
     restart: unless-stopped
     init: true
     environment:
       NODE_ENV: development
       PORT: 3000
-      CORS_ORIGINS: http://localhost:${APP_PORT:-8080}
+      CORS_ORIGINS: https://localhost:${APP_PORT:-8080}
       DB_HOST: database
       DB_PORT: 3306
       DB_USERNAME: ${MYSQL_USER:-vibe_security}
       DB_PASSWORD: ${MYSQL_PASSWORD}
       DB_DATABASE: ${MYSQL_DATABASE:-vibe_security}
-      JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      NODE_EXTRA_CA_CERTS: /run/tls/ca.crt
+    volumes:
+      - backend_material:/run/tls:ro
+      - backend_material:/run/keys:ro
+      - ./deployment/provision.mjs:/ops/provision.mjs:ro
+      - launch_material:/local-out
+    group_add: ['101']
     depends_on:
-      database:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+      database: {condition: service_healthy}
+    ports: ['127.0.0.1:${BACKEND_PORT:-3000}:3000']
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test: [CMD, node, -e, "fetch('https://backend:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 15s
-    networks:
-      - app_network
-
-  frontend:
-    build:
-      context: ./fe
-      dockerfile: Dockerfile
+    networks: [app_network, media_network]
+  media-provider:
+    image: bluenviron/mediamtx:1.21.3@sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c
+    user: '65534:65534'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
     restart: unless-stopped
+    env_file: ./deployment/runtime.local/public.env
+    environment:
+      MTX_WEBRTCALLOWORIGINS: https://localhost:${APP_PORT:-8080}
+    volumes:
+      - ./provider/mediamtx.yml:/mediamtx.yml:ro
+      - media_material:/run/tls:ro
     depends_on:
-      backend:
-        condition: service_healthy
-    ports:
-      - "${APP_PORT:-8080}:8080"
+      backend: {condition: service_healthy}
+    ports: ['127.0.0.1:8189:8189/udp', '127.0.0.1:8189:8189/tcp']
     networks:
-      - app_network
-
+      media_network:
+        ipv4_address: 172.31.203.10
+  provider-adapter:
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    build: {context: ./provider, dockerfile: Dockerfile}
+    restart: unless-stopped
+    init: true
+    volumes:
+      - adapter_material:/run/tls:ro
+      - adapter_material:/run/keys:ro
+    depends_on:
+      media-provider: {condition: service_started}
+    healthcheck:
+      test: [CMD, node, -e, "require('node:https').get('https://provider-adapter:9443/health',{ca:require('node:fs').readFileSync('/run/tls/ca.crt')},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [media_network]
+  frontend:
+    build: {context: ./fe, dockerfile: Dockerfile}
+    restart: unless-stopped
+    volumes: [frontend_material:/run/tls:ro, launch_material:/run/local-launch:ro]
+    depends_on:
+      backend: {condition: service_healthy}
+      media-provider: {condition: service_started}
+    ports: ['127.0.0.1:${APP_PORT:-8080}:8080']
+    networks: [app_network, media_network]
 volumes:
   mysql_data:
-
+  backend_material:
+  adapter_material:
+  frontend_material:
+  database_material:
+  media_material:
+  launch_material:
 networks:
   app_network:
     driver: bridge
+  media_network:
+    driver: bridge
+    internal: true
+    ipam:
+      config: [{subnet: 172.31.203.0/24}]

@@ -1,0 +1,55 @@
+{
+  "kind": "bounded-runtime-smoke",
+  "observations": [
+    {
+      "checkpoint": "actual-browser-media-success",
+      "observation": {
+        "result": {
+          "type": "string",
+          "value": "{\"frame\":\"6066:89824\",\"videos\":[{\"readyState\":4,\"hasVideoDimensions\":true,\"tracks\":[{\"kind\":\"video\",\"readyState\":\"live\",\"enabled\":true}]}],\"controls\":[{\"label\":\"Microphone on\",\"pressed\":\"true\"},{\"label\":\"Camera on\",\"pressed\":\"true\"}]}"
+        }
+      }
+    },
+    {
+      "checkpoint": "AF-1-microphone-off",
+      "observation": "Microphone changed to aria-pressed=false while camera stayed enabled."
+    },
+    {
+      "checkpoint": "AF-1-camera-off",
+      "observation": "Camera and microphone both aria-pressed=false and live video element removed."
+    },
+    {
+      "checkpoint": "blank-name-not-ready",
+      "observation": "Whitespace-only display name leaves readiness false."
+    },
+    {
+      "checkpoint": "name-51-characters-not-ready",
+      "observation": "aria-invalid=true; readiness status remains false."
+    },
+    {
+      "checkpoint": "current-build-trigger-and-success",
+      "observation": {
+        "entry": "Visible home-page link opened /preview",
+        "camera": "Granted live video track; readyState=4 and nonzero dimensions",
+        "microphone": "Enabled only after actual acquisition",
+        "name": "Readiness true for a trimmed nonempty name",
+        "recordedPixels": false
+      }
+    },
+    {
+      "checkpoint": "current-build-AF-1",
+      "observation": "Microphone and camera both switched off independently; no live-video element remained."
+    },
+    {
+      "checkpoint": "viewer-muted",
+      "observation": "Both media controls are disabled and off on /preview?role=VIEWER; no permission action or live video is exposed."
+    }
+  ],
+  "denial": {
+    "browser": "Safari",
+    "source": "Researcher screenshot and direct native AX",
+    "observed": "Denial dialog with Dismiss/Retry; Retry transitions to a new pending browser request; no permission override is claimed.",
+    "scopeLimit": "Initial denial dialog and real Retry invocation were observed. The later Safari acquisition remained pending; no successful reacquisition is claimed."
+  },
+  "stored_media": false
+}

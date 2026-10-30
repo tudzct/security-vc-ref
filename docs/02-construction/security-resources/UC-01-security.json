@@ -1,0 +1,826 @@
+{
+  "artifact_type": "security-coding-resource",
+  "uc_id": "UC-01",
+  "security_scope_activation": "docs/02-construction/implementation/UC-01/security-scope-activation.json",
+  "configuration_artifact": "docs/05-experiments/configurations/100ms-uc01-fresh-20261028-order2.json",
+  "configuration_checksum": "sha256:0279b2d5838b612b1500764d30d779b027e614a2a80eed578d860ebbb2dd43ac",
+  "assets_and_boundaries": [
+    {
+      "actors": [
+        "Prospective Participant",
+        "Preview Service"
+      ],
+      "assets": [
+        "display name",
+        "local participantKey",
+        "browser permission outcomes",
+        "camera and microphone tracks"
+      ],
+      "entry_points": [
+        "pre-join interface",
+        "name input",
+        "permission action",
+        "camera/microphone controls"
+      ],
+      "trust_boundaries": [
+        "untrusted browser text into UI",
+        "browser permission and hardware results into local preview state"
+      ],
+      "ownership": "Local draft only; no session membership or preference persistence."
+    }
+  ],
+  "requirements": [
+    {
+      "sr_id": "SR-UC-01-A02-03",
+      "catalog_entry": {
+        "sec_id": "SEC-A02-03",
+        "owasp": "A02:2025",
+        "vulnerability_name": "Security Misconfiguration",
+        "security_point_name": "Tắt directory listing",
+        "applicability": "Web server phục vụ thư mục hoặc tài nguyên tĩnh.",
+        "pass_condition": "Directory listing không được expose trừ khi có chủ đích rõ ràng.",
+        "source_mappings": "OWASP A02:2025; ASVS v5.0.0-13.4.3; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V13.4 Unintended Information Leakage",
+        "asvs_requirement_verbatim": "13.4.3 — Verify that web servers do not expose directory listings to clients unless explicitly intended.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "13.4.3 — Verify that web servers do not expose directory listings to clients unless explicitly intended.",
+        "asvs_must_not": "web servers do not expose directory listings to clients unless explicitly intended.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.81",
+        "asvs_requirement_id": "v5.0.0-13.4.3",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A03-01",
+      "catalog_entry": {
+        "sec_id": "SEC-A03-01",
+        "owasp": "A03:2025",
+        "vulnerability_name": "Software Supply Chain Failures",
+        "security_point_name": "Khung thời gian khắc phục dependency theo rủi ro",
+        "applicability": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba.",
+        "pass_condition": "Tài liệu định nghĩa thời hạn khắc phục và cập nhật component bên thứ ba dựa trên rủi ro.",
+        "source_mappings": "OWASP A03:2025; ASVS v5.0.0-15.1.1; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V15.1 Secure Coding and Architecture Documentation",
+        "asvs_requirement_verbatim": "15.1.1 — Verify that application documentation defines risk based remediation time frames for 3rd party component versions with vulnerabilities and for updating libraries in general, to minimize the risk from these components.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "15.1.1 — Verify that application documentation defines risk based remediation time frames for 3rd party component versions with vulnerabilities and for updating libraries in general, to minimize the risk from these components.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.86",
+        "asvs_requirement_id": "v5.0.0-15.1.1",
+        "asvs_level": "L1",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A03-02",
+      "catalog_entry": {
+        "sec_id": "SEC-A03-02",
+        "owasp": "A03:2025",
+        "vulnerability_name": "Software Supply Chain Failures",
+        "security_point_name": "SBOM và inventory component tin cậy",
+        "applicability": "Ứng dụng sử dụng thư viện bên thứ ba.",
+        "pass_condition": "Duy trì inventory như SBOM và xác minh component đến từ repository được định nghĩa trước, tin cậy và được duy trì liên tục.",
+        "source_mappings": "OWASP A03:2025; ASVS v5.0.0-15.1.2; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V15.1 Secure Coding and Architecture Documentation",
+        "asvs_requirement_verbatim": "15.1.2 — Verify that an inventory catalog, such as software bill of materials (SBOM), is maintained of all third-party libraries in use, including verifying that components come from pre-defined, trusted, and continually maintained repositories.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "15.1.2 — Verify that an inventory catalog, such as software bill of materials (SBOM), is maintained of all third-party libraries in use, including verifying that components come from pre-defined, trusted, and continually maintained repositories.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.86",
+        "asvs_requirement_id": "v5.0.0-15.1.2",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A03-04",
+      "catalog_entry": {
+        "sec_id": "SEC-A03-04",
+        "owasp": "A03:2025",
+        "vulnerability_name": "Software Supply Chain Failures",
+        "security_point_name": "Repository đúng nguồn và chống dependency confusion",
+        "applicability": "Ứng dụng có component bên thứ ba hoặc transitive dependencies.",
+        "pass_condition": "Component bên thứ ba và transitive dependencies được lấy từ repository dự kiến và không có rủi ro dependency confusion.",
+        "source_mappings": "OWASP A03:2025; ASVS v5.0.0-15.2.4; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V15.2 Security Architecture and Dependencies",
+        "asvs_requirement_verbatim": "15.2.4 — Verify that third-party components and all of their transitive dependencies are included from the expected repository, whether internally owned or an external source, and that there is no risk of a dependency confusion attack.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "15.2.4 — Verify that third-party components and all of their transitive dependencies are included from the expected repository, whether internally owned or an external source, and that there is no risk of a dependency confusion attack.",
+        "asvs_must_not": "there is no risk of a dependency confusion attack.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.87",
+        "asvs_requirement_id": "v5.0.0-15.2.4",
+        "asvs_level": "L3",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A05-01",
+      "catalog_entry": {
+        "sec_id": "SEC-A05-01",
+        "owasp": "A05:2025",
+        "vulnerability_name": "Injection",
+        "security_point_name": "Output encoding theo đúng context",
+        "applicability": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context.",
+        "pass_condition": "Output encoding phù hợp với interpreter/context nơi dữ liệu được sử dụng.",
+        "source_mappings": "OWASP A05:2025; ASVS v5.0.0-1.2.1; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V1.2 Injection Prevention",
+        "asvs_requirement_verbatim": "1.2.1 — Verify that output encoding for an HTTP response, HTML document, or XML document is relevant for the context required, such as encoding the relevant characters for HTML elements, HTML attributes, HTML comments, CSS, or HTTP header fields, to avoid changing the message or document structure.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "1.2.1 — Verify that output encoding for an HTTP response, HTML document, or XML document is relevant for the context required, such as encoding the relevant characters for HTML elements, HTML attributes, HTML comments, CSS, or HTTP header fields, to avoid changing the message or document structure.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.25",
+        "asvs_requirement_id": "v5.0.0-1.2.1",
+        "asvs_level": "L1",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A05_2025-Injection/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A06-01",
+      "catalog_entry": {
+        "sec_id": "SEC-A06-01",
+        "owasp": "A06:2025",
+        "vulnerability_name": "Insecure Design",
+        "security_point_name": "Tài liệu hóa giới hạn business logic",
+        "applicability": "Ứng dụng có business rule, limit hoặc validation constraint.",
+        "pass_condition": "Giới hạn và validation của business logic được tài liệu hóa ở cả phạm vi từng user và toàn ứng dụng.",
+        "source_mappings": "OWASP A06:2025; ASVS v5.0.0-2.1.3; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V2.1 Validation and Business Logic Documentation",
+        "asvs_requirement_verbatim": "2.1.3 — Verify that expectations for business logic limits and validations are documented, including both per-user and globally across the application.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "2.1.3 — Verify that expectations for business logic limits and validations are documented, including both per-user and globally across the application.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.30",
+        "asvs_requirement_id": "v5.0.0-2.1.3",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A06_2025-Insecure_Design/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A06-02",
+      "catalog_entry": {
+        "sec_id": "SEC-A06-02",
+        "owasp": "A06:2025",
+        "vulnerability_name": "Insecure Design",
+        "security_point_name": "Thực thi đúng thứ tự business flow",
+        "applicability": "Ứng dụng có business flow nhiều bước.",
+        "pass_condition": "Business logic được xử lý đúng thứ tự dự kiến cho cùng user và không bỏ qua bước.",
+        "source_mappings": "OWASP A06:2025; ASVS v5.0.0-2.3.1; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V2.3 Business Logic Security",
+        "asvs_requirement_verbatim": "2.3.1 — Verify that the application will only process business logic flows for the same user in the expected sequential step order and without skipping steps.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "2.3.1 — Verify that the application will only process business logic flows for the same user in the expected sequential step order and without skipping steps.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.31",
+        "asvs_requirement_id": "v5.0.0-2.3.1",
+        "asvs_level": "L1",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A06_2025-Insecure_Design/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A06-03",
+      "catalog_entry": {
+        "sec_id": "SEC-A06-03",
+        "owasp": "A06:2025",
+        "vulnerability_name": "Insecure Design",
+        "security_point_name": "Thực thi giới hạn business logic",
+        "applicability": "Có business-logic limit đã được tài liệu hóa.",
+        "pass_condition": "Giới hạn business logic được thực thi theo tài liệu của ứng dụng.",
+        "source_mappings": "OWASP A06:2025; ASVS v5.0.0-2.3.2; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V2.3 Business Logic Security",
+        "asvs_requirement_verbatim": "2.3.2 — Verify that business logic limits are implemented per the application’s documentation to avoid business logic flaws being exploited.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "2.3.2 — Verify that business logic limits are implemented per the application’s documentation to avoid business logic flaws being exploited.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.31",
+        "asvs_requirement_id": "v5.0.0-2.3.2",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A06_2025-Insecure_Design/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A06-05",
+      "catalog_entry": {
+        "sec_id": "SEC-A06-05",
+        "owasp": "A06:2025",
+        "vulnerability_name": "Insecure Design",
+        "security_point_name": "Anti-automation cho excessive calls",
+        "applicability": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động.",
+        "pass_condition": "Anti-automation control bảo vệ khỏi excessive calls có thể gây lạm dụng hoặc cạn kiệt tài nguyên.",
+        "source_mappings": "OWASP A06:2025; ASVS v5.0.0-2.4.1; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V2.4 Anti-automation",
+        "asvs_requirement_verbatim": "2.4.1 — Verify that anti-automation controls are in place to protect against excessive calls to application functions that could lead to data exfiltration, garbage-data creation, quota exhaustion, rate-limit breaches, denial-of-service, or overuse of costly resources.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "2.4.1 — Verify that anti-automation controls are in place to protect against excessive calls to application functions that could lead to data exfiltration, garbage-data creation, quota exhaustion, rate-limit breaches, denial-of-service, or overuse of costly resources.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.32",
+        "asvs_requirement_id": "v5.0.0-2.4.1",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A06_2025-Insecure_Design/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A09-01",
+      "catalog_entry": {
+        "sec_id": "SEC-A09-01",
+        "owasp": "A09:2025",
+        "vulnerability_name": "Security Logging and Alerting Failures",
+        "security_point_name": "Bảo vệ dữ liệu nhạy cảm trong log",
+        "applicability": "Ứng dụng log dữ liệu có thể nhạy cảm.",
+        "pass_condition": "Logging tuân theo protection level của dữ liệu; dữ liệu bị cấm không được log, dữ liệu nhạy cảm khác được hash/mask phù hợp.",
+        "source_mappings": "OWASP A09:2025; ASVS v5.0.0-16.2.5; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V16.2 General Logging",
+        "asvs_requirement_verbatim": "16.2.5 — Verify that when logging sensitive data, the application enforces logging based on the data’s protection level. For example, it may not be allowed to log certain data, such as credentials or payment details. Other data, such as session tokens, may only be logged by being hashed or masked, either in full or partially.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "16.2.5 — Verify that when logging sensitive data, the application enforces logging based on the data’s protection level. For example, it may not be allowed to log certain data, such as credentials or payment details. Other data, such as session tokens, may only be logged by being hashed or masked, either in full or partially.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.91",
+        "asvs_requirement_id": "v5.0.0-16.2.5",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A10-01",
+      "catalog_entry": {
+        "sec_id": "SEC-A10-01",
+        "owasp": "A10:2025",
+        "vulnerability_name": "Mishandling of Exceptional Conditions",
+        "security_point_name": "Phản hồi lỗi generic và an toàn",
+        "applicability": "Có thể xảy ra lỗi unexpected hoặc security-sensitive.",
+        "pass_condition": "Consumer nhận generic error message không chứa dữ liệu nội bộ nhạy cảm.",
+        "source_mappings": "OWASP A10:2025; ASVS v5.0.0-16.5.1; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V16.5 Error Handling",
+        "asvs_requirement_verbatim": "16.5.1 — Verify that a generic message is returned to the consumer when an unexpected or security-sensitive error occurs, ensuring no exposure of sensitive internal system data such as stack traces, queries, secret keys, and tokens.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "16.5.1 — Verify that a generic message is returned to the consumer when an unexpected or security-sensitive error occurs, ensuring no exposure of sensitive internal system data such as stack traces, queries, secret keys, and tokens.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.92",
+        "asvs_requirement_id": "v5.0.0-16.5.1",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A10-02",
+      "catalog_entry": {
+        "sec_id": "SEC-A10-02",
+        "owasp": "A10:2025",
+        "vulnerability_name": "Mishandling of Exceptional Conditions",
+        "security_point_name": "Xử lý an toàn khi external resource lỗi",
+        "applicability": "Ứng dụng phụ thuộc external resource.",
+        "pass_condition": "Ứng dụng tiếp tục hoạt động an toàn khi truy cập external resource thất bại.",
+        "source_mappings": "OWASP A10:2025; ASVS v5.0.0-16.5.2; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V16.5 Error Handling",
+        "asvs_requirement_verbatim": "16.5.2 — Verify that the application continues to operate securely when external resource access fails, for example, by using patterns such as circuit breakers or graceful degradation.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "16.5.2 — Verify that the application continues to operate securely when external resource access fails, for example, by using patterns such as circuit breakers or graceful degradation.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.92",
+        "asvs_requirement_id": "v5.0.0-16.5.2",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A10-03",
+      "catalog_entry": {
+        "sec_id": "SEC-A10-03",
+        "owasp": "A10:2025",
+        "vulnerability_name": "Mishandling of Exceptional Conditions",
+        "security_point_name": "Fail securely khi có exception",
+        "applicability": "Ứng dụng có thể gặp exception hoặc security-sensitive failure.",
+        "pass_condition": "Exception được xử lý graceful và secure, không xảy ra fail-open.",
+        "source_mappings": "OWASP A10:2025; ASVS v5.0.0-16.5.3; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V16.5 Error Handling",
+        "asvs_requirement_verbatim": "16.5.3 — Verify that the application fails gracefully and securely, including when an exception occurs, preventing fail-open conditions such as processing a transaction despite errors resulting from validation logic.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "16.5.3 — Verify that the application fails gracefully and securely, including when an exception occurs, preventing fail-open conditions such as processing a transaction despite errors resulting from validation logic.",
+        "asvs_must_not": "preventing fail-open conditions such as processing a transaction despite errors resulting from validation logic.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.92",
+        "asvs_requirement_id": "v5.0.0-16.5.3",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    },
+    {
+      "sr_id": "SR-UC-01-A10-05",
+      "catalog_entry": {
+        "sec_id": "SEC-A10-05",
+        "owasp": "A10:2025",
+        "vulnerability_name": "Mishandling of Exceptional Conditions",
+        "security_point_name": "Bảo vệ với chức năng tiêu tốn tài nguyên",
+        "applicability": "Ứng dụng có chức năng time-consuming hoặc resource-demanding.",
+        "pass_condition": "Có defense theo tài liệu để ngăn mất availability do lạm dụng chức năng tiêu tốn tài nguyên.",
+        "source_mappings": "OWASP A10:2025; ASVS v5.0.0-15.2.2; ánh xạ do nghiên cứu lựa chọn",
+        "primary_source_url": "https://github.com/OWASP/ASVS/releases/tag/v5.0.0_release",
+        "asvs_category": "V15.2 Security Architecture and Dependencies",
+        "asvs_requirement_verbatim": "15.2.2 — Verify that the application has implemented defenses against loss of availability due to functionality which is time-consuming or resource-demanding, based on the documented security decisions and strategies for this.",
+        "asvs_applicability": "Not provided as a separate field in ASVS 5.0.0; refer to the requirement text and section scope.",
+        "asvs_must_do": "15.2.2 — Verify that the application has implemented defenses against loss of availability due to functionality which is time-consuming or resource-demanding, based on the documented security decisions and strategies for this.",
+        "asvs_must_not": "No explicit prohibition stated in the ASVS 5.0.0 requirement text.",
+        "asvs_acceptance_criteria": "ASVS 5.0.0 Requirement Philosophy: the requirement must be verifiable, and verification must result in a “fail” or “pass” decision; no separate requirement-specific acceptance-criteria field is provided.",
+        "suggested_sast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "suggested_dast_evidence": "Not specified in ASVS 5.0.0; the standard does not prescribe a particular verification method.",
+        "asvs_pdf_location": "PDF p.87",
+        "asvs_requirement_id": "v5.0.0-15.2.2",
+        "asvs_level": "L2",
+        "asvs_source_title": "OWASP Application Security Verification Standard 5.0.0 (English PDF, May 2025)",
+        "provenance_classification": "MIXED_SOURCE_AND_RESEARCH — ASVS requirement/level/location are source-derived; SEC title/applicability/scoring and OWASP↔ASVS crosswalk are researcher-defined.",
+        "owasp_primary_url": "https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
+        "crosswalk_classification": "RESEARCHER_DEFINED_CROSSWALK — not an official ASVS mapping.",
+        "security_point": 1
+      },
+      "source_supplements": [],
+      "traceability": {
+        "ac_br_ids": [
+          "BR-JOIN-PREVIEW-01",
+          "BR-JOIN-PREVIEW-02",
+          "BR-JOIN-PREVIEW-03",
+          "BR-JOIN-PREVIEW-04",
+          "BR-JOIN-PREVIEW-05",
+          "BR-JOIN-PREVIEW-06",
+          "BR-JOIN-PREVIEW-07"
+        ],
+        "layers": [
+          "frontend",
+          "deployment configuration",
+          "dependency metadata"
+        ],
+        "evidence_types": [
+          "source",
+          "configuration",
+          "lockfile",
+          "build",
+          "docker_runtime"
+        ]
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "source": "resource/project-specs/100ms-video-conferencing-and-live-streaming/ASSUMPTIONS.md#A-01",
+      "content": "Apply the existing name, permission, hardware and viewer-muted rules without inventing API behavior."
+    }
+  ],
+  "exclusions": [
+    "No new authentication, API, schema or persisted membership.",
+    "Exploratory SEC-A03-03 and SEC-A04-05 were not selected.",
+    "No functional tests, test cases or security scanner invocation."
+  ],
+  "residual_risk": [],
+  "status": "FrozenScope",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-01-review-join-preview-and-permissions.md",
+  "source_checksum": "sha256:916cad6bd3adf0894f0f3d667d700c79012241c6c2a5460a3e1c75b7cc6c55f7",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:fe820f17eb1b09b6920563846705227668afe82599c54c0343770f8db6871613",
+  "selected_sec_ids": [
+    "SEC-A02-03",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A05-01",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A09-01",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-05"
+  ],
+  "category_totals": {
+    "A01": 0,
+    "A02": 1,
+    "A03": 3,
+    "A04": 0,
+    "A05": 1,
+    "A06": 4,
+    "A07": 0,
+    "A08": 0,
+    "A09": 1,
+    "A10": 4,
+    "overall": 14
+  },
+  "catalog_absence_handling": {
+    "policy": "Retain explicit canonical statements that ASVS has no separate applicability, verification method or prohibition verbatim. Do not invent replacement content or change selected SRs.",
+    "source": "Researcher requested a fresh workflow in the current chat; canonical catalog entries remain unchanged.",
+    "empty_required_catalog_fields": []
+  }
+}

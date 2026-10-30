@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_CATALOG = REPO_ROOT / "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json"
-UC_PATTERN = re.compile(r"UC-\d{3,}")
+UC_PATTERN = re.compile(r"UC-\d{2,}")
 
 
 def fail(message):
@@ -98,7 +98,7 @@ def main():
     args = parser.parse_args()
 
     if UC_PATTERN.fullmatch(args.uc_id) is None:
-        fail("--uc-id must use canonical form such as UC-001")
+        fail("--uc-id must use canonical form such as UC-01 or UC-001")
 
     catalog, by_id = load_catalog(args.catalog)
     selected = list(by_id) if args.all else args.selected
