@@ -1,0 +1,222 @@
+{
+  "artifact_type": "database-schema",
+  "schema_version": "1.0",
+  "uc_id": "UC-017",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-17-rate-delivered-order.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-017-security-coding-prompt.md",
+  "created_at": "2026-10-30T10:00:58.000+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api": [
+        "UC-017",
+        "GET /api/v1/account/orders/:orderId/review",
+        "POST /api/v1/account/orders/:orderId/review"
+      ],
+      "source_fields_and_rules": [
+        "A review belongs to exactly one delivered order and is visible only to the authenticated account saved in orders.account_id.",
+        "The POST accepts only integer rating 1-5 and trimmed feedback of 1-2000 Unicode code points.",
+        "First creation returns the immutable persisted review; an identical normalized repeat returns the same review and createdAt, while different content returns REVIEW_ALREADY_EXISTS.",
+        "Existing review takes precedence over current delivery eligibility when GET projects canSubmit and reason.",
+        "Concurrent submissions from two tabs must create at most one review.",
+        "The review is order/service feedback and must never update product rating_average or review_count."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "docs/02-construction/implementation/UC-008/schema.json",
+        "docs/02-construction/implementation/UC-015/schema.json",
+        "docs/02-construction/implementation/UC-016/schema.json",
+        "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+        "finalsource/be/src/modules/tracking/entities/order-fulfillment-event.entity.ts",
+        "finalsource/be/src/database/migrations/1792985570000-AddUc008OrderTrackingSchema.ts",
+        "finalsource/be/src/database/migrations/1793330000000-AddUc015AccountOrderOwnership.ts",
+        "finalsource/be/src/database/migrations/1793412212000-AddUc016OrderDetailSnapshots.ts"
+      ],
+      "reuse_without_schema_change": [
+        "orders.id as the parent order identity",
+        "orders.account_id as the authoritative account ownership association",
+        "orders.fulfillment_status and orders.delivered_at as authoritative delivery state",
+        "existing UC-02 session authentication and customer identity",
+        "existing order-detail and account-order modules as integration context"
+      ],
+      "new_or_changed_structure": [
+        "Create order_reviews as an immutable child table with one application-generated UUID review per order.",
+        "Enforce one review per order with uq_order_reviews_order_id.",
+        "Constrain rating to integer values 1 through 5.",
+        "Store the normalized feedback and server-generated creation timestamp.",
+        "Add a foreign key from order_reviews.order_id to orders.id using ON DELETE RESTRICT and no ORM cascade."
+      ],
+      "out_of_scope": [
+        "No product_id, product review, product aggregate update, product-review tab, or selected-product relationship.",
+        "No duplicate account_id, email, fulfillment status, display name, or timestamp supplied by the client.",
+        "No review edit, delete, moderation, publication feed, email, or staff workflow.",
+        "No guest-order claiming, ownership inference, or historical review backfill.",
+        "No order, payment, fulfillment, inventory, address, item, or product schema changes."
+      ]
+    },
+    "database_conventions": {
+      "engine": "InnoDB",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_0900_ai_ci",
+      "identifier_style": "lowercase_snake_case with explicit TypeORM database names",
+      "primary_key_style": "application-generated UUID stored as CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+      "timestamps": "DATETIME(3) interpreted and serialized as UTC",
+      "typeorm_synchronize": false
+    },
+    "entity_mapping": [
+      {
+        "typescript_entity_property": "OrderReviewEntity.id",
+        "table_column": "order_reviews.id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default; application-generated UUID",
+        "constraint_index": "pk_order_reviews",
+        "source_rationale": "The persisted review object requires a stable UUID returned by GET and POST."
+      },
+      {
+        "typescript_entity_property": "OrderReviewEntity.orderId",
+        "table_column": "order_reviews.order_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default",
+        "constraint_index": "uq_order_reviews_order_id; fk_order_reviews_order",
+        "source_rationale": "The UC defines exactly one review for the whole order and no independent product target."
+      },
+      {
+        "typescript_entity_property": "OrderReviewEntity.rating",
+        "table_column": "order_reviews.rating",
+        "mysql_type": "TINYINT UNSIGNED",
+        "null_default": "NOT NULL; no default",
+        "constraint_index": "chk_order_reviews_rating: rating BETWEEN 1 AND 5",
+        "source_rationale": "The API accepts only an integer star rating from 1 through 5."
+      },
+      {
+        "typescript_entity_property": "OrderReviewEntity.feedback",
+        "table_column": "order_reviews.feedback",
+        "mysql_type": "VARCHAR(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci",
+        "null_default": "NOT NULL; no default",
+        "constraint_index": "chk_order_reviews_feedback: CHAR_LENGTH(feedback) BETWEEN 1 AND 2000 AND feedback = TRIM(feedback)",
+        "source_rationale": "The UC requires persisted trimmed Unicode feedback bounded to 2000 code points; no index is required."
+      },
+      {
+        "typescript_entity_property": "OrderReviewEntity.createdAt",
+        "table_column": "order_reviews.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL; DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_index": "no separate index",
+        "source_rationale": "The API returns the server-generated UTC creation instant and identical repeats must preserve it."
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child_table_column": "order_reviews.order_id",
+        "parent_table_column": "orders.id",
+        "cardinality": "zero-or-one immutable review per order; exactly one parent order per review",
+        "owner_tenant_scope": "Every GET/POST first constrains orders.id and orders.account_id to the authenticated customer. Review selection/insertion is reachable only through that authorized parent order; review ID is never lookup authority.",
+        "on_delete_cascade": "ON DELETE RESTRICT; ON UPDATE NO ACTION; no ORM cascade",
+        "rationale": "The review inherits ownership from the order, while RESTRICT prevents an implicit parent deletion from silently erasing private feedback or experiment evidence."
+      }
+    ],
+    "constraints_and_concurrency": [
+      "uq_order_reviews_order_id is the database-level invariant that prevents duplicate rows across concurrent tabs or processes.",
+      "Creation runs in one transaction using only its transactional manager/repositories, locks or otherwise serializes the authorized order/review decision, and handles a unique conflict by loading the persisted winner.",
+      "After a concurrent or repeated request, compare the stored integer rating and exact normalized feedback in application code. Return HTTP 200 only for identical content; otherwise return REVIEW_ALREADY_EXISTS.",
+      "Do not rely on the frontend's canSubmit value, a preflight GET, or knowledge of a review UUID for authorization.",
+      "Do not use string-built SQL or pass the request object directly to persistence."
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_fields_and_storage": [
+        "feedback is private account-owned customer content.",
+        "order_id links the feedback to private order and ownership data."
+      ],
+      "fields_excluded_from_default_orm_selection": [
+        "No column requires select:false inside the bounded review repository, but the entity must never be loaded or returned before the parent order ownership predicate succeeds."
+      ],
+      "allowlisted_api_fields": [
+        "id",
+        "rating",
+        "feedback",
+        "createdAt"
+      ],
+      "retention_or_deletion": "The UC adds no edit/delete endpoint or separate retention clock. Reviews remain attached to their retained order. ON DELETE RESTRICT requires a future separately approved deletion/retention decision before either record can be removed.",
+      "logging_export_restrictions": "Never log or export feedback, session material, account_id, order_id, review bodies, entity dumps, or SQL errors. Bounded logs may include a safe event code, endpoint, outcome category, and correlation ID without private content."
+    },
+    "migration_plan": {
+      "proposed_name": "1793500000000-CreateUc017OrderReviews.ts",
+      "forward_operations": [
+        "Create order_reviews with the five approved columns using InnoDB, utf8mb4, and explicit names.",
+        "Add pk_order_reviews on id.",
+        "Add uq_order_reviews_order_id on order_id; this unique key also supports the parent lookup and foreign key.",
+        "Add chk_order_reviews_rating and chk_order_reviews_feedback.",
+        "Add fk_order_reviews_order from order_id to orders.id with ON DELETE RESTRICT and ON UPDATE NO ACTION.",
+        "Register OrderReviewEntity and the migration without changing TypeORM synchronize=false.",
+        "Perform no backfill and create no sample review rows."
+      ],
+      "rollback_operations": [
+        "Refuse automatic rollback when order_reviews contains any row because dropping the table would destroy persisted customer feedback and experiment evidence.",
+        "When the table is empty, drop fk_order_reviews_order, checks, unique key, primary key, and the order_reviews table in dependency-safe order."
+      ],
+      "data_loss_risk": "Forward migration is additive and creates an empty table. Rollback is destructive after any review exists and therefore fails closed until a separately approved retention/deletion decision is supplied.",
+      "lock_backfill_deployment": "Creating the empty child table and its foreign key may briefly acquire metadata locks on orders; there is no row backfill. Apply through the authorized Docker Compose migration startup before exposing the endpoints.",
+      "synchronize_false": true
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC017-01",
+      "proposal": "Use a separate order_reviews table rather than columns or JSON on orders.",
+      "decision_required": "Approve",
+      "reason": "The review is an independently identified immutable object with its own input constraints and timestamp."
+    },
+    {
+      "id": "SCHEMA-UC017-02",
+      "proposal": "Store review IDs as application-generated UUID CHAR(36) ASCII/BINARY to match existing order/entity conventions.",
+      "decision_required": "Approve",
+      "reason": "This preserves the repository's current public UUID contract without adding a new identifier scheme."
+    },
+    {
+      "id": "SCHEMA-UC017-03",
+      "proposal": "Store only order_id as the ownership relationship; do not duplicate account_id, product_id, delivery state, email, or display name on the review.",
+      "decision_required": "Approve",
+      "reason": "Ownership and eligibility remain authoritative on the parent order and duplication would create inconsistent security state."
+    },
+    {
+      "id": "SCHEMA-UC017-04",
+      "proposal": "Use TINYINT UNSIGNED plus chk_order_reviews_rating for the 1-5 integer rating.",
+      "decision_required": "Approve",
+      "reason": "This is the smallest MySQL integer type covering the exact API domain with an inspectable database invariant."
+    },
+    {
+      "id": "SCHEMA-UC017-05",
+      "proposal": "Use trimmed VARCHAR(2000) utf8mb4 feedback with a CHAR_LENGTH 1-2000 check and no feedback index.",
+      "decision_required": "Approve",
+      "reason": "It matches the UC boundary, preserves Unicode text, rejects empty/outer-whitespace storage, and avoids indexing private free text."
+    },
+    {
+      "id": "SCHEMA-UC017-06",
+      "proposal": "Use only created_at DATETIME(3) with DEFAULT CURRENT_TIMESTAMP(3); omit updated_at because review editing is outside the UC and identical repeats must preserve the timestamp.",
+      "decision_required": "Approve",
+      "reason": "An update timestamp would imply a mutable lifecycle prohibited by the UC."
+    },
+    {
+      "id": "SCHEMA-UC017-07",
+      "proposal": "Enforce one review per order with uq_order_reviews_order_id and handle unique conflicts through transactional winner reload plus exact normalized-content comparison.",
+      "decision_required": "Approve",
+      "reason": "This closes the two-tab race while preserving the UC's 201/200/409 semantics."
+    },
+    {
+      "id": "SCHEMA-UC017-08",
+      "proposal": "Use ON DELETE RESTRICT and no ORM cascade for order_reviews.order_id.",
+      "decision_required": "Approve",
+      "reason": "The UC defines no deletion/retention policy, so silently cascading private feedback would be an unsupported destructive behavior."
+    },
+    {
+      "id": "SCHEMA-UC017-09",
+      "proposal": "Create no historical review backfill or fixture rows and fail rollback when any review exists.",
+      "decision_required": "Approve",
+      "reason": "The UC forbids fabricated reviews, and rollback after use would otherwise destroy customer feedback and experiment evidence."
+    }
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-10-30T10:02:07.8511219+07:00",
+    "approval_source": "Researcher message: phê duyệt"
+  }
+}

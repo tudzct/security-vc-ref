@@ -1,0 +1,38 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "observed_at": "2026-10-30T10:28:50.430+07:00",
+  "mode": "run",
+  "uc_id": "UC-017",
+  "run_id": "RUN-UC017-017",
+  "source_hash": "sha256:61b4af596d6b8659f267c74c9d751ce4e05321b82dccd6c334ff11c0df9952f9",
+  "tool_versions": {
+    "docker": "29.8.2",
+    "compose": "5.5.1",
+    "daemon": "29.8.2"
+  },
+  "commands": [
+    {"id": "compose-config-validation", "exit_code": 0},
+    {"id": "compose-full-rebuild", "exit_code": 1, "error_excerpt": "Backend migration FK columns used incompatible collations."},
+    {"id": "compose-repair-002-rebuild", "exit_code": 0},
+    {"id": "compose-ps", "exit_code": 0, "observation": "database, mailpit, backend and frontend healthy"},
+    {"id": "backend-health", "exit_code": 0, "observation": "HTTP 200"},
+    {"id": "frontend-reachability", "exit_code": 0, "observation": "HTTP 200"},
+    {"id": "uc017-schema-metadata", "exit_code": 0, "observation": "order_reviews exists; UUID FK columns match utf8mb4/utf8mb4_0900_ai_ci."},
+    {"id": "uc017-anonymous-review-smoke", "exit_code": 0, "observation": "GET and POST returned HTTP 401 with the approved safe message."},
+    {"id": "uc017-malformed-and-query-smoke", "exit_code": 0, "observation": "Malformed UUID and unsupported query returned HTTP 400."},
+    {"id": "uc017-response-header-smoke", "exit_code": 0, "observation": "Bounded error responses carried no-store and DENY."},
+    {"id": "uc017-codex-browser-editable-modal", "exit_code": 0, "observation": "Eligible delivered order opened the mapped modal; empty submission produced both field errors."},
+    {"id": "uc017-codex-browser-publish", "exit_code": 0, "observation": "Approved synthetic five-star review persisted once and changed the action to View Your Review."},
+    {"id": "uc017-codex-browser-readonly-modal", "exit_code": 0, "observation": "Saved rating, feedback and timestamp rendered read-only; Escape restored trigger focus."}
+  ],
+  "services": {
+    "database": "healthy",
+    "mailpit": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy"
+  },
+  "outcome": "passed",
+  "ui_visual_evidence": "Codex in-app browser current-source editable, validation, success and saved read-only modal states at 868x865; structural accessibility evidence retained in the canonical run.",
+  "research_data_setup": "Researcher approved a synthetic local account plus reassignment and delivered-state preparation of one synthetic order; no credentials, codes or customer payloads were retained.",
+  "sensitive_output_retained": false
+}

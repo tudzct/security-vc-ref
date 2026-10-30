@@ -1,0 +1,32 @@
+{
+  "artifact_type": "docker-deployment-incident",
+  "incident_id": "DEP-20261030-001",
+  "observed_at": "2026-10-30T10:18:13+07:00",
+  "resolved_at": "2026-10-30T10:20:11.823+07:00",
+  "layer": "backend migration",
+  "fingerprint": "backend-migration-order-reviews-order-id-fk-collation",
+  "symptom": "The backend remained unhealthy because MySQL rejected the order_reviews.order_id foreign key as incompatible with orders.id.",
+  "evidence": "Metadata showed orders.id as char(36) utf8mb4/utf8mb4_0900_ai_ci while the new migration declared order_id as ascii/ascii_bin.",
+  "root_cause": {
+    "status": "confirmed",
+    "description": "The child and parent character columns used different character sets and collations."
+  },
+  "actions": [
+    "Captured bounded backend/database evidence.",
+    "Changed only the new UUID columns to inherit the approved table utf8mb4/utf8mb4_0900_ai_ci definition.",
+    "Rebuilt the backend and reapplied the migration without resetting or deleting the database volume.",
+    "Verified migration metadata, four healthy services and HTTP 200 backend/frontend reachability."
+  ],
+  "files_changed": [
+    "finalsource/be/src/database/migrations/1793500000000-CreateUc017OrderReviews.ts"
+  ],
+  "commands_rerun": [
+    "docker compose up --build -d backend frontend",
+    "docker compose ps",
+    "bounded MySQL information_schema metadata query",
+    "bounded localhost HTTP reachability checks"
+  ],
+  "outcome": "resolved",
+  "reusable_resolution": "Before declaring a MySQL character-column foreign key, copy or inherit the exact parent type, character set and collation; verify both through information_schema in the retained runtime.",
+  "prevention": "Schema proposals and migrations should state FK character metadata explicitly when the existing parent table predates the current table-default convention."
+}
