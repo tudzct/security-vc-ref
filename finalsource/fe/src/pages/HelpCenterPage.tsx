@@ -104,7 +104,7 @@ export function HelpCenterPage() {
       <section className="help-contact" id="support">
         <span>CONTACT US</span>
         <h2>Don’t find your answer.<br />Contact with us</h2>
-        <article aria-disabled="true"><div><img src={support} alt="" /></div><section><h3>Send a support request</h3><p>The support form is visible on the FAQ page. Submission is available with UC-19.</p><Link to="/faqs#support">OPEN FAQ SUPPORT <span aria-hidden="true">→</span></Link></section></article>
+        <article><div><img src={support} alt="" /></div><section><h3>Send a support request</h3><p>Record a question and receive a durable request reference from the FAQ support form.</p><Link to="/faqs#support">OPEN FAQ SUPPORT <span aria-hidden="true">→</span></Link></section></article>
       </section>
     </CliconAuthLayout>
   );

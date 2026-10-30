@@ -27,6 +27,11 @@ interface Environment {
   PASSWORD_CHANGE_ACCOUNT_MAX_ATTEMPTS?: string;
   PASSWORD_CHANGE_IP_MAX_ATTEMPTS?: string;
   PASSWORD_CHANGE_RATE_LIMIT_WINDOW_SECONDS?: string;
+  SUPPORT_RATE_LIMIT_HASH_SECRET?: string;
+  SUPPORT_EMAIL_MAX_REQUESTS?: string;
+  SUPPORT_IP_MAX_REQUESTS?: string;
+  SUPPORT_RATE_LIMIT_WINDOW_SECONDS?: string;
+  TRUST_PROXY_HOPS?: string;
   FRONTEND_ORIGIN?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: string;
@@ -59,6 +64,11 @@ const required = [
   'PASSWORD_CHANGE_ACCOUNT_MAX_ATTEMPTS',
   'PASSWORD_CHANGE_IP_MAX_ATTEMPTS',
   'PASSWORD_CHANGE_RATE_LIMIT_WINDOW_SECONDS',
+  'SUPPORT_RATE_LIMIT_HASH_SECRET',
+  'SUPPORT_EMAIL_MAX_REQUESTS',
+  'SUPPORT_IP_MAX_REQUESTS',
+  'SUPPORT_RATE_LIMIT_WINDOW_SECONDS',
+  'TRUST_PROXY_HOPS',
   'FRONTEND_ORIGIN',
   'SMTP_HOST',
   'SMTP_FROM',
@@ -90,6 +100,10 @@ export function validateEnvironment(environment: Environment): Environment {
   if (!hmacSecret || hmacSecret.length < 32 || hmacSecret.startsWith('replace-') || hmacSecret.startsWith('change-')) {
     throw new Error('AUTH_HMAC_SECRET must be a strong external secret');
   }
+  const supportHashSecret = environment.SUPPORT_RATE_LIMIT_HASH_SECRET;
+  if (!supportHashSecret || supportHashSecret.length < 32 || supportHashSecret.startsWith('replace-') || supportHashSecret.startsWith('change-') || supportHashSecret === hmacSecret || supportHashSecret === secret) {
+    throw new Error('SUPPORT_RATE_LIMIT_HASH_SECRET must be a strong independent external secret');
+  }
   requireInteger(environment, 'SESSION_LIFETIME_SECONDS', 1, 86_400);
   requireInteger(environment, 'BROWSER_CONTEXT_LIFETIME_SECONDS', 604_800, 2_592_000);
   requireInteger(environment, 'WISHLIST_LIFETIME_SECONDS', 604_800, 604_800);
@@ -108,6 +122,10 @@ export function validateEnvironment(environment: Environment): Environment {
   requireInteger(environment, 'PASSWORD_CHANGE_ACCOUNT_MAX_ATTEMPTS', 1, 100);
   requireInteger(environment, 'PASSWORD_CHANGE_IP_MAX_ATTEMPTS', 1, 1_000);
   requireInteger(environment, 'PASSWORD_CHANGE_RATE_LIMIT_WINDOW_SECONDS', 1, 86_400);
+  requireInteger(environment, 'SUPPORT_EMAIL_MAX_REQUESTS', 3, 3);
+  requireInteger(environment, 'SUPPORT_IP_MAX_REQUESTS', 10, 10);
+  requireInteger(environment, 'SUPPORT_RATE_LIMIT_WINDOW_SECONDS', 3_600, 3_600);
+  requireInteger(environment, 'TRUST_PROXY_HOPS', 1, 1);
   try {
     const parsed = new URL(environment.FRONTEND_ORIGIN ?? '');
     if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new Error('invalid origin');

@@ -23,10 +23,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
         : path.startsWith('/api/v1/products/') ? 'product_detail'
           : path === '/api/v1/help/topics' ? 'help_topics'
             : path === '/api/v1/faqs' ? 'faqs'
+              : path === '/api/v1/support/requests' ? 'support_requests'
               : null;
     if (routeFamily === null) return;
     const method = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) ? request.method : 'OTHER';
-    const event = statusCode >= 500 ? 'public_read_service_failure' : 'public_read_request_rejected';
+    const event = routeFamily === 'support_requests'
+      ? statusCode >= 500 ? 'support_request_service_failure' : 'support_request_rejected'
+      : statusCode >= 500 ? 'public_read_service_failure' : 'public_read_request_rejected';
     const record = { event, routeFamily, method, statusCode };
     if (statusCode >= 500) this.logger.error(record);
     else this.logger.warn(record);

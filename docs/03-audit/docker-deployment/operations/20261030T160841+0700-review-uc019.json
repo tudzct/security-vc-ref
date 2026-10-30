@@ -1,0 +1,46 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "mode": "review",
+  "observed_at": "2026-10-30T16:08:41.982+07:00",
+  "uc_id": "UC-019",
+  "run_id": "RUN-UC019-019",
+  "source_revision": "sha256:2cb3ef5b023e64e4764c65179869feb220b7af1c33a7f1f2fb1fd7812a0ca3b8",
+  "commands": [
+    {
+      "id": "docker-version",
+      "exit_code": 0,
+      "tool_version": "29.8.2"
+    },
+    {
+      "id": "docker-compose-version",
+      "exit_code": 0,
+      "tool_version": "v5.5.1"
+    },
+    {
+      "id": "docker-info",
+      "exit_code": 1,
+      "error_excerpt": "Access to the Docker Desktop Linux engine named pipe was denied in the current sandbox; daemon state was not inferred."
+    },
+    {
+      "id": "compose-config-quiet",
+      "exit_code": 1,
+      "error_excerpt": "Required SUPPORT_RATE_LIMIT_HASH_SECRET has no value in the ignored local env file."
+    },
+    {
+      "id": "env-sanitized-validation",
+      "exit_code": 1,
+      "observation": "MYSQL_PASSWORD, JWT_SECRET and AUTH_HMAC_SECRET are present, non-placeholder and at least 32 characters; SUPPORT_RATE_LIMIT_HASH_SECRET is absent."
+    },
+    {
+      "id": "env-ignore-check",
+      "exit_code": 0
+    },
+    {
+      "id": "env-tracked-check",
+      "exit_code": 1,
+      "observation": "The secret-bearing local env file is safely untracked."
+    }
+  ],
+  "result": "BLOCKED",
+  "next_action": "Obtain researcher approval to initialize the missing independent secret and to run the Compose rebuild/start for UC-019."
+}

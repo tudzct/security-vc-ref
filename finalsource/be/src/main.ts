@@ -1,6 +1,7 @@
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
@@ -10,8 +11,9 @@ import { authError } from './modules/auth/auth-error';
 import type { ValidationError } from 'class-validator';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   const config = app.get(ConfigService);
+  app.set('trust proxy', config.getOrThrow<number>('app.trustProxyHops'));
   app.setGlobalPrefix('api');
   app.enableCors({
     origin: config.getOrThrow<string[]>('app.corsOrigins'),
