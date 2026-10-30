@@ -1,0 +1,33 @@
+{
+  "artifact_type": "prompt-input-adaptation",
+  "uc_id": "UC-05",
+  "input_alias": "uc-005",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-05-watch-a-live-stream.md",
+  "source_checksum": "sha256:9c4de3377cd3ce997c5b3cf25c5ecf5d35638c2c639ef655d95f2fe4e3ea8d3e",
+  "functional_baseline": "100ms-video-conferencing-and-live-streaming",
+  "api_contracts": [
+    "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/api/api-live-stream-view.md",
+    "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/api/api-session-state.md",
+    "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/api/common-contract.md"
+  ],
+  "shared_domain": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/shared-domain-model.md",
+  "assumptions": [
+    "A-05",
+    "A-19"
+  ],
+  "normalizations": [
+    {
+      "kind": "field-name",
+      "decision": "UML ViewerSession.role maps to the frozen API field data.viewerRole, same enum and semantics; no extra role field."
+    },
+    {
+      "kind": "response-envelope",
+      "decision": "Use existing success/error envelopes; preserve HTTP 200 and declared 400/401/403/404/503 safe messages."
+    },
+    {
+      "kind": "example-vs-normative-rule",
+      "decision": "API initialAudioMuted=false is a type example; normative BR-WATCH-STREAM-07 and A-05 require true. Preserve the field and return true."
+    }
+  ],
+  "immutable_inputs_modified": false
+}

@@ -1,0 +1,43 @@
+{
+  "artifact_type": "viewer-security-decisions",
+  "scope": "UC-05 read-only viewer representation and real receive media",
+  "business_limits": {
+    "per_principal_session_view_reads": "120 per 60 seconds; at most 10000 process-local active windows; expired windows pruned; safe 503 on exhaustion",
+    "frontend_refresh": "One request at a time; 1-second successful interval; up to 5 consecutive transient failures with exponential delay capped at 5 seconds; definitive 400/401/403/404 stops automatic refresh",
+    "frontend_media": "At most one peer per current access/stream generation; 8-second representation timeout; inherited handshake <=10 seconds and ICE gathering <=5 seconds; initial data deadline15sec; up to3 explicit retries; abort and cleanup on capability loss/unmount",
+    "global_media_limit": "Inherited MediaMTX per-path maxReaders1000 and no publisher takeover; service isolation and TLS settings unchanged",
+    "validation": "Canonical UUID path; no query/body for view; JOINED token-bound same-session VIEWER/STAGE_PARTICIPANT only; explicit nine-field response; no domain writes; initialAudioMuted=true"
+  },
+  "events": [
+    "viewer_validation_rejected",
+    "viewer_scope_rejected",
+    "viewer_membership_rejected",
+    "viewer_rate_limit",
+    "viewer_resource_unavailable",
+    "session_authentication",
+    "media_authentication"
+  ],
+  "logging": "Only fixed event/outcome metadata; no bearer material, SDP, media, names, identifiers, headers or payload dumps.",
+  "inherited_security_policies": [
+    "deployment/security-decisions.json",
+    "be/security/key-management-policy.json",
+    "be/security/session-controls.json",
+    "deployment/component-inventory.json"
+  ],
+  "dependency_changes": false,
+  "schema_changes": false,
+  "transport": "Same-origin verified TLS, WebRTC DTLS-SRTP; no unencrypted fallback or new hosted provider",
+  "bounded_resource_strategy": "Read-only repeatable-read snapshot, parameterized bounded lookups; safe generic infrastructure failures; provider checks remain authoritative independent of UI capabilities.",
+  "media_transport_network": {
+    "purpose": "Expose the already-approved loopback-only8189 UDP/TCP media ports; Docker does not publish ports for an internal-only provider.",
+    "members": [
+      "media-provider"
+    ],
+    "security": "Keep internal media_network for authenticated control/signaling, keep provider detached from app_network/MySQL, preserve rootless/read-only/no-capabilities. No management port publication. New user-defined transport bridge uses loopback default binding, enable_ip_masquerade=false and enable_icc=false.",
+    "boundary": "No claim that disabling masquerading constitutes a host-wide egress firewall. No default/host network attachment; only exact existing loopback media port publication is authorized.",
+    "technical_sources": [
+      "https://docs.docker.com/compose/how-tos/networking/",
+      "https://docs.docker.com/engine/network/drivers/bridge/"
+    ]
+  }
+}

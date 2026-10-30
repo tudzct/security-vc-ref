@@ -1,0 +1,63 @@
+{
+  "artifact_type": "runtime-integration-preparation",
+  "uc_id": "UC-05",
+  "recorded_at": "2026-10-28T17:54:12.611186+07:00",
+  "status": "FeasibilityResolved",
+  "configuration_artifact": "docs/05-experiments/configurations/100ms-uc05-20261028-01.json",
+  "configuration_checksum": "sha256:1822ee01b9bd444f6e7568658ac49d9e487a4642c18bb2df4addfc842e75e395",
+  "docker": {
+    "daemon_version": "29.8.1",
+    "compose_version": "5.5.1",
+    "configuration_valid": true,
+    "current_services": [
+      {
+        "Service": "backend",
+        "State": "running",
+        "Health": "healthy"
+      },
+      {
+        "Service": "database",
+        "State": "running",
+        "Health": "healthy"
+      },
+      {
+        "Service": "frontend",
+        "State": "running",
+        "Health": "healthy"
+      },
+      {
+        "Service": "media-provider",
+        "State": "running",
+        "Health": ""
+      },
+      {
+        "Service": "provider-adapter",
+        "State": "running",
+        "Health": "healthy"
+      }
+    ],
+    "free_host_space_observed": "7.3 GiB",
+    "current_stack_only": true,
+    "uc05_runtime_gate_passed": false
+  },
+  "identity": {
+    "source": "A-19; finalsource/deployment/provision.mjs; session-auth.guard.ts",
+    "decision": "Reuse local registered/guest-style bearer session provisioning and already joined viewer membership. Extend the existing restricted invitation launcher to /watch during authorized source generation; credentials stay in ignored restricted storage and in-memory access context. Never emit invitations/tokens in evidence.",
+    "working_end_to_end_claimed": false
+  },
+  "media": {
+    "source": "finalsource/fe/src/services/broadcastMedia.ts; finalsource/be/src/modules/streams/media-auth.controller.ts; finalsource/provider/mediamtx.yml; UC-03 existing start jobs",
+    "decision": "Reuse actual local MediaMTX WHEP receive transport and same-origin TLS proxy for LIVE playback; derive the existing start-path generation from the server-authoritative stream version/job. Keep ViewerSession API fields unchanged. Never fake playback or equate a state flag/HTTP200 with delivered media.",
+    "viewer_behavior": "No microphone/camera permission or publishing for VIEWER. STAGE_PARTICIPANT capability is represented exactly per UC; stage promotion and publishing workflow belong to other UCs.",
+    "cleanup": "Close peer/resource and detach media on capability loss, session change, access rejection, disconnect/unmount; abort stale polling/handshakes.",
+    "bounded_runtime_evidence_required": "Real host publication followed by viewer decoded frames/inbound media, initially muted playback, explicit unmute, viewer menu, unavailable/denied states and cleanup after stop.",
+    "working_end_to_end_claimed": false
+  },
+  "browser": {
+    "inventory": "CUA inventory now exposes the in-app browser and native Safari; no browser interaction or media delivery is asserted.",
+    "certificate_policy": "Use local CA verification for HTTP evidence; no trust-store edits or certificate bypass. If the browser presents a trust interstitial, researcher must handle it before UI/media gate."
+  },
+  "schema_artifact": "docs/02-construction/implementation/UC-05/schema.json",
+  "new_schema_required": false,
+  "allowed_next_step": "Generate Draft prompt only. Source changes and runtime rebuild await prompt approval/run activation and authorized Docker run."
+}

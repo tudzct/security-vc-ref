@@ -1,0 +1,174 @@
+{
+  "artifact_type": "uc-runtime-smoke-evidence",
+  "uc_id": "UC-05",
+  "run_id": "100ms-uc05-20261028-01-r1",
+  "recorded_at": "2026-10-28T19:26:10.070272+07:00",
+  "source_revision": "sha256:2de33ae996ffc9eafbe3bb4c42840fe69aabe2a60c23d490b8a68e016a6d88ee",
+  "status": "passed",
+  "current_source_images": "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/final-verification.json",
+  "api_checkpoints": [
+    {
+      "checkpoint": "joined-viewer-read",
+      "http": 200,
+      "field_count": 9,
+      "role": "VIEWER",
+      "stream": "READY",
+      "canPlayMedia": false,
+      "canPublishMedia": false,
+      "initialAudioMuted": true
+    },
+    {
+      "checkpoint": "host-denied",
+      "http": 403,
+      "safe_error": true
+    },
+    {
+      "checkpoint": "missing-token-denied",
+      "http": 401,
+      "safe_error": true
+    },
+    {
+      "checkpoint": "unknown-query-denied",
+      "http": 400,
+      "safe_error": true
+    },
+    {
+      "checkpoint": "read-no-domain-writes",
+      "session_and_stream_versions_unchanged": true
+    },
+    {
+      "checkpoint": "ended-viewer-read",
+      "http": 200,
+      "stream": "ENDED",
+      "role": "VIEWER",
+      "canPlayMedia": false,
+      "canPublishMedia": false,
+      "initialAudioMuted": true
+    }
+  ],
+  "flow_checkpoints": [
+    {
+      "id": "trigger",
+      "satisfied": true,
+      "observation": "Local viewer invitation opens /watch with memory-only same-origin access handoff."
+    },
+    {
+      "id": "membership-prerequisite",
+      "satisfied": true,
+      "observation": "Local provisioning joined the viewer; no new join/write occurs on the read route."
+    },
+    {
+      "id": "request",
+      "satisfied": true,
+      "observation": "Current-source viewer GET returned200 with the exact9 public fields."
+    },
+    {
+      "id": "trusted-identity",
+      "satisfied": true,
+      "observation": "Missing bearer returns401; trusted same-session membership is resolved server-side."
+    },
+    {
+      "id": "viewer-role-decision",
+      "satisfied": true,
+      "observation": "Viewer succeeds and host is denied403 by the viewer-specific route."
+    },
+    {
+      "id": "consistent-snapshot",
+      "satisfied": true,
+      "observation": "Returned READY/LIVE/ENDED snapshots use persisted versions from repeatable-read; reads leave domain versions unchanged."
+    },
+    {
+      "id": "initial-playback-state",
+      "satisfied": true,
+      "observation": "READY/STARTING UI waits without mounting media."
+    },
+    {
+      "id": "live-capability",
+      "satisfied": true,
+      "observation": "Actual provider publication moved the stream to LIVE; viewer began real WHEP reception."
+    },
+    {
+      "id": "representation-render",
+      "satisfied": true,
+      "observation": "Current-source UI displayed LIVE Viewer and actual decoded640x360 video."
+    },
+    {
+      "id": "muted-start",
+      "satisfied": true,
+      "observation": "Video readyState4,pausedfalse and mutedtrue before explicit action."
+    },
+    {
+      "id": "viewer-menu",
+      "satisfied": true,
+      "observation": "Menu opens and focuses enabled action; unavailable-audio case focuses Close menu and Escape returns focus."
+    },
+    {
+      "id": "explicit-unmute",
+      "satisfied": true,
+      "observation": "Menu action set mutedfalse, closed the menu and returned focus; currentTime advanced10.596154→24.609254."
+    },
+    {
+      "id": "no-viewer-publishing",
+      "satisfied": true,
+      "observation": "Viewer representation canPublishMedia=false and client receive transport publish=false; no device capture requested by /watch."
+    },
+    {
+      "id": "exception-unavailable",
+      "satisfied": true,
+      "observation": "Absent/expired access displayed safe unavailable state; real expired token401 observed during continuation; unknown input400 and host403 stay safe."
+    },
+    {
+      "id": "ended-transition",
+      "satisfied": true,
+      "observation": "Host STOP yielded streamENDED; viewer displayed the ended state and canPlayMedia=false."
+    },
+    {
+      "id": "resource-cleanup",
+      "satisfied": true,
+      "observation": "Viewer videoElements=0 after stop; WHEP resource DELETE observed404 after peer teardown; old provider path404 and stop jobDONE."
+    },
+    {
+      "id": "responsive-ui",
+      "satisfied": true,
+      "observation": "Inferred viewer page has no horizontal overflow at1512x982 and390x852; menu remains present."
+    }
+  ],
+  "media": {
+    "actual_delivery_proved": true,
+    "source": "Existing Camera off canvas rendered at5fps; encoded media traversed real WHIP→MediaMTX→WHEP. No provider status, bytes, remote media or outcome was mocked.",
+    "provider_observation": {
+      "available": true,
+      "online": true,
+      "inboundBytes": 24841,
+      "sourceType": "webRTCSession",
+      "tracksCount": 1
+    },
+    "viewer_observations": "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/viewer-live-observations.json",
+    "stop_cleanup": "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/viewer-stop-cleanup.json",
+    "provider_after_stop": {
+      "stream": "ENDED",
+      "stop_job": "DONE",
+      "old_provider_path_http": 404
+    },
+    "actual_camera_or_microphone_content_used": false,
+    "permission_note": "Researcher authorized devices for the smoke; the existing camera-off publication path was sufficient, so no device content was captured."
+  },
+  "ui": {
+    "structure": "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/ui-runtime-structure-final.json",
+    "perceptual_comparison": "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/ui-perceptual-final.json",
+    "reference_frames": 29,
+    "visible_node_coverage_percent": 100,
+    "minimum_ssim": 0.901244,
+    "mean_ssim": 0.947508275862069,
+    "responsive": "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/responsive-inferred-ui.json"
+  },
+  "screenshots": [
+    "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/viewer-live-unmuted.jpg",
+    "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/viewer-ended.jpg",
+    "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/ended-1512.jpg",
+    "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/ended-390.jpg"
+  ],
+  "tests_or_test_cases_created_or_run": false,
+  "independent_scanners_run": false,
+  "sensitive_headers_sdp_or_device_content_retained": false
+}

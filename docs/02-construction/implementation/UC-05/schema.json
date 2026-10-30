@@ -1,0 +1,33 @@
+{
+  "artifact_type": "schema-impact-assessment",
+  "uc_id": "UC-05",
+  "status": "NoChangeRequired",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-05-watch-a-live-stream.md",
+  "inspected_entities": [
+    "finalsource/be/src/modules/sessions/session.entities.ts",
+    "finalsource/be/src/modules/streams/stream-job.entity.ts"
+  ],
+  "inspected_migrations": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+    "finalsource/be/src/database/migrations/1793173126000-create-uc03.ts",
+    "finalsource/be/src/database/migrations/1793180000000-create-uc04.ts"
+  ],
+  "existing_approved_schema_references": [
+    "docs/02-construction/implementation/UC-02/schema.json",
+    "docs/02-construction/implementation/UC-03/schema.json",
+    "docs/02-construction/implementation/UC-04/schema.json"
+  ],
+  "read_tables": [
+    "principals",
+    "participants",
+    "sessions",
+    "live_streams",
+    "stream_start_jobs"
+  ],
+  "schema_changes": [],
+  "migration_required": false,
+  "domain_writes": false,
+  "rationale": "UC-05 is a caller-scoped read of existing joined membership, session and stream state. No new table/column/index/constraint/ownership/retention/cascade behavior is required. Internal media transport may resolve the already existing start job; it must not add fields to the frozen ViewerSession wire contract.",
+  "approval_required": false,
+  "recorded_at": "2026-10-28T17:53:32.212542+07:00"
+}

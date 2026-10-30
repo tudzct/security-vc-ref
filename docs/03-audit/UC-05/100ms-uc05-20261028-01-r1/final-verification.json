@@ -1,0 +1,69 @@
+{
+  "artifact_type": "current-source-final-verification",
+  "uc_id": "UC-05",
+  "run_id": "100ms-uc05-20261028-01-r1",
+  "observed_at": "2026-10-28T19:22:35.738518+07:00",
+  "source_revision": "sha256:2de33ae996ffc9eafbe3bb4c42840fe69aabe2a60c23d490b8a68e016a6d88ee",
+  "services": [
+    {
+      "service": "backend",
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:d42a2e29051550771c118cae2e3ad07e8d256680311ad0c097b36843855fb1b6",
+      "created_at": "2026-10-28T11:04:55.321565336Z"
+    },
+    {
+      "service": "frontend",
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:1182fce4b86abf9822a15c32053658c45807a0cc02c585677864172040c761e5",
+      "created_at": "2026-10-28T12:17:12.48532101Z"
+    },
+    {
+      "service": "database",
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7",
+      "created_at": "2026-10-28T08:08:10.52694072Z"
+    },
+    {
+      "service": "media-provider",
+      "running": true,
+      "health": "not-configured",
+      "image_id": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c",
+      "created_at": "2026-10-28T11:20:22.481852543Z"
+    },
+    {
+      "service": "provider-adapter",
+      "running": true,
+      "health": "healthy",
+      "image_id": "sha256:9a0e5172315fb660a945a69f12cdb7e2e5056ab1f3b28879b904d8d8c62dcb5d",
+      "created_at": "2026-10-28T09:45:25.77134742Z"
+    }
+  ],
+  "reachability": [
+    {
+      "url": "https://localhost:8081/watch",
+      "exit_code": 0,
+      "http": 200,
+      "certificate_verification": true
+    },
+    {
+      "url": "https://localhost:8081/api/health",
+      "exit_code": 0,
+      "http": 200,
+      "certificate_verification": true
+    }
+  ],
+  "build_checks": {
+    "backend": "Nest build + existing lint passed on initial source; backend source unchanged after first pass; runtime image contains the new viewer route.",
+    "frontend": "Final source TypeScript/Vite build + existing ESLint passed after repair006; current frontend image rebuilt from that source.",
+    "nginx": "nginx -t passed after redirect correction; same nginx source unchanged since repair002.",
+    "compose": "Current source config validates; actual media8189 TCP/UDP bindings are loopback-only."
+  },
+  "independent_scanners_run": false,
+  "functional_tests_or_test_cases_created_or_run": false,
+  "source_hash_algorithm": "sha256(sorted nonignored finalsource path NUL file-sha256 LF)",
+  "no_new_dependencies": true,
+  "immutable_uc_unchanged": true
+}

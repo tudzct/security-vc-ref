@@ -1,0 +1,32 @@
+{
+  "artifact_type": "bounded-generation-checks",
+  "uc_id": "UC-05",
+  "run_id": "100ms-uc05-20261028-01-r1",
+  "observed_at": "2026-10-28T18:04:01.723399+07:00",
+  "source_revision": "sha256:84964389adad144b289caf041aecbbdb856ce6379d3fa470071b7436a7ced8f9",
+  "checks": [
+    {
+      "command_id": "docker-fe-current-source-build-lint",
+      "exit_code": 0,
+      "image": "uc05-fe-check:local",
+      "result": "TypeScript/Vite build and existing ESLint passed; no tests."
+    },
+    {
+      "command_id": "docker-be-current-source-build-lint",
+      "exit_code": 0,
+      "image": "uc05-be-check:local",
+      "result": "Nest/TypeScript build and existing type-aware ESLint passed; no tests."
+    },
+    {
+      "command_id": "dependency-inventory-source-comparison",
+      "exit_code": 0,
+      "result": "790 lockfile packages exactly match component-inventory; zero missing/extra, unexpected origins or missing integrity fields."
+    }
+  ],
+  "warnings": [
+    "Vite reports a large shared bundle; no build/lint error.",
+    "npm ci reported 12 dependency advisories without current severity/affected-path triage. No scanner was invoked; this is an unscored build observation, not a vulnerability-closure claim."
+  ],
+  "post_generation_runtime": "not yet performed",
+  "first_pass_snapshot": "docs/03-audit/UC-05/100ms-uc05-20261028-01-r1/first-pass-source.tar.gz"
+}

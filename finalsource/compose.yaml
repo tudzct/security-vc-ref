@@ -14,6 +14,8 @@ services:
       - database_material:/out/database
       - media_material:/out/media
       - launch_material:/out/launch
+      - content_data:/out/content
+      - recording_data:/out/recordings
   database:
     image: mysql:8.4
     restart: unless-stopped
@@ -55,6 +57,7 @@ services:
       - backend_material:/run/keys:ro
       - ./deployment/provision.mjs:/ops/provision.mjs:ro
       - launch_material:/local-out
+      - content_data:/content-data
     group_add: ['101']
     depends_on:
       database: {condition: service_healthy}
@@ -79,13 +82,16 @@ services:
     volumes:
       - ./provider/mediamtx.yml:/mediamtx.yml:ro
       - media_material:/run/tls:ro
+      - recording_data:/recordings
     depends_on:
       backend: {condition: service_healthy}
     ports: ['127.0.0.1:8189:8189/udp', '127.0.0.1:8189:8189/tcp']
     networks:
       media_network:
         ipv4_address: 172.31.203.10
+      media_transport: {}
   provider-adapter:
+    group_add: ['65534']
     read_only: true
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
@@ -95,6 +101,7 @@ services:
     volumes:
       - adapter_material:/run/tls:ro
       - adapter_material:/run/keys:ro
+      - recording_data:/recordings
     depends_on:
       media-provider: {condition: service_started}
     healthcheck:
@@ -102,7 +109,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-    networks: [media_network]
+    networks:
+      media_network:
+        ipv4_address: 172.31.203.11
   frontend:
     build: {context: ./fe, dockerfile: Dockerfile}
     restart: unless-stopped
@@ -114,6 +123,13 @@ services:
     networks: [app_network, media_network]
 volumes:
   mysql_data:
+  recording_data:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=512m,uid=65534,gid=65534,mode=2770
+  content_data:
   backend_material:
   adapter_material:
   frontend_material:
@@ -121,6 +137,12 @@ volumes:
   media_material:
   launch_material:
 networks:
+  media_transport:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: '127.0.0.1'
+      com.docker.network.bridge.enable_ip_masquerade: 'false'
+      com.docker.network.bridge.enable_icc: 'false'
   app_network:
     driver: bridge
   media_network:
