@@ -1,0 +1,211 @@
+{
+  "artifact_type": "cryptographic-key-management-policy",
+  "policy_id": "UC02-KMP-1",
+  "scope": "UC-02 isolated research deployment and its external provisioning boundary",
+  "document_status": "Implemented policy documentation",
+  "recorded_at": "2026-10-28T03:31:54.080858+07:00",
+  "authority": {
+    "implementation_authorization": "Researcher requested remediation of the evidenced SEC-A04-01 defect in the current chat.",
+    "operational_authority": "Researcher controls the deployment custodian and coordinates with the external issuer owner. Codex does not approve activation dates, rotate live credentials or certify external operations.",
+    "boundary": "This document defines required procedures. It does not attest that current keys were generated in a validated module, already rotated, destroyed, or externally approved. No authentication code, token format, issuer endpoint or schema is changed."
+  },
+  "standard": {
+    "title": "NIST SP 800-57 Part 1 Revision 5, May 2020",
+    "url": "https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-57pt1r5.pdf",
+    "retrieved_at": "2026-10-28T03:31:54.080858+07:00",
+    "mapping": [
+      {
+        "sections": [
+          "5.3-5.3.3"
+        ],
+        "policy_sections": [
+          "cryptoperiod"
+        ]
+      },
+      {
+        "sections": [
+          "6.2.3"
+        ],
+        "policy_sections": [
+          "inventory_metadata"
+        ]
+      },
+      {
+        "sections": [
+          "7",
+          "8.1",
+          "8.2",
+          "8.3",
+          "8.4"
+        ],
+        "policy_sections": [
+          "lifecycle",
+          "rotation",
+          "compromise",
+          "destruction"
+        ]
+      },
+      {
+        "sections": [
+          "8.1.5.2"
+        ],
+        "policy_sections": [
+          "generation_distribution"
+        ]
+      },
+      {
+        "sections": [
+          "8.3.4",
+          "8.3.5"
+        ],
+        "policy_sections": [
+          "destruction",
+          "compromise"
+        ]
+      }
+    ],
+    "conformance_boundary": "Source-based mapping for this documented control; not a NIST certification or assertion of FIPS module validation."
+  },
+  "inventory_metadata": {
+    "required_fields": [
+      "key_handle",
+      "key_type",
+      "algorithm_and_strength",
+      "purpose",
+      "owner_entity",
+      "authorized_operational_holders",
+      "custodian",
+      "generation_source_reference",
+      "generation_time",
+      "activation_time",
+      "originator_usage_end",
+      "recipient_usage_end",
+      "environment_and_run_scope",
+      "current_state",
+      "distribution_acknowledgments",
+      "replacement_key_handle",
+      "revocation_time_and_reason",
+      "destruction_confirmations"
+    ],
+    "storage": "Maintain metadata in researcher-controlled integrity-protected inventory. Retain only handles, dates, decisions and outcome references in run artifacts. Secret values and secret-derived fingerprints are prohibited.",
+    "no_backfill": "Unknown provenance stays unverified. Do not fabricate generation/activation/rotation/approval records from file modification dates or secret length.",
+    "holder_definition": "An entity is an operational issuer/verifier/service, not a process replica. Record replicas and protected copies under that entity. Administrative custody is explicitly limited and audited."
+  },
+  "key_inventory": [
+    {
+      "key_handle": "session-authentication-mac",
+      "type": "shared secret",
+      "algorithm": "HS256 / HMAC-SHA-256",
+      "configuration_reference": "JWT_SECRET",
+      "purpose": "MAC-based authentication for session JWTs and the existing nonoverlapping reaction-cursor message format; never encryption or wrapping.",
+      "code_references": [
+        "src/modules/sessions/session-auth.guard.ts",
+        "src/modules/sessions/sessions.service.ts"
+      ],
+      "authorized_operational_holders": [
+        "one external registered/guest session-token issuer",
+        "one session-verifier backend service"
+      ],
+      "maximum_operational_holders": 2,
+      "browser_access": "Never distribute signing secret; browser may hold only the issued bearer token temporarily.",
+      "rotation_coupling": "The current single-secret implementation invalidates both older bearer signatures and reaction cursors after replacement."
+    },
+    {
+      "key_handle": "deployment-tls-private-keys",
+      "type": "private keys when TLS is deployed",
+      "purpose": "Endpoint identity and TLS handshake only, separate from JWT_SECRET.",
+      "authorized_operational_holders": "Exactly one endpoint service per private key; frontend, backend and database must not share a leaf private key.",
+      "state": "TLS remediation not implemented; no certificate custody or secure transport conformance asserted.",
+      "public_material": "CA certificates and public certificates can be distributed to relying parties. The CA signing private key stays with the CA custodian and is not mounted into product services."
+    }
+  ],
+  "generation_distribution": {
+    "generation": [
+      "The researcher obtains new key material from an approved external cryptographic generator or managed key service. For the existing HMAC profile require at least 256 bits of independently generated random entropy; UUIDs, display names and human-selected phrases are not key generation.",
+      "Record generator/provider and assurance reference without the key. The 32-character application configuration check is only a format floor, not proof of entropy or module validation.",
+      "Register a fresh handle in pre-activation state. Do not reuse a key from another environment/purpose without a recorded compatible scope and holder review."
+    ],
+    "distribution": [
+      "Custodian authenticates the issuer and verifier owners before transfer. Use an authenticated encrypted secret-management channel or controlled local physical provisioning; never chat, email, shell command arguments, browser storage, source, fixtures, image layers or reports.",
+      "Distribute only to the two recorded shared-secret operational entities. Each records receipt by handle and time, never by printing or hashing the value into artifacts.",
+      "For private keys, generate at the owning endpoint or import via a controlled custodian path; never reuse one endpoint private key at another service."
+    ],
+    "installation": [
+      "For this Compose deployment, the researcher manages the ignored and untracked finalsource/.env; no per-app override file. Restrict local secret-file access to the custodian and container tooling and keep it out of broad backups.",
+      "Confirm only presence, placeholder rejection, minimum format, authenticated service startup and protected file metadata. Do not expose values in diagnostics.",
+      "Record which trusted entities received the key and reject an unrecorded third holder. Do not enable a new key if sender, receiver or provenance checks fail."
+    ]
+  },
+  "cryptoperiod": {
+    "selection_procedure": [
+      "Before activating a new key, the researcher records explicit UTC activation, originator_usage_end and recipient_usage_end instants, or an earlier deterministic run-closure event. Both absolute ends must still be present as upper bounds. There is no implicit forever cryptoperiod.",
+      "Derive those endpoints from MAC algorithm/strength, host and secret-store protection, exposure and holder count, expected signing volume, external issuer capability, token/cursor lifetime and the research run duration. Record the rationale by key handle.",
+      "Issuer and verifier owners confirm the same schedule. If any required bound or acknowledgment is missing, keep the new key in pre-activation and resolve the omission before deploying it.",
+      "Stop issuance no later than originator_usage_end. The verifier must stop accepting that key no later than recipient_usage_end; compromise or revocation overrides both immediately.",
+      "This policy supplies a selection and enforcement procedure rather than inventing a NIST-wide numeric rotation period. Existing deployment dates remain unverified until the custodian records them."
+    ],
+    "current_implementation_limit": "The backend loads one secret on startup and has no overlapping key ring or automatic key-expiry scheduler. The coordinated maintenance procedure below is required; no hot rotation or silent grace interval is claimed.",
+    "scope_change": "Reassess before another run/environment, additional issuer/verifier entity, algorithm/purpose change, custodian turnover, suspected exposure, or planned end date."
+  },
+  "lifecycle": {
+    "pre_activation": "Register metadata; verify generation/distribution, sharing bounds and cryptoperiod; do not issue production or research-user credentials using an unactivated replacement key.",
+    "active": "Use only the declared MAC purpose, designated issuer/verifier entities and approved period; review inventory at run activation and before resuming a suspended run.",
+    "suspended": "Researcher pauses use while custody/integrity is uncertain. Stop affected issuance and serving rather than continue with an unverified key.",
+    "deactivated": "No new protection; this single-key implementation supports no retained verification grace. Coordinate retirement via rotation and record the resulting service cutoff.",
+    "compromised": "Treat exposure suspicion as a revocation event. Never reuse or restore the key; invoke compromise procedure.",
+    "destroyed": "Confirm all operational and backup copies removed by their owners, retain only metadata and nonsecret evidence. Destruction of an encrypted volume or SSD requires its platform secure-erasure procedure; deleting a path alone is not proof."
+  },
+  "rotation": {
+    "planned": [
+      "Researcher confirms the maintenance window and replacement handle with the external issuer owner. Prepare the new key in pre-activation without changing running secrets. Record that current bearer tokens and cursors will become invalid.",
+      "Stop issuance and quiesce the affected session-verifier instance for this Compose project. Never rotate a secret in a shared env file while an unrelated stack is using it; isolate deployment secret custody first or coordinate all affected owners.",
+      "Custodian supplies the replacement to issuer and verifier using the protected distribution procedure. Update only the intended deployment configuration; no repository value, image secret, fallback key or algorithm change.",
+      "Recreate the affected backend so it loads the replacement, verify health and a bounded approved authentication/join journey with newly provisioned access. No functional test suite or stored token fixture.",
+      "Resume issuance/serving only after both owners acknowledge cutover. Record times and handles. Purge old browser access context; obtain fresh invitations and fresh reaction cursor state.",
+      "Mark old handle retired and destroy obsolete copies. If cutover fails, keep the service quiesced until both sides are consistent; never roll back to a compromised or expired secret."
+    ],
+    "availability": "Downtime and invalidation are disclosed before execution; this repair documents the procedure and does not perform a live rotation."
+  },
+  "compromise": {
+    "triggers": [
+      "Unexpected recipient/copy",
+      "Secret in logs/source/chat/image or untrusted storage",
+      "Custodian reports loss/exposure",
+      "Integrity/provenance cannot be established"
+    ],
+    "procedure": [
+      "Researcher suspends the affected issuer/verifier operation and prevents further credential acceptance using the suspected key. Notify the two owners through an authorized channel; do not transmit the key or contact third parties from the agent.",
+      "Record handle, detection time, scope and reason only. Generate and distribute an independent replacement through the controlled process; require fresh credentials.",
+      "Do not restore suspect material from backup or honor old JWTs/cursors under a fallback path. Preserve sanitized incident evidence, review copies/access and complete destruction confirmations."
+    ]
+  },
+  "backup_recovery": {
+    "backup": "No ad-hoc plaintext backup or source-controlled copy. If continuity needs a backup, use the researcher-approved encrypted secret store, restrict recovery to the same authorized custody boundary, and register all copies.",
+    "recovery": "Recover only an uncompromised, unexpired key with verified inventory and issuer/verifier coordination. Otherwise use a fresh key and reissue access. The application does not need old HMAC keys to decrypt persisted user data or replay immutable public responses."
+  },
+  "destruction": {
+    "procedure": [
+      "Retire/revoke by handle and confirm services no longer reference the key.",
+      "Remove copies from issuer/verifier environments, ephemeral processes, protected secret stores and their documented backups according to their storage secure-erasure capabilities.",
+      "Close diagnostic browsers and clear ephemeral bearer references. Never attempt to prove destruction by printing a key or storing its hash.",
+      "Collect a dated custodian and holder confirmation by handle. Leave destruction unverified if any copy owner or storage guarantee is unknown."
+    ],
+    "evidence": "Retain only lifecycle metadata and outcome references; key material and token samples never enter audit evidence."
+  },
+  "review_and_assurance": {
+    "required_before_key_activation": [
+      "Inventory complete and periods explicit",
+      "Issuer/verifier identity and cutover acknowledgments",
+      "Shared-secret holder count at most two; private-key operational owner exactly one",
+      "No repository/log/image/browser secret distribution",
+      "Custodian records applicable cryptographic-generation assurance"
+    ],
+    "review_events": [
+      "Run activation/resumption",
+      "Cryptoperiod endpoint",
+      "Custody/holder/scope change",
+      "Suspected compromise"
+    ],
+    "assessment_boundary": "SEC-A04-01 evaluates this inspectable documented policy and its standard mapping. Actual current-key provenance, operator execution and external issuer attestations are distinct operational evidence and are not invented by the policy."
+  }
+}

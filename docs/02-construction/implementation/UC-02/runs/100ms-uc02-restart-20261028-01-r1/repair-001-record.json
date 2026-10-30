@@ -1,0 +1,60 @@
+{
+  "repair_id": "repair-001",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-02/sub-prompts/repair-001.md",
+  "category": "security",
+  "trigger": "security_review",
+  "error_fingerprint": "session-rejection-audit-incomplete",
+  "requirement_ids": [
+    "SR-UC-02-A09-03"
+  ],
+  "source_revision_before": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129",
+  "timing_method": "system_timestamp_delta",
+  "timing_provenance": {
+    "start": {
+      "at": "2026-10-28T03:03:07.162+07:00",
+      "epoch_ms": 1793131387163,
+      "uc_id": "UC-02",
+      "run_id": "100ms-uc02-restart-20261028-01-r1",
+      "phase": "repair-001",
+      "event": "start",
+      "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+    },
+    "end": {
+      "at": "2026-10-28T03:03:18.600+07:00",
+      "epoch_ms": 1793131398600,
+      "uc_id": "UC-02",
+      "run_id": "100ms-uc02-restart-20261028-01-r1",
+      "phase": "repair-001",
+      "event": "end",
+      "source_revision": "sha256:bdca9c834c88fbefae979448038e1f7f7135afc67754476c6fdb18e8192fab34"
+    }
+  },
+  "model": {
+    "requested_label": "Sol 6.1 Medium",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "unavailable_reason": "Active tool interface does not expose generation runner model snapshot, reasoning effort or input/output token counters."
+  },
+  "evidence_before": "First-pass SR-UC-02-A09-03: global validation and capacity/duplicate rejection paths lack complete security event logging; inspect http-exception.filter.ts and sessions.service.ts.",
+  "total_tokens": null,
+  "token_telemetry_reason": "Not exposed by runner.",
+  "source_revision_after": "sha256:bdca9c834c88fbefae979448038e1f7f7135afc67754476c6fdb18e8192fab34",
+  "timing_wall_clock": {
+    "started_at": "2026-10-28T03:03:07.162+07:00",
+    "started_epoch_ms": 1793131387163,
+    "ended_at": "2026-10-28T03:03:18.600+07:00",
+    "ended_epoch_ms": 1793131398600
+  },
+  "duration_seconds": 11.437,
+  "files_changed": [
+    "finalsource/be/src/filters/http-exception.filter.ts",
+    "finalsource/be/security/session-controls.json"
+  ],
+  "evidence_after": "Source inspection confirms centralized filter logs all rejected session API requests with static event/status/operation only; global DTO and service exceptions pass through it. Build/runtime remain pending authorization.",
+  "status": "resolved"
+}

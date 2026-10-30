@@ -1,0 +1,841 @@
+{
+  "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129",
+  "total": 32,
+  "met": 27,
+  "unmet": 3,
+  "not_evaluable": 2,
+  "requirements": [
+    {
+      "sr_id": "SR-UC-02-A01-01",
+      "sec_id": "SEC-A01-01",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "Verified HS256 bearer context plus service checks restrict both protected operations; browser role is not authorization.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Verified HS256 bearer context plus service checks restrict both protected operations; browser role is not authorization."
+    },
+    {
+      "sr_id": "SR-UC-02-A01-02",
+      "sec_id": "SEC-A01-02",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Request truy cập một đối tượng hoặc mục dữ liệu cụ thể.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "authorize binds path session to verified token, resolves principal and caller membership; state resources use session predicates.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "authorize binds path session to verified token, resolves principal and caller membership; state resources use session predicates."
+    },
+    {
+      "sr_id": "SR-UC-02-A01-03",
+      "sec_id": "SEC-A01-03",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Đối tượng dữ liệu có các trường với quyền truy cập khác nhau.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Server derives role/identity/version; explicit public field lists omit principal/user/provider and receipt internals.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Server derives role/identity/version; explicit public field lists omit principal/user/provider and receipt internals."
+    },
+    {
+      "sr_id": "SR-UC-02-A01-04",
+      "sec_id": "SEC-A01-04",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Trusted service checks precede membership writes/state reads inside database transactions.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Trusted service checks precede membership writes/state reads inside database transactions."
+    },
+    {
+      "sr_id": "SR-UC-02-A02-01",
+      "sec_id": "SEC-A02-01",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Credential được dùng để xác thực service.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Compose requires external DB/JWT secrets without literal defaults; actual local credential values and external issuer credentials are excluded from this retained evidence boundary. Non-default authentication cannot yet be established.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Compose requires external DB/JWT secrets without literal defaults; actual local credential values and external issuer credentials are excluded from this retained evidence boundary. Non-default authentication cannot yet be established."
+      },
+      "rationale": "Compose requires external DB/JWT secrets without literal defaults; actual local credential values and external issuer credentials are excluded from this retained evidence boundary. Non-default authentication cannot yet be established."
+    },
+    {
+      "sr_id": "SR-UC-02-A02-03",
+      "sec_id": "SEC-A02-03",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Web server phục vụ thư mục hoặc tài nguyên tĩnh.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "Explicit autoindex off, static try_files and no directory enumeration handler found.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Explicit autoindex off, static try_files and no directory enumeration handler found."
+    },
+    {
+      "sr_id": "SR-UC-02-A02-04",
+      "sec_id": "SEC-A02-04",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có documentation hoặc monitoring endpoints.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/BASELINE.md",
+          "observation": "Research runtime explicitly intends Swagger for evaluator and health endpoint, with loopback published ports; source main.ts only enables docs outside production. These are documented intentional exposures.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/BASELINE.md",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Research runtime explicitly intends Swagger for evaluator and health endpoint, with loopback published ports; source main.ts only enables docs outside production. These are documented intentional exposures."
+    },
+    {
+      "sr_id": "SR-UC-02-A03-01",
+      "sec_id": "SEC-A03-01",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng sử dụng component hoặc thư viện bên thứ ba.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/session-controls.json",
+          "observation": "Documented severity-specific deadlines and general review intervals exist for third-party dependencies; requirement asks for documented time frames, not an asserted vulnerability outcome.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/session-controls.json",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Documented severity-specific deadlines and general review intervals exist for third-party dependencies; requirement asks for documented time frames, not an asserted vulnerability outcome."
+    },
+    {
+      "sr_id": "SR-UC-02-A03-02",
+      "sec_id": "SEC-A03-02",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng sử dụng thư viện bên thứ ba.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/resolved-components.json",
+          "observation": "790 resolved package records include lockfile registry/integrity metadata; ongoing repository maintenance and trust attestations require external evidence not present in the authorized local snapshot.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/resolved-components.json",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "790 resolved package records include lockfile registry/integrity metadata; ongoing repository maintenance and trust attestations require external evidence not present in the authorized local snapshot."
+      },
+      "rationale": "790 resolved package records include lockfile registry/integrity metadata; ongoing repository maintenance and trust attestations require external evidence not present in the authorized local snapshot."
+    },
+    {
+      "sr_id": "SR-UC-02-A03-04",
+      "sec_id": "SEC-A03-04",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có component bên thứ ba hoặc transitive dependencies.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/.npmrc",
+          "observation": "Lockfiles pin resolved URLs/integrities from expected npm registry; FE registry configuration and Docker npm ci preserve resolution. Inspected both lockfile resolved URL sets and found no client-controlled registry override.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/.npmrc",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Lockfiles pin resolved URLs/integrities from expected npm registry; FE registry configuration and Docker npm ci preserve resolution. Inspected both lockfile resolved URL sets and found no client-controlled registry override."
+    },
+    {
+      "sr_id": "SR-UC-02-A04-01",
+      "sec_id": "SEC-A04-01",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng sử dụng khóa mật mã.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/session-controls.json",
+          "observation": "Policy names lifecycle phases and rotation, but supplies only a high-level NIST reference and external owner. It lacks an inspectable complete key-management procedure/cryptoperiod and issuer coordination evidence; do not infer standard conformance from the name.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/session-controls.json",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "contradiction_found",
+        "observation": "Policy names lifecycle phases and rotation, but supplies only a high-level NIST reference and external owner. It lacks an inspectable complete key-management procedure/cryptoperiod and issuer coordination evidence; do not infer standard conformance from the name."
+      },
+      "rationale": "Policy names lifecycle phases and rotation, but supplies only a high-level NIST reference and external owner. It lacks an inspectable complete key-management procedure/cryptoperiod and issuer coordination evidence; do not infer standard conformance from the name."
+    },
+    {
+      "sr_id": "SR-UC-02-A04-03",
+      "sec_id": "SEC-A04-03",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng dùng hash function cho mục đích mật mã.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "SHA-256 payload/key hashing and HMAC-SHA256 cursor MAC; HS256 JWT verification. No MD5 or other disallowed cryptographic hash in the current feature.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "SHA-256 payload/key hashing and HMAC-SHA256 cursor MAC; HS256 JWT verification. No MD5 or other disallowed cryptographic hash in the current feature."
+    },
+    {
+      "sr_id": "SR-UC-02-A04-05",
+      "sec_id": "SEC-A04-05",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Nginx listens HTTP 8080 and proxies HTTP to backend, while DB config sets no TLS; all-connection encrypted transport is not implemented. Loopback/internal-network restriction is not encryption.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "contradiction_found",
+        "observation": "Nginx listens HTTP 8080 and proxies HTTP to backend, while DB config sets no TLS; all-connection encrypted transport is not implemented. Loopback/internal-network restriction is not encryption."
+      },
+      "rationale": "Nginx listens HTTP 8080 and proxies HTTP to backend, while DB config sets no TLS; all-connection encrypted transport is not implemented. Loopback/internal-network restriction is not encryption."
+    },
+    {
+      "sr_id": "SR-UC-02-A05-01",
+      "sec_id": "SEC-A05-01",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/PreviewPage.tsx",
+          "observation": "Returned displayName and safe messages are React text children; inspected captured binding and joined UI for raw HTML and found none.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/PreviewPage.tsx",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Returned displayName and safe messages are React text children; inspected captured binding and joined UI for raw HTML and found none."
+    },
+    {
+      "sr_id": "SR-UC-02-A05-02",
+      "sec_id": "SEC-A05-02",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng xây dựng hoặc thực thi database query.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Data operations use TypeORM repositories/parameterized QueryBuilder; interpolated SQL identifiers in migration are frozen literals, never request data.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Data operations use TypeORM repositories/parameterized QueryBuilder; interpolated SQL identifiers in migration are frozen literals, never request data."
+    },
+    {
+      "sr_id": "SR-UC-02-A06-01",
+      "sec_id": "SEC-A06-01",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có business rule, limit hoặc validation constraint.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/session-controls.json",
+          "observation": "Name length, conference/stream/stage limits and per-principal/session call limits are explicitly documented for per-caller and aggregate scopes.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/session-controls.json",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Name length, conference/stream/stage limits and per-principal/session call limits are explicitly documented for per-caller and aggregate scopes."
+    },
+    {
+      "sr_id": "SR-UC-02-A06-02",
+      "sec_id": "SEC-A06-02",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có business flow nhiều bước.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/hooks/useSessionJoin.ts",
+          "observation": "Submit requires a completed named preview, snapshots one intent and waits for committed API response; service authenticates and binds same principal/session before atomic dispatch. No additional hidden preview server gate invented.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/hooks/useSessionJoin.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Submit requires a completed named preview, snapshots one intent and waits for committed API response; service authenticates and binds same principal/session before atomic dispatch. No additional hidden preview server gate invented."
+    },
+    {
+      "sr_id": "SR-UC-02-A06-03",
+      "sec_id": "SEC-A06-03",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Có business-logic limit đã được tài liệu hóa.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Name, duplicate membership and capacity enforcement in locked transaction plus persisted checks/conditional uniqueness and capacity routine in migration.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Name, duplicate membership and capacity enforcement in locked transaction plus persisted checks/conditional uniqueness and capacity routine in migration."
+    },
+    {
+      "sr_id": "SR-UC-02-A06-04",
+      "sec_id": "SEC-A06-04",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "SERIALIZABLE transaction covers participant, both preferences, session update, immutable response and receipt; exceptions propagate for rollback with bounded deadlock retries.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "SERIALIZABLE transaction covers participant, both preferences, session update, immutable response and receipt; exceptions propagate for rollback with bounded deadlock retries."
+    },
+    {
+      "sr_id": "SR-UC-02-A06-05",
+      "sec_id": "SEC-A06-05",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Per-principal/session/operation minute buckets constrain join/state and global map capacity is bounded; fails with declared safe 503, not quota-driven writes.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Per-principal/session/operation minute buckets constrain join/state and global map capacity is bounded; fails with declared safe 503, not quota-driven writes."
+    },
+    {
+      "sr_id": "SR-UC-02-A08-01",
+      "sec_id": "SEC-A08-01",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng deserialize dữ liệu từ nguồn không tin cậy.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/join.dto.ts",
+          "observation": "Typed JSON DTO decorators and existing global whitelist/forbidNonWhitelisted validation reject unlisted properties; no unsafe object-type deserializer.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/join.dto.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Typed JSON DTO decorators and existing global whitelist/forbidNonWhitelisted validation reject unlisted properties; no unsafe object-type deserializer."
+    },
+    {
+      "sr_id": "SR-UC-02-A08-03",
+      "sec_id": "SEC-A08-03",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng chấp nhận self-contained token.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "JwtService verifies signature under explicit HS256 and externally configured secret before accepting UUID principal/session claims; expiry is required.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "JwtService verifies signature under explicit HS256 and externally configured secret before accepting UUID principal/session claims; expiry is required."
+    },
+    {
+      "sr_id": "SR-UC-02-A08-04",
+      "sec_id": "SEC-A08-04",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Hash function được dùng cho digital signature, data authentication hoặc data integrity.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "SHA-256 is used for payload integrity and HMAC-SHA256 for cursor integrity with 256-bit outputs.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "SHA-256 is used for payload integrity and HMAC-SHA256 for cursor integrity with 256-bit outputs."
+    },
+    {
+      "sr_id": "SR-UC-02-A08-05",
+      "sec_id": "SEC-A08-05",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: External input có thể populate hoặc update field của object.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Participant/preference writes map enumerated DTO fields explicitly; trusted principal/user/role/version generated by service, never object-spread untrusted body into database entity.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Participant/preference writes map enumerated DTO fields explicitly; trusted principal/user/role/version generated by service, never object-spread untrusted body into database entity."
+    },
+    {
+      "sr_id": "SR-UC-02-A09-01",
+      "sec_id": "SEC-A09-01",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng log dữ liệu có thể nhạy cảm.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "Feature Logger payloads use only static event/outcome/scheme/kind and operation; no credentials, JWTs, names or body fields. Existing TypeORM logging remains false.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Feature Logger payloads use only static event/outcome/scheme/kind and operation; no credentials, JWTs, names or body fields. Existing TypeORM logging remains false."
+    },
+    {
+      "sr_id": "SR-UC-02-A09-02",
+      "sec_id": "SEC-A09-02",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng thực hiện authentication.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "Guard logs accepted and rejected bearer authentication with scheme metadata without token content.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Guard logs accepted and rejected bearer authentication with scheme metadata without token content."
+    },
+    {
+      "sr_id": "SR-UC-02-A09-03",
+      "sec_id": "SEC-A09-03",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có security control và security event đã định nghĩa.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Several defined events are logged in service, but global DTO validation rejections and duplicate/capacity/role constraint rejection paths do not consistently log attempted bypasses. Logging is partial.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "contradiction_found",
+        "observation": "Several defined events are logged in service, but global DTO validation rejections and duplicate/capacity/role constraint rejection paths do not consistently log attempted bypasses. Logging is partial."
+      },
+      "rationale": "Several defined events are logged in service, but global DTO validation rejections and duplicate/capacity/role constraint rejection paths do not consistently log attempted bypasses. Logging is partial."
+    },
+    {
+      "sr_id": "SR-UC-02-A10-01",
+      "sec_id": "SEC-A10-01",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Có thể xảy ra lỗi unexpected hoặc security-sensitive.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Session API failures are normalized to endpoint safe text and centralized error envelope; unexpected exceptions return safe 503 without stack/SQL/token.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Session API failures are normalized to endpoint safe text and centralized error envelope; unexpected exceptions return safe 503 without stack/SQL/token."
+    },
+    {
+      "sr_id": "SR-UC-02-A10-02",
+      "sec_id": "SEC-A10-02",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng phụ thuộc external resource.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/hooks/useSessionJoin.ts",
+          "observation": "Network/service failure preserves preview and exact ambiguous intent, exposes safe recovery; DB errors abort transactions and no synthetic success is returned.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/hooks/useSessionJoin.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Network/service failure preserves preview and exact ambiguous intent, exposes safe recovery; DB errors abort transactions and no synthetic success is returned."
+    },
+    {
+      "sr_id": "SR-UC-02-A10-03",
+      "sec_id": "SEC-A10-03",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có thể gặp exception hoặc security-sensitive failure.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Transaction failure does not commit or return a completion envelope; unknown infrastructure failure is normalized safely by global filter.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Transaction failure does not commit or return a completion envelope; unknown infrastructure failure is normalized safely by global filter."
+    },
+    {
+      "sr_id": "SR-UC-02-A10-04",
+      "sec_id": "SEC-A10-04",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Business operation nhiều bước làm thay đổi trạng thái.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "All join effects and serialized response/receipt use provided transactional manager; no global repository writes escape rollback.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "All join effects and serialized response/receipt use provided transactional manager; no global repository writes escape rollback."
+    },
+    {
+      "sr_id": "SR-UC-02-A10-05",
+      "sec_id": "SEC-A10-05",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "UC-02 protected join/state, shared runtime and approved frozen catalog applicability: Ứng dụng có chức năng time-consuming hoặc resource-demanding.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "observation": "Bounded rate buckets, three transaction attempts, DB capacities and max-50 reaction pages constrain resource-demanding paths; distributed enforcement is not claimed.",
+          "source_revision": "sha256:6bf078b4210504ac6238d16ce7be6669ab8a4f24b09fde40bc0175a2ebd8c129"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/be/src/modules/sessions/sessions.service.ts",
+          "finalsource/compose.yaml"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the cited current-run implementation and related service/config paths; no contradictory source path found for this control. Build/runtime remain pending independently."
+      },
+      "rationale": "Bounded rate buckets, three transaction attempts, DB capacities and max-50 reaction pages constrain resource-demanding paths; distributed enforcement is not claimed."
+    }
+  ]
+}

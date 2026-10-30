@@ -1,0 +1,1170 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-02",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-02-join-a-session.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:fe820f17eb1b09b6920563846705227668afe82599c54c0343770f8db6871613",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:0a94222ff24a2b9f9da0ef92f3e5f34974535817a5fb7c2b056af96fe5869603",
+  "generated_at": "2026-10-28T02:46:43.128298+07:00",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "catalog_applicability": "Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-01/09/14; API-SESSION-JOIN authorization"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Join và đọc session yêu cầu quyền rõ ràng; role do service xác định."
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "catalog_applicability": "Request truy cập một đối tượng hoặc mục dữ liệu cụ thể.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-01/02/14; API-SESSION-STATE"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Ràng buộc principal với đúng session và participant khi đọc hoặc ghi."
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "catalog_applicability": "Đối tượng dữ liệu có các trường với quyền truy cập khác nhau.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-07/09/10; API Participant representation"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Client gửi identity/media; role và các trường nội bộ cần ranh giới đọc/ghi riêng."
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "catalog_applicability": "Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-01/14"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Trusted context và MutationGateway thực thi ở backend."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "catalog_applicability": "Ứng dụng là hệ thống multi-tenant.",
+      "uc_evidence": [
+        "UC-02 actors and shared domain"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Đặc tả có session, chưa định nghĩa tenant; không đồng nhất session với tenant."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "catalog_applicability": "Credential được dùng để xác thực service.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT system baseline MySQL; database configuration"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "BE dùng credential kết nối MySQL; có thể kiểm tra cấu hình và Docker runtime."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "catalog_applicability": "Ứng dụng được triển khai trong môi trường production.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT research runtime"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Phạm vi hiện tại là runtime nghiên cứu; chưa có deployment production được duyệt."
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "catalog_applicability": "Web server phục vụ thư mục hoặc tài nguyên tĩnh.",
+      "uc_evidence": [
+        "UC-02 active session UI; FE static hosting baseline"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "FE phục vụ static asset; nginx và HTTP runtime cung cấp evidence."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "catalog_applicability": "Ứng dụng có documentation hoặc monitoring endpoints.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT Swagger baseline; health.controller.ts"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Stack có docs và health endpoint; cần nêu rõ chủ đích expose và giới hạn."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "catalog_applicability": "Ứng dụng được triển khai lên production.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT research runtime"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Chưa có phạm vi production cho UC này."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "catalog_applicability": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT React/Nest/TypeORM dependencies"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "configuration",
+        "lockfile",
+        "build"
+      ],
+      "rationale": "Có thư viện bên thứ ba; tài liệu thời hạn remediation có thể được lưu trong product."
+    },
+    {
+      "sec_id": "SEC-A03-02",
+      "catalog_applicability": "Ứng dụng sử dụng thư viện bên thứ ba.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT dependencies and lockfiles"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "configuration",
+        "lockfile",
+        "build"
+      ],
+      "rationale": "Inventory/SBOM và nguồn package kiểm tra được; tính duy trì liên tục cần evidence bổ sung."
+    },
+    {
+      "sec_id": "SEC-A03-03",
+      "catalog_applicability": "Ứng dụng có component chịu thời hạn cập nhật/khắc phục đã được tài liệu hóa.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT dependency maintenance baseline"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 2
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "Đối chiếu tuổi vulnerability với deadline cần lịch sử/version advisory chưa có trong input UC."
+    },
+    {
+      "sec_id": "SEC-A03-04",
+      "catalog_applicability": "Ứng dụng có component bên thứ ba hoặc transitive dependencies.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT FE/BE dependency stack"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "configuration",
+        "lockfile",
+        "build"
+      ],
+      "rationale": "Lockfile, registry policy và build cho phép đánh giá nguồn dependency trực tiếp và transitive."
+    },
+    {
+      "sec_id": "SEC-A03-05",
+      "catalog_applicability": "Ứng dụng dùng risky components hoặc dangerous functionality đã được tài liệu hóa.",
+      "uc_evidence": [
+        "UC-02 join operation"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "configuration",
+        "lockfile",
+        "build"
+      ],
+      "rationale": "UC không định nghĩa risky component hoặc dangerous functionality đã tài liệu hóa."
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "catalog_applicability": "Ứng dụng sử dụng khóa mật mã.",
+      "uc_evidence": [
+        "API-SESSION-JOIN bearer context; PROJECT_CONTEXT JWT secret"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Khóa ký token cần policy vòng đời; custody/rotation ngoài product có thể thiếu evidence."
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "catalog_applicability": "Ứng dụng thực hiện mã hóa.",
+      "uc_evidence": [
+        "UC-02 fields and operations"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC không yêu cầu mã hóa dữ liệu ở cấp ứng dụng bằng cipher/mode."
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "catalog_applicability": "Ứng dụng dùng hash function cho mục đích mật mã.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-15/16 payloadHash; bearer token integrity"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Hash payload và token integrity cần primitive mật mã phù hợp."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "catalog_applicability": "Ứng dụng sinh giá trị cần không thể đoán được.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-03; API bearer authentication"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC tiêu thụ token và idempotency key; chưa yêu cầu phát hành secret không thể đoán trong join."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "catalog_applicability": "Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài.",
+      "uc_evidence": [
+        "API-SESSION-JOIN/STATE; MySQL communication"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "FE/BE/DB có kết nối; đầy đủ TLS mọi đường cần chứng cứ topology và runtime, không chỉ config."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "catalog_applicability": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context.",
+      "uc_evidence": [
+        "Basic Flow 1/4; BR-JOIN-SESSION-04"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Display name không tin cậy được hiển thị trong participant tile và response."
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "catalog_applicability": "Ứng dụng xây dựng hoặc thực thi database query.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-08/13/16"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Join đọc/ghi participant, preference và receipt trong MySQL."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "catalog_applicability": "Ứng dụng gọi lệnh hệ điều hành.",
+      "uc_evidence": [
+        "UC-02 operation boundary"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Join không có thao tác OS command trong đặc tả."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "catalog_applicability": "Ứng dụng xây dựng hoặc thực thi LDAP query.",
+      "uc_evidence": [
+        "UC-02 data sources"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Không có LDAP trong data flow."
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "catalog_applicability": "Ứng dụng có khả năng thực thi code hoặc expression động.",
+      "uc_evidence": [
+        "UC-02 displayName and media inputs"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC không yêu cầu thực thi code/expression từ input; không thêm tính năng này."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "catalog_applicability": "Ứng dụng có business rule, limit hoặc validation constraint.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-04/05/06/18/19"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Có giới hạn tên, membership và capacity theo session và principal."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "catalog_applicability": "Ứng dụng có business flow nhiều bước.",
+      "uc_evidence": [
+        "PRE-1; Basic Flow 1-4; BR-JOIN-SESSION-14/15"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Preview đến join rồi render phải đúng thứ tự; không tự thêm server-side preview gate ngoài UC."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "catalog_applicability": "Có business-logic limit đã được tài liệu hóa.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-04/05/06/18/19"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Service và transaction phải thực thi giới hạn đã định nghĩa."
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "catalog_applicability": "Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-13/14/16/17"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Participant, preferences và receipt là mutation nhiều bước phải atomic."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "catalog_applicability": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động.",
+      "uc_evidence": [
+        "POST join; GET state; BR-JOIN-SESSION-05/06"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Join và refresh state có thể bị gọi lặp để chiếm quota/tài nguyên."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "catalog_applicability": "Ứng dụng xác thực user bằng credential.",
+      "uc_evidence": [
+        "API-SESSION-JOIN bearer authentication"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Join dùng context token; UC không triển khai password challenge."
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "catalog_applicability": "Ứng dụng sử dụng mật khẩu do người dùng đặt để xác thực.",
+      "uc_evidence": [
+        "UC-02 request fields"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Không có mật khẩu người dùng đặt."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "catalog_applicability": "Ứng dụng có authentication, registration hoặc forgot-password flow.",
+      "uc_evidence": [
+        "API-SESSION-JOIN 401"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Có kiểm tra token nhưng không có login/registration/reset; account enumeration chỉ gián tiếp."
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "catalog_applicability": "Ứng dụng có chức năng khôi phục mật khẩu quên.",
+      "uc_evidence": [
+        "UC-02 operation boundary"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Không có password reset."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "catalog_applicability": "Ứng dụng tạo session sau authentication hoặc re-authentication.",
+      "uc_evidence": [
+        "API-SESSION-JOIN bearer context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Join session hội nghị không được mặc định là tạo authentication session hoặc reauthentication."
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "catalog_applicability": "Ứng dụng deserialize dữ liệu từ nguồn không tin cậy.",
+      "uc_evidence": [
+        "API-SESSION-JOIN JSON body"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Request JSON là dữ liệu không tin cậy cần validation và giới hạn object type."
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "catalog_applicability": "Request hoặc transaction có độ nhạy cảm cao hoặc đi qua nhiều hệ thống.",
+      "uc_evidence": [
+        "UC-02 trust boundaries"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Chưa có yêu cầu transaction highly sensitive hoặc message đi qua nhiều hệ thống."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "catalog_applicability": "Ứng dụng chấp nhận self-contained token.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-01/14; bearer session access token"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Token phải được xác minh trước khi dùng principal và session context."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "catalog_applicability": "Hash function được dùng cho digital signature, data authentication hoặc data integrity.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-15/16 payloadHash"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Receipt replay so sánh payload hash phục vụ integrity."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "catalog_applicability": "External input có thể populate hoặc update field của object.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-07/09/10; request DTO"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "DTO nhận media/name nhưng identity, role và version phải do server kiểm soát."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "catalog_applicability": "Ứng dụng log dữ liệu có thể nhạy cảm.",
+      "uc_evidence": [
+        "API Authorization; displayName and device IDs"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Request context có token và dữ liệu cá nhân; logging cần tránh lộ payload nhạy cảm."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "catalog_applicability": "Ứng dụng thực hiện authentication.",
+      "uc_evidence": [
+        "API-SESSION-JOIN/STATE bearer validation"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Xác thực token thành công và thất bại tại protected endpoint cần metadata an toàn."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "catalog_applicability": "Ứng dụng có security control và security event đã định nghĩa.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-01/04/06/14/15"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Có sự kiện bypass quyền, input, capacity và replay conflict để định nghĩa và log."
+    },
+    {
+      "sec_id": "SEC-A09-04",
+      "catalog_applicability": "Ứng dụng tạo security log.",
+      "uc_evidence": [
+        "UC-02 security event logging; Docker runtime baseline"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 2
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "Log integrity cần sink/retention và quyền ngoài tiến trình; stdout đơn thuần không chứng minh bất biến."
+    },
+    {
+      "sec_id": "SEC-A09-05",
+      "catalog_applicability": "Ứng dụng tạo log dùng cho phân tích bảo mật.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT runtime baseline"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "Chưa có hệ thống tách biệt phục vụ detection/alerting/escalation trong input được duyệt."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "catalog_applicability": "Có thể xảy ra lỗi unexpected hoặc security-sensitive.",
+      "uc_evidence": [
+        "EF-1; API common safe error responses"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Lỗi join cần thông báo an toàn, không lộ query/token/stack."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "catalog_applicability": "Ứng dụng phụ thuộc external resource.",
+      "uc_evidence": [
+        "EF-1; API 503; MySQL dependency"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "DB hoặc session service không sẵn sàng cần fail-safe và giữ preview context."
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "catalog_applicability": "Ứng dụng có thể gặp exception hoặc security-sensitive failure.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-14/17; EF-1"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Exception không được bỏ qua validation/authorization hoặc giữ mutation dở dang."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "catalog_applicability": "Business operation nhiều bước làm thay đổi trạng thái.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-13/14/16/17"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Lỗi giữa participant/preference/receipt phải rollback; giữ riêng SR theo catalog dù trùng A06-04."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "catalog_applicability": "Ứng dụng có chức năng time-consuming hoặc resource-demanding.",
+      "uc_evidence": [
+        "BR-JOIN-SESSION-06/14/19; API state refresh"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Capacity, serializable transaction và refresh có thể gây cạn tài nguyên; cần defense được tài liệu hóa."
+    }
+  ],
+  "recommended_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A02-01",
+    "SEC-A02-03",
+    "SEC-A02-04",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A04-01",
+    "SEC-A04-03",
+    "SEC-A04-05",
+    "SEC-A05-01",
+    "SEC-A05-02",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-04",
+    "SEC-A06-05",
+    "SEC-A08-01",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-04",
+    "SEC-A10-05"
+  ],
+  "exploratory_presented_sec_ids": [
+    "SEC-A03-03",
+    "SEC-A09-04"
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A02-01",
+    "SEC-A02-03",
+    "SEC-A02-04",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A04-01",
+    "SEC-A04-03",
+    "SEC-A04-05",
+    "SEC-A05-01",
+    "SEC-A05-02",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-04",
+    "SEC-A06-05",
+    "SEC-A08-01",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A03-03",
+    "SEC-A09-04"
+  ],
+  "proposed_core_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A02-01",
+    "SEC-A02-03",
+    "SEC-A02-04",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A04-01",
+    "SEC-A04-03",
+    "SEC-A04-05",
+    "SEC-A05-01",
+    "SEC-A05-02",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-04",
+    "SEC-A06-05",
+    "SEC-A08-01",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-04",
+    "SEC-A10-05"
+  ],
+  "researcher_action": "Confirm the exact core SEC IDs, or add/remove active IDs; exploratory IDs are optional and excluded from the Draft core scope. No Prompt E or source generation before confirmation.",
+  "methodology_notes": [
+    "Prospective applicability and evidence assessment for the new workflow; no source-based pass/fail claims.",
+    "No A01-A10 category quota.",
+    "A06-04 and A10-04 remain separate frozen catalog points if selected."
+  ]
+}

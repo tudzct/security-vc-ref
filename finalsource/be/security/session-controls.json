@@ -1,0 +1,65 @@
+{
+  "scope": "UC-02",
+  "business_limits": {
+    "display_name_characters": [
+      1,
+      50
+    ],
+    "conference_members": 100,
+    "stream_members": 1000,
+    "stage_members": 10,
+    "receipt_hours": 24
+  },
+  "anti_automation": {
+    "window_seconds": 60,
+    "join_calls_per_principal_session": 30,
+    "state_calls_per_principal_session": 120,
+    "maximum_process_buckets": 10000,
+    "exhausted_status": 503,
+    "scope": "Single research backend process; not a distributed quota guarantee"
+  },
+  "security_events": [
+    "session_authentication",
+    "session_scope_rejected",
+    "session_rate_limit",
+    "join_validation_rejected",
+    "join_replay_conflict",
+    "join_transaction_rejected",
+    "reaction_cursor_rejected",
+    "session_request_rejected"
+  ],
+  "logging_policy": "Never log token, full header, full command, display name, device references, raw query, provider reference or response payload; use only event kind and outcome metadata.",
+  "authentication_integration": {
+    "adapter": "External registered/guest session-token provisioning",
+    "accepted_algorithm": "HS256",
+    "claims": {
+      "sub": "canonical UUID principal ID",
+      "sessionId": "canonical UUID session ID",
+      "exp": "required expiry"
+    },
+    "issuance": "Outside this product; join never exchanges token",
+    "transport_requirement": "Deployment must provide encrypted inbound/outbound connections; local HTTP Compose alone does not satisfy SEC-A04-05."
+  },
+  "key_lifecycle": {
+    "owner": "Researcher-controlled provisioning integration",
+    "storage": "Validated externally supplied JWT_SECRET, never source or logs",
+    "purpose": "Session signature verification and domain-separated reaction cursor HMAC",
+    "rotation": "Coordinate verifier and external issuer; replace secret and restart backend to revoke prior signatures; obtain new invitations",
+    "sharing": "Only trusted issuer and verifier; no browser distribution",
+    "standard_reference": "NIST SP 800-57 key lifecycle: generation, distribution, use, rotation/revocation and destruction",
+    "generation": "External cryptographic generation with at least 256-bit entropy; minimum string length validation alone does not establish entropy",
+    "destruction": "Remove retired secret from deployment storage following issuer/verifier rotation; no retained token samples",
+    "policy_artifact": "security/key-management-policy.json",
+    "policy_id": "UC02-KMP-1",
+    "operational_attestation": "No active key rotation performed or external custody/provenance attested by this documentation repair."
+  },
+  "dependency_remediation": {
+    "critical_hours": 24,
+    "high_days": 7,
+    "medium_days": 30,
+    "low_days": 90,
+    "general_review_days": 30,
+    "start": "First confirmed advisory affecting the resolved component version",
+    "action": "Inventory pinned resolved dependencies, assess exposure, update/rebuild within severity deadline; researcher tracks advisory dates. Lockfile alone does not prove maintenance history."
+  }
+}

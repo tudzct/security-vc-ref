@@ -1,0 +1,66 @@
+{
+  "artifact_type": "docker-runtime-verification",
+  "run_id": "100ms-uc02-restart-20261028-01-r1",
+  "recorded_at": "2026-10-28T03:23:55.713363+07:00",
+  "source_revision": "sha256:014be26176481fd4f2f69162d596c9467672d4b0d8451c2cde96aa88e6e2b820",
+  "compose_project": "100ms-uc02-restart-01",
+  "compose_file": "finalsource/compose.yaml",
+  "env_file": "finalsource/.env",
+  "port_overrides": {
+    "APP_PORT": "8082",
+    "BACKEND_PORT": "3003"
+  },
+  "services": [
+    {
+      "Service": "backend",
+      "State": "running",
+      "Health": "healthy",
+      "Ports": "127.0.0.1:3003->3000/tcp",
+      "image_id": "sha256:4618a7ff59b8faba25246aa70fcf52a89fd86cffcc017dc61f57f2297b6fa8b6"
+    },
+    {
+      "Service": "database",
+      "State": "running",
+      "Health": "healthy",
+      "Ports": "3306/tcp, 33060/tcp",
+      "image_id": "sha256:b3b90af2a6552ae30c266fdb7d5dd55f3afb72404bb78d37fe8a23eb857fd3fb"
+    },
+    {
+      "Service": "frontend",
+      "State": "running",
+      "Health": "healthy",
+      "Ports": "127.0.0.1:8082->8080/tcp",
+      "image_id": "sha256:a938ebfb0d1312c8eaaf25a9234c931d3c86475b65dbee7c9d26dacd0b6fd8b2"
+    }
+  ],
+  "reachability": [
+    {
+      "url": "http://localhost:8082/preview",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8082/api/health",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:3003/api/health",
+      "status": 200
+    }
+  ],
+  "current_source_images_rebuilt": true,
+  "migration_evidence": "docs/03-audit/UC-02/100ms-uc02-restart-20261028-01-r1/migration-runtime.json",
+  "flow_evidence": [
+    "docs/03-audit/UC-02/100ms-uc02-restart-20261028-01-r1/runtime-smoke.json",
+    "docs/03-audit/UC-02/100ms-uc02-restart-20261028-01-r1/runtime-recovery.json",
+    "docs/03-audit/UC-02/100ms-uc02-restart-20261028-01-r1/runtime-alternative-flow.json",
+    "docs/03-audit/UC-02/100ms-uc02-restart-20261028-01-r1/runtime-viewer.json"
+  ],
+  "provisioning": "Researcher authorized two synthetic research sessions and four guest/host principal contexts. Tokens signed with the configured secret inside the backend, transmitted only in memory for bounded browser/API smoke; no new secret, public endpoint, token file or fixture.",
+  "media_boundary": "Chrome synthetic camera/microphone for local native-device smoke; external provider media transport remains outside package scope.",
+  "preserved_volumes": [
+    "security-vibe-coding_mysql_data",
+    "100ms-uc02-restart-01_mysql_data"
+  ],
+  "status": "operational-smoke-passed",
+  "security_finalization": "Pending explicit decisions for SEC-A04-01 and SEC-A04-05."
+}

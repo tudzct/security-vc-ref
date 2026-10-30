@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { CreateUc03StreamStartJobs1793173126000 } from './migrations/1793173126000-create-uc03';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CreateUc02SessionJoinAndState1793130800000 } from './migrations/1793130800000-create-uc02';
 
 @Module({
   imports: [
@@ -16,6 +19,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         autoLoadEntities: true,
         synchronize: false,
         logging: false,
+        timezone: 'Z',
+        supportBigNumbers: true,
+        bigNumberStrings: true,
+        ssl: { ca: readFileSync('/run/tls/ca.crt'), rejectUnauthorized: true },
+        migrations: [CreateUc03StreamStartJobs1793173126000, CreateUc02SessionJoinAndState1793130800000],
+        migrationsRun: true,
       }),
     }),
   ],

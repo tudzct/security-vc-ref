@@ -1,0 +1,55 @@
+{
+  "artifact_type": "security-finalization-decision",
+  "status": "Blocked",
+  "uc_id": "UC-02",
+  "run_id": "100ms-uc02-restart-20261028-01-r1",
+  "created_at": "2026-10-28T03:23:55.713363+07:00",
+  "source_revision": "sha256:f40264f10aa9a555000fa5ffdb9fcdb1643f5f160189067ab5836056c8bb8f34",
+  "current_result": {
+    "total": 32,
+    "met": 30,
+    "unmet": 1,
+    "not_evaluable": 1
+  },
+  "required_decisions": [
+    {
+      "sec_id": "SEC-A04-05",
+      "sr_id": "SR-UC-02-A04-05",
+      "current_status": "unmet",
+      "evidence": [
+        "finalsource/compose.yaml",
+        "finalsource/fe/nginx.conf",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "observation": "HTTP on loopback ingress and internal proxy; database TLS not configured. Network isolation does not satisfy encrypted transport.",
+      "proposed_local_run_acceptance": "Accept this documented unmet control only for isolated local research inspection, loopback published ports and synthetic research data; retain unmet scoring and make no production/TLS-readiness claim.",
+      "remediation_option": "Researcher authorizes and supplies an inspectable certificate/trust/issuer arrangement for browser->proxy, proxy->backend, backend->MySQL and other relevant connections, then approves its deployment effects."
+    }
+  ],
+  "selection_boundary": "Exact 32 frozen SEC IDs and first-pass results remain unchanged under either decision. No risk acceptance is inferred from prior prompt/schema/runtime approvals.",
+  "next_action": "Researcher chooses an experiment-protocol-compliant continuation and certificate/CA trust arrangement for a dedicated TLS change; do not reset/relabel the existing repair counter. Existing run remains non-terminal with SEC-A04-05 unmet.",
+  "resolved_controls": [
+    {
+      "sec_id": "SEC-A04-01",
+      "sr_id": "SR-UC-02-A04-01",
+      "current_status": "met",
+      "evidence": "finalsource/be/security/session-controls.json",
+      "observation": "High-level lifecycle notes exist; a complete approved cryptoperiod/rotation/custody procedure and issuer/verifier coordination remain unresolved.",
+      "proposed_local_run_acceptance": "Accept this documented unmet control only for this isolated local research run; retain unmet scoring and never claim NIST key-management conformance.",
+      "remediation_option": "Researcher supplies/approves the concrete key lifecycle, cryptoperiod and external issuer/verifier procedure before any policy change.",
+      "resolution": "Documented policy remediated by repair-010; no operational key attestation or live key change.",
+      "resolution_artifact": "finalsource/be/security/key-management-policy.json"
+    }
+  ],
+  "updated_at": "2026-10-28T03:34:56.488913+07:00",
+  "repair_bound": {
+    "maximum": 10,
+    "used": 10,
+    "reached": true,
+    "remaining_unmet_sec_ids": [
+      "SEC-A04-05"
+    ],
+    "no_additional_repair_started": true
+  },
+  "tls_readiness_artifact": "docs/02-construction/implementation/UC-02/tls-remediation-readiness.json"
+}

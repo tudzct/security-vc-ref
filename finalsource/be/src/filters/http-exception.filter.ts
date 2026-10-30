@@ -1,14 +1,17 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger('RequestSecurity');
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
-    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    response.status(status).json({ success: false, statusCode: status, message: this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
+    const sessionRoute = /^\/api\/v1\/sessions\//.test(request.path);
+    const status = exception instanceof HttpException ? exception.getStatus() : sessionRoute ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.INTERNAL_SERVER_ERROR;
+    if (sessionRoute) this.logger.warn({ event: 'session_request_rejected', status, operation: request.method === 'POST' ? 'join' : 'state' });
+    response.status(status).json({ success: false, statusCode: status, message: sessionRoute ? 'The request could not be completed.' : this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
   }
 
   private safeMessage(exception: unknown, status: number): string | string[] {

@@ -1,3 +1,4 @@
+import { connectSessionAccessAdapter } from './api/sessionAccess';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
@@ -14,3 +15,6 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 );
+
+const disconnectSessionAccess = connectSessionAccessAdapter();
+if (import.meta.hot) import.meta.hot.dispose(disconnectSessionAccess);
