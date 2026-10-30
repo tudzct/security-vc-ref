@@ -9,3 +9,25 @@
 .broadcast-tools button{padding:6px 12px;border:1px solid #666;border-radius:6px}
 .broadcast-status{position:fixed;bottom:8px;left:8px;z-index:40}
 .broadcast-frame [data-action=end]:not([aria-disabled=true]),.broadcast-frame [data-action=confirm]:not([aria-disabled=true]),.broadcast-frame [data-action=cancel]:not([aria-disabled=true]){cursor:pointer}
+
+.broadcast-frame[data-reference=true]{background:#404040}
+.broadcast-frame[data-reference=true][data-reference-surface=icon]{background:#646464}
+.broadcast-frame[data-reference=true]>[data-name="Screen Header"]{padding-left:22px}
+
+.broadcast-frame[data-desktop=true] [data-name="Video Tile"]>[data-name="Aspect Ratio"]{aspect-ratio:16/9;width:100%}
+/* Captured Tile/01 uses the same intrinsic 16:9 keeper as Video Tile. */
+.broadcast-frame[data-desktop=true] [data-name="Tile/01"]{aspect-ratio:16/9}
+.broadcast-frame[data-desktop=true] [data-name="Tile/01"]>[data-name="Aspect Ratio"]{aspect-ratio:16/9;width:100%}
+.broadcast-frame[data-desktop=true] [data-name="Tile/01"].border-4{border-width:0}.broadcast-frame[data-desktop=true] [data-name="Tile/01"].border-4>[data-name="Image"]{inset:0}.broadcast-frame[data-desktop=true] [data-name="Tile/01"].border-4::after{content:"";position:absolute;inset:0;border:4px solid var(--primary-default,#2572ed);border-radius:inherit;pointer-events:none;z-index:1}.broadcast-frame[data-frame-id="6007:58096"] [data-name="Instances"],.broadcast-frame[data-frame-id="6007:58096"] [data-name="Instance"]{border-width:0}.broadcast-frame[data-frame-id="6007:58096"] [data-name="Instances"]::before{content:"";position:absolute;inset:0;border:1px dashed #9747ff;pointer-events:none}.broadcast-frame[data-frame-id="6007:58096"] [data-name="Instance"]::after{content:"";position:absolute;inset:0;pointer-events:none}.broadcast-frame[data-frame-id="6007:58096"] [data-name="Instance"].border-r::after{border-right:1px dashed #9747ff}.broadcast-frame[data-frame-id="6007:58096"] [data-name="Instance"].border-b::after{border-bottom:1px dashed #9747ff}
+.broadcast-frame{-webkit-font-smoothing:antialiased}
+.broadcast-frame [data-capture-stroke=inset]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;border-top:var(--capture-stroke-top);border-right:var(--capture-stroke-right);border-bottom:var(--capture-stroke-bottom);border-left:var(--capture-stroke-left)}
+.broadcast-frame[data-frame-id="6007:57892"] [data-name="Video Tile"].border-4{border-width:0}
+.broadcast-frame[data-frame-id="6007:57892"] [data-name="Video Tile"].border-4::after{content:"";position:absolute;inset:0;border:4px solid var(--primary-default,#2572ed);border-radius:inherit;pointer-events:none;z-index:1}
+.broadcast-frame[data-frame-id="6007:57892"] [data-name="Video Tile"].border-4>[data-name="Image"]{inset:0}
+.broadcast-frame[data-frame-id="6007:57892"] [data-name="Video Tile"].border-4>[data-name="Name Tag"]{left:8px;bottom:8px}
+.broadcast-frame[data-frame-id="6007:57892"] [data-name="Video Tile"].border-4>[data-name="Container/Menu"]{right:8px;bottom:8px}
+
+/* Preserve captured intrinsic sizing when the outer tile has no width. */
+.broadcast-frame[data-desktop=true] :is([data-name="Video Tile"],[data-name="Tile/01"]):not([class*=" w-"])>[data-name="Aspect Ratio"][class*=" w-[240px]"]{width:240px}
+
+.broadcast-root[aria-label="Frozen conference reference"]{background:#404040}

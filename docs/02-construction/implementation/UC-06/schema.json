@@ -1,0 +1,41 @@
+{
+  "artifact_type": "schema-impact-assessment",
+  "uc_id": "UC-06",
+  "status": "NoChangeRequired",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-06-request-stage-access.md",
+  "inspected_entities": [
+    "finalsource/be/src/modules/sessions/session.entities.ts"
+  ],
+  "inspected_migrations": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "existing_approved_schema_references": [
+    "docs/02-construction/implementation/UC-02/schema.json"
+  ],
+  "read_tables": [
+    "principals",
+    "participants",
+    "sessions",
+    "live_streams",
+    "stage_requests",
+    "idempotency_records",
+    "mutation_responses"
+  ],
+  "write_tables": [
+    "stage_requests",
+    "sessions",
+    "idempotency_records",
+    "mutation_responses"
+  ],
+  "schema_changes": [],
+  "migration_required": false,
+  "domain_writes": true,
+  "rationale": "Existing approved UC-02 physical mapping already includes StageRequests, same-session participant foreign keys, positive version check, pending-only unique expression index and MutationGateway journal/response storage. UC-06 writes existing columns only. Serializing on the session row and conditional version checks implement the immutable mutation behavior without changing table/column/index/retention/cascade contracts.",
+  "runtime_verification": {
+    "tls_verified": true,
+    "required_tables_present": true,
+    "pending_unique_index_present": true
+  },
+  "approval_required": false,
+  "recorded_at": "2026-10-28T19:44:51.940864+07:00"
+}

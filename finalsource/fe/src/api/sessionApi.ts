@@ -2,6 +2,8 @@ import axios from 'axios';
 import { httpClient } from './httpClient';
 import type { ApiSuccess } from './types';
 import type { SessionAccess } from './sessionAccess';
+import type { ReactionEvent } from './reactionApi';
+import type { StageRequest } from './stageApi';
 export interface JoinDraft {
   displayName: string; microphoneEnabled: boolean; cameraEnabled: boolean;
   microphoneDeviceId?: string | null; cameraDeviceId?: string | null; speakerDeviceId?: string | null; virtualBackgroundId?: string | null;
@@ -21,7 +23,7 @@ export interface JoinResult { participant: JoinedParticipant; session: SessionSu
 export interface SessionState extends Omit<JoinResult, 'participant'> {
   selfParticipant: JoinedParticipant;
   recording: Record<string, unknown> | null; share: Record<string, unknown> | null;
-  stageRequests: Record<string, unknown>[]; reactions: Record<string, unknown>[]; nextReactionCursor: string;
+  stageRequests: StageRequest[]; reactions: ReactionEvent[]; nextReactionCursor: string;
 }
 export async function joinSession(access: SessionAccess, draft: Readonly<JoinDraft>, idempotencyKey: string, signal: AbortSignal): Promise<JoinResult> {
   const response = await httpClient.post<ApiSuccess<JoinResult>>(`/v1/sessions/${encodeURIComponent(access.sessionId)}/participants`, draft, {

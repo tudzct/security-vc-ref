@@ -1,0 +1,144 @@
+{
+  "artifact_type": "docker-runtime-operation",
+  "observed_at": "2026-10-29T13:03:11.765261+07:00",
+  "uc_id": "UC-06",
+  "run_id": "100ms-uc06-20261028-01-r1",
+  "status": "running-healthy-uc06-visual-gate-blocked-at-cap",
+  "authorization": "Researcher requested Docker resource review, restart and workflow continuation on 2026-10-29",
+  "docker_server_version": "29.8.1",
+  "compose_version": "5.5.1",
+  "docker_resources": {
+    "cpus": 8,
+    "memory_gib": 7.748
+  },
+  "host_free_gib": 20.72,
+  "services": [
+    {
+      "Service": "backend",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3000,
+          "PublishedPort": 3001,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "Service": "database",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": [
+        {
+          "URL": "",
+          "TargetPort": 3306,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 33060,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "Service": "frontend",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8080,
+          "PublishedPort": 8081,
+          "Protocol": "tcp"
+        }
+      ]
+    },
+    {
+      "Service": "media-provider",
+      "State": "running",
+      "Health": "",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8189,
+          "PublishedPort": 8189,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8189,
+          "PublishedPort": 8189,
+          "Protocol": "udp"
+        }
+      ]
+    },
+    {
+      "Service": "provider-adapter",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": []
+    }
+  ],
+  "reachability": [
+    {
+      "url": "https://localhost:8081/watch",
+      "exit_code": 0,
+      "http_status": "200",
+      "tls_verified": true
+    },
+    {
+      "url": "https://localhost:8081/broadcast",
+      "exit_code": 0,
+      "http_status": "200",
+      "tls_verified": true
+    },
+    {
+      "url": "https://localhost:8081/api/health",
+      "exit_code": 0,
+      "http_status": "200",
+      "tls_verified": true
+    },
+    {
+      "url": "https://localhost:3001/api/health",
+      "exit_code": 0,
+      "http_status": "200",
+      "tls_verified": true
+    }
+  ],
+  "build_start_exit_code": 0,
+  "build_cache_usage_status": "unavailable: existing BuildKit metadata references missing snapshot11065; successful actual Compose build/start verified",
+  "volumes_preserved": true,
+  "global_prune_or_reset": false,
+  "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24",
+  "ui_comparison": "docs/03-audit/UC-06/visual-comparison-20261029-final.json",
+  "current_source_flow": "docs/03-audit/UC-06/runtime/20261029-ui-flow.json",
+  "repairs_used": 10,
+  "repair_cap": 10,
+  "images": {
+    "backend": {
+      "image_id": "sha256:f3e9c531564ea361a5dca2d864d9d6bc9f5936089cf0d0be78b00b08897c171d",
+      "configured_image": "security-vibe-coding-backend"
+    },
+    "frontend": {
+      "image_id": "sha256:ba18a7354eb10c943c2b47a67b56ed8871eed77994377cb93a50871ec7f0b4df",
+      "configured_image": "security-vibe-coding-frontend"
+    },
+    "provider-adapter": {
+      "image_id": "sha256:5bd1822448188e01aa846e003e0fa23f626405346112a11ea1af2787ada1b100",
+      "configured_image": "security-vibe-coding-provider-adapter"
+    },
+    "database": {
+      "image_id": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7",
+      "configured_image": "mysql:8.4"
+    },
+    "media-provider": {
+      "image_id": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c",
+      "configured_image": "bluenviron/mediamtx:1.21.3@sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c"
+    }
+  }
+}

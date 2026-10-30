@@ -1,0 +1,39 @@
+{
+  "artifact_type": "docker-incident",
+  "fingerprint": "uc06-docker-api500-stopping",
+  "recorded_at": "2026-10-28T20:28:10.838198+07:00",
+  "uc_id": "UC-06",
+  "run_id": "100ms-uc06-20261028-01-r1",
+  "status": "resolved",
+  "layer": "host-docker-desktop-daemon",
+  "observations": [
+    "Frontend build for repair-006 exited1; no current-source image completion.",
+    "Docker container invocation returned500 Internal Server Error for /_ping; image listing also returned500.",
+    "Docker Desktop status transitioned stopping to stopped while start reported already running.",
+    "Host free disk had dropped to383MiB during image rebuilds, later1.6GiB; no causation assumed."
+  ],
+  "actions": [
+    "Read-only daemon/Desktop checks",
+    "Attempted removal only of two known current-run obsolete image IDs; both reported absent, no image removed",
+    "Requested Docker Desktop restart through CLI; no volume reset or global prune"
+  ],
+  "prior_related_incident": "docs/03-audit/docker-deployment/incidents/buildkit-missing-snapshot-cache-index.json",
+  "source_status": "repair-006 correction exists; runtime verification pending recovery",
+  "updated_at": "2026-10-28T20:56:36.255801+07:00",
+  "recovery_result": "Restart request remained pending; independent Desktop status and Docker info each timed out at10seconds. No global reset/prune/volume deletion performed.",
+  "resumed_recovery": {
+    "authorization": "Researcher explicitly requested cache cleanup, Docker restart and workflow continuation; retain10-repair cap",
+    "actions": [
+      "Graceful termination of stuck Docker backend/Desktop; backend did not exit on TERM",
+      "Force-terminated only stuck Docker backend PID69022, then started Desktop through official CLI",
+      "Removed33 verified current-repository pre-UC06 build history records and3 disposable bytecode directories",
+      "Rebuilt repair006 frontend from unchanged current source; lint passed"
+    ],
+    "docker_server_version": "29.8.1",
+    "root_cause_assessment": "Low free disk was observed during failure; stale unresponsive Desktop backend and missing BuildKit snapshot metadata were also directly observed. Disk exhaustion as sole cause is not proven.",
+    "cleanup": "docs/03-audit/docker-deployment/operations/uc06-cache-cleanup-20261028.json",
+    "free_gib_current": 3.46,
+    "no_volume_deletion": true,
+    "no_global_prune": true
+  }
+}

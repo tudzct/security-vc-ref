@@ -19,29 +19,29 @@ export default function Snapshot94() {
             <div className="content-stretch flex flex-[1_0_0] items-center min-w-px relative" data-node-id="I6012:90649;6012:265905" data-name="Unit">
               <div className="content-stretch flex items-center relative shrink-0" data-node-id="I6012:90649;6012:265906" data-name="Logo / Generic">
                 <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="I6012:90649;6012:265906;6012:265665">
-                  <div className="bg-[var(--primary-bright,#538dff)] col-1 h-[32px] ml-[14.44px] mt-0 relative row-1 w-[3.122px]" data-node-id="I6012:90649;6012:265906;6012:265688" />
-                  <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6012:90649;6012:265906;6012:265689">
-                    <div className="flex-none rotate-30">
+                  <div className="bg-[var(--primary-bright,#538dff)] col-start-1 h-[32px] ml-[14.44px] mt-0 relative row-start-1 w-[3.122px]" data-node-id="I6012:90649;6012:265906;6012:265688" />
+                  <div className="col-start-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-start-1 w-[18.704px]" data-node-id="I6012:90649;6012:265906;6012:265689">
+                    <div className="flex-none rotate-[30deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-1 w-[32px]" data-node-id="I6012:90649;6012:265906;6012:265690">
+                  <div className="col-start-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-start-1 w-[32px]" data-node-id="I6012:90649;6012:265906;6012:265690">
                     <div className="flex-none rotate-90">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6012:90649;6012:265906;6012:265691">
-                    <div className="flex-none rotate-120">
+                  <div className="col-start-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-start-1 w-[29.274px]" data-node-id="I6012:90649;6012:265906;6012:265691">
+                    <div className="flex-none rotate-[120deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6012:90649;6012:265906;6012:265692">
-                    <div className="flex-none rotate-150">
+                  <div className="col-start-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-start-1 w-[18.704px]" data-node-id="I6012:90649;6012:265906;6012:265692">
+                    <div className="flex-none rotate-[150deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6012:90649;6012:265906;6012:265693">
-                    <div className="flex-none rotate-60">
+                  <div className="col-start-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-start-1 w-[29.274px]" data-node-id="I6012:90649;6012:265906;6012:265693">
+                    <div className="flex-none rotate-[60deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
@@ -78,7 +78,7 @@ export default function Snapshot94() {
               </div>
             </div>
             <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90650;6016:2948568;6012:265716" data-name="Action Button/Mobile">
-              <div className="bg-[var(--surface-brighter,#2e3038)] border border-[var(--surface-brighter,#2e3038)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90650;6016:2948568;6012:265716;6012:268424" data-name="Icon Button">
+              <div className="bg-[var(--surface-brighter,#2e3038)] border-0 border-[var(--surface-brighter,#2e3038)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--surface-brighter,#2e3038)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90650;6016:2948568;6012:265716;6012:268424" data-name="Icon Button">
                 <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90650;6016:2948568;6012:265716;6012:268425" data-name="Icon">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon3} />
                 </div>

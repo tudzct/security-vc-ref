@@ -23,29 +23,29 @@ export default function Snapshot66() {
         <div className="content-stretch flex gap-[var(--spacing-5,24px)] items-center relative shrink-0" data-node-id="I6007:87447;6012:265529" data-name="Left Controls">
           <div className="content-stretch flex items-center relative shrink-0" data-node-id="I6007:87447;6012:265530" data-name="Logo / Generic">
             <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="I6007:87447;6012:265530;6012:265665">
-              <div className="bg-[var(--primary-bright,#538dff)] col-1 h-[32px] ml-[14.44px] mt-0 relative row-1 w-[3.122px]" data-node-id="I6007:87447;6012:265530;6012:265688" />
-              <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6007:87447;6012:265530;6012:265689">
-                <div className="flex-none rotate-30">
+              <div className="bg-[var(--primary-bright,#538dff)] col-start-1 h-[32px] ml-[14.44px] mt-0 relative row-start-1 w-[3.122px]" data-node-id="I6007:87447;6012:265530;6012:265688" />
+              <div className="col-start-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-start-1 w-[18.704px]" data-node-id="I6007:87447;6012:265530;6012:265689">
+                <div className="flex-none rotate-[30deg]">
                   <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                 </div>
               </div>
-              <div className="col-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-1 w-[32px]" data-node-id="I6007:87447;6012:265530;6012:265690">
+              <div className="col-start-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-start-1 w-[32px]" data-node-id="I6007:87447;6012:265530;6012:265690">
                 <div className="flex-none rotate-90">
                   <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                 </div>
               </div>
-              <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6007:87447;6012:265530;6012:265691">
-                <div className="flex-none rotate-120">
+              <div className="col-start-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-start-1 w-[29.274px]" data-node-id="I6007:87447;6012:265530;6012:265691">
+                <div className="flex-none rotate-[120deg]">
                   <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                 </div>
               </div>
-              <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6007:87447;6012:265530;6012:265692">
-                <div className="flex-none rotate-150">
+              <div className="col-start-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-start-1 w-[18.704px]" data-node-id="I6007:87447;6012:265530;6012:265692">
+                <div className="flex-none rotate-[150deg]">
                   <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                 </div>
               </div>
-              <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6007:87447;6012:265530;6012:265693">
-                <div className="flex-none rotate-60">
+              <div className="col-start-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-start-1 w-[29.274px]" data-node-id="I6007:87447;6012:265530;6012:265693">
+                <div className="flex-none rotate-[60deg]">
                   <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                 </div>
               </div>
@@ -54,7 +54,7 @@ export default function Snapshot66() {
         </div>
         <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-center justify-center relative shrink-0" data-node-id="I6007:87447;6012:265537" data-name="Right Controls">
           <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87447;6012:265538" data-name="Action Button/Desktop">
-            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87447;6012:265538;6012:268516" data-name="Icon Button">
+            <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87447;6012:265538;6012:268516" data-name="Icon Button">
               <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87447;6012:265538;6012:268517" data-name="Icon">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
               </div>
@@ -63,7 +63,7 @@ export default function Snapshot66() {
           <div className="flex flex-row items-center self-stretch" data-node-id="I6007:87447;6012:265539">
             <div className="content-stretch flex h-full items-center justify-center relative shrink-0" data-name="Unit">
               <div className="content-stretch flex flex-col gap-[4px] h-full items-center mr-[-1px] relative shrink-0" data-node-id="I6007:87447;6012:265540" data-name="Action Button/Desktop">
-                <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex flex-[1_0_0] items-center justify-center min-h-px overflow-clip px-[12px] py-[8px] relative rounded-bl-[8px] rounded-tl-[8px]" data-node-id="I6007:87447;6012:265541" data-name="Icon Button">
+                <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex flex-[1_0_0] items-center justify-center min-h-px overflow-clip px-[12px] py-[8px] relative rounded-bl-[8px] rounded-tl-[8px]" data-node-id="I6007:87447;6012:265541" data-name="Icon Button">
                   <div className="relative shrink-0 size-[16px]" data-node-id="I6007:87447;6012:265542" data-name="Icon">
                     <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
                   </div>
@@ -78,7 +78,7 @@ export default function Snapshot66() {
                 </div>
               </div>
               <div className="content-stretch flex flex-col gap-[4px] items-center relative shrink-0" data-node-id="I6007:87447;6012:265549" data-name="Action Button/Desktop">
-                <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[8px] relative rounded-br-[8px] rounded-tr-[8px] shrink-0" data-node-id="I6007:87447;6012:265550" data-name="Icon Button">
+                <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[8px] relative rounded-br-[8px] rounded-tr-[8px] shrink-0" data-node-id="I6007:87447;6012:265550" data-name="Icon Button">
                   <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87447;6012:265551" data-name="Icon">
                     <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon2} />
                   </div>
@@ -111,7 +111,7 @@ export default function Snapshot66() {
             </div>
           </div>
           <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87448;6012:265420" data-name="Action Button/Desktop">
-            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265420;6012:268532" data-name="Icon Button">
+            <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265420;6012:268532" data-name="Icon Button">
               <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87448;6012:265420;6012:268533" data-name="Icon">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon4} />
               </div>
@@ -128,7 +128,7 @@ export default function Snapshot66() {
         </div>
         <div className="-translate-x-1/2 -translate-y-1/2 absolute content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-start left-1/2 top-1/2" data-node-id="I6007:87448;6012:265421" data-name="Center">
           <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87448;6012:265422" data-name="Action Button/Desktop">
-            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265422;6012:268532" data-name="Icon Button">
+            <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265422;6012:268532" data-name="Icon Button">
               <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87448;6012:265422;6012:268533" data-name="Icon">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon5} />
               </div>
@@ -143,7 +143,7 @@ export default function Snapshot66() {
             </div>
           </div>
           <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87448;6012:265423" data-name="Action Button/Desktop">
-            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265423;6012:268516" data-name="Icon Button">
+            <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265423;6012:268516" data-name="Icon Button">
               <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87448;6012:265423;6012:268517" data-name="Icon">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon6} />
               </div>
@@ -167,14 +167,14 @@ export default function Snapshot66() {
         </div>
         <div className="content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-start relative shrink-0" data-node-id="I6007:87448;6012:265425" data-name="Right">
           <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87448;6012:265426" data-name="Action Button/Desktop">
-            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265426;6012:268516" data-name="Icon Button">
+            <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265426;6012:268516" data-name="Icon Button">
               <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87448;6012:265426;6012:268517" data-name="Icon">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon8} />
               </div>
             </div>
           </div>
           <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87448;6012:265427" data-name="Action Button/Desktop">
-            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265427;6012:268516" data-name="Icon Button">
+            <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265427;6012:268516" data-name="Icon Button">
               <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87448;6012:265427;6012:268517" data-name="Icon">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon9} />
               </div>
@@ -186,7 +186,7 @@ export default function Snapshot66() {
             </div>
           </div>
           <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87448;6012:265428" data-name="Action Button/Desktop">
-            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265428;6012:268516" data-name="Icon Button">
+            <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87448;6012:265428;6012:268516" data-name="Icon Button">
               <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87448;6012:265428;6012:268517" data-name="Icon">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon10} />
               </div>
@@ -232,14 +232,14 @@ export default function Snapshot66() {
           </p>
         </div>
         <div className="content-stretch flex gap-[16px] items-center justify-end relative shrink-0 w-full" data-node-id="I6007:87451;6012:270690" data-name="Actions">
-          <div className="border border-[var(--secondary-default,#444954)] border-solid content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:87451;6012:270691" data-name="Button">
+          <div className="border-0 border-[var(--secondary-default,#444954)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--secondary-default,#444954)] content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:87451;6012:270691" data-name="Button">
             <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start px-[var(--figma-placeholder-2,8px)] relative shrink-0" data-node-id="I6007:87451;6012:270691;6012:269054" data-name="Text">
               <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87451;6012:270691;6012:269055">
                 Cancel
               </p>
             </div>
           </div>
-          <div className="bg-[var(--alert-error-default,#c74e5b)] border border-[var(--alert-error-default,#c74e5b)] border-solid content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:87451;6012:270692" data-name="Button">
+          <div className="bg-[var(--alert-error-default,#c74e5b)] border-0 border-[var(--alert-error-default,#c74e5b)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--alert-error-default,#c74e5b)] content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:87451;6012:270692" data-name="Button">
             <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start px-[var(--figma-placeholder-2,8px)] relative shrink-0" data-node-id="I6007:87451;6012:270692;6012:268742" data-name="Text">
               <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--alert-error-brighter,#ffedec)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87451;6012:270692;6012:268743">
                 End

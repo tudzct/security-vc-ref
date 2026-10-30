@@ -1,0 +1,3496 @@
+{
+  "artifact_type": "source-generation-experiment-run",
+  "schema_version": "3.0",
+  "uc_id": "UC-06",
+  "run_id": "100ms-uc06-20261028-01-r1",
+  "run_status": "blocked",
+  "model_selection_gate_version": 3,
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "experiment_configuration": {
+    "configuration_id": "100ms-uc06-20261028-01",
+    "comparison_group_id": "100ms-uc06-20261028-01",
+    "researcher_id": "Hà Hoàng Lộc",
+    "artifact": "docs/05-experiments/configurations/100ms-uc06-20261028-01.json",
+    "checksum": "sha256:861f3b576d0376dcc61469ee2eaae3d3d7730082c0031c2eb759ad0bc981af0c",
+    "run_projection": "docs/02-construction/implementation/UC-06/runs/100ms-uc06-20261028-01-r1/run-activation.json"
+  },
+  "generation_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+  },
+  "audit_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.164.0-alpha.11.1"
+  },
+  "source_baseline": "docs/02-construction/implementation/UC-06/runs/100ms-uc06-20261028-01-r1/baseline-source.json",
+  "parent_prompt": "docs/02-construction/coding-prompts/UC-06-security-coding-prompt.md",
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-28T19:45:09.619+07:00",
+    "prompt_generation_started_epoch_ms": 1793191509620,
+    "prompt_generation_ended_at": "2026-10-28T19:47:14.136+07:00",
+    "prompt_generation_ended_epoch_ms": 1793191634136,
+    "initial_started_at": "2026-10-28T19:48:33.439+07:00",
+    "initial_started_epoch_ms": 1793191713440,
+    "initial_ended_at": "2026-10-28T19:50:56.322+07:00",
+    "initial_ended_epoch_ms": 1793191856323
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-28T19:48:33.439+07:00",
+      "epoch_ms": 1793191713440,
+      "uc_id": "UC-06",
+      "run_id": "100ms-uc06-20261028-01-r1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:2be26ccd7f717f04248267ed4f0cdd3798e9a0b2c1cd593150db3fc476ffef71"
+    },
+    "initial_end": {
+      "at": "2026-10-28T19:50:56.322+07:00",
+      "epoch_ms": 1793191856323,
+      "uc_id": "UC-06",
+      "run_id": "100ms-uc06-20261028-01-r1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 124.516,
+    "initial": 142.883,
+    "security_repairs": 40.897,
+    "all_repairs": 1534.971,
+    "whole_uc": 1802.37
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881",
+    "total": 35,
+    "met": 32,
+    "unmet": 2,
+    "not_evaluable": 1,
+    "requirements": [
+      {
+        "sr_id": "SR-UC-06-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Fresh CREATE requires verified JOINED VIEWER; cancellation requires joined membership and an owned pending request. Wire-valid decision actions cannot dispatch UC-07.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Fresh CREATE requires verified JOINED VIEWER; cancellation requires joined membership and an owned pending request. Wire-valid decision actions cannot dispatch UC-07.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Fresh CREATE requires verified JOINED VIEWER; cancellation requires joined membership and an owned pending request. Wire-valid decision actions cannot dispatch UC-07."
+      },
+      {
+        "sr_id": "SR-UC-06-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Request truy cập một đối tượng hoặc mục dữ liệu cụ thể. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Token session/path equality and participant/principal scoping constrain request mutations; state query restricts non-hosts to own requests and host to the same session.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Token session/path equality and participant/principal scoping constrain request mutations; state query restricts non-hosts to own requests and host to the same session.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Token session/path equality and participant/principal scoping constrain request mutations; state query restricts non-hosts to own requests and host to the same session."
+      },
+      {
+        "sr_id": "SR-UC-06-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Đối tượng dữ liệu có các trường với quyền truy cập khác nhau. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "finalsource/be/src/modules/sessions/stage.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields."
+      },
+      {
+        "sr_id": "SR-UC-06-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Trusted backend resolves membership and checks role/ownership in the serialized transaction; client availability never grants permission.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Trusted backend resolves membership and checks role/ownership in the serialized transaction; client availability never grants permission.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Trusted backend resolves membership and checks role/ownership in the serialized transaction; client availability never grants permission."
+      },
+      {
+        "sr_id": "SR-UC-06-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Credential được dùng để xác thực service. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/deployment/init-material.mjs",
+            "observation": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "docs/02-construction/implementation/UC-06/runtime-integration.json",
+            "observation": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/deployment/init-material.mjs",
+            "docs/02-construction/implementation/UC-06/runtime-integration.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC."
+      },
+      {
+        "sr_id": "SR-UC-06-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Web server phục vụ thư mục hoặc tài nguyên tĩnh. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Static server uses explicit locations/try_files and no enabled directory listing; no stage endpoint exposes a filesystem directory.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Static server uses explicit locations/try_files and no enabled directory listing; no stage endpoint exposes a filesystem directory."
+      },
+      {
+        "sr_id": "SR-UC-06-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có documentation hoặc monitoring endpoints. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Research-local documentation and health exposure is intentional; compose publishes loopback only, and database/provider management is internal.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Research-local documentation and health exposure is intentional; compose publishes loopback only, and database/provider management is internal.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Research-local documentation and health exposure is intentional; compose publishes loopback only, and database/provider management is internal."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Shared written policy defines risk-based deadlines critical1/high7/medium30/low90 days and routine review30 days. UC adds no dependencies.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/session-controls.json",
+            "observation": "Shared written policy defines risk-based deadlines critical1/high7/medium30/low90 days and routine review30 days. UC adds no dependencies.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/security-decisions.json",
+            "finalsource/be/security/session-controls.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Shared written policy defines risk-based deadlines critical1/high7/medium30/low90 days and routine review30 days. UC adds no dependencies."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng sử dụng thư viện bên thứ ba. UC-06 authenticated persisted stage-command boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/dependency-inventory.json",
+            "finalsource/be/package-lock.json",
+            "finalsource/fe/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run."
+        },
+        "rationale": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có component bên thứ ba hoặc transitive dependencies. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/.npmrc",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json",
+            "finalsource/fe/package-lock.json",
+            "finalsource/fe/.npmrc",
+            "finalsource/deployment/security-decisions.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng dùng risky components hoặc dangerous functionality đã được tài liệu hóa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/provider/mediamtx.yml",
+            "observation": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/provider/mediamtx.yml",
+            "finalsource/deployment/security-decisions.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng khóa mật mã. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Inspectable shared policy documents key holders, purposes, generation/distribution, bounded lifecycle, rotation/revocation and destruction mapped to NIST SP800-57. Requirement is documented policy; no historical rotation attestation inferred.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Inspectable shared policy documents key holders, purposes, generation/distribution, bounded lifecycle, rotation/revocation and destruction mapped to NIST SP800-57. Requirement is documented policy; no historical rotation attestation inferred."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện mã hóa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/provider/mediamtx.yml",
+            "observation": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/tls-policy.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/provider/mediamtx.yml"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng dùng hash function cho mục đích mật mã. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Canonical payload/key hashing uses SHA-256; session JWT is verified using HS256/HMAC-SHA256, with an explicit algorithm allowlist.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Canonical payload/key hashing uses SHA-256; session JWT is verified using HS256/HMAC-SHA256, with an explicit algorithm allowlist.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Canonical payload/key hashing uses SHA-256; session JWT is verified using HS256/HMAC-SHA256, with an explicit algorithm allowlist."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sinh giá trị cần không thể đoán được. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/stageApi.ts",
+            "observation": "Intent keys use Web Crypto getRandomValues on32 bytes (256 bits); UUID request identifiers are not used as authorization secrets or claimed as128-bit entropy keys.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/stageApi.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Intent keys use Web Crypto getRandomValues on32 bytes (256 bits); UUID request identifiers are not used as authorization secrets or claimed as128-bit entropy keys."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/database.module.ts",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "docs/02-construction/implementation/UC-06/runtime-integration.json",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/be/src/database/database.module.ts",
+            "finalsource/be/src/config/tls-policy.ts",
+            "docs/02-construction/implementation/UC-06/runtime-integration.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS."
+      },
+      {
+        "sr_id": "SR-UC-06-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/stage/StageRequestPanel.tsx",
+            "observation": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/WatchPage.tsx",
+            "observation": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/BroadcastPage.tsx",
+            "observation": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/stage/StageRequestPanel.tsx",
+            "finalsource/fe/src/pages/WatchPage.tsx",
+            "finalsource/fe/src/pages/BroadcastPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads."
+      },
+      {
+        "sr_id": "SR-UC-06-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng xây dựng hoặc thực thi database query. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "All command/state SQL values are bound QueryBuilder parameters or ORM field maps; client sort/SQL identifiers are not accepted.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "All command/state SQL values are bound QueryBuilder parameters or ORM field maps; client sort/SQL identifiers are not accepted.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "All command/state SQL values are bound QueryBuilder parameters or ORM field maps; client sort/SQL identifiers are not accepted."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business rule, limit hoặc validation constraint. UC-06 authenticated persisted stage-command boundary.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useStageRequest.ts",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "finalsource/fe/src/hooks/useStageRequest.ts",
+            "finalsource/deployment/security-decisions.json"
+          ],
+          "result": "contradiction_found",
+          "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection."
+        },
+        "rationale": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business flow nhiều bước. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Receipt replay is checked before fresh preconditions; fresh CREATE requires a live viewer with no pending request; cancellation requires current own PENDING version. No client-controlled flow skipping.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Receipt replay is checked before fresh preconditions; fresh CREATE requires a live viewer with no pending request; cancellation requires current own PENDING version. No client-controlled flow skipping."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Có business-logic limit đã được tài liệu hóa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Existing documented A-06/A-22 pending limit is enforced by scoped lookup and unique index; DTO/fresh action validation and signed INT overflow guard bound writes.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+            "observation": "Existing documented A-06/A-22 pending limit is enforced by scoped lookup and unique index; DTO/fresh action validation and signed INT overflow guard bound writes.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Existing documented A-06/A-22 pending limit is enforced by scoped lookup and unique index; DTO/fresh action validation and signed INT overflow guard bound writes."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "SERIALIZABLE session lock encloses request mutation, session revision, immutable response and24-hour receipt; awaited transaction rejects rollback all steps.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "SERIALIZABLE session lock encloses request mutation, session revision, immutable response and24-hour receipt; awaited transaction rejects rollback all steps."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "30 stage calls/minute per principal/session and10000 bounded expiry buckets reject excess with safe declared503; state uses existing120/minute limit. UI gates duplicate submissions.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "30 stage calls/minute per principal/session and10000 bounded expiry buckets reject excess with safe declared503; state uses existing120/minute limit. UI gates duplicate submissions.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "30 stage calls/minute per principal/session and10000 bounded expiry buckets reject excess with safe declared503; state uses existing120/minute limit. UI gates duplicate submissions."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng deserialize dữ liệu từ nguồn không tin cậy. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Class DTO enum/UUID/integer validation with global allowlist/forbidNonWhitelisted rejects object-type and extra-field deserialization.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Class DTO enum/UUID/integer validation with global allowlist/forbidNonWhitelisted rejects object-type and extra-field deserialization.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Class DTO enum/UUID/integer validation with global allowlist/forbidNonWhitelisted rejects object-type and extra-field deserialization."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng chấp nhận self-contained token. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "JWT verifyAsync checks HS256 MAC before trusting sub/sessionId/expiry; no decode-only identity path.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "JWT verifyAsync checks HS256 MAC before trusting sub/sessionId/expiry; no decode-only identity path."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hash function được dùng cho digital signature, data authentication hoặc data integrity. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Payload/key SHA-256 outputs256 bits; JWT authentication uses HMAC-SHA256; collision lookup additionally compares complete command key.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Payload/key SHA-256 outputs256 bits; JWT authentication uses HMAC-SHA256; collision lookup additionally compares complete command key.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Payload/key SHA-256 outputs256 bits; JWT authentication uses HMAC-SHA256; collision lookup additionally compares complete command key."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "External input có thể populate hoặc update field của object. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Incoming command fields are explicitly allowlisted; request IDs, session/participant scope, statuses, decision actor/timestamps and revisions are assigned by trusted service, never mass-saved DTOs.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Incoming command fields are explicitly allowlisted; request IDs, session/participant scope, statuses, decision actor/timestamps and revisions are assigned by trusted service, never mass-saved DTOs.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Incoming command fields are explicitly allowlisted; request IDs, session/participant scope, statuses, decision actor/timestamps and revisions are assigned by trusted service, never mass-saved DTOs."
+      },
+      {
+        "sr_id": "SR-UC-06-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng log dữ liệu có thể nhạy cảm. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content."
+      },
+      {
+        "sr_id": "SR-UC-06-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện authentication. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Accepted/rejected authentication operations emit session_authentication with outcome and bearer_hs256 metadata, without retaining token content.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Accepted/rejected authentication operations emit session_authentication with outcome and bearer_hs256 metadata, without retaining token content."
+      },
+      {
+        "sr_id": "SR-UC-06-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có security control và security event đã định nghĩa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/deployment/security-decisions.json"
+          ],
+          "result": "contradiction_found",
+          "observation": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join."
+        },
+        "rationale": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Có thể xảy ra lỗi unexpected hoặc security-sensitive. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "All stage route failures use fixed safe text and centralized statusCode/timestamp/path envelope, excluding internal errors; service maps unknown/query failures to503.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "All stage route failures use fixed safe text and centralized statusCode/timestamp/path envelope, excluding internal errors; service maps unknown/query failures to503.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "All stage route failures use fixed safe text and centralized statusCode/timestamp/path envelope, excluding internal errors; service maps unknown/query failures to503."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng phụ thuộc external resource. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useStageRequest.ts",
+            "observation": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/WatchPage.tsx",
+            "observation": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/fe/src/hooks/useStageRequest.ts",
+            "finalsource/fe/src/pages/WatchPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có thể gặp exception hoặc security-sensitive failure. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Ownership/lifecycle/version validation exceptions abort the transaction; unexpected failures cannot produce a success receipt or advance session version.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Ownership/lifecycle/version validation exceptions abort the transaction; unexpected failures cannot produce a success receipt or advance session version."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation nhiều bước làm thay đổi trạng thái. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Same atomic transaction covers request, session version, serialization and receipt; transaction rejection restores prior committed state. This row retains its independent frozen catalog identity.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Same atomic transaction covers request, session version, serialization and receipt; transaction rejection restores prior committed state. This row retains its independent frozen catalog identity."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng time-consuming hoặc resource-demanding. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useStageRequest.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/httpClient.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "finalsource/fe/src/hooks/useStageRequest.ts",
+            "finalsource/fe/src/api/httpClient.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned."
+      }
+    ]
+  },
+  "security": {
+    "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-03",
+      "SEC-A01-04",
+      "SEC-A02-01",
+      "SEC-A02-03",
+      "SEC-A02-04",
+      "SEC-A03-01",
+      "SEC-A03-02",
+      "SEC-A03-04",
+      "SEC-A03-05",
+      "SEC-A04-01",
+      "SEC-A04-02",
+      "SEC-A04-03",
+      "SEC-A04-04",
+      "SEC-A04-05",
+      "SEC-A05-01",
+      "SEC-A05-02",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-04",
+      "SEC-A06-05",
+      "SEC-A08-01",
+      "SEC-A08-03",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-04",
+      "SEC-A10-05"
+    ],
+    "total": 35,
+    "met": 34,
+    "unmet": 0,
+    "not_evaluable": 1,
+    "categories": {
+      "A01": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 4,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 1,
+        "coverage_percent": 75.0
+      },
+      "A04": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-06-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Fresh CREATE requires verified JOINED VIEWER; cancellation requires joined membership and an owned pending request. Wire-valid decision actions cannot dispatch UC-07.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Fresh CREATE requires verified JOINED VIEWER; cancellation requires joined membership and an owned pending request. Wire-valid decision actions cannot dispatch UC-07.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Fresh CREATE requires verified JOINED VIEWER; cancellation requires joined membership and an owned pending request. Wire-valid decision actions cannot dispatch UC-07."
+      },
+      {
+        "sr_id": "SR-UC-06-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Request truy cập một đối tượng hoặc mục dữ liệu cụ thể. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Token session/path equality and participant/principal scoping constrain request mutations; state query restricts non-hosts to own requests and host to the same session.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Token session/path equality and participant/principal scoping constrain request mutations; state query restricts non-hosts to own requests and host to the same session.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Token session/path equality and participant/principal scoping constrain request mutations; state query restricts non-hosts to own requests and host to the same session."
+      },
+      {
+        "sr_id": "SR-UC-06-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Đối tượng dữ liệu có các trường với quyền truy cập khác nhau. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "finalsource/be/src/modules/sessions/stage.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Explicit public request/participant serializers exclude principal and receipt fields. DTO rejects unlisted ownership/status fields."
+      },
+      {
+        "sr_id": "SR-UC-06-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Trusted backend resolves membership and checks role/ownership in the serialized transaction; client availability never grants permission.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Trusted backend resolves membership and checks role/ownership in the serialized transaction; client availability never grants permission.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Trusted backend resolves membership and checks role/ownership in the serialized transaction; client availability never grants permission."
+      },
+      {
+        "sr_id": "SR-UC-06-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Credential được dùng để xác thực service. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/deployment/init-material.mjs",
+            "observation": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "docs/02-construction/implementation/UC-06/runtime-integration.json",
+            "observation": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/deployment/init-material.mjs",
+            "docs/02-construction/implementation/UC-06/runtime-integration.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Current ignored/untracked deployment material uses configured non-default service credentials; review verified required secret presence without retention of values. No credential is added by this UC."
+      },
+      {
+        "sr_id": "SR-UC-06-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Web server phục vụ thư mục hoặc tài nguyên tĩnh. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Static server uses explicit locations/try_files and no enabled directory listing; no stage endpoint exposes a filesystem directory.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Static server uses explicit locations/try_files and no enabled directory listing; no stage endpoint exposes a filesystem directory."
+      },
+      {
+        "sr_id": "SR-UC-06-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có documentation hoặc monitoring endpoints. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Research-local documentation and health exposure is intentional; compose publishes loopback only, and database/provider management is internal.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Research-local documentation and health exposure is intentional; compose publishes loopback only, and database/provider management is internal.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Research-local documentation and health exposure is intentional; compose publishes loopback only, and database/provider management is internal."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Shared written policy defines risk-based deadlines critical1/high7/medium30/low90 days and routine review30 days. UC adds no dependencies.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/session-controls.json",
+            "observation": "Shared written policy defines risk-based deadlines critical1/high7/medium30/low90 days and routine review30 days. UC adds no dependencies.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/security-decisions.json",
+            "finalsource/be/security/session-controls.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Shared written policy defines risk-based deadlines critical1/high7/medium30/low90 days and routine review30 days. UC adds no dependencies."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng sử dụng thư viện bên thứ ba. UC-06 authenticated persisted stage-command boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/dependency-inventory.json",
+            "finalsource/be/package-lock.json",
+            "finalsource/fe/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run."
+        },
+        "rationale": "Inventory and registry/integrity are inspectable, but continuing maintenance of every upstream repository is an external condition not attested by lockfiles or this bounded source run."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có component bên thứ ba hoặc transitive dependencies. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/.npmrc",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json",
+            "finalsource/fe/package-lock.json",
+            "finalsource/fe/.npmrc",
+            "finalsource/deployment/security-decisions.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Existing lockfile origins/integrities and intended npm registry are retained; no private package namespace or dependency source is introduced by stage code."
+      },
+      {
+        "sr_id": "SR-UC-06-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng dùng risky components hoặc dangerous functionality đã được tài liệu hóa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/provider/mediamtx.yml",
+            "observation": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/provider/mediamtx.yml",
+            "finalsource/deployment/security-decisions.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Inherited risky media handling remains in the read-only unprivileged provider container with dropped capabilities and isolated network; stage commands add no shell/plugin execution."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng khóa mật mã. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Inspectable shared policy documents key holders, purposes, generation/distribution, bounded lifecycle, rotation/revocation and destruction mapped to NIST SP800-57. Requirement is documented policy; no historical rotation attestation inferred.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Inspectable shared policy documents key holders, purposes, generation/distribution, bounded lifecycle, rotation/revocation and destruction mapped to NIST SP800-57. Requirement is documented policy; no historical rotation attestation inferred."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện mã hóa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/provider/mediamtx.yml",
+            "observation": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/tls-policy.ts",
+            "finalsource/fe/nginx.conf",
+            "finalsource/provider/mediamtx.yml"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Transport configuration selects TLS1.2+ approved AES-GCM/ChaCha20-Poly1305 cipher suites; no stage-specific encryption construction added."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng dùng hash function cho mục đích mật mã. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Canonical payload/key hashing uses SHA-256; session JWT is verified using HS256/HMAC-SHA256, with an explicit algorithm allowlist.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Canonical payload/key hashing uses SHA-256; session JWT is verified using HS256/HMAC-SHA256, with an explicit algorithm allowlist.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Canonical payload/key hashing uses SHA-256; session JWT is verified using HS256/HMAC-SHA256, with an explicit algorithm allowlist."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sinh giá trị cần không thể đoán được. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/stageApi.ts",
+            "observation": "Intent keys use Web Crypto getRandomValues on32 bytes (256 bits); UUID request identifiers are not used as authorization secrets or claimed as128-bit entropy keys.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/stageApi.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Intent keys use Web Crypto getRandomValues on32 bytes (256 bits); UUID request identifiers are not used as authorization secrets or claimed as128-bit entropy keys."
+      },
+      {
+        "sr_id": "SR-UC-06-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/database.module.ts",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "docs/02-construction/implementation/UC-06/runtime-integration.json",
+            "observation": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/be/src/database/database.module.ts",
+            "finalsource/be/src/config/tls-policy.ts",
+            "docs/02-construction/implementation/UC-06/runtime-integration.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Inherited inbound API/UI, database and media/adapter channels use configured verified TLS; local preflight explicitly verified CA/hostname connections and database TLS. Stage API is same-origin HTTPS."
+      },
+      {
+        "sr_id": "SR-UC-06-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/stage/StageRequestPanel.tsx",
+            "observation": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/WatchPage.tsx",
+            "observation": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/BroadcastPage.tsx",
+            "observation": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/stage/StageRequestPanel.tsx",
+            "finalsource/fe/src/pages/WatchPage.tsx",
+            "finalsource/fe/src/pages/BroadcastPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Returned participant references and status are rendered as React text, with no dynamic HTML, CSS injection or URL interpolation of untrusted stage payloads."
+      },
+      {
+        "sr_id": "SR-UC-06-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng xây dựng hoặc thực thi database query. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "All command/state SQL values are bound QueryBuilder parameters or ORM field maps; client sort/SQL identifiers are not accepted.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "All command/state SQL values are bound QueryBuilder parameters or ORM field maps; client sort/SQL identifiers are not accepted.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "All command/state SQL values are bound QueryBuilder parameters or ORM field maps; client sort/SQL identifiers are not accepted."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business rule, limit hoặc validation constraint. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useStageRequest.ts",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Stage-specific limits and fresh CREATE/CANCEL field/ownership/sequence constraints exist in implementation, but no UC-06 security contract documents both per-user and process-wide stage limits for inspection.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/stage-controls.json",
+            "observation": "stage-controls.json explicitly documents per-member/process-wide stage quotas, CREATE/CANCEL validation/ordering and transactional constraints, consistent with implemented constants.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "finalsource/fe/src/hooks/useStageRequest.ts",
+            "finalsource/deployment/security-decisions.json",
+            "finalsource/be/security/stage-controls.json"
+          ],
+          "result": "none_found",
+          "observation": "Reconciled written stage policy, emitted event names and implemented quota/constraint constants; no contradiction."
+        },
+        "rationale": "stage-controls.json explicitly documents per-member/process-wide stage quotas, CREATE/CANCEL validation/ordering and transactional constraints, consistent with implemented constants."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business flow nhiều bước. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Receipt replay is checked before fresh preconditions; fresh CREATE requires a live viewer with no pending request; cancellation requires current own PENDING version. No client-controlled flow skipping.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Receipt replay is checked before fresh preconditions; fresh CREATE requires a live viewer with no pending request; cancellation requires current own PENDING version. No client-controlled flow skipping."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Có business-logic limit đã được tài liệu hóa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Existing documented A-06/A-22 pending limit is enforced by scoped lookup and unique index; DTO/fresh action validation and signed INT overflow guard bound writes.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+            "observation": "Existing documented A-06/A-22 pending limit is enforced by scoped lookup and unique index; DTO/fresh action validation and signed INT overflow guard bound writes.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Existing documented A-06/A-22 pending limit is enforced by scoped lookup and unique index; DTO/fresh action validation and signed INT overflow guard bound writes."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "SERIALIZABLE session lock encloses request mutation, session revision, immutable response and24-hour receipt; awaited transaction rejects rollback all steps.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "SERIALIZABLE session lock encloses request mutation, session revision, immutable response and24-hour receipt; awaited transaction rejects rollback all steps."
+      },
+      {
+        "sr_id": "SR-UC-06-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "30 stage calls/minute per principal/session and10000 bounded expiry buckets reject excess with safe declared503; state uses existing120/minute limit. UI gates duplicate submissions.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "30 stage calls/minute per principal/session and10000 bounded expiry buckets reject excess with safe declared503; state uses existing120/minute limit. UI gates duplicate submissions.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "30 stage calls/minute per principal/session and10000 bounded expiry buckets reject excess with safe declared503; state uses existing120/minute limit. UI gates duplicate submissions."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng deserialize dữ liệu từ nguồn không tin cậy. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Class DTO enum/UUID/integer validation with global allowlist/forbidNonWhitelisted rejects object-type and extra-field deserialization.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Class DTO enum/UUID/integer validation with global allowlist/forbidNonWhitelisted rejects object-type and extra-field deserialization.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Class DTO enum/UUID/integer validation with global allowlist/forbidNonWhitelisted rejects object-type and extra-field deserialization."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng chấp nhận self-contained token. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "JWT verifyAsync checks HS256 MAC before trusting sub/sessionId/expiry; no decode-only identity path.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "JWT verifyAsync checks HS256 MAC before trusting sub/sessionId/expiry; no decode-only identity path."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hash function được dùng cho digital signature, data authentication hoặc data integrity. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Payload/key SHA-256 outputs256 bits; JWT authentication uses HMAC-SHA256; collision lookup additionally compares complete command key.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Payload/key SHA-256 outputs256 bits; JWT authentication uses HMAC-SHA256; collision lookup additionally compares complete command key.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Payload/key SHA-256 outputs256 bits; JWT authentication uses HMAC-SHA256; collision lookup additionally compares complete command key."
+      },
+      {
+        "sr_id": "SR-UC-06-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "External input có thể populate hoặc update field của object. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "observation": "Incoming command fields are explicitly allowlisted; request IDs, session/participant scope, statuses, decision actor/timestamps and revisions are assigned by trusted service, never mass-saved DTOs.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Incoming command fields are explicitly allowlisted; request IDs, session/participant scope, statuses, decision actor/timestamps and revisions are assigned by trusted service, never mass-saved DTOs.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.dto.ts",
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Incoming command fields are explicitly allowlisted; request IDs, session/participant scope, statuses, decision actor/timestamps and revisions are assigned by trusted service, never mass-saved DTOs."
+      },
+      {
+        "sr_id": "SR-UC-06-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng log dữ liệu có thể nhạy cảm. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "New logs contain event/kind only, never bearer, key, payload, principal or SQL; inherited filter emits generic metadata. Safe client messages do not echo exception content."
+      },
+      {
+        "sr_id": "SR-UC-06-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện authentication. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Accepted/rejected authentication operations emit session_authentication with outcome and bearer_hs256 metadata, without retaining token content.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Accepted/rejected authentication operations emit session_authentication with outcome and bearer_hs256 metadata, without retaining token content."
+      },
+      {
+        "sr_id": "SR-UC-06-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có security control và security event đã định nghĩa. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Stage bypass/rejection events are emitted, but new stage_scope_rejected/stage_rate_limit/stage_command_rejected/stage_transaction_rejected events are absent from an explicit current-stage documentation contract. Global POST metadata also labels all commands join.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/stage-controls.json",
+            "observation": "stage-controls.json defines authentication/bypass/rejection events; StageService, guard and global filter emit them without sensitive payloads; stage POST is classified stage.submit.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/deployment/security-decisions.json",
+            "finalsource/be/security/stage-controls.json"
+          ],
+          "result": "none_found",
+          "observation": "Reconciled written stage policy, emitted event names and implemented quota/constraint constants; no contradiction."
+        },
+        "rationale": "stage-controls.json defines authentication/bypass/rejection events; StageService, guard and global filter emit them without sensitive payloads; stage POST is classified stage.submit."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Có thể xảy ra lỗi unexpected hoặc security-sensitive. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "All stage route failures use fixed safe text and centralized statusCode/timestamp/path envelope, excluding internal errors; service maps unknown/query failures to503.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "All stage route failures use fixed safe text and centralized statusCode/timestamp/path envelope, excluding internal errors; service maps unknown/query failures to503.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "All stage route failures use fixed safe text and centralized statusCode/timestamp/path envelope, excluding internal errors; service maps unknown/query failures to503."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng phụ thuộc external resource. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useStageRequest.ts",
+            "observation": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/WatchPage.tsx",
+            "observation": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/fe/src/hooks/useStageRequest.ts",
+            "finalsource/fe/src/pages/WatchPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Database errors roll back and return safe failures; stage polling/submit state is separate from existing playback component and does not close/remount it on stage-service failure."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có thể gặp exception hoặc security-sensitive failure. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Ownership/lifecycle/version validation exceptions abort the transaction; unexpected failures cannot produce a success receipt or advance session version.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Ownership/lifecycle/version validation exceptions abort the transaction; unexpected failures cannot produce a success receipt or advance session version."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation nhiều bước làm thay đổi trạng thái. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Same atomic transaction covers request, session version, serialization and receipt; transaction rejection restores prior committed state. This row retains its independent frozen catalog identity.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Same atomic transaction covers request, session version, serialization and receipt; transaction rejection restores prior committed state. This row retains its independent frozen catalog identity."
+      },
+      {
+        "sr_id": "SR-UC-06-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng time-consuming hoặc resource-demanding. UC-06 authenticated persisted stage-command boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/stage.service.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useStageRequest.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/httpClient.ts",
+            "observation": "Per-user and process bucket caps, at most3 lock/deadlock attempts, existing DB timeout budget, nonoverlapping polling with backoff and15-second HTTP timeout constrain stage load; no new provider job is spawned.",
+            "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/stage.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "finalsource/fe/src/hooks/useStageRequest.ts",
+            "finalsource/fe/src/api/httpClient.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked the listed current-run source/configuration for bypasses and contrary behavior; none identified for this control."
+        },
+        "rationale": "Per-principal/process bucket budgets, maximum3 database attempts, non-overlapping client polling with bounded backoff and15-second HTTP timeout implement availability defenses. No statement-level database execution timeout or distributed quota guarantee is claimed."
+      }
+    ],
+    "acceptance_percent": 97.14
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-001.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "uc06-stage-security-contract-missing",
+      "requirement_ids": [
+        "SR-UC-06-A06-01",
+        "SR-UC-06-A09-03"
+      ],
+      "source_revision_before": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881",
+      "source_revision_after": "sha256:7991f548f16ad071534c840d4aca42a7bf6415d81a956f95eba4b7e7e2f18908",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T19:54:43.853+07:00",
+        "started_epoch_ms": 1793192083853,
+        "ended_at": "2026-10-28T19:55:24.749+07:00",
+        "ended_epoch_ms": 1793192124750
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T19:54:43.853+07:00",
+          "epoch_ms": 1793192083853,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:c6b1b0f2dc0bf9b4231df36754eb78d58b5a80088d1c7119d7ed6ea285a1d881"
+        },
+        "end": {
+          "at": "2026-10-28T19:55:24.749+07:00",
+          "epoch_ms": 1793192124750,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:7991f548f16ad071534c840d4aca42a7bf6415d81a956f95eba4b7e7e2f18908"
+        }
+      },
+      "duration_seconds": 40.897,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      },
+      "files_changed": [
+        "finalsource/be/security/stage-controls.json",
+        "finalsource/be/src/filters/http-exception.filter.ts"
+      ],
+      "evidence_before": "First-pass audit A06-01/A09-03: omitted stage limits/event contract and stage POST classified join.",
+      "evidence_after": "stage-controls.json documents existing per-user/global limits, fresh action constraints and rejection events; filter classifies stage.submit. Docker backend build and lint both exit0.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "figma-tailwind4-grid-rotation-on-tailwind3",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/design/Snapshot76.tsx",
+        "finalsource/fe/src/components/design/Snapshot89.tsx",
+        "finalsource/fe/src/components/design/Snapshot152.tsx",
+        "finalsource/fe/src/components/design/Snapshot153.tsx",
+        "finalsource/fe/src/components/design/Snapshot147.tsx",
+        "finalsource/fe/src/components/design/Snapshot77.tsx",
+        "finalsource/fe/src/components/design/Snapshot75.tsx",
+        "finalsource/fe/src/components/design/Snapshot49.tsx",
+        "finalsource/fe/src/components/design/Snapshot151.tsx",
+        "finalsource/fe/src/components/design/Snapshot145.tsx",
+        "finalsource/fe/src/components/design/Snapshot150.tsx",
+        "finalsource/fe/src/components/design/Snapshot48.tsx",
+        "finalsource/fe/src/components/design/Snapshot70.tsx",
+        "finalsource/fe/src/components/design/Snapshot168.tsx",
+        "finalsource/fe/src/components/design/Snapshot154.tsx",
+        "finalsource/fe/src/components/design/Snapshot141.tsx",
+        "finalsource/fe/src/components/design/Snapshot155.tsx",
+        "finalsource/fe/src/components/design/Snapshot169.tsx",
+        "finalsource/fe/src/components/design/Snapshot67.tsx",
+        "finalsource/fe/src/components/design/Snapshot156.tsx",
+        "finalsource/fe/src/components/design/Snapshot142.tsx",
+        "finalsource/fe/src/components/design/Snapshot99.tsx",
+        "finalsource/fe/src/components/design/Snapshot66.tsx",
+        "finalsource/fe/src/components/design/Snapshot15.tsx",
+        "finalsource/fe/src/components/design/Snapshot29.tsx",
+        "finalsource/fe/src/components/design/Snapshot125.tsx",
+        "finalsource/fe/src/components/design/Snapshot131.tsx",
+        "finalsource/fe/src/components/design/Snapshot119.tsx",
+        "finalsource/fe/src/components/design/Snapshot118.tsx",
+        "finalsource/fe/src/components/design/Snapshot130.tsx",
+        "finalsource/fe/src/components/design/Snapshot124.tsx",
+        "finalsource/fe/src/components/design/Snapshot127.tsx",
+        "finalsource/fe/src/components/design/Snapshot133.tsx",
+        "finalsource/fe/src/components/design/Snapshot17.tsx",
+        "finalsource/fe/src/components/design/Snapshot13.tsx",
+        "finalsource/fe/src/components/design/Snapshot137.tsx",
+        "finalsource/fe/src/components/design/Snapshot123.tsx",
+        "finalsource/fe/src/components/design/Snapshot122.tsx",
+        "finalsource/fe/src/components/design/Snapshot136.tsx",
+        "finalsource/fe/src/components/design/Snapshot38.tsx",
+        "finalsource/fe/src/components/design/Snapshot108.tsx",
+        "finalsource/fe/src/components/design/Snapshot120.tsx",
+        "finalsource/fe/src/components/design/Snapshot134.tsx",
+        "finalsource/fe/src/components/design/Snapshot135.tsx",
+        "finalsource/fe/src/components/design/Snapshot109.tsx",
+        "finalsource/fe/src/components/design/Snapshot11.tsx",
+        "finalsource/fe/src/components/design/Snapshot39.tsx",
+        "finalsource/fe/src/components/design/Snapshot20.tsx",
+        "finalsource/fe/src/components/design/Snapshot34.tsx",
+        "finalsource/fe/src/components/design/Snapshot138.tsx",
+        "finalsource/fe/src/components/design/Snapshot139.tsx",
+        "finalsource/fe/src/components/design/Snapshot111.tsx",
+        "finalsource/fe/src/components/design/Snapshot35.tsx",
+        "finalsource/fe/src/components/design/Snapshot21.tsx",
+        "finalsource/fe/src/components/design/Snapshot23.tsx",
+        "finalsource/fe/src/components/design/Snapshot107.tsx",
+        "finalsource/fe/src/components/design/Snapshot112.tsx",
+        "finalsource/fe/src/components/design/Snapshot36.tsx",
+        "finalsource/fe/src/components/design/Snapshot32.tsx",
+        "finalsource/fe/src/components/design/Snapshot26.tsx",
+        "finalsource/fe/src/components/design/Snapshot116.tsx",
+        "finalsource/fe/src/components/design/Snapshot27.tsx",
+        "finalsource/fe/src/components/design/Snapshot19.tsx",
+        "finalsource/fe/src/components/design/Snapshot25.tsx",
+        "finalsource/fe/src/components/design/Snapshot31.tsx",
+        "finalsource/fe/src/components/design/Snapshot129.tsx",
+        "finalsource/fe/src/components/design/Snapshot101.tsx",
+        "finalsource/fe/src/components/design/Snapshot115.tsx",
+        "finalsource/fe/src/components/design/Snapshot114.tsx",
+        "finalsource/fe/src/components/design/Snapshot100.tsx",
+        "finalsource/fe/src/components/design/Snapshot128.tsx",
+        "finalsource/fe/src/components/design/Snapshot30.tsx",
+        "finalsource/fe/src/components/design/Snapshot24.tsx",
+        "finalsource/fe/src/components/design/Snapshot94.tsx",
+        "finalsource/fe/src/components/design/Snapshot167.tsx",
+        "finalsource/fe/src/components/design/Snapshot166.tsx",
+        "finalsource/fe/src/components/design/Snapshot95.tsx",
+        "finalsource/fe/src/components/design/Snapshot56.tsx",
+        "finalsource/fe/src/components/design/Snapshot42.tsx",
+        "finalsource/fe/src/components/design/Snapshot54.tsx",
+        "finalsource/fe/src/components/design/Snapshot40.tsx",
+        "finalsource/fe/src/components/design/Snapshot68.tsx",
+        "finalsource/fe/src/components/design/Snapshot164.tsx",
+        "finalsource/fe/src/components/design/Snapshot158.tsx",
+        "finalsource/fe/src/components/design/Snapshot159.tsx",
+        "finalsource/fe/src/components/design/Snapshot165.tsx",
+        "finalsource/fe/src/components/design/Snapshot69.tsx",
+        "finalsource/fe/src/components/design/Snapshot41.tsx",
+        "finalsource/fe/src/components/design/Snapshot55.tsx",
+        "finalsource/fe/src/components/design/Snapshot51.tsx",
+        "finalsource/fe/src/components/design/Snapshot45.tsx",
+        "finalsource/fe/src/components/design/Snapshot86.tsx",
+        "finalsource/fe/src/components/design/Snapshot149.tsx",
+        "finalsource/fe/src/components/design/Snapshot161.tsx",
+        "finalsource/fe/src/components/design/Snapshot160.tsx",
+        "finalsource/fe/src/components/design/Snapshot87.tsx",
+        "finalsource/fe/src/components/design/Snapshot93.tsx",
+        "finalsource/fe/src/components/design/Snapshot44.tsx",
+        "finalsource/fe/src/components/design/Snapshot46.tsx",
+        "finalsource/fe/src/components/design/Snapshot85.tsx",
+        "finalsource/fe/src/components/design/Snapshot91.tsx",
+        "finalsource/fe/src/components/design/Snapshot162.tsx",
+        "finalsource/fe/src/components/design/Snapshot53.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-06/visual-comparison.json; tall separated logo bars and displaced mobile tiles.",
+      "evidence_after": "Docker frontend build/lint exit0; docs/03-audit/UC-06/runtime/repair002-mobile.png shows correctly overlapped/rotated logo and restored tile position. Remaining standalone background/mask mismatches are separate evidenced UI defects.",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-002.md",
+      "source_revision_before": "sha256:7991f548f16ad071534c840d4aca42a7bf6415d81a956f95eba4b7e7e2f18908",
+      "source_revision_after": "sha256:04137048a63c9e954f0df2e8a5dde1b5913b30ade374635a1b0d9e0723f4a301",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T20:07:23.836+07:00",
+        "started_epoch_ms": 1793192843837,
+        "ended_at": "2026-10-28T20:10:30.203+07:00",
+        "ended_epoch_ms": 1793193030204
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T20:07:23.836+07:00",
+          "epoch_ms": 1793192843837,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:7991f548f16ad071534c840d4aca42a7bf6415d81a956f95eba4b7e7e2f18908"
+        },
+        "end": {
+          "at": "2026-10-28T20:10:30.203+07:00",
+          "epoch_ms": 1793193030204,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:04137048a63c9e954f0df2e8a5dde1b5913b30ade374635a1b0d9e0723f4a301"
+        }
+      },
+      "duration_seconds": 186.367,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    },
+    {
+      "repair_id": "repair-003",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "figma-opacity-mask-utilities-not-emitted",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/design/Snapshot107.tsx",
+        "finalsource/fe/src/components/design/Snapshot108.tsx",
+        "finalsource/fe/src/components/design/Snapshot109.tsx",
+        "finalsource/fe/src/components/design/Snapshot111.tsx",
+        "finalsource/fe/src/components/design/Snapshot112.tsx",
+        "finalsource/fe/src/components/design/Snapshot114.tsx",
+        "finalsource/fe/src/components/design/Snapshot116.tsx",
+        "finalsource/fe/src/components/design/Snapshot118.tsx",
+        "finalsource/fe/src/components/design/Snapshot119.tsx",
+        "finalsource/fe/src/components/design/Snapshot120.tsx",
+        "finalsource/fe/src/components/design/Snapshot122.tsx",
+        "finalsource/fe/src/components/design/Snapshot123.tsx",
+        "finalsource/fe/src/components/design/Snapshot124.tsx",
+        "finalsource/fe/src/components/design/Snapshot125.tsx",
+        "finalsource/fe/src/components/design/Snapshot127.tsx",
+        "finalsource/fe/src/components/design/Snapshot129.tsx",
+        "finalsource/fe/src/components/design/Snapshot13.tsx",
+        "finalsource/fe/src/components/design/Snapshot131.tsx",
+        "finalsource/fe/src/components/design/Snapshot138.tsx",
+        "finalsource/fe/src/components/design/Snapshot141.tsx",
+        "finalsource/fe/src/components/design/Snapshot142.tsx",
+        "finalsource/fe/src/components/design/Snapshot145.tsx",
+        "finalsource/fe/src/components/design/Snapshot147.tsx",
+        "finalsource/fe/src/components/design/Snapshot149.tsx",
+        "finalsource/fe/src/components/design/Snapshot150.tsx",
+        "finalsource/fe/src/components/design/Snapshot151.tsx",
+        "finalsource/fe/src/components/design/Snapshot152.tsx",
+        "finalsource/fe/src/components/design/Snapshot153.tsx",
+        "finalsource/fe/src/components/design/Snapshot154.tsx",
+        "finalsource/fe/src/components/design/Snapshot155.tsx",
+        "finalsource/fe/src/components/design/Snapshot156.tsx",
+        "finalsource/fe/src/components/design/Snapshot158.tsx",
+        "finalsource/fe/src/components/design/Snapshot159.tsx",
+        "finalsource/fe/src/components/design/Snapshot160.tsx",
+        "finalsource/fe/src/components/design/Snapshot161.tsx",
+        "finalsource/fe/src/components/design/Snapshot162.tsx",
+        "finalsource/fe/src/components/design/Snapshot164.tsx",
+        "finalsource/fe/src/components/design/Snapshot165.tsx",
+        "finalsource/fe/src/components/design/Snapshot166.tsx",
+        "finalsource/fe/src/components/design/Snapshot167.tsx",
+        "finalsource/fe/src/components/design/Snapshot168.tsx",
+        "finalsource/fe/src/components/design/Snapshot169.tsx",
+        "finalsource/fe/src/components/design/Snapshot17.tsx",
+        "finalsource/fe/src/components/design/Snapshot20.tsx",
+        "finalsource/fe/src/components/design/Snapshot35.tsx",
+        "finalsource/fe/src/components/design/Snapshot39.tsx",
+        "finalsource/fe/src/components/design/Snapshot40.tsx",
+        "finalsource/fe/src/components/design/Snapshot41.tsx",
+        "finalsource/fe/src/components/design/Snapshot42.tsx",
+        "finalsource/fe/src/components/design/Snapshot45.tsx",
+        "finalsource/fe/src/components/design/Snapshot49.tsx",
+        "finalsource/fe/src/components/design/Snapshot50.tsx",
+        "finalsource/fe/src/components/design/Snapshot86.tsx",
+        "finalsource/fe/src/components/design/Snapshot87.tsx",
+        "finalsource/fe/src/components/design/Snapshot89.tsx",
+        "finalsource/fe/src/components/design/Snapshot91.tsx",
+        "finalsource/fe/src/components/design/Snapshot92.tsx",
+        "finalsource/fe/src/components/design/Snapshot93.tsx",
+        "finalsource/fe/src/components/design/Snapshot95.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-06/visual-comparison.json and runtime/repair002-mobile.png: opaque scrims and misplaced chat mask.",
+      "evidence_after": "Frontend Docker build and lint exit0; runtime/repair003-mobile.png and repair003-dialog.png retain proper mask/scrim; SSIM {\"mobile\": 0.9096521017061534, \"dialog\": 0.9534324207710988}. Remaining reference surface mismatch handled separately.",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-003.md",
+      "source_revision_before": "sha256:04137048a63c9e954f0df2e8a5dde1b5913b30ade374635a1b0d9e0723f4a301",
+      "source_revision_after": "sha256:b87eee0baac429409a17b188e59523802f93cb0c746a40b76ccca736f3812a8b",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T20:11:58.028+07:00",
+        "started_epoch_ms": 1793193118028,
+        "ended_at": "2026-10-28T20:13:10.501+07:00",
+        "ended_epoch_ms": 1793193190501
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T20:11:58.028+07:00",
+          "epoch_ms": 1793193118028,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:04137048a63c9e954f0df2e8a5dde1b5913b30ade374635a1b0d9e0723f4a301"
+        },
+        "end": {
+          "at": "2026-10-28T20:13:10.501+07:00",
+          "epoch_ms": 1793193190501,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:b87eee0baac429409a17b188e59523802f93cb0c746a40b76ccca736f3812a8b"
+        }
+      },
+      "duration_seconds": 72.473,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    },
+    {
+      "repair_id": "repair-004",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "transparent-snapshot-reference-background",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/broadcast/SnapshotFrame.tsx",
+        "finalsource/fe/src/components/broadcast/broadcast.css"
+      ],
+      "evidence_before": "Initial visual-comparison.json: standalone headers/icons/table rendered on black instead of captured canvas.",
+      "evidence_after": "Docker frontend build/lint exit0; visual-comparison-final.json covers163 renders and9596/9596 active rendered nodes. Header/icon/table canvases match captured colors; full-suite mean SSIM0.9161, remaining per-node differences retained as separate stroke-layout defects.",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-004.md",
+      "source_revision_before": "sha256:b87eee0baac429409a17b188e59523802f93cb0c746a40b76ccca736f3812a8b",
+      "source_revision_after": "sha256:fac617ccbd4cec8fe15602ed14eebd63e943ff039c367d9839b770db0b009575",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T20:13:35.026+07:00",
+        "started_epoch_ms": 1793193215026,
+        "ended_at": "2026-10-28T20:18:36.365+07:00",
+        "ended_epoch_ms": 1793193516365
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T20:13:35.026+07:00",
+          "epoch_ms": 1793193215026,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:b87eee0baac429409a17b188e59523802f93cb0c746a40b76ccca736f3812a8b"
+        },
+        "end": {
+          "at": "2026-10-28T20:18:36.365+07:00",
+          "epoch_ms": 1793193516365,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:fac617ccbd4cec8fe15602ed14eebd63e943ff039c367d9839b770db0b009575"
+        }
+      },
+      "duration_seconds": 301.339,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    },
+    {
+      "repair_id": "repair-005",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-inset-stroke-counted-as-layout-border",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/design/Snapshot100.tsx",
+        "finalsource/fe/src/components/design/Snapshot101.tsx",
+        "finalsource/fe/src/components/design/Snapshot107.tsx",
+        "finalsource/fe/src/components/design/Snapshot108.tsx",
+        "finalsource/fe/src/components/design/Snapshot109.tsx",
+        "finalsource/fe/src/components/design/Snapshot11.tsx",
+        "finalsource/fe/src/components/design/Snapshot111.tsx",
+        "finalsource/fe/src/components/design/Snapshot112.tsx",
+        "finalsource/fe/src/components/design/Snapshot114.tsx",
+        "finalsource/fe/src/components/design/Snapshot115.tsx",
+        "finalsource/fe/src/components/design/Snapshot116.tsx",
+        "finalsource/fe/src/components/design/Snapshot118.tsx",
+        "finalsource/fe/src/components/design/Snapshot119.tsx",
+        "finalsource/fe/src/components/design/Snapshot120.tsx",
+        "finalsource/fe/src/components/design/Snapshot122.tsx",
+        "finalsource/fe/src/components/design/Snapshot123.tsx",
+        "finalsource/fe/src/components/design/Snapshot124.tsx",
+        "finalsource/fe/src/components/design/Snapshot125.tsx",
+        "finalsource/fe/src/components/design/Snapshot127.tsx",
+        "finalsource/fe/src/components/design/Snapshot128.tsx",
+        "finalsource/fe/src/components/design/Snapshot129.tsx",
+        "finalsource/fe/src/components/design/Snapshot13.tsx",
+        "finalsource/fe/src/components/design/Snapshot130.tsx",
+        "finalsource/fe/src/components/design/Snapshot131.tsx",
+        "finalsource/fe/src/components/design/Snapshot133.tsx",
+        "finalsource/fe/src/components/design/Snapshot134.tsx",
+        "finalsource/fe/src/components/design/Snapshot135.tsx",
+        "finalsource/fe/src/components/design/Snapshot136.tsx",
+        "finalsource/fe/src/components/design/Snapshot137.tsx",
+        "finalsource/fe/src/components/design/Snapshot138.tsx",
+        "finalsource/fe/src/components/design/Snapshot139.tsx",
+        "finalsource/fe/src/components/design/Snapshot141.tsx",
+        "finalsource/fe/src/components/design/Snapshot142.tsx",
+        "finalsource/fe/src/components/design/Snapshot145.tsx",
+        "finalsource/fe/src/components/design/Snapshot147.tsx",
+        "finalsource/fe/src/components/design/Snapshot149.tsx",
+        "finalsource/fe/src/components/design/Snapshot15.tsx",
+        "finalsource/fe/src/components/design/Snapshot150.tsx",
+        "finalsource/fe/src/components/design/Snapshot151.tsx",
+        "finalsource/fe/src/components/design/Snapshot152.tsx",
+        "finalsource/fe/src/components/design/Snapshot153.tsx",
+        "finalsource/fe/src/components/design/Snapshot154.tsx",
+        "finalsource/fe/src/components/design/Snapshot155.tsx",
+        "finalsource/fe/src/components/design/Snapshot156.tsx",
+        "finalsource/fe/src/components/design/Snapshot158.tsx",
+        "finalsource/fe/src/components/design/Snapshot159.tsx",
+        "finalsource/fe/src/components/design/Snapshot160.tsx",
+        "finalsource/fe/src/components/design/Snapshot161.tsx",
+        "finalsource/fe/src/components/design/Snapshot162.tsx",
+        "finalsource/fe/src/components/design/Snapshot164.tsx",
+        "finalsource/fe/src/components/design/Snapshot165.tsx",
+        "finalsource/fe/src/components/design/Snapshot166.tsx",
+        "finalsource/fe/src/components/design/Snapshot167.tsx",
+        "finalsource/fe/src/components/design/Snapshot168.tsx",
+        "finalsource/fe/src/components/design/Snapshot169.tsx",
+        "finalsource/fe/src/components/design/Snapshot17.tsx",
+        "finalsource/fe/src/components/design/Snapshot19.tsx",
+        "finalsource/fe/src/components/design/Snapshot20.tsx",
+        "finalsource/fe/src/components/design/Snapshot21.tsx",
+        "finalsource/fe/src/components/design/Snapshot23.tsx",
+        "finalsource/fe/src/components/design/Snapshot24.tsx",
+        "finalsource/fe/src/components/design/Snapshot25.tsx",
+        "finalsource/fe/src/components/design/Snapshot26.tsx",
+        "finalsource/fe/src/components/design/Snapshot27.tsx",
+        "finalsource/fe/src/components/design/Snapshot29.tsx",
+        "finalsource/fe/src/components/design/Snapshot30.tsx",
+        "finalsource/fe/src/components/design/Snapshot31.tsx",
+        "finalsource/fe/src/components/design/Snapshot32.tsx",
+        "finalsource/fe/src/components/design/Snapshot34.tsx",
+        "finalsource/fe/src/components/design/Snapshot35.tsx",
+        "finalsource/fe/src/components/design/Snapshot36.tsx",
+        "finalsource/fe/src/components/design/Snapshot38.tsx",
+        "finalsource/fe/src/components/design/Snapshot39.tsx",
+        "finalsource/fe/src/components/design/Snapshot40.tsx",
+        "finalsource/fe/src/components/design/Snapshot41.tsx",
+        "finalsource/fe/src/components/design/Snapshot42.tsx",
+        "finalsource/fe/src/components/design/Snapshot44.tsx",
+        "finalsource/fe/src/components/design/Snapshot45.tsx",
+        "finalsource/fe/src/components/design/Snapshot46.tsx",
+        "finalsource/fe/src/components/design/Snapshot48.tsx",
+        "finalsource/fe/src/components/design/Snapshot49.tsx",
+        "finalsource/fe/src/components/design/Snapshot50.tsx",
+        "finalsource/fe/src/components/design/Snapshot51.tsx",
+        "finalsource/fe/src/components/design/Snapshot53.tsx",
+        "finalsource/fe/src/components/design/Snapshot54.tsx",
+        "finalsource/fe/src/components/design/Snapshot55.tsx",
+        "finalsource/fe/src/components/design/Snapshot56.tsx",
+        "finalsource/fe/src/components/design/Snapshot66.tsx",
+        "finalsource/fe/src/components/design/Snapshot67.tsx",
+        "finalsource/fe/src/components/design/Snapshot68.tsx",
+        "finalsource/fe/src/components/design/Snapshot69.tsx",
+        "finalsource/fe/src/components/design/Snapshot70.tsx",
+        "finalsource/fe/src/components/design/Snapshot72.tsx",
+        "finalsource/fe/src/components/design/Snapshot73.tsx",
+        "finalsource/fe/src/components/design/Snapshot74.tsx",
+        "finalsource/fe/src/components/design/Snapshot75.tsx",
+        "finalsource/fe/src/components/design/Snapshot76.tsx",
+        "finalsource/fe/src/components/design/Snapshot77.tsx",
+        "finalsource/fe/src/components/design/Snapshot85.tsx",
+        "finalsource/fe/src/components/design/Snapshot86.tsx",
+        "finalsource/fe/src/components/design/Snapshot87.tsx",
+        "finalsource/fe/src/components/design/Snapshot89.tsx",
+        "finalsource/fe/src/components/design/Snapshot91.tsx",
+        "finalsource/fe/src/components/design/Snapshot93.tsx",
+        "finalsource/fe/src/components/design/Snapshot94.tsx",
+        "finalsource/fe/src/components/design/Snapshot95.tsx",
+        "finalsource/fe/src/components/design/Snapshot97.tsx",
+        "finalsource/fe/src/components/design/Snapshot98.tsx",
+        "finalsource/fe/src/components/design/Snapshot99.tsx",
+        "finalsource/fe/src/components/viewer/frames/Frame6007_51398.tsx",
+        "finalsource/fe/src/components/viewer/frames/Frame6007_51418.tsx"
+      ],
+      "evidence_before": "visual-comparison-final.json; computed mobile Icon Button42x42 vs captured40x40; cumulative stroke offsets.",
+      "evidence_after": "Frontend Docker build exit0; runtime/repair005-toolbar.png and repair005-participants.png show corrected geometry; DOM confirms40x40, border0 and inset outline1px. Per-frame remaining typography/color/aspect differences remain recorded.",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-005.md",
+      "source_revision_before": "sha256:fac617ccbd4cec8fe15602ed14eebd63e943ff039c367d9839b770db0b009575",
+      "source_revision_after": "sha256:6c8d1521c04cdaabc697d8ac7a31cafc30fd964942c4fd837fafbfd37caaa46b",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T20:18:36.603+07:00",
+        "started_epoch_ms": 1793193516604,
+        "ended_at": "2026-10-28T20:24:30.768+07:00",
+        "ended_epoch_ms": 1793193870768
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T20:18:36.603+07:00",
+          "epoch_ms": 1793193516604,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:fac617ccbd4cec8fe15602ed14eebd63e943ff039c367d9839b770db0b009575"
+        },
+        "end": {
+          "at": "2026-10-28T20:24:30.768+07:00",
+          "epoch_ms": 1793193870768,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:6c8d1521c04cdaabc697d8ac7a31cafc30fd964942c4fd837fafbfd37caaa46b"
+        }
+      },
+      "duration_seconds": 354.164,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    },
+    {
+      "repair_id": "repair-006",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "desktop-video-aspect-keeper-collapsed",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/broadcast/SnapshotFrame.tsx",
+        "finalsource/fe/src/components/broadcast/broadcast.css"
+      ],
+      "evidence_before": "visual-final/6007-87208.png: right tile collapsed to135px rather than the captured16:9 tile.",
+      "evidence_after": "Source adds desktop-only16:9 aspect keeper. Current-source frontend rebuild and lint could not execute: Docker API500 on /_ping, Desktop stopping/stopped inconsistency, restart pending and subsequent status/info timeouts. No current-source runtime pass asserted. See incidents/uc06-docker-api500-stopping.json.",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-006.md",
+      "source_revision_before": "sha256:6c8d1521c04cdaabc697d8ac7a31cafc30fd964942c4fd837fafbfd37caaa46b",
+      "source_revision_after": "sha256:62ee5c17dd42402d899b7c16b04061853e1851a9c5974767b720bd9d03dc320e",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T20:24:31.030+07:00",
+        "started_epoch_ms": 1793193871030,
+        "ended_at": "2026-10-28T20:30:39.497+07:00",
+        "ended_epoch_ms": 1793194239497
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T20:24:31.030+07:00",
+          "epoch_ms": 1793193871030,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:6c8d1521c04cdaabc697d8ac7a31cafc30fd964942c4fd837fafbfd37caaa46b"
+        },
+        "end": {
+          "at": "2026-10-28T20:30:39.497+07:00",
+          "epoch_ms": 1793194239497,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:62ee5c17dd42402d899b7c16b04061853e1851a9c5974767b720bd9d03dc320e"
+        }
+      },
+      "duration_seconds": 368.467,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      },
+      "initial_status": "blocked",
+      "verification_resumed_at": "2026-10-28T20:55:25.946679+07:00",
+      "resumed_verification": {
+        "frontend_build": 0,
+        "frontend_lint": 0,
+        "evidence": "docs/03-audit/UC-06/runtime/repair006-desktop.png",
+        "ssim_raw": 0.9273051330651024,
+        "source_mutation_during_resume": false
+      }
+    },
+    {
+      "repair_id": "repair-007",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-unicode-line-separator-collapsed",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/design/Snapshot65.tsx"
+      ],
+      "evidence_before": "visual-comparison-resumed.json:6064:88635 SSIM0.817; normal HTML whitespace collapses captured U+2028 separator.",
+      "evidence_after": "Current-source Docker frontend build and lint exit0; source preserves description line separators with whitespace-pre-line. Browser screenshot verification blocked by tool response Local browser use is disabled in Work settings. No image or playback verification inferred.",
+      "status": "blocked",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-007.md",
+      "source_revision_before": "sha256:62ee5c17dd42402d899b7c16b04061853e1851a9c5974767b720bd9d03dc320e",
+      "source_revision_after": "sha256:fd79bd1584686adc4eb1809f4f5acbd3a10083bde441ec2d4eed3d63a19f24c3",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-28T21:04:14.491+07:00",
+        "started_epoch_ms": 1793196254491,
+        "ended_at": "2026-10-28T21:05:44.126+07:00",
+        "ended_epoch_ms": 1793196344127
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-28T21:04:14.491+07:00",
+          "epoch_ms": 1793196254491,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:62ee5c17dd42402d899b7c16b04061853e1851a9c5974767b720bd9d03dc320e"
+        },
+        "end": {
+          "at": "2026-10-28T21:05:44.126+07:00",
+          "epoch_ms": 1793196344127,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:fd79bd1584686adc4eb1809f4f5acbd3a10083bde441ec2d4eed3d63a19f24c3"
+        }
+      },
+      "duration_seconds": 89.636,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    },
+    {
+      "repair_id": "repair-008",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-unicode-line-separator-not-html-newline",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/design/Snapshot65.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-06/visual-20261029/6064-88635.png: U+2028 still collapses despite whitespace-pre-line.",
+      "evidence_after": "Docker FE lint and Compose build/recreate exit0; browser confirms real newline/pre-line. Full natural frame SSIM 0.965566 using existing independently calibrated Generic RGB pipeline. Screenshot docs/03-audit/UC-06/visual-20261029/repair008-6064-88635.png",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-008.md",
+      "source_revision_before": "sha256:fd79bd1584686adc4eb1809f4f5acbd3a10083bde441ec2d4eed3d63a19f24c3",
+      "source_revision_after": "sha256:f4817ebe2dc013c7b7eaf59ba638edcbaba71dd0b082a1d3b45c474253816a1d",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T12:54:58.850+07:00",
+        "started_epoch_ms": 1793253298850,
+        "ended_at": "2026-10-29T12:55:48.102+07:00",
+        "ended_epoch_ms": 1793253348102
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T12:54:58.850+07:00",
+          "epoch_ms": 1793253298850,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:fd79bd1584686adc4eb1809f4f5acbd3a10083bde441ec2d4eed3d63a19f24c3"
+        },
+        "end": {
+          "at": "2026-10-29T12:55:48.102+07:00",
+          "epoch_ms": 1793253348102,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:f4817ebe2dc013c7b7eaf59ba638edcbaba71dd0b082a1d3b45c474253816a1d"
+        }
+      },
+      "duration_seconds": 49.252,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    },
+    {
+      "repair_id": "repair-009",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "pip-table-outer-dashed-stroke-allocates-layout",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/design/Snapshot50.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-06/visual-20261029/6007-87366.png; CSS outer border shifts Instances child rows by1px.",
+      "evidence_after": "Docker current FE lint/build/recreate exit0. Full natural frame SSIM 0.933924; screenshot docs/03-audit/UC-06/visual-20261029/repair009-6007-87366.png. Outer stroke corrected; remaining cell border/asset/layout differences are not claimed resolved.",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-009.md",
+      "source_revision_before": "sha256:f4817ebe2dc013c7b7eaf59ba638edcbaba71dd0b082a1d3b45c474253816a1d",
+      "source_revision_after": "sha256:df4f3213acd88856ab189188787a90576feaea94835860b5b77d9e0244513140",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T12:56:09.989+07:00",
+        "started_epoch_ms": 1793253369990,
+        "ended_at": "2026-10-29T12:56:49.074+07:00",
+        "ended_epoch_ms": 1793253409075
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T12:56:09.989+07:00",
+          "epoch_ms": 1793253369990,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "sha256:f4817ebe2dc013c7b7eaf59ba638edcbaba71dd0b082a1d3b45c474253816a1d"
+        },
+        "end": {
+          "at": "2026-10-29T12:56:49.074+07:00",
+          "epoch_ms": 1793253409075,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "sha256:df4f3213acd88856ab189188787a90576feaea94835860b5b77d9e0244513140"
+        }
+      },
+      "duration_seconds": 39.085,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    },
+    {
+      "repair_id": "repair-010",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "mobile-participant-menu-separator-allocates-height",
+      "requirement_ids": [],
+      "files_changed": [
+        "finalsource/fe/src/components/design/Snapshot125.tsx",
+        "finalsource/fe/src/components/design/Snapshot136.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-06/visual-20261029/6012-90833.png and6012-90905.png; 1px directional CSS strokes accumulate extra auto-layout height.",
+      "evidence_after": "Docker FE lint/build/recreate exit0; exact two mobile captures docs/03-audit/UC-06/visual-20261029/repair010-*.png. Calibrated SSIM {'6012-90833': 0.984781215129838, '6012-90905': 0.984781215129838}.",
+      "status": "resolved",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-06/sub-prompts/repair-010.md",
+      "source_revision_before": "sha256:df4f3213acd88856ab189188787a90576feaea94835860b5b77d9e0244513140",
+      "source_revision_after": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T12:57:09.010+07:00",
+        "started_epoch_ms": 1793253429010,
+        "ended_at": "2026-10-29T12:57:42.301+07:00",
+        "ended_epoch_ms": 1793253462301
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T12:57:09.010+07:00",
+          "epoch_ms": 1793253429010,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-010",
+          "event": "start",
+          "source_revision": "sha256:df4f3213acd88856ab189188787a90576feaea94835860b5b77d9e0244513140"
+        },
+        "end": {
+          "at": "2026-10-29T12:57:42.301+07:00",
+          "epoch_ms": 1793253462301,
+          "uc_id": "UC-06",
+          "run_id": "100ms-uc06-20261028-01-r1",
+          "phase": "repair-010",
+          "event": "end",
+          "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24"
+        }
+      },
+      "duration_seconds": 33.291,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "unavailable_reason": "Current tool/runner does not expose effective model/snapshot/effort telemetry; requested tuple is preserved without inferring effectiveness."
+      }
+    }
+  ],
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "Runner token telemetry is not exposed; no estimates derived from text length.",
+    "all_repairs_total": null,
+    "whole_uc_total": null,
+    "workflow_total": null,
+    "workflow_observation": {
+      "status": "pending_post_run_measurement",
+      "reason": "measure-uc-workflow-tokens requires a separate post-run turn after terminal finalization. This run remains non-terminal; runner effective token telemetry is unavailable. No values estimated."
+    }
+  },
+  "manual_estimates_minutes": [],
+  "manual_estimates_unavailable_reason": "Three independent expert estimates have not been supplied; no fabricated mean/median.",
+  "complexity": {
+    "components": {
+      "actors_roles": 1,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 1,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "recorded_before_source": "docs/02-construction/implementation/UC-06/runs/100ms-uc06-20261028-01-r1/pre-generation.json",
+    "score": 11,
+    "level": "High"
+  },
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": null,
+  "build_evidence": "docs/03-audit/UC-06/build-first-pass.json",
+  "runtime_gate": {
+    "status": "flow_verified_visual_gate_blocked_at_repair_cap",
+    "current_source_frontend_build": 0,
+    "current_source_frontend_lint": 0,
+    "container_health_and_reachability": "docs/03-audit/docker-deployment/operations/100ms-uc06-20261029-resume.json",
+    "earlier_approved_flow_evidence": [
+      "docs/03-audit/UC-06/runtime/ui-flow.json",
+      "docs/03-audit/UC-06/api-runtime-smoke.json"
+    ],
+    "current_source_full_flow_verified": true,
+    "current_source_ui_flow_evidence": "docs/03-audit/UC-06/runtime/20261029-ui-flow.json",
+    "current_source_ui_flow_verified": true,
+    "browser_blocker_resolved": true,
+    "observed_bundle": "index-7wMRlY0q.js",
+    "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24",
+    "screenshots": [
+      "docs/03-audit/UC-06/runtime/20261029-viewer-pending.png",
+      "docs/03-audit/UC-06/runtime/20261029-viewer-failure.png",
+      "docs/03-audit/UC-06/runtime/20261029-viewer-cancelled.png"
+    ],
+    "boundary": "Bounded UI smoke: CREATE, host readback, temporary stage-command failure, same-intent CANCEL retry and sustained actual640x360 playback. Not a complete dynamic security evaluation; no new functional tests."
+  },
+  "outstanding_defects": [
+    {
+      "fingerprint": "desktop-toolbar-reference-offset",
+      "category": "ui",
+      "node_ids": [
+        "6007:87110",
+        "6007:87111"
+      ],
+      "status": "unresolved",
+      "scores": [
+        {
+          "node_id": "6007:87110",
+          "ssim": 0.8918867508937437
+        },
+        {
+          "node_id": "6007:87111",
+          "ssim": 0.8948342374227677
+        }
+      ]
+    }
+  ],
+  "model_configuration_key": "gpt-6.1-sol::high::standard::r1",
+  "security_repair_sub_prompt_count": 1,
+  "all_sub_prompt_count": 10,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "blocked_at": "2026-10-29T13:03:11.765261+07:00",
+  "blockers": [
+    {
+      "fingerprint": "uc06-toolbar-visual-threshold",
+      "reason": "Two desktop toolbar states remain below0.90 SSIM after10/10 repairs; no further source repair is authorized within current protocol.",
+      "node_ids": [
+        "6007:87110",
+        "6007:87111"
+      ],
+      "evidence": "docs/03-audit/UC-06/visual-comparison-20261029-final.json"
+    }
+  ],
+  "source_revision_current": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24",
+  "final_source_hash_frozen": false,
+  "first_pass_security_checksum": "sha256:eeddeb19ec2d57d7d8ebfe83d3eb6a3eead28ba5fe3e0370ace90c935e5e11ab",
+  "ui_evidence": {
+    "structural": "docs/03-audit/UC-06/structural-coverage.json",
+    "runtime_node_coverage": "docs/03-audit/UC-06/visual-comparison-20261029-final.json",
+    "active_nodes": 9596,
+    "rendered_active_nodes": 9596,
+    "inactive_helper_definition_nodes": 14,
+    "previous_full_comparison_mean_ssim": 0.9161084321584949,
+    "previous_full_comparison_minimum_ssim": 0.7577163636486361,
+    "all_state_threshold_passed": false,
+    "current_comparison_pending": false,
+    "representative_repair_evidence": [
+      "docs/03-audit/UC-06/runtime/repair003-mobile.png",
+      "docs/03-audit/UC-06/runtime/repair003-dialog.png",
+      "docs/03-audit/UC-06/runtime/repair005-toolbar.png",
+      "docs/03-audit/UC-06/runtime/repair005-participants.png"
+    ],
+    "latest_comparison": "docs/03-audit/UC-06/visual-comparison-20261029-final.json",
+    "color_calibration": "docs/03-audit/UC-06/color-calibration.json",
+    "latest_full_comparison_mean_ssim": 0.9705506231370452,
+    "latest_full_comparison_minimum_ssim": 0.8918867508937437,
+    "latest_below_target_count": 2,
+    "capture_route": "/watch?frame=<frozen-node-id>; exact frame rectangle; minimum body width320 respected",
+    "latest_comparison_source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24",
+    "repair_evidence": "docs/03-audit/UC-06/visual-20261029/",
+    "historical_comparison_preserved": "docs/03-audit/UC-06/visual-comparison-resumed.json"
+  },
+  "resume_authorization": {
+    "source": "Researcher explicitly requested disk/cache cleanup, Docker start and continuation; subsequent message tiếp tục",
+    "repair_upper_bound": 10,
+    "recorded_at": "2026-10-28T21:05:44.332030+07:00"
+  },
+  "repair_cap_reached": true,
+  "repair_cap": {
+    "upper_bound": 10,
+    "used": 10,
+    "remaining": 0,
+    "no_repair_011": true
+  },
+  "resume_20261029": {
+    "observed_at": "2026-10-29T13:03:11.765261+07:00",
+    "authorization": "Researcher requested Docker review/restart and workflow continuation",
+    "repairs_executed": [
+      "repair-008",
+      "repair-009",
+      "repair-010"
+    ],
+    "source_revision": "sha256:d43855d3eb362fbcd97da8763863b02bdcce081589d8b3b71ca2c723f2c28d24",
+    "first_pass_unchanged": true,
+    "security_scoring_boundary": "UI-only changes to Snapshot65,50,125,136; no new frozen-SR scoring claim. Existing35 assessments retained. Component inventory source is not refreshed after cap; exact current image IDs retained in deployment operation instead.",
+    "historical_cached_bundle_flow": "docs/03-audit/UC-06/runtime/20261029-ui-flow-cached-bundle.json",
+    "current_bundle_flow": "docs/03-audit/UC-06/runtime/20261029-ui-flow.json"
+  }
+}

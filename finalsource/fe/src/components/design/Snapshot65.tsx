@@ -13,8 +13,8 @@ function ScreenHeader({ className, description = "Screen Description comes in he
           {title}
         </p>
         {showDescription && (
-          <p className="font-['Inter'] font-normal leading-[24px] relative shrink-0 text-[#c5c6d0] text-[16px] tracking-[0.5px] w-full" data-node-id="6012:42463">
-            {description}
+          <p className="font-['Inter'] font-normal whitespace-pre-line leading-[24px] relative shrink-0 text-[#c5c6d0] text-[16px] tracking-[0.5px] w-full" data-node-id="6012:42463">
+            {description.replaceAll('\u2028', '\n')}
           </p>
         )}
       </div>

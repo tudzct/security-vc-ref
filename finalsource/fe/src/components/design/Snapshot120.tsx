@@ -71,29 +71,29 @@ export default function Snapshot120() {
             <div className="content-stretch flex flex-[1_0_0] gap-[12px] items-center min-w-px relative" data-node-id="I6012:90807;6012:265890" data-name="Unit">
               <div className="content-stretch flex items-center relative shrink-0" data-node-id="I6012:90807;6012:265891" data-name="Logo / Generic">
                 <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="I6012:90807;6012:265891;6012:265665">
-                  <div className="bg-[var(--primary-bright,#538dff)] col-1 h-[32px] ml-[14.44px] mt-0 relative row-1 w-[3.122px]" data-node-id="I6012:90807;6012:265891;6012:265688" />
-                  <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6012:90807;6012:265891;6012:265689">
-                    <div className="flex-none rotate-30">
+                  <div className="bg-[var(--primary-bright,#538dff)] col-start-1 h-[32px] ml-[14.44px] mt-0 relative row-start-1 w-[3.122px]" data-node-id="I6012:90807;6012:265891;6012:265688" />
+                  <div className="col-start-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-start-1 w-[18.704px]" data-node-id="I6012:90807;6012:265891;6012:265689">
+                    <div className="flex-none rotate-[30deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-1 w-[32px]" data-node-id="I6012:90807;6012:265891;6012:265690">
+                  <div className="col-start-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-start-1 w-[32px]" data-node-id="I6012:90807;6012:265891;6012:265690">
                     <div className="flex-none rotate-90">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6012:90807;6012:265891;6012:265691">
-                    <div className="flex-none rotate-120">
+                  <div className="col-start-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-start-1 w-[29.274px]" data-node-id="I6012:90807;6012:265891;6012:265691">
+                    <div className="flex-none rotate-[120deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6012:90807;6012:265891;6012:265692">
-                    <div className="flex-none rotate-150">
+                  <div className="col-start-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-start-1 w-[18.704px]" data-node-id="I6012:90807;6012:265891;6012:265692">
+                    <div className="flex-none rotate-[150deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
-                  <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6012:90807;6012:265891;6012:265693">
-                    <div className="flex-none rotate-60">
+                  <div className="col-start-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-start-1 w-[29.274px]" data-node-id="I6012:90807;6012:265891;6012:265693">
+                    <div className="flex-none rotate-[60deg]">
                       <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
                     </div>
                   </div>
@@ -108,7 +108,7 @@ export default function Snapshot120() {
                 <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90807;6012:265897" data-name="Icon">
                   <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
                 </div>
-                <div className="bg-[var(--background-dim-64,rgba(0,0,0,0.64))] border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[var(--figma-placeholder-1,4px)] items-center px-[var(--figma-placeholder-2,8px)] py-[var(--figma-placeholder-1,4px)] relative rounded-[var(--radius-0,4px)] shrink-0" data-node-id="I6012:90807;6012:265898" data-name="Badge">
+                <div className="bg-[var(--background-dim-64,rgba(0,0,0,0.64))] border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex gap-[var(--figma-placeholder-1,4px)] items-center px-[var(--figma-placeholder-2,8px)] py-[var(--figma-placeholder-1,4px)] relative rounded-[var(--radius-0,4px)] shrink-0" data-node-id="I6012:90807;6012:265898" data-name="Badge">
                   <div className="relative shrink-0 size-[16px]" data-node-id="I6012:90807;6012:265898;6012:270493" data-name="Icon">
                     <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
                   </div>
@@ -132,7 +132,7 @@ export default function Snapshot120() {
       </div>
       <div className="-translate-x-1/2 absolute bg-gradient-to-b bottom-0 content-stretch flex flex-col from-[rgba(0,0,0,0)] gap-[var(--figma-placeholder-1,8px)] h-[101px] isolate items-center justify-end left-1/2 overflow-clip to-[61.458%] to-[rgba(0,0,0,0.64)] w-[393px]" data-node-id="6012:90808" data-name="Chat/Mobile/Panel">
         <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-0,4px)] items-center px-[var(--figma-placeholder-1,8px)] relative shrink-0 w-full z-[3]" data-node-id="I6012:90808;6016:2948558" data-name="Unit">
-          <div className="content-stretch flex gap-[var(--figma-placeholder-1,8px)] h-[40px] items-center justify-end mask-alpha mask-intersect mask-no-clip mask-no-repeat mask-position-[-8px_-206px] mask-size-[393px_254px] relative shrink-0 w-full" data-node-id="I6012:90808;6016:2948565" style={{ maskImage: `url("${imgUnit}")` }} data-name="Unit" />
+          <div className="content-stretch flex gap-[var(--figma-placeholder-1,8px)] h-[40px] items-center justify-end [mask-mode:alpha] [mask-composite:intersect] [mask-clip:no-clip] [mask-repeat:no-repeat] [mask-position:-8px_-206px] [mask-size:393px_254px] relative shrink-0 w-full" data-node-id="I6012:90808;6016:2948565" style={{ maskImage: `url("${imgUnit}")` }} data-name="Unit" />
         </div>
         <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-2,16px)] items-center pb-[var(--spacing-4,32px)] pt-[var(--figma-placeholder-1,8px)] px-[var(--figma-placeholder-2,16px)] relative shrink-0 w-[393px] z-[1]" data-node-id="I6012:90808;6016:2948568" data-name="Bottom Bar/Mobile">
           <div className="content-stretch flex gap-[var(--spacing-3,24px)] items-start justify-center relative shrink-0 w-full" data-node-id="I6012:90808;6016:2948568;6012:265712" data-name="Unit">

@@ -1,0 +1,37 @@
+{
+  "artifact_type": "runtime-integration-resolution",
+  "uc_id": "UC-06",
+  "status": "Feasible",
+  "recorded_at": "2026-10-28T19:44:51.940864+07:00",
+  "inspected_sources": [
+    "finalsource/compose.yaml",
+    "finalsource/deployment/provision.mjs",
+    "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+    "finalsource/be/src/modules/sessions/sessions.service.ts",
+    "finalsource/be/src/modules/streams/viewer.service.ts",
+    "finalsource/fe/src/pages/WatchPage.tsx",
+    "finalsource/fe/src/pages/BroadcastPage.tsx"
+  ],
+  "identity": "Reuse existing restricted research-local host/viewer invitations, memory-only SessionAccess and verified session bearer. Provision fresh local session/membership for bounded runtime smoke only after source/run activation and authorized Compose rebuild. No credential issuance API.",
+  "media": "Keep actual inherited MediaMTX/WHEP playback and host WHIP transport. Stage requests are domain commands and never authorize publishing, promote a role or require a hosted 100ms account. A stage-command failure must leave current playback connected.",
+  "backend": "Extend sessions capability with thin POST controller and StageService. Reuse existing entities/authentication/envelopes; implement the shared MutationGateway serializable session-lock and canonical receipt semantics for the selected UC-06 operation. GET state already returns all same-session requests to HOST and only own requests to other members.",
+  "frontend": "Wire viewer CREATE/CANCEL action and returned pending/cancelled state; render host-visible returned requests in existing broadcast surface. Keep host ACCEPT/REJECT and Figma-only invitation/decision actions visual-only until UC-07 is authorized. Do not map reaction HAND to a stage request.",
+  "timeouts_and_retries": "Bound backend lock/deadlock retries and resource budgets; preserve the same idempotency key and exact field presence for an uncertain command retry. Fresh user intent gets a fresh opaque key. Cancel uses the observed request ID/version. Poll non-overlapping with abort, backoff and session/version fences.",
+  "runtime_review": {
+    "docker_daemon": "29.8.1",
+    "compose": "5.5.1",
+    "config_valid": true,
+    "database_backend_frontend_adapter_healthy": true,
+    "media_provider_running": true,
+    "ui_api_tls_verified_http200": [
+      "/watch",
+      "/broadcast",
+      "/api/health"
+    ],
+    "available_disk_approx_gib": 1.8,
+    "disk_status": "WARN; recheck before image build; no prune/reset performed",
+    "secrets_present_ignored_untracked": true
+  },
+  "not_completion_evidence": "Review concerns inherited images only. UC-06 completion requires rebuilding affected images and collecting new trigger/main/success/exception smoke evidence and source-based SR assessments.",
+  "unresolved_researcher_decisions": []
+}

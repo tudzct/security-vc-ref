@@ -17,28 +17,28 @@ export default function Snapshot97() {
           </div>
         </div>
         <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90672;6012:265698" data-name="Action Button/Mobile">
-          <div className="bg-[var(--surface-brighter,#2e3038)] border border-[var(--surface-brighter,#2e3038)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265698;6012:268424" data-name="Icon Button">
+          <div className="bg-[var(--surface-brighter,#2e3038)] border-0 border-[var(--surface-brighter,#2e3038)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--surface-brighter,#2e3038)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265698;6012:268424" data-name="Icon Button">
             <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90672;6012:265698;6012:268425" data-name="Icon">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
             </div>
           </div>
         </div>
         <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90672;6012:265699" data-name="Action Button/Mobile">
-          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265699;6012:268318" data-name="Icon Button">
+          <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265699;6012:268318" data-name="Icon Button">
             <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90672;6012:265699;6012:268319" data-name="Icon">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon2} />
             </div>
           </div>
         </div>
         <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90672;6012:265700" data-name="Action Button/Mobile">
-          <div className="bg-[var(--surface-brighter,#2e3038)] border border-[var(--surface-brighter,#2e3038)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265700;6012:268424" data-name="Icon Button">
+          <div className="bg-[var(--surface-brighter,#2e3038)] border-0 border-[var(--surface-brighter,#2e3038)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--surface-brighter,#2e3038)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265700;6012:268424" data-name="Icon Button">
             <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90672;6012:265700;6012:268425" data-name="Icon">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon3} />
             </div>
           </div>
         </div>
         <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90672;6012:265701" data-name="Action Button/Mobile">
-          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265701;6012:268318" data-name="Icon Button">
+          <div className="border-0 border-[var(--border-bright,#272a31)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--border-bright,#272a31)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90672;6012:265701;6012:268318" data-name="Icon Button">
             <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90672;6012:265701;6012:268319" data-name="Icon">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon4} />
             </div>

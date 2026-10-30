@@ -10,7 +10,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const request = context.getRequest<Request>();
     const sessionRoute = /^\/api\/v1\/sessions\//.test(request.path);
     const status = exception instanceof HttpException ? exception.getStatus() : sessionRoute ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.INTERNAL_SERVER_ERROR;
-    if (sessionRoute) this.logger.warn({ event: 'session_request_rejected', status, operation: request.method === 'POST' ? 'join' : 'state' });
+    if (sessionRoute) this.logger.warn({ event: 'session_request_rejected', status, operation: /\/chat\/messages\/?$/.test(request.path) ? request.method === 'POST' ? 'chat.send' : 'chat.list' : request.method === 'GET' && /\/participants\/?$/.test(request.path) ? 'participants.list' : /\/stage-request-commands$/.test(request.path) ? 'stage.submit' : request.method === 'POST' ? 'join' : 'state' });
     response.status(status).json({ success: false, statusCode: status, message: sessionRoute ? 'The request could not be completed.' : this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
   }
 
