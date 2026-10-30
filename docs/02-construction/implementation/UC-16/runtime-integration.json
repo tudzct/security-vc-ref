@@ -1,0 +1,39 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-16",
+  "status": "FeasibleForImplementation",
+  "recorded_at": "2026-10-30T22:40:38.562428+07:00",
+  "source_inspected": [
+    "finalsource/provider/server.mjs",
+    "finalsource/provider/mediamtx.yml",
+    "finalsource/be/src/modules/streams/provider-observer.ts",
+    "finalsource/be/src/modules/sessions/sessions.service.ts",
+    "finalsource/compose.yaml"
+  ],
+  "existing_resources": [
+    "Docker Compose daemon available; 5 running application containers, 4 healthy; media-provider has no healthcheck.",
+    "Existing local provisioning, TLS CA, Ed25519 backend/adapter request signatures and private provider API authentication.",
+    "Existing recordings table and session-state serialization."
+  ],
+  "required_integration": [
+    "Extend the existing private provider adapter to enable/disable native MediaMTX recording on exact session-owned publication paths; private writable recording volume and scoped safe filenames.",
+    "Reconcile persisted STARTING rows and terminal cleanup with authenticated, version-bound observations; do not keep side effects inside a long database transaction.",
+    "For conference media, wire the authorized host session publication through the local media transport where missing. Preserve actual joined tracks; never substitute generated sample media as proof of application capture.",
+    "Observe nonempty real recorded segments and path/session/resource/version binding before success completion. Actual encoded-media runtime evidence is mandatory, not an API configuration acknowledgment.",
+    "Stop disables recording and flushes private segments without kicking unrelated media; terminal rows prevent late callbacks. Reconcile stop/end cascades and restarts."
+  ],
+  "official_version_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/bluenviron/mediamtx/v1.21.3/api/openapi.yaml",
+      "facts": "Path configuration add/patch and recording segment APIs exist."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluenviron/mediamtx/v1.21.3/mediamtx.yml",
+      "facts": "Native record, recordPath and fmp4 settings exist."
+    }
+  ],
+  "evidence_limit": "Source/API capability review only; no UC-16 implementation, recording, playback or runtime success claimed.",
+  "new_database_schema_required": false,
+  "new_hosted_provider_required": false,
+  "new_paid_account_required": false
+}

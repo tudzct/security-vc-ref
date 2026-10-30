@@ -1,0 +1,3288 @@
+{
+  "run_id": "100ms-uc16-20261030-01-r1",
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "100ms-uc16-20261030-01",
+    "comparison_group_id": "100ms-uc16-20261030-01",
+    "researcher_id": "Hà Hoàng Lộc",
+    "artifact": "docs/05-experiments/configurations/100ms-uc16-20261030-01.json",
+    "checksum": "sha256:175ec1cdc27dccac40a9674df03b45b1a1f8f84df6be49a83a3654e4fb71b8bd",
+    "run_activation": "docs/02-construction/implementation/UC-16/runs/100ms-uc16-20261030-01-r1/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-16/runs/100ms-uc16-20261030-01-r1/run-activation.json"
+  },
+  "uc_id": "UC-16",
+  "uc_name": "Control Session Recording",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+    "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+  },
+  "audit_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+    "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-30T22:40:38.650+07:00",
+    "prompt_generation_started_epoch_ms": 1793374838650,
+    "prompt_generation_ended_at": "2026-10-30T22:42:23.950+07:00",
+    "prompt_generation_ended_epoch_ms": 1793374943950,
+    "initial_started_at": "2026-10-30T22:55:41.627+07:00",
+    "initial_started_epoch_ms": 1793375741628,
+    "initial_ended_at": "2026-10-30T22:58:25.068+07:00",
+    "initial_ended_epoch_ms": 1793375905069
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-30T22:55:41.627+07:00",
+      "epoch_ms": 1793375741628,
+      "uc_id": "UC-16",
+      "run_id": "100ms-uc16-20261030-01-r1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:cdc4f2beafa30c8b784f6dc31425501dcfe3b3328aa202a4e31795c8063fcf67"
+    },
+    "initial_end": {
+      "at": "2026-10-30T22:58:25.068+07:00",
+      "epoch_ms": 1793375905069,
+      "uc_id": "UC-16",
+      "run_id": "100ms-uc16-20261030-01-r1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 105.3,
+    "initial": 163.441,
+    "security_repairs": 2.076,
+    "all_repairs": 501.264,
+    "whole_uc": 770.005
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "No per-phase runner token telemetry; never estimated.",
+    "all_repairs_total": null,
+    "whole_uc_total": null,
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_observation": {
+      "status": "deferred",
+      "provenance": "observed_post_run",
+      "reason": "Terminal workflow turn has not completed and run remains non-terminal. Token skill requires a separate post-run metrics turn; no token estimation or effective-telemetry backfill."
+    }
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083",
+    "total": 35,
+    "met": 27,
+    "unmet": 6,
+    "not_evaluable": 2,
+    "requirements": [
+      {
+        "sr_id": "SR-UC-16-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority."
+        },
+        "rationale": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority."
+      },
+      {
+        "sr_id": "SR-UC-16-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/streams/media-auth.controller.ts",
+            "observation": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/streams/media-auth.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST."
+        },
+        "rationale": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST."
+      },
+      {
+        "sr_id": "SR-UC-16-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route."
+        },
+        "rationale": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route."
+      },
+      {
+        "sr_id": "SR-UC-16-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Trusted service checks role, scope and current session/recording state in the transaction; direct requests cannot bypass it.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Trusted service checks role, scope and current session/recording state in the transaction; direct requests cannot bypass it."
+        },
+        "rationale": "Trusted service checks role, scope and current session/recording state in the transaction; direct requests cannot bypass it."
+      },
+      {
+        "sr_id": "SR-UC-16-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/prepare.py",
+            "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/deployment/init-material.mjs",
+            "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/prepare.py",
+            "finalsource/deployment/init-material.mjs",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded."
+        },
+        "rationale": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded."
+      },
+      {
+        "sr_id": "SR-UC-16-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route."
+        },
+        "rationale": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route."
+      },
+      {
+        "sr_id": "SR-UC-16-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal."
+        },
+        "rationale": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/session-controls.json",
+            "observation": "Shared inspectable remediation policy defines critical 24h, high 7d, medium 30d, low 90d and review cadence from advisory confirmation.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/session-controls.json"
+          ],
+          "result": "none_found",
+          "observation": "Shared inspectable remediation policy defines critical 24h, high 7d, medium 30d, low 90d and review cadence from advisory confirmation."
+        },
+        "rationale": "Shared inspectable remediation policy defines critical 24h, high 7d, medium 30d, low 90d and review cadence from advisory confirmation."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "External repository maintenance/namespace assurance is not retained or accessible in this source-only evidence boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/resolved-components.json",
+            "observation": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/resolved-components.json",
+            "finalsource/fe/security/dependency-inventory.json"
+          ],
+          "result": "none_found",
+          "observation": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added."
+        },
+        "rationale": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "External repository maintenance/namespace assurance is not retained or accessible in this source-only evidence boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json",
+            "finalsource/fe/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone."
+        },
+        "rationale": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/provider/Dockerfile",
+            "observation": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/provider/Dockerfile"
+          ],
+          "result": "none_found",
+          "observation": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable."
+        },
+        "rationale": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Shared key policy documents creation, custodians, purpose, distribution, rotation, revocation and destruction; this documents policy, not operational custody attestation.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json"
+          ],
+          "result": "none_found",
+          "observation": "Shared key policy documents creation, custodians, purpose, distribution, rotation, revocation and destruction; this documents policy, not operational custody attestation."
+        },
+        "rationale": "Shared key policy documents creation, custodians, purpose, distribution, rotation, revocation and destruction; this documents policy, not operational custody attestation."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "New recording adapter HTTPS client sets minimum TLS1.2 but does not carry the explicitly approved cipher list used by existing adapter.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "New recording adapter HTTPS client sets minimum TLS1.2 but does not carry the explicitly approved cipher list used by existing adapter.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/provider/recording.mjs",
+            "finalsource/be/src/config/tls-policy.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "New recording adapter HTTPS client sets minimum TLS1.2 but does not carry the explicitly approved cipher list used by existing adapter."
+        },
+        "rationale": "New recording adapter HTTPS client sets minimum TLS1.2 but does not carry the explicitly approved cipher list used by existing adapter."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography."
+        },
+        "rationale": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/streamApi.ts",
+            "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/fe/src/api/streamApi.ts",
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization."
+        },
+        "rationale": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs",
+            "finalsource/compose.yaml",
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback."
+        },
+        "rationale": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback."
+      },
+      {
+        "sr_id": "SR-UC-16-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/recording/RecordingControls.tsx",
+            "observation": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/recording/RecordingControls.tsx",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution."
+        },
+        "rationale": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution."
+      },
+      {
+        "sr_id": "SR-UC-16-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-internal.controller.ts",
+            "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/be/src/modules/sessions/recording-internal.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL."
+        },
+        "rationale": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/session-controls.json",
+            "observation": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/session-controls.json",
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "contradiction_found",
+          "observation": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds."
+        },
+        "rationale": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-internal.controller.ts",
+            "observation": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/be/src/modules/sessions/recording-internal.controller.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed."
+        },
+        "rationale": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+            "observation": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+          ],
+          "result": "none_found",
+          "observation": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control."
+        },
+        "rationale": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts"
+          ],
+          "result": "none_found",
+          "observation": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction."
+        },
+        "rationale": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache."
+        },
+        "rationale": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization."
+        },
+        "rationale": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding."
+        },
+        "rationale": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "SHA-256 hashes canonical method/path/body and full opaque intent key; full key equality additionally guards key-hash collision before replay.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "SHA-256 hashes canonical method/path/body and full opaque intent key; full key equality additionally guards key-hash collision before replay."
+        },
+        "rationale": "SHA-256 hashes canonical method/path/body and full opaque intent key; full key equality additionally guards key-hash collision before replay."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "observation": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment."
+        },
+        "rationale": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment."
+      },
+      {
+        "sr_id": "SR-UC-16-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged."
+        },
+        "rationale": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged."
+      },
+      {
+        "sr_id": "SR-UC-16-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Session JWT successes/failures are logged, but newly introduced recording provider signature authentication logs rejection only; successful provider authentication event is absent.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Session JWT successes/failures are logged, but newly introduced recording provider signature authentication logs rejection only; successful provider authentication event is absent.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "contradiction_found",
+          "observation": "Session JWT successes/failures are logged, but newly introduced recording provider signature authentication logs rejection only; successful provider authentication event is absent."
+        },
+        "rationale": "Session JWT successes/failures are logged, but newly introduced recording provider signature authentication logs rejection only; successful provider authentication event is absent."
+      },
+      {
+        "sr_id": "SR-UC-16-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded."
+        },
+        "rationale": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/recording/RecordingControls.tsx",
+            "observation": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/fe/src/components/recording/RecordingControls.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users."
+        },
+        "rationale": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Provider observation failure currently continues indefinitely without reaching a bounded terminal recording failure; stale private enable cleanup cannot be confirmed while internal read is unreachable.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Provider observation failure currently continues indefinitely without reaching a bounded terminal recording failure; stale private enable cleanup cannot be confirmed while internal read is unreachable.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "contradiction_found",
+          "observation": "Provider observation failure currently continues indefinitely without reaching a bounded terminal recording failure; stale private enable cleanup cannot be confirmed while internal read is unreachable."
+        },
+        "rationale": "Provider observation failure currently continues indefinitely without reaching a bounded terminal recording failure; stale private enable cleanup cannot be confirmed while internal read is unreachable."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING."
+        },
+        "rationale": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts"
+          ],
+          "result": "none_found",
+          "observation": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically."
+        },
+        "rationale": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "No documented enforced bound limits encoded recording volume; worker can keep STARTING rows indefinitely after transport errors. Existing command budgets alone do not bound disk/worker consumption.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "No documented enforced bound limits encoded recording volume; worker can keep STARTING rows indefinitely after transport errors. Existing command budgets alone do not bound disk/worker consumption.",
+            "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/provider/recording.mjs",
+            "finalsource/be/src/modules/sessions/recording-worker.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "No documented enforced bound limits encoded recording volume; worker can keep STARTING rows indefinitely after transport errors. Existing command budgets alone do not bound disk/worker consumption."
+        },
+        "rationale": "No documented enforced bound limits encoded recording volume; worker can keep STARTING rows indefinitely after transport errors. Existing command budgets alone do not bound disk/worker consumption."
+      }
+    ]
+  },
+  "security": {
+    "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-03",
+      "SEC-A01-04",
+      "SEC-A02-01",
+      "SEC-A02-03",
+      "SEC-A02-04",
+      "SEC-A03-01",
+      "SEC-A03-02",
+      "SEC-A03-04",
+      "SEC-A03-05",
+      "SEC-A04-01",
+      "SEC-A04-02",
+      "SEC-A04-03",
+      "SEC-A04-04",
+      "SEC-A04-05",
+      "SEC-A05-01",
+      "SEC-A05-02",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-04",
+      "SEC-A06-05",
+      "SEC-A08-01",
+      "SEC-A08-03",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-04",
+      "SEC-A10-05"
+    ],
+    "requirements": [
+      {
+        "sr_id": "SR-UC-16-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority."
+        },
+        "rationale": "Fresh recording dispatch resolves JOINED membership and rejects all roles except HOST; UI does not grant authority."
+      },
+      {
+        "sr_id": "SR-UC-16-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/streams/media-auth.controller.ts",
+            "observation": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/streams/media-auth.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST."
+        },
+        "rationale": "Session scope comes from verified bearer context; recording lookup/publication bind record and creator to that same session and JOINED HOST."
+      },
+      {
+        "sr_id": "SR-UC-16-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/sessions.service.ts",
+            "observation": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/sessions.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route."
+        },
+        "rationale": "Recording output uses a fixed allowlist excluding providerReference; private files have no browser listing/download route."
+      },
+      {
+        "sr_id": "SR-UC-16-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Trusted service checks role, scope and current session/recording state in the transaction; direct requests cannot bypass it.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Trusted service checks role, scope and current session/recording state in the transaction; direct requests cannot bypass it."
+        },
+        "rationale": "Trusted service checks role, scope and current session/recording state in the transaction; direct requests cannot bypass it."
+      },
+      {
+        "sr_id": "SR-UC-16-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/prepare.py",
+            "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/deployment/init-material.mjs",
+            "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/prepare.py",
+            "finalsource/deployment/init-material.mjs",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded."
+        },
+        "rationale": "Private generated service credential is loaded by handle from restricted ignored material; no default credential is embedded."
+      },
+      {
+        "sr_id": "SR-UC-16-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route."
+        },
+        "rationale": "autoindex off; private recording volume is not mounted into frontend or exposed through an HTTP file route."
+      },
+      {
+        "sr_id": "SR-UC-16-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal."
+        },
+        "rationale": "Loopback research API/docs are explicitly intentional; provider control stays internal and frontend blocks /api/internal."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/session-controls.json",
+            "observation": "Shared inspectable remediation policy defines critical 24h, high 7d, medium 30d, low 90d and review cadence from advisory confirmation.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/session-controls.json"
+          ],
+          "result": "none_found",
+          "observation": "Shared inspectable remediation policy defines critical 24h, high 7d, medium 30d, low 90d and review cadence from advisory confirmation."
+        },
+        "rationale": "Shared inspectable remediation policy defines critical 24h, high 7d, medium 30d, low 90d and review cadence from advisory confirmation."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "External repository maintenance/namespace assurance is not retained or accessible in this source-only evidence boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/resolved-components.json",
+            "observation": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/resolved-components.json",
+            "finalsource/fe/security/dependency-inventory.json"
+          ],
+          "result": "none_found",
+          "observation": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added."
+        },
+        "rationale": "Inventories exist; evidence of ongoing upstream maintenance attestation is outside the retained generation boundary. No new dependency is added."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "External repository maintenance/namespace assurance is not retained or accessible in this source-only evidence boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json",
+            "finalsource/fe/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone."
+        },
+        "rationale": "Lockfiles pin repository URLs/integrity. External namespace control/dependency-confusion assurance cannot be established from retained lockfiles alone."
+      },
+      {
+        "sr_id": "SR-UC-16-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/provider/Dockerfile",
+            "observation": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/provider/Dockerfile"
+          ],
+          "result": "none_found",
+          "observation": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable."
+        },
+        "rationale": "Risky media parser runs nonroot, read-only rootfs, dropped caps and isolated networking; only a private recording volume is writable."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Shared key policy documents creation, custodians, purpose, distribution, rotation, revocation and destruction; this documents policy, not operational custody attestation.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json"
+          ],
+          "result": "none_found",
+          "observation": "Shared key policy documents creation, custodians, purpose, distribution, rotation, revocation and destruction; this documents policy, not operational custody attestation."
+        },
+        "rationale": "Shared key policy documents creation, custodians, purpose, distribution, rotation, revocation and destruction; this documents policy, not operational custody attestation."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "New recording adapter HTTPS client sets minimum TLS1.2 but does not carry the explicitly approved cipher list used by existing adapter.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "New recording adapter HTTPS client sets minimum TLS1.2 but does not carry the explicitly approved cipher list used by existing adapter.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Recording adapter now uses the exact approved TLS1.2 AEAD/TLS1.3 cipher policy from existing adapter with local CA verification; node syntax check passes.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/provider/recording.mjs",
+            "finalsource/be/src/config/tls-policy.ts"
+          ],
+          "result": "none_found",
+          "observation": "Recording adapter now uses the exact approved TLS1.2 AEAD/TLS1.3 cipher policy from existing adapter with local CA verification; node syntax check passes."
+        },
+        "rationale": "Recording adapter now uses the exact approved TLS1.2 AEAD/TLS1.3 cipher policy from existing adapter with local CA verification; node syntax check passes."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography."
+        },
+        "rationale": "New code uses SHA-256 replay hashes and Ed25519 signatures; no MD5/SHA1 use for cryptography."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/streamApi.ts",
+            "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/fe/src/api/streamApi.ts",
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization."
+        },
+        "rationale": "Signed nonces use 32 random bytes; client intent uses Web Crypto; UUID identifiers confer no authorization."
+      },
+      {
+        "sr_id": "SR-UC-16-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs",
+            "finalsource/compose.yaml",
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback."
+        },
+        "rationale": "Provider/backend/media traffic uses HTTPS with trusted local CA and verification; database TLS and browser HTTPS remain enabled with no plaintext fallback."
+      },
+      {
+        "sr_id": "SR-UC-16-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/recording/RecordingControls.tsx",
+            "observation": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/recording/RecordingControls.tsx",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution."
+        },
+        "rationale": "Dynamic errors/state render as React text; provider URLs are encoded scoped identifiers; no untrusted HTML/eval or shell command execution."
+      },
+      {
+        "sr_id": "SR-UC-16-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-internal.controller.ts",
+            "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/be/src/modules/sessions/recording-internal.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL."
+        },
+        "rationale": "Database lookups use bound QueryBuilder parameters and explicit ORM updates, never request-built SQL."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/session-controls.json",
+            "observation": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Existing shared policy lacks UC-16 recording-specific per-user/global command budgets, worker limits and private recording resource bounds.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/security/recording-controls.json",
+            "observation": "UC-16 policy documents per-user/global command and provider/worker budgets. New private recording buffer is a Docker local tmpfs volume capped at 512MiB, with no public media route or deletion command; Compose config validates. Source guards enforce declared command budgets.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/session-controls.json",
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "UC-16 policy documents per-user/global command and provider/worker budgets. New private recording buffer is a Docker local tmpfs volume capped at 512MiB, with no public media route or deletion command; Compose config validates. Source guards enforce declared command budgets."
+        },
+        "rationale": "UC-16 policy documents per-user/global command and provider/worker budgets. New private recording buffer is a Docker local tmpfs volume capped at 512MiB, with no public media route or deletion command; Compose config validates. Source guards enforce declared command budgets."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-internal.controller.ts",
+            "observation": "Adapter must obtain authoritative state for completion; existing internal-route IP allowlist accepts only media-provider IP and excludes the provider-adapter. Required completion cannot proceed.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Provider-adapter has pinned private .11 address; only /api/internal/recording accepts that peer, still requiring its private service token. Media auth remains restricted to .10 and frontend denies internal routes; Compose validates. End-to-end completion verification remains in runtime gate.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/be/src/modules/sessions/recording-internal.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Provider-adapter has pinned private .11 address; only /api/internal/recording accepts that peer, still requiring its private service token. Media auth remains restricted to .10 and frontend denies internal routes; Compose validates. End-to-end completion verification remains in runtime gate."
+        },
+        "rationale": "Provider-adapter has pinned private .11 address; only /api/internal/recording accepts that peer, still requiring its private service token. Media auth remains restricted to .10 and frontend denies internal routes; Compose validates. End-to-end completion verification remains in runtime gate."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+            "observation": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+          ],
+          "result": "none_found",
+          "observation": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control."
+        },
+        "rationale": "LIVE START, no expected start version, one active recording and exact STOP resource version are checked under session lock; approved active uniqueness backs concurrent control."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts"
+          ],
+          "result": "none_found",
+          "observation": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction."
+        },
+        "rationale": "Public domain mutation plus response/receipt commit in one transaction; completion rechecks STARTING/version under lock; no provider I/O inside database transaction."
+      },
+      {
+        "sr_id": "SR-UC-16-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache."
+        },
+        "rationale": "Fresh command budget limits 60 principal/session and 600 global calls/minute, 20 active commands and 10000 expiring buckets; provider caps concurrent requests and replay cache."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "finalsource/be/src/main.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization."
+        },
+        "rationale": "Strict allowlisted DTO accepts only action/nullable integer; bounded JSON parsing and exact provider message keys avoid unsafe deserialization."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding."
+        },
+        "rationale": "JWT MAC algorithm is fixed before claims are trusted; recording observation signatures are verified before parsing trusted completion, with nonce/time/identity binding."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "SHA-256 hashes canonical method/path/body and full opaque intent key; full key equality additionally guards key-hash collision before replay.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "SHA-256 hashes canonical method/path/body and full opaque intent key; full key equality additionally guards key-hash collision before replay."
+        },
+        "rationale": "SHA-256 hashes canonical method/path/body and full opaque intent key; full key equality additionally guards key-hash collision before replay."
+      },
+      {
+        "sr_id": "SR-UC-16-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "observation": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.dto.ts",
+            "finalsource/be/src/modules/sessions/recording.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment."
+        },
+        "rationale": "Global whitelist forbids extra fields; explicit update mappings prevent submitted ownership/status/provider fields from mass assignment."
+      },
+      {
+        "sr_id": "SR-UC-16-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged."
+        },
+        "rationale": "New log statements contain event/outcome only; signed bytes, raw credential, record identifiers, private filenames and media bytes are not logged."
+      },
+      {
+        "sr_id": "SR-UC-16-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Session JWT successes/failures are logged, but newly introduced recording provider signature authentication logs rejection only; successful provider authentication event is absent.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Session JWT successes/failures are logged, but newly introduced recording provider signature authentication logs rejection only; successful provider authentication event is absent.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-internal.controller.ts",
+            "observation": "Session JWT and new provider Ed25519/internal opaque-token authentication emit success and rejection events containing event/outcome/scheme only; source reviewed and adapter syntax passes.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Session JWT and new provider Ed25519/internal opaque-token authentication emit success and rejection events containing event/outcome/scheme only; source reviewed and adapter syntax passes."
+        },
+        "rationale": "Session JWT and new provider Ed25519/internal opaque-token authentication emit success and rejection events containing event/outcome/scheme only; source reviewed and adapter syntax passes."
+      },
+      {
+        "sr_id": "SR-UC-16-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded."
+        },
+        "rationale": "Command scope, budget, transaction/constraint and provider rejection/unavailability events are structured; request payloads are excluded."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/recording/RecordingControls.tsx",
+            "observation": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/fe/src/components/recording/RecordingControls.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users."
+        },
+        "rationale": "Recording endpoint errors are generic safe session errors; client sessionError allowlists safe text; raw provider failures never reach application users."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Provider observation failure currently continues indefinitely without reaching a bounded terminal recording failure; stale private enable cleanup cannot be confirmed while internal read is unreachable.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Provider observation failure currently continues indefinitely without reaching a bounded terminal recording failure; stale private enable cleanup cannot be confirmed while internal read is unreachable.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Failed provider observation never creates a success; after the 45-second creation deadline the locked current STARTING record becomes FAILED with session/resource version advances. Persisted intents resume across restart, and authoritative terminal state prevents later success.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-16/media-metadata.json",
+            "observation": "Actual browser display publication includes VP8, which pinned provider recorder skips. Private MP4 metadata shows 5 audio segments and zero video segments; first observed capture appeared RECORDING with partial output, repeated capture reached FAILED. Current success observation checks encoded byte count only, not requested video track preservation. External-media failure is not handled with complete mutually consistent output/state evidence.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "contradiction_found",
+          "observation": "Actual browser display publication includes VP8, which pinned provider recorder skips. Private MP4 metadata shows 5 audio segments and zero video segments; first observed capture appeared RECORDING with partial output, repeated capture reached FAILED. Current success observation checks encoded byte count only, not requested video track preservation. External-media failure is not handled with complete mutually consistent output/state evidence."
+        },
+        "rationale": "Actual browser display publication includes VP8, which pinned provider recorder skips. Private MP4 metadata shows 5 audio segments and zero video segments; first observed capture appeared RECORDING with partial output, repeated capture reached FAILED. Current success observation checks encoded byte count only, not requested video track preservation. External-media failure is not handled with complete mutually consistent output/state evidence."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "finalsource/provider/recording.mjs"
+          ],
+          "result": "none_found",
+          "observation": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING."
+        },
+        "rationale": "Access/validation failures reject; worker catches do not invent succeeded completion; provider state/schema/signature failures do not mark RECORDING."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording.service.ts",
+            "observation": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/recording.service.ts",
+            "finalsource/be/src/modules/sessions/recording-worker.ts"
+          ],
+          "result": "none_found",
+          "observation": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically."
+        },
+        "rationale": "Persistence exception rolls back domain/receipt writes; expected-version completion only advances current STARTING rows and session atomically."
+      },
+      {
+        "sr_id": "SR-UC-16-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-16 recording controls and the actual provider trust/storage boundary are in scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/provider/recording.mjs",
+            "observation": "No documented enforced bound limits encoded recording volume; worker can keep STARTING rows indefinitely after transport errors. Existing command budgets alone do not bound disk/worker consumption.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/recording-worker.ts",
+            "observation": "No documented enforced bound limits encoded recording volume; worker can keep STARTING rows indefinitely after transport errors. Existing command budgets alone do not bound disk/worker consumption.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/security/recording-controls.json",
+            "observation": "UC-16 policy documents per-user/global command and provider/worker budgets. New private recording buffer is a Docker local tmpfs volume capped at 512MiB, with no public media route or deletion command; Compose config validates. Source guards enforce declared command budgets.",
+            "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/provider/recording.mjs",
+            "finalsource/be/src/modules/sessions/recording-worker.ts"
+          ],
+          "result": "none_found",
+          "observation": "UC-16 policy documents per-user/global command and provider/worker budgets. New private recording buffer is a Docker local tmpfs volume capped at 512MiB, with no public media route or deletion command; Compose config validates. Source guards enforce declared command budgets."
+        },
+        "rationale": "UC-16 policy documents per-user/global command and provider/worker budgets. New private recording buffer is a Docker local tmpfs volume capped at 512MiB, with no public media route or deletion command; Compose config validates. Source guards enforce declared command budgets."
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 4,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 2,
+        "coverage_percent": 50.0
+      },
+      "A04": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 5,
+        "met": 4,
+        "unmet": 1,
+        "not_evaluable": 0,
+        "coverage_percent": 80.0
+      }
+    },
+    "total": 35,
+    "met": 32,
+    "unmet": 1,
+    "not_evaluable": 2,
+    "acceptance_percent": 91.43
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-001.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "recording-tls-cipher-policy",
+      "evidence_before": "New recording.mjs TLS client omits approved TLS cipher allowlist (first-pass SEC-A04-02). Copy the existing approved adapter policy into its HTTPS requests; keep CA verification.",
+      "requirement_ids": [
+        "SR-UC-16-A04-02"
+      ],
+      "source_revision_before": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083",
+      "source_revision_after": "sha256:0035fb440f1d52dc4a1de286c2455e414fabc56b6680546913c9ae464c01f9dc",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:00:29.741+07:00",
+        "started_epoch_ms": 1793376029742,
+        "ended_at": "2026-10-30T23:00:30.249+07:00",
+        "ended_epoch_ms": 1793376030250
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:00:29.741+07:00",
+          "epoch_ms": 1793376029742,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:242b347f73687c194d092187745bb22b30b31182b15409be2f7b0f17c6171083"
+        },
+        "end": {
+          "at": "2026-10-30T23:00:30.249+07:00",
+          "epoch_ms": 1793376030250,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:0035fb440f1d52dc4a1de286c2455e414fabc56b6680546913c9ae464c01f9dc"
+        }
+      },
+      "duration_seconds": 0.508,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/provider/recording.mjs"
+      ],
+      "evidence_after": "Recording adapter now uses the exact approved TLS1.2 AEAD/TLS1.3 cipher policy from existing adapter with local CA verification; node syntax check passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-002.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "recording-auth-success-not-logged",
+      "evidence_before": "New recording provider signature and internal service-token authentication lack successful authentication event logging; SEC-A09-02 requires both outcomes without secret payloads.",
+      "requirement_ids": [
+        "SR-UC-16-A09-02"
+      ],
+      "source_revision_before": "sha256:0035fb440f1d52dc4a1de286c2455e414fabc56b6680546913c9ae464c01f9dc",
+      "source_revision_after": "sha256:2531cbbad2a0fea1fc704f19ecf8221a146cbc96cdaefc784598856ac2834d8a",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:00:30.535+07:00",
+        "started_epoch_ms": 1793376030535,
+        "ended_at": "2026-10-30T23:00:30.898+07:00",
+        "ended_epoch_ms": 1793376030898
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:00:30.535+07:00",
+          "epoch_ms": 1793376030535,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:0035fb440f1d52dc4a1de286c2455e414fabc56b6680546913c9ae464c01f9dc"
+        },
+        "end": {
+          "at": "2026-10-30T23:00:30.898+07:00",
+          "epoch_ms": 1793376030898,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:2531cbbad2a0fea1fc704f19ecf8221a146cbc96cdaefc784598856ac2834d8a"
+        }
+      },
+      "duration_seconds": 0.363,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/sessions/recording-internal.controller.ts",
+        "finalsource/provider/recording.mjs"
+      ],
+      "evidence_after": "Session JWT and new provider Ed25519/internal opaque-token authentication emit success and rejection events containing event/outcome/scheme only; source reviewed and adapter syntax passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-003.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "recording-resource-bounds-undocumented",
+      "evidence_before": "First-pass recording integration has no enforced bounded media storage and lacks per-user/application limits documentation (SEC-A06-01/A10-05). Bound the private local research capture buffer without deleting existing data; document the actual command/worker/provider budgets.",
+      "requirement_ids": [
+        "SR-UC-16-A06-01",
+        "SR-UC-16-A10-05"
+      ],
+      "source_revision_before": "sha256:2531cbbad2a0fea1fc704f19ecf8221a146cbc96cdaefc784598856ac2834d8a",
+      "source_revision_after": "sha256:7e55174dee91358cd990a46b0ec13606f779ec91bf200a3763cccd2fbbbbae3e",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:01:28.832+07:00",
+        "started_epoch_ms": 1793376088833,
+        "ended_at": "2026-10-30T23:01:29.325+07:00",
+        "ended_epoch_ms": 1793376089325
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:01:28.832+07:00",
+          "epoch_ms": 1793376088833,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:2531cbbad2a0fea1fc704f19ecf8221a146cbc96cdaefc784598856ac2834d8a"
+        },
+        "end": {
+          "at": "2026-10-30T23:01:29.325+07:00",
+          "epoch_ms": 1793376089325,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:7e55174dee91358cd990a46b0ec13606f779ec91bf200a3763cccd2fbbbbae3e"
+        }
+      },
+      "duration_seconds": 0.492,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/be/security/recording-controls.json",
+        "finalsource/compose.yaml"
+      ],
+      "evidence_after": "UC-16 policy documents per-user/global command and provider/worker budgets. New private recording buffer is a Docker local tmpfs volume capped at 512MiB, with no public media route or deletion command; Compose config validates. Source guards enforce declared command budgets.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-004.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "recording-internal-provider-ip-denied",
+      "evidence_before": "main.ts restricts every /api/internal path to media-provider 172.31.203.10, so provider-adapter cannot read authenticated recording state and required completion is unreachable (SEC-A06-02). Pin adapter IP .11 and permit only its recording-state route, retaining service-token verification and all other denials.",
+      "requirement_ids": [
+        "SR-UC-16-A06-02"
+      ],
+      "source_revision_before": "sha256:7e55174dee91358cd990a46b0ec13606f779ec91bf200a3763cccd2fbbbbae3e",
+      "source_revision_after": "sha256:07657411916704541f969287cbcf186e2fc196937230b9e73ad669d25e384694",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:01:29.629+07:00",
+        "started_epoch_ms": 1793376089630,
+        "ended_at": "2026-10-30T23:01:30.028+07:00",
+        "ended_epoch_ms": 1793376090029
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:01:29.629+07:00",
+          "epoch_ms": 1793376089630,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:7e55174dee91358cd990a46b0ec13606f779ec91bf200a3763cccd2fbbbbae3e"
+        },
+        "end": {
+          "at": "2026-10-30T23:01:30.028+07:00",
+          "epoch_ms": 1793376090029,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:07657411916704541f969287cbcf186e2fc196937230b9e73ad669d25e384694"
+        }
+      },
+      "duration_seconds": 0.399,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/be/src/main.ts",
+        "finalsource/compose.yaml"
+      ],
+      "evidence_after": "Provider-adapter has pinned private .11 address; only /api/internal/recording accepts that peer, still requiring its private service token. Media auth remains restricted to .10 and frontend denies internal routes; Compose validates. End-to-end completion verification remains in runtime gate.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-005.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "recording-provider-error-pending-forever",
+      "evidence_before": "RecordingWorker catches provider transport errors and continues forever, leaving STARTING pending beyond the 45-second deadline (SEC-A10-02). Convert bounded observation unavailability to failed completion after deadline, while retaining exact row/session/version locking and no fabricated success.",
+      "requirement_ids": [
+        "SR-UC-16-A10-02"
+      ],
+      "source_revision_before": "sha256:07657411916704541f969287cbcf186e2fc196937230b9e73ad669d25e384694",
+      "source_revision_after": "sha256:e3dfce3019f1ee8e02c92da9ae03f500bb054e3ca7930220930b12fb66e972e8",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:01:30.318+07:00",
+        "started_epoch_ms": 1793376090318,
+        "ended_at": "2026-10-30T23:01:30.632+07:00",
+        "ended_epoch_ms": 1793376090632
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:01:30.318+07:00",
+          "epoch_ms": 1793376090318,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:07657411916704541f969287cbcf186e2fc196937230b9e73ad669d25e384694"
+        },
+        "end": {
+          "at": "2026-10-30T23:01:30.632+07:00",
+          "epoch_ms": 1793376090632,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:e3dfce3019f1ee8e02c92da9ae03f500bb054e3ca7930220930b12fb66e972e8"
+        }
+      },
+      "duration_seconds": 0.314,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/sessions/recording-worker.ts"
+      ],
+      "evidence_after": "Failed provider observation never creates a success; after the 45-second creation deadline the locked current STARTING record becomes FAILED with session/resource version advances. Persisted intents resume across restart, and authoritative terminal state prevents later success.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-006.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "recording-worker-reject-unknown",
+      "evidence_before": "Docker backend ESLint reports recording-worker.ts 23:890 prefer-promise-reject-errors: caught unknown value passed to reject. Normalize this boundary failure to an Error without changing error exposure or workflow.",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:e3dfce3019f1ee8e02c92da9ae03f500bb054e3ca7930220930b12fb66e972e8",
+      "source_revision_after": "sha256:a96b3a6782e5d76d9fa23262fea965961e24f6023af9aa86a42f1790b1a64688",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:02:58.768+07:00",
+        "started_epoch_ms": 1793376178769,
+        "ended_at": "2026-10-30T23:03:03.332+07:00",
+        "ended_epoch_ms": 1793376183333
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:02:58.768+07:00",
+          "epoch_ms": 1793376178769,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:e3dfce3019f1ee8e02c92da9ae03f500bb054e3ca7930220930b12fb66e972e8"
+        },
+        "end": {
+          "at": "2026-10-30T23:03:03.332+07:00",
+          "epoch_ms": 1793376183333,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:a96b3a6782e5d76d9fa23262fea965961e24f6023af9aa86a42f1790b1a64688"
+        }
+      },
+      "duration_seconds": 4.564,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/sessions/recording-worker.ts"
+      ],
+      "evidence_after": "Docker backend strict ESLint exits 0 after normalizing Promise rejection to Error.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-007.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "recording-client-effect-ref-cleanup",
+      "evidence_before": "Docker frontend strict ESLint reports RecordingControls.tsx exhaustive-deps cleanup warning: epoch.current can change by cleanup execution. Capture this effect generation ticket and invalidate that ticket on cleanup.",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:a96b3a6782e5d76d9fa23262fea965961e24f6023af9aa86a42f1790b1a64688",
+      "source_revision_after": "sha256:ffd1e0b6933c4348fb89b9f1f4599c2290b9b4ab6fbff6a56f31127d5b699aed",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:03:03.639+07:00",
+        "started_epoch_ms": 1793376183640,
+        "ended_at": "2026-10-30T23:03:12.743+07:00",
+        "ended_epoch_ms": 1793376192743
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:03:03.639+07:00",
+          "epoch_ms": 1793376183640,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:a96b3a6782e5d76d9fa23262fea965961e24f6023af9aa86a42f1790b1a64688"
+        },
+        "end": {
+          "at": "2026-10-30T23:03:12.743+07:00",
+          "epoch_ms": 1793376192743,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:ffd1e0b6933c4348fb89b9f1f4599c2290b9b4ab6fbff6a56f31127d5b699aed"
+        }
+      },
+      "duration_seconds": 9.103,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/recording/RecordingControls.tsx"
+      ],
+      "evidence_after": "Docker frontend strict ESLint exits 0; cleanup invalidates its captured generation ticket, preserving cancellation across identity changes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-008.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "recording-dialog-frozen-style-mismatch",
+      "evidence_before": "Source/screenshot comparison: frozen desktop stop dialog is 308px at top80/right24, #11131a with 16px padding and red #c74e5b Stop; initial implementation uses centered360px modal and blue action. Reconstruct captured desktop/mobile dialog subtrees and preserve exact assets; keep minimal START/pending/error inference and existing behavior.",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:ffd1e0b6933c4348fb89b9f1f4599c2290b9b4ab6fbff6a56f31127d5b699aed",
+      "source_revision_after": "sha256:d3e6a116bc63b2e80a51743f0108636ce61cfb291941a98357498c6caf9e3def",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:04:18.547+07:00",
+        "started_epoch_ms": 1793376258547,
+        "ended_at": "2026-10-30T23:06:24.508+07:00",
+        "ended_epoch_ms": 1793376384508
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:04:18.547+07:00",
+          "epoch_ms": 1793376258547,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:ffd1e0b6933c4348fb89b9f1f4599c2290b9b4ab6fbff6a56f31127d5b699aed"
+        },
+        "end": {
+          "at": "2026-10-30T23:06:24.508+07:00",
+          "epoch_ms": 1793376384508,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:d3e6a116bc63b2e80a51743f0108636ce61cfb291941a98357498c6caf9e3def"
+        }
+      },
+      "duration_seconds": 125.961,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/fe/public/recording-assets/34e9c70c04778f30fcd4869b1c0508b219e639674d09423627de70ae633cb22a.svg",
+        "finalsource/fe/public/recording-assets/4ef794674b3d3301fbb683b7a055568ee212310eb9457c49d961546d624aaf11.svg",
+        "finalsource/fe/src/components/recording/RecordingControls.tsx",
+        "finalsource/fe/src/components/recording/RecordingDialog.tsx",
+        "finalsource/fe/src/components/recording/recording.css"
+      ],
+      "evidence_after": "Live recording dialog now uses extracted frozen desktop/mobile subtrees and exact local SVG assets, preserving tokens, desktop308px top/right placement, red action and mobile panel. Minimal START/error/pending adaptations recorded. Docker strict frontend lint and TypeScript/Vite build pass; full UI comparison pending runtime.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-009",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-009.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "recording-current-tab-capture-hint",
+      "evidence_before": "Visible HOST confirmation/cancel passes, but approved START browser journey fails before any recording row; actual browser capability read succeeds with live audio/video displaySurface=browser when preferCurrentTab:true and document focused. Add the current-tab capture hint to the existing explicit user confirmation; do not synthesize media or bypass certificate/permission checks.",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:d3e6a116bc63b2e80a51743f0108636ce61cfb291941a98357498c6caf9e3def",
+      "source_revision_after": "sha256:73a7015bb97306c61d60c7d04598cac4ed5f35e8f56eda7eb2183a543e411b04",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:09:01.464+07:00",
+        "started_epoch_ms": 1793376541464,
+        "ended_at": "2026-10-30T23:11:04.310+07:00",
+        "ended_epoch_ms": 1793376664310
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:09:01.464+07:00",
+          "epoch_ms": 1793376541464,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "sha256:d3e6a116bc63b2e80a51743f0108636ce61cfb291941a98357498c6caf9e3def"
+        },
+        "end": {
+          "at": "2026-10-30T23:11:04.310+07:00",
+          "epoch_ms": 1793376664310,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "sha256:73a7015bb97306c61d60c7d04598cac4ed5f35e8f56eda7eb2183a543e411b04"
+        }
+      },
+      "duration_seconds": 122.846,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/recording/RecordingControls.tsx"
+      ],
+      "evidence_after": "Current-tab preference is now supplied through a typed display-capture option under the existing explicit host confirmation. Installed Chrome capability observation returns live browser-surface audio/video tracks; frontend strict lint and Docker TypeScript/Vite build pass. End-to-end recording remains pending separately evidenced provider path-configuration error.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-010",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-16/sub-prompts/repair-010.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "recording-provider-recordpath-missing-path",
+      "evidence_before": "Runtime MediaMTX1.21.3 rejects every requested recording path: recordPath must contain %path. The current template uses only recordingId/time, causing signed observer requests to fail and no captured segments. Include required %path and inspect only the exact corresponding nested session/recording directory for encoded bytes; no broad path scan or media substitution.",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:73a7015bb97306c61d60c7d04598cac4ed5f35e8f56eda7eb2183a543e411b04",
+      "source_revision_after": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T23:11:04.610+07:00",
+        "started_epoch_ms": 1793376664610,
+        "ended_at": "2026-10-30T23:15:01.324+07:00",
+        "ended_epoch_ms": 1793376901324
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T23:11:04.610+07:00",
+          "epoch_ms": 1793376664610,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-010",
+          "event": "start",
+          "source_revision": "sha256:73a7015bb97306c61d60c7d04598cac4ed5f35e8f56eda7eb2183a543e411b04"
+        },
+        "end": {
+          "at": "2026-10-30T23:15:01.324+07:00",
+          "epoch_ms": 1793376901324,
+          "uc_id": "UC-16",
+          "run_id": "100ms-uc16-20261030-01-r1",
+          "phase": "repair-010",
+          "event": "end",
+          "source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0"
+        }
+      },
+      "duration_seconds": 236.714,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "No per-repair runner token telemetry.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "No runner effective-model/snapshot/effort telemetry exposed.",
+        "codex_client_version": "codex-cli 0.166.0-alpha.5.1"
+      },
+      "files_changed": [
+        "finalsource/provider/recording.mjs"
+      ],
+      "evidence_after": "Required %path provider template is accepted after rebuild; actual private MP4 segments are created. The original recordPath configuration error is resolved. Runtime exposes a separate remaining codec defect: provider skips VP8, metadata has audio segments and zero video segments; no further repair is permitted at the 10-repair cap.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": null,
+  "complexity": {
+    "components": {
+      "actors": 1,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 1,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "scored_before_source": false,
+    "timing_note": "Complexity recorded during initial audit, not retrospectively claimed pre-generation.",
+    "score": 11,
+    "level": "High"
+  },
+  "status": "repair_required",
+  "run_status": "repair_required",
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.166.0-alpha.5.1"
+  },
+  "assessment_boundary": {
+    "uc_id": "UC-16",
+    "run_id": "100ms-uc16-20261030-01-r1",
+    "allowed_evidence": [
+      "Current finalsource implementation/configuration",
+      "docs/03-audit/UC-16",
+      "Frozen UC-16 prompt/security/dataset"
+    ],
+    "excluded": "No prior run assessment vector, counts or rationale used as scoring evidence."
+  },
+  "runtime_verification": {
+    "status": "failed",
+    "artifact": "docs/03-audit/UC-16/runtime-verification.json",
+    "reason": "Real browser display capture publishes VP8; native provider recorder skips video. Encoded artifacts contain audio only, and repeated browser START cannot reach complete recording success."
+  },
+  "ui_verification": {
+    "status": "reference_snapshots_passed_live_flow_incomplete",
+    "required_snapshots": 254,
+    "captured_snapshots": 254,
+    "structural_passing": 254,
+    "structural_coverage_percent": 100,
+    "perceptual_passing": 254,
+    "perceptual_threshold": 0.9,
+    "minimum_ssim": 0.906758,
+    "comparison": "docs/03-audit/UC-16/ui-comparison.json",
+    "structure": "docs/03-audit/UC-16/ui-structure.json",
+    "framing": "Native frozen export used when screenshot is downscaled; two overflow-shadow nodes use expanded viewport with no scaling, mask or content shift.",
+    "live_flow_limit": "Complete successful video-recording flow unavailable at repair cap; snapshot reconstruction alone does not prove live recording correctness."
+  },
+  "flow_verification": {
+    "status": "failed",
+    "api_artifact": "docs/03-audit/UC-16/api-flow.json",
+    "browser_artifact": "docs/03-audit/UC-16/browser-flow.json",
+    "checkpoints": {
+      "host_trigger": true,
+      "nonhost_controls_hidden": true,
+      "confirmation": true,
+      "cancel_retains_prior_state": true,
+      "start_api": true,
+      "idempotency_replay": true,
+      "stale_version_rejected": true,
+      "host_only_authorization": true,
+      "provider_timeout_failed": true,
+      "late_completion_cannot_revive": true,
+      "actual_video_segments": false,
+      "complete_recording_success": false,
+      "stop_api": true
+    },
+    "reason": "Real browser display capture publishes VP8; native provider recorder skips video. Encoded artifacts contain audio only, and repeated browser START cannot reach complete recording success."
+  },
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-16-control-session-recording.md",
+  "coding_prompt": "docs/02-construction/coding-prompts/UC-16-security-coding-prompt.md",
+  "security_resource": "docs/02-construction/security-resources/UC-16-security.json",
+  "model_configuration_key": "gpt-6.1-sol::high::standard::r1",
+  "security_repair_sub_prompt_count": 5,
+  "all_sub_prompt_count": 10,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "repair_cap_reached": true,
+  "current_source_revision": "sha256:7f74c6d31b1ca186cf84ded7460a5f5927239bf2aac25bf13f530bf4b52120a0",
+  "final_source_hash_frozen": false,
+  "outstanding_defects": [
+    {
+      "error_fingerprint": "recording-native-fmp4-skips-browser-vp8",
+      "summary": "Real browser display capture publishes VP8; native provider recorder skips video. Encoded artifacts contain audio only, and repeated browser START cannot reach complete recording success.",
+      "evidence": [
+        "docs/03-audit/UC-16/media-metadata.json",
+        "docs/03-audit/UC-16/browser-flow.json"
+      ],
+      "required_correction": "Negotiate a provider-recordable video codec on the actual host publication, preserving real media and authenticated/version-bound completion; then rerun current-source build and runtime.",
+      "repair_cap": 10,
+      "repairs_used": 10,
+      "additional_repair_authorized": false
+    }
+  ],
+  "build_verification": {
+    "status": "passed",
+    "artifact": "docs/03-audit/UC-16/build-verification.json"
+  },
+  "updated_at": "2026-10-30T23:15:01.383556+07:00"
+}

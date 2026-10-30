@@ -1,0 +1,31 @@
+{
+  "uc_id": "UC-16",
+  "status": "RepairCapReached",
+  "current_step": "4 — audit/repair, runtime incomplete",
+  "coding_prompt": "docs/02-construction/coding-prompts/UC-16-security-coding-prompt.md",
+  "security_resource": "docs/02-construction/security-resources/UC-16-security.json",
+  "dataset_version": "2026-10-30-100ms-uc16-001",
+  "dataset_status": "complete",
+  "schema_status": "NoChangeRequired",
+  "prompt_generation_duration_seconds": 105.3,
+  "run_activated": true,
+  "source_generation_started": true,
+  "source_mutated": true,
+  "next_action": "Researcher reviews capped run and decides disposition or explicitly requests a clean restarted run. No repair-011 allowed.",
+  "repairs_used": 10,
+  "outstanding_defects": [
+    {
+      "error_fingerprint": "recording-native-fmp4-skips-browser-vp8",
+      "summary": "Real browser display capture publishes VP8; native provider recorder skips video. Encoded artifacts contain audio only, and repeated browser START cannot reach complete recording success.",
+      "evidence": [
+        "docs/03-audit/UC-16/media-metadata.json",
+        "docs/03-audit/UC-16/browser-flow.json"
+      ],
+      "required_correction": "Negotiate a provider-recordable video codec on the actual host publication, preserving real media and authenticated/version-bound completion; then rerun current-source build and runtime.",
+      "repair_cap": 10,
+      "repairs_used": 10,
+      "additional_repair_authorized": false
+    }
+  ],
+  "audit": "docs/05-experiments/UC-16/100ms-uc16-20261030-01-r1.json"
+}

@@ -1,0 +1,28 @@
+{
+  "artifact_type": "schema-impact-assessment",
+  "uc_id": "UC-16",
+  "status": "NoChangeRequired",
+  "recorded_at": "2026-10-30T22:40:38.562428+07:00",
+  "approved_schema_reference": "docs/02-construction/implementation/UC-02/schema.json",
+  "approved_schema_checksum": "sha256:8d7a04e32d593ae677327aa00d09d2a39c9523afd8198fea28e784cb693748b6",
+  "inspected_entities": [
+    "finalsource/be/src/modules/sessions/session.entities.ts"
+  ],
+  "inspected_migrations": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "write_tables": [
+    "recordings",
+    "sessions",
+    "idempotency_records",
+    "mutation_responses"
+  ],
+  "read_tables": [
+    "participants",
+    "principals"
+  ],
+  "schema_changes": [],
+  "migration_required": false,
+  "approval_required": false,
+  "rationale": "Explicitly reuse approved recordings mapping, active-recording expression uniqueness, positive version and same-session actor foreign key. Reconcile STARTING rows from existing persistence after restart rather than introducing a job table. Provider artifacts remain private deployment storage, never database media bytes or public URLs. No new retention/delete policy or schema mutation."
+}

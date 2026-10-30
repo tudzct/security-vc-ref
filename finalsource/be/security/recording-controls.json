@@ -1,0 +1,28 @@
+{
+  "scope": "UC-16 current single-process local research runtime",
+  "business_limits": {
+    "host_only": true,
+    "one_active_recording_per_session": true,
+    "start_requires_live": true,
+    "stop_requires_recording_version": true,
+    "receipt_hours": 24
+  },
+  "command_budgets": {
+    "principal_session_per_minute": 60,
+    "application_per_minute": 600,
+    "concurrent": 20,
+    "expiring_bucket_limit": 10000
+  },
+  "provider_budgets": {
+    "concurrent_signed_requests": 10,
+    "message_bytes": 4096,
+    "response_bytes": 8192,
+    "nonce_cache": 10000,
+    "request_timeout_ms": 5000,
+    "reconcile_rows": 10,
+    "private_capture_storage_bytes": 536870912
+  },
+  "storage": "Private bounded tmpfs capture buffer for research-local media. Raw media is outside the persisted domain and retained evidence. No public playback/download or automatic delete operation. Buffer is volatile across Docker/host lifecycle; recording metadata remains in MySQL. Existing volume/data must never be deleted to change configuration.",
+  "logging": "event/outcome/scheme only, no credential, payload, private path or raw media",
+  "limits_scope": "One backend/adapter process; no distributed quota assurance."
+}
