@@ -1,0 +1,34 @@
+{
+  "artifact_type": "schema-impact-assessment",
+  "uc_id": "UC-13",
+  "status": "NoChangeRequired",
+  "recorded_at": "2026-10-30T14:34:03.307585+07:00",
+  "existing_approved_schema_references": [
+    "docs/02-construction/implementation/UC-02/schema.json"
+  ],
+  "approved_schema_checksum": "sha256:8d7a04e32d593ae677327aa00d09d2a39c9523afd8198fea28e784cb693748b6",
+  "inspected_entities": [
+    "finalsource/be/src/modules/sessions/session.entities.ts"
+  ],
+  "inspected_migrations": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "write_tables": [
+    "media_preferences",
+    "view_preferences",
+    "sessions",
+    "idempotency_records",
+    "mutation_responses"
+  ],
+  "read_tables": [
+    "principals",
+    "participants",
+    "virtual_backgrounds",
+    "content_shares"
+  ],
+  "schema_changes": [],
+  "migration_required": false,
+  "domain_writes": true,
+  "rationale": "Explicitly reuse approved UC-02 schema: VirtualBackgrounds id/name/asset_reference/active, existing nullable media_preferences.virtual_background_id FK, join and update journal. Catalog GET is read-only; catalog seed is research-local provisioning of these existing approved fields using frozen design images. No table/column/index/constraint/retention change; no migration required.",
+  "approval_required": false
+}

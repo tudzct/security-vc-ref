@@ -1,0 +1,60 @@
+{
+  "artifact_type": "docker-runtime-verification",
+  "uc_id": "UC-13",
+  "run_id": "100ms-uc13-20261030-01-r1",
+  "status": "PASS",
+  "observed_at": "2026-10-30T15:10:42.181518+07:00",
+  "source_revision": "sha256:40943502e7179145de4da0e7c940414779a52f4ef93f93df20bf40dab3315dfc",
+  "build": "Current FE/BE images rebuilt through authorized Docker Compose; final FE build after repair008, backend after repair004",
+  "containers": [
+    {
+      "service": "backend",
+      "state": "running",
+      "health": "healthy",
+      "image": "sha256:dd0fe7cfad261c5736e6a13f155898a8370c880f5e5987469bf7a80590ea2dd9"
+    },
+    {
+      "service": "database",
+      "state": "running",
+      "health": "healthy",
+      "image": "mysql:8.4"
+    },
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy",
+      "image": "security-vibe-coding-frontend"
+    },
+    {
+      "service": "media-provider",
+      "state": "running",
+      "health": "not-configured",
+      "image": "bluenviron/mediamtx:1.21.3@sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c"
+    },
+    {
+      "service": "provider-adapter",
+      "state": "running",
+      "health": "healthy",
+      "image": "sha256:f4dc115eb8a407a9671a307b1509d0980b24b9c3ede1725b6a459f46cc77ba4c"
+    }
+  ],
+  "healthchecks_passed": 4,
+  "healthchecks_not_configured": [
+    "media-provider"
+  ],
+  "reachability": {
+    "ui": "https://localhost:8081/",
+    "ui_status": 200,
+    "api": "https://localhost:8081/api/health",
+    "api_status": 200,
+    "certificate_verification": "curl with existing local CA; Chrome default verification; no bypass"
+  },
+  "evidence": [
+    "docs/03-audit/UC-13/api-runtime.json",
+    "docs/03-audit/UC-13/browser-flow.json",
+    "docs/03-audit/UC-13/ui-comparison.json",
+    "docs/03-audit/UC-13/runtime-components.json"
+  ],
+  "verification_boundary": "Native Chrome getUserMedia with controlled photo Y4M camera fixture; proves real browser/model compositing, not physical hardware or remote media delivery.",
+  "functional_tests_created_or_run": false
+}

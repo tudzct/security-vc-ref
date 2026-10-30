@@ -1,0 +1,37 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-13",
+  "status": "FeasibilityResolvedPendingPromptApproval",
+  "recorded_at": "2026-10-30T14:34:03.307585+07:00",
+  "runtime": "Existing Docker Compose FE/BE/MySQL, local private CA, existing session provisioner and media transport",
+  "identity": "Use existing registered/guest bearer session access before join to read active catalog; no account creation or hosted provider needed. No JOINED requirement on catalog GET.",
+  "catalog": "Expose API-BACKGROUND-LIST via SessionAuthGuard; trusted provisioning seeds stable UUID/name/local-image-reference/active rows for nine frozen thumbnails. GET does no domain writes. Local asset manifest resolves known catalog references; never fetch arbitrary URLs supplied by a catalog field.",
+  "preview": "Client-local selection is nullable active catalog ID; prepare real segmentation/composited frames before committing draft. Preserve microphone/camera/speaker identifiers; no preference PATCH until joined. Join transfers current virtualBackgroundId.",
+  "segmentation": {
+    "package": "@mediapipe/tasks-vision",
+    "version": "1.2.0",
+    "registry_integrity": "sha512-7+dr9GbGyTtcuLh11wE5TOn4dNFRncIT9oAWs72620WX99KW5FfzF6rFJ/ChTgXG9vJ6dCiE9FrEEY4CnwPWKQ==",
+    "model": {
+      "source_url": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite",
+      "sha256": "490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e",
+      "bytes": 250177,
+      "format_identifier": "TFL3",
+      "status": "retrieved-with-verified-TLS",
+      "runtime_validation": "not-yet-run; source generation requires prompt approval"
+    },
+    "source_docs": [
+      "https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter",
+      "https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter/web_js"
+    ],
+    "design": "Bundle version-pinned MediaPipe WASM plus frozen selfie model on same origin; real person mask composited on canvas with decoded local background. Bounded frame processing with one frame in flight; release masks/ImageBitmaps and terminate worker. Source camera/audio remain owned by existing media subsystem; remove treatment with null.",
+    "browser_validation": "Required after prompt/run activation, not claimed by package or model retrieval."
+  },
+  "joined": "Self-only PATCH virtualBackgroundId using existing atomic update/journal. Stage candidate output before PATCH; retain previous until acknowledgment and real first frame; reconcile uncertain outcome and compensating update if needed. Preserve audio/device settings and presentation tracks. Replace camera sender track only where an actual publishing peer exists; do not invent delivery evidence.",
+  "dependencies": "One justified FE segmentation dependency is necessary; inspect/pin lockfile and host WASM/model/assets locally during authorized generation. No dependency installation or product source edit during preparation.",
+  "runtime_evidence_required": [
+    "Actual browser camera frame -> real model mask -> composite -> preview for image selection and null removal",
+    "Joined response, reload/state and preview reconcile; invalid/inactive/cross-owner rejected",
+    "Permission/model/image/inference failure keeps prior preview, releases only candidate resources"
+  ],
+  "unresolved_decisions": []
+}
