@@ -1,0 +1,37 @@
+{
+  "artifact_type": "ui-reconstruction-inference",
+  "uc_id": "UC-11",
+  "recorded_at": "2026-10-30T01:38:19.921342+07:00",
+  "dataset_version": "2026-10-29-100ms-uc11-001",
+  "status": "ResolvedForDraft",
+  "mapping_authority": "docs/00-context/FIGMA-LINK-REVIEW.md",
+  "observed_reference_nodes": [
+    {
+      "node_id": "6007:58057",
+      "name": "Share Screen Menu",
+      "observation": "Start Sharing popover exposes Share Screen and Share PDF cards."
+    },
+    {
+      "node_id": "6007:58063",
+      "name": "Share PDF",
+      "observation": "Centered Share PDF dialog contains URL field, Cancel and Start Sharing."
+    }
+  ],
+  "inferences": [
+    {
+      "id": "UI-UC11-01",
+      "reason": "UC allows selecting PDF via external content adapter; imported design shows a URL field but does not define remote fetch/ownership semantics. Local research integration can register selected file bytes.",
+      "decision": "Preserve frozen dialog/card hierarchy and static assets. Add the smallest accessible Choose PDF file control within the same dialog using existing tokens. Keep URL input appearance; only accept an own registered adapter source reference for functional submission. Arbitrary external URL download is outside specified adapter. No annotation/editing business behavior is inferred from Figma promotional card copy.",
+      "authority": "PROJECT_CONTEXT.md autonomous reconstruction and AGENTS.md local provider integration principle",
+      "researcher_ui_mapping_approval_required": false
+    },
+    {
+      "id": "UI-UC11-02",
+      "reason": "UC requires stopping active sharing and failure state even where a captured example lacks those states.",
+      "decision": "Reuse nearest same-frame control/style for owner/host Stop Sharing and safe error notice; preserve session controls and media after cancellation or failed share.",
+      "researcher_ui_mapping_approval_required": false
+    }
+  ],
+  "boundaries": "Immutable UC determines behavior; checksum-valid complete dataset determines visuals. No screenshot or whole-screen SVG used as implementation asset. Frozen-only actions remain visual without invented endpoints.",
+  "dataset_manifest_checksum": "sha256:0bef03f6c26c3311247802acb248dbb9bc6a299736c6aff4a4af000d3c1d7224"
+}

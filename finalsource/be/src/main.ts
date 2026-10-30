@@ -1,7 +1,7 @@
 import { approvedTlsOptions } from './config/tls-policy';
 import { readFileSync } from 'node:fs';
-import { BadRequestException, ValidationPipe } from '@nestjs/common';
-import { json } from 'express';
+import { BadRequestException, ServiceUnavailableException, ValidationPipe } from '@nestjs/common';
+import { json, raw } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -14,6 +14,16 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true, httpsOptions: { ...approvedTlsOptions, key: readFileSync('/run/tls/backend.key'), cert: readFileSync('/run/tls/backend.crt') } });
   const config = app.get(ConfigService);
   app.setGlobalPrefix('api');
+  let contentUploads = 0;
+  const pdfBody = raw({ type: 'application/pdf', limit: '10mb' });
+  app.use('/api/adapters/content/sessions/:sessionId/sources', (request: Request, response: Response, next: NextFunction) => {
+    if (request.method !== 'POST' || !request.is('application/pdf')) { next(); return; }
+    if (contentUploads >= 4) { next(new ServiceUnavailableException('The request could not be completed.')); return; }
+    contentUploads++; let released = false;
+    const release = () => { if (!released) { released = true; contentUploads--; } };
+    request.once('aborted', release); response.once('close', release); request.setTimeout(10000, () => request.destroy());
+    pdfBody(request, response, (error?: unknown) => { release(); next(error ? new BadRequestException('The request could not be completed.') : undefined); });
+  });
   const chatJson = json({ strict: false, limit: '16kb' });
   // Only this declared scalar-JSON endpoint opts out of Express's object-only parser.
   app.use('/api/v1/sessions/:sessionId/chat/messages', (request: Request, response: Response, next: NextFunction) => {
@@ -34,7 +44,7 @@ async function bootstrap(): Promise<void> {
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Message-Signature', 'X-Message-Timestamp'],
   });
   app.use((request: Request, response: Response, next: NextFunction) => {
-    if (request.path.startsWith('/api/internal/') && !['172.31.203.10', '::ffff:172.31.203.10'].includes(request.socket.remoteAddress ?? '')) { response.status(404).end(); return; }
+    if (request.path.startsWith('/api/internal/') && !(request.path.startsWith('/api/internal/recording/') ? ['172.31.203.11', '::ffff:172.31.203.11'] : ['172.31.203.10', '::ffff:172.31.203.10']).includes(request.socket.remoteAddress ?? '')) { response.status(404).end(); return; }
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('X-Frame-Options', 'DENY');
     response.setHeader('Referrer-Policy', 'no-referrer');

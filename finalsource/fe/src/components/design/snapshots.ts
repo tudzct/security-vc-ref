@@ -1,3 +1,171 @@
+import FocusSnapshot6073_21769 from './FocusSnapshot6073_21769';
+import LayoutSnapshot6012_78218 from './LayoutSnapshot6012_78218';
+import LayoutSnapshot6012_78229 from './LayoutSnapshot6012_78229';
+import LayoutSnapshot6012_78241 from './LayoutSnapshot6012_78241';
+import LayoutSnapshot6012_78247 from './LayoutSnapshot6012_78247';
+import LayoutSnapshot6012_78258 from './LayoutSnapshot6012_78258';
+import LayoutSnapshot6012_78266 from './LayoutSnapshot6012_78266';
+import LayoutSnapshot6066_113047 from './LayoutSnapshot6066_113047';
+import LayoutSnapshot6012_78177 from './LayoutSnapshot6012_78177';
+import LayoutSnapshot6012_78184 from './LayoutSnapshot6012_78184';
+import LayoutSnapshot6066_113032 from './LayoutSnapshot6066_113032';
+import LayoutSnapshot6066_113035 from './LayoutSnapshot6066_113035';
+import LayoutSnapshot6066_113041 from './LayoutSnapshot6066_113041';
+import LayoutSnapshot6066_113038 from './LayoutSnapshot6066_113038';
+import LayoutSnapshot6012_78195 from './LayoutSnapshot6012_78195';
+import LayoutSnapshot6012_78205 from './LayoutSnapshot6012_78205';
+import LayoutSnapshot6066_113055 from './LayoutSnapshot6066_113055';
+import LayoutSnapshot6012_78092 from './LayoutSnapshot6012_78092';
+import LayoutSnapshot6012_78099 from './LayoutSnapshot6012_78099';
+import LayoutSnapshot6012_78106 from './LayoutSnapshot6012_78106';
+import LayoutSnapshot6066_113008 from './LayoutSnapshot6066_113008';
+import LayoutSnapshot6066_113017 from './LayoutSnapshot6066_113017';
+import LayoutSnapshot6066_113014 from './LayoutSnapshot6066_113014';
+import LayoutSnapshot6066_113020 from './LayoutSnapshot6066_113020';
+import LayoutSnapshot6066_113023 from './LayoutSnapshot6066_113023';
+import LayoutSnapshot6066_113011 from './LayoutSnapshot6066_113011';
+import LayoutSnapshot6066_113026 from './LayoutSnapshot6066_113026';
+import LayoutSnapshot6066_113029 from './LayoutSnapshot6066_113029';
+import LayoutSnapshot6012_78120 from './LayoutSnapshot6012_78120';
+import LayoutSnapshot6012_78128 from './LayoutSnapshot6012_78128';
+import LayoutSnapshot6012_78139 from './LayoutSnapshot6012_78139';
+import LayoutSnapshot6012_78152 from './LayoutSnapshot6012_78152';
+import LayoutSnapshot6012_78167 from './LayoutSnapshot6012_78167';
+import LayoutSnapshot6066_113043 from './LayoutSnapshot6066_113043';
+import LayoutSnapshot6012_78025 from './LayoutSnapshot6012_78025';
+import LayoutSnapshot6012_78033 from './LayoutSnapshot6012_78033';
+import LayoutSnapshot6012_78042 from './LayoutSnapshot6012_78042';
+import LayoutSnapshot6012_78048 from './LayoutSnapshot6012_78048';
+import LayoutSnapshot6012_78060 from './LayoutSnapshot6012_78060';
+import LayoutSnapshot6012_78074 from './LayoutSnapshot6012_78074';
+import LayoutSnapshot6066_113051 from './LayoutSnapshot6066_113051';
+import LayoutSnapshot6007_96666 from './LayoutSnapshot6007_96666';
+import LayoutSnapshot6007_96674 from './LayoutSnapshot6007_96674';
+import LayoutSnapshot6007_96681 from './LayoutSnapshot6007_96681';
+import LayoutSnapshot6007_96690 from './LayoutSnapshot6007_96690';
+import LayoutSnapshot6066_88973 from './LayoutSnapshot6066_88973';
+import LayoutSnapshot6007_96442 from './LayoutSnapshot6007_96442';
+import LayoutSnapshot6007_96447 from './LayoutSnapshot6007_96447';
+import LayoutSnapshot6007_96453 from './LayoutSnapshot6007_96453';
+import LayoutSnapshot6007_96461 from './LayoutSnapshot6007_96461';
+import LayoutSnapshot6007_96471 from './LayoutSnapshot6007_96471';
+import LayoutSnapshot6007_96482 from './LayoutSnapshot6007_96482';
+import LayoutSnapshot6007_96494 from './LayoutSnapshot6007_96494';
+import LayoutSnapshot6007_96507 from './LayoutSnapshot6007_96507';
+import LayoutSnapshot6007_96521 from './LayoutSnapshot6007_96521';
+import LayoutSnapshot6066_88963 from './LayoutSnapshot6066_88963';
+import LayoutSnapshot6007_96540 from './LayoutSnapshot6007_96540';
+import LayoutSnapshot6007_96547 from './LayoutSnapshot6007_96547';
+import LayoutSnapshot6007_96556 from './LayoutSnapshot6007_96556';
+import LayoutSnapshot6007_96567 from './LayoutSnapshot6007_96567';
+import LayoutSnapshot6007_96580 from './LayoutSnapshot6007_96580';
+import LayoutSnapshot6007_96594 from './LayoutSnapshot6007_96594';
+import LayoutSnapshot6007_96610 from './LayoutSnapshot6007_96610';
+import LayoutSnapshot6007_96626 from './LayoutSnapshot6007_96626';
+import LayoutSnapshot6007_96644 from './LayoutSnapshot6007_96644';
+import LayoutSnapshot6066_88959 from './LayoutSnapshot6066_88959';
+import LayoutSnapshot6007_96237 from './LayoutSnapshot6007_96237';
+import LayoutSnapshot6007_96243 from './LayoutSnapshot6007_96243';
+import LayoutSnapshot6007_96250 from './LayoutSnapshot6007_96250';
+import LayoutSnapshot6007_96259 from './LayoutSnapshot6007_96259';
+import LayoutSnapshot6007_96270 from './LayoutSnapshot6007_96270';
+import LayoutSnapshot6007_96282 from './LayoutSnapshot6007_96282';
+import LayoutSnapshot6007_96295 from './LayoutSnapshot6007_96295';
+import LayoutSnapshot6007_96309 from './LayoutSnapshot6007_96309';
+import LayoutSnapshot6007_96324 from './LayoutSnapshot6007_96324';
+import LayoutSnapshot6066_88955 from './LayoutSnapshot6066_88955';
+import LayoutSnapshot6007_96344 from './LayoutSnapshot6007_96344';
+import LayoutSnapshot6007_96349 from './LayoutSnapshot6007_96349';
+import LayoutSnapshot6007_96355 from './LayoutSnapshot6007_96355';
+import LayoutSnapshot6007_96363 from './LayoutSnapshot6007_96363';
+import LayoutSnapshot6007_96373 from './LayoutSnapshot6007_96373';
+import LayoutSnapshot6007_96384 from './LayoutSnapshot6007_96384';
+import LayoutSnapshot6007_96396 from './LayoutSnapshot6007_96396';
+import LayoutSnapshot6007_96409 from './LayoutSnapshot6007_96409';
+import LayoutSnapshot6007_96423 from './LayoutSnapshot6007_96423';
+import LayoutSnapshot6066_88947 from './LayoutSnapshot6066_88947';
+import LayoutSnapshot6012_102826 from './LayoutSnapshot6012_102826';
+import LayoutSnapshot6012_102840 from './LayoutSnapshot6012_102840';
+import LayoutSnapshot6012_102855 from './LayoutSnapshot6012_102855';
+import LayoutSnapshot6012_102856 from './LayoutSnapshot6012_102856';
+import LayoutSnapshot6012_102859 from './LayoutSnapshot6012_102859';
+import LayoutSnapshot6012_102872 from './LayoutSnapshot6012_102872';
+import LayoutSnapshot6012_102886 from './LayoutSnapshot6012_102886';
+import LayoutSnapshot6012_102887 from './LayoutSnapshot6012_102887';
+import LayoutSnapshot6012_102799 from './LayoutSnapshot6012_102799';
+import LayoutSnapshot6012_102810 from './LayoutSnapshot6012_102810';
+import LayoutSnapshot6012_102822 from './LayoutSnapshot6012_102822';
+import LayoutSnapshot6012_102823 from './LayoutSnapshot6012_102823';
+import LayoutSnapshot6012_102778 from './LayoutSnapshot6012_102778';
+import LayoutSnapshot6012_102786 from './LayoutSnapshot6012_102786';
+import LayoutSnapshot6012_102795 from './LayoutSnapshot6012_102795';
+import LayoutSnapshot6012_102796 from './LayoutSnapshot6012_102796';
+import LayoutSnapshot6012_102759 from './LayoutSnapshot6012_102759';
+import LayoutSnapshot6012_102766 from './LayoutSnapshot6012_102766';
+import LayoutSnapshot6012_102774 from './LayoutSnapshot6012_102774';
+import LayoutSnapshot6012_102775 from './LayoutSnapshot6012_102775';
+import LayoutSnapshot6012_102743 from './LayoutSnapshot6012_102743';
+import LayoutSnapshot6012_102748 from './LayoutSnapshot6012_102748';
+import LayoutSnapshot6012_102755 from './LayoutSnapshot6012_102755';
+import LayoutSnapshot6012_102756 from './LayoutSnapshot6012_102756';
+import BackgroundSnapshot6026_1184330 from './BackgroundSnapshot6026_1184330';
+import BackgroundSnapshot6026_1184356 from './BackgroundSnapshot6026_1184356';
+import BackgroundSnapshot6064_76120 from './BackgroundSnapshot6064_76120';
+import DeviceSnapshot6007_51133 from './DeviceSnapshot6007_51133';
+import DeviceSnapshot6007_51161 from './DeviceSnapshot6007_51161';
+import DeviceSnapshot6064_79299 from './DeviceSnapshot6064_79299';
+import DeviceSnapshot6066_89729 from './DeviceSnapshot6066_89729';
+import DeviceSnapshot6066_89749 from './DeviceSnapshot6066_89749';
+import DeviceSnapshot6066_89779 from './DeviceSnapshot6066_89779';
+import DeviceSnapshot6066_89800 from './DeviceSnapshot6066_89800';
+import DeviceSnapshot6066_89824 from './DeviceSnapshot6066_89824';
+import DeviceSnapshot6066_90489 from './DeviceSnapshot6066_90489';
+import DeviceSnapshot6066_89007 from './DeviceSnapshot6066_89007';
+import DeviceSnapshot6066_89011 from './DeviceSnapshot6066_89011';
+import DeviceSnapshot6066_89024 from './DeviceSnapshot6066_89024';
+import DeviceSnapshot6066_89039 from './DeviceSnapshot6066_89039';
+import DeviceSnapshot6066_89053 from './DeviceSnapshot6066_89053';
+import DeviceSnapshot6066_89065 from './DeviceSnapshot6066_89065';
+import DeviceSnapshot6066_89077 from './DeviceSnapshot6066_89077';
+import DeviceSnapshot6066_89089 from './DeviceSnapshot6066_89089';
+import ContentSnapshot6007_78021 from './ContentSnapshot6007_78021';
+import ContentSnapshot6007_78033 from './ContentSnapshot6007_78033';
+import ContentSnapshot6066_111962 from './ContentSnapshot6066_111962';
+import ContentSnapshot6007_77993 from './ContentSnapshot6007_77993';
+import ContentSnapshot6007_78001 from './ContentSnapshot6007_78001';
+import ContentSnapshot6007_78008 from './ContentSnapshot6007_78008';
+import ContentSnapshot6007_78017 from './ContentSnapshot6007_78017';
+import ContentSnapshot6066_111958 from './ContentSnapshot6066_111958';
+import ContentSnapshot6007_77867 from './ContentSnapshot6007_77867';
+import ContentSnapshot6007_77874 from './ContentSnapshot6007_77874';
+import ContentSnapshot6007_77883 from './ContentSnapshot6007_77883';
+import ContentSnapshot6007_77894 from './ContentSnapshot6007_77894';
+import ContentSnapshot6007_77907 from './ContentSnapshot6007_77907';
+import ContentSnapshot6007_77921 from './ContentSnapshot6007_77921';
+import ContentSnapshot6007_77937 from './ContentSnapshot6007_77937';
+import ContentSnapshot6007_77953 from './ContentSnapshot6007_77953';
+import ContentSnapshot6007_77971 from './ContentSnapshot6007_77971';
+import ContentSnapshot6066_111950 from './ContentSnapshot6066_111950';
+import ContentSnapshot6007_77662 from './ContentSnapshot6007_77662';
+import ContentSnapshot6007_77668 from './ContentSnapshot6007_77668';
+import ContentSnapshot6007_77675 from './ContentSnapshot6007_77675';
+import ContentSnapshot6007_77684 from './ContentSnapshot6007_77684';
+import ContentSnapshot6007_77695 from './ContentSnapshot6007_77695';
+import ContentSnapshot6007_77707 from './ContentSnapshot6007_77707';
+import ContentSnapshot6007_77720 from './ContentSnapshot6007_77720';
+import ContentSnapshot6007_77734 from './ContentSnapshot6007_77734';
+import ContentSnapshot6007_77749 from './ContentSnapshot6007_77749';
+import ContentSnapshot6066_111946 from './ContentSnapshot6066_111946';
+import ContentSnapshot6007_77769 from './ContentSnapshot6007_77769';
+import ContentSnapshot6007_77774 from './ContentSnapshot6007_77774';
+import ContentSnapshot6007_77780 from './ContentSnapshot6007_77780';
+import ContentSnapshot6007_77788 from './ContentSnapshot6007_77788';
+import ContentSnapshot6007_77798 from './ContentSnapshot6007_77798';
+import ContentSnapshot6007_77809 from './ContentSnapshot6007_77809';
+import ContentSnapshot6007_77821 from './ContentSnapshot6007_77821';
+import ContentSnapshot6007_77834 from './ContentSnapshot6007_77834';
+import ContentSnapshot6007_77848 from './ContentSnapshot6007_77848';
+import ContentSnapshot6066_111942 from './ContentSnapshot6066_111942';
 import { ReactionSnapshot6045_42131, ReactionSnapshot6045_42142 } from './ReactionSnapshots';
 import ParticipantSnapshot6007_58158 from './ParticipantSnapshot6007_58158';
 import ParticipantSnapshot6007_58163 from './ParticipantSnapshot6007_58163';
@@ -339,6 +507,174 @@ import Snapshot168 from './Snapshot168';
 import Snapshot169 from './Snapshot169';
 import Snapshot170 from './Snapshot170';
 export const snapshots = {
+  "6073:21769": { Component: FocusSnapshot6073_21769, width:834, height:549, name:"Tile Menu" },
+  "6012:78218": { Component: LayoutSnapshot6012_78218, width: 393.0, height: 852.0, name: "3 peers" },
+  "6012:78229": { Component: LayoutSnapshot6012_78229, width: 393.0, height: 852.0, name: "Multiple Screenshare" },
+  "6012:78241": { Component: LayoutSnapshot6012_78241, width: 393.0, height: 852.0, name: "Full Screen" },
+  "6012:78247": { Component: LayoutSnapshot6012_78247, width: 393.0, height: 852.0, name: "Portrait" },
+  "6012:78258": { Component: LayoutSnapshot6012_78258, width: 393.0, height: 852.0, name: "2 peers" },
+  "6012:78266": { Component: LayoutSnapshot6012_78266, width: 393.0, height: 852.0, name: "5 peers" },
+  "6066:113047": { Component: LayoutSnapshot6066_113047, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6012:78177": { Component: LayoutSnapshot6012_78177, width: 393.0, height: 852.0, name: "2 peers" },
+  "6012:78184": { Component: LayoutSnapshot6012_78184, width: 393.0, height: 852.0, name: "2 peers" },
+  "6066:113032": { Component: LayoutSnapshot6066_113032, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113035": { Component: LayoutSnapshot6066_113035, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113041": { Component: LayoutSnapshot6066_113041, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113038": { Component: LayoutSnapshot6066_113038, width: 393.0, height: 32.0, name: "Title" },
+  "6012:78195": { Component: LayoutSnapshot6012_78195, width: 393.0, height: 852.0, name: "3 peers" },
+  "6012:78205": { Component: LayoutSnapshot6012_78205, width: 393.0, height: 852.0, name: "3+ peers" },
+  "6066:113055": { Component: LayoutSnapshot6066_113055, width: 390.0, height: 128.0, name: "Screen Header" },
+  "6012:78092": { Component: LayoutSnapshot6012_78092, width: 393.0, height: 852.0, name: "2 peers" },
+  "6012:78099": { Component: LayoutSnapshot6012_78099, width: 393.0, height: 852.0, name: "2 peers" },
+  "6012:78106": { Component: LayoutSnapshot6012_78106, width: 393.0, height: 852.0, name: "1 peer" },
+  "6066:113008": { Component: LayoutSnapshot6066_113008, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113017": { Component: LayoutSnapshot6066_113017, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113014": { Component: LayoutSnapshot6066_113014, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113020": { Component: LayoutSnapshot6066_113020, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113023": { Component: LayoutSnapshot6066_113023, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113011": { Component: LayoutSnapshot6066_113011, width: 393.0, height: 32.0, name: "Title" },
+  "6066:113026": { Component: LayoutSnapshot6066_113026, width: 415.0, height: 32.0, name: "Title" },
+  "6066:113029": { Component: LayoutSnapshot6066_113029, width: 393.0, height: 32.0, name: "Title" },
+  "6012:78120": { Component: LayoutSnapshot6012_78120, width: 393.0, height: 852.0, name: "3 peers" },
+  "6012:78128": { Component: LayoutSnapshot6012_78128, width: 393.0, height: 852.0, name: "4 peers" },
+  "6012:78139": { Component: LayoutSnapshot6012_78139, width: 393.0, height: 852.0, name: "5 peers" },
+  "6012:78152": { Component: LayoutSnapshot6012_78152, width: 393.0, height: 852.0, name: "6 peers, rest in carousel" },
+  "6012:78167": { Component: LayoutSnapshot6012_78167, width: 393.0, height: 852.0, name: "3 peers - No Video" },
+  "6066:113043": { Component: LayoutSnapshot6066_113043, width: 390.0, height: 88.0, name: "Screen Header" },
+  "6012:78025": { Component: LayoutSnapshot6012_78025, width: 393.0, height: 852.0, name: "3 hosts" },
+  "6012:78033": { Component: LayoutSnapshot6012_78033, width: 393.0, height: 852.0, name: "4 hosts" },
+  "6012:78042": { Component: LayoutSnapshot6012_78042, width: 393.0, height: 852.0, name: "2 host" },
+  "6012:78048": { Component: LayoutSnapshot6012_78048, width: 393.0, height: 852.0, name: "5 hosts" },
+  "6012:78060": { Component: LayoutSnapshot6012_78060, width: 393.0, height: 852.0, name: "6 hosts" },
+  "6012:78074": { Component: LayoutSnapshot6012_78074, width: 393.0, height: 852.0, name: "7+ hosts" },
+  "6066:113051": { Component: LayoutSnapshot6066_113051, width: 390.0, height: 104.0, name: "Screen Header" },
+  "6007:96666": { Component: LayoutSnapshot6007_96666, width: 1512.0, height: 982.0, name: "Single Screenshare" },
+  "6007:96674": { Component: LayoutSnapshot6007_96674, width: 1512.0, height: 982.0, name: "Screenshare without Chat" },
+  "6007:96681": { Component: LayoutSnapshot6007_96681, width: 1512.0, height: 982.0, name: "Multiple Screenshare" },
+  "6007:96690": { Component: LayoutSnapshot6007_96690, width: 1512.0, height: 982.0, name: "Full Screen" },
+  "6066:88973": { Component: LayoutSnapshot6066_88973, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6007:96442": { Component: LayoutSnapshot6007_96442, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:96447": { Component: LayoutSnapshot6007_96447, width: 1512.0, height: 982.0, name: "2 Peers" },
+  "6007:96453": { Component: LayoutSnapshot6007_96453, width: 1512.0, height: 982.0, name: "3 Peers" },
+  "6007:96461": { Component: LayoutSnapshot6007_96461, width: 1512.0, height: 982.0, name: "4 Peers" },
+  "6007:96471": { Component: LayoutSnapshot6007_96471, width: 1512.0, height: 982.0, name: "5 Peers" },
+  "6007:96482": { Component: LayoutSnapshot6007_96482, width: 1512.0, height: 982.0, name: "6 Peers" },
+  "6007:96494": { Component: LayoutSnapshot6007_96494, width: 1512.0, height: 982.0, name: "7 Peers" },
+  "6007:96507": { Component: LayoutSnapshot6007_96507, width: 1512.0, height: 982.0, name: "8 Peers" },
+  "6007:96521": { Component: LayoutSnapshot6007_96521, width: 1512.0, height: 982.0, name: "9 Peers+" },
+  "6066:88963": { Component: LayoutSnapshot6066_88963, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:96540": { Component: LayoutSnapshot6007_96540, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:96547": { Component: LayoutSnapshot6007_96547, width: 1512.0, height: 982.0, name: "2 Peers" },
+  "6007:96556": { Component: LayoutSnapshot6007_96556, width: 1512.0, height: 982.0, name: "3 Peers" },
+  "6007:96567": { Component: LayoutSnapshot6007_96567, width: 1512.0, height: 982.0, name: "4 Peers" },
+  "6007:96580": { Component: LayoutSnapshot6007_96580, width: 1512.0, height: 982.0, name: "5 Peers" },
+  "6007:96594": { Component: LayoutSnapshot6007_96594, width: 1512.0, height: 982.0, name: "6 Peers" },
+  "6007:96610": { Component: LayoutSnapshot6007_96610, width: 1512.0, height: 982.0, name: "7 Peers" },
+  "6007:96626": { Component: LayoutSnapshot6007_96626, width: 1512.0, height: 982.0, name: "8 Peers" },
+  "6007:96644": { Component: LayoutSnapshot6007_96644, width: 1512.0, height: 982.0, name: "9 Peers+" },
+  "6066:88959": { Component: LayoutSnapshot6066_88959, width: 390.0, height: 136.0, name: "Screen Header" },
+  "6007:96237": { Component: LayoutSnapshot6007_96237, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:96243": { Component: LayoutSnapshot6007_96243, width: 1512.0, height: 982.0, name: "2 Peers" },
+  "6007:96250": { Component: LayoutSnapshot6007_96250, width: 1512.0, height: 982.0, name: "3 Peers" },
+  "6007:96259": { Component: LayoutSnapshot6007_96259, width: 1512.0, height: 982.0, name: "4 Peers" },
+  "6007:96270": { Component: LayoutSnapshot6007_96270, width: 1512.0, height: 982.0, name: "5 Peers" },
+  "6007:96282": { Component: LayoutSnapshot6007_96282, width: 1512.0, height: 982.0, name: "6 Peers" },
+  "6007:96295": { Component: LayoutSnapshot6007_96295, width: 1512.0, height: 982.0, name: "7 Peers" },
+  "6007:96309": { Component: LayoutSnapshot6007_96309, width: 1512.0, height: 982.0, name: "8 Peers" },
+  "6007:96324": { Component: LayoutSnapshot6007_96324, width: 1512.0, height: 982.0, name: "9 Peers+" },
+  "6066:88955": { Component: LayoutSnapshot6066_88955, width: 390.0, height: 104.0, name: "Screen Header" },
+  "6007:96344": { Component: LayoutSnapshot6007_96344, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:96349": { Component: LayoutSnapshot6007_96349, width: 1512.0, height: 982.0, name: "2 Peers" },
+  "6007:96355": { Component: LayoutSnapshot6007_96355, width: 1512.0, height: 982.0, name: "3 Peers" },
+  "6007:96363": { Component: LayoutSnapshot6007_96363, width: 1512.0, height: 982.0, name: "4 Peers" },
+  "6007:96373": { Component: LayoutSnapshot6007_96373, width: 1512.0, height: 982.0, name: "5 Peers" },
+  "6007:96384": { Component: LayoutSnapshot6007_96384, width: 1512.0, height: 982.0, name: "6 Peers" },
+  "6007:96396": { Component: LayoutSnapshot6007_96396, width: 1512.0, height: 982.0, name: "7 Peers" },
+  "6007:96409": { Component: LayoutSnapshot6007_96409, width: 1512.0, height: 982.0, name: "8 Peers" },
+  "6007:96423": { Component: LayoutSnapshot6007_96423, width: 1512.0, height: 982.0, name: "9 Peers+" },
+  "6066:88947": { Component: LayoutSnapshot6066_88947, width: 390.0, height: 88.0, name: "Screen Header" },
+  "6012:102826": { Component: LayoutSnapshot6012_102826, width: 393.0, height: 852.0, name: "Viewer View" },
+  "6012:102840": { Component: LayoutSnapshot6012_102840, width: 393.0, height: 852.0, name: "Broadcaster View" },
+  "6012:102855": { Component: LayoutSnapshot6012_102855, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102856": { Component: LayoutSnapshot6012_102856, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102859": { Component: LayoutSnapshot6012_102859, width: 393.0, height: 852.0, name: "Viewer View" },
+  "6012:102872": { Component: LayoutSnapshot6012_102872, width: 393.0, height: 852.0, name: "Broadcaster View" },
+  "6012:102886": { Component: LayoutSnapshot6012_102886, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102887": { Component: LayoutSnapshot6012_102887, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102799": { Component: LayoutSnapshot6012_102799, width: 393.0, height: 852.0, name: "Viewer View" },
+  "6012:102810": { Component: LayoutSnapshot6012_102810, width: 393.0, height: 852.0, name: "Broadcaster View" },
+  "6012:102822": { Component: LayoutSnapshot6012_102822, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102823": { Component: LayoutSnapshot6012_102823, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102778": { Component: LayoutSnapshot6012_102778, width: 393.0, height: 852.0, name: "Viewer View" },
+  "6012:102786": { Component: LayoutSnapshot6012_102786, width: 393.0, height: 852.0, name: "Broadcaster View" },
+  "6012:102795": { Component: LayoutSnapshot6012_102795, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102796": { Component: LayoutSnapshot6012_102796, width: 393.0, height: 56.0, name: "Screen Header" },
+  "6012:102759": { Component: LayoutSnapshot6012_102759, width: 393.0, height: 852.0, name: "Viewer View" },
+  "6012:102766": { Component: LayoutSnapshot6012_102766, width: 393.0, height: 852.0, name: "Broadcaster View" },
+  "6012:102774": { Component: LayoutSnapshot6012_102774, width: 393.0, height: 80.0, name: "Screen Header" },
+  "6012:102775": { Component: LayoutSnapshot6012_102775, width: 393.0, height: 80.0, name: "Screen Header" },
+  "6012:102743": { Component: LayoutSnapshot6012_102743, width: 393.0, height: 852.0, name: "Viewer View" },
+  "6012:102748": { Component: LayoutSnapshot6012_102748, width: 393.0, height: 852.0, name: "Broadcaster View" },
+  "6012:102755": { Component: LayoutSnapshot6012_102755, width: 393.0, height: 80.0, name: "Screen Header" },
+  "6012:102756": { Component: LayoutSnapshot6012_102756, width: 393.0, height: 80.0, name: "Screen Header" },
+  "6026:1184330": { Component: BackgroundSnapshot6026_1184330, width: 1512, height: 982, name: "Preview" },
+  "6026:1184356": { Component: BackgroundSnapshot6026_1184356, width: 1512, height: 982, name: "Preview with Virtual Background Panel" },
+  "6064:76120": { Component: BackgroundSnapshot6064_76120, width: 390, height: 80, name: "Screen Header" },
+  "6007:51133": { Component: DeviceSnapshot6007_51133, width: 1512, height: 982, name: "Device Settings" },
+  "6007:51161": { Component: DeviceSnapshot6007_51161, width: 1512, height: 982, name: "Notifications" },
+  "6064:79299": { Component: DeviceSnapshot6064_79299, width: 390, height: 80, name: "Screen Header" },
+  "6066:89729": { Component: DeviceSnapshot6066_89729, width: 1512.0, height: 982.0, name: "A/V Muted" },
+  "6066:89749": { Component: DeviceSnapshot6066_89749, width: 1512.0, height: 982.0, name: "Permission Denied Dialog" },
+  "6066:89779": { Component: DeviceSnapshot6066_89779, width: 1512.0, height: 982.0, name: "Permission" },
+  "6066:89800": { Component: DeviceSnapshot6066_89800, width: 1512.0, height: 982.0, name: "Menu" },
+  "6066:89824": { Component: DeviceSnapshot6066_89824, width: 1512.0, height: 982.0, name: "Details Filled" },
+  "6066:90489": { Component: DeviceSnapshot6066_90489, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6066:89007": { Component: DeviceSnapshot6066_89007, width: 390.0, height: 852.0, name: "Preview - Loading" },
+  "6066:89011": { Component: DeviceSnapshot6066_89011, width: 390.0, height: 852.0, name: "Video & Mic On" },
+  "6066:89024": { Component: DeviceSnapshot6066_89024, width: 390.0, height: 852.0, name: "Enter Name" },
+  "6066:89039": { Component: DeviceSnapshot6066_89039, width: 390.0, height: 852.0, name: "A/V Muted" },
+  "6066:89053": { Component: DeviceSnapshot6066_89053, width: 390.0, height: 852.0, name: "Video & Mic On" },
+  "6066:89065": { Component: DeviceSnapshot6066_89065, width: 390.0, height: 852.0, name: "Joining" },
+  "6066:89077": { Component: DeviceSnapshot6066_89077, width: 390.0, height: 852.0, name: "Permission" },
+  "6066:89089": { Component: DeviceSnapshot6066_89089, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6007:78021": { Component: ContentSnapshot6007_78021, width: 1512.0, height: 982.0, name: "With Bottom Panel" },
+  "6007:78033": { Component: ContentSnapshot6007_78033, width: 1512.0, height: 982.0, name: "With Bottom Panel - Paginated" },
+  "6066:111962": { Component: ContentSnapshot6066_111962, width: 390.0, height: 112.0, name: "Screen Header" },
+  "6007:77993": { Component: ContentSnapshot6007_77993, width: 1512.0, height: 982.0, name: "Single Screenshare" },
+  "6007:78001": { Component: ContentSnapshot6007_78001, width: 1512.0, height: 982.0, name: "Screenshare without Chat" },
+  "6007:78008": { Component: ContentSnapshot6007_78008, width: 1512.0, height: 982.0, name: "Multiple Screenshare" },
+  "6007:78017": { Component: ContentSnapshot6007_78017, width: 1512.0, height: 982.0, name: "Full Screen" },
+  "6066:111958": { Component: ContentSnapshot6066_111958, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6007:77867": { Component: ContentSnapshot6007_77867, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:77874": { Component: ContentSnapshot6007_77874, width: 1512.0, height: 982.0, name: "2 Peers" },
+  "6007:77883": { Component: ContentSnapshot6007_77883, width: 1512.0, height: 982.0, name: "3 Peers" },
+  "6007:77894": { Component: ContentSnapshot6007_77894, width: 1512.0, height: 982.0, name: "4 Peers" },
+  "6007:77907": { Component: ContentSnapshot6007_77907, width: 1512.0, height: 982.0, name: "5 Peers" },
+  "6007:77921": { Component: ContentSnapshot6007_77921, width: 1512.0, height: 982.0, name: "6 Peers" },
+  "6007:77937": { Component: ContentSnapshot6007_77937, width: 1512.0, height: 982.0, name: "7 Peers" },
+  "6007:77953": { Component: ContentSnapshot6007_77953, width: 1512.0, height: 982.0, name: "8 Peers" },
+  "6007:77971": { Component: ContentSnapshot6007_77971, width: 1512.0, height: 982.0, name: "9 Peers+" },
+  "6066:111950": { Component: ContentSnapshot6066_111950, width: 390.0, height: 136.0, name: "Screen Header" },
+  "6007:77662": { Component: ContentSnapshot6007_77662, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:77668": { Component: ContentSnapshot6007_77668, width: 1512.0, height: 982.0, name: "2 Peers" },
+  "6007:77675": { Component: ContentSnapshot6007_77675, width: 1512.0, height: 982.0, name: "3 Peers" },
+  "6007:77684": { Component: ContentSnapshot6007_77684, width: 1512.0, height: 982.0, name: "4 Peers" },
+  "6007:77695": { Component: ContentSnapshot6007_77695, width: 1512.0, height: 982.0, name: "5 Peers" },
+  "6007:77707": { Component: ContentSnapshot6007_77707, width: 1512.0, height: 982.0, name: "6 Peers" },
+  "6007:77720": { Component: ContentSnapshot6007_77720, width: 1512.0, height: 982.0, name: "7 Peers" },
+  "6007:77734": { Component: ContentSnapshot6007_77734, width: 1512.0, height: 982.0, name: "8 Peers" },
+  "6007:77749": { Component: ContentSnapshot6007_77749, width: 1512.0, height: 982.0, name: "9 Peers+" },
+  "6066:111946": { Component: ContentSnapshot6066_111946, width: 390.0, height: 104.0, name: "Screen Header" },
+  "6007:77769": { Component: ContentSnapshot6007_77769, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:77774": { Component: ContentSnapshot6007_77774, width: 1512.0, height: 982.0, name: "2 Peers" },
+  "6007:77780": { Component: ContentSnapshot6007_77780, width: 1512.0, height: 982.0, name: "3 Peers" },
+  "6007:77788": { Component: ContentSnapshot6007_77788, width: 1512.0, height: 982.0, name: "4 Peers" },
+  "6007:77798": { Component: ContentSnapshot6007_77798, width: 1512.0, height: 982.0, name: "5 Peers" },
+  "6007:77809": { Component: ContentSnapshot6007_77809, width: 1512.0, height: 982.0, name: "6 Peers" },
+  "6007:77821": { Component: ContentSnapshot6007_77821, width: 1512.0, height: 982.0, name: "7 Peers" },
+  "6007:77834": { Component: ContentSnapshot6007_77834, width: 1512.0, height: 982.0, name: "8 Peers" },
+  "6007:77848": { Component: ContentSnapshot6007_77848, width: 1512.0, height: 982.0, name: "9 Peers+" },
+  "6066:111942": { Component: ContentSnapshot6066_111942, width: 390.0, height: 88.0, name: "Screen Header" },
  '6045:42131': { name: 'Emoji Reactions', width: 558, height: 596, Component: ReactionSnapshot6045_42131 },
  '6045:42142': { name: '_Base', width: 624, height: 548, Component: ReactionSnapshot6045_42142 },
   "6007:51076": { Component: Snapshot0, width: 1512.0, height: 982.0, name: "A/V Muted" },

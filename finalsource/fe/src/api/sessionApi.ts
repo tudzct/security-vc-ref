@@ -1,3 +1,5 @@
+import type { Recording } from './recordingApi';
+import type { ContentShare } from './contentApi';
 import axios from 'axios';
 import { httpClient } from './httpClient';
 import type { ApiSuccess } from './types';
@@ -17,12 +19,12 @@ export interface SessionSummary {
   hostParticipantId: string | null; spotlightedParticipantId: string | null; endedAt: string | null;
 }
 export interface MediaPreference { participantId: string; microphoneDeviceId: string | null; cameraDeviceId: string | null; speakerDeviceId: string | null; virtualBackgroundId: string | null; updatedAt: string }
-export interface ViewPreference { participantId: string; layout: string; focusedParticipantId: string | null; sidePanel: string | null; pictureInPicture: boolean; updatedAt: string }
+export interface ViewPreference { participantId: string; layout: 'EQUAL_PROMINENCE' | 'SIDEBAR' | 'PRESENTER'; focusedParticipantId: string | null; sidePanel: 'CHAT' | 'PARTICIPANTS' | 'SETTINGS' | null; pictureInPicture: boolean; updatedAt: string }
 export interface StreamSummary { streamId: string; sessionId: string; status: string; version: number; startedAt: string | null; endedAt: string | null }
 export interface JoinResult { participant: JoinedParticipant; session: SessionSummary; stream: StreamSummary | null; media: MediaPreference; view: ViewPreference }
 export interface SessionState extends Omit<JoinResult, 'participant'> {
   selfParticipant: JoinedParticipant;
-  recording: Record<string, unknown> | null; share: Record<string, unknown> | null;
+  recording: Recording | null; share: ContentShare | null;
   stageRequests: StageRequest[]; reactions: ReactionEvent[]; nextReactionCursor: string;
 }
 export async function joinSession(access: SessionAccess, draft: Readonly<JoinDraft>, idempotencyKey: string, signal: AbortSignal): Promise<JoinResult> {

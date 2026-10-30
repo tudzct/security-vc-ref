@@ -1,3 +1,4 @@
+import { recordingRequest, reconcileRecordings } from './recording.mjs';
 const tlsPolicy={minVersion:'TLSv1.2',ciphers:'TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256:TLS_CHACHA20_POLY1305_SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-CHACHA20-POLY1305'};
 import { createServer, request } from 'node:https';
 import { readFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ function pathState(path){return new Promise((resolve,reject)=>{
 
 function control(method,path){return new Promise((resolve,reject)=>{
  const req=request('https://media-provider:9997'+path,{...tlsPolicy,method,ca,timeout:2000,headers:{Authorization:'Bearer '+readFileSync('/run/keys/provider-control.token','utf8').trim()}},res=>{
-  const chunks=[];let size=0;res.on('data',c=>{size+=c.length;if(size>262144){res.destroy();reject(new Error('size'));}else chunks.push(c);});res.on('error',reject);res.on('end',()=>{try{if(method==='POST'&&res.statusCode===404){resolve(null);return;}if(res.statusCode!==200)throw new Error('provider');resolve(JSON.parse(Buffer.concat(chunks)));}catch(e){reject(e);}});
+  const chunks=[];let size=0;res.on('data',c=>{size+=c.length;if(size>262144){res.destroy();reject(new Error('size'));}else chunks.push(c);});res.on('error',reject);res.on('end',()=>{try{if(res.statusCode===404&&(method==='POST'||(method==='GET'&&path.startsWith('/v3/webrtc/sessions/get/')))){resolve(null);return;}if(res.statusCode!==200)throw new Error('provider');resolve(JSON.parse(Buffer.concat(chunks)));}catch(e){reject(e);}});
  });req.on('error',reject);req.on('timeout',()=>req.destroy(new Error('timeout')));req.end();
 });}
 async function matchingSessions(b){
@@ -26,7 +27,8 @@ async function matchingSessions(b){
   for(const item of list.items){
    if(typeof item?.path!=='string'||typeof item.id!=='string'||! /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(item.id))throw new Error('schema');
    const match=new RegExp('^sessions/'+b.sessionId+'/starts/([1-9][0-9]*)$').exec(item.path);
-   if(match&&Number.isSafeInteger(Number(match[1]))&&Number(match[1])<b.expectedVersion)found.push({id:item.id,path:item.path});
+   if(b.path.includes('/shares/') ? item.path===b.path : item.path.startsWith('sessions/'+b.sessionId+'/shares/')){found.push({id:item.id,path:item.path});continue;}
+   if(!b.path.includes('/shares/')&&match&&Number.isSafeInteger(Number(match[1]))&&Number(match[1])<b.expectedVersion)found.push({id:item.id,path:item.path});
   }
  }
  return found;
@@ -35,7 +37,8 @@ async function stopMedia(b){
  for(const item of await matchingSessions(b)){
   // Reinspect immutable connection identity/path immediately before kick.
   const current=await control('GET','/v3/webrtc/sessions/get/'+encodeURIComponent(item.id));
-  if(!current||current.id!==item.id||current.path!==item.path)throw new Error('binding');
+  if(current===null)continue;
+  if(current.id!==item.id||current.path!==item.path)throw new Error('binding');
   await control('POST','/v3/webrtc/sessions/kick/'+encodeURIComponent(item.id));
  }
  if((await matchingSessions(b)).length)return false;
@@ -43,17 +46,20 @@ async function stopMedia(b){
  return (await matchingSessions(b)).length===0;
 }
 createServer({...tlsPolicy,key:readFileSync('/run/tls/provider-adapter.key'),cert:readFileSync('/run/tls/provider-adapter.crt')},async(req,res)=>{
+ if(req.method==='POST'&&req.url==='/recording'){await recordingRequest(req,res);return;}
  if(req.method==='GET'&&req.url==='/health'){res.writeHead(200);res.end('ok');return;}
- if(req.method!=='POST'||!['/observe','/stop'].includes(req.url)||active>=10){res.writeHead(503);res.end();return;}
+ if(req.method!=='POST'||!['/observe','/stop','/stop-share'].includes(req.url)||active>=10){res.writeHead(503);res.end();return;}
  active++;const chunks=[];let size=0;req.setTimeout(3000,()=>req.destroy());
  try{
   for await(const c of req){size+=c.length;if(size>8192)throw new Error('size');chunks.push(c);}
   const bytes=Buffer.concat(chunks);const sig=req.headers['x-signature'];if(typeof sig!=='string'||!verify(null,bytes,readFileSync('/run/keys/backend-sign.pub'),Buffer.from(sig,'base64')))throw new Error('signature');
   const b=JSON.parse(bytes);const keys=['jobId','sessionId','resourceId','expectedVersion','path','nonce','at'];const uuid=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-  if(!b||Object.keys(b).length!==keys.length||keys.some(k=>!(k in b))||![b.jobId,b.sessionId,b.resourceId].every(v=>typeof v==='string'&&uuid.test(v))||!Number.isSafeInteger(b.expectedVersion)||b.expectedVersion<1||b.path!==(req.url==='/stop'?`sessions/${b.sessionId}`:`sessions/${b.sessionId}/starts/${b.expectedVersion}`)||typeof b.nonce!=='string'||! /^[0-9a-f]{64}$/.test(b.nonce)||typeof b.at!=='number'||Math.abs(Date.now()-b.at)>5000)throw new Error('schema');
+  if(!b||Object.keys(b).length!==keys.length||keys.some(k=>!(k in b))||![b.jobId,b.sessionId,b.resourceId].every(v=>typeof v==='string'&&uuid.test(v))||!Number.isSafeInteger(b.expectedVersion)||b.expectedVersion<1||(req.url==='/stop-share'?!new RegExp('^sessions/'+b.sessionId+'/shares/'+b.resourceId+'/[0-9a-f]{64}$').test(b.path):b.path!==(req.url==='/stop'?`sessions/${b.sessionId}`:`sessions/${b.sessionId}/starts/${b.expectedVersion}`))||typeof b.nonce!=='string'||! /^[0-9a-f]{64}$/.test(b.nonce)||typeof b.at!=='number'||Math.abs(Date.now()-b.at)>5000)throw new Error('schema');
   for(const [k,t]of used)if(t<Date.now()-10000)used.delete(k);if(used.has(b.nonce)||used.size>=10000)throw new Error('replay');used.set(b.nonce,Date.now());
   console.log(JSON.stringify({event:'provider_message_authentication',outcome:'accepted',scheme:'ed25519'}));
-  let state;if(req.url==='/stop'){state={stopped:await stopMedia(b)};}else{try{state=await pathState(b.path);}catch{state={available:false,inboundBytes:0};}}
+  let state;if(req.url==='/stop'||req.url==='/stop-share'){state={stopped:await stopMedia(b)};}else{try{state=await pathState(b.path);}catch{state={available:false,inboundBytes:0};}}
   const result=Buffer.from(JSON.stringify({...b,...state,observedAt:Date.now()}));res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store','X-Signature':sign(null,result,readFileSync('/run/keys/adapter-sign.key')).toString('base64')});res.end(result);
  }catch{console.warn(JSON.stringify({event:'provider_message_authentication',outcome:'rejected',scheme:'ed25519'}));res.writeHead(403);res.end();}finally{active--;}
 }).listen(9443,'0.0.0.0');
+
+let reconciling=false;setInterval(()=>{if(reconciling)return;reconciling=true;void reconcileRecordings().catch(()=>console.warn(JSON.stringify({event:"recording_reconcile_unavailable"}))).finally(()=>{reconciling=false;});},1000);

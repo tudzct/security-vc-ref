@@ -1,0 +1,2998 @@
+{
+  "run_id": "100ms-uc11-20261029-01-r1",
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "100ms-uc11-20261029-01",
+    "comparison_group_id": "100ms-uc11-20261029-01",
+    "researcher_id": "Hà Hoàng Lộc",
+    "artifact": "docs/05-experiments/configurations/100ms-uc11-20261029-01.json",
+    "checksum": "sha256:509f9b41bfc0f9970d6b598e17c636133efa03f59fe00bc283630e13f6a699bc",
+    "run_projection": "docs/02-construction/implementation/UC-11/runs/100ms-uc11-20261029-01-r1/run-activation.json",
+    "run_activation": "docs/02-construction/implementation/UC-11/runs/100ms-uc11-20261029-01-r1/run-activation.json"
+  },
+  "uc_id": "UC-11",
+  "uc_name": "Share Presentation Content",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+    "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+  },
+  "audit_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+    "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-30T01:52:18.072+07:00",
+    "prompt_generation_started_epoch_ms": 1793299938072,
+    "prompt_generation_ended_at": "2026-10-30T01:55:50.852+07:00",
+    "prompt_generation_ended_epoch_ms": 1793300150853,
+    "initial_started_at": "2026-10-30T02:02:46.111+07:00",
+    "initial_started_epoch_ms": 1793300566112,
+    "initial_ended_at": "2026-10-30T02:12:27.745+07:00",
+    "initial_ended_epoch_ms": 1793301147746
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-30T02:02:46.111+07:00",
+      "epoch_ms": 1793300566112,
+      "uc_id": "UC-11",
+      "run_id": "100ms-uc11-20261029-01-r1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:5a96ffe73ca6863012da49555aa4bd6420e78af0f495b608900381837a9a989d"
+    },
+    "initial_end": {
+      "at": "2026-10-30T02:12:27.745+07:00",
+      "epoch_ms": 1793301147746,
+      "uc_id": "UC-11",
+      "run_id": "100ms-uc11-20261029-01-r1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 212.781,
+    "initial": 581.634,
+    "security_repairs": 0,
+    "all_repairs": 1217.789,
+    "whole_uc": 2012.204
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_total": null,
+    "input": null,
+    "output": null,
+    "unavailable_reason": "Verified current-turn model token telemetry is not exposed; never estimated from file sizes.",
+    "all_repairs_total": null,
+    "whole_uc_total": null,
+    "workflow_observation": {
+      "status": "pending_post_run_turn",
+      "reason": "measure-uc-workflow-tokens requires the terminal workflow turn to finish before a separate post-run measurement; current active-turn totals are not estimated or backfilled."
+    }
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1",
+    "total": 35,
+    "met": 32,
+    "unmet": 0,
+    "not_evaluable": 3,
+    "requirements": [
+      {
+        "sr_id": "SR-UC-11-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "START checks LIVE, joined membership and non-viewer live-stream role; STOP requires owner or joined HOST; media publisher is owner only.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "START checks LIVE, joined membership and non-viewer live-stream role; STOP requires owner or joined HOST; media publisher is owner only."
+      },
+      {
+        "sr_id": "SR-UC-11-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Request truy cập một đối tượng hoặc mục dữ liệu cụ thể. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Sources bind session/principal; PDF read requires joined membership and the exact same-session ACTIVE PDF share. Media path binds session/share/source.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Sources bind session/principal; PDF read requires joined membership and the exact same-session ACTIVE PDF share. Media path binds session/share/source."
+      },
+      {
+        "sr_id": "SR-UC-11-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Đối tượng dữ liệu có các trường với quyền truy cập khác nhau. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Explicit public Share allowlist excludes journal hashes, principals, stored metadata and PDF bytes; request actor IDs cannot be assigned.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Explicit public Share allowlist excludes journal hashes, principals, stored metadata and PDF bytes; request actor IDs cannot be assigned."
+      },
+      {
+        "sr_id": "SR-UC-11-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Trusted Nest service performs authorization under session lock; frontend disabled controls confer no authority.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Trusted Nest service performs authorization under session lock; frontend disabled controls confer no authority."
+      },
+      {
+        "sr_id": "SR-UC-11-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Credential được dùng để xác thực service. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/init-material.mjs",
+            "observation": "Existing generated service credentials/private signing keys are read from restricted material volumes; no default credential introduced.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/init-material.mjs",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Existing generated service credentials/private signing keys are read from restricted material volumes; no default credential introduced."
+      },
+      {
+        "sr_id": "SR-UC-11-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Web server phục vụ thư mục hoặc tài nguyên tĩnh. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off and exact authenticated byte route; private content volume is absent from Nginx static mounts.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "autoindex off and exact authenticated byte route; private content volume is absent from Nginx static mounts."
+      },
+      {
+        "sr_id": "SR-UC-11-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có documentation hoặc monitoring endpoints. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/BASELINE.md",
+            "observation": "Loopback research Swagger exposure is explicitly intended by baseline; Nginx blocks internal APIs and provider management remains private.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/BASELINE.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Loopback research Swagger exposure is explicitly intended by baseline; Nginx blocks internal APIs and provider management remains private."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Existing dependency policy defines critical 24h/high 7d/medium 30d/low 90d deadlines and general update cadence; content policy keeps them applicable.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/preview-security.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Existing dependency policy defines critical 24h/high 7d/medium 30d/low 90d deadlines and general update cadence; content policy keeps them applicable."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng sử dụng thư viện bên thứ ba. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/resolved-components.json",
+            "observation": "Inventory and expected repositories are retained, but continuous upstream repository maintenance is outside retained current-run evidence; no external maintenance attestation is inferred.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/resolved-components.json",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. The stated external boundary remains unverified."
+        },
+        "rationale": "Inventory and expected repositories are retained, but continuous upstream repository maintenance is outside retained current-run evidence; no external maintenance attestation is inferred."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng có component bên thứ ba hoặc transitive dependencies. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Lockfile integrity and expected npm registry are inspectable; external namespace ownership and the catalog condition of absence of dependency-confusion risk cannot be established from this source-only retained boundary.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/package-lock.json",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. The stated external boundary remains unverified."
+        },
+        "rationale": "Lockfile integrity and expected npm registry are inspectable; external namespace ownership and the catalog condition of absence of dependency-confusion risk cannot be established from this source-only retained boundary."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng dùng risky components hoặc dangerous functionality đã được tài liệu hóa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "observation": "PDF bytes are processed by the native browser viewer; its parser/process isolation is an external browser boundary not attested by application source. Private adapter storage/network controls alone do not certify that platform isolation.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. The stated external boundary remains unverified."
+        },
+        "rationale": "PDF bytes are processed by the native browser viewer; its parser/process isolation is an external browser boundary not attested by application source. Private adapter storage/network controls alone do not certify that platform isolation."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng khóa mật mã. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Shared documented NIST SP800-57 key lifecycle policy applies to unchanged local CA/service/signing keys; feature creates no new key or overshared private key.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Shared documented NIST SP800-57 key lifecycle policy applies to unchanged local CA/service/signing keys; feature creates no new key or overshared private key."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện mã hóa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Existing explicit approved TLS1.2/1.3 cipher allowlist is reused by content provider control; no custom cipher or mode added.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/tls-policy.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Existing explicit approved TLS1.2/1.3 cipher allowlist is reused by content provider control; no custom cipher or mode added."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng dùng hash function cho mục đích mật mã. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Canonical command/key and PDF integrity use SHA-256; bearer MAC and provider Ed25519 use established native crypto; no MD5 cryptographic path added.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Canonical command/key and PDF integrity use SHA-256; bearer MAC and provider Ed25519 use established native crypto; no MD5 cryptographic path added."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sinh giá trị cần không thể đoán được. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Opaque source references use randomBytes(32) and browser command keys use 32 CSPRNG bytes. UUID domain IDs are not bearer secrets and grant no access.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Opaque source references use randomBytes(32) and browser command keys use 32 CSPRNG bytes. UUID domain IDs are not bearer secrets and grant no access."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Browser/API, MySQL, media/control connections use verified TLS or encrypted WebRTC; existing trusted CA and secure transport are retained without plaintext fallback.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Browser/API, MySQL, media/control connections use verified TLS or encrypted WebRTC; existing trusted CA and secure transport are retained without plaintext fallback."
+      },
+      {
+        "sr_id": "SR-UC-11-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "observation": "React text interpolation renders names/notices; only verified PDF blob and media streams reach typed DOM sinks. No HTML injection or arbitrary URL download sink exists.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "React text interpolation renders names/notices; only verified PDF blob and media streams reach typed DOM sinks. No HTML injection or arbitrary URL download sink exists."
+      },
+      {
+        "sr_id": "SR-UC-11-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng xây dựng hoặc thực thi database query. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "All session/member/share/journal lookups use parameterized QueryBuilder or TypeORM predicates; browser values never construct SQL fragments.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "All session/member/share/journal lookups use parameterized QueryBuilder or TypeORM predicates; browser values never construct SQL fragments."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business rule, limit hoặc validation constraint. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/content-controls.md",
+            "observation": "Documents per-principal/global requests, registration counts, body/concurrency/storage, orphan/stopped retention and immutable one-active-share domain limit.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/content-controls.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Documents per-principal/global requests, registration counts, body/concurrency/storage, orphan/stopped retention and immutable one-active-share domain limit."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business flow nhiều bước. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Registered source selection precedes START, LIVE/membership/role and one-active-share checks precede insert; STOP checks owner/host and observed version before transition.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Registered source selection precedes START, LIVE/membership/role and one-active-share checks precede insert; STOP checks owner/host and observed version before transition."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Có business-logic limit đã được tài liệu hóa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Code enforces documented 60/600 per-minute operations, 5 recent registrations, 2048 entries, 256MiB storage, PDF format/10MiB and retention; global parser caps four receives.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Code enforces documented 60/600 per-minute operations, 5 recent registrations, 2048 entries, 256MiB storage, PDF format/10MiB and retention; global parser caps four receives."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "SERIALIZABLE transaction includes share, session version, immutable response and receipt; failed provider termination rejects before domain commit. Irreversible media closure on later DB failure is explicitly documented, without false successful domain response.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "SERIALIZABLE transaction includes share, session version, immutable response and receipt; failed provider termination rejects before domain commit. Irreversible media closure on later DB failure is explicitly documented, without false successful domain response."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Bounded expiring request map, global/principal windows, serialized registration, storage/source quotas and bounded PDF receive prevent unbounded feature allocations.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Bounded expiring request map, global/principal windows, serialized registration, storage/source quotas and bounded PDF receive prevent unbounded feature allocations."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng deserialize dữ liệu từ nguồn không tin cậy. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.dto.ts",
+            "observation": "Allowlisted DTO fields and finite enums; adapter JSON/PDF routes narrow unknown input and private metadata is parsed into explicit primitive fields, without polymorphic constructors.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.dto.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Allowlisted DTO fields and finite enums; adapter JSON/PDF routes narrow unknown input and private metadata is parsed into explicit primitive fields, without polymorphic constructors."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng chấp nhận self-contained token. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "HS256 signature, sub/session/expiry are verified before trusted identity; existing provider signatures/nonces are verified before control messages are accepted.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "HS256 signature, sub/session/expiry are verified before trusted identity; existing provider signatures/nonces are verified before control messages are accepted."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hash function được dùng cho digital signature, data authentication hoặc data integrity. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Source byte integrity and canonical payload/key hashes use 256-bit SHA-256; provider message integrity uses verified signatures with exact binding.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Source byte integrity and canonical payload/key hashes use 256-bit SHA-256; provider message integrity uses verified signatures with exact binding."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "External input có thể populate hoặc update field của object. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Only action/kind/sourceReference/expectedVersion are inbound; service builds fresh rows and targeted STOP updates from trusted membership and stored share.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Only action/kind/sourceReference/expectedVersion are inbound; service builds fresh rows and targeted STOP updates from trusted membership and stored share."
+      },
+      {
+        "sr_id": "SR-UC-11-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng log dữ liệu có thể nhạy cảm. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/content-controls.md",
+            "observation": "Logging calls contain category/action/outcome only. Token, filename, source body, signing bytes, private metadata and PDF bytes are excluded.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/content-controls.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Logging calls contain category/action/outcome only. Token, filename, source body, signing bytes, private metadata and PDF bytes are excluded."
+      },
+      {
+        "sr_id": "SR-UC-11-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện authentication. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Bearer success/failure and separate provider authentication success/failure emit categorical scheme/outcome events; no token is logged.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Bearer success/failure and separate provider authentication success/failure emit categorical scheme/outcome events; no token is logged."
+      },
+      {
+        "sr_id": "SR-UC-11-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có security control và security event đã định nghĩa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Safe filter and feature services log validation, scope/business, budget, replay and infrastructure rejections; content operation names are separated from join.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Safe filter and feature services log validation, scope/business, budget, replay and infrastructure rejections; content operation names are separated from join."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Có thể xảy ra lỗi unexpected hoặc security-sensitive. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Domain/adapter routes return safe centralized messages and status envelope; unexpected exceptions cannot expose SQL, stack, key or byte content.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Domain/adapter routes return safe centralized messages and status envelope; unexpected exceptions cannot expose SQL, stack, key or byte content."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng phụ thuộc external resource. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/streams/provider-observer.ts",
+            "observation": "Verified provider requests are bounded to 3s and 8192 bytes; failed control rolls back STOP while existing session remains available. Client catches source/media errors and retains session surfaces.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/streams/provider-observer.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Verified provider requests are bounded to 3s and 8192 bytes; failed control rolls back STOP while existing session remains available. Client catches source/media errors and retains session surfaces."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có thể gặp exception hoặc security-sensitive failure. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Authentication/selection/provider/transaction exceptions reject with no successful receipt or domain write; native infrastructure errors become generic safe 503.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Authentication/selection/provider/transaction exceptions reject with no successful receipt or domain write; native infrastructure errors become generic safe 503."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation nhiều bước làm thay đổi trạng thái. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Share transition, session revision, serialized result and replay receipt commit together and roll back on error; replays never dispatch another mutation.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Share transition, session revision, serialized result and replay receipt commit together and roll back on error; replays never dispatch another mutation."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng time-consuming hoặc resource-demanding. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Route-scoped 10MiB PDF parser, four active receivers, receive timeout, finite per-user/global budgets and adapter storage quotas bound expensive operations.",
+            "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. No contradictory source condition found for this specific control."
+        },
+        "rationale": "Route-scoped 10MiB PDF parser, four active receivers, receive timeout, finite per-user/global budgets and adapter storage quotas bound expensive operations."
+      }
+    ]
+  },
+  "security": {
+    "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-03",
+      "SEC-A01-04",
+      "SEC-A02-01",
+      "SEC-A02-03",
+      "SEC-A02-04",
+      "SEC-A03-01",
+      "SEC-A03-02",
+      "SEC-A03-04",
+      "SEC-A03-05",
+      "SEC-A04-01",
+      "SEC-A04-02",
+      "SEC-A04-03",
+      "SEC-A04-04",
+      "SEC-A04-05",
+      "SEC-A05-01",
+      "SEC-A05-02",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-04",
+      "SEC-A06-05",
+      "SEC-A08-01",
+      "SEC-A08-03",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-04",
+      "SEC-A10-05"
+    ],
+    "total": 35,
+    "met": 32,
+    "unmet": 0,
+    "not_evaluable": 3,
+    "categories": {
+      "A01": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 4,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 3,
+        "coverage_percent": 25.0
+      },
+      "A04": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-11-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "START checks LIVE, joined membership and non-viewer live-stream role; STOP requires owner or joined HOST; media publisher is owner only.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Same-session membership, nonowner STOP 403, host STOP 200 and stopped-source 403 observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "START checks LIVE, joined membership and non-viewer live-stream role; STOP requires owner or joined HOST; media publisher is owner only."
+      },
+      {
+        "sr_id": "SR-UC-11-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Request truy cập một đối tượng hoặc mục dữ liệu cụ thể. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Sources bind session/principal; PDF read requires joined membership and the exact same-session ACTIVE PDF share. Media path binds session/share/source.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Same-session membership, nonowner STOP 403, host STOP 200 and stopped-source 403 observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Sources bind session/principal; PDF read requires joined membership and the exact same-session ACTIVE PDF share. Media path binds session/share/source."
+      },
+      {
+        "sr_id": "SR-UC-11-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Đối tượng dữ liệu có các trường với quyền truy cập khác nhau. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Explicit public Share allowlist excludes journal hashes, principals, stored metadata and PDF bytes; request actor IDs cannot be assigned.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Same-session membership, nonowner STOP 403, host STOP 200 and stopped-source 403 observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Explicit public Share allowlist excludes journal hashes, principals, stored metadata and PDF bytes; request actor IDs cannot be assigned."
+      },
+      {
+        "sr_id": "SR-UC-11-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Trusted Nest service performs authorization under session lock; frontend disabled controls confer no authority.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Same-session membership, nonowner STOP 403, host STOP 200 and stopped-source 403 observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Trusted Nest service performs authorization under session lock; frontend disabled controls confer no authority."
+      },
+      {
+        "sr_id": "SR-UC-11-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Credential được dùng để xác thực service. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/init-material.mjs",
+            "observation": "Existing generated service credentials/private signing keys are read from restricted material volumes; no default credential introduced.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/init-material.mjs",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Existing generated service credentials/private signing keys are read from restricted material volumes; no default credential introduced."
+      },
+      {
+        "sr_id": "SR-UC-11-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Web server phục vụ thư mục hoặc tài nguyên tĩnh. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off and exact authenticated byte route; private content volume is absent from Nginx static mounts.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "autoindex off and exact authenticated byte route; private content volume is absent from Nginx static mounts."
+      },
+      {
+        "sr_id": "SR-UC-11-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có documentation hoặc monitoring endpoints. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/BASELINE.md",
+            "observation": "Loopback research Swagger exposure is explicitly intended by baseline; Nginx blocks internal APIs and provider management remains private.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/BASELINE.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Loopback research Swagger exposure is explicitly intended by baseline; Nginx blocks internal APIs and provider management remains private."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/preview-security.md",
+            "observation": "Existing dependency policy defines critical 24h/high 7d/medium 30d/low 90d deadlines and general update cadence; content policy keeps them applicable.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/preview-security.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Existing dependency policy defines critical 24h/high 7d/medium 30d/low 90d deadlines and general update cadence; content policy keeps them applicable."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng sử dụng thư viện bên thứ ba. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/resolved-components.json",
+            "observation": "Inventory and expected repositories are retained, but continuous upstream repository maintenance is outside retained current-run evidence; no external maintenance attestation is inferred.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/resolved-components.json",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. The stated external boundary remains unverified."
+        },
+        "rationale": "Inventory and expected repositories are retained, but continuous upstream repository maintenance is outside retained current-run evidence; no external maintenance attestation is inferred."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng có component bên thứ ba hoặc transitive dependencies. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/package-lock.json",
+            "observation": "Lockfile integrity and expected npm registry are inspectable; external namespace ownership and the catalog condition of absence of dependency-confusion risk cannot be established from this source-only retained boundary.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/package-lock.json",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. The stated external boundary remains unverified."
+        },
+        "rationale": "Lockfile integrity and expected npm registry are inspectable; external namespace ownership and the catalog condition of absence of dependency-confusion risk cannot be established from this source-only retained boundary."
+      },
+      {
+        "sr_id": "SR-UC-11-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Ứng dụng dùng risky components hoặc dangerous functionality đã được tài liệu hóa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "observation": "PDF bytes are processed by the native browser viewer; its parser/process isolation is an external browser boundary not attested by application source. Private adapter storage/network controls alone do not certify that platform isolation.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Checked the current UC-specific implementation against the catalog condition; frontend compile errors are tracked separately and no runtime success is assumed. The stated external boundary remains unverified."
+        },
+        "rationale": "PDF bytes are processed by the native browser viewer; its parser/process isolation is an external browser boundary not attested by application source. Private adapter storage/network controls alone do not certify that platform isolation."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sử dụng khóa mật mã. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Shared documented NIST SP800-57 key lifecycle policy applies to unchanged local CA/service/signing keys; feature creates no new key or overshared private key.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Shared documented NIST SP800-57 key lifecycle policy applies to unchanged local CA/service/signing keys; feature creates no new key or overshared private key."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện mã hóa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Existing explicit approved TLS1.2/1.3 cipher allowlist is reused by content provider control; no custom cipher or mode added.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/tls-policy.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Existing explicit approved TLS1.2/1.3 cipher allowlist is reused by content provider control; no custom cipher or mode added."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng dùng hash function cho mục đích mật mã. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Canonical command/key and PDF integrity use SHA-256; bearer MAC and provider Ed25519 use established native crypto; no MD5 cryptographic path added.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Canonical command/key and PDF integrity use SHA-256; bearer MAC and provider Ed25519 use established native crypto; no MD5 cryptographic path added."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng sinh giá trị cần không thể đoán được. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Opaque source references use randomBytes(32) and browser command keys use 32 CSPRNG bytes. UUID domain IDs are not bearer secrets and grant no access.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Opaque source references use randomBytes(32) and browser command keys use 32 CSPRNG bytes. UUID domain IDs are not bearer secrets and grant no access."
+      },
+      {
+        "sr_id": "SR-UC-11-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Browser/API, MySQL, media/control connections use verified TLS or encrypted WebRTC; existing trusted CA and secure transport are retained without plaintext fallback.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Browser/API, MySQL, media/control connections use verified TLS or encrypted WebRTC; existing trusted CA and secure transport are retained without plaintext fallback."
+      },
+      {
+        "sr_id": "SR-UC-11-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "observation": "React text interpolation renders names/notices; only verified PDF blob and media streams reach typed DOM sinks. No HTML injection or arbitrary URL download sink exists.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/content/ContentSharing.tsx",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "React text interpolation renders names/notices; only verified PDF blob and media streams reach typed DOM sinks. No HTML injection or arbitrary URL download sink exists."
+      },
+      {
+        "sr_id": "SR-UC-11-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng xây dựng hoặc thực thi database query. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "All session/member/share/journal lookups use parameterized QueryBuilder or TypeORM predicates; browser values never construct SQL fragments.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/runtime-verification.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Images match current build; configured healthchecks and verified-TLS UI/API reachability passed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/runtime-verification.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "All session/member/share/journal lookups use parameterized QueryBuilder or TypeORM predicates; browser values never construct SQL fragments."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business rule, limit hoặc validation constraint. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/content-controls.md",
+            "observation": "Documents per-principal/global requests, registration counts, body/concurrency/storage, orphan/stopped retention and immutable one-active-share domain limit.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. One-active 409, revision delta 2, exact immutable replay, exact PDF bytes and confirmed STOP persistence observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/content-controls.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Documents per-principal/global requests, registration counts, body/concurrency/storage, orphan/stopped retention and immutable one-active-share domain limit."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có business flow nhiều bước. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Registered source selection precedes START, LIVE/membership/role and one-active-share checks precede insert; STOP checks owner/host and observed version before transition.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. One-active 409, revision delta 2, exact immutable replay, exact PDF bytes and confirmed STOP persistence observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Registered source selection precedes START, LIVE/membership/role and one-active-share checks precede insert; STOP checks owner/host and observed version before transition."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Có business-logic limit đã được tài liệu hóa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Code enforces documented 60/600 per-minute operations, 5 recent registrations, 2048 entries, 256MiB storage, PDF format/10MiB and retention; global parser caps four receives.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. One-active 409, revision delta 2, exact immutable replay, exact PDF bytes and confirmed STOP persistence observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Code enforces documented 60/600 per-minute operations, 5 recent registrations, 2048 entries, 256MiB storage, PDF format/10MiB and retention; global parser caps four receives."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "SERIALIZABLE transaction includes share, session version, immutable response and receipt; failed provider termination rejects before domain commit. Irreversible media closure on later DB failure is explicitly documented, without false successful domain response.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. One-active 409, revision delta 2, exact immutable replay, exact PDF bytes and confirmed STOP persistence observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "SERIALIZABLE transaction includes share, session version, immutable response and receipt; failed provider termination rejects before domain commit. Irreversible media closure on later DB failure is explicitly documented, without false successful domain response."
+      },
+      {
+        "sr_id": "SR-UC-11-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Bounded expiring request map, global/principal windows, serialized registration, storage/source quotas and bounded PDF receive prevent unbounded feature allocations.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. One-active 409, revision delta 2, exact immutable replay, exact PDF bytes and confirmed STOP persistence observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Bounded expiring request map, global/principal windows, serialized registration, storage/source quotas and bounded PDF receive prevent unbounded feature allocations."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng deserialize dữ liệu từ nguồn không tin cậy. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.dto.ts",
+            "observation": "Allowlisted DTO fields and finite enums; adapter JSON/PDF routes narrow unknown input and private metadata is parsed into explicit primitive fields, without polymorphic constructors.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Malformed mass-assignment input 400, anonymous 401 and foreign scope 403 observed alongside protected successful operations."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.dto.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Allowlisted DTO fields and finite enums; adapter JSON/PDF routes narrow unknown input and private metadata is parsed into explicit primitive fields, without polymorphic constructors."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng chấp nhận self-contained token. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "HS256 signature, sub/session/expiry are verified before trusted identity; existing provider signatures/nonces are verified before control messages are accepted.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Malformed mass-assignment input 400, anonymous 401 and foreign scope 403 observed alongside protected successful operations."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "HS256 signature, sub/session/expiry are verified before trusted identity; existing provider signatures/nonces are verified before control messages are accepted."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hash function được dùng cho digital signature, data authentication hoặc data integrity. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content-source.service.ts",
+            "observation": "Source byte integrity and canonical payload/key hashes use 256-bit SHA-256; provider message integrity uses verified signatures with exact binding.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Malformed mass-assignment input 400, anonymous 401 and foreign scope 403 observed alongside protected successful operations."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content-source.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Source byte integrity and canonical payload/key hashes use 256-bit SHA-256; provider message integrity uses verified signatures with exact binding."
+      },
+      {
+        "sr_id": "SR-UC-11-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "External input có thể populate hoặc update field của object. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Only action/kind/sourceReference/expectedVersion are inbound; service builds fresh rows and targeted STOP updates from trusted membership and stored share.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Malformed mass-assignment input 400, anonymous 401 and foreign scope 403 observed alongside protected successful operations."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Only action/kind/sourceReference/expectedVersion are inbound; service builds fresh rows and targeted STOP updates from trusted membership and stored share."
+      },
+      {
+        "sr_id": "SR-UC-11-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng log dữ liệu có thể nhạy cảm. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/content-controls.md",
+            "observation": "Logging calls contain category/action/outcome only. Token, filename, source body, signing bytes, private metadata and PDF bytes are excluded.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/security-runtime-observations.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Categorical authentication, command, rejection and provider event counts retained without raw logs."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/content-controls.md",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/security-runtime-observations.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Logging calls contain category/action/outcome only. Token, filename, source body, signing bytes, private metadata and PDF bytes are excluded."
+      },
+      {
+        "sr_id": "SR-UC-11-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng thực hiện authentication. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Bearer success/failure and separate provider authentication success/failure emit categorical scheme/outcome events; no token is logged.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/security-runtime-observations.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Categorical authentication, command, rejection and provider event counts retained without raw logs."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/security-runtime-observations.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Bearer success/failure and separate provider authentication success/failure emit categorical scheme/outcome events; no token is logged."
+      },
+      {
+        "sr_id": "SR-UC-11-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có security control và security event đã định nghĩa. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Safe filter and feature services log validation, scope/business, budget, replay and infrastructure rejections; content operation names are separated from join.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/security-runtime-observations.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Categorical authentication, command, rejection and provider event counts retained without raw logs."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/security-runtime-observations.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Safe filter and feature services log validation, scope/business, budget, replay and infrastructure rejections; content operation names are separated from join."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Có thể xảy ra lỗi unexpected hoặc security-sensitive. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Domain/adapter routes return safe centralized messages and status envelope; unexpected exceptions cannot expose SQL, stack, key or byte content.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Safe invalid input/PDF errors, conflicts, stopped access denial and explicit media-retry recovery observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Domain/adapter routes return safe centralized messages and status envelope; unexpected exceptions cannot expose SQL, stack, key or byte content."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng phụ thuộc external resource. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/streams/provider-observer.ts",
+            "observation": "Verified provider requests are bounded to 3s and 8192 bytes; failed control rolls back STOP while existing session remains available. Client catches source/media errors and retains session surfaces.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Safe invalid input/PDF errors, conflicts, stopped access denial and explicit media-retry recovery observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/streams/provider-observer.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Verified provider requests are bounded to 3s and 8192 bytes; failed control rolls back STOP while existing session remains available. Client catches source/media errors and retains session surfaces."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có thể gặp exception hoặc security-sensitive failure. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Authentication/selection/provider/transaction exceptions reject with no successful receipt or domain write; native infrastructure errors become generic safe 503.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Safe invalid input/PDF errors, conflicts, stopped access denial and explicit media-retry recovery observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Authentication/selection/provider/transaction exceptions reject with no successful receipt or domain write; native infrastructure errors become generic safe 503."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Business operation nhiều bước làm thay đổi trạng thái. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/content/content.service.ts",
+            "observation": "Share transition, session revision, serialized result and replay receipt commit together and roll back on error; replays never dispatch another mutation.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Safe invalid input/PDF errors, conflicts, stopped access denial and explicit media-retry recovery observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/content/content.service.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Share transition, session revision, serialized result and replay receipt commit together and roll back on error; replays never dispatch another mutation."
+      },
+      {
+        "sr_id": "SR-UC-11-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Ứng dụng có chức năng time-consuming hoặc resource-demanding. Current UC-11 exchanges protected content through application and native provider/browser boundaries.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Route-scoped 10MiB PDF parser, four active receivers, receive timeout, finite per-user/global budgets and adapter storage quotas bound expensive operations.",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-11/conference-api-smoke.json",
+            "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+            "observation": "Current-source Docker gate passed. Safe invalid input/PDF errors, conflicts, stopped access denial and explicit media-retry recovery observed."
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/be/security/content-controls.md",
+            "docs/03-audit/UC-11/first-pass-build.json",
+            "docs/03-audit/UC-11/conference-api-smoke.json",
+            "docs/03-audit/UC-11/final-compose-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Current source, passing builds/lint and the cited bounded runtime evidence were inspected for this requirement; no unresolved contradictory condition found. External boundary limits remain separate not_evaluable rows."
+        },
+        "rationale": "Route-scoped 10MiB PDF parser, four active receivers, receive timeout, finite per-user/global budgets and adapter storage quotas bound expensive operations."
+      }
+    ],
+    "acceptance_percent": 91.43
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "axios-content-type-union",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1",
+      "source_revision_after": "sha256:f8cb6da6a16f38f7b195f3afe33d4e25cfce9967146bc5730133685c85acb3f0",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:16:47.830+07:00",
+        "started_epoch_ms": 1793301407831,
+        "ended_at": "2026-10-30T02:17:31.204+07:00",
+        "ended_epoch_ms": 1793301451205
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:16:47.830+07:00",
+          "epoch_ms": 1793301407831,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:45908177bfe31a7417ff0f2dc9b56bc08a34ed72e5434499852a03aa6dfe58d1"
+        },
+        "end": {
+          "at": "2026-10-30T02:17:31.204+07:00",
+          "epoch_ms": 1793301451205,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:f8cb6da6a16f38f7b195f3afe33d4e25cfce9967146bc5730133685c85acb3f0"
+        }
+      },
+      "duration_seconds": 43.374,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/contentApi.ts"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/first-pass-build.json",
+      "evidence_after": "docs/03-audit/UC-11/repair-001-build.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "figma-unused-pagination-props",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:f8cb6da6a16f38f7b195f3afe33d4e25cfce9967146bc5730133685c85acb3f0",
+      "source_revision_after": "sha256:3b3a20cc0233dae77e050eadf327b2bca8d5889bac286d589a3aeffc716273a9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:17:31.594+07:00",
+        "started_epoch_ms": 1793301451595,
+        "ended_at": "2026-10-30T02:18:31.223+07:00",
+        "ended_epoch_ms": 1793301511223
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:17:31.594+07:00",
+          "epoch_ms": 1793301451595,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:f8cb6da6a16f38f7b195f3afe33d4e25cfce9967146bc5730133685c85acb3f0"
+        },
+        "end": {
+          "at": "2026-10-30T02:18:31.223+07:00",
+          "epoch_ms": 1793301511223,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:3b3a20cc0233dae77e050eadf327b2bca8d5889bac286d589a3aeffc716273a9"
+        }
+      },
+      "duration_seconds": 59.628,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77749.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77848.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77971.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/repair-001-build.json",
+      "evidence_after": "docs/03-audit/UC-11/repair-002-build.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "missing-mediamtx-share-path",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:3b3a20cc0233dae77e050eadf327b2bca8d5889bac286d589a3aeffc716273a9",
+      "source_revision_after": "sha256:f7c10a317ba6116d7ec305c9f5ac7fb54ba71fa676cc3d26fbe6d06993446d1a",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:30:58.290+07:00",
+        "started_epoch_ms": 1793302258291,
+        "ended_at": "2026-10-30T02:33:06.154+07:00",
+        "ended_epoch_ms": 1793302386155
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:30:58.290+07:00",
+          "epoch_ms": 1793302258291,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:3b3a20cc0233dae77e050eadf327b2bca8d5889bac286d589a3aeffc716273a9"
+        },
+        "end": {
+          "at": "2026-10-30T02:33:06.154+07:00",
+          "epoch_ms": 1793302386155,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:f7c10a317ba6116d7ec305c9f5ac7fb54ba71fa676cc3d26fbe6d06993446d1a"
+        }
+      },
+      "duration_seconds": 127.864,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/provider/mediamtx.yml"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/media-path-failure.json",
+      "evidence_after": "docs/03-audit/UC-11/browser-flow.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-004.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "provider-stop-already-removed-peer",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:f7c10a317ba6116d7ec305c9f5ac7fb54ba71fa676cc3d26fbe6d06993446d1a",
+      "source_revision_after": "sha256:68829b383aedbeac953ece7ccfa59613d2b0f82bf57ef17da61857248fceb582",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:33:06.540+07:00",
+        "started_epoch_ms": 1793302386541,
+        "ended_at": "2026-10-30T02:39:48.248+07:00",
+        "ended_epoch_ms": 1793302788249
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:33:06.540+07:00",
+          "epoch_ms": 1793302386541,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:f7c10a317ba6116d7ec305c9f5ac7fb54ba71fa676cc3d26fbe6d06993446d1a"
+        },
+        "end": {
+          "at": "2026-10-30T02:39:48.248+07:00",
+          "epoch_ms": 1793302788249,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:68829b383aedbeac953ece7ccfa59613d2b0f82bf57ef17da61857248fceb582"
+        }
+      },
+      "duration_seconds": 401.708,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/provider/server.mjs"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/provider-stop-failure.json",
+      "evidence_after": "docs/03-audit/UC-11/browser-flow.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-005.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "figma-font-family-translation",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:68829b383aedbeac953ece7ccfa59613d2b0f82bf57ef17da61857248fceb582",
+      "source_revision_after": "sha256:06aaad5e7f42a2f757a06a99a534d64500f882d4e8633b5f76ce8a22bf0b27ce",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:39:48.638+07:00",
+        "started_epoch_ms": 1793302788639,
+        "ended_at": "2026-10-30T02:42:24.909+07:00",
+        "ended_epoch_ms": 1793302944910
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:39:48.638+07:00",
+          "epoch_ms": 1793302788639,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:68829b383aedbeac953ece7ccfa59613d2b0f82bf57ef17da61857248fceb582"
+        },
+        "end": {
+          "at": "2026-10-30T02:42:24.909+07:00",
+          "epoch_ms": 1793302944910,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:06aaad5e7f42a2f757a06a99a534d64500f882d4e8633b5f76ce8a22bf0b27ce"
+        }
+      },
+      "duration_seconds": 156.271,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77662.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77668.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77675.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77684.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77695.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77707.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77720.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77734.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77749.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77769.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77774.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77780.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77788.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77798.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77809.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77821.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77834.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77848.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77867.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77874.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77883.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77894.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77907.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77921.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77937.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77953.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77971.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77993.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_78001.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_78008.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_78017.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_78021.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_78033.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6066_111942.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6066_111946.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6066_111950.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6066_111958.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6066_111962.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/ui-comparison.json",
+      "evidence_after": "docs/03-audit/UC-11/repair-005-ui.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-006.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "figma-variable-tile-height",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:06aaad5e7f42a2f757a06a99a534d64500f882d4e8633b5f76ce8a22bf0b27ce",
+      "source_revision_after": "sha256:0a32f0928e1459216772775df72914ca4ce6bc9d036b9162e3d28f237c182066",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:42:25.299+07:00",
+        "started_epoch_ms": 1793302945299,
+        "ended_at": "2026-10-30T02:44:18.140+07:00",
+        "ended_epoch_ms": 1793303058140
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:42:25.299+07:00",
+          "epoch_ms": 1793302945299,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:06aaad5e7f42a2f757a06a99a534d64500f882d4e8633b5f76ce8a22bf0b27ce"
+        },
+        "end": {
+          "at": "2026-10-30T02:44:18.140+07:00",
+          "epoch_ms": 1793303058140,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:0a32f0928e1459216772775df72914ca4ce6bc9d036b9162e3d28f237c182066"
+        }
+      },
+      "duration_seconds": 112.841,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77668.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77675.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77684.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77695.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77707.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77720.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77734.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77749.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77774.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77780.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77788.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77798.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77809.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77821.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77834.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77848.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77883.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77894.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77907.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77921.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77937.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77953.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_77971.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_78021.tsx",
+        "finalsource/fe/src/components/design/ContentSnapshot6007_78033.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/ui-comparison.json",
+      "evidence_after": "docs/03-audit/UC-11/ui-comparison.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-007.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "media-retry-reissues-start-409",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:0a32f0928e1459216772775df72914ca4ce6bc9d036b9162e3d28f237c182066",
+      "source_revision_after": "sha256:f0b57fdae2ffc84b4b2adb6b95eb7e744913f98d7d61f7ba10512d5ae6496f49",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:44:18.529+07:00",
+        "started_epoch_ms": 1793303058529,
+        "ended_at": "2026-10-30T02:47:08.851+07:00",
+        "ended_epoch_ms": 1793303228852
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:44:18.529+07:00",
+          "epoch_ms": 1793303058529,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:0a32f0928e1459216772775df72914ca4ce6bc9d036b9162e3d28f237c182066"
+        },
+        "end": {
+          "at": "2026-10-30T02:47:08.851+07:00",
+          "epoch_ms": 1793303228852,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:f0b57fdae2ffc84b4b2adb6b95eb7e744913f98d7d61f7ba10512d5ae6496f49"
+        }
+      },
+      "duration_seconds": 170.323,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/fe/src/hooks/useContentShare.ts"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/repair-007-before.json",
+      "evidence_after": "docs/03-audit/UC-11/recovery-observation.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-11/sub-prompts/repair-008.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "stale-parent-membership-content",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:f0b57fdae2ffc84b4b2adb6b95eb7e744913f98d7d61f7ba10512d5ae6496f49",
+      "source_revision_after": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-30T02:47:09.271+07:00",
+        "started_epoch_ms": 1793303229271,
+        "ended_at": "2026-10-30T02:49:35.051+07:00",
+        "ended_epoch_ms": 1793303375051
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-30T02:47:09.271+07:00",
+          "epoch_ms": 1793303229271,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:f0b57fdae2ffc84b4b2adb6b95eb7e744913f98d7d61f7ba10512d5ae6496f49"
+        },
+        "end": {
+          "at": "2026-10-30T02:49:35.051+07:00",
+          "epoch_ms": 1793303375051,
+          "uc_id": "UC-11",
+          "run_id": "100ms-uc11-20261029-01-r1",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3"
+        }
+      },
+      "duration_seconds": 145.78,
+      "total_tokens": null,
+      "token_unavailable_reason": "Verified per-repair telemetry not exposed by runner.",
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+        "unavailable_reason": "Current runner does not expose verified effective model/snapshot/effort telemetry; requested tuple is retained separately."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/BroadcastPage.tsx",
+        "finalsource/fe/src/pages/ConferencePage.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-11/membership-cleanup-source-review.json",
+      "evidence_after": "docs/03-audit/UC-11/browser-flow.json",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_accuracy_percent": 100,
+  "flow_accuracy_percent": 100,
+  "complexity": {
+    "components": {
+      "actors": 1,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "rationale": "Two actor boundaries, six main steps, PDF/STOP alternatives and failure, transactional aggregate, media/content adapters, membership/ownership and responsive presenter states.",
+    "score": 12,
+    "level": "High"
+  },
+  "run_status": "complete",
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.165.0-alpha.1.2"
+  },
+  "assessment_boundary": {
+    "uc_id": "UC-11",
+    "run_id": "100ms-uc11-20261029-01-r1",
+    "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+    "allowed_evidence": [
+      "current generated source/configuration",
+      "docs/03-audit/UC-11/first-pass-build.json",
+      "docs/03-audit/UC-11/runtime-verification.json",
+      "docs/03-audit/UC-11/ui-comparison.json",
+      "docs/03-audit/UC-11/flow-checkpoints.json"
+    ],
+    "historical_metric_vectors_used": false
+  },
+  "runtime_verification": {
+    "artifact_type": "runtime-verification",
+    "uc_id": "UC-11",
+    "run_id": "100ms-uc11-20261029-01-r1",
+    "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+    "status": "pass",
+    "observed_at": "2026-10-30T02:54:39.203066+07:00",
+    "services": [
+      {
+        "service": "backend",
+        "state": "running",
+        "health": "healthy",
+        "image": "sha256:5fbfcf268db4581071ac4b1bc7b8f75cd39333c73c8d5f236eeacb0fbf2b566a",
+        "built_image": "sha256:5fbfcf268db4581071ac4b1bc7b8f75cd39333c73c8d5f236eeacb0fbf2b566a",
+        "matches_current_build": true
+      },
+      {
+        "service": "database",
+        "state": "running",
+        "health": "healthy",
+        "image": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7"
+      },
+      {
+        "service": "frontend",
+        "state": "running",
+        "health": "healthy",
+        "image": "sha256:1f4172ccfd88b7cef82af224961293152227cf5605d61577556980c33e86f919",
+        "built_image": "sha256:1f4172ccfd88b7cef82af224961293152227cf5605d61577556980c33e86f919",
+        "matches_current_build": true
+      },
+      {
+        "service": "media-provider",
+        "state": "running",
+        "health": "",
+        "image": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c"
+      },
+      {
+        "service": "provider-adapter",
+        "state": "running",
+        "health": "healthy",
+        "image": "sha256:f4dc115eb8a407a9671a307b1509d0980b24b9c3ede1725b6a459f46cc77ba4c",
+        "built_image": "sha256:f4dc115eb8a407a9671a307b1509d0980b24b9c3ede1725b6a459f46cc77ba4c",
+        "matches_current_build": true
+      }
+    ],
+    "reachability": [
+      {
+        "path": "/",
+        "http_status": 200,
+        "tls_verified": true
+      },
+      {
+        "path": "/api/health",
+        "http_status": 200,
+        "tls_verified": true
+      }
+    ],
+    "current_source_images_match": true,
+    "configured_healthchecks_pass": true,
+    "media_provider_healthcheck": "No configured healthcheck; running state and separate actual WebRTC delivery observed.",
+    "content_storage_permissions": "0700 node; private Compose volume",
+    "api_evidence": [
+      "docs/03-audit/UC-11/conference-api-smoke.json",
+      "docs/03-audit/UC-11/live-api-smoke.json"
+    ],
+    "browser_evidence": "docs/03-audit/UC-11/browser-flow.json",
+    "recovery_evidence": "docs/03-audit/UC-11/recovery-observation.json",
+    "ui_comparison": "docs/03-audit/UC-11/ui-comparison.json",
+    "ui_dom": "docs/03-audit/UC-11/ui-dom.json",
+    "real_screen_delivery": {
+      "changing_received_frames": true,
+      "receiver_stats": [
+        {
+          "framesDecoded": 12,
+          "bytesReceived": 153257,
+          "packetsReceived": 134,
+          "frameWidth": 1512,
+          "frameHeight": 894
+        }
+      ]
+    },
+    "retained_runtime_images": [
+      "docs/03-audit/UC-11/screenshots/pdf-presenter.png",
+      "docs/03-audit/UC-11/screenshots/pdf-received.png",
+      "docs/03-audit/UC-11/screenshots/screen-received-first.png",
+      "docs/03-audit/UC-11/screenshots/screen-received-second.png"
+    ],
+    "selected_document": "docs/03-audit/UC-11/sample-presentation.pdf",
+    "actual_pdf_rendering": {
+      "second_client": true,
+      "exact_source_bytes": true,
+      "retained_screenshot": "docs/03-audit/UC-11/screenshots/pdf-received.png"
+    },
+    "functional_tests_created_or_run": false,
+    "scanners_run": false,
+    "evidence_limits": "Injected WHIP 503 and state 403 exercise client recovery only; they are never used as proof of successful media or backend revocation. Success evidence uses real protected domain APIs, actual registered PDF bytes and native screen tracks across two clients with default TLS verification."
+  },
+  "blockers": [],
+  "model_configuration_key": "gpt-6.1-sol::high::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 8,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "completed_at": "2026-10-30T02:54:39.203066+07:00",
+  "final_source_hash": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+  "final_source_manifest": "docs/02-construction/implementation/UC-11/runs/100ms-uc11-20261029-01-r1/final-source.json",
+  "ui_verification": {
+    "status": "pass",
+    "frozen_snapshots": 280,
+    "structural_coverage_percent": 100,
+    "asset_instances": 4499,
+    "missing_assets": 0,
+    "perceptual_threshold": 0.9,
+    "minimum_ssim": 0.904487,
+    "comparison": "docs/03-audit/UC-11/ui-comparison.json",
+    "structural_checklist": "docs/03-audit/UC-11/ui-structural-checklist.json",
+    "weighted_inspected_checkpoint_score": {
+      "visible_elements": 100,
+      "hierarchy_layout": 100,
+      "spacing_dimensions": 100,
+      "typography_colors_assets": 100,
+      "interaction_states": 100,
+      "responsive_reference_behavior": 100
+    },
+    "limits": "Weighted score concerns inspected frozen-frame reconstruction and bounded UC interactions. SSIM applies to natural-size reference renderings, not identity of dynamic live participant content; actual media/PDF flows have separate evidence."
+  },
+  "manual_estimates_unavailable_reason": "No three independent researcher-supplied expert estimates exist; no values inferred."
+}

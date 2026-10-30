@@ -1,0 +1,17 @@
+{
+  "artifact_type": "source-flow-review",
+  "uc_id": "UC-11",
+  "requirement": "On loss of current membership/access, remove scoped content media and revoke local resources.",
+  "findings": [
+    {
+      "path": "finalsource/fe/src/pages/ConferencePage.tsx",
+      "observed_catch": "catch (failure: unknown) { if (!stopped && !controller.signal.aborted) setError(sessionError(failure)); }\n      if (!stopped) timer = setTimeout(() => { void refresh(); }, 5000);\n    };\n    void refresh();\n    return () => { stopped = true; controlle",
+      "issue": "Parent keeps last successful supplied SessionState on authentication/membership rejection; ContentSharing continues to receive that stale state instead of entering its fail-closed polling cleanup."
+    },
+    {
+      "path": "finalsource/fe/src/pages/BroadcastPage.tsx",
+      "observed_catch": "catch(e:unknown){if(!abort.signal.aborted)setError(sessionError(e));}if(!abort.signal.aborted)timer=setTimeout(()=>{void update();},1000);};void update();\n  return()=>{epoch.current=ticket+1;abort.abort();clearTimeout(timer);void media.current?.close",
+      "issue": "Parent keeps last successful supplied SessionState on authentication/membership rejection; ContentSharing continues to receive that stale state instead of entering its fail-closed polling cleanup."
+    }
+  ]
+}

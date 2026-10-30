@@ -28,12 +28,12 @@ export class ProviderObserver {
       || !('inboundBytes' in value) || typeof value.inboundBytes !== 'number' || !Number.isSafeInteger(value.inboundBytes) || value.inboundBytes < 0) throw new Error('Provider schema');
     return { ...body, available: value.available, inboundBytes: value.inboundBytes, observedAt: value.observedAt };
   }
-  async stop(jobId: string, sessionId: string, resourceId: string, expectedVersion: number): Promise<boolean> {
-    const body: ObservationRequest = { jobId, sessionId, resourceId, expectedVersion, path: `sessions/${sessionId}`, nonce: randomBytes(32).toString('hex'), at: Date.now() };
+  async stop(jobId: string, sessionId: string, resourceId: string, expectedVersion: number, sharePath?: string): Promise<boolean> {
+    const body: ObservationRequest = { jobId, sessionId, resourceId, expectedVersion, path: sharePath ?? `sessions/${sessionId}`, nonce: randomBytes(32).toString('hex'), at: Date.now() };
     const bytes = Buffer.from(JSON.stringify(body));
     const signature = sign(null, bytes, readFileSync('/run/keys/backend-sign.key')).toString('base64');
     const response = await new Promise<{ bytes: Buffer; signature: string }>((resolve, reject) => {
-      const req = request('https://provider-adapter:9443/stop', { ...approvedTlsOptions, method: 'POST', ca: readFileSync('/run/tls/ca.crt'), timeout: 3000, headers: { 'Content-Type': 'application/json', 'Content-Length': bytes.length, 'X-Signature': signature } }, (res) => {
+      const req = request('https://provider-adapter:9443/' + (sharePath ? 'stop-share' : 'stop'), { ...approvedTlsOptions, method: 'POST', ca: readFileSync('/run/tls/ca.crt'), timeout: 3000, headers: { 'Content-Type': 'application/json', 'Content-Length': bytes.length, 'X-Signature': signature } }, (res) => {
         const chunks: Buffer[] = []; let size = 0;
         res.on('data', (chunk: Buffer) => { size += chunk.length; if (size > 8192) { res.destroy(); reject(new Error('Provider size limit')); } else chunks.push(chunk); });
         res.on('error', reject);

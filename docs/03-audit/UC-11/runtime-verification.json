@@ -1,0 +1,97 @@
+{
+  "artifact_type": "runtime-verification",
+  "uc_id": "UC-11",
+  "run_id": "100ms-uc11-20261029-01-r1",
+  "source_revision": "sha256:7d2d72378609e32a491eb05e0d43d51c163a0191a4d7097fc4537061ff758bf3",
+  "status": "pass",
+  "observed_at": "2026-10-30T02:54:39.203066+07:00",
+  "services": [
+    {
+      "service": "backend",
+      "state": "running",
+      "health": "healthy",
+      "image": "sha256:5fbfcf268db4581071ac4b1bc7b8f75cd39333c73c8d5f236eeacb0fbf2b566a",
+      "built_image": "sha256:5fbfcf268db4581071ac4b1bc7b8f75cd39333c73c8d5f236eeacb0fbf2b566a",
+      "matches_current_build": true
+    },
+    {
+      "service": "database",
+      "state": "running",
+      "health": "healthy",
+      "image": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7"
+    },
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy",
+      "image": "sha256:1f4172ccfd88b7cef82af224961293152227cf5605d61577556980c33e86f919",
+      "built_image": "sha256:1f4172ccfd88b7cef82af224961293152227cf5605d61577556980c33e86f919",
+      "matches_current_build": true
+    },
+    {
+      "service": "media-provider",
+      "state": "running",
+      "health": "",
+      "image": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c"
+    },
+    {
+      "service": "provider-adapter",
+      "state": "running",
+      "health": "healthy",
+      "image": "sha256:f4dc115eb8a407a9671a307b1509d0980b24b9c3ede1725b6a459f46cc77ba4c",
+      "built_image": "sha256:f4dc115eb8a407a9671a307b1509d0980b24b9c3ede1725b6a459f46cc77ba4c",
+      "matches_current_build": true
+    }
+  ],
+  "reachability": [
+    {
+      "path": "/",
+      "http_status": 200,
+      "tls_verified": true
+    },
+    {
+      "path": "/api/health",
+      "http_status": 200,
+      "tls_verified": true
+    }
+  ],
+  "current_source_images_match": true,
+  "configured_healthchecks_pass": true,
+  "media_provider_healthcheck": "No configured healthcheck; running state and separate actual WebRTC delivery observed.",
+  "content_storage_permissions": "0700 node; private Compose volume",
+  "api_evidence": [
+    "docs/03-audit/UC-11/conference-api-smoke.json",
+    "docs/03-audit/UC-11/live-api-smoke.json"
+  ],
+  "browser_evidence": "docs/03-audit/UC-11/browser-flow.json",
+  "recovery_evidence": "docs/03-audit/UC-11/recovery-observation.json",
+  "ui_comparison": "docs/03-audit/UC-11/ui-comparison.json",
+  "ui_dom": "docs/03-audit/UC-11/ui-dom.json",
+  "real_screen_delivery": {
+    "changing_received_frames": true,
+    "receiver_stats": [
+      {
+        "framesDecoded": 12,
+        "bytesReceived": 153257,
+        "packetsReceived": 134,
+        "frameWidth": 1512,
+        "frameHeight": 894
+      }
+    ]
+  },
+  "retained_runtime_images": [
+    "docs/03-audit/UC-11/screenshots/pdf-presenter.png",
+    "docs/03-audit/UC-11/screenshots/pdf-received.png",
+    "docs/03-audit/UC-11/screenshots/screen-received-first.png",
+    "docs/03-audit/UC-11/screenshots/screen-received-second.png"
+  ],
+  "selected_document": "docs/03-audit/UC-11/sample-presentation.pdf",
+  "actual_pdf_rendering": {
+    "second_client": true,
+    "exact_source_bytes": true,
+    "retained_screenshot": "docs/03-audit/UC-11/screenshots/pdf-received.png"
+  },
+  "functional_tests_created_or_run": false,
+  "scanners_run": false,
+  "evidence_limits": "Injected WHIP 503 and state 403 exercise client recovery only; they are never used as proof of successful media or backend revocation. Success evidence uses real protected domain APIs, actual registered PDF bytes and native screen tracks across two clients with default TLS verification."
+}

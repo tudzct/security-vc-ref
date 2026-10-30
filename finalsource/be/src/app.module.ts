@@ -1,3 +1,4 @@
+import { ContentModule } from './modules/content/content.module';
 import { StreamsModule } from './modules/streams/streams.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -9,7 +10,7 @@ import { HealthController } from './health.controller';
 import { SessionsModule } from './modules/sessions/sessions.module';
 
 @Module({
-  imports: [StreamsModule, 
+  imports: [ContentModule, StreamsModule, 
     ConfigModule.forRoot({ isGlobal: true, cache: true, load: [appConfig, databaseConfig], validate: validateEnvironment }),
     DatabaseModule,
     SessionsModule,

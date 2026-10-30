@@ -1,0 +1,34 @@
+{
+  "artifact_type": "runtime-integration-preparation",
+  "uc_id": "UC-11",
+  "status": "FeasibilityResolvedForDraft",
+  "recorded_at": "2026-10-30T01:36:43.444328+07:00",
+  "implementation_status": "NotStarted",
+  "domain_source": "resource/project-specs/100ms-video-conferencing-and-live-streaming/ASSUMPTIONS.md#A-23",
+  "inspected_source": [
+    "finalsource/compose.yaml",
+    "finalsource/provider/mediamtx.yml",
+    "finalsource/provider/server.mjs",
+    "finalsource/be/src/modules/streams/media-auth.controller.ts",
+    "finalsource/fe/src/services/broadcastMedia.ts",
+    "finalsource/be/src/modules/sessions/sessions.service.ts"
+  ],
+  "recommendation": {
+    "screen": "Browser getDisplayMedia selected by participant, published via existing local MediaMTX WHIP; same-session viewers consume WHEP on a distinct session/share/source path. Extend backend provider authorization using ContentShares rather than stream-start jobs. Preserve existing stream routes.",
+    "pdf": "Local content adapter stores size-bounded selected PDF bytes outside source/MySQL, registers an opaque source UUID bound to session/principal, and serves authenticated bytes only to joined members while matching share is ACTIVE. Client fetches authenticated bytes and uses a revoked-on-close blob URL in the browser PDF viewer. Source reference is never an arbitrary network URL or filesystem path.",
+    "content_adapter_transport": "Document exact protected source-registration/upload/read transport in Prompt A/C as adapter integration; core public domain API remains POST /api/v1/sessions/{sessionId}/content-share/commands and GET state. No hosted account/payment required.",
+    "lifecycle": "One ACTIVE share per session. Owner/host STOP with expectedVersion; close publishers/subscribers, revoke blob URLs, fence stale responses and enforce provider termination. Orphan selected sources expire; stopped share bytes are unavailable to readers.",
+    "identity": "Existing restricted Docker provisioning supplies registered/guest principals and sessions; existing bearer authentication and membership remain authoritative.",
+    "tls": "Reuse ignored research-local CA/service certificates with certificate verification; no trust-store change or TLS bypass.",
+    "dependencies": "Use existing runtime browser, Nest/Node filesystem/crypto and MediaMTX facilities; no new paid vendor or PDF renderer dependency."
+  },
+  "authorization_policy": "Exact immutable UC-11 BR-01 through BR-07 and A-11; joined LIVE_STREAM VIEWER cannot START, joined VIDEO_CONFERENCE member is not restricted to HOST; STOP owner or joined HOST only.",
+  "runtime_smoke_required": [
+    "Real second-client screen reception with measurable inbound media and visible changing frames",
+    "Actual selected PDF bytes retrieved and rendered in another authenticated client",
+    "Owner/host STOP terminates access and restores session view",
+    "Failure/cancellation retains session and never fabricates success"
+  ],
+  "docker_readiness": "docs/03-audit/docker-deployment/operations/100ms-uc11-20261030-resume-review.json",
+  "evidence_limit": "This artifact establishes an inspectable implementation plan using installed facilities, not proof of delivered media or completed UC. Working end-to-end integration must be implemented and verified after prompt/run approval."
+}
