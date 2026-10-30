@@ -1,0 +1,170 @@
+{
+  "artifact_type": "docker-runtime-evidence",
+  "uc_id": "UC-07",
+  "run_id": "100ms-uc07-20261029-01-r1",
+  "observed_at": "2026-10-29T13:50:33.142240+07:00",
+  "source_revision": "sha256:fb920104c5150b695e055c8721ae6fb7145c3fcef3ad7a3426387555ce001fca",
+  "services": [
+    {
+      "Service": "backend",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 3000,
+          "PublishedPort": 3001,
+          "Protocol": "tcp"
+        }
+      ],
+      "container_id": "d29ec02201d4",
+      "runtime_image_config_id": "sha256:f5d727b2b169826cee710c6278e753a57ae837027d34e8e0bbc37b6324a5a589",
+      "configured_image": "security-vibe-coding-backend"
+    },
+    {
+      "Service": "database",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": [
+        {
+          "URL": "",
+          "TargetPort": 3306,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        },
+        {
+          "URL": "",
+          "TargetPort": 33060,
+          "PublishedPort": 0,
+          "Protocol": "tcp"
+        }
+      ],
+      "container_id": "54503b5f5502",
+      "runtime_image_config_id": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7",
+      "configured_image": "mysql:8.4"
+    },
+    {
+      "Service": "frontend",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8080,
+          "PublishedPort": 8081,
+          "Protocol": "tcp"
+        }
+      ],
+      "container_id": "a045d37f4761",
+      "runtime_image_config_id": "sha256:145b4702a871c66ed703d29c4bbb5f749c37f58b42a5be40a462a638e1f28601",
+      "configured_image": "security-vibe-coding-frontend"
+    },
+    {
+      "Service": "media-provider",
+      "State": "running",
+      "Health": "",
+      "Publishers": [
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8189,
+          "PublishedPort": 8189,
+          "Protocol": "udp"
+        },
+        {
+          "URL": "127.0.0.1",
+          "TargetPort": 8189,
+          "PublishedPort": 8189,
+          "Protocol": "tcp"
+        }
+      ],
+      "container_id": "284b4d63c6d4",
+      "runtime_image_config_id": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c",
+      "configured_image": "bluenviron/mediamtx:1.21.3@sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c"
+    },
+    {
+      "Service": "provider-adapter",
+      "State": "running",
+      "Health": "healthy",
+      "Publishers": [],
+      "container_id": "0441ceb3e0bd",
+      "runtime_image_config_id": "sha256:5bd1822448188e01aa846e003e0fa23f626405346112a11ea1af2787ada1b100",
+      "configured_image": "security-vibe-coding-provider-adapter"
+    }
+  ],
+  "reachability": [
+    {
+      "url": "https://localhost:8081/broadcast",
+      "exit_code": 0,
+      "http_status": 200,
+      "tls_verified": true
+    },
+    {
+      "url": "https://localhost:8081/watch",
+      "exit_code": 0,
+      "http_status": 200,
+      "tls_verified": true
+    },
+    {
+      "url": "https://localhost:8081/api/health",
+      "exit_code": 0,
+      "http_status": 200,
+      "tls_verified": true
+    },
+    {
+      "url": "https://localhost:3001/api/health",
+      "exit_code": 0,
+      "http_status": 200,
+      "tls_verified": true
+    }
+  ],
+  "current_image_content_inventory": [
+    {
+      "image": "security-vibe-coding-backend",
+      "runtime_content_sha256": "sha256:41e008251be3d8e4ea36b50c6f9f292839d3791a717350ecf85e4655c6ee7652",
+      "inventory_matches": true
+    },
+    {
+      "image": "security-vibe-coding-provider-adapter",
+      "runtime_content_sha256": "sha256:d5d58995e70224e70c5d88bd2ecf3fafcd6a4f58cd4356eed28cf986611f3ff9",
+      "inventory_matches": true
+    },
+    {
+      "image": "security-vibe-coding-frontend",
+      "runtime_content_sha256": "sha256:351af4b0fd99edb238d05a9a9278d7f4092772672d2630ee356e1386f180a244",
+      "inventory_matches": true
+    },
+    {
+      "image": "mysql:8.4",
+      "runtime_content_sha256": "sha256:68bea2c8a583b8d979fe15ac666164b6aa2076e72965a7e2c3945fc370d67ab3",
+      "inventory_matches": true
+    },
+    {
+      "image": "bluenviron/mediamtx:1.21.3",
+      "runtime_content_sha256": "sha256:3bb3a3fa3b3fb36766394fff0a0068d66a53442fbb7de0fd783fc05176f08a37",
+      "inventory_matches": true
+    }
+  ],
+  "source_build_input_hashes": {
+    "finalsource/be/": "sha256:1d482b23f1d7c5a756c2f54d34cac4ac9470ccfeb3ce830f31a7a7f43cf2ad67",
+    "finalsource/fe/": "sha256:83af6fc2005aa85ce90b70d7f70dc887afbcfe7c12e3b2b0b6b4df3fc0e6c3b4",
+    "finalsource/provider/": "sha256:e7fea741eeb68a8710b9da6c89bdbc0c9779c9ff4ff326bc77b8247ab12c7007"
+  },
+  "build_lint": {
+    "backend_build": 0,
+    "frontend_build": 0,
+    "backend_lint": 0,
+    "frontend_lint": 0
+  },
+  "compose_rebuilt_from_current_affected_source": true,
+  "post_final_ui_repair_frontend_rebuilt": true,
+  "security_collector_only_changes_outside_image_build_contexts": "Collector and deployment inventory are outside FE/BE/provider Docker build contexts; do not require recompiling identical app code.",
+  "volumes_preserved": true,
+  "functional_tests_created_or_run": false,
+  "npm_inventory_exact_lockfile_match": 790,
+  "served_frontend_bundle": {
+    "url": "https://localhost:8081/assets/index-D5YjJr1I.js",
+    "sha256": "f593ee4eec33a204ad3766c0bead1d6b7a7896e00a189c9bf9c257a707f5c156",
+    "matches_current_container": true
+  },
+  "media_provider_health": "No configured healthcheck; running container and genuine viewer media readyState4/640x360 observed in final-ui-flow.json. Admission itself is not evidence of target publication."
+}

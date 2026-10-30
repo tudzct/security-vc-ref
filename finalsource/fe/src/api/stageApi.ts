@@ -9,7 +9,7 @@ export interface StageRequest {
   decidedByParticipantId: string | null; createdAt: string; decidedAt: string | null;
 }
 export type StageCommand = { action: 'CREATE'; requestId?: null; expectedVersion?: null }
-  | { action: 'CANCEL'; requestId: string; expectedVersion: number };
+  | { action: 'CANCEL' | 'ACCEPT' | 'REJECT'; requestId: string; expectedVersion: number };
 export interface StageResult { request: StageRequest; participant: JoinedParticipant; sessionVersion: number }
 export function stageIntentKey(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');

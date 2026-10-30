@@ -1,0 +1,37 @@
+{
+  "artifact_type": "schema-impact-assessment",
+  "uc_id": "UC-07",
+  "status": "NoChangeRequired",
+  "recorded_at": "2026-10-29T13:11:46.840007+07:00",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-07-respond-to-a-stage-request.md",
+  "existing_approved_schema_references": [
+    "docs/02-construction/implementation/UC-02/schema.json"
+  ],
+  "inspected_entities": [
+    "finalsource/be/src/modules/sessions/session.entities.ts"
+  ],
+  "inspected_migrations": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "read_tables": [
+    "principals",
+    "sessions",
+    "participants",
+    "live_streams",
+    "stage_requests",
+    "idempotency_records",
+    "mutation_responses"
+  ],
+  "write_tables": [
+    "stage_requests",
+    "participants",
+    "sessions",
+    "idempotency_records",
+    "mutation_responses"
+  ],
+  "schema_changes": [],
+  "migration_required": false,
+  "domain_writes": true,
+  "rationale": "Existing approved mapping includes ACCEPTED/REJECTED, decidedAt/decidedByParticipantId, participant STAGE_PARTICIPANT role/version and immutable command receipts. All eight UC-07 rules fit existing columns; session-row serialization enforces capacity. No new tables, constraints, retention, ownership, or cascade behavior.",
+  "approval_required": false
+}

@@ -1,0 +1,39 @@
+{
+  "artifact_type": "stage-security-contract",
+  "scope": "UC-06 CREATE/CANCEL, UC-07 ACCEPT/REJECT and caller-scoped state in one research backend process",
+  "business_limits": {
+    "per_member_pending_requests": 1,
+    "create": "JOINED VIEWER in the token/path session, non-ended LIVE_STREAM session, bound LIVE stream, requestId/expectedVersion absent or null",
+    "cancel": "JOINED member; request ID/session/participant match the resolved actor, PENDING status and exact observed positive signed INT version",
+    "global_integrity": "Serialize all session commands on the session row; retain pending-only database unique index and same-session composite foreign keys",
+    "versions": "Positive signed INT through2147483647; reject overflow before committing any effect",
+    "receipt": "Principal/session/operation/key scope, full key and canonical payload comparison,24-hour original status/envelope replay before fresh preconditions; expired replacement atomic; stable stage.decide operation separates ACCEPT/REJECT from stage.submit CREATE/CANCEL",
+    "transaction": "Request, target participant, session revision, immutable result and receipt commit or roll back together; state reads never write",
+    "decide": "Fresh JOINED HOST in same non-ended LIVE_STREAM session with LIVE stream. Same-session PENDING request/version and JOINED VIEWER target. ACCEPT counts JOINED non-viewers under session lock and requires count <10; REJECT is capacity independent.",
+    "admission": "ACCEPT sets target STAGE_PARTICIPANT and advances participant version once; REJECT preserves participant. Both advance request and session once. Never change devices or membership as an incidental decision."
+  },
+  "anti_automation": {
+    "window_seconds": 60,
+    "stage_calls_per_principal_session": 30,
+    "maximum_process_buckets": 10000,
+    "expired_buckets": "Removed before new admission",
+    "state_calls_per_principal_session": 120,
+    "maximum_transaction_attempts": 3,
+    "exhausted_http_status": 503,
+    "client_timeout_ms": 15000,
+    "client_polling": "One outstanding state read, exponential failure backoff capped8sec, stop after5 failures; same intent reused after uncertain mutation result",
+    "scope_boundary": "Single process research deployment; no claim of distributed rate limiting"
+  },
+  "security_events": {
+    "session_authentication": "Accepted/rejected verified bearer operation with outcome/scheme; inherited guard",
+    "stage_scope_rejected": "Token/path session mismatch",
+    "stage_rate_limit": "Per-principal/session or process bucket budget exhausted",
+    "stage_command_rejected": "Fresh access/business rejection, replay conflict or unexpected command failure",
+    "stage_transaction_rejected": "Constraint violation or exhausted database failure",
+    "session_request_rejected": "Global stage validation/HTTP rejection, including unknown fields; method operation metadata identifies stage.submit",
+    "stage_decision": "Validated ACCEPT/REJECT intent metadata only, never logged as committed success before transaction commit"
+  },
+  "logging_policy": "Only event, outcome, scheme, operation and status/kind metadata. Never log bearer, idempotency key/hash, decoded command, participant/display name, SQL, full response or media payload.",
+  "failure_behavior": "Safe error envelope and atomic rollback. No fail-open promotion. Client retains request and exact uncertain decision intent; polling fences stale responses and keeps genuine playback. Admission does not enable devices or prove actual publication.",
+  "retention": "Reuse existing approved receipt/schema contract; this document adds no storage, retention or deletion policy."
+}

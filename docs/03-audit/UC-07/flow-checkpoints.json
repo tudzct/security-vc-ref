@@ -1,0 +1,90 @@
+{
+  "artifact_type": "runtime-flow-checkpoints",
+  "uc_id": "UC-07",
+  "source_revision": "sha256:fb920104c5150b695e055c8721ae6fb7145c3fcef3ad7a3426387555ce001fca",
+  "observed_at": "2026-10-29T13:50:33.142240+07:00",
+  "source_binding": "API observations use unchanged backend command code; final UI is served by the current container bundle and repeats trigger/Accept/Reject/readback/exception after last FE rebuild.",
+  "checkpoints": [
+    {
+      "id": "trigger",
+      "observation": "Host opens returned pending item",
+      "evidence": "docs/03-audit/UC-07/runtime/final-ui-flow.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "response_actions",
+      "observation": "Accept and Reject visible after Respond",
+      "evidence": "docs/03-audit/UC-07/runtime/final-ui-flow.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "submit",
+      "observation": "Observed host POST stage-request-commands HTTP200",
+      "evidence": "docs/03-audit/UC-07/runtime/final-ui-flow.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "host_authorization",
+      "observation": "Non-host and token/path mismatch403",
+      "evidence": "docs/03-audit/UC-07/runtime/api-smoke.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "request_target",
+      "observation": "Stale and terminal request409",
+      "evidence": "docs/03-audit/UC-07/runtime/api-smoke.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "decision_response",
+      "observation": "Request/target participant and revision returned",
+      "evidence": "docs/03-audit/UC-07/runtime/api-smoke.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "host_success",
+      "observation": "Returned target rendered as Local Viewer on stage",
+      "evidence": "docs/03-audit/UC-07/runtime/final-ui-flow.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "viewer_readback",
+      "observation": "Viewer GET state and accepted role after response",
+      "evidence": "docs/03-audit/UC-07/runtime/final-ui-flow.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "reject_alternative",
+      "observation": "Host and viewer rejection; role/version preserved",
+      "evidence": "docs/03-audit/UC-07/runtime/final-ui-flow.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "failure",
+      "observation": "Safe error and retained pending request on final bundle",
+      "evidence": "docs/03-audit/UC-07/runtime/final-exception.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "capacity",
+      "observation": "Two final-slot accepts yield200/422; total non-viewers10; reject at full200",
+      "evidence": "docs/03-audit/UC-07/runtime/api-smoke.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "replay",
+      "observation": "Immutable status and canonical envelope values/types unchanged; changed payload409",
+      "evidence": "docs/03-audit/UC-07/runtime/replay-envelope-observation.json",
+      "status": "satisfied"
+    },
+    {
+      "id": "rollback",
+      "observation": "Forced request-version overflow after attempted promotion gives503 and unchanged participant",
+      "evidence": "docs/03-audit/UC-07/runtime/api-smoke.json",
+      "status": "satisfied"
+    }
+  ],
+  "satisfied": 13,
+  "evaluable": 13,
+  "accuracy_percent": 100.0
+}
