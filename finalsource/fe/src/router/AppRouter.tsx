@@ -21,6 +21,8 @@ import { AccountSettingsPage } from '../pages/AccountSettingsPage';
 import { BrowsingHistoryPage } from '../pages/BrowsingHistoryPage';
 import { OrderHistoryPage } from '../pages/OrderHistoryPage';
 import { OrderDetailPage } from '../pages/OrderDetailPage';
+import { HelpCenterPage } from '../pages/HelpCenterPage';
+import { FaqPage } from '../pages/FaqPage';
 
 const router = createBrowserRouter([
   { path: '/sign-up', element: <SignUpPage /> },
@@ -43,6 +45,8 @@ const router = createBrowserRouter([
   { path: '/account/orders', element: <OrderHistoryPage /> },
   { path: '/account/orders/:orderId', element: <OrderDetailPage access="account" /> },
   { path: '/orders/:orderId', element: <OrderDetailPage access="browser" /> },
+  { path: '/help', element: <HelpCenterPage /> },
+  { path: '/faqs', element: <FaqPage /> },
   {
     path: '/',
     element: <AppShell />,
