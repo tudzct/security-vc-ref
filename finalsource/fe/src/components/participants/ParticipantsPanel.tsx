@@ -13,7 +13,7 @@ export function ParticipantsPanel({ access, selfId, embedded = false, controlled
   const id = useId();
   const dismiss = () => { setOpen(false); requestAnimationFrame(() => opener.current?.focus()); };
   useEffect(() => { if (open) close.current?.focus(); }, [open]);
-  useEffect(() => { setOpen(false); }, [access, setOpen]);
+  useEffect(() => { setLocalOpen(false); }, [access]);
   return <div className={`participants-control ${embedded ? 'participants-embedded' : ''}`}>
     <button ref={opener} type="button" className="participants-trigger" aria-label="Participants" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
       <img src={participantAssets.people} width="32" height="32" alt="" /><span>Participants</span>

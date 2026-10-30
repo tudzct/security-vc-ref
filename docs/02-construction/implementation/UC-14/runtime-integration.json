@@ -1,0 +1,43 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-14",
+  "recorded_at": "2026-10-30T17:23:48.049719+07:00",
+  "status": "Verified",
+  "inspected_sources": [
+    "finalsource/be/src/modules/sessions/preferences.service.ts",
+    "finalsource/be/src/modules/sessions/preferences.dto.ts",
+    "finalsource/be/src/modules/sessions/session.entities.ts",
+    "finalsource/fe/src/api/preferencesApi.ts"
+  ],
+  "existing_behavior": [
+    "Atomic self-only preferences PATCH with field-presence guards and idempotency journal",
+    "PRESENTER requires an ACTIVE content share",
+    "PiP true forces sidePanel null",
+    "Omitted layout/PiP/panel fields retain prior values"
+  ],
+  "implementation_plan": [
+    "Render selected view from acknowledged server preference; retain previous view on failure",
+    "Use existing session state hydration and preference client for layout, PiP and panel commands",
+    "Preserve device, background, content-sharing and transport state while changing personal view",
+    "Reconstruct all required frozen design states once the complete dataset is available"
+  ],
+  "external_provider_required_for_layout": false,
+  "new_schema_required": false,
+  "new_dependency_selected": false,
+  "evidence_limit": "Source inspection and environment availability only; no UC-14 build/runtime flow or security assessment performed.",
+  "design_dataset": "2026-10-30-100ms-uc14-001",
+  "feasibility_resolution": "Complete 147-snapshot frozen dataset validated. Existing PreferenceService, schema, API client and media lifecycle suffice; implement personal in-app PiP/layout composition without a new provider or schema. Docker preparation PASS remains availability evidence only.",
+  "joined_surfaces": [
+    "/session",
+    "/broadcast",
+    "/watch"
+  ],
+  "personal_view_actor_scope": "Every owned JOINED participant, including live-stream viewer; backend contract unchanged.",
+  "integration_note": "ViewerPlayback retains its existing session/stream key inside a stable SessionLayout; personal preference transitions do not replace media transport.",
+  "runtime_evidence": [
+    "docs/03-audit/UC-14/api-runtime.json",
+    "docs/03-audit/UC-14/browser-flow.json",
+    "docs/03-audit/UC-14/viewer-flow.json"
+  ],
+  "verified_at": "2026-10-30T21:11:51.920353+07:00"
+}

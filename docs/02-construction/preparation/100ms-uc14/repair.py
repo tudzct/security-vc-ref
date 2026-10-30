@@ -1,0 +1,14 @@
+import sys,json
+from pathlib import Path
+from run_support import *
+from audit import A,security,rows
+command,rid=sys.argv[1:3]
+run=json.loads(A.read_text());q=D/(rid+'.json')
+if command=='start':
+ assert len(run['repairs'])<10 and rid=='repair-'+str(len(run['repairs'])+1).zfill(3)
+ category,trigger,fingerprint,objective=sys.argv[3:7];before=source();start=stamp('start',rid,before['source_revision']);path=I/'sub-prompts'/(rid+'.md');model=run['generation_model']
+ write(q,{'repair_id':rid,'category':category,'trigger':trigger,'error_fingerprint':fingerprint,'start':start,'before':before,'objective':objective,'sub_prompt_path':str(path)})
+ path.parent.mkdir(exist_ok=True);path.write_text(f'''# Bug-fixing Sub-prompt {rid}\n\n## Run context\n\nUse case: UC-14 Change Session Layout. Run: {RUN}.\nParent: docs/02-construction/coding-prompts/UC-14-security-coding-prompt.md\nCategory/trigger: {category}/{trigger}. Fingerprint: {fingerprint}.\nSource before: {before['source_revision']}.\nTiming: system_timestamp_delta; start {start['at']} / {start['epoch_ms']}.\nRequested model: {model['requested_model_id']}/{model['requested_reasoning_effort']}/{model['requested_reasoning_mode']}; effective snapshot/tokens unavailable from runner.\n\n## Objective and evidence\n\n{objective}\n\n## Mandatory boundaries\n\nIdentify root cause, change only the evidenced defect, preserve schema/API/authorization/approved behavior and unrelated files. Do not weaken validation/lint/types or add dependencies. Source corrections only under finalsource. No tests/test cases.\n\n## Required completion\n\nRerun the exposing permitted check; record after-evidence and source hash, dedicated end timestamp and duration; append one repair to canonical metrics without changing first_pass_security.\n''')
+ print(start['at'])
+else:
+ info=json.loads(q.read_text());end=stamp('end',rid);after=source();changed=[p for p,h in after['files'].items() if info['before']['files'].get(p)!=h];s=info['start'];entry={k:info[k] for k in ['repair_id','category','trigger','error_fingerprint','sub_prompt_path']};entry.update(requirement_ids=[],source_revision_before=s['source_revision'],source_revision_after=end['source_revision'],timing_method='system_timestamp_delta',timing_wall_clock={'started_at':s['at'],'started_epoch_ms':s['epoch_ms'],'ended_at':end['at'],'ended_epoch_ms':end['epoch_ms']},timing_provenance={'start':s,'end':end},duration_seconds=(end['epoch_ms']-s['epoch_ms'])/1000,total_tokens=None,model=run['generation_model'],files_changed=changed,evidence_before=info['objective'],evidence_after=sys.argv[4],status=sys.argv[3]);run['repairs'].append(entry);write(A,run);info.update(end=end,status=sys.argv[3],files_changed=changed);write(q,info);print(json.dumps({'repair':rid,'duration':entry['duration_seconds'],'files':len(changed)}))
