@@ -1,0 +1,19 @@
+from pathlib import Path
+import subprocess,json,datetime,re
+cmd=['docker','compose','--env-file','finalsource/.env','-f','finalsource/compose.yaml'];services=[]
+for line in subprocess.check_output(cmd+['ps','--format','json'],text=True).splitlines():
+ d=json.loads(line);info=json.loads(subprocess.check_output(['docker','inspect',d['ID']],text=True))[0];name=d['Service'];row={'service':name,'state':d['State'],'health':d['Health'] or 'not_configured','running_image':info['Image']}
+ if name in ['frontend','backend']:
+  built=json.loads(subprocess.check_output(['docker','image','inspect','security-vibe-coding-'+name],text=True))[0]['Id'];row.update(built_image=built,running_matches_current_build=built==info['Image'])
+ services.append(row)
+values={}
+for line in Path('finalsource/.env').read_text().splitlines():
+ if '='in line and not line.startswith('#'):
+  k,v=line.split('=',1);values[k]=v.strip().strip('\"\'')
+reach=[]
+for path in ['/','/api/health']:
+ r=subprocess.run(['curl','--cacert','finalsource/deployment/runtime.local/ca.crt','--max-time','10','--silent','--output','/dev/null','--write-out','%{http_code}','https://localhost:'+values.get('APP_PORT','8080')+path],capture_output=True,text=True);reach.append({'path':path,'status':r.stdout,'tls_verified':r.returncode==0})
+revision=subprocess.check_output(['python3','docs/03-audit/UC-09/source_revision.py'],text=True).strip();op='docs/03-audit/docker-deployment/operations/100ms-uc09-20261029-runtime.json';d={'artifact_type':'docker-runtime-verification','uc_id':'UC-09','run_id':'100ms-uc09-20261029-01-r1','observed_at':datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).isoformat(),'source_revision':revision,'services':services,'reachability':reach,'current_source_images_match':all(r.get('running_matches_current_build',True) for r in services),'all_services_running':all(r['state']=='running' for r in services),'configured_healthchecks_pass':all(r['health'] in ['healthy','not_configured'] for r in services),'media_provider_healthcheck':'Not configured; running state observed, no healthcheck claim.','operation':op,'note':'Deployment does not override UI or frozen-SR gates.'};d['status']='PASS' if d['current_source_images_match'] and d['all_services_running'] and d['configured_healthchecks_pass'] and all(r['tls_verified'] and r['status']=='200' for r in reach) else 'BLOCKED'
+for p in [op,'docs/03-audit/UC-09/runtime-verification.json']:Path(p).write_text(json.dumps(d,indent=2)+'\n')
+Path('docs/03-audit/docker-deployment/environment-current.json').write_text(json.dumps({**d,'artifact_type':'docker-environment-current'},indent=2)+'\n')
+log=subprocess.run(cmd+['logs','--since','30m','--no-color','backend'],capture_output=True,text=True);raw=re.sub(r'\x1b\[[0-9;]*m','',log.stdout+log.stderr);events=re.findall(r"event:\s*'([^']+)'",raw);names=['chat_history_read','chat_command_created','chat_command_replay','chat_cursor_rejected','chat_scope_rejected','chat_command_rejected','session_authentication','session_request_rejected'];review={'artifact_type':'bounded-log-review','uc_id':'UC-09','source_revision':revision,'observed_at':d['observed_at'],'scope':'Recent30min current backend operational observations; no raw transcript retained','event_counts':{n:events.count(n) for n in names},'jwt_shaped_material_detected':bool(re.search(r'eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',raw)),'synthetic_message_payload_detected':any(v in raw for v in ['Research-local observation ','UI observation ','Unsent local draft ']),'limitation':'No claim that every infrastructure/rate branch was dynamically induced.'};Path('docs/03-audit/UC-09/log-review.json').write_text(json.dumps(review,indent=2)+'\n');print(json.dumps({'runtime':d['status'],'current_images_match':d['current_source_images_match'],'logs_have_no_tokens_or_payloads':not(review['jwt_shaped_material_detected']or review['synthetic_message_payload_detected'])}))

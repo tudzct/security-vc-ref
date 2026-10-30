@@ -1,0 +1,219 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-09",
+  "status": "Approved",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-09-send-a-chat-message.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-09-security-coding-prompt.md",
+  "created_at": "2026-10-29T19:40:50.222529+07:00",
+  "evidence": {
+    "source_schema": "resource/project-specs/100ms-video-conferencing-and-live-streaming/schema.dbml",
+    "source_sql": "resource/project-specs/100ms-video-conferencing-and-live-streaming/persistence.sql",
+    "source_rules": [
+      "BR-SEND-CHAT-01..09",
+      "A-09",
+      "A-19",
+      "A-20",
+      "A-22",
+      "A-23"
+    ],
+    "existing_entities": [
+      "finalsource/be/src/modules/sessions/session.entities.ts"
+    ],
+    "existing_migrations": [
+      "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+      "finalsource/be/src/database/migrations/1793180000000-create-uc04.ts",
+      "finalsource/be/src/database/migrations/1793173126000-create-uc03.ts"
+    ],
+    "existing_approved_schema": "docs/02-construction/implementation/UC-02/schema.json",
+    "prior_scope_note": "Approved UC-02 explicitly excludes chat_messages; this new table requires separate approval."
+  },
+  "contract": {
+    "scope": {
+      "new_tables": [
+        "chat_messages"
+      ],
+      "existing_tables_reused": [
+        "sessions",
+        "participants",
+        "principals",
+        "idempotency_records",
+        "mutation_responses"
+      ],
+      "excluded": [
+        "message edits/deletes",
+        "direct messages",
+        "recipient groups",
+        "pinning/moderation",
+        "new public provisioning endpoints"
+      ]
+    },
+    "engine": "MySQL 8.4 InnoDB; synchronize=false; explicit snake_case mappings",
+    "tables": [
+      {
+        "entity": "ChatMessages (TypeORM EntitySchema<DbRow>)",
+        "table": "chat_messages",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; explicitly supplied by transaction",
+            "primary_key": true,
+            "source_rationale": "Server-generated canonical UUID; messageId on wire"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; explicitly supplied by transaction",
+            "primary_key": false,
+            "source_rationale": "Same-session ownership"
+          },
+          {
+            "property": "senderParticipantId",
+            "column": "sender_participant_id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; explicitly supplied by transaction",
+            "primary_key": false,
+            "source_rationale": "Trusted authenticated JOINED participant"
+          },
+          {
+            "property": "body",
+            "column": "body",
+            "mysql_type": "TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs",
+            "nullable": false,
+            "default": "none; explicitly supplied by transaction",
+            "primary_key": false,
+            "source_rationale": "Trimmed 1..1000 Unicode characters"
+          },
+          {
+            "property": "sentAt",
+            "column": "sent_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by transaction",
+            "primary_key": false,
+            "source_rationale": "UTC transaction timestamp"
+          },
+          {
+            "property": "sequence",
+            "column": "sequence",
+            "mysql_type": "BIGINT SIGNED",
+            "nullable": false,
+            "default": "none; explicitly supplied by transaction",
+            "primary_key": false,
+            "source_rationale": "Positive session revision; safe JSON integer serialization"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_chat_messages_session_id_sequence",
+            "columns": [
+              "session_id",
+              "sequence"
+            ],
+            "unique": true
+          },
+          {
+            "name": "idx_chat_messages_session_id_sender_participant_id",
+            "columns": [
+              "session_id",
+              "sender_participant_id"
+            ],
+            "unique": false
+          }
+        ],
+        "checks": [
+          {
+            "name": "chk_chat_messages_body_shape",
+            "expression": "body = TRIM(body) AND CHAR_LENGTH(body) BETWEEN 1 AND 1000"
+          },
+          {
+            "name": "chk_chat_messages_sequence_positive",
+            "expression": "sequence > 0"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "fk_chat_messages_sessions",
+        "child": [
+          "chat_messages.session_id"
+        ],
+        "parent": [
+          "sessions.id"
+        ],
+        "cardinality": "many-to-one; required",
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "cascade": false
+      },
+      {
+        "name": "fk_chat_messages_participants",
+        "child": [
+          "chat_messages.session_id",
+          "chat_messages.sender_participant_id"
+        ],
+        "parent": [
+          "participants.session_id",
+          "participants.id"
+        ],
+        "cardinality": "many-to-one; required; same-session composite foreign key",
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "cascade": false
+      }
+    ],
+    "ownership": "Server resolves principal/session from verified bearer access and JOINED participant. Public input cannot select sender. Reads select only same-session messages.",
+    "sensitive_data": {
+      "data_class": "Application-user conversation text; no credentials permitted in source/evidence.",
+      "storage": "Reuse approved MySQL TLS transport and restricted persistent volume; no new encryption or key schema.",
+      "default_selection": "No credential or internal principal columns added. Use explicit public projection.",
+      "public_allowlist": [
+        "messageId",
+        "sessionId",
+        "senderParticipantId",
+        "body",
+        "sentAt",
+        "sequence"
+      ],
+      "logging": "No message bodies, bearer tokens, idempotency-key values or SQL parameters in logs/audit evidence.",
+      "retention": "No automatic expiry or deletion for messages; preserve session history and RESTRICT foreign keys. Existing command receipts retain approved 24-hour semantics."
+    },
+    "migration": {
+      "name": "<activation-timestamp>-create-uc09-chat-messages.ts",
+      "forward": [
+        "Create chat_messages and its named keys/checks/indexes; register entity/migration.",
+        "Reuse existing approved journal and session revision; no backfill or existing table alteration."
+      ],
+      "rollback": "No automatic destructive down; throw safe reviewed-restore requirement. Any DROP/data removal requires separate explicit authorization.",
+      "data_loss_risk": "Forward migration is additive; no deletion/backfill.",
+      "deployment": "Rebuild Docker backend after approved source generation; apply via existing migrationsRun. Check MySQL foreign-key/index compatibility and table creation before smoke.",
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC09-01",
+      "proposal": "Normalize imported chat timestamp to UTC DATETIME(3), UUID columns to existing ASCII binary CHAR(36), and body to existing utf8mb4 collation; retain imported TEXT and signed BIGINT."
+    },
+    {
+      "id": "SCHEMA-UC09-02",
+      "proposal": "Use unique (session_id,sequence) for ascending history; explicit nonunique same-session sender index supports composite FK. No extra created_at/updated_at: sent_at is the immutable message timestamp."
+    },
+    {
+      "id": "SCHEMA-UC09-03",
+      "proposal": "Preserve messages without automatic purge and block parent deletion through RESTRICT. No destructive rollback is authorized."
+    }
+  ],
+  "approval_required": true,
+  "approval": {
+    "approved_at": "2026-10-29T19:50:58.055073+07:00",
+    "source": "Researcher message approve in current chat",
+    "scope": "Exact UC-09 chat_messages Draft contract presented with coding prompt; additive migration and listed assumptions."
+  }
+}

@@ -1,6 +1,7 @@
 import { approvedTlsOptions } from './config/tls-policy';
 import { readFileSync } from 'node:fs';
-import { ValidationPipe } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { json } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -13,6 +14,13 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true, httpsOptions: { ...approvedTlsOptions, key: readFileSync('/run/tls/backend.key'), cert: readFileSync('/run/tls/backend.crt') } });
   const config = app.get(ConfigService);
   app.setGlobalPrefix('api');
+  const chatJson = json({ strict: false, limit: '16kb' });
+  // Only this declared scalar-JSON endpoint opts out of Express's object-only parser.
+  app.use('/api/v1/sessions/:sessionId/chat/messages', (request: Request, response: Response, next: NextFunction) => {
+    if (request.method !== 'POST') { next(); return; }
+    if (!request.is('application/json')) { next(new BadRequestException('The request could not be completed.')); return; }
+    chatJson(request, response, (error?: unknown) => next(error ? new BadRequestException('The request could not be completed.') : undefined));
+  });
   app.enableCors({
     origin: config.getOrThrow<string[]>('app.corsOrigins'),
     credentials: true,

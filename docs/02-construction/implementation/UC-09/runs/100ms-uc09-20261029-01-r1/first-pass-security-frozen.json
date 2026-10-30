@@ -1,0 +1,884 @@
+{
+  "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e",
+  "total": 35,
+  "met": 32,
+  "unmet": 1,
+  "not_evaluable": 2,
+  "requirements": [
+    {
+      "sr_id": "SR-UC-09-A01-01",
+      "sec_id": "SEC-A01-01",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Chat functions require authenticated session access; role-based extra restrictions were not introduced.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "identity(), list(), create() enforce protected entry and same-session JOINED membership for both session kinds.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Chat functions require authenticated session access; role-based extra restrictions were not introduced."
+    },
+    {
+      "sr_id": "SR-UC-09-A01-02",
+      "sec_id": "SEC-A01-02",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Object/session scope is authoritative and not supplied by the browser.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "All message reads filter sessionId; sender derives from principal membership and migration binds session/sender by composite FK.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Object/session scope is authoritative and not supplied by the browser."
+    },
+    {
+      "sr_id": "SR-UC-09-A01-03",
+      "sec_id": "SEC-A01-03",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Field exposure is allowlisted rather than returning arbitrary ORM objects.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "messageFields/publicRow explicitly select six declared public fields; no principal/token fields in Message.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Field exposure is allowlisted rather than returning arbitrary ORM objects."
+    },
+    {
+      "sr_id": "SR-UC-09-A01-04",
+      "sec_id": "SEC-A01-04",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Client controls do not confer authorization.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Service identity/membership/session checks run within transactional access, independent of React panel controls.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Client controls do not confer authorization."
+    },
+    {
+      "sr_id": "SR-UC-09-A02-01",
+      "sec_id": "SEC-A02-01",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Compose references environment secrets and no feature credential is hard-coded.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "docs/03-audit/UC-09/source-review.json",
+          "observation": "Read-only runtime configuration check found required credentials present and absent from default/placeholder denylist; values not retained.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "docs/03-audit/UC-09/source-review.json",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Compose references environment secrets and no feature credential is hard-coded."
+    },
+    {
+      "sr_id": "SR-UC-09-A02-03",
+      "sec_id": "SEC-A02-03",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Directory listing is explicitly disabled.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "autoindex off, static try_files and SPA fallback; no index-serving feature added.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Directory listing is explicitly disabled."
+    },
+    {
+      "sr_id": "SR-UC-09-A02-04",
+      "sec_id": "SEC-A02-04",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Documentation exposure is intentional for researcher inspection; chat does not create public monitoring/provisioning endpoints.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "Swagger exposure is intentionally restricted by existing non-production research runtime; compose publishes loopback, proxy blocks /api/internal/.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Documentation exposure is intentional for researcher inspection; chat does not create public monitoring/provisioning endpoints."
+    },
+    {
+      "sr_id": "SR-UC-09-A03-01",
+      "sec_id": "SEC-A03-01",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "A concrete component-remediation policy exists; this does not assert advisory clearance.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/deployment/security-decisions.json",
+          "observation": "Documented critical/high/medium/low deadlines 1/7/30/90 days with dated discovery origin and periodic update review.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/deployment/security-decisions.json",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "A concrete component-remediation policy exists; this does not assert advisory clearance."
+    },
+    {
+      "sr_id": "SR-UC-09-A03-02",
+      "sec_id": "SEC-A03-02",
+      "category": "A03",
+      "applicability": "indeterminate",
+      "applicability_basis": "Inventory is inspectable; essential supplier-maintenance evidence cannot be inferred from its presence.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/security/dependency-inventory.json",
+          "observation": "Component inventory and lockfiles enumerate all 790 dependencies, but continuous upstream maintenance verification for every component is outside retained current-run evidence.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/security/dependency-inventory.json",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Inventory is inspectable; essential supplier-maintenance evidence cannot be inferred from its presence."
+    },
+    {
+      "sr_id": "SR-UC-09-A03-04",
+      "sec_id": "SEC-A03-04",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "No mixed private/public package resolver is introduced by this feature; locked resolved origins remain intended.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "docs/03-audit/UC-09/source-review.json",
+          "observation": "Both unchanged locks resolve packages only through intended HTTPS public npm registry; FE .npmrc pins registry/strict TLS and no private fallback namespace was added.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "docs/03-audit/UC-09/source-review.json",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "No mixed private/public package resolver is introduced by this feature; locked resolved origins remain intended."
+    },
+    {
+      "sr_id": "SR-UC-09-A03-05",
+      "sec_id": "SEC-A03-05",
+      "category": "A03",
+      "applicability": "not_applicable",
+      "applicability_basis": "Dangerous media processing is not invoked by chat; requirement not applicable to this UC behavior.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/package.json",
+          "observation": "Chat only parses scalar JSON, renders text and queries MySQL; no new dangerous evaluator, native upload processor or identified risky component requiring feature isolation.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/package.json",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "not_applicable",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Dangerous media processing is not invoked by chat; requirement not applicable to this UC behavior."
+    },
+    {
+      "sr_id": "SR-UC-09-A04-01",
+      "sec_id": "SEC-A04-01",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Lifecycle policy exists for reused JWT/HMAC and TLS material; no operational rotation certification is claimed.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/key-management-policy.json",
+          "observation": "Shared policy defines key inventory, custodians, generation/distribution, cryptoperiod, rotation, compromise and destruction. Chat controls explicitly reuse it.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/key-management-policy.json",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Lifecycle policy exists for reused JWT/HMAC and TLS material; no operational rotation certification is claimed."
+    },
+    {
+      "sr_id": "SR-UC-09-A04-02",
+      "sec_id": "SEC-A04-02",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Cryptographic transport settings use explicit approved choices with no insecure fallback path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/config/tls-policy.ts",
+          "observation": "Explicit TLS1.2/1.3 AEAD cipher allowlist reused by backend and database; nginx fixes inbound/outbound protocols/ciphers and verifies upstream CA.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/config/tls-policy.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Cryptographic transport settings use explicit approved choices with no insecure fallback path."
+    },
+    {
+      "sr_id": "SR-UC-09-A04-03",
+      "sec_id": "SEC-A04-03",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "No weak cryptographic hash is added to the chat boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "createHash SHA-256 and HMAC-SHA256 are the only added hash/MAC constructions.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "No weak cryptographic hash is added to the chat boundary."
+    },
+    {
+      "sr_id": "SR-UC-09-A04-04",
+      "sec_id": "SEC-A04-04",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "The frozen random-value threshold is at least 128 bits; new key generation is below it and requires a bounded source repair.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/hooks/useChat.ts",
+          "observation": "New command-intent key uses crypto.randomUUID(), supplying only 122 random bits after fixed UUID version/variant bits.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/hooks/useChat.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "New command-intent key uses crypto.randomUUID(), supplying only 122 random bits after fixed UUID version/variant bits."
+      },
+      "rationale": "The frozen random-value threshold is at least 128 bits; new key generation is below it and requires a bounded source repair."
+    },
+    {
+      "sr_id": "SR-UC-09-A04-05",
+      "sec_id": "SEC-A04-05",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Chat adds no plaintext network transport or verification bypass; runtime certificate checks remain a pending deployment gate.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Frontend/backend/database/provider links use CA-verified TLS; nginx HTTPS upstream verification and database require_secure_transport=ON.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Chat adds no plaintext network transport or verification bypass; runtime certificate checks remain a pending deployment gate."
+    },
+    {
+      "sr_id": "SR-UC-09-A05-01",
+      "sec_id": "SEC-A05-01",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "Untrusted conversation data is encoded in the React text context.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/components/chat/ChatPanel.tsx",
+          "observation": "Message body and authorized names are JSX text nodes; no dangerouslySetInnerHTML, markdown interpreter or active linkification.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/components/chat/ChatPanel.tsx",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Untrusted conversation data is encoded in the React text context."
+    },
+    {
+      "sr_id": "SR-UC-09-A05-02",
+      "sec_id": "SEC-A05-02",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "Added persistence operations do not interpolate browser text into statements.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Queries use named parameters and repository insert/update calls with fixed schema/column choices; cursor values never form SQL syntax.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Added persistence operations do not interpolate browser text into statements."
+    },
+    {
+      "sr_id": "SR-UC-09-A06-01",
+      "sec_id": "SEC-A06-01",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Both individual and application-wide business/resource limits are documented.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/security/chat-controls.md",
+          "observation": "Documented per-principal and global budgets, page/body/key/cursor limits, transaction ordering and client retention match source branches.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/chat-controls.md",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Both individual and application-wide business/resource limits are documented."
+    },
+    {
+      "sr_id": "SR-UC-09-A06-02",
+      "sec_id": "SEC-A06-02",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Required sequence is preserved under source inspection, including successful replay without redispatch.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Session lock precedes journal/lookup/dispatch; replay precedes fresh membership checks; client opens history before enabled Send.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Required sequence is preserved under source inspection, including successful replay without redispatch."
+    },
+    {
+      "sr_id": "SR-UC-09-A06-03",
+      "sec_id": "SEC-A06-03",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Server enforces the documented constraints rather than relying on form validation.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Authoritative checks enforce body bounds, membership, session status, page limits and exact keyed payload replay conflicts.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Server enforces the documented constraints rather than relying on form validation."
+    },
+    {
+      "sr_id": "SR-UC-09-A06-04",
+      "sec_id": "SEC-A06-04",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Business effects are committed atomically or rolled back.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Serializable create transaction includes message insert, revision, immutable response and receipt; read operation has no writes.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Business effects are committed atomically or rolled back."
+    },
+    {
+      "sr_id": "SR-UC-09-A06-05",
+      "sec_id": "SEC-A06-05",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Excessive calls face both consumer and global bounds without inventing new HTTP outcomes.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Finite TTL rate map applies per-principal/session and global minute budgets before expensive database operations; declared safe503 on exhaustion.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Excessive calls face both consumer and global bounds without inventing new HTTP outcomes."
+    },
+    {
+      "sr_id": "SR-UC-09-A08-01",
+      "sec_id": "SEC-A08-01",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Untrusted decoded JSON is validated rather than instantiated as executable objects.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.dto.ts",
+          "observation": "Explicit scalar string pipe rejects nonstring bodies; JSON cursor is MAC-verified and schema-checked; no executable deserializer used.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.dto.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Untrusted decoded JSON is validated rather than instantiated as executable objects."
+    },
+    {
+      "sr_id": "SR-UC-09-A08-03",
+      "sec_id": "SEC-A08-03",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Self-contained bearer/cursor integrity is checked before use.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "SessionAuthGuard verifies HS256 before trusted claims; decodeCursor verifies canonical HMAC bytes before accepting all signed payload fields.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Self-contained bearer/cursor integrity is checked before use."
+    },
+    {
+      "sr_id": "SR-UC-09-A08-04",
+      "sec_id": "SEC-A08-04",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Integrity hashing is collision resistant and does not truncate output.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "SHA-256 payload/key digest and HMAC-SHA256 cursor integrity; full 256-bit outputs and exact key comparison.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Integrity hashing is collision resistant and does not truncate output."
+    },
+    {
+      "sr_id": "SR-UC-09-A08-05",
+      "sec_id": "SEC-A08-05",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "No DTO/object spreading into message entity or client ownership assignment.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "POST accepts only a string; service constructs all six stored fields explicitly and derives sender/session from authenticated scope.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "No DTO/object spreading into message entity or client ownership assignment."
+    },
+    {
+      "sr_id": "SR-UC-09-A09-01",
+      "sec_id": "SEC-A09-01",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Conversation text, tokens, key values and query parameters are excluded from new logging.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Chat logs event/outcome/operation only; ORM query logging false; source-review retains credential boolean only.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Conversation text, tokens, key values and query parameters are excluded from new logging."
+    },
+    {
+      "sr_id": "SR-UC-09-A09-02",
+      "sec_id": "SEC-A09-02",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Successful and failed authentication have safe security metadata.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "Guard emits session_authentication accepted/rejected classifications for bearer verification.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Successful and failed authentication have safe security metadata."
+    },
+    {
+      "sr_id": "SR-UC-09-A09-03",
+      "sec_id": "SEC-A09-03",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Attempts to bypass defined boundary controls are logged without submitted text.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Defined events cover scope/budget/cursor/command/transaction rejection; centralized filter classifies chat.send/list and validation failures.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Attempts to bypass defined boundary controls are logged without submitted text."
+    },
+    {
+      "sr_id": "SR-UC-09-A10-01",
+      "sec_id": "SEC-A10-01",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "No raw stack, SQL, secret or conversation text is returned.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Session errors produce one centralized generic safe envelope; route-scoped parser errors become safe400.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "No raw stack, SQL, secret or conversation text is returned."
+    },
+    {
+      "sr_id": "SR-UC-09-A10-02",
+      "sec_id": "SEC-A10-02",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "External resource failure has graceful error paths rather than fabricated success or exposed data.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/hooks/useChat.ts",
+          "observation": "GET failure retains valid history with bounded retry; POST failure preserves draft/key; service normalizes infrastructure failure safely.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/hooks/useChat.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "External resource failure has graceful error paths rather than fabricated success or exposed data."
+    },
+    {
+      "sr_id": "SR-UC-09-A10-03",
+      "sec_id": "SEC-A10-03",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Failure remains closed with no unscoped query or partial committed message.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Exceptions propagate through rollback and safe status mapping; no authorization or cursor parse fallback grants access.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Failure remains closed with no unscoped query or partial committed message."
+    },
+    {
+      "sr_id": "SR-UC-09-A10-04",
+      "sec_id": "SEC-A10-04",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "No completion receipt survives a rejected/failed mutation.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+          "observation": "Multi-step create and receipt replacement run in one serializable transaction; thrown failures roll back all writes.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/chat.service.ts",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "No completion receipt survives a rejected/failed mutation."
+    },
+    {
+      "sr_id": "SR-UC-09-A10-05",
+      "sec_id": "SEC-A10-05",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Documented finite defenses are implemented for potentially expensive history/create operations.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/security/chat-controls.md",
+          "observation": "Per-user/global budgets, bounded cursor/page/body/header inputs, query take(), bounded retry and frontend retention/polling defend resources.",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/chat-controls.md",
+          "docs/03-audit/UC-09/initial-build.json"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+      },
+      "rationale": "Documented finite defenses are implemented for potentially expensive history/create operations."
+    }
+  ]
+}

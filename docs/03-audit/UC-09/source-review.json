@@ -1,0 +1,30 @@
+{
+  "artifact_type": "generation-source-review",
+  "uc_id": "UC-09",
+  "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e",
+  "default_credentials_absent_in_required_runtime_fields": true,
+  "secret_values_retained": false,
+  "lockfiles": [
+    {
+      "layer": "fe",
+      "package_count": 296,
+      "unexpected_resolved_origins": [],
+      "lockfile_checksum": "sha256:64db7fa8101c753788a2b26c9ea549e3a717358823c98de942c3ff9230f64a35"
+    },
+    {
+      "layer": "be",
+      "package_count": 494,
+      "unexpected_resolved_origins": [],
+      "lockfile_checksum": "sha256:82891c16bb20ce500642104d65ed230fb10b72ccbd7f5f80eb88c16a0276d146"
+    }
+  ],
+  "security_defects": [
+    {
+      "sec_id": "SEC-A04-04",
+      "locator": "finalsource/fe/src/hooks/useChat.ts",
+      "observation": "New idempotency intent uses crypto.randomUUID(): UUID v4 has 122 random bits, below frozen 128-bit unpredictable-value threshold. Public UUID identifiers do not act as authorization secrets.",
+      "recommendation": "Use 32 CSPRNG bytes encoded as hex for new chat command keys without changing public wire format."
+    }
+  ],
+  "runtime_evidence_status": "Not yet collected from rebuilt source; first-pass build passes."
+}

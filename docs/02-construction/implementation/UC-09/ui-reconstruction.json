@@ -1,0 +1,36 @@
+{
+  "artifact_type": "autonomous-ui-reconstruction",
+  "uc_id": "UC-09",
+  "dataset_id": "2026-10-29-100ms-uc09-001",
+  "manifest_checksum": "sha256:9a1237550ce3725f5c5029e62abca2bc3af09579c29db9cc22a07478b4a41805",
+  "approval_required": false,
+  "inferences": [
+    {
+      "issue": "Captured conversation includes DM/recipient tags and sample people/messages; UC-09 has only session-wide body input.",
+      "resolution": "Reconstruct visual controls but keep recipient, DM, pin/moderation controls visual-only. Working chat uses returned session messages and authorized sender labels with safe fallback; no recipient/body schema extension."
+    },
+    {
+      "issue": "Runtime loading, create-failure and uncertain retry states are not all represented by the visual kit.",
+      "resolution": "Use minimum token-consistent progress/error/retry UI, preserve draft and submitted key; no simulated successful message."
+    }
+  ],
+  "required_functional_states": [
+    "closed",
+    "opening/history loading",
+    "empty",
+    "returned history",
+    "draft",
+    "sending",
+    "created message appended once",
+    "history unavailable",
+    "create failure with preserved draft",
+    "closed without send",
+    "scope change cleanup"
+  ],
+  "visual_gate": {
+    "structural_coverage_target": 1.0,
+    "deterministic_similarity_target": 0.9,
+    "source_rebuild_required": true,
+    "status": "not-executed"
+  }
+}

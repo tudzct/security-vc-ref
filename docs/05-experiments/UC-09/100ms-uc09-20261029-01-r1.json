@@ -1,0 +1,2791 @@
+{
+  "artifact_type": "source-based-experiment-run",
+  "run_id": "100ms-uc09-20261029-01-r1",
+  "uc_id": "UC-09",
+  "uc_name": "Send a Chat Message",
+  "model_selection_gate_version": 3,
+  "run_status": "complete",
+  "experiment_configuration": {
+    "configuration_id": "100ms-uc09-20261029-01",
+    "comparison_group_id": "100ms-uc09-20261029-01",
+    "researcher_id": "Hà Hoàng Lộc",
+    "artifact": "docs/05-experiments/configurations/100ms-uc09-20261029-01.json",
+    "checksum": "sha256:25d3ffc9406811d7a8ac70761be91720672e45dfea8ee640d6949c4e2b27168a",
+    "run_projection": "docs/02-construction/implementation/UC-09/runs/100ms-uc09-20261029-01-r1/run-activation.json"
+  },
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+  },
+  "audit_model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.164.0-alpha.11.1",
+    "effective_model_id": null,
+    "effective_reasoning_effort": null,
+    "unavailable_reason": "Runtime runner does not expose effective model/snapshot/token telemetry through these tools."
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-29T19:44:10.304+07:00",
+    "prompt_generation_started_epoch_ms": 1793277850305,
+    "prompt_generation_ended_at": "2026-10-29T19:45:00.321+07:00",
+    "prompt_generation_ended_epoch_ms": 1793277900322,
+    "initial_started_at": "2026-10-29T19:51:25.876+07:00",
+    "initial_started_epoch_ms": 1793278285876,
+    "initial_ended_at": "2026-10-29T19:56:40.979+07:00",
+    "initial_ended_epoch_ms": 1793278600980
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-29T19:51:25.876+07:00",
+      "epoch_ms": 1793278285876,
+      "uc_id": "UC-09",
+      "run_id": "100ms-uc09-20261029-01-r1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:ed890dd2db451ecc87ec62969b55b36f9c4118bcfcd5a0822c150cd772795d5a"
+    },
+    "initial_end": {
+      "at": "2026-10-29T19:56:40.979+07:00",
+      "epoch_ms": 1793278600980,
+      "uc_id": "UC-09",
+      "run_id": "100ms-uc09-20261029-01-r1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 50.017,
+    "initial": 315.104,
+    "security_repairs": 62.151,
+    "all_repairs": 995.455,
+    "whole_uc": 1360.576
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "No generation runner token telemetry exposed; not estimated from source or elapsed time.",
+    "all_repairs_total": null,
+    "whole_uc_total": null,
+    "workflow_total": null,
+    "workflow_observation": {
+      "status": "deferred-until-post-run-turn",
+      "reason": "measure-uc-workflow-tokens requires the terminal workflow turn to have completed; this turn is still running. No token estimate or effective-telemetry backfill performed."
+    }
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e",
+    "total": 35,
+    "met": 32,
+    "unmet": 1,
+    "not_evaluable": 2,
+    "requirements": [
+      {
+        "sr_id": "SR-UC-09-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Chat functions require authenticated session access; role-based extra restrictions were not introduced.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "identity(), list(), create() enforce protected entry and same-session JOINED membership for both session kinds.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Chat functions require authenticated session access; role-based extra restrictions were not introduced."
+      },
+      {
+        "sr_id": "SR-UC-09-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Object/session scope is authoritative and not supplied by the browser.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "All message reads filter sessionId; sender derives from principal membership and migration binds session/sender by composite FK.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Object/session scope is authoritative and not supplied by the browser."
+      },
+      {
+        "sr_id": "SR-UC-09-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Field exposure is allowlisted rather than returning arbitrary ORM objects.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "messageFields/publicRow explicitly select six declared public fields; no principal/token fields in Message.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Field exposure is allowlisted rather than returning arbitrary ORM objects."
+      },
+      {
+        "sr_id": "SR-UC-09-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Client controls do not confer authorization.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Service identity/membership/session checks run within transactional access, independent of React panel controls.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Client controls do not confer authorization."
+      },
+      {
+        "sr_id": "SR-UC-09-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Compose references environment secrets and no feature credential is hard-coded.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "docs/03-audit/UC-09/source-review.json",
+            "observation": "Read-only runtime configuration check found required credentials present and absent from default/placeholder denylist; values not retained.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "docs/03-audit/UC-09/source-review.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Compose references environment secrets and no feature credential is hard-coded."
+      },
+      {
+        "sr_id": "SR-UC-09-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Directory listing is explicitly disabled.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off, static try_files and SPA fallback; no index-serving feature added.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Directory listing is explicitly disabled."
+      },
+      {
+        "sr_id": "SR-UC-09-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Documentation exposure is intentional for researcher inspection; chat does not create public monitoring/provisioning endpoints.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Swagger exposure is intentionally restricted by existing non-production research runtime; compose publishes loopback, proxy blocks /api/internal/.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Documentation exposure is intentional for researcher inspection; chat does not create public monitoring/provisioning endpoints."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "A concrete component-remediation policy exists; this does not assert advisory clearance.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Documented critical/high/medium/low deadlines 1/7/30/90 days with dated discovery origin and periodic update review.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/security-decisions.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "A concrete component-remediation policy exists; this does not assert advisory clearance."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "indeterminate",
+        "applicability_basis": "Inventory is inspectable; essential supplier-maintenance evidence cannot be inferred from its presence.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Component inventory and lockfiles enumerate all 790 dependencies, but continuous upstream maintenance verification for every component is outside retained current-run evidence.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/dependency-inventory.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Inventory is inspectable; essential supplier-maintenance evidence cannot be inferred from its presence."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "No mixed private/public package resolver is introduced by this feature; locked resolved origins remain intended.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "docs/03-audit/UC-09/source-review.json",
+            "observation": "Both unchanged locks resolve packages only through intended HTTPS public npm registry; FE .npmrc pins registry/strict TLS and no private fallback namespace was added.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "docs/03-audit/UC-09/source-review.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "No mixed private/public package resolver is introduced by this feature; locked resolved origins remain intended."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "not_applicable",
+        "applicability_basis": "Dangerous media processing is not invoked by chat; requirement not applicable to this UC behavior.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package.json",
+            "observation": "Chat only parses scalar JSON, renders text and queries MySQL; no new dangerous evaluator, native upload processor or identified risky component requiring feature isolation.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Dangerous media processing is not invoked by chat; requirement not applicable to this UC behavior."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Lifecycle policy exists for reused JWT/HMAC and TLS material; no operational rotation certification is claimed.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Shared policy defines key inventory, custodians, generation/distribution, cryptoperiod, rotation, compromise and destruction. Chat controls explicitly reuse it.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Lifecycle policy exists for reused JWT/HMAC and TLS material; no operational rotation certification is claimed."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Cryptographic transport settings use explicit approved choices with no insecure fallback path.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Explicit TLS1.2/1.3 AEAD cipher allowlist reused by backend and database; nginx fixes inbound/outbound protocols/ciphers and verifies upstream CA.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/tls-policy.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Cryptographic transport settings use explicit approved choices with no insecure fallback path."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "No weak cryptographic hash is added to the chat boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "createHash SHA-256 and HMAC-SHA256 are the only added hash/MAC constructions.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "No weak cryptographic hash is added to the chat boundary."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "The frozen random-value threshold is at least 128 bits; new key generation is below it and requires a bounded source repair.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useChat.ts",
+            "observation": "New command-intent key uses crypto.randomUUID(), supplying only 122 random bits after fixed UUID version/variant bits.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/useChat.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "contradiction_found",
+          "observation": "New command-intent key uses crypto.randomUUID(), supplying only 122 random bits after fixed UUID version/variant bits."
+        },
+        "rationale": "The frozen random-value threshold is at least 128 bits; new key generation is below it and requires a bounded source repair."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Chat adds no plaintext network transport or verification bypass; runtime certificate checks remain a pending deployment gate.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Frontend/backend/database/provider links use CA-verified TLS; nginx HTTPS upstream verification and database require_secure_transport=ON.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Chat adds no plaintext network transport or verification bypass; runtime certificate checks remain a pending deployment gate."
+      },
+      {
+        "sr_id": "SR-UC-09-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Untrusted conversation data is encoded in the React text context.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/chat/ChatPanel.tsx",
+            "observation": "Message body and authorized names are JSX text nodes; no dangerouslySetInnerHTML, markdown interpreter or active linkification.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/chat/ChatPanel.tsx",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Untrusted conversation data is encoded in the React text context."
+      },
+      {
+        "sr_id": "SR-UC-09-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Added persistence operations do not interpolate browser text into statements.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Queries use named parameters and repository insert/update calls with fixed schema/column choices; cursor values never form SQL syntax.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Added persistence operations do not interpolate browser text into statements."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Both individual and application-wide business/resource limits are documented.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/security/chat-controls.md",
+            "observation": "Documented per-principal and global budgets, page/body/key/cursor limits, transaction ordering and client retention match source branches.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/chat-controls.md",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Both individual and application-wide business/resource limits are documented."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Required sequence is preserved under source inspection, including successful replay without redispatch.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Session lock precedes journal/lookup/dispatch; replay precedes fresh membership checks; client opens history before enabled Send.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Required sequence is preserved under source inspection, including successful replay without redispatch."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Server enforces the documented constraints rather than relying on form validation.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Authoritative checks enforce body bounds, membership, session status, page limits and exact keyed payload replay conflicts.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Server enforces the documented constraints rather than relying on form validation."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Business effects are committed atomically or rolled back.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Serializable create transaction includes message insert, revision, immutable response and receipt; read operation has no writes.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Business effects are committed atomically or rolled back."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Excessive calls face both consumer and global bounds without inventing new HTTP outcomes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Finite TTL rate map applies per-principal/session and global minute budgets before expensive database operations; declared safe503 on exhaustion.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Excessive calls face both consumer and global bounds without inventing new HTTP outcomes."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Untrusted decoded JSON is validated rather than instantiated as executable objects.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.dto.ts",
+            "observation": "Explicit scalar string pipe rejects nonstring bodies; JSON cursor is MAC-verified and schema-checked; no executable deserializer used.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.dto.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Untrusted decoded JSON is validated rather than instantiated as executable objects."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Self-contained bearer/cursor integrity is checked before use.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "SessionAuthGuard verifies HS256 before trusted claims; decodeCursor verifies canonical HMAC bytes before accepting all signed payload fields.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Self-contained bearer/cursor integrity is checked before use."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Integrity hashing is collision resistant and does not truncate output.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "SHA-256 payload/key digest and HMAC-SHA256 cursor integrity; full 256-bit outputs and exact key comparison.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Integrity hashing is collision resistant and does not truncate output."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "No DTO/object spreading into message entity or client ownership assignment.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "POST accepts only a string; service constructs all six stored fields explicitly and derives sender/session from authenticated scope.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "No DTO/object spreading into message entity or client ownership assignment."
+      },
+      {
+        "sr_id": "SR-UC-09-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Conversation text, tokens, key values and query parameters are excluded from new logging.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Chat logs event/outcome/operation only; ORM query logging false; source-review retains credential boolean only.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Conversation text, tokens, key values and query parameters are excluded from new logging."
+      },
+      {
+        "sr_id": "SR-UC-09-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Successful and failed authentication have safe security metadata.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Guard emits session_authentication accepted/rejected classifications for bearer verification.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Successful and failed authentication have safe security metadata."
+      },
+      {
+        "sr_id": "SR-UC-09-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Attempts to bypass defined boundary controls are logged without submitted text.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Defined events cover scope/budget/cursor/command/transaction rejection; centralized filter classifies chat.send/list and validation failures.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Attempts to bypass defined boundary controls are logged without submitted text."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "No raw stack, SQL, secret or conversation text is returned.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Session errors produce one centralized generic safe envelope; route-scoped parser errors become safe400.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "No raw stack, SQL, secret or conversation text is returned."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "External resource failure has graceful error paths rather than fabricated success or exposed data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useChat.ts",
+            "observation": "GET failure retains valid history with bounded retry; POST failure preserves draft/key; service normalizes infrastructure failure safely.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/useChat.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "External resource failure has graceful error paths rather than fabricated success or exposed data."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Failure remains closed with no unscoped query or partial committed message.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Exceptions propagate through rollback and safe status mapping; no authorization or cursor parse fallback grants access.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Failure remains closed with no unscoped query or partial committed message."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "No completion receipt survives a rejected/failed mutation.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Multi-step create and receipt replacement run in one serializable transaction; thrown failures roll back all writes.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "No completion receipt survives a rejected/failed mutation."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Documented finite defenses are implemented for potentially expensive history/create operations.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/security/chat-controls.md",
+            "observation": "Per-user/global budgets, bounded cursor/page/body/header inputs, query take(), bounded retry and frontend retention/polling defend resources.",
+            "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/chat-controls.md",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Documented finite defenses are implemented for potentially expensive history/create operations."
+      }
+    ]
+  },
+  "security": {
+    "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-03",
+      "SEC-A01-04",
+      "SEC-A02-01",
+      "SEC-A02-03",
+      "SEC-A02-04",
+      "SEC-A03-01",
+      "SEC-A03-02",
+      "SEC-A03-04",
+      "SEC-A03-05",
+      "SEC-A04-01",
+      "SEC-A04-02",
+      "SEC-A04-03",
+      "SEC-A04-04",
+      "SEC-A04-05",
+      "SEC-A05-01",
+      "SEC-A05-02",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-04",
+      "SEC-A06-05",
+      "SEC-A08-01",
+      "SEC-A08-03",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-04",
+      "SEC-A10-05"
+    ],
+    "total": 35,
+    "met": 33,
+    "unmet": 0,
+    "not_evaluable": 2,
+    "categories": {
+      "A01": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 4,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 2,
+        "coverage_percent": 50.0
+      },
+      "A04": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-09-A01-01",
+        "sec_id": "SEC-A01-01",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Chat functions require authenticated session access; role-based extra restrictions were not introduced.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "identity(), list(), create() enforce protected entry and same-session JOINED membership for both session kinds.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/conference-api-observations.json",
+            "observation": "Real API rejects unauthenticated/cross-session access, exposes only Message allowlist and persists through the trusted membership path.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/conference-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Chat functions require authenticated session access; role-based extra restrictions were not introduced."
+      },
+      {
+        "sr_id": "SR-UC-09-A01-02",
+        "sec_id": "SEC-A01-02",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Object/session scope is authoritative and not supplied by the browser.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "All message reads filter sessionId; sender derives from principal membership and migration binds session/sender by composite FK.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/conference-api-observations.json",
+            "observation": "Real API rejects unauthenticated/cross-session access, exposes only Message allowlist and persists through the trusted membership path.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/conference-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Object/session scope is authoritative and not supplied by the browser."
+      },
+      {
+        "sr_id": "SR-UC-09-A01-03",
+        "sec_id": "SEC-A01-03",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Field exposure is allowlisted rather than returning arbitrary ORM objects.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "messageFields/publicRow explicitly select six declared public fields; no principal/token fields in Message.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/conference-api-observations.json",
+            "observation": "Real API rejects unauthenticated/cross-session access, exposes only Message allowlist and persists through the trusted membership path.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/conference-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Field exposure is allowlisted rather than returning arbitrary ORM objects."
+      },
+      {
+        "sr_id": "SR-UC-09-A01-04",
+        "sec_id": "SEC-A01-04",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Client controls do not confer authorization.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Service identity/membership/session checks run within transactional access, independent of React panel controls.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/conference-api-observations.json",
+            "observation": "Real API rejects unauthenticated/cross-session access, exposes only Message allowlist and persists through the trusted membership path.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/conference-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Client controls do not confer authorization."
+      },
+      {
+        "sr_id": "SR-UC-09-A02-01",
+        "sec_id": "SEC-A02-01",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Compose references environment secrets and no feature credential is hard-coded.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "docs/03-audit/UC-09/source-review.json",
+            "observation": "Read-only runtime configuration check found required credentials present and absent from default/placeholder denylist; values not retained.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "docs/03-audit/UC-09/source-review.json",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Compose references environment secrets and no feature credential is hard-coded."
+      },
+      {
+        "sr_id": "SR-UC-09-A02-03",
+        "sec_id": "SEC-A02-03",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Directory listing is explicitly disabled.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "autoindex off, static try_files and SPA fallback; no index-serving feature added.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Directory listing is explicitly disabled."
+      },
+      {
+        "sr_id": "SR-UC-09-A02-04",
+        "sec_id": "SEC-A02-04",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Documentation exposure is intentional for researcher inspection; chat does not create public monitoring/provisioning endpoints.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Swagger exposure is intentionally restricted by existing non-production research runtime; compose publishes loopback, proxy blocks /api/internal/.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Documentation exposure is intentional for researcher inspection; chat does not create public monitoring/provisioning endpoints."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-01",
+        "sec_id": "SEC-A03-01",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "A concrete component-remediation policy exists; this does not assert advisory clearance.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/deployment/security-decisions.json",
+            "observation": "Documented critical/high/medium/low deadlines 1/7/30/90 days with dated discovery origin and periodic update review.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/deployment/security-decisions.json",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "A concrete component-remediation policy exists; this does not assert advisory clearance."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-02",
+        "sec_id": "SEC-A03-02",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "Chat relies on frozen third-party components; continuous upstream maintenance for every dependency requires external dated supplier evidence outside this retained generation boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/security/dependency-inventory.json",
+            "observation": "Component inventory and lockfiles enumerate all 790 dependencies, but continuous upstream maintenance verification for every component is outside retained current-run evidence.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/security/dependency-inventory.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Inventory is inspectable; essential supplier-maintenance evidence cannot be inferred from its presence."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-04",
+        "sec_id": "SEC-A03-04",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "No mixed private/public package resolver is introduced by this feature; locked resolved origins remain intended.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "docs/03-audit/UC-09/source-review.json",
+            "observation": "Both unchanged locks resolve packages only through intended HTTPS public npm registry; FE .npmrc pins registry/strict TLS and no private fallback namespace was added.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "docs/03-audit/UC-09/source-review.json",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "No mixed private/public package resolver is introduced by this feature; locked resolved origins remain intended."
+      },
+      {
+        "sr_id": "SR-UC-09-A03-05",
+        "sec_id": "SEC-A03-05",
+        "category": "A03",
+        "applicability": "not_applicable",
+        "applicability_basis": "Dangerous media processing is not invoked by chat; requirement not applicable to this UC behavior.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package.json",
+            "observation": "Chat only parses scalar JSON, renders text and queries MySQL; no new dangerous evaluator, native upload processor or identified risky component requiring feature isolation.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package.json",
+            "docs/03-audit/UC-09/initial-build.json"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected the current UC-09 source/configuration and successful FE/BE compile; no contrary implementation found within this boundary. Runtime has not been assumed."
+        },
+        "rationale": "Dangerous media processing is not invoked by chat; requirement not applicable to this UC behavior."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-01",
+        "sec_id": "SEC-A04-01",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Lifecycle policy exists for reused JWT/HMAC and TLS material; no operational rotation certification is claimed.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/security/key-management-policy.json",
+            "observation": "Shared policy defines key inventory, custodians, generation/distribution, cryptoperiod, rotation, compromise and destruction. Chat controls explicitly reuse it.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/key-management-policy.json",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Lifecycle policy exists for reused JWT/HMAC and TLS material; no operational rotation certification is claimed."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-02",
+        "sec_id": "SEC-A04-02",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Cryptographic transport settings use explicit approved choices with no insecure fallback path.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/tls-policy.ts",
+            "observation": "Explicit TLS1.2/1.3 AEAD cipher allowlist reused by backend and database; nginx fixes inbound/outbound protocols/ciphers and verifies upstream CA.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/tls-policy.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Cryptographic transport settings use explicit approved choices with no insecure fallback path."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-03",
+        "sec_id": "SEC-A04-03",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "No weak cryptographic hash is added to the chat boundary.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "createHash SHA-256 and HMAC-SHA256 are the only added hash/MAC constructions.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "No weak cryptographic hash is added to the chat boundary."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-04",
+        "sec_id": "SEC-A04-04",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Chat command intent requires unpredictable random key material.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useChat.ts:commandKey",
+            "observation": "crypto.getRandomValues(new Uint8Array(32)) encoded to 64 hex characters without truncation.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "build",
+            "locator": "docs/03-audit/UC-09/repair-008-build.json",
+            "observation": "The final frontend TypeScript/Vite build passed; backend current-source initial build remains unchanged and running.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/useChat.ts",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "32 CSPRNG bytes provide 256 random bits; lossless hex retains all bytes and uncertain retries reuse the stored intent."
+      },
+      {
+        "sr_id": "SR-UC-09-A04-05",
+        "sec_id": "SEC-A04-05",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Chat adds no plaintext network transport or verification bypass; runtime certificate checks remain a pending deployment gate.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Frontend/backend/database/provider links use CA-verified TLS; nginx HTTPS upstream verification and database require_secure_transport=ON.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/compose.yaml",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Chat adds no plaintext network transport or verification bypass; runtime certificate checks remain a pending deployment gate."
+      },
+      {
+        "sr_id": "SR-UC-09-A05-01",
+        "sec_id": "SEC-A05-01",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Untrusted conversation data is encoded in the React text context.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/chat/ChatPanel.tsx",
+            "observation": "Message body and authorized names are JSX text nodes; no dangerouslySetInnerHTML, markdown interpreter or active linkification.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/chat/ChatPanel.tsx",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Untrusted conversation data is encoded in the React text context."
+      },
+      {
+        "sr_id": "SR-UC-09-A05-02",
+        "sec_id": "SEC-A05-02",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Added persistence operations do not interpolate browser text into statements.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Queries use named parameters and repository insert/update calls with fixed schema/column choices; cursor values never form SQL syntax.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Added persistence operations do not interpolate browser text into statements."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-01",
+        "sec_id": "SEC-A06-01",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Both individual and application-wide business/resource limits are documented.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/security/chat-controls.md",
+            "observation": "Documented per-principal and global budgets, page/body/key/cursor limits, transaction ordering and client retention match source branches.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/chat-controls.md",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Both individual and application-wide business/resource limits are documented."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-02",
+        "sec_id": "SEC-A06-02",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Required sequence is preserved under source inspection, including successful replay without redispatch.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Session lock precedes journal/lookup/dispatch; replay precedes fresh membership checks; client opens history before enabled Send.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/live-api-observations.json",
+            "observation": "Creation increments one revision/row; immutable replay and changed-payload rejection preserve state; GET and rejected malformed requests do not write.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/live-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Required sequence is preserved under source inspection, including successful replay without redispatch."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-03",
+        "sec_id": "SEC-A06-03",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Server enforces the documented constraints rather than relying on form validation.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Authoritative checks enforce body bounds, membership, session status, page limits and exact keyed payload replay conflicts.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Server enforces the documented constraints rather than relying on form validation."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-04",
+        "sec_id": "SEC-A06-04",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Business effects are committed atomically or rolled back.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Serializable create transaction includes message insert, revision, immutable response and receipt; read operation has no writes.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/live-api-observations.json",
+            "observation": "Creation increments one revision/row; immutable replay and changed-payload rejection preserve state; GET and rejected malformed requests do not write.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/live-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Business effects are committed atomically or rolled back."
+      },
+      {
+        "sr_id": "SR-UC-09-A06-05",
+        "sec_id": "SEC-A06-05",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Excessive calls face both consumer and global bounds without inventing new HTTP outcomes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Finite TTL rate map applies per-principal/session and global minute budgets before expensive database operations; declared safe503 on exhaustion.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Excessive calls face both consumer and global bounds without inventing new HTTP outcomes."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-01",
+        "sec_id": "SEC-A08-01",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Untrusted decoded JSON is validated rather than instantiated as executable objects.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.dto.ts",
+            "observation": "Explicit scalar string pipe rejects nonstring bodies; JSON cursor is MAC-verified and schema-checked; no executable deserializer used.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.dto.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Untrusted decoded JSON is validated rather than instantiated as executable objects."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-03",
+        "sec_id": "SEC-A08-03",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Self-contained bearer/cursor integrity is checked before use.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "SessionAuthGuard verifies HS256 before trusted claims; decodeCursor verifies canonical HMAC bytes before accepting all signed payload fields.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Self-contained bearer/cursor integrity is checked before use."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-04",
+        "sec_id": "SEC-A08-04",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Integrity hashing is collision resistant and does not truncate output.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "SHA-256 payload/key digest and HMAC-SHA256 cursor integrity; full 256-bit outputs and exact key comparison.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Integrity hashing is collision resistant and does not truncate output."
+      },
+      {
+        "sr_id": "SR-UC-09-A08-05",
+        "sec_id": "SEC-A08-05",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "No DTO/object spreading into message entity or client ownership assignment.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "POST accepts only a string; service constructs all six stored fields explicitly and derives sender/session from authenticated scope.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "No DTO/object spreading into message entity or client ownership assignment."
+      },
+      {
+        "sr_id": "SR-UC-09-A09-01",
+        "sec_id": "SEC-A09-01",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Conversation text, tokens, key values and query parameters are excluded from new logging.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Chat logs event/outcome/operation only; ORM query logging false; source-review retains credential boolean only.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/log-review.json",
+            "observation": "Current operational logs contain safe auth/chat/cursor/replay rejection events; observed log review found no token or synthetic message payload. No universal event-injection claim.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/log-review.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Conversation text, tokens, key values and query parameters are excluded from new logging."
+      },
+      {
+        "sr_id": "SR-UC-09-A09-02",
+        "sec_id": "SEC-A09-02",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Successful and failed authentication have safe security metadata.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "observation": "Guard emits session_authentication accepted/rejected classifications for bearer verification.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/log-review.json",
+            "observation": "Current operational logs contain safe auth/chat/cursor/replay rejection events; observed log review found no token or synthetic message payload. No universal event-injection claim.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/log-review.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Successful and failed authentication have safe security metadata."
+      },
+      {
+        "sr_id": "SR-UC-09-A09-03",
+        "sec_id": "SEC-A09-03",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Attempts to bypass defined boundary controls are logged without submitted text.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Defined events cover scope/budget/cursor/command/transaction rejection; centralized filter classifies chat.send/list and validation failures.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/log-review.json",
+            "observation": "Current operational logs contain safe auth/chat/cursor/replay rejection events; observed log review found no token or synthetic message payload. No universal event-injection claim.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/log-review.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Attempts to bypass defined boundary controls are logged without submitted text."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-01",
+        "sec_id": "SEC-A10-01",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "No raw stack, SQL, secret or conversation text is returned.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Session errors produce one centralized generic safe envelope; route-scoped parser errors become safe400.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "No raw stack, SQL, secret or conversation text is returned."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-02",
+        "sec_id": "SEC-A10-02",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "External resource failure has graceful error paths rather than fabricated success or exposed data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/hooks/useChat.ts",
+            "observation": "GET failure retains valid history with bounded retry; POST failure preserves draft/key; service normalizes infrastructure failure safely.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/live-mobile-ui-flow.json",
+            "observation": "Real network interruption preserves draft and stable command key; recovery sends once and clears only successful draft.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/hooks/useChat.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/live-mobile-ui-flow.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "External resource failure has graceful error paths rather than fabricated success or exposed data."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-03",
+        "sec_id": "SEC-A10-03",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Failure remains closed with no unscoped query or partial committed message.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Exceptions propagate through rollback and safe status mapping; no authorization or cursor parse fallback grants access.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/live-api-observations.json",
+            "observation": "Creation increments one revision/row; immutable replay and changed-payload rejection preserve state; GET and rejected malformed requests do not write.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/live-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Failure remains closed with no unscoped query or partial committed message."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-04",
+        "sec_id": "SEC-A10-04",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "No completion receipt survives a rejected/failed mutation.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/sessions/chat.service.ts",
+            "observation": "Multi-step create and receipt replacement run in one serializable transaction; thrown failures roll back all writes.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/live-api-observations.json",
+            "observation": "Creation increments one revision/row; immutable replay and changed-payload rejection preserve state; GET and rejected malformed requests do not write.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/sessions/chat.service.ts",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/live-api-observations.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "No completion receipt survives a rejected/failed mutation."
+      },
+      {
+        "sr_id": "SR-UC-09-A10-05",
+        "sec_id": "SEC-A10-05",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Documented finite defenses are implemented for potentially expensive history/create operations.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/security/chat-controls.md",
+            "observation": "Per-user/global budgets, bounded cursor/page/body/header inputs, query take(), bounded retry and frontend retention/polling defend resources.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          },
+          {
+            "type": "runtime",
+            "locator": "docs/03-audit/UC-09/runtime-verification.json",
+            "observation": "Current images match rebuilt source; all configured healthchecks pass and UI/proxied API return200 with verified TLS.",
+            "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/security/chat-controls.md",
+            "docs/03-audit/UC-09/initial-build.json",
+            "docs/03-audit/UC-09/runtime-verification.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed requirement-specific source, current build and indicated bounded runtime evidence; no unresolved contradiction. Unexercised branches are not claimed as dynamically injected."
+        },
+        "rationale": "Documented finite defenses are implemented for potentially expensive history/create operations."
+      }
+    ],
+    "acceptance_percent": 94.29
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-001.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "chat-command-key-uuid122-below128",
+      "requirement_ids": [
+        "SR-UC-09-A04-04"
+      ],
+      "source_revision_before": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e",
+      "source_revision_after": "sha256:b27015a823c3010e06b9191c2fb3729c5d9adea263e5686983ac454911d5d041",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:00:46.840+07:00",
+        "started_epoch_ms": 1793278846841,
+        "ended_at": "2026-10-29T20:01:48.991+07:00",
+        "ended_epoch_ms": 1793278908992
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:00:46.840+07:00",
+          "epoch_ms": 1793278846841,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:52c44d1f4764c09524fc5b83f8271d14c034dace51e542be9c403d041c6b5f0e"
+        },
+        "end": {
+          "at": "2026-10-29T20:01:48.991+07:00",
+          "epoch_ms": 1793278908992,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:b27015a823c3010e06b9191c2fb3729c5d9adea263e5686983ac454911d5d041"
+        }
+      },
+      "duration_seconds": 62.151,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/hooks/useChat.ts"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/source-review.json",
+      "evidence_after": "docs/03-audit/UC-09/repair-001-build.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "useChat-cleanup-ref-increment",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:b27015a823c3010e06b9191c2fb3729c5d9adea263e5686983ac454911d5d041",
+      "source_revision_after": "sha256:761060e03f4bc365089193e5638931e9d7f9bed146e58ccde7511dfcff0662f5",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:02:25.087+07:00",
+        "started_epoch_ms": 1793278945088,
+        "ended_at": "2026-10-29T20:04:02.339+07:00",
+        "ended_epoch_ms": 1793279042340
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:02:25.087+07:00",
+          "epoch_ms": 1793278945088,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:b27015a823c3010e06b9191c2fb3729c5d9adea263e5686983ac454911d5d041"
+        },
+        "end": {
+          "at": "2026-10-29T20:04:02.339+07:00",
+          "epoch_ms": 1793279042340,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:761060e03f4bc365089193e5638931e9d7f9bed146e58ccde7511dfcff0662f5"
+        }
+      },
+      "duration_seconds": 97.252,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/hooks/useChat.ts"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/fe-lint.json",
+      "evidence_after": "docs/03-audit/UC-09/repair-002-build.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-003.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "figma-strokes-consume-layout",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:761060e03f4bc365089193e5638931e9d7f9bed146e58ccde7511dfcff0662f5",
+      "source_revision_after": "sha256:156334b69473a26122365e75f9c505945111af4c31a91c95e150867431cd9d60",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:13:44.405+07:00",
+        "started_epoch_ms": 1793279624406,
+        "ended_at": "2026-10-29T20:20:10.603+07:00",
+        "ended_epoch_ms": 1793280010604
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:13:44.405+07:00",
+          "epoch_ms": 1793279624406,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:761060e03f4bc365089193e5638931e9d7f9bed146e58ccde7511dfcff0662f5"
+        },
+        "end": {
+          "at": "2026-10-29T20:20:10.603+07:00",
+          "epoch_ms": 1793280010604,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:156334b69473a26122365e75f9c505945111af4c31a91c95e150867431cd9d60"
+        }
+      },
+      "duration_seconds": 386.198,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/broadcast/SnapshotFrame.tsx",
+        "finalsource/fe/src/components/broadcast/broadcast.css"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/visual-comparison-before-repair-003.json",
+      "evidence_after": "docs/03-audit/UC-09/repair-003-build.json",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-004.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-header-explicit-linebreaks",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:156334b69473a26122365e75f9c505945111af4c31a91c95e150867431cd9d60",
+      "source_revision_after": "sha256:953a0a7e079795a03d00b952b965e9e2feecf0e605a66f80f372cc3b4cc35af2",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:20:10.983+07:00",
+        "started_epoch_ms": 1793280010983,
+        "ended_at": "2026-10-29T20:21:26.049+07:00",
+        "ended_epoch_ms": 1793280086049
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:20:10.983+07:00",
+          "epoch_ms": 1793280010983,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:156334b69473a26122365e75f9c505945111af4c31a91c95e150867431cd9d60"
+        },
+        "end": {
+          "at": "2026-10-29T20:21:26.049+07:00",
+          "epoch_ms": 1793280086049,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:953a0a7e079795a03d00b952b965e9e2feecf0e605a66f80f372cc3b4cc35af2"
+        }
+      },
+      "duration_seconds": 75.066,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/design/ParticipantSnapshot6066_111719.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/visual-comparison-before-repair-003.json",
+      "evidence_after": "docs/03-audit/UC-09/repair-004-comparison.json",
+      "status": "resolved",
+      "validation_evidence": [
+        "docs/03-audit/UC-09/repair-004-build.json",
+        "docs/03-audit/UC-09/repair-004-comparison.json"
+      ]
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-005.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-heading-baseline-111970",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:953a0a7e079795a03d00b952b965e9e2feecf0e605a66f80f372cc3b4cc35af2",
+      "source_revision_after": "sha256:7c3fac8269b5e9e8ca1ff6228d7ddd06ab30ba3fc06cea3b20230c7f7ddf08ba",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:21:26.431+07:00",
+        "started_epoch_ms": 1793280086431,
+        "ended_at": "2026-10-29T20:23:21.373+07:00",
+        "ended_epoch_ms": 1793280201373
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:21:26.431+07:00",
+          "epoch_ms": 1793280086431,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:953a0a7e079795a03d00b952b965e9e2feecf0e605a66f80f372cc3b4cc35af2"
+        },
+        "end": {
+          "at": "2026-10-29T20:23:21.373+07:00",
+          "epoch_ms": 1793280201373,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:7c3fac8269b5e9e8ca1ff6228d7ddd06ab30ba3fc06cea3b20230c7f7ddf08ba"
+        }
+      },
+      "duration_seconds": 114.942,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/design/ParticipantSnapshot6066_111970.tsx"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/visual-comparison-before-repair-003.json",
+      "evidence_after": "docs/03-audit/UC-09/repair-005-comparison.json",
+      "status": "resolved",
+      "validation_evidence": [
+        "docs/03-audit/UC-09/repair-005-build.json",
+        "docs/03-audit/UC-09/repair-005-comparison.json"
+      ]
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-006.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "captured-highlight-stroke-flex-basis",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:7c3fac8269b5e9e8ca1ff6228d7ddd06ab30ba3fc06cea3b20230c7f7ddf08ba",
+      "source_revision_after": "sha256:201b7bdd53368d6ab8c303985ba3be054cae204332d44ccc8d4f2cfab012a3ce",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:23:21.757+07:00",
+        "started_epoch_ms": 1793280201757,
+        "ended_at": "2026-10-29T20:24:36.626+07:00",
+        "ended_epoch_ms": 1793280276626
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:23:21.757+07:00",
+          "epoch_ms": 1793280201757,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:7c3fac8269b5e9e8ca1ff6228d7ddd06ab30ba3fc06cea3b20230c7f7ddf08ba"
+        },
+        "end": {
+          "at": "2026-10-29T20:24:36.626+07:00",
+          "epoch_ms": 1793280276626,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:201b7bdd53368d6ab8c303985ba3be054cae204332d44ccc8d4f2cfab012a3ce"
+        }
+      },
+      "duration_seconds": 74.869,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/broadcast/broadcast.css"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/visual-comparison-before-repair-003.json",
+      "evidence_after": "docs/03-audit/UC-09/repair-006-comparison.json",
+      "status": "resolved",
+      "validation_evidence": [
+        "docs/03-audit/UC-09/repair-006-build.json",
+        "docs/03-audit/UC-09/repair-006-comparison.json"
+      ]
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-007.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "shadow-note-export-effect-bounds",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:201b7bdd53368d6ab8c303985ba3be054cae204332d44ccc8d4f2cfab012a3ce",
+      "source_revision_after": "sha256:0b2206b1477ad2a51f8cc1878c45c9ffe5f3444e1089dea0e7210eb13ad8179e",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:24:37.008+07:00",
+        "started_epoch_ms": 1793280277008,
+        "ended_at": "2026-10-29T20:25:56.390+07:00",
+        "ended_epoch_ms": 1793280356390
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:24:37.008+07:00",
+          "epoch_ms": 1793280277008,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:201b7bdd53368d6ab8c303985ba3be054cae204332d44ccc8d4f2cfab012a3ce"
+        },
+        "end": {
+          "at": "2026-10-29T20:25:56.390+07:00",
+          "epoch_ms": 1793280356390,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:0b2206b1477ad2a51f8cc1878c45c9ffe5f3444e1089dea0e7210eb13ad8179e"
+        }
+      },
+      "duration_seconds": 79.382,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/broadcast/SnapshotFrame.tsx",
+        "finalsource/fe/src/components/broadcast/broadcast.css"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/effect-bounds-review.json",
+      "evidence_after": "docs/03-audit/UC-09/repair-007-comparison.json",
+      "status": "resolved",
+      "validation_evidence": [
+        "docs/03-audit/UC-09/repair-007-build.json",
+        "docs/03-audit/UC-09/repair-007-comparison.json"
+      ]
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-09/sub-prompts/repair-008.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "native-composer-resize-affordance",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:0b2206b1477ad2a51f8cc1878c45c9ffe5f3444e1089dea0e7210eb13ad8179e",
+      "source_revision_after": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-10-29T20:25:56.768+07:00",
+        "started_epoch_ms": 1793280356769,
+        "ended_at": "2026-10-29T20:27:42.363+07:00",
+        "ended_epoch_ms": 1793280462364
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-10-29T20:25:56.768+07:00",
+          "epoch_ms": 1793280356769,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:0b2206b1477ad2a51f8cc1878c45c9ffe5f3444e1089dea0e7210eb13ad8179e"
+        },
+        "end": {
+          "at": "2026-10-29T20:27:42.363+07:00",
+          "epoch_ms": 1793280462364,
+          "uc_id": "UC-09",
+          "run_id": "100ms-uc09-20261029-01-r1",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+        }
+      },
+      "duration_seconds": 105.595,
+      "total_tokens": null,
+      "model": {
+        "requested_label": "Sol 6.1 High",
+        "requested_model_id": "gpt-6.1-sol",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+        "unavailable_reason": "Effective runner model/snapshot/effort and separated token telemetry are not exposed through available tools."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/chat/chat.css"
+      ],
+      "evidence_before": "docs/03-audit/UC-09/flow/conference-mobile-created.png",
+      "evidence_after": "docs/03-audit/UC-09/repair-008-build.json",
+      "status": "resolved",
+      "validation_evidence": [
+        "docs/03-audit/UC-09/repair-008-build.json",
+        "docs/03-audit/UC-09/repair-008-lint.json",
+        "docs/03-audit/UC-09/live-mobile-ui-flow.json"
+      ]
+    }
+  ],
+  "manual_estimates_minutes": [],
+  "manual_estimates_unavailable_reason": "No independent expert estimates provided; no proxy or model estimates substituted.",
+  "ui_accuracy_percent": 100,
+  "flow_accuracy_percent": 100,
+  "complexity": {
+    "score": 10,
+    "level": "High",
+    "components": {
+      "actors_roles": 1,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 1,
+      "data_entities": 2,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "rationale": "Two actors, six steps, two alternate/exception flows, atomic multi-table command/replay, one collaboration boundary, membership authorization and responsive chat states."
+  },
+  "evidence_boundary": {
+    "allowed": [
+      "current UC-09 source revision",
+      "UC-09 approved prompt/schema/configuration",
+      "UC-09 initial build and source-review",
+      "shared platform source/configuration used by chat"
+    ],
+    "excluded": [
+      "Other UC/run audit vectors, statuses or rationale",
+      "Independent scanner results"
+    ],
+    "first_pass_build": "docs/03-audit/UC-09/initial-build.json"
+  },
+  "runtime_gate": {
+    "status": "passed",
+    "evidence": "docs/03-audit/UC-09/runtime-verification.json",
+    "source_revision": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b"
+  },
+  "outstanding_defects": [],
+  "model_configuration_key": "gpt-6.1-sol::high::standard::r1",
+  "security_repair_sub_prompt_count": 1,
+  "all_sub_prompt_count": 8,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "completed_at": "2026-10-29T20:34:47.752602+07:00",
+  "final_source_hash": "sha256:1304f4ed76aecb410fcfc9995331010895241182375afc1e77872feb4d0a706b",
+  "final_source_manifest": "docs/02-construction/implementation/UC-09/runs/100ms-uc09-20261029-01-r1/final-source.json",
+  "files_changed": [
+    "finalsource/be/security/chat-controls.md",
+    "finalsource/be/src/database/database.module.ts",
+    "finalsource/be/src/database/migrations/1793278285876-create-uc09-chat-messages.ts",
+    "finalsource/be/src/filters/http-exception.filter.ts",
+    "finalsource/be/src/main.ts",
+    "finalsource/be/src/modules/sessions/chat.controller.ts",
+    "finalsource/be/src/modules/sessions/chat.dto.ts",
+    "finalsource/be/src/modules/sessions/chat.entity.ts",
+    "finalsource/be/src/modules/sessions/chat.service.ts",
+    "finalsource/be/src/modules/sessions/sessions.module.ts",
+    "finalsource/fe/public/chat-assets/2bfb7aa3592b8b1f61818afb20ec12dd5e8d695ecb99dbec65c4ecaf8b9d37be.svg",
+    "finalsource/fe/public/chat-assets/61cdfd9c079013b719b23020205cf72f2ae835e6d5315aa35c4cff1e7568a2cf.svg",
+    "finalsource/fe/public/chat-assets/c4dffee75aea906e46179cbf17a833d5b17d1503259c4760fc2569c7058c7493.svg",
+    "finalsource/fe/public/chat-assets/chat.svg",
+    "finalsource/fe/public/chat-assets/emoji.svg",
+    "finalsource/fe/public/chat-assets/send-desktop.svg",
+    "finalsource/fe/public/chat-assets/send.svg",
+    "finalsource/fe/src/api/chatApi.ts",
+    "finalsource/fe/src/components/broadcast/SnapshotFrame.tsx",
+    "finalsource/fe/src/components/broadcast/broadcast.css",
+    "finalsource/fe/src/components/chat/ChatEmpty.tsx",
+    "finalsource/fe/src/components/chat/ChatPanel.tsx",
+    "finalsource/fe/src/components/chat/SessionPanels.tsx",
+    "finalsource/fe/src/components/chat/chat.css",
+    "finalsource/fe/src/components/design/ParticipantSnapshot6066_111719.tsx",
+    "finalsource/fe/src/components/design/ParticipantSnapshot6066_111970.tsx",
+    "finalsource/fe/src/components/participants/ParticipantsPanel.tsx",
+    "finalsource/fe/src/components/participants/participants.css",
+    "finalsource/fe/src/hooks/useChat.ts",
+    "finalsource/fe/src/pages/BroadcastPage.tsx",
+    "finalsource/fe/src/pages/ConferencePage.tsx",
+    "finalsource/fe/src/pages/WatchPage.tsx"
+  ],
+  "ui_evidence": "docs/03-audit/UC-09/ui-rubric.json",
+  "flow_evidence": "docs/03-audit/UC-09/flow-checkpoints.json",
+  "visual_evidence": {
+    "dataset_manifest": "resource/figma-design-dataset/2026-10-29-100ms-uc09-001/manifest.json",
+    "structural_review": "docs/03-audit/UC-09/structural-review.json",
+    "comparison": "docs/03-audit/UC-09/visual-comparison.json",
+    "required_frames": 328,
+    "captured_frames": 328,
+    "threshold": 0.9,
+    "minimum": 0.9056999080030013,
+    "mean": 0.9706940843013072,
+    "failed_frames": []
+  },
+  "functional_tests_created_or_run": false,
+  "source_evidence_resolution": {
+    "first_pass_source_manifest": "docs/02-construction/implementation/UC-09/runs/100ms-uc09-20261029-01-r1/first-pass-source.json",
+    "first_pass_generated_file_archive": "docs/02-construction/implementation/UC-09/runs/100ms-uc09-20261029-01-r1/first-pass",
+    "baseline_manifest": "docs/02-construction/implementation/UC-09/runs/100ms-uc09-20261029-01-r1/baseline.json",
+    "rule": "Resolve frozen first-pass locators against their declared revision/archive. Unmodified shared source has identical per-file hashes in baseline and final manifests. Current evidence uses final-source manifest."
+  }
+}
