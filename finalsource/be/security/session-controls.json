@@ -62,5 +62,39 @@
     "start": "First confirmed advisory affecting the resolved component version",
     "action": "Inventory pinned resolved dependencies, assess exposure, update/rebuild within severity deadline; researcher tracks advisory dates. Lockfile alone does not prove maintenance history.",
     "shared_policy": "deployment/security-decisions.json: same strict deadlines; no competing UC-specific exception."
+  },
+  "departure_controls": {
+    "scope": "UC-17 single-process research runtime",
+    "fresh_actor": "JOINED non-HOST resolved from signed principal/session",
+    "command_budget": {
+      "window_seconds": 60,
+      "per_principal_session": 60,
+      "global": 600,
+      "maximum_process_buckets": 10000,
+      "exhausted_status": 503
+    },
+    "transaction": "SERIALIZABLE, locked session, atomic LEFT/departure/cascades/journal, immutable 24h replay before fresh membership",
+    "cleanup": {
+      "durable_input": "STOPPED SCREEN shares whose owner is LEFT",
+      "batch_size": 20,
+      "interval_seconds": 10,
+      "single_flight": true,
+      "provider_request_timeout_seconds": 3,
+      "maximum_completed_cache_entries": 10000,
+      "completed_cache_ttl_seconds": 3600,
+      "failure_policy": "Bounded batch abort on provider failure; continue from cursor next interval; journal replay never reexecutes mutation or cleanup.",
+      "isolation": "Only authenticated exact-share path; never stop an entire session."
+    },
+    "client": "Disable duplicate confirmation; preserve uncertain key/version; unmount joined resource owners only after committed success; cancel/failure retains joined state",
+    "events": [
+      "departure_scope_rejected",
+      "departure_budget_rejected",
+      "departure_replayed",
+      "departure_committed",
+      "departure_rejected",
+      "departure_cleanup_rejected",
+      "departure_cleanup_completed",
+      "departure_cleanup_unavailable"
+    ]
   }
 }

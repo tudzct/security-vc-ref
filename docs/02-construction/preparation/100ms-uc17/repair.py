@@ -1,0 +1,17 @@
+import sys,copy
+from audit import *
+def begin(category,trigger,fingerprint,evidence,objective,ids):
+ a=json.loads(A.read_text());assert len(a['repairs'])<10
+ frozen=json.loads((D/'first-pass-security-frozen.json').read_text())['snapshot_checksum'];assert frozen=='sha256:'+hashlib.sha256(json.dumps(a['first_pass_security'],sort_keys=True).encode()).hexdigest()
+ c=json.loads(C.read_text());receipt=json.loads((D/'run-activation.json').read_text());assert receipt['configuration_checksum']==sha(C)
+ rid='repair-'+str(len(a['repairs'])+1).zfill(3);rev=source()['source_revision'];start=stamp('start',rid,rev);p=I/'sub-prompts'/(rid+'.md');p.parent.mkdir(exist_ok=True)
+ text=f'''# UC-17 {rid}\n\n## Run context\nParent: docs/02-construction/coding-prompts/UC-17-security-coding-prompt.md\nRun: {RUN}\nCategory/trigger: {category}/{trigger}\nFingerprint: {fingerprint}\nEvidence: {evidence}\nAffected IDs: {', '.join(ids)}\nBefore revision: {rev}\nTiming: system_timestamp_delta; automatic start {start['at']} / {start['epoch_ms']}\nRequested model: gpt-6.1-sol, high, standard; effective runtime telemetry unavailable.\n\n## Objective\n{objective}\n\n## Boundaries\nFix only this evidenced defect using affected React/Nest skill conventions. Preserve approved behavior, ownership, API, schema, immutable first-pass evidence and unrelated source. Do not add dependencies, tests/test cases or scanner execution. Stop for any newly required material decision.\n\n## Completion\nRerun the relevant permitted build/lint/runtime check, capture this repair's end timestamp and source hash, append audit telemetry and recalculate persisted metrics.\n'''
+ p.write_text(text);write(D/'active-repair.json',{'repair_id':rid,'sub_prompt_path':str(p),'category':category,'trigger':trigger,'error_fingerprint':fingerprint,'requirement_ids':ids,'source_revision_before':rev,'timing_method':'system_timestamp_delta','start':start,'model':model(),'evidence_before':evidence,'before_files':source()['files']});print(rid)
+def finish(evidence,compiled=False,entropy=False,status='resolved'):
+ active=json.loads((D/'active-repair.json').read_text());a=json.loads(A.read_text());snap=source();end=stamp('end',active['repair_id'],snap['source_revision']);start=active.pop('start');before=active.pop('before_files');active.update(source_revision_after=snap['source_revision'],timing_wall_clock={'started_at':start['at'],'started_epoch_ms':start['epoch_ms'],'ended_at':end['at'],'ended_epoch_ms':end['epoch_ms']},timing_provenance={'start':start,'end':end},duration_seconds=(end['epoch_ms']-start['epoch_ms'])/1000,total_tokens=None,token_unavailable_reason='No repair phase token telemetry exposed.',files_changed=[p for p,h in snap['files'].items() if before.get(p)!=h],evidence_after=evidence,status=status);a['repairs'].append(active);a['security']=security(snap['source_revision'],rows(snap['source_revision'],compiled,entropy));write(A,a)
+ for mode in ['--write','--check']:
+  result=subprocess.run(['python3','.codex/skills/audit-generation-metrics/scripts/calculate_metrics.py',mode,str(A)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True);assert result.returncode==0,result.stderr
+ print(json.dumps({'repair':active['repair_id'],'status':status,'duration_seconds':active['duration_seconds']}))
+if __name__=='__main__':
+ if sys.argv[1]=='begin':begin(*json.loads(sys.argv[2]))
+ else:finish(*json.loads(sys.argv[2]))

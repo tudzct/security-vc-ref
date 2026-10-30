@@ -1,0 +1,196 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-17",
+  "status": "Approved",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-17-leave-a-session.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-17-security-coding-prompt.md",
+  "created_at": "2026-10-31T01:16:55.150222+07:00",
+  "evidence": {
+    "uc_rules": [
+      "BR-LEAVE-SESSION-01",
+      "BR-LEAVE-SESSION-02",
+      "BR-LEAVE-SESSION-03",
+      "BR-LEAVE-SESSION-04",
+      "BR-LEAVE-SESSION-05",
+      "BR-LEAVE-SESSION-06",
+      "BR-LEAVE-SESSION-07",
+      "BR-LEAVE-SESSION-08",
+      "BR-LEAVE-SESSION-09",
+      "BR-LEAVE-SESSION-10"
+    ],
+    "api_id": "API-SESSION-DEPARTURE",
+    "source_schema": "resource/project-specs/100ms-video-conferencing-and-live-streaming/schema.dbml",
+    "source_schema_checksum": "sha256:25fcb69cd3063db0e0117d41e7678c6ee02164a51e743892d0db816c4b960601",
+    "inspected_entities": [
+      "finalsource/be/src/modules/sessions/session.entities.ts"
+    ],
+    "inspected_migrations": [
+      "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+    ],
+    "existing_approval": "docs/02-construction/implementation/UC-02/schema.json",
+    "existing_approval_checksum": "sha256:8d7a04e32d593ae677327aa00d09d2a39c9523afd8198fea28e784cb693748b6",
+    "finding": "UC-02 explicitly excluded departures; no current departure entity or table migration exists."
+  },
+  "contract": {
+    "engine": "MySQL 8.4 InnoDB; synchronize=false",
+    "scope": {
+      "create": [
+        "departures"
+      ],
+      "reuse_write": [
+        "participants",
+        "content_shares",
+        "stage_requests",
+        "sessions (version only)",
+        "mutation_responses",
+        "idempotency_records"
+      ],
+      "read": [
+        "principals"
+      ],
+      "excluded": [
+        "UC-18 END implementation",
+        "recording/live-stream/session status changes",
+        "new retention or deletion behavior"
+      ]
+    },
+    "tables": [
+      {
+        "entity": "Departures",
+        "table": "departures",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; explicitly supplied by service",
+            "primary_key": true,
+            "source_rationale": "Frozen schema.dbml departures and UC-17 created identity"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; explicitly supplied by service",
+            "primary_key": false,
+            "source_rationale": "Frozen schema.dbml departures and UC-17 created identity"
+          },
+          {
+            "property": "participantId",
+            "column": "participant_id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; explicitly supplied by service",
+            "primary_key": false,
+            "source_rationale": "Frozen schema.dbml departures and UC-17 created identity"
+          },
+          {
+            "property": "kind",
+            "column": "kind",
+            "mysql_type": "ENUM('LEAVE','END')",
+            "nullable": false,
+            "default": "none; explicitly supplied by service",
+            "primary_key": false,
+            "source_rationale": "Frozen schema.dbml departures and UC-17 created identity"
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by service",
+            "primary_key": false,
+            "source_rationale": "Frozen schema.dbml departures and UC-17 created identity"
+          }
+        ],
+        "constraints": [
+          {
+            "name": "pk_departures",
+            "kind": "PRIMARY KEY",
+            "columns": [
+              "id"
+            ]
+          },
+          {
+            "name": "fk_departures_sessions",
+            "kind": "FOREIGN KEY",
+            "columns": [
+              "session_id"
+            ],
+            "references": "sessions(id)",
+            "on_delete": "RESTRICT",
+            "on_update": "RESTRICT"
+          },
+          {
+            "name": "fk_departures_participants",
+            "kind": "FOREIGN KEY",
+            "columns": [
+              "session_id",
+              "participant_id"
+            ],
+            "references": "participants(session_id,id)",
+            "on_delete": "RESTRICT",
+            "on_update": "RESTRICT"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_departures_session_id_participant_id_created_at",
+            "columns": [
+              "session_id",
+              "participant_id",
+              "created_at"
+            ],
+            "unique": false
+          }
+        ]
+      }
+    ],
+    "relationships": "One session and one same-session participant per departure; server resolves owner from authenticated principal. Existing participant LEFT state and exact journal replay prevent duplicate fresh leave. No cascading deletes.",
+    "exposure": {
+      "allowlisted_response": [
+        "departureId",
+        "sessionId",
+        "participantId",
+        "kind",
+        "createdAt"
+      ],
+      "sensitive_fields": "No credentials, raw tokens or sensitive payloads in departures; retain existing hidden principal/journal field protection.",
+      "retention": "No new deletion/retention policy; do not expire departure rows with 24-hour idempotency journal.",
+      "logging": "Bounded outcome metadata only; no bearer/header/body logging."
+    },
+    "migration": {
+      "forward": [
+        "Create departures with listed columns, constraints and index only."
+      ],
+      "rollback": [
+        "Drop departures only on explicit rollback authorization; loses departure history."
+      ],
+      "data_loss_on_forward": false,
+      "existing_table_changes": false,
+      "deployment": "Apply through existing TypeORM Docker migration path before runtime; metadata locks may wait on referenced tables; no backfill.",
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-17-01",
+      "proposal": "Use CHAR(36) ASCII binary UUIDs and DATETIME(3) UTC to match existing approved physical schema."
+    },
+    {
+      "id": "SCHEMA-17-02",
+      "proposal": "Preserve source enum LEAVE/END in storage; UC-17 public dispatch supports LEAVE only, no END behavior."
+    },
+    {
+      "id": "SCHEMA-17-03",
+      "proposal": "RESTRICT parent deletion/update, explicit nonunique source index; no new cascade or retention policy."
+    }
+  ],
+  "approval_required": true,
+  "approval": {
+    "source": "Researcher reply approve to concrete UC-17 prompt and departures schema proposal.",
+    "approved_at": "2026-10-31T01:21:02.431023+07:00"
+  }
+}

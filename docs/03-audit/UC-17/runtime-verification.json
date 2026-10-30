@@ -1,0 +1,74 @@
+{
+  "artifact_type": "docker-runtime-verification",
+  "uc_id": "UC-17",
+  "run_id": "100ms-uc17-20261031-01-r1",
+  "status": "pass",
+  "observed_at": "2026-10-31T01:47:46.015327+07:00",
+  "source_revision": "sha256:3ebd2f99d5b0cdd5383167d881faebb18d6b073602d1be8bac4e9034ddb7727a",
+  "containers": [
+    {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:e06f96d69ca31a76e49c4e5c8cc69949b478cdb41934c2284778f8d20a1f3fa5",
+      "created_at": "2026-10-30T18:29:58.508545631Z",
+      "service": "backend"
+    },
+    {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7",
+      "created_at": "2026-10-29T05:53:13.829931634Z",
+      "service": "database"
+    },
+    {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:7d1ef074f9cad6d4995dade2ac4b7e727331b4d7c5ad7df6abf48784ad2b2f56",
+      "created_at": "2026-10-30T18:42:32.685456258Z",
+      "service": "frontend"
+    },
+    {
+      "state": "running",
+      "health": "not-configured",
+      "image_id": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c",
+      "created_at": "2026-10-30T16:02:27.001999926Z",
+      "service": "media-provider"
+    },
+    {
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:7e6e2fb39cd659e33b1c34bf01299d3c2a89d78040007dd0be0673610eef1913",
+      "created_at": "2026-10-30T16:11:05.868294972Z",
+      "service": "provider-adapter"
+    }
+  ],
+  "images": {
+    "backend": {
+      "image_id": "sha256:e06f96d69ca31a76e49c4e5c8cc69949b478cdb41934c2284778f8d20a1f3fa5",
+      "created_at": "2026-10-30T18:28:53.074834337Z"
+    },
+    "frontend": {
+      "image_id": "sha256:7d1ef074f9cad6d4995dade2ac4b7e727331b4d7c5ad7df6abf48784ad2b2f56",
+      "created_at": "2026-10-30T18:42:16.483016625Z"
+    }
+  },
+  "reachability": {
+    "/": 200,
+    "/api/health": 200
+  },
+  "healthchecks": "All four configured healthchecks pass. Media-provider has no configured healthcheck; its actual encoded-media path was exercised in browser-flow.json and live-flow.json.",
+  "schema_observation": "docs/03-audit/UC-17/schema-runtime.json",
+  "build_evidence": "docs/03-audit/UC-17/build-current.json",
+  "source_component_builds": {
+    "backend": "Current backend files unchanged since repaired backend build; running image matches current built tag.",
+    "frontend": "Final source rebuilt after repair-005; current running image matches final built tag."
+  },
+  "runtime_evidence": [
+    "docs/03-audit/UC-17/api-flow.json",
+    "docs/03-audit/UC-17/browser-flow.json",
+    "docs/03-audit/UC-17/live-flow.json",
+    "docs/03-audit/UC-17/mobile-flow.json",
+    "docs/03-audit/UC-17/preview-flow.json"
+  ],
+  "functional_tests_created_or_run": false
+}

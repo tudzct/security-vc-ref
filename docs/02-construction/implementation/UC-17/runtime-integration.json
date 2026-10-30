@@ -1,0 +1,42 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-17",
+  "status": "FeasibleForImplementationPendingSchemaApproval",
+  "recorded_at": "2026-10-31T01:16:55.154136+07:00",
+  "source_inspected": [
+    "finalsource/compose.yaml",
+    "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+    "finalsource/be/src/modules/sessions/sessions.service.ts",
+    "finalsource/be/src/modules/content/content.service.ts",
+    "finalsource/be/src/modules/content/content-source.service.ts",
+    "finalsource/be/src/modules/streams/media-auth.controller.ts",
+    "finalsource/be/src/modules/streams/provider-observer.ts",
+    "finalsource/provider/server.mjs",
+    "finalsource/fe/src/services/deviceMedia.ts",
+    "finalsource/fe/src/services/backgroundMedia.ts",
+    "finalsource/fe/src/services/contentMedia.ts",
+    "finalsource/fe/src/services/broadcastMedia.ts"
+  ],
+  "existing_boundaries": [
+    "Guest/registered signed session JWT and research-local provisioning already exist.",
+    "Current provider has authenticated signed stop-share path and live membership checks for new media reads/publishes.",
+    "Client media services expose disposal/stop primitives; no paid/hosted provider needed."
+  ],
+  "implementation_choices": [
+    "Serialize fresh departure against current session row; commit participant, owned share and pending request transitions, departure, session revision and immutable response journal atomically. Replay precedes fresh JOINED/expected-version checks.",
+    "Keep session and stream status unchanged; HOST cannot leave; stage participant is demoted. No newly functional END path.",
+    "After confirmed success, cancel local polling and pending work, stop device/background/share tracks and close owned peer connections; stale completions cannot restore joined UI. Cancel/failure retains joined interface.",
+    "Use persisted STOPPED screen-share rows to reconcile exact signed stop-share requests after commit and on restart, without a new job table or stopping unrelated session paths. Authenticate provider replies and recheck share/session/version before side effects.",
+    "Treat provider calls as nontransactional: never retry a whole DB mutation because of an after-commit cleanup failure. Preserve exact committed HTTP response and bounded cleanup retries. Runtime evidence must show real share termination and other participants still connected."
+  ],
+  "runtime_observations": {
+    "daemon": "available; previously observed ServerVersion 29.8.1",
+    "compose": "available; previously observed Docker Compose v5.5.1",
+    "containers": "5 application containers running; 4 have healthy checks, media-provider no healthcheck",
+    "available_disk_kib": 5786772,
+    "capacity_note": "About 5.5 GiB available on current volume; rebuild capacity must be checked at run activation. No unrelated cleanup authorized or performed."
+  },
+  "new_database_schema_required": true,
+  "new_hosted_provider_required": false,
+  "evidence_limit": "Feasibility/source review only; no UC-17 source, migration execution, media cleanup or runtime success claimed."
+}

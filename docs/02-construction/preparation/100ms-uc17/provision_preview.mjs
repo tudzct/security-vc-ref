@@ -1,0 +1,9 @@
+// Private research-local invitation for an unjoined principal; no credential is printed.
+import { createRequire } from 'node:module'; import { readFileSync, writeFileSync } from 'node:fs'; import { randomUUID, createHmac } from 'node:crypto';
+const require = createRequire('/app/package.json'), mysql = require('mysql2/promise'), { host } = JSON.parse(readFileSync('/tmp/uc08-video_conference-contexts.json'));
+const db = await mysql.createConnection({ host: 'database', user: process.env.DB_USERNAME, password: process.env.DB_PASSWORD, database: process.env.DB_DATABASE, ssl: { ca: readFileSync('/run/tls/ca.crt'), rejectUnauthorized: true }, timezone: 'Z' });
+const pid = randomUUID(); await db.execute('INSERT INTO principals(id,user_id,created_at) VALUES (?,NULL,?)', [pid, new Date()]); await db.end();
+const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url'), payload = Buffer.from(JSON.stringify({ sub: pid, sessionId: host.sessionId, exp: Math.floor(Date.now()/1000)+3600 })).toString('base64url');
+const access = { sessionId: host.sessionId, accessToken: header + '.' + payload + '.' + createHmac('sha256', process.env.JWT_SECRET).update(header+'.'+payload).digest('base64url') };
+const html = `<!doctype html><html><head><meta name="referrer" content="no-referrer"><title>Local preview invitation</title></head><body><button id="open">Open preview</button><script>const provided=${JSON.stringify(access)};document.getElementById('open').onclick=()=>{const child=window.open('/preview?role=VIEWER','_blank');let n=0;const t=setInterval(()=>{if(child.closed||++n>40){clearInterval(t);return}child.postMessage({type:'100ms-local-access',access:provided},location.origin)},250)};</script></body></html>`;
+writeFileSync('/local-out/uc17-preview.html', html, { mode: 0o640 });
