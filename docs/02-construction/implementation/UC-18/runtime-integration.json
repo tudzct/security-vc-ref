@@ -1,0 +1,61 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-18",
+  "status": "FeasibleForImplementation",
+  "recorded_at": "2026-10-31T02:01:03.706076+07:00",
+  "source_inspected": [
+    "finalsource/compose.yaml",
+    "finalsource/be/src/modules/sessions/departure.service.ts",
+    "finalsource/be/src/modules/sessions/departure-cleanup.service.ts",
+    "finalsource/be/src/modules/sessions/sessions.service.ts",
+    "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+    "finalsource/be/src/modules/sessions/recording-worker.ts",
+    "finalsource/be/src/modules/streams/provider-observer.ts",
+    "finalsource/provider/server.mjs",
+    "finalsource/provider/recording.mjs"
+  ],
+  "implementation_choices": [
+    "Extend existing departure command dispatch: END requires server-resolved JOINED HOST, non-ended same session and matching expectedVersion. Preserve LEAVE.",
+    "Use session-row serialized transaction and exact-intent 24-hour journal replay before fresh membership/version checks. Commit all UC-18 terminal transitions and response atomically, session revision once.",
+    "Reuse existing authenticated state read for own LEFT participant in ENDED session. All connected clients consume real read-state and then dispose tracks/peer connections/polling; generic errors never imply session ended.",
+    "After commit, reconcile persisted ENDED sessions through existing signed provider stop operation, extended as needed to close all exact session media paths including recording, with immutable identity recheck and bounded retry/restart reconciliation. Recording state reconciliation must disable provider recording after STOPPED even though its STARTING/RECORDING worker selection no longer includes it.",
+    "Keep external cleanup outside DB transaction; record unavailable physical cleanup honestly and retry from persisted terminal state. Do not reverse or duplicate committed mutation on provider failure.",
+    "Reuse research-local signed session provisioning and existing TLS CA/certificates; no hosted vendor, paid account, OS trust-store changes or certificate-verification bypass."
+  ],
+  "runtime_observations": {
+    "docker": "29.8.1",
+    "compose": "Docker Compose version v5.5.1",
+    "services": [
+      {
+        "service": "backend",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "database",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "frontend",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "media-provider",
+        "state": "running",
+        "health": ""
+      },
+      {
+        "service": "provider-adapter",
+        "state": "running",
+        "health": "healthy"
+      }
+    ],
+    "available_disk_bytes": 3499421696,
+    "observed_at": "2026-10-31T02:01:03.706076+07:00"
+  },
+  "new_database_schema_required": false,
+  "new_hosted_provider_required": false,
+  "evidence_limit": "Read-only feasibility evidence; UC-18 generation, runtime success, real media cleanup and security outcomes remain pending."
+}

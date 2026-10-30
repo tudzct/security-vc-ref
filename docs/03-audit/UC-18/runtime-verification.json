@@ -1,0 +1,78 @@
+{
+  "artifact_type": "docker-runtime-verification",
+  "uc_id": "UC-18",
+  "run_id": "100ms-uc18-20261031-01-r1",
+  "status": "pass",
+  "observed_at": "2026-10-31T02:19:56.366914+07:00",
+  "source_revision": "sha256:183c74e5f8e19b29bbaba3001b94a2d216ecfa5c860bf786ece83391e079a624",
+  "containers": [
+    {
+      "service": "backend",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:a65832905fbaf8274e14bff2c1484b7b19160956dcb47398853cf2c22ac4d05c",
+      "created_at": "2026-10-30T19:12:45.623627055Z"
+    },
+    {
+      "service": "database",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7",
+      "created_at": "2026-10-29T05:53:13.829931634Z"
+    },
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:0a79865d70bf223f4a5438d86c0608178ee744e7ce3569ed72e07ca4e4f0815a",
+      "created_at": "2026-10-30T19:12:46.03383325Z"
+    },
+    {
+      "service": "media-provider",
+      "state": "running",
+      "health": "not-configured",
+      "image_id": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c",
+      "created_at": "2026-10-30T16:02:27.001999926Z"
+    },
+    {
+      "service": "provider-adapter",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:032a3ca3ede31b716c8f359017abc5c07e8331d655303c667c9ebb66b88fc97f",
+      "created_at": "2026-10-30T19:12:45.57785443Z"
+    }
+  ],
+  "images": {
+    "backend": {
+      "image_id": "sha256:a65832905fbaf8274e14bff2c1484b7b19160956dcb47398853cf2c22ac4d05c",
+      "created_at": "2026-10-30T19:12:44.718088555Z"
+    },
+    "frontend": {
+      "image_id": "sha256:0a79865d70bf223f4a5438d86c0608178ee744e7ce3569ed72e07ca4e4f0815a",
+      "created_at": "2026-10-30T19:10:08.545649177Z"
+    },
+    "provider-adapter": {
+      "image_id": "sha256:032a3ca3ede31b716c8f359017abc5c07e8331d655303c667c9ebb66b88fc97f",
+      "created_at": "2026-10-30T19:09:06.740038093Z"
+    }
+  },
+  "reachability": {
+    "/": 200,
+    "/api/health": 200
+  },
+  "healthchecks": "All four configured healthchecks pass; media-provider has no configured check, its actual media was received then terminated.",
+  "build_evidence": "docs/03-audit/UC-18/build-current.json",
+  "runtime_evidence": [
+    "docs/03-audit/UC-18/api-flow.json",
+    "docs/03-audit/UC-18/browser-flow.json",
+    "docs/03-audit/UC-18/mobile-flow.json",
+    "docs/03-audit/UC-18/live-flow.json",
+    "docs/03-audit/UC-18/media-observation.json"
+  ],
+  "functional_tests_created_or_run": false,
+  "limitations": [
+    "Only UI failure branch uses explicit injected503; media and committed success are real.",
+    "Externally provisioned tab publisher stays open during private provider connection-absence verification.",
+    "Native recording and share tracks/peers are disposed by application unmount."
+  ]
+}

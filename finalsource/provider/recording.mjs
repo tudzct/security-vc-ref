@@ -27,11 +27,11 @@ async function reconcileOne(sid,rid){
  const bytes=segmentBytes(rid,sid);
  return {status:enabled?(bytes>64?'RECORDING':'STARTING'):'STOPPED',bytes,version:after.version};
 }
-export async function reconcileRecordings(){
+export async function reconcileRecordings(sessionId){
  const dirs=readdirSync('/recordings').filter(x=>uuid.test(x)).slice(0,10000);
  for(const rid of dirs){
   let b;try{b=JSON.parse(readFileSync(folder(rid)+'/binding.json','utf8'));}catch{continue;}
-  if(!uuid.test(b.sessionId)||b.resourceId!==rid||pending.has(rid))continue;
+  if(!uuid.test(b.sessionId)||b.resourceId!==rid||(sessionId&&b.sessionId!==sessionId)||pending.has(rid))continue;
   pending.set(rid,true);try{await reconcileOne(b.sessionId,rid);}catch{console.warn(JSON.stringify({event:'recording_provider_reconcile',outcome:'unavailable'}));}finally{pending.delete(rid);}
  }
 }

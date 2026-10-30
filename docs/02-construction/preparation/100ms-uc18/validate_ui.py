@@ -1,0 +1,5 @@
+import json,pathlib
+I=pathlib.Path('docs/02-construction/implementation/UC-18');B=pathlib.Path('docs/03-audit/UC-18');expected=json.loads((I/'ui-node-checklist.json').read_text())['snapshots'];actual={r['node_id']:r for r in json.loads((B/'ui-dom.json').read_text())['results']};rows=[]
+for row in expected:
+ observed=actual[row['node_id']];ids=set(row['expected_visible_node_ids']);present=ids&set(observed['nodeIds']);rows.append({'node_id':row['node_id'],'expected':len(ids),'present':len(present),'missing':sorted(ids-present),'missing_images':len(observed['missingImages'])})
+total=sum(r['expected'] for r in rows);present=sum(r['present'] for r in rows);result={'uc_id':'UC-18','required_snapshots':len(rows),'expected_visible_nodes':total,'present_visible_nodes':present,'coverage_percent':100*present/total,'status':'pass' if all(not r['missing'] and not r['missing_images'] for r in rows) else 'repair_required','results':rows};(B/'ui-structural.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='results'}))

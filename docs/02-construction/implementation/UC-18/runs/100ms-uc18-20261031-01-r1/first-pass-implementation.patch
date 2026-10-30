@@ -1,0 +1,524 @@
+--- a/finalsource/be/security/session-controls.json
++++ b/finalsource/be/security/session-controls.json
+@@ -96,5 +96,12 @@
+       "departure_cleanup_completed",
+       "departure_cleanup_unavailable"
+     ]
++  },
++  "uc18_end_controls": {
++    "dispatch": "END requires JOINED HOST and exact expectedVersion; shared scoped journal precedes fresh conditions. LEAVE unchanged.",
++    "atomicity": "Session/participants/streams/shares/requests/recordings/departure/immutable response and receipt commit together under session lock.",
++    "limits": "Inherited departure budgets 60/principal-session and 600 global per minute, 10000 buckets; 2048-byte key; three deadlock attempts; cleanup ten ended sessions per batch, 3s signed provider timeout, complete bounded provider pagination.",
++    "cleanup": "Durable ENDED rows are revisited after restart; signed authoritative exact-session stop includes recording paths; provider recording reconciler disables terminal recording configurations. External failure never reverses committed END.",
++    "logging": "Fixed event/reason/outcome metadata; no credentials or request payload."
+   }
+ }
+--- a/finalsource/be/src/modules/sessions/departure-cleanup.service.ts
++++ b/finalsource/be/src/modules/sessions/departure-cleanup.service.ts
+@@ -1,7 +1,7 @@
+ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+ import { randomUUID } from 'node:crypto';
+ import { DataSource } from 'typeorm';
+-import { ContentShares, Participants } from './session.entities';
++import { ContentShares, Participants, Sessions } from './session.entities';
+ import { integer, internalQuery, str } from './session-data';
+ import { ProviderObserver } from '../streams/provider-observer';
+ /** Persisted STOPPED shares are the restart-safe work list; never stop a whole session. */
+@@ -11,6 +11,7 @@
+   private busy = false;
+   private stopped = false;
+   private cursor = '';
++  private sessionCursor = '';
+   private readonly completed = new Map<string, number>();
+   private readonly timer = setInterval(() => { void this.reconcile(); }, 10_000);
+   constructor(private readonly db: DataSource, private readonly provider: ProviderObserver) { this.timer.unref(); }
+@@ -20,6 +21,18 @@
+     this.busy = true;
+     try {
+       for (const [key, until] of this.completed) if (until < Date.now()) this.completed.delete(key);
++      // ENDED rows are a durable restart work list. No completion flag is needed:
++      // periodically revisit terminal sessions to catch late admitted connections.
++      const ended = await internalQuery(this.db.manager, Sessions).where('r.status = :status AND r.id > :cursor', { status: 'ENDED', cursor: this.sessionCursor }).orderBy('r.id', 'ASC').take(10).getMany();
++      if (!ended.length) this.sessionCursor = '';
++      for (const session of ended) {
++        this.sessionCursor = str(session, 'id');
++        if (this.stopped) break;
++        try {
++          const ok = await this.provider.stop(randomUUID(), str(session, 'id'), str(session, 'id'), integer(session, 'version'), undefined, true);
++          this.logger.log({ event: ok ? 'session_end_media_terminated' : 'session_end_cleanup_pending' });
++        } catch { this.logger.warn({ event: 'session_end_cleanup_unavailable', retry: 'next_bounded_batch' }); }
++      }
+       const rows = await internalQuery(this.db.manager, ContentShares)
+         .innerJoin(Participants.options.name, 'p', 'p.id = r.ownerParticipantId AND p.sessionId = r.sessionId AND p.status = :left', { left: 'LEFT' })
+         .where('r.status = :status AND r.kind = :kind AND r.id > :cursor', { status: 'STOPPED', kind: 'SCREEN', cursor: this.cursor })
+--- a/finalsource/be/src/modules/sessions/departure.controller.ts
++++ b/finalsource/be/src/modules/sessions/departure.controller.ts
+@@ -8,7 +8,7 @@
+ @Controller('v1/sessions/:sessionId/departure-commands')
+ export class DepartureController {
+   constructor(private readonly departure: DepartureService) {}
+-  @Post() @HttpCode(200) @ApiOperation({ summary: 'Leave a session without ending it for others' })
++  @Post() @HttpCode(200) @ApiOperation({ summary: 'Leave a session or end it for everyone as HOST' })
+   @ApiHeader({ name: 'Idempotency-Key', required: true })
+   @ApiResponse({ status: 200, description: 'Departure, session and LEFT participant in the success envelope' })
+   @ApiResponse({ status: 400, description: 'Invalid request' }) @ApiResponse({ status: 401, description: 'Authentication rejected' })
+--- a/finalsource/be/src/modules/sessions/departure.service.ts
++++ b/finalsource/be/src/modules/sessions/departure.service.ts
+@@ -3,7 +3,7 @@
+ import { DataSource, QueryFailedError } from 'typeorm';
+ import { CommittedResponse } from '../../interceptors/response.interceptor';
+ import { bool, date, integer, internalQuery, publicRow, safeMessage, str, uuidPattern, type DbRow } from './session-data';
+-import { ContentShares, IdempotencyRecords, MutationResponses, Participants, Principals, Sessions, StageRequests } from './session.entities';
++import { ContentShares, IdempotencyRecords, MutationResponses, Participants, Principals, Sessions, StageRequests, LiveStreams, Recordings } from './session.entities';
+ import { Departures } from './departure.entity';
+ import type { DepartureCommandDto } from './departure.dto';
+ import type { SessionIdentity } from './session-auth.guard';
+@@ -49,22 +49,33 @@
+             return { response: new CommittedResponse(200, envelope(saved.responseBody)), fresh: false };
+           }
+           const participant = await internalQuery(manager, Participants).where('r.sessionId = :sid AND r.principalId = :pid AND r.status = :status', { sid: id, pid: identity.principalId, status: 'JOINED' }).getOne();
+-          if (!participant || str(participant, 'role') === 'HOST') throw new ForbiddenException(safeMessage);
+-          if (body.kind !== 'LEAVE' || str(session, 'status') === 'ENDED' || body.expectedVersion < 1 || body.expectedVersion > 2_147_483_647) throw new UnprocessableEntityException(safeMessage);
++          if (!participant || (body.kind === 'END' ? str(participant, 'role') !== 'HOST' : str(participant, 'role') === 'HOST')) throw new ForbiddenException(safeMessage);
++          if (!['LEAVE', 'END'].includes(body.kind) || str(session, 'status') === 'ENDED' || body.expectedVersion < 1 || body.expectedVersion > 2_147_483_647) throw new UnprocessableEntityException(safeMessage);
+           if (integer(session, 'version') !== body.expectedVersion) throw new ConflictException(safeMessage);
+           const pid = str(participant, 'id'), revision = next(integer(session, 'version'));
+-          const patch: DbRow = { status: 'LEFT', leftAt: now, microphoneEnabled: false, cameraEnabled: false, version: next(integer(participant, 'version')), ...(str(participant, 'role') === 'STAGE_PARTICIPANT' ? { role: 'VIEWER' } : {}) };
+-          await manager.getRepository(Participants).update({ id: pid, sessionId: id }, patch);
+-          const shares = await internalQuery(manager, ContentShares).where('r.sessionId = :sid AND r.ownerParticipantId = :pid AND r.status = :status', { sid: id, pid, status: 'ACTIVE' }).getMany();
+-          for (const share of shares) await manager.getRepository(ContentShares).update({ id: str(share, 'id'), sessionId: id }, { status: 'STOPPED', stoppedAt: now, version: next(integer(share, 'version')) });
+-          const requests = await internalQuery(manager, StageRequests).where('r.sessionId = :sid AND r.participantId = :pid AND r.status = :status', { sid: id, pid, status: 'PENDING' }).getMany();
+-          for (const request of requests) await manager.getRepository(StageRequests).update({ id: str(request, 'id'), sessionId: id }, { status: 'CANCELLED', decidedAt: now, version: next(integer(request, 'version')) });
+-          const departure: DbRow = { id: randomUUID(), sessionId: id, participantId: pid, kind: 'LEAVE', createdAt: now };
++          const ending = body.kind === 'END';
++          const patch: DbRow = { status: 'LEFT', leftAt: now, microphoneEnabled: false, cameraEnabled: false, version: next(integer(participant, 'version')), ...(!ending && str(participant, 'role') === 'STAGE_PARTICIPANT' ? { role: 'VIEWER' } : {}) };
++          const members = ending ? await internalQuery(manager, Participants).where('r.sessionId = :sid AND r.status = :status', { sid: id, status: 'JOINED' }).getMany() : [participant];
++          for (const member of members) await manager.getRepository(Participants).update({ id: str(member, 'id'), sessionId: id }, { status: 'LEFT', leftAt: now, microphoneEnabled: false, cameraEnabled: false, version: next(integer(member, 'version')), ...(!ending && str(member, 'role') === 'STAGE_PARTICIPANT' ? { role: 'VIEWER' } : {}) });
++          const sharesQuery = internalQuery(manager, ContentShares).where('r.sessionId = :sid AND r.status = :status', { sid: id, status: 'ACTIVE' });
++          if (!ending) sharesQuery.andWhere('r.ownerParticipantId = :pid', { pid });
++          for (const share of await sharesQuery.getMany()) await manager.getRepository(ContentShares).update({ id: str(share, 'id'), sessionId: id }, { status: 'STOPPED', stoppedAt: now, version: next(integer(share, 'version')) });
++          const requestsQuery = internalQuery(manager, StageRequests).where('r.sessionId = :sid AND r.status = :status', { sid: id, status: 'PENDING' });
++          if (!ending) requestsQuery.andWhere('r.participantId = :pid', { pid });
++          for (const request of await requestsQuery.getMany()) await manager.getRepository(StageRequests).update({ id: str(request, 'id'), sessionId: id }, { status: 'CANCELLED', decidedAt: now, version: next(integer(request, 'version')) });
++          if (ending) {
++            const streams = await internalQuery(manager, LiveStreams).where('r.sessionId = :sid AND r.status <> :status', { sid: id, status: 'ENDED' }).getMany();
++            for (const stream of streams) await manager.getRepository(LiveStreams).update({ id: str(stream, 'id'), sessionId: id }, { status: 'ENDED', endedAt: now, version: next(integer(stream, 'version')) });
++            const recordings = await internalQuery(manager, Recordings).where('r.sessionId = :sid AND r.status IN (:...statuses)', { sid: id, statuses: ['STARTING', 'RECORDING'] }).getMany();
++            for (const recording of recordings) await manager.getRepository(Recordings).update({ id: str(recording, 'id'), sessionId: id }, { status: 'STOPPED', stoppedAt: now, version: next(integer(recording, 'version')) });
++          }
++          const departure: DbRow = { id: randomUUID(), sessionId: id, participantId: pid, kind: body.kind, createdAt: now };
+           await manager.getRepository(Departures).insert(departure);
+-          await manager.getRepository(Sessions).update(id, { version: revision });
++          const sessionPatch: DbRow = { version: revision, ...(ending ? { status: 'ENDED', endedAt: now } : {}) };
++          await manager.getRepository(Sessions).update(id, sessionPatch);
+           const publicParticipant = publicRow({ ...participant, ...patch }, ['sessionId','displayName','role','status','microphoneEnabled','cameraEnabled','version','joinedAt','leftAt'], 'participantId');
+           publicParticipant.microphoneEnabled = bool(patch, 'microphoneEnabled'); publicParticipant.cameraEnabled = bool(patch, 'cameraEnabled');
+-          const data = { departure: publicRow(departure, ['sessionId','participantId','kind','createdAt'], 'departureId'), session: publicRow({ ...session, version: revision }, ['kind','status','version','hostParticipantId','spotlightedParticipantId','endedAt'], 'sessionId'), participant: publicParticipant };
++          const data = { departure: publicRow(departure, ['sessionId','participantId','kind','createdAt'], 'departureId'), session: publicRow({ ...session, ...sessionPatch }, ['kind','status','version','hostParticipantId','spotlightedParticipantId','endedAt'], 'sessionId'), participant: publicParticipant };
+           const responseBody = { success: true as const, message: 'Request completed.', data }, responseId = randomUUID();
+           if (previous) {
+             await manager.getRepository(IdempotencyRecords).delete(str(previous, 'id'));
+--- a/finalsource/be/src/modules/sessions/recording-internal.controller.ts
++++ b/finalsource/be/src/modules/sessions/recording-internal.controller.ts
+@@ -8,6 +8,14 @@
+ export class RecordingInternalController {
+   private readonly logger=new Logger('RecordingInternalSecurity');
+   constructor(private readonly db:DataSource){}
++  @Get('ended/:sessionId')
++  async ended(@Param('sessionId') sid: string, @Headers('authorization') authorization?: string) {
++    const supplied = Buffer.from(authorization ?? ''), wanted = Buffer.from('Bearer ' + readFileSync('/run/keys/provider-control.token', 'utf8').trim());
++    if (supplied.length !== wanted.length || !timingSafeEqual(supplied, wanted) || !uuidPattern.test(sid)) throw new ForbiddenException(safeMessage);
++    const session = await internalQuery(this.db.manager, Sessions).where('r.id = :sid AND r.status = :status', { sid, status: 'ENDED' }).getOne();
++    if (!session) throw new ForbiddenException(safeMessage);
++    return { session: publicRow(session, ['status', 'version'], 'sessionId') };
++  }
+   @Get(':sessionId/:recordingId')
+   async state(@Param('sessionId') sid:string,@Param('recordingId') rid:string,@Headers('authorization') authorization?:string){
+     const supplied=Buffer.from(authorization??''),wanted=Buffer.from('Bearer '+readFileSync('/run/keys/provider-control.token','utf8').trim());
+--- a/finalsource/be/src/modules/streams/provider-observer.ts
++++ b/finalsource/be/src/modules/streams/provider-observer.ts
+@@ -28,12 +28,12 @@
+       || !('inboundBytes' in value) || typeof value.inboundBytes !== 'number' || !Number.isSafeInteger(value.inboundBytes) || value.inboundBytes < 0) throw new Error('Provider schema');
+     return { ...body, available: value.available, inboundBytes: value.inboundBytes, observedAt: value.observedAt };
+   }
+-  async stop(jobId: string, sessionId: string, resourceId: string, expectedVersion: number, sharePath?: string): Promise<boolean> {
++  async stop(jobId: string, sessionId: string, resourceId: string, expectedVersion: number, sharePath?: string, terminal = false): Promise<boolean> {
+     const body: ObservationRequest = { jobId, sessionId, resourceId, expectedVersion, path: sharePath ?? `sessions/${sessionId}`, nonce: randomBytes(32).toString('hex'), at: Date.now() };
+     const bytes = Buffer.from(JSON.stringify(body));
+     const signature = sign(null, bytes, readFileSync('/run/keys/backend-sign.key')).toString('base64');
+     const response = await new Promise<{ bytes: Buffer; signature: string }>((resolve, reject) => {
+-      const req = request('https://provider-adapter:9443/' + (sharePath ? 'stop-share' : 'stop'), { ...approvedTlsOptions, method: 'POST', ca: readFileSync('/run/tls/ca.crt'), timeout: 3000, headers: { 'Content-Type': 'application/json', 'Content-Length': bytes.length, 'X-Signature': signature } }, (res) => {
++      const req = request('https://provider-adapter:9443/' + (terminal ? 'end-session' : sharePath ? 'stop-share' : 'stop'), { ...approvedTlsOptions, method: 'POST', ca: readFileSync('/run/tls/ca.crt'), timeout: 3000, headers: { 'Content-Type': 'application/json', 'Content-Length': bytes.length, 'X-Signature': signature } }, (res) => {
+         const chunks: Buffer[] = []; let size = 0;
+         res.on('data', (chunk: Buffer) => { size += chunk.length; if (size > 8192) { res.destroy(); reject(new Error('Provider size limit')); } else chunks.push(chunk); });
+         res.on('error', reject);
+--- a/finalsource/fe/src/api/departureApi.ts
++++ b/finalsource/fe/src/api/departureApi.ts
+@@ -3,7 +3,7 @@
+ import type { SessionAccess } from './sessionAccess';
+ import type { JoinedParticipant, SessionSummary } from './sessionApi';
+ export interface DepartureResult {
+-  departure: { departureId: string; sessionId: string; participantId: string; kind: 'LEAVE'; createdAt: string };
++  departure: { departureId: string; sessionId: string; participantId: string; kind: 'LEAVE' | 'END'; createdAt: string };
+   session: SessionSummary; participant: JoinedParticipant;
+ }
+ export async function leaveSession(access: SessionAccess, expectedVersion: number, key: string, signal: AbortSignal): Promise<DepartureResult> {
+@@ -14,3 +14,12 @@
+   if (data.participant.status !== 'LEFT' || data.departure.kind !== 'LEAVE' || data.session.sessionId !== access.sessionId || data.departure.participantId !== data.participant.participantId) throw new Error('Invalid departure representation');
+   return data;
+ }
++
++export async function endSession(access: SessionAccess, expectedVersion: number, key: string, signal: AbortSignal): Promise<DepartureResult> {
++  const response = await httpClient.post<ApiSuccess<DepartureResult>>(`/v1/sessions/${encodeURIComponent(access.sessionId)}/departure-commands`, { kind: 'END', expectedVersion }, {
++    signal, headers: { Authorization: `Bearer ${access.accessToken}`, 'Content-Type': 'application/json', 'Idempotency-Key': key },
++  });
++  const data = response.data.data;
++  if (data.participant.status !== 'LEFT' || data.departure.kind !== 'END' || data.session.status !== 'ENDED' || data.session.sessionId !== access.sessionId || data.departure.participantId !== data.participant.participantId) throw new Error('Invalid departure representation');
++  return data;
++}
+--- /dev/null
++++ b/finalsource/fe/src/components/departure/DesktopConferenceEndDialog.tsx
+@@ -0,0 +1,33 @@
++interface DialogProps { busy: boolean; onCancel: () => void; onConfirm: () => void }
++const imgOutlineAlertTriangle = "/participant-assets/34e9c70c04778f30fcd4869b1c0508b219e639674d09423627de70ae633cb22a.svg";
++export function DesktopConferenceEndDialog({busy,onCancel,onConfirm}: DialogProps) { return (<div className="-translate-x-1/2 -translate-y-1/2 absolute bg-[var(--surface-dim,#11131a)] content-stretch flex flex-col gap-[16px] items-start justify-center left-[calc(50%-30px)] p-[var(--spacing-5,24px)] rounded-[var(--radius-2,16px)] top-[calc(50%+24px)] w-[360px]" data-node-id="6007:58171" data-name="Dialog/End">
++        <div className="content-stretch flex flex-col gap-[var(--placeholder-2,8px)] items-start relative shrink-0 w-full" data-node-id="I6007:58171;6012:271898" data-name="Text">
++          <div className="content-stretch flex gap-[var(--placeholder-2,8px)] items-start relative shrink-0 w-full" data-node-id="I6007:58171;6012:271899" data-name="Unit">
++            <div className="relative shrink-0 size-[24px]" data-node-id="I6007:58171;6012:271900" data-name="Outline/Alert-Triangle">
++              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineAlertTriangle} />
++            </div>
++            <p className="[word-break:break-word] flex-[1_0_0] font-['Inter'] font-semibold leading-[24px] min-w-px not-italic relative text-[20px] text-[color:var(--alert-error-default,#c74e5b)] tracking-[0.15px]" data-node-id="I6007:58171;6012:271901">
++              End Session
++            </p>
++          </div>
++          <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.25px] w-full" data-node-id="I6007:58171;6012:271902">
++            The session will end for everyone and all the activities will stop. You can’t undo this action.
++          </p>
++        </div>
++        <div className="content-stretch flex gap-[var(--spacing-4,16px)] items-center justify-end relative shrink-0 w-full" data-node-id="I6007:58171;6012:271903" data-name="Actions">
++          <button className="border border-[var(--secondary-default,#444954)] border-solid content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:58171;6012:271904" data-name="Button" type="button" disabled={busy} onClick={onCancel} aria-label="Cancel end session">
++            <div className="content-stretch flex gap-[var(--placeholder-2,8px)] items-start px-[var(--placeholder-2,8px)] relative shrink-0" data-node-id="I6007:58171;6012:271904;6012:269054" data-name="Text">
++              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:58171;6012:271904;6012:269055">
++                Cancel
++              </p>
++            </div>
++          </button>
++          <button className="bg-[var(--alert-error-default,#c74e5b)] border border-[var(--alert-error-default,#c74e5b)] border-solid content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:58171;6012:271905" data-name="Button" type="button" disabled={busy} onClick={onConfirm} aria-label="Confirm end session">
++            <div className="content-stretch flex gap-[var(--placeholder-2,8px)] items-start px-[var(--placeholder-2,8px)] relative shrink-0" data-node-id="I6007:58171;6012:271905;6012:268742" data-name="Text">
++              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--alert-error-brighter,#ffedec)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:58171;6012:271905;6012:268743">
++                End Session
++              </p>
++            </div>
++          </button>
++        </div>
++      </div>); }
+--- /dev/null
++++ b/finalsource/fe/src/components/departure/DesktopStreamEndDialog.tsx
+@@ -0,0 +1,33 @@
++interface DialogProps { busy: boolean; onCancel: () => void; onConfirm: () => void }
++const imgOutlineAlertTriangle = "/broadcast-assets/34e9c70c04778f30fcd4869b1c0508b219e639674d09423627de70ae633cb22a.svg";
++export function DesktopStreamEndDialog({busy,onCancel,onConfirm}: DialogProps) { return (<div className="-translate-x-1/2 -translate-y-1/2 absolute bg-[var(--surface-dim,#11131a)] content-stretch flex flex-col gap-[16px] items-start justify-center left-1/2 p-[var(--spacing-5,24px)] rounded-[var(--radius-2,16px)] top-1/2 w-[360px]" data-node-id="6007:87138" data-name="Dialog/End">
++        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-2,8px)] items-start relative shrink-0 w-full" data-node-id="I6007:87138;6012:271898" data-name="Text">
++          <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start relative shrink-0 w-full" data-node-id="I6007:87138;6012:271899" data-name="Unit">
++            <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87138;6012:271900" data-name="Outline/Alert-Triangle">
++              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineAlertTriangle} />
++            </div>
++            <p className="[word-break:break-word] flex-[1_0_0] font-['Inter'] font-semibold leading-[24px] min-w-px not-italic relative text-[20px] text-[color:var(--alert-error-default,#c74e5b)] tracking-[0.15px]" data-node-id="I6007:87138;6012:271901">
++              End Session
++            </p>
++          </div>
++          <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.25px] w-full" data-node-id="I6007:87138;6012:271902">
++            The session will end for everyone and all the activities, including the stream will stop. You can’t undo this action.
++          </p>
++        </div>
++        <div className="content-stretch flex gap-[var(--spacing-4,16px)] items-center justify-end relative shrink-0 w-full" data-node-id="I6007:87138;6012:271903" data-name="Actions">
++          <button className="border-0 border-[var(--secondary-default,#444954)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--secondary-default,#444954)] content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:87138;6012:271904" data-name="Button" type="button" disabled={busy} onClick={onCancel} aria-label="Cancel end session">
++            <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start px-[var(--figma-placeholder-2,8px)] relative shrink-0" data-node-id="I6007:87138;6012:271904;6012:269054" data-name="Text">
++              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87138;6012:271904;6012:269055">
++                Cancel
++              </p>
++            </div>
++          </button>
++          <button className="bg-[var(--alert-error-default,#c74e5b)] border-0 border-[var(--alert-error-default,#c74e5b)] border-solid [outline-style:solid] [outline-width:1px] [outline-offset:-1px] [outline-color:var(--alert-error-default,#c74e5b)] content-stretch flex flex-[1_0_0] h-[48px] items-center justify-center min-w-px px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:87138;6012:271905" data-name="Button" type="button" disabled={busy} onClick={onConfirm} aria-label="Confirm end session">
++            <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start px-[var(--figma-placeholder-2,8px)] relative shrink-0" data-node-id="I6007:87138;6012:271905;6012:268742" data-name="Text">
++              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--alert-error-brighter,#ffedec)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87138;6012:271905;6012:268743">
++                End Session
++              </p>
++            </div>
++          </button>
++        </div>
++      </div>); }
+--- a/finalsource/fe/src/components/departure/LeaveBoundary.tsx
++++ b/finalsource/fe/src/components/departure/LeaveBoundary.tsx
+@@ -1,8 +1,12 @@
++import { DesktopStreamEndDialog } from './DesktopStreamEndDialog';
++import { DesktopConferenceEndDialog } from './DesktopConferenceEndDialog';
++import { MobileStreamEndDialog } from './MobileStreamEndDialog';
++import { MobileConferenceEndDialog } from './MobileConferenceEndDialog';
+ import { randomIntent } from '../../api/streamApi';
+ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+ import { getSessionAccess, subscribeSessionAccess } from '../../api/sessionAccess';
+-import { readSessionState, sessionError, isDefinitiveJoinRejection, type SessionState } from '../../api/sessionApi';
+-import { leaveSession, type DepartureResult } from '../../api/departureApi';
++import { readSessionState, sessionError, isDefinitiveJoinRejection, type SessionSummary, type SessionState } from '../../api/sessionApi';
++import { leaveSession, endSession, type DepartureResult } from '../../api/departureApi';
+ import { DesktopLeaveDialog, MobileLeaveDialog } from './LeaveDialog';
+ import { SnapshotFrame } from '../broadcast/SnapshotFrame';
+ import { snapshots, type SnapshotId } from '../design/snapshots';
+@@ -15,6 +19,13 @@
+   const spec = snapshots[id], scale = Math.min(size.width / spec.width, size.height / spec.height);
+   return <main aria-label="You left the session" data-departure-state="LEFT" className="leave-result"><div style={{ width: spec.width * scale, height: spec.height * scale }}><div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}><SnapshotFrame id={id} /></div></div></main>;
+ }
++function PostEnded({ session }: { session: SessionSummary }) {
++  const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
++  useEffect(() => { const resize = () => setSize({ width: window.innerWidth, height: window.innerHeight }); window.addEventListener('resize', resize); return () => window.removeEventListener('resize', resize); }, []);
++  const id: SnapshotId = size.width < 768 ? '6066:112591' : session.kind === 'LIVE_STREAM' ? '6007:87130' : '6007:58147';
++  const spec = snapshots[id], scale = Math.min(size.width / spec.width, size.height / spec.height);
++  return <main aria-label="Session ended" data-departure-state="ENDED" className="leave-result"><div style={{ width: spec.width * scale, height: spec.height * scale }}><div style={{ transform: `scale(${scale})`, transformOrigin: 'top left' }}><SnapshotFrame id={id} /></div></div></main>;
++}
+ export function LeaveBoundary({ children, joinedPreview = false }: { children: ReactNode; joinedPreview?: boolean }) {
+   // Native reference canvases are read-only and must not start an application session.
+   return new URLSearchParams(window.location.search).has('frame') ? children : <JoinedLeaveBoundary joinedPreview={joinedPreview}>{children}</JoinedLeaveBoundary>;
+@@ -22,63 +33,74 @@
+ function JoinedLeaveBoundary({ children, joinedPreview }: { children: ReactNode; joinedPreview: boolean }) {
+   const access = useSyncExternalStore(subscribeSessionAccess, getSessionAccess);
+   const [state, setState] = useState<SessionState>(), [left, setLeft] = useState<DepartureResult>();
++  const [ended, setEnded] = useState<SessionSummary>();
+   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
+   const root = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null);
+   const running = useRef(false), epoch = useRef(0), leaveAbort = useRef<AbortController>();
+   const intent = useRef<{ key: string; version: number }>();
+   useEffect(() => {
+-    const ticket = ++epoch.current; setState(undefined); setLeft(undefined); setOpen(false); setBusy(false); setError(''); running.current = false; intent.current = undefined;
++    const ticket = ++epoch.current; setState(undefined); setLeft(undefined); setEnded(undefined); setOpen(false); setBusy(false); setError(''); running.current = false; intent.current = undefined;
+     return () => { epoch.current = ticket + 1; leaveAbort.current?.abort(); };
+   }, [access]);
+   useEffect(() => {
+-    if (!access || left) return;
++    if (!access || left || ended) return;
+     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined;
+     const refresh = async () => {
+-      try { if (!joinedPreview || root.current?.querySelector('.joined-session')) { const next = await readSessionState(access, undefined, controller.signal); if (!controller.signal.aborted) setState(current => current && current.session.version > next.session.version ? current : next); } }
++      try { if (!joinedPreview || root.current?.querySelector('.joined-session')) { const next = await readSessionState(access, undefined, controller.signal); if (!controller.signal.aborted) { if (next.session.status === 'ENDED') { setEnded(next.session); setOpen(false); return; } setState(current => current && current.session.version > next.session.version ? current : next); } } }
+       catch { /* Other page controls present read failures. A read failure cannot imply successful departure. */ }
+       if (!controller.signal.aborted) timer = setTimeout(() => { void refresh(); }, 3000);
+     };
+     void refresh(); return () => { controller.abort(); clearTimeout(timer); };
+-  }, [access, left, joinedPreview]);
++  }, [access, left, ended, joinedPreview]);
+   useEffect(() => {
+     if (root.current) root.current.inert = open;
+     if (open) Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []).find(button => button.getClientRects().length)?.focus();
+   }, [open]);
+   const cancel = useCallback(() => { if (running.current) return; setOpen(false); setError(''); requestAnimationFrame(() => trigger.current?.focus()); }, []);
+   const submit = useCallback(async () => {
+-    if (!access || !state || left || running.current || state.selfParticipant.role === 'HOST') return;
++    if (!access || !state || left || ended || running.current) return;
++    const ending = state.selfParticipant.role === 'HOST';
+     const version = state.session.version;
+     if (!Number.isSafeInteger(version) || version < 1 || version > 2_147_483_647) { setError('The request could not be completed.'); return; }
+     const command = intent.current ?? { key: randomIntent(), version }; intent.current = command;
+     const controller = new AbortController(), ticket = epoch.current; leaveAbort.current = controller;
+     running.current = true; setBusy(true); setError('');
+     try {
+-      const result = await leaveSession(access, command.version, command.key, controller.signal);
++      const result = await (ending ? endSession : leaveSession)(access, command.version, command.key, controller.signal);
+       if (ticket !== epoch.current || controller.signal.aborted) return;
+       // Unmount the complete joined subtree: polling, background/device work and all media owners dispose.
+-      setLeft(result); setOpen(false); intent.current = undefined; setState(undefined);
++      if (ending) {
++        setEnded(result.session);
++        // Preserve the mandatory own ended-state read even after disposing the joined subtree.
++        try { const final = await readSessionState(access, undefined, controller.signal); if (ticket === epoch.current && !controller.signal.aborted && final.session.status === 'ENDED') setEnded(final.session); } catch { /* The committed response already proves END; read failure is not fabricated success. */ }
++      } else setLeft(result);
++      setOpen(false); intent.current = undefined; setState(undefined);
+     } catch (failure: unknown) {
+       if (ticket !== epoch.current || controller.signal.aborted) return;
+       setError(sessionError(failure));
+       if (isDefinitiveJoinRejection(failure)) {
+         intent.current = undefined;
+-        try { const fresh = await readSessionState(access, undefined, controller.signal); if (ticket === epoch.current && !controller.signal.aborted) setState(current => current && current.session.version > fresh.session.version ? current : fresh); } catch { /* Retain the existing joined interface and safe error. */ }
++        try { const fresh = await readSessionState(access, undefined, controller.signal); if (ticket === epoch.current && !controller.signal.aborted) { if (fresh.session.status === 'ENDED') { setEnded(fresh.session); setOpen(false); } else setState(current => current && current.session.version > fresh.session.version ? current : fresh); } } catch { /* Retain the existing joined interface and safe error. */ }
+       }
+       // Unknown transport outcomes preserve the original version and key for exact replay.
+     } finally { if (ticket === epoch.current) { running.current = false; setBusy(false); } }
+-  }, [access, state, left]);
++  }, [access, state, left, ended]);
++  if (ended) return <PostEnded session={ended} />;
++  const ending = state?.selfParticipant.role === 'HOST';
++  const DesktopDialog = ending ? state?.session.kind === 'LIVE_STREAM' ? DesktopStreamEndDialog : DesktopConferenceEndDialog : DesktopLeaveDialog;
++  const MobileDialog = ending ? state?.session.kind === 'LIVE_STREAM' ? MobileStreamEndDialog : MobileConferenceEndDialog : MobileLeaveDialog;
+   if (left) return <PostLeave result={left} />;
+   return <>
+     <div ref={root} data-departure-state="JOINED">{children}
+-      {state?.selfParticipant.status === 'JOINED' && state.selfParticipant.role !== 'HOST' && <button ref={trigger} className="leave-trigger" type="button" onClick={() => { setOpen(true); setError(''); }}>Leave Session</button>}
++      {state?.selfParticipant.status === 'JOINED' && <button ref={trigger} className="leave-trigger" type="button" onClick={() => { setOpen(true); setError(''); }}>{ending ? 'End Session' : 'Leave Session'}</button>}
+     </div>
+-    {open && <div ref={dialog} className="leave-overlay" role="dialog" aria-modal="true" aria-label="Leave session confirmation" aria-busy={busy} onKeyDown={event => {
++    {open && <div ref={dialog} className="leave-overlay" role="dialog" aria-modal="true" aria-label={ending ? 'End session confirmation' : 'Leave session confirmation'} aria-busy={busy} onKeyDown={event => {
+       if (event.key === 'Escape') { event.preventDefault(); cancel(); }
+       if (event.key === 'Tab') { const buttons = Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []).filter(button => button.getClientRects().length); if (buttons.length) { event.preventDefault(); const index = buttons.indexOf(document.activeElement as HTMLButtonElement); buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length]?.focus(); } else event.preventDefault(); }
+     }}>
+-      <div className="leave-desktop"><DesktopLeaveDialog busy={busy} onCancel={cancel} onConfirm={() => { void submit(); }} /></div>
+-      <div className="leave-mobile"><MobileLeaveDialog busy={busy} onCancel={cancel} onConfirm={() => { void submit(); }} /></div>
+-      {busy && <p className="leave-feedback" role="status">Leaving…</p>}
++      <div className="leave-desktop"><DesktopDialog busy={busy} onCancel={cancel} onConfirm={() => { void submit(); }} /></div>
++      <div className="leave-mobile"><MobileDialog busy={busy} onCancel={cancel} onConfirm={() => { void submit(); }} /></div>
++      {busy && <p className="leave-feedback" role="status">{ending ? 'Ending session…' : 'Leaving…'}</p>}
+       {error && <p className="leave-feedback" role="alert">{error}</p>}
+     </div>}
+   </>;
+--- /dev/null
++++ b/finalsource/fe/src/components/departure/MobileConferenceEndDialog.tsx
+@@ -0,0 +1,33 @@
++interface DialogProps { busy: boolean; onCancel: () => void; onConfirm: () => void }
++const imgOutlineAlertTriangle = "/participant-assets/34e9c70c04778f30fcd4869b1c0508b219e639674d09423627de70ae633cb22a.svg";
++const imgOutlineCross = "/participant-assets/4ef794674b3d3301fbb683b7a055568ee212310eb9457c49d961546d624aaf11.svg";
++export function MobileConferenceEndDialog({busy,onCancel,onConfirm}: DialogProps) { return (<div className="-translate-x-1/2 absolute bg-[var(--surface-dim,#11131a)] bottom-0 content-stretch flex flex-col gap-[var(--spacing-4,16px)] items-center left-1/2 overflow-clip pb-[var(--spacing-6,32px)] pt-[var(--spacing-5,24px)] rounded-tl-[var(--radius-2,16px)] rounded-tr-[var(--radius-2,16px)] w-[393px]" data-node-id="6066:112584" data-name="Action Panel">
++        <div className="content-stretch flex flex-col gap-[24px] items-center px-[24px] relative shrink-0 w-full" data-node-id="I6066:112584;6016:2882605" data-name="Unit">
++          <div className="content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="I6066:112584;6016:2882606" data-name="Text">
++            <div className="content-stretch flex gap-[8px] items-start relative shrink-0 w-full" data-node-id="I6066:112584;6016:2882607">
++              <div className="relative shrink-0 size-[24px]" data-node-id="I6066:112584;6016:2882608" data-name="Outline/Alert-Triangle">
++                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineAlertTriangle} />
++              </div>
++              <p className="[word-break:break-word] flex-[1_0_0] font-['Inter'] font-semibold leading-[24px] min-w-px not-italic relative text-[20px] text-[color:var(--alert-error-default,#c74e5b)] tracking-[0.15px]" data-node-id="I6066:112584;6016:2882609">
++                End Session
++              </p>
++              <button className="relative shrink-0 size-[24px]" data-node-id="I6066:112584;6016:2882610" data-name="Outline/Cross" type="button" disabled={busy} onClick={onCancel} aria-label="Cancel end session">
++                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineCross} />
++              </button>
++            </div>
++            <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.25px] w-full" data-node-id="I6066:112584;6016:2882611">
++              The session will end for everyone in the room immediately.
++            </p>
++          </div>
++          <button className="bg-[var(--alert-error-default,#c74e5b)] content-stretch flex h-[48px] items-center justify-center px-[var(--spacing-4,16px)] py-[var(--placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0 w-full" data-node-id="I6066:112584;6016:2882612" data-name="Button" type="button" disabled={busy} onClick={onConfirm} aria-label="Confirm end session">
++            <div className="content-stretch flex gap-[var(--placeholder-2,8px)] items-start px-[var(--placeholder-2,8px)] relative shrink-0" data-node-id="I6066:112584;6016:2882612;6012:269010" data-name="Text">
++              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--alert-error-brighter,#ffedec)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6066:112584;6016:2882612;6012:269011">
++                End Session
++              </p>
++            </div>
++          </button>
++        </div>
++        <div className="absolute bottom-0 content-stretch flex flex-col items-center left-[129.5px] pb-[8px]" data-node-id="I6066:112584;6016:2882613" data-name="Home">
++          <div className="bg-white h-[5px] relative rounded-[100px] shrink-0 w-[134px]" data-node-id="I6066:112584;6016:2882614" data-name="Home Indicator" />
++        </div>
++      </div>); }
+--- /dev/null
++++ b/finalsource/fe/src/components/departure/MobileStreamEndDialog.tsx
+@@ -0,0 +1,31 @@
++interface DialogProps { busy: boolean; onCancel: () => void; onConfirm: () => void }
++const imgOutlineAlertTriangle = "/broadcast-assets/34e9c70c04778f30fcd4869b1c0508b219e639674d09423627de70ae633cb22a.svg";
++const imgOutlineCross = "/broadcast-assets/4ef794674b3d3301fbb683b7a055568ee212310eb9457c49d961546d624aaf11.svg";
++export function MobileStreamEndDialog({busy,onCancel,onConfirm}: DialogProps) { return (<div className="-translate-x-1/2 absolute bg-[var(--surface-dim,#11131a)] bottom-0 content-stretch flex flex-col gap-[var(--spacing-4,16px)] items-center left-1/2 overflow-clip pb-[var(--spacing-6,32px)] pt-[var(--spacing-5,24px)] rounded-tl-[var(--radius-2,16px)] rounded-tr-[var(--radius-2,16px)] w-[393px]" data-node-id="6012:90966" data-name="Action Panel">
++        <div className="content-stretch flex flex-col gap-[24px] items-center px-[24px] relative shrink-0 w-full" data-node-id="I6012:90966;6016:2882605" data-name="Unit">
++          <div className="content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="I6012:90966;6016:2882606" data-name="Text">
++            <div className="content-stretch flex gap-[8px] items-start relative shrink-0 w-full" data-node-id="I6012:90966;6016:2882607">
++              <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90966;6016:2882608" data-name="Outline/Alert-Triangle">
++                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineAlertTriangle} />
++              </div>
++              <p className="[word-break:break-word] flex-[1_0_0] font-['Inter'] font-semibold leading-[24px] min-w-px not-italic relative text-[20px] text-[color:var(--alert-error-default,#c74e5b)] tracking-[0.15px]" data-node-id="I6012:90966;6016:2882609">
++                End Session
++              </p>
++              <button className="relative shrink-0 size-[24px]" data-node-id="I6012:90966;6016:2882610" data-name="Outline/Cross" type="button" disabled={busy} onClick={onCancel} aria-label="Cancel end session">
++                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineCross} />
++              </button>
++            </div>
++            <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.25px] w-full" data-node-id="I6012:90966;6016:2882611">
++              The session will end for everyone in the room immediately.
++            </p>
++          </div>
++          <button className="bg-[var(--alert-error-default,#c74e5b)] content-stretch flex h-[48px] items-center justify-center px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0 w-full" data-node-id="I6012:90966;6016:2882612" data-name="Button" type="button" disabled={busy} onClick={onConfirm} aria-label="Confirm end session">
++            <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start px-[var(--figma-placeholder-2,8px)] relative shrink-0" data-node-id="I6012:90966;6016:2882612;6012:269010" data-name="Text">
++              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--alert-error-brighter,#ffedec)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6012:90966;6016:2882612;6012:269011">
++                End Session
++              </p>
++            </div>
++          </button>
++        </div>
++        <div className="absolute bottom-0 content-stretch flex flex-col h-[13px] items-center left-[129.5px] pb-[8px] w-[134px]" data-node-id="I6012:90966;6016:2882613" data-name="Home" />
++      </div>); }
+--- a/finalsource/provider/recording.mjs
++++ b/finalsource/provider/recording.mjs
+@@ -27,11 +27,11 @@
+  const bytes=segmentBytes(rid,sid);
+  return {status:enabled?(bytes>64?'RECORDING':'STARTING'):'STOPPED',bytes,version:after.version};
+ }
+-export async function reconcileRecordings(){
++export async function reconcileRecordings(sessionId){
+  const dirs=readdirSync('/recordings').filter(x=>uuid.test(x)).slice(0,10000);
+  for(const rid of dirs){
+   let b;try{b=JSON.parse(readFileSync(folder(rid)+'/binding.json','utf8'));}catch{continue;}
+-  if(!uuid.test(b.sessionId)||b.resourceId!==rid||pending.has(rid))continue;
++  if(!uuid.test(b.sessionId)||b.resourceId!==rid||(sessionId&&b.sessionId!==sessionId)||pending.has(rid))continue;
+   pending.set(rid,true);try{await reconcileOne(b.sessionId,rid);}catch{console.warn(JSON.stringify({event:'recording_provider_reconcile',outcome:'unavailable'}));}finally{pending.delete(rid);}
+  }
+ }
+--- a/finalsource/provider/server.mjs
++++ b/finalsource/provider/server.mjs
+@@ -19,13 +19,14 @@
+   const chunks=[];let size=0;res.on('data',c=>{size+=c.length;if(size>262144){res.destroy();reject(new Error('size'));}else chunks.push(c);});res.on('error',reject);res.on('end',()=>{try{if(res.statusCode===404&&(method==='POST'||(method==='GET'&&path.startsWith('/v3/webrtc/sessions/get/')))){resolve(null);return;}if(res.statusCode!==200)throw new Error('provider');resolve(JSON.parse(Buffer.concat(chunks)));}catch(e){reject(e);}});
+  });req.on('error',reject);req.on('timeout',()=>req.destroy(new Error('timeout')));req.end();
+ });}
+-async function matchingSessions(b){
++async function matchingSessions(b,terminal=false){
+  const found=[];let pages=1;
+  for(let page=0;page<pages;page++){
+   const list=await control('GET',`/v3/webrtc/sessions/list?page=${page}&itemsPerPage=100`);
+   if(!list||!Array.isArray(list.items)||list.items.length>100||!Number.isSafeInteger(list.pageCount)||list.pageCount<0||list.pageCount>20)throw new Error('schema');pages=list.pageCount;
+   for(const item of list.items){
+    if(typeof item?.path!=='string'||typeof item.id!=='string'||! /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(item.id))throw new Error('schema');
++   if(terminal){if(item.path.startsWith(`sessions/${b.sessionId}/`))found.push({id:item.id,path:item.path});continue;}
+    const match=new RegExp('^sessions/'+b.sessionId+'/starts/([1-9][0-9]*)$').exec(item.path);
+    if(b.path.includes('/shares/') ? item.path===b.path : item.path.startsWith('sessions/'+b.sessionId+'/shares/')){found.push({id:item.id,path:item.path});continue;}
+    if(!b.path.includes('/shares/')&&match&&Number.isSafeInteger(Number(match[1]))&&Number(match[1])<b.expectedVersion)found.push({id:item.id,path:item.path});
+@@ -33,31 +34,42 @@
+  }
+  return found;
+ }
+-async function stopMedia(b){
+- for(const item of await matchingSessions(b)){
++async function endedSession(b){
++ const result=await new Promise((resolve,reject)=>{
++  const req=request(`https://backend:3000/api/internal/recording/ended/${b.sessionId}`,{...tlsPolicy,ca,timeout:2000,headers:{Authorization:'Bearer '+readFileSync('/run/keys/provider-control.token','utf8').trim()}},res=>{
++   const chunks=[];let size=0;res.on('data',c=>{size+=c.length;if(size>8192)res.destroy(new Error('size'));else chunks.push(c);});res.on('error',reject);res.on('end',()=>{try{if(res.statusCode!==200)throw new Error('state');resolve(JSON.parse(Buffer.concat(chunks)));}catch(e){reject(e);}});
++  });req.on('error',reject);req.on('timeout',()=>req.destroy(new Error('timeout')));req.end();
++ });
++ const row=result?.data?.session;if(result?.success!==true||row?.sessionId!==b.sessionId||row?.status!=='ENDED'||row?.version!==b.expectedVersion||b.resourceId!==b.sessionId)throw new Error('binding');
++}
++async function stopMedia(b,terminal=false){
++ if(terminal){await endedSession(b);await reconcileRecordings(b.sessionId);}
++
++ for(const item of await matchingSessions(b,terminal)){
+   // Reinspect immutable connection identity/path immediately before kick.
++  if(terminal)await endedSession(b);
+   const current=await control('GET','/v3/webrtc/sessions/get/'+encodeURIComponent(item.id));
+   if(current===null)continue;
+   if(current.id!==item.id||current.path!==item.path)throw new Error('binding');
+   await control('POST','/v3/webrtc/sessions/kick/'+encodeURIComponent(item.id));
+  }
+- if((await matchingSessions(b)).length)return false;
++ if((await matchingSessions(b,terminal)).length)return false;
+  await new Promise(resolve=>setTimeout(resolve,200));
+- return (await matchingSessions(b)).length===0;
++ return (await matchingSessions(b,terminal)).length===0;
+ }
+ createServer({...tlsPolicy,key:readFileSync('/run/tls/provider-adapter.key'),cert:readFileSync('/run/tls/provider-adapter.crt')},async(req,res)=>{
+  if(req.method==='POST'&&req.url==='/recording'){await recordingRequest(req,res);return;}
+  if(req.method==='GET'&&req.url==='/health'){res.writeHead(200);res.end('ok');return;}
+- if(req.method!=='POST'||!['/observe','/stop','/stop-share'].includes(req.url)||active>=10){res.writeHead(503);res.end();return;}
++ if(req.method!=='POST'||!['/observe','/stop','/stop-share','/end-session'].includes(req.url)||active>=10){res.writeHead(503);res.end();return;}
+  active++;const chunks=[];let size=0;req.setTimeout(3000,()=>req.destroy());
+  try{
+   for await(const c of req){size+=c.length;if(size>8192)throw new Error('size');chunks.push(c);}
+   const bytes=Buffer.concat(chunks);const sig=req.headers['x-signature'];if(typeof sig!=='string'||!verify(null,bytes,readFileSync('/run/keys/backend-sign.pub'),Buffer.from(sig,'base64')))throw new Error('signature');
+   const b=JSON.parse(bytes);const keys=['jobId','sessionId','resourceId','expectedVersion','path','nonce','at'];const uuid=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+-  if(!b||Object.keys(b).length!==keys.length||keys.some(k=>!(k in b))||![b.jobId,b.sessionId,b.resourceId].every(v=>typeof v==='string'&&uuid.test(v))||!Number.isSafeInteger(b.expectedVersion)||b.expectedVersion<1||(req.url==='/stop-share'?!new RegExp('^sessions/'+b.sessionId+'/shares/'+b.resourceId+'/[0-9a-f]{64}$').test(b.path):b.path!==(req.url==='/stop'?`sessions/${b.sessionId}`:`sessions/${b.sessionId}/starts/${b.expectedVersion}`))||typeof b.nonce!=='string'||! /^[0-9a-f]{64}$/.test(b.nonce)||typeof b.at!=='number'||Math.abs(Date.now()-b.at)>5000)throw new Error('schema');
++  if(!b||Object.keys(b).length!==keys.length||keys.some(k=>!(k in b))||![b.jobId,b.sessionId,b.resourceId].every(v=>typeof v==='string'&&uuid.test(v))||!Number.isSafeInteger(b.expectedVersion)||b.expectedVersion<1||(req.url==='/stop-share'?!new RegExp('^sessions/'+b.sessionId+'/shares/'+b.resourceId+'/[0-9a-f]{64}$').test(b.path):b.path!==((req.url==='/stop'||req.url==='/end-session')?`sessions/${b.sessionId}`:`sessions/${b.sessionId}/starts/${b.expectedVersion}`))||typeof b.nonce!=='string'||! /^[0-9a-f]{64}$/.test(b.nonce)||typeof b.at!=='number'||Math.abs(Date.now()-b.at)>5000)throw new Error('schema');
+   for(const [k,t]of used)if(t<Date.now()-10000)used.delete(k);if(used.has(b.nonce)||used.size>=10000)throw new Error('replay');used.set(b.nonce,Date.now());
+   console.log(JSON.stringify({event:'provider_message_authentication',outcome:'accepted',scheme:'ed25519'}));
+-  let state;if(req.url==='/stop'||req.url==='/stop-share'){state={stopped:await stopMedia(b)};}else{try{state=await pathState(b.path);}catch{state={available:false,inboundBytes:0};}}
++  let state;if(req.url==='/stop'||req.url==='/stop-share'||req.url==='/end-session'){state={stopped:await stopMedia(b,req.url==='/end-session')};}else{try{state=await pathState(b.path);}catch{state={available:false,inboundBytes:0};}}
+   const result=Buffer.from(JSON.stringify({...b,...state,observedAt:Date.now()}));res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store','X-Signature':sign(null,result,readFileSync('/run/keys/adapter-sign.key')).toString('base64')});res.end(result);
+  }catch{console.warn(JSON.stringify({event:'provider_message_authentication',outcome:'rejected',scheme:'ed25519'}));res.writeHead(403);res.end();}finally{active--;}
+ }).listen(9443,'0.0.0.0');

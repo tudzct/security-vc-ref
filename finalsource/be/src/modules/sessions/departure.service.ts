@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { CommittedResponse } from '../../interceptors/response.interceptor';
 import { bool, date, integer, internalQuery, publicRow, safeMessage, str, uuidPattern, type DbRow } from './session-data';
-import { ContentShares, IdempotencyRecords, MutationResponses, Participants, Principals, Sessions, StageRequests } from './session.entities';
+import { ContentShares, IdempotencyRecords, MutationResponses, Participants, Principals, Sessions, StageRequests, LiveStreams, Recordings } from './session.entities';
 import { Departures } from './departure.entity';
 import type { DepartureCommandDto } from './departure.dto';
 import type { SessionIdentity } from './session-auth.guard';
@@ -49,22 +49,33 @@ export class DepartureService {
             return { response: new CommittedResponse(200, envelope(saved.responseBody)), fresh: false };
           }
           const participant = await internalQuery(manager, Participants).where('r.sessionId = :sid AND r.principalId = :pid AND r.status = :status', { sid: id, pid: identity.principalId, status: 'JOINED' }).getOne();
-          if (!participant || str(participant, 'role') === 'HOST') throw new ForbiddenException(safeMessage);
-          if (body.kind !== 'LEAVE' || str(session, 'status') === 'ENDED' || body.expectedVersion < 1 || body.expectedVersion > 2_147_483_647) throw new UnprocessableEntityException(safeMessage);
+          if (!participant || (body.kind === 'END' ? str(participant, 'role') !== 'HOST' : str(participant, 'role') === 'HOST')) throw new ForbiddenException(safeMessage);
+          if (!['LEAVE', 'END'].includes(body.kind) || str(session, 'status') === 'ENDED' || body.expectedVersion < 1 || body.expectedVersion > 2_147_483_647) throw new UnprocessableEntityException(safeMessage);
           if (integer(session, 'version') !== body.expectedVersion) throw new ConflictException(safeMessage);
           const pid = str(participant, 'id'), revision = next(integer(session, 'version'));
-          const patch: DbRow = { status: 'LEFT', leftAt: now, microphoneEnabled: false, cameraEnabled: false, version: next(integer(participant, 'version')), ...(str(participant, 'role') === 'STAGE_PARTICIPANT' ? { role: 'VIEWER' } : {}) };
-          await manager.getRepository(Participants).update({ id: pid, sessionId: id }, patch);
-          const shares = await internalQuery(manager, ContentShares).where('r.sessionId = :sid AND r.ownerParticipantId = :pid AND r.status = :status', { sid: id, pid, status: 'ACTIVE' }).getMany();
-          for (const share of shares) await manager.getRepository(ContentShares).update({ id: str(share, 'id'), sessionId: id }, { status: 'STOPPED', stoppedAt: now, version: next(integer(share, 'version')) });
-          const requests = await internalQuery(manager, StageRequests).where('r.sessionId = :sid AND r.participantId = :pid AND r.status = :status', { sid: id, pid, status: 'PENDING' }).getMany();
-          for (const request of requests) await manager.getRepository(StageRequests).update({ id: str(request, 'id'), sessionId: id }, { status: 'CANCELLED', decidedAt: now, version: next(integer(request, 'version')) });
-          const departure: DbRow = { id: randomUUID(), sessionId: id, participantId: pid, kind: 'LEAVE', createdAt: now };
+          const ending = body.kind === 'END';
+          const patch: DbRow = { status: 'LEFT', leftAt: now, microphoneEnabled: false, cameraEnabled: false, version: next(integer(participant, 'version')), ...(!ending && str(participant, 'role') === 'STAGE_PARTICIPANT' ? { role: 'VIEWER' } : {}) };
+          const members = ending ? await internalQuery(manager, Participants).where('r.sessionId = :sid AND r.status = :status', { sid: id, status: 'JOINED' }).getMany() : [participant];
+          for (const member of members) await manager.getRepository(Participants).update({ id: str(member, 'id'), sessionId: id }, { status: 'LEFT', leftAt: now, microphoneEnabled: false, cameraEnabled: false, version: next(integer(member, 'version')), ...(!ending && str(member, 'role') === 'STAGE_PARTICIPANT' ? { role: 'VIEWER' } : {}) });
+          const sharesQuery = internalQuery(manager, ContentShares).where('r.sessionId = :sid AND r.status = :status', { sid: id, status: 'ACTIVE' });
+          if (!ending) sharesQuery.andWhere('r.ownerParticipantId = :pid', { pid });
+          for (const share of await sharesQuery.getMany()) await manager.getRepository(ContentShares).update({ id: str(share, 'id'), sessionId: id }, { status: 'STOPPED', stoppedAt: now, version: next(integer(share, 'version')) });
+          const requestsQuery = internalQuery(manager, StageRequests).where('r.sessionId = :sid AND r.status = :status', { sid: id, status: 'PENDING' });
+          if (!ending) requestsQuery.andWhere('r.participantId = :pid', { pid });
+          for (const request of await requestsQuery.getMany()) await manager.getRepository(StageRequests).update({ id: str(request, 'id'), sessionId: id }, { status: 'CANCELLED', decidedAt: now, version: next(integer(request, 'version')) });
+          if (ending) {
+            const streams = await internalQuery(manager, LiveStreams).where('r.sessionId = :sid AND r.status <> :status', { sid: id, status: 'ENDED' }).getMany();
+            for (const stream of streams) await manager.getRepository(LiveStreams).update({ id: str(stream, 'id'), sessionId: id }, { status: 'ENDED', endedAt: now, version: next(integer(stream, 'version')) });
+            const recordings = await internalQuery(manager, Recordings).where('r.sessionId = :sid AND r.status IN (:...statuses)', { sid: id, statuses: ['STARTING', 'RECORDING'] }).getMany();
+            for (const recording of recordings) await manager.getRepository(Recordings).update({ id: str(recording, 'id'), sessionId: id }, { status: 'STOPPED', stoppedAt: now, version: next(integer(recording, 'version')) });
+          }
+          const departure: DbRow = { id: randomUUID(), sessionId: id, participantId: pid, kind: body.kind, createdAt: now };
           await manager.getRepository(Departures).insert(departure);
-          await manager.getRepository(Sessions).update(id, { version: revision });
+          const sessionPatch: DbRow = { version: revision, ...(ending ? { status: 'ENDED', endedAt: now } : {}) };
+          await manager.getRepository(Sessions).update(id, sessionPatch);
           const publicParticipant = publicRow({ ...participant, ...patch }, ['sessionId','displayName','role','status','microphoneEnabled','cameraEnabled','version','joinedAt','leftAt'], 'participantId');
           publicParticipant.microphoneEnabled = bool(patch, 'microphoneEnabled'); publicParticipant.cameraEnabled = bool(patch, 'cameraEnabled');
-          const data = { departure: publicRow(departure, ['sessionId','participantId','kind','createdAt'], 'departureId'), session: publicRow({ ...session, version: revision }, ['kind','status','version','hostParticipantId','spotlightedParticipantId','endedAt'], 'sessionId'), participant: publicParticipant };
+          const data = { departure: publicRow(departure, ['sessionId','participantId','kind','createdAt'], 'departureId'), session: publicRow({ ...session, ...sessionPatch }, ['kind','status','version','hostParticipantId','spotlightedParticipantId','endedAt'], 'sessionId'), participant: publicParticipant };
           const responseBody = { success: true as const, message: 'Request completed.', data }, responseId = randomUUID();
           if (previous) {
             await manager.getRepository(IdempotencyRecords).delete(str(previous, 'id'));

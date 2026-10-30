@@ -8,7 +8,7 @@ import { safeMessage } from './session-data';
 @Controller('v1/sessions/:sessionId/departure-commands')
 export class DepartureController {
   constructor(private readonly departure: DepartureService) {}
-  @Post() @HttpCode(200) @ApiOperation({ summary: 'Leave a session without ending it for others' })
+  @Post() @HttpCode(200) @ApiOperation({ summary: 'Leave a session or end it for everyone as HOST' })
   @ApiHeader({ name: 'Idempotency-Key', required: true })
   @ApiResponse({ status: 200, description: 'Departure, session and LEFT participant in the success envelope' })
   @ApiResponse({ status: 400, description: 'Invalid request' }) @ApiResponse({ status: 401, description: 'Authentication rejected' })

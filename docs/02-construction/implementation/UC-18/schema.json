@@ -1,0 +1,49 @@
+{
+  "artifact_type": "schema-impact-assessment",
+  "uc_id": "UC-18",
+  "status": "NoChangeRequired",
+  "recorded_at": "2026-10-31T02:01:03.706076+07:00",
+  "existing_approved_schema_references": [
+    {
+      "path": "docs/02-construction/implementation/UC-02/schema.json",
+      "checksum": "sha256:8d7a04e32d593ae677327aa00d09d2a39c9523afd8198fea28e784cb693748b6"
+    },
+    {
+      "path": "docs/02-construction/implementation/UC-04/schema.json",
+      "checksum": "sha256:10de9958eaa4d8e419a3862494c54cda4e51ecdbbe0665562aa4cfa2ff9d4840"
+    },
+    {
+      "path": "docs/02-construction/implementation/UC-17/schema.json",
+      "checksum": "sha256:2c65aa98d9a09e0b8daa40afd289669ead5ce1016b0b76b0222214abd4d31fff"
+    }
+  ],
+  "inspected_entities": [
+    "finalsource/be/src/modules/sessions/session.entities.ts",
+    "finalsource/be/src/modules/sessions/departure.entity.ts"
+  ],
+  "inspected_migrations": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+    "finalsource/be/src/database/migrations/1793384400000-create-uc17-departures.ts"
+  ],
+  "write_tables": [
+    "departures",
+    "sessions",
+    "participants",
+    "live_streams",
+    "content_shares",
+    "stage_requests",
+    "recordings",
+    "mutation_responses",
+    "idempotency_records"
+  ],
+  "read_tables": [
+    "principals",
+    "media_preferences",
+    "view_preferences"
+  ],
+  "schema_changes": [],
+  "migration_required": false,
+  "domain_writes": true,
+  "approval_required": false,
+  "rationale": "Reuse current approved physical schema: departures already supports END and remaining status/timestamp/version fields and journals exist in UC-02/UC-04 approvals. UC-17 excluded END implementation, not its enum storage. UC-18 prompt approval authorizes its specified behavior; no new physical mapping, index, relationship, cascade, retention or deletion policy."
+}

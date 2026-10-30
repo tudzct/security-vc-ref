@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
-import { ContentShares, Participants } from './session.entities';
+import { ContentShares, Participants, Sessions } from './session.entities';
 import { integer, internalQuery, str } from './session-data';
 import { ProviderObserver } from '../streams/provider-observer';
 /** Persisted STOPPED shares are the restart-safe work list; never stop a whole session. */
@@ -11,6 +11,7 @@ export class DepartureCleanup implements OnModuleDestroy {
   private busy = false;
   private stopped = false;
   private cursor = '';
+  private sessionCursor = '';
   private readonly completed = new Map<string, number>();
   private readonly timer = setInterval(() => { void this.reconcile(); }, 10_000);
   constructor(private readonly db: DataSource, private readonly provider: ProviderObserver) { this.timer.unref(); }
@@ -20,6 +21,18 @@ export class DepartureCleanup implements OnModuleDestroy {
     this.busy = true;
     try {
       for (const [key, until] of this.completed) if (until < Date.now()) this.completed.delete(key);
+      // ENDED rows are a durable restart work list. No completion flag is needed:
+      // periodically revisit terminal sessions to catch late admitted connections.
+      const ended = await internalQuery(this.db.manager, Sessions).where('r.status = :status AND r.id > :cursor', { status: 'ENDED', cursor: this.sessionCursor }).orderBy('r.id', 'ASC').take(10).getMany();
+      if (!ended.length) this.sessionCursor = '';
+      for (const session of ended) {
+        this.sessionCursor = str(session, 'id');
+        if (this.stopped) break;
+        try {
+          const ok = await this.provider.stop(randomUUID(), str(session, 'id'), str(session, 'id'), integer(session, 'version'), undefined, true);
+          this.logger.log({ event: ok ? 'session_end_media_terminated' : 'session_end_cleanup_pending' });
+        } catch { this.logger.warn({ event: 'session_end_cleanup_unavailable', retry: 'next_bounded_batch' }); }
+      }
       const rows = await internalQuery(this.db.manager, ContentShares)
         .innerJoin(Participants.options.name, 'p', 'p.id = r.ownerParticipantId AND p.sessionId = r.sessionId AND p.status = :left', { left: 'LEFT' })
         .where('r.status = :status AND r.kind = :kind AND r.id > :cursor', { status: 'STOPPED', kind: 'SCREEN', cursor: this.cursor })
