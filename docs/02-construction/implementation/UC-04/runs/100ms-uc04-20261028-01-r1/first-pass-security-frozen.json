@@ -1,0 +1,981 @@
+{
+  "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742",
+  "total": 36,
+  "met": 28,
+  "unmet": 8,
+  "not_evaluable": 0,
+  "requirements": [
+    {
+      "sr_id": "SR-UC-04-A01-01",
+      "sec_id": "SEC-A01-01",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Authenticated same-session JOINED HOST is resolved in the locked service transaction; browser role is not authoritative.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Authenticated same-session JOINED HOST is resolved in the locked service transaction; browser role is not authoritative."
+      },
+      "rationale": "Authenticated same-session JOINED HOST is resolved in the locked service transaction; browser role is not authoritative."
+    },
+    {
+      "sr_id": "SR-UC-04-A01-02",
+      "sec_id": "SEC-A01-02",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Request truy cập một đối tượng hoặc mục dữ liệu cụ thể. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Session/stream/cascade queries are scoped to trusted identity; adapter reinspects provider connection identity and exact session path before kick.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Session/stream/cascade queries are scoped to trusted identity; adapter reinspects provider connection identity and exact session path before kick."
+      },
+      "rationale": "Session/stream/cascade queries are scoped to trusted identity; adapter reinspects provider connection identity and exact session path before kick."
+    },
+    {
+      "sr_id": "SR-UC-04-A01-03",
+      "sec_id": "SEC-A01-03",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Đối tượng dữ liệu có các trường với quyền truy cập khác nhau. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Input is only action/version; explicit public stream/session allowlists exclude principal/provider/job fields.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Input is only action/version; explicit public stream/session allowlists exclude principal/provider/job fields."
+      },
+      "rationale": "Input is only action/version; explicit public stream/session allowlists exclude principal/provider/job fields."
+    },
+    {
+      "sr_id": "SR-UC-04-A01-04",
+      "sec_id": "SEC-A01-04",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/streams.controller.ts",
+          "observation": "Guarded controller dispatches STOP to trusted service; all function/object/lifecycle decisions execute in backend.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/streams.controller.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Guarded controller dispatches STOP to trusted service; all function/object/lifecycle decisions execute in backend."
+      },
+      "rationale": "Guarded controller dispatches STOP to trusted service; all function/object/lifecycle decisions execute in backend."
+    },
+    {
+      "sr_id": "SR-UC-04-A02-01",
+      "sec_id": "SEC-A02-01",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Credential được dùng để xác thực service. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Required credential variables have no embedded default passwords; deployment prepare/init-material generates and isolates cryptographic service material.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Required credential variables have no embedded default passwords; deployment prepare/init-material generates and isolates cryptographic service material."
+      },
+      "rationale": "Required credential variables have no embedded default passwords; deployment prepare/init-material generates and isolates cryptographic service material."
+    },
+    {
+      "sr_id": "SR-UC-04-A02-03",
+      "sec_id": "SEC-A02-03",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Web server phục vụ thư mục hoặc tài nguyên tĩnh. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "autoindex off and exact asset-file lookup prevent directory enumeration.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "autoindex off and exact asset-file lookup prevent directory enumeration."
+      },
+      "rationale": "autoindex off and exact asset-file lookup prevent directory enumeration."
+    },
+    {
+      "sr_id": "SR-UC-04-A02-04",
+      "sec_id": "SEC-A02-04",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có documentation hoặc monitoring endpoints. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/BASELINE.md",
+          "observation": "Swagger exposure is explicitly intentional for loopback research runtime; internal paths blocked in nginx and provider control not published.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/BASELINE.md",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Swagger exposure is explicitly intentional for loopback research runtime; internal paths blocked in nginx and provider control not published."
+      },
+      "rationale": "Swagger exposure is explicitly intentional for loopback research runtime; internal paths blocked in nginx and provider control not published."
+    },
+    {
+      "sr_id": "SR-UC-04-A03-01",
+      "sec_id": "SEC-A03-01",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/deployment/security-decisions.json",
+          "observation": "Conflicting inherited dependency policies: critical deadline 7 days here versus 24 hours in be/security/session-controls.json; no precedence or current STOP policy.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/deployment/security-decisions.json",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "Conflicting inherited dependency policies: critical deadline 7 days here versus 24 hours in be/security/session-controls.json; no precedence or current STOP policy."
+      },
+      "rationale": "Conflicting inherited dependency policies: critical deadline 7 days here versus 24 hours in be/security/session-controls.json; no precedence or current STOP policy."
+    },
+    {
+      "sr_id": "SR-UC-04-A03-02",
+      "sec_id": "SEC-A03-02",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng sử dụng thư viện bên thứ ba. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/deployment/component-inventory.json",
+          "observation": "Inventory resolved image IDs predate current UC-04 builds; it is stale for evaluated runtime outputs.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/deployment/component-inventory.json",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "Inventory resolved image IDs predate current UC-04 builds; it is stale for evaluated runtime outputs."
+      },
+      "rationale": "Inventory resolved image IDs predate current UC-04 builds; it is stale for evaluated runtime outputs."
+    },
+    {
+      "sr_id": "SR-UC-04-A03-04",
+      "sec_id": "SEC-A03-04",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có component bên thứ ba hoặc transitive dependencies. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/package-lock.json",
+          "observation": "FE/BE lockfiles use intended registry.npmjs.org resolved origins and integrity; no new dependency or private namespace introduced.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/package-lock.json",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "FE/BE lockfiles use intended registry.npmjs.org resolved origins and integrity; no new dependency or private namespace introduced."
+      },
+      "rationale": "FE/BE lockfiles use intended registry.npmjs.org resolved origins and integrity; no new dependency or private namespace introduced."
+    },
+    {
+      "sr_id": "SR-UC-04-A03-05",
+      "sec_id": "SEC-A03-05",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng dùng risky components hoặc dangerous functionality đã được tài liệu hóa. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Media/adapter rootless, read-only, no capabilities/no-new-privileges and private media network; database separated; unnecessary protocols disabled.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Media/adapter rootless, read-only, no capabilities/no-new-privileges and private media network; database separated; unnecessary protocols disabled."
+      },
+      "rationale": "Media/adapter rootless, read-only, no capabilities/no-new-privileges and private media network; database separated; unnecessary protocols disabled."
+    },
+    {
+      "sr_id": "SR-UC-04-A04-01",
+      "sec_id": "SEC-A04-01",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng sử dụng khóa mật mã. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/key-management-policy.json",
+          "observation": "Policy says TLS remediation not implemented despite current TLS source; inherited document scope and custody statements need reconciliation for shared current runtime.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/key-management-policy.json",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "Policy says TLS remediation not implemented despite current TLS source; inherited document scope and custody statements need reconciliation for shared current runtime."
+      },
+      "rationale": "Policy says TLS remediation not implemented despite current TLS source; inherited document scope and custody statements need reconciliation for shared current runtime."
+    },
+    {
+      "sr_id": "SR-UC-04-A04-02",
+      "sec_id": "SEC-A04-02",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng thực hiện mã hóa. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "TLS protocols/platform defaults are configured, but no retained approved cipher/mode inventory and peer-suite evidence establish all current encrypted boundaries.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "TLS protocols/platform defaults are configured, but no retained approved cipher/mode inventory and peer-suite evidence establish all current encrypted boundaries."
+      },
+      "rationale": "TLS protocols/platform defaults are configured, but no retained approved cipher/mode inventory and peer-suite evidence establish all current encrypted boundaries."
+    },
+    {
+      "sr_id": "SR-UC-04-A04-03",
+      "sec_id": "SEC-A04-03",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng dùng hash function cho mục đích mật mã. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "SHA-256 receipt hashing and algorithm-allowlisted HS256 session MAC verification; no weak cryptographic hash added.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "SHA-256 receipt hashing and algorithm-allowlisted HS256 session MAC verification; no weak cryptographic hash added."
+      },
+      "rationale": "SHA-256 receipt hashing and algorithm-allowlisted HS256 session MAC verification; no weak cryptographic hash added."
+    },
+    {
+      "sr_id": "SR-UC-04-A04-04",
+      "sec_id": "SEC-A04-04",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng sinh giá trị cần không thể đoán được. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/provider-observer.ts",
+          "observation": "32-byte randomBytes nonce, crypto.randomUUID job/receipt IDs, and browser crypto.getRandomValues 32-byte intent provide CSPRNG unpredictability.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/provider-observer.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "32-byte randomBytes nonce, crypto.randomUUID job/receipt IDs, and browser crypto.getRandomValues 32-byte intent provide CSPRNG unpredictability."
+      },
+      "rationale": "32-byte randomBytes nonce, crypto.randomUUID job/receipt IDs, and browser crypto.getRandomValues 32-byte intent provide CSPRNG unpredictability."
+    },
+    {
+      "sr_id": "SR-UC-04-A04-05",
+      "sec_id": "SEC-A04-05",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "HTTPS upstream CA/name verification, backend/adapter HTTPS, verified SQL TLS, required secure database transport and DTLS-SRTP; no new insecure fallback.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "HTTPS upstream CA/name verification, backend/adapter HTTPS, verified SQL TLS, required secure database transport and DTLS-SRTP; no new insecure fallback."
+      },
+      "rationale": "HTTPS upstream CA/name verification, backend/adapter HTTPS, verified SQL TLS, required secure database transport and DTLS-SRTP; no new insecure fallback."
+    },
+    {
+      "sr_id": "SR-UC-04-A05-01",
+      "sec_id": "SEC-A05-01",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/components/broadcast/SnapshotFrame.tsx",
+          "observation": "Untrusted names use textContent and JSX text, not raw HTML; generated visual markup is static.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/components/broadcast/SnapshotFrame.tsx",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Untrusted names use textContent and JSX text, not raw HTML; generated visual markup is static."
+      },
+      "rationale": "Untrusted names use textContent and JSX text, not raw HTML; generated visual markup is static."
+    },
+    {
+      "sr_id": "SR-UC-04-A05-02",
+      "sec_id": "SEC-A05-02",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng xây dựng hoặc thực thi database query. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Queries use bound TypeORM parameters and explicit repository updates; new migration uses constant approved DDL.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Queries use bound TypeORM parameters and explicit repository updates; new migration uses constant approved DDL."
+      },
+      "rationale": "Queries use bound TypeORM parameters and explicit repository updates; new migration uses constant approved DDL."
+    },
+    {
+      "sr_id": "SR-UC-04-A06-01",
+      "sec_id": "SEC-A06-01",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có business rule, limit hoặc validation constraint. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Source has STOP quotas/worker timeout/retry/page limits; inherited documented business_limits names START only and omits complete current-operation limits.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "Source has STOP quotas/worker timeout/retry/page limits; inherited documented business_limits names START only and omits complete current-operation limits."
+      },
+      "rationale": "Source has STOP quotas/worker timeout/retry/page limits; inherited documented business_limits names START only and omits complete current-operation limits."
+    },
+    {
+      "sr_id": "SR-UC-04-A06-02",
+      "sec_id": "SEC-A06-02",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có business flow nhiều bước. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Client confirmation precedes STOP; server checks HOST, LIVE session, stream lifecycle/version, fences old START work and preserves replay ordering.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Client confirmation precedes STOP; server checks HOST, LIVE session, stream lifecycle/version, fences old START work and preserves replay ordering."
+      },
+      "rationale": "Client confirmation precedes STOP; server checks HOST, LIVE session, stream lifecycle/version, fences old START work and preserves replay ordering."
+    },
+    {
+      "sr_id": "SR-UC-04-A06-03",
+      "sec_id": "SEC-A06-03",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Có business-logic limit đã được tài liệu hóa. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Declared lifecycle/version/cascade/receipt limits are enforced, changed resource versions advance once, overflow rejected and session status preserved.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Declared lifecycle/version/cascade/receipt limits are enforced, changed resource versions advance once, overflow rejected and session status preserved."
+      },
+      "rationale": "Declared lifecycle/version/cascade/receipt limits are enforced, changed resource versions advance once, overflow rejected and session status preserved."
+    },
+    {
+      "sr_id": "SR-UC-04-A06-04",
+      "sec_id": "SEC-A06-04",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "One SERIALIZABLE transaction contains every domain change, start fence, response/receipt and outbox; no provider network I/O inside SQL transaction.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "One SERIALIZABLE transaction contains every domain change, start fence, response/receipt and outbox; no provider network I/O inside SQL transaction."
+      },
+      "rationale": "One SERIALIZABLE transaction contains every domain change, start fence, response/receipt and outbox; no provider network I/O inside SQL transaction."
+    },
+    {
+      "sr_id": "SR-UC-04-A06-05",
+      "sec_id": "SEC-A06-05",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "STOP 10/minute per principal/session, bucket cap10000, serial batch10 worker; adapter concurrency10, bounded input/time/pagination and nonce replay defense.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "STOP 10/minute per principal/session, bucket cap10000, serial batch10 worker; adapter concurrency10, bounded input/time/pagination and nonce replay defense."
+      },
+      "rationale": "STOP 10/minute per principal/session, bucket cap10000, serial batch10 worker; adapter concurrency10, bounded input/time/pagination and nonce replay defense."
+    },
+    {
+      "sr_id": "SR-UC-04-A08-01",
+      "sec_id": "SEC-A08-01",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng deserialize dữ liệu từ nguồn không tin cậy. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "Global allowlist/reject-unknown validation and enum/integer DTO; adapter verifies exact signed JSON key/types and uses no unsafe deserialization.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Global allowlist/reject-unknown validation and enum/integer DTO; adapter verifies exact signed JSON key/types and uses no unsafe deserialization."
+      },
+      "rationale": "Global allowlist/reject-unknown validation and enum/integer DTO; adapter verifies exact signed JSON key/types and uses no unsafe deserialization."
+    },
+    {
+      "sr_id": "SR-UC-04-A08-02",
+      "sec_id": "SEC-A08-02",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Request hoặc transaction có độ nhạy cảm cao hoặc đi qua nhiều hệ thống. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/streamApi.ts",
+          "observation": "Worker/adapter messages are Ed25519-signed, but sensitive browser STOP body has bearer authentication plus TLS only, not a per-message digital signature. Full control requires a public-API decision.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/api/streamApi.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "Worker/adapter messages are Ed25519-signed, but sensitive browser STOP body has bearer authentication plus TLS only, not a per-message digital signature. Full control requires a public-API decision."
+      },
+      "rationale": "Worker/adapter messages are Ed25519-signed, but sensitive browser STOP body has bearer authentication plus TLS only, not a per-message digital signature. Full control requires a public-API decision."
+    },
+    {
+      "sr_id": "SR-UC-04-A08-03",
+      "sec_id": "SEC-A08-03",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng chấp nhận self-contained token. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "JWT algorithm/signature/expiry verified before claims; adapter and backend verify independent Ed25519 message signatures before contents.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "JWT algorithm/signature/expiry verified before claims; adapter and backend verify independent Ed25519 message signatures before contents."
+      },
+      "rationale": "JWT algorithm/signature/expiry verified before claims; adapter and backend verify independent Ed25519 message signatures before contents."
+    },
+    {
+      "sr_id": "SR-UC-04-A08-04",
+      "sec_id": "SEC-A08-04",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Hash function được dùng cho digital signature, data authentication hoặc data integrity. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Collision-resistant SHA-256/HMAC-SHA-256; receipt lookup also compares full original opaque key to avoid hash-only identity.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Collision-resistant SHA-256/HMAC-SHA-256; receipt lookup also compares full original opaque key to avoid hash-only identity."
+      },
+      "rationale": "Collision-resistant SHA-256/HMAC-SHA-256; receipt lookup also compares full original opaque key to avoid hash-only identity."
+    },
+    {
+      "sr_id": "SR-UC-04-A08-05",
+      "sec_id": "SEC-A08-05",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "External input có thể populate hoặc update field của object. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream.dto.ts",
+          "observation": "Only action/expectedVersion accepted; explicit update fields prevent client assignment of role, owner, stream status, timestamps or jobs.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream.dto.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Only action/expectedVersion accepted; explicit update fields prevent client assignment of role, owner, stream status, timestamps or jobs."
+      },
+      "rationale": "Only action/expectedVersion accepted; explicit update fields prevent client assignment of role, owner, stream status, timestamps or jobs."
+    },
+    {
+      "sr_id": "SR-UC-04-A09-01",
+      "sec_id": "SEC-A09-01",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng log dữ liệu có thể nhạy cảm. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Safe event metadata only; no bearer/service secret, signature, command body, full idempotency key, media, SQL or provider reference in emitted STOP logs.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Safe event metadata only; no bearer/service secret, signature, command body, full idempotency key, media, SQL or provider reference in emitted STOP logs."
+      },
+      "rationale": "Safe event metadata only; no bearer/service secret, signature, command body, full idempotency key, media, SQL or provider reference in emitted STOP logs."
+    },
+    {
+      "sr_id": "SR-UC-04-A09-02",
+      "sec_id": "SEC-A09-02",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng thực hiện authentication. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "Guard emits accepted/rejected session authentication; adapter emits accepted/rejected Ed25519 scheme metadata for STOP.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Guard emits accepted/rejected session authentication; adapter emits accepted/rejected Ed25519 scheme metadata for STOP."
+      },
+      "rationale": "Guard emits accepted/rejected session authentication; adapter emits accepted/rejected Ed25519 scheme metadata for STOP."
+    },
+    {
+      "sr_id": "SR-UC-04-A09-03",
+      "sec_id": "SEC-A09-03",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có security control và security event đã định nghĩa. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/deployment/security-decisions.json",
+          "observation": "Code emits STOP host/version/replay/rate failures, but inherited security-event definitions omit these newly implemented events and their meanings.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/deployment/security-decisions.json",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "Code emits STOP host/version/replay/rate failures, but inherited security-event definitions omit these newly implemented events and their meanings."
+      },
+      "rationale": "Code emits STOP host/version/replay/rate failures, but inherited security-event definitions omit these newly implemented events and their meanings."
+    },
+    {
+      "sr_id": "SR-UC-04-A10-01",
+      "sec_id": "SEC-A10-01",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Có thể xảy ra lỗi unexpected hoặc security-sensitive. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Central safe error envelope and controlled safe message; SQL/provider exceptions caught without leaking internals.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Central safe error envelope and controlled safe message; SQL/provider exceptions caught without leaking internals."
+      },
+      "rationale": "Central safe error envelope and controlled safe message; SQL/provider exceptions caught without leaking internals."
+    },
+    {
+      "sr_id": "SR-UC-04-A10-02",
+      "sec_id": "SEC-A10-02",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng phụ thuộc external resource. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "External failure retains durable PENDING and bounded retry; precommit failures roll back; approved postcommit cleanup boundary never fabricates termination.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "External failure retains durable PENDING and bounded retry; precommit failures roll back; approved postcommit cleanup boundary never fabricates termination."
+      },
+      "rationale": "External failure retains durable PENDING and bounded retry; precommit failures roll back; approved postcommit cleanup boundary never fabricates termination."
+    },
+    {
+      "sr_id": "SR-UC-04-A10-03",
+      "sec_id": "SEC-A10-03",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có thể gặp exception hoặc security-sensitive failure. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/provider/server.mjs",
+          "observation": "Signature/schema/binding failures reject; catches never grant access or assert successful cleanup; worker leaves work PENDING on error.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/provider/server.mjs",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "Signature/schema/binding failures reject; catches never grant access or assert successful cleanup; worker leaves work PENDING on error."
+      },
+      "rationale": "Signature/schema/binding failures reject; catches never grant access or assert successful cleanup; worker leaves work PENDING on error."
+    },
+    {
+      "sr_id": "SR-UC-04-A10-04",
+      "sec_id": "SEC-A10-04",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Business operation nhiều bước làm thay đổi trạng thái. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "All SQL effects and receipt/outbox are one rollback unit; external cleanup is the separately approved durable boundary, not a claimed distributed rollback.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "none_found",
+        "observation": "All SQL effects and receipt/outbox are one rollback unit; external cleanup is the separately approved durable boundary, not a claimed distributed rollback."
+      },
+      "rationale": "All SQL effects and receipt/outbox are one rollback unit; external cleanup is the separately approved durable boundary, not a claimed distributed rollback."
+    },
+    {
+      "sr_id": "SR-UC-04-A10-05",
+      "sec_id": "SEC-A10-05",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Ứng dụng có chức năng time-consuming hoặc resource-demanding. Applied to UC-04 authenticated multi-entity cross-service STOP boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "observation": "Resource defenses exist but STOP-specific documented overload/availability policy is absent; complete documented-defense condition remains unsupported.",
+          "source_revision": "sha256:b7bdd39f9ccb93a05e04e64a010e2e72f185bf3d39ceeeb8a524deb007afe742"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/be/src/modules/streams/stream-stops.service.ts",
+          "finalsource/provider/server.mjs",
+          "finalsource/deployment/security-decisions.json"
+        ],
+        "result": "contradiction_found",
+        "observation": "Resource defenses exist but STOP-specific documented overload/availability policy is absent; complete documented-defense condition remains unsupported."
+      },
+      "rationale": "Resource defenses exist but STOP-specific documented overload/availability policy is absent; complete documented-defense condition remains unsupported."
+    }
+  ]
+}

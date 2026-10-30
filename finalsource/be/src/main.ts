@@ -1,3 +1,4 @@
+import { approvedTlsOptions } from './config/tls-policy';
 import { readFileSync } from 'node:fs';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -9,14 +10,14 @@ import { HttpExceptionFilter } from './filters/http-exception.filter';
 import { ResponseInterceptor } from './interceptors/response.interceptor';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true, httpsOptions: { key: readFileSync('/run/tls/backend.key'), cert: readFileSync('/run/tls/backend.crt') } });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true, httpsOptions: { ...approvedTlsOptions, key: readFileSync('/run/tls/backend.key'), cert: readFileSync('/run/tls/backend.crt') } });
   const config = app.get(ConfigService);
   app.setGlobalPrefix('api');
   app.enableCors({
     origin: config.getOrThrow<string[]>('app.corsOrigins'),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Message-Signature', 'X-Message-Timestamp'],
   });
   app.use((request: Request, response: Response, next: NextFunction) => {
     if (request.path.startsWith('/api/internal/') && !['172.31.203.10', '::ffff:172.31.203.10'].includes(request.socket.remoteAddress ?? '')) { response.status(404).end(); return; }

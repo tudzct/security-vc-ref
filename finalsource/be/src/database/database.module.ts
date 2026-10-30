@@ -1,3 +1,5 @@
+import { approvedTlsOptions } from '../config/tls-policy';
+import { CreateUc04StreamStopJobs1793180000000 } from './migrations/1793180000000-create-uc04';
 import { readFileSync } from 'node:fs';
 import { CreateUc03StreamStartJobs1793173126000 } from './migrations/1793173126000-create-uc03';
 import { Module } from '@nestjs/common';
@@ -22,8 +24,8 @@ import { CreateUc02SessionJoinAndState1793130800000 } from './migrations/1793130
         timezone: 'Z',
         supportBigNumbers: true,
         bigNumberStrings: true,
-        ssl: { ca: readFileSync('/run/tls/ca.crt'), rejectUnauthorized: true },
-        migrations: [CreateUc03StreamStartJobs1793173126000, CreateUc02SessionJoinAndState1793130800000],
+        ssl: { ...approvedTlsOptions, ca: readFileSync('/run/tls/ca.crt'), rejectUnauthorized: true },
+        migrations: [CreateUc04StreamStopJobs1793180000000, CreateUc03StreamStartJobs1793173126000, CreateUc02SessionJoinAndState1793130800000],
         migrationsRun: true,
       }),
     }),

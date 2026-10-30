@@ -1,0 +1,30 @@
+{
+  "uc_id": "UC-04",
+  "run_id": "100ms-uc04-20261028-01-r1",
+  "step": "runtime/visual verification after audit and repair",
+  "status": "blocked",
+  "run_audit": "docs/05-experiments/UC-04/100ms-uc04-20261028-01-r1.json",
+  "current_source": "docs/02-construction/implementation/UC-04/runs/100ms-uc04-20261028-01-r1/current-source.json",
+  "remaining_repairs": 0,
+  "blockers": [
+    {
+      "id": "media-runtime-failure",
+      "reason": "Browser WHIP returns 201 with Location origin https://localhost:8080 while page runs https://localhost:8081; Fetch abort and visible safe media error observed. Real publisher/viewer delivery remains unproven.",
+      "evidence": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/browser-runtime-observation.json"
+    },
+    {
+      "id": "media-cipher-evidence",
+      "sec_id": "SEC-A04-02",
+      "reason": "No successful live browser transport; DTLS/SRTP cipher and real-media teardown unverified.",
+      "repair_reference": "repair-005; repair cap 10/10 reached"
+    },
+    {
+      "id": "visual-runtime-gate",
+      "reason": "Full frozen-frame screenshot/perceptual comparison not passed; desktop STARTING snapshot lacks actionable End control observed at 1512x982.",
+      "evidence": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/browser-runtime-observation.json"
+    }
+  ],
+  "api_amendment": "Approved and implemented; signature API smoke passed",
+  "updated_at": "2026-10-28T10:38:20.925359+00:00",
+  "browser_runtime_evidence": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/browser-runtime-observation.json"
+}

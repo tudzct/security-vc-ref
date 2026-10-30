@@ -1,0 +1,58 @@
+{
+  "repair_id": "repair-007",
+  "category": "flow",
+  "trigger": "runtime",
+  "error_fingerprint": "stop-replay-json-member-order",
+  "requirement_ids": [],
+  "files_changed": [
+    "finalsource/be/src/modules/streams/stream-stops.service.ts",
+    "finalsource/deployment/component-inventory.json"
+  ],
+  "source_revision_before": "sha256:ec6259bef616896aa4f92ef5ea3e4a8cd5af90aac17c480665f78a1df91b026e",
+  "timing_method": "system_timestamp_delta",
+  "timing_provenance": {
+    "start": {
+      "at": "2026-10-28T16:49:50.170+07:00",
+      "epoch_ms": 1793180990171,
+      "uc_id": "UC-04",
+      "run_id": "100ms-uc04-20261028-01-r1",
+      "phase": "repair-007",
+      "event": "start",
+      "source_revision": "sha256:ec6259bef616896aa4f92ef5ea3e4a8cd5af90aac17c480665f78a1df91b026e"
+    },
+    "end": {
+      "at": "2026-10-28T16:52:11.039+07:00",
+      "epoch_ms": 1793181131040,
+      "uc_id": "UC-04",
+      "run_id": "100ms-uc04-20261028-01-r1",
+      "phase": "repair-007",
+      "event": "end",
+      "source_revision": "sha256:d553c5b92109a28489a1c32f8467ba1470b2760101e4f5e21bd50aeeccb5bc2c"
+    }
+  },
+  "model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "unavailable_reason": "Effective model/snapshot/reasoning and per-phase token counters not exposed by runner; requested tuple is not effective evidence."
+  },
+  "total_tokens": null,
+  "token_unavailable_reason": "Per-repair runner telemetry unavailable.",
+  "sub_prompt_path": "/Users/hahoangloc/Working/100ms-Video-Conferencing-and-Live-Streaming-sol-full/docs/02-construction/implementation/UC-04/sub-prompts/repair-007.md",
+  "evidence_before": "Make STOP first response and replay use identical deterministic JSON member order; runtime observed deep-equal envelopes but unequal serialized bytes after MySQL JSON normalization. Preserve body/status/receipt schema and all domain behavior.",
+  "source_revision_after": "sha256:d553c5b92109a28489a1c32f8467ba1470b2760101e4f5e21bd50aeeccb5bc2c",
+  "evidence_after": "STOP canonicalizes public data member order on both fresh/replay responses. Backend lint/build and fresh Compose runtime replay passed with HTTP200 and byte-identical serialized responses (repair007-replay.json). Component identities refreshed for rebuilt backend; dependency lists unchanged.",
+  "status": "resolved",
+  "timing_wall_clock": {
+    "started_at": "2026-10-28T16:49:50.170+07:00",
+    "started_epoch_ms": 1793180990171,
+    "ended_at": "2026-10-28T16:52:11.039+07:00",
+    "ended_epoch_ms": 1793181131040
+  },
+  "duration_seconds": 140.869
+}

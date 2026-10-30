@@ -1,0 +1,72 @@
+{
+  "source_revision": "sha256:e3385d1b00f4880bcf0b8831723c1f186e12d0f8b0a86fcb2dda03795a3376f1",
+  "recorded_at": "2026-10-28T10:38:20.925359+00:00",
+  "source_builds": "Current FE/BE Compose rebuild/export passed after repair010; provider-adapter unchanged from its verified build.",
+  "backend_lint": "Current source passed isolated Docker lint.",
+  "frontend_lint": "Current source Docker cache-only lint passed; no image export needed.",
+  "frontend_build": "TypeScript and Vite passed.",
+  "containers": [
+    {
+      "service": "backend",
+      "state": "running",
+      "health": "healthy",
+      "image": "security-vibe-coding-backend"
+    },
+    {
+      "service": "database",
+      "state": "running",
+      "health": "healthy",
+      "image": "mysql:8.4"
+    },
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy",
+      "image": "security-vibe-coding-frontend"
+    },
+    {
+      "service": "media-provider",
+      "state": "running",
+      "health": "not-defined",
+      "image": "bluenviron/mediamtx:1.21.3@sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c"
+    },
+    {
+      "service": "provider-adapter",
+      "state": "running",
+      "health": "healthy",
+      "image": "security-vibe-coding-provider-adapter"
+    }
+  ],
+  "images": {
+    "backend": "sha256:d00d142a10dc74cd1c65dc3c25c23d94c1b17f9ae6cc0306b70fa1a414def361",
+    "frontend": "sha256:0c8265e4101bd017475f418fc5a04a868ab497c82a514a9805bc9306db66439d",
+    "provider-adapter": "sha256:9a0e5172315fb660a945a69f12cdb7e2e5056ab1f3b28879b904d8d8c62dcb5d"
+  },
+  "reachability": {
+    "frontend_url": "https://localhost:8081",
+    "api_health_url": "https://localhost:8081/api/health",
+    "last_verified_status": 200,
+    "certificate_verification": "CA verified; no bypass"
+  },
+  "api_smoke": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/api-smoke.json",
+  "immutable_replay": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/repair007-replay.json",
+  "provider_callback_cleanup": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/repair008-provider-auth.json",
+  "tls": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/tls-negotiation.json",
+  "structural_coverage": "160/160 source node sequences matched; no runtime perceptual score",
+  "ui_and_real_media": {
+    "status": "blocked",
+    "reason": "Browser WHIP returns 201 with Location origin https://localhost:8080 while page runs https://localhost:8081; Fetch abort and visible safe media error observed. Real publisher/viewer delivery remains unproven.",
+    "browser_access_available": true,
+    "ui_stop_from_starting_observed": true,
+    "host_viewer_ended_observed": true,
+    "actual_transmission_proven": false,
+    "actual_stop_proven": false,
+    "screenshots_compared": false,
+    "evidence": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/browser-runtime-observation.json"
+  },
+  "source_hash_frozen": false,
+  "no_functional_test_cases_or_scanners": true,
+  "signed_stop_evidence": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/repair010-signed-stop.json",
+  "signed_stop_cors": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/repair010-cors.json",
+  "superseded_api_contract": "Earlier unsigned API smoke retained as historical evidence before researcher-approved message-proof amendment. Current signed contract outcomes are in repair010-signed-stop.json."
+}

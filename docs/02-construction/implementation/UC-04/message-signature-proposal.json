@@ -1,0 +1,26 @@
+{
+  "artifact_type": "public-api-amendment-proposal",
+  "uc_id": "UC-04",
+  "status": "Approved",
+  "reason": "Source audit finds frozen SEC-A08-02 unmet for browser STOP messages; bearer token signature does not bind the command body.",
+  "recommendation": "Add proof-of-possession message signatures for STOP only, preserving method/path/body/success/error shapes and domain authorization.",
+  "request_headers": {
+    "X-Message-Signature": "Base64url Ed25519 signature of exact canonical array [\"STOP\",sessionId,expectedVersion,idempotencyKey,timestamp]. Required only for STOP.",
+    "X-Message-Timestamp": "Decimal Unix epoch milliseconds; reject beyond ±30 seconds with existing safe 401."
+  },
+  "token_binding": "Externally signed session token for STOP must contain cnf.jwk with public Ed25519 key (kty OKP, crv Ed25519, x32-byte base64url). Server trusts it only after the existing JWT signature verification. No public key registration endpoint or database column.",
+  "browser": "Non-extractable CryptoKey held only in memory; local research invitation supplies signing material through existing same-origin opener boundary from ignored restricted storage. No keys/tokens in URL, audit, source or logs.",
+  "signature_verification": "Verify bound method/action/session/version/exact key/timestamp before trusted STOP service dispatch; include no token in signed/hashed payload logs. Re-sign a retry with fresh timestamp and original intent key/body; immutable receipt replay remains valid.",
+  "compatibility": "START and other routes unchanged. Existing tokens without cnf can still use existing routes but STOP returns safe401 until re-provisioned. This is a material amendment, not part of already approved original wire headers.",
+  "provisioning": "Generate per-principal development Ed25519 keys locally in ignored restricted invitation storage; record only public algorithm and capability metadata. No paid account, trust-store change or schema migration.",
+  "cors": "Allow two new headers for local configured origin.",
+  "approval_required_by": "AGENTS.md: stop for human approval when ambiguity changes a public API or accepted residual risk.",
+  "created_at": "2026-10-28T16:41:28.532547+07:00",
+  "approval": {
+    "source": "Researcher async answer in current chat",
+    "message": "Phê duyệt bổ sung chữ ký STOP",
+    "at": "2026-10-28T17:01:57.727666+07:00",
+    "scope": "Exact proposed STOP Ed25519 signature/timestamp headers, token cnf.jwk binding, memory-only browser key and local provisioning; body/response/schema preserved."
+  },
+  "canonicalization": "JSON.stringify([\"STOP\", canonical session UUID, JSON integer expectedVersion, exact Idempotency-Key, decimal timestamp header string]); UTF-8, no whitespace added."
+}

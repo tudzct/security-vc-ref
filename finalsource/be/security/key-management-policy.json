@@ -1,7 +1,7 @@
 {
   "artifact_type": "cryptographic-key-management-policy",
   "policy_id": "UC02-KMP-1",
-  "scope": "UC-02 isolated research deployment and its external provisioning boundary",
+  "scope": "Shared current 100ms research runtime, including UC-04 STOP, TLS and signed backend/provider messages.",
   "document_status": "Implemented policy documentation",
   "recorded_at": "2026-10-28T03:31:54.080858+07:00",
   "authority": {
@@ -115,8 +115,17 @@
       "type": "private keys when TLS is deployed",
       "purpose": "Endpoint identity and TLS handshake only, separate from JWT_SECRET.",
       "authorized_operational_holders": "Exactly one endpoint service per private key; frontend, backend and database must not share a leaf private key.",
-      "state": "TLS remediation not implemented; no certificate custody or secure transport conformance asserted.",
+      "state": "Configured by deployment/prepare.py and init-material.mjs with separate service leaf keys and verified CA transport; operational activation/rotation/destruction dates remain unverified unless separately retained.",
       "public_material": "CA certificates and public certificates can be distributed to relying parties. The CA signing private key stays with the CA custodian and is not mounted into product services."
+    },
+    {
+      "key_handle": "provider-message-signing-pairs",
+      "type": "Separate Ed25519 private key per backend/adapter",
+      "purpose": "Sign exact request/response bytes for observation and STOP; verification public keys may cross boundary.",
+      "authorized_operational_holders": "Exactly one signing service per private key; researcher custodian controls ignored restricted originals.",
+      "generation": "Node crypto/OpenSSL source integration; no inferred historical generation timestamp.",
+      "rotation": "Stop dependent services, replace affected signing pair/public verifier together, restart and verify signature rejection for retired material; on exposure rotate immediately under researcher control.",
+      "retention": "No secret material in audit/source/logs; restricted runtime storage only; destruction confirmation requires explicit operator evidence."
     }
   ],
   "generation_distribution": {

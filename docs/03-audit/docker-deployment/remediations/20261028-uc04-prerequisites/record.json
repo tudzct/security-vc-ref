@@ -1,0 +1,25 @@
+{
+  "artifact_type": "authorized-prerequisite-remediation",
+  "status": "resolved",
+  "authorization": {
+    "message": "approve",
+    "scope": "Separate Docker recovery and inherited migration correction before UC-04; preserve capped UC-03 evidence"
+  },
+  "started_at": "2026-10-28T16:26:40.824975+07:00",
+  "source_before": "sha256:e0c3830b3706dcc3226941dec5e20593286e626749bcb710d3b602978e7d6292",
+  "files": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "excluded_from_uc04_generation": true,
+  "uc03_history_modified": false,
+  "observed_error": "@typescript-eslint/no-base-to-string: String(defaultValue) where defaultValue is unknown in existing table compatibility guard",
+  "correction": "Reject non-primitive defaults before normalization; keep exact schema comparison and fail-closed behavior.",
+  "ended_at": "2026-10-28T16:29:43.368455+07:00",
+  "source_after": "sha256:049fcaea634ee7cad27f9e8a04488e4eb1d0a6872c20ecc56933163505015746",
+  "evidence": {
+    "lint": "Docker image uc04-be-prerequisite-check: npm run lint and npm run build exit 0",
+    "build": "Current backend Compose image build/export exit 0",
+    "migration": "migration-administration.json: 14 table mappings, 35 FK column rows validated; only two missing triggers applied with admin and journal recorded",
+    "docker": "Actual image execution/build/export succeeded; disk-usage enumeration warning remains nonblocking, no reset/prune used."
+  }
+}

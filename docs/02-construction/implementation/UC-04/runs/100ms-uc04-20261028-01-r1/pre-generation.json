@@ -1,0 +1,53 @@
+{
+  "artifact_type": "source-generation-preflight",
+  "uc_id": "UC-04",
+  "run_id": "100ms-uc04-20261028-01-r1",
+  "observed_at": "2026-10-28T16:23:35.048455+07:00",
+  "status": "blocked_before_generation",
+  "prompt_status": "Approved",
+  "schema_status": "Approved",
+  "run_receipt": "docs/02-construction/implementation/UC-04/runs/100ms-uc04-20261028-01-r1/run-activation.json",
+  "checks": {
+    "compose_configuration": {
+      "exit_code": 0,
+      "output": ""
+    },
+    "stack": {
+      "exit_code": 0,
+      "output": ""
+    },
+    "host_disk": {
+      "exit_code": 0,
+      "output": "Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on\n/dev/disk3s5   228Gi   199Gi   1.8Gi   100%    5.8M   19M   24%   /System/Volumes/Data"
+    },
+    "docker_cache_inventory": {
+      "exit_code": 1,
+      "output": "Error response from daemon: error getting build cache usage: error getting build cache usage: failed to get usage for 2r41wtnan04ariksn2keve4l1: lstat /var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/10577/fs: no such file or directory"
+    }
+  },
+  "blockers": [
+    {
+      "id": "docker-snapshot-integrity",
+      "evidence": {
+        "exit_code": 1,
+        "output": "Error response from daemon: error getting build cache usage: error getting build cache usage: failed to get usage for 2r41wtnan04ariksn2keve4l1: lstat /var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/10577/fs: no such file or directory"
+      },
+      "scope": "Docker environment; no source repair or cleanup performed.",
+      "recommendation": "Recover Docker Desktop builder state and recheck cache/build readiness without deleting research volumes."
+    },
+    {
+      "id": "inherited-capped-runtime",
+      "incident": "docs/03-audit/docker-deployment/incidents/uc03-partial-baseline-migration.json",
+      "source": "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts",
+      "source_checksum": "sha256:e0c3830b3706dcc3226941dec5e20593286e626749bcb710d3b602978e7d6292",
+      "evidence": "Existing incident records failed baseline migration, a subsequent lint rejection in repair010, cap reached and stack deliberately stopped. Current source retains the unknown-to-String conversion at migration default normalization. No current runtime success is available.",
+      "recommendation": "Researcher explicitly authorizes a separate continuation/restart decision for the inherited capped defect; do not count an eleventh UC-03 repair or disguise it as UC-04 generation."
+    }
+  ],
+  "generation_started": false,
+  "source_mutated": false,
+  "initial_metrics_created": false,
+  "reason_no_metrics": "No initial generation occurred, so source timing, security outcomes and first-pass metrics must not be fabricated.",
+  "preservation": "UC-04 approvals, frozen 36 SRs, dataset and prior evidence retained. No volume/image/cache prune, source reset, native runtime or functional test performed.",
+  "next_action": "Resolve Docker builder prerequisite and researcher disposition of inherited capped migration defect; rerun preflight, then begin UC-04 generation."
+}

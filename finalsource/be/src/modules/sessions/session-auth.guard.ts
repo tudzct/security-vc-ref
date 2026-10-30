@@ -4,7 +4,8 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { safeMessage, uuidPattern } from './session-data';
 
-export interface SessionIdentity { principalId: string; sessionId: string }
+export interface StopMessageKey { kty: 'OKP'; crv: 'Ed25519'; x: string }
+export interface SessionIdentity { principalId: string; sessionId: string; stopMessageKey?: StopMessageKey }
 export interface SessionRequest extends Request { sessionIdentity?: SessionIdentity }
 @Injectable()
 export class SessionAuthGuard implements CanActivate {
@@ -20,6 +21,14 @@ export class SessionAuthGuard implements CanActivate {
         || typeof claims.sub !== 'string' || !uuidPattern.test(claims.sub) || typeof claims.sessionId !== 'string' || !uuidPattern.test(claims.sessionId)
         || typeof claims.exp !== 'number' || claims.exp * 1000 <= Date.now()) throw new Error('invalid');
       request.sessionIdentity = { principalId: claims.sub, sessionId: claims.sessionId };
+      // Optional proof key is trusted only after verification of the enclosing session JWT.
+      if ('cnf' in claims && claims.cnf && typeof claims.cnf === 'object' && 'jwk' in claims.cnf && claims.cnf.jwk && typeof claims.cnf.jwk === 'object') {
+        const jwk = claims.cnf.jwk;
+        if ('kty' in jwk && jwk.kty === 'OKP' && 'crv' in jwk && jwk.crv === 'Ed25519' && 'x' in jwk && typeof jwk.x === 'string' && /^[A-Za-z0-9_-]{43}$/.test(jwk.x)) {
+          const encoded = Buffer.from(jwk.x, 'base64url');
+          if (encoded.length === 32 && encoded.toString('base64url') === jwk.x) request.sessionIdentity.stopMessageKey = { kty: 'OKP', crv: 'Ed25519', x: jwk.x };
+        }
+      }
       this.logger.log({ event: 'session_authentication', outcome: 'accepted', scheme: 'bearer_hs256' });
       return true;
     } catch {

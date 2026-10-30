@@ -4,6 +4,7 @@ export class StreamCommandDto {
   @IsInt() expectedVersion!: number;
 }
 export class MediaAuthDto {
+  @IsOptional() @IsString() @MaxLength(1024) userAgent?: string;
   @IsString() @MaxLength(256) action!: string;
   @IsString() @MaxLength(256) path!: string;
   @IsOptional() @IsString() @MaxLength(16384) token?: string;

@@ -1,0 +1,1155 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-04",
+  "status": "Approved",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-04-stop-a-live-stream.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-04-security-coding-prompt.md",
+  "created_at": "2026-10-28T16:14:50.476132+07:00",
+  "evidence": {
+    "rules": [
+      "BR-STOP-STREAM-01–11",
+      "UC-02 shared MutationGateway BR-14–17"
+    ],
+    "inspected": [
+      "finalsource/be/src/modules/sessions/session.entities.ts",
+      "finalsource/be/src/modules/streams/streams.service.ts",
+      "finalsource/be/src/modules/streams/stream-job.entity.ts",
+      "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+    ],
+    "explicit_reuse": [
+      {
+        "artifact": "docs/02-construction/implementation/UC-02/schema.json",
+        "checksum": "sha256:8d7a04e32d593ae677327aa00d09d2a39c9523afd8198fea28e784cb693748b6"
+      },
+      {
+        "artifact": "docs/02-construction/implementation/UC-03/schema.json",
+        "checksum": "sha256:d68608dd94b49329c90eceb8b17e0d876eedc1793433f92c74b222f5c8ffe5ae"
+      }
+    ]
+  },
+  "contract": {
+    "engine": "MySQL 8.4 InnoDB; synchronize=false; utf8mb4 text, binary comparisons for opaque keys/IDs",
+    "scope": {
+      "existing_reads": [
+        "principals",
+        "sessions",
+        "participants",
+        "live_streams",
+        "content_shares",
+        "stage_requests",
+        "recordings",
+        "mutation_responses",
+        "idempotency_records",
+        "stream_start_jobs"
+      ],
+      "existing_writes": [
+        "sessions",
+        "participants",
+        "live_streams",
+        "content_shares",
+        "stage_requests",
+        "recordings",
+        "mutation_responses",
+        "idempotency_records",
+        "stream_start_jobs"
+      ],
+      "new_table": "stream_stop_jobs",
+      "excluded": [
+        "STOP does not end the session or change its status",
+        "No new stage/share/recording start feature",
+        "No deletion or retention change of existing data"
+      ]
+    },
+    "existing_table_mappings": [
+      {
+        "entity": "PrincipalsEntity",
+        "table": "principals",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml principals.id"
+          },
+          {
+            "property": "userId",
+            "column": "user_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "ref: > users.id",
+            "source_rationale": "schema.dbml principals.user_id"
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml principals.created_at"
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  user_id char(36) [ref: > users.id]\n  created_at datetime [not null]",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "SessionsEntity",
+        "table": "sessions",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml sessions.id"
+          },
+          {
+            "property": "kind",
+            "column": "kind",
+            "mysql_type": "ENUM('LIVE_STREAM','VIDEO_CONFERENCE')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml sessions.kind"
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('LOBBY','LIVE','ENDED')",
+            "nullable": false,
+            "default": "'LOBBY'",
+            "primary_key": false,
+            "source_attributes": "not null, default: 'LOBBY'",
+            "source_rationale": "schema.dbml sessions.status"
+          },
+          {
+            "property": "designatedHostPrincipalId",
+            "column": "designated_host_principal_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > principals.id",
+            "source_rationale": "schema.dbml sessions.designated_host_principal_id"
+          },
+          {
+            "property": "hostParticipantId",
+            "column": "host_participant_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml sessions.host_participant_id"
+          },
+          {
+            "property": "spotlightedParticipantId",
+            "column": "spotlighted_participant_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml sessions.spotlighted_participant_id"
+          },
+          {
+            "property": "version",
+            "column": "version",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "1",
+            "primary_key": false,
+            "source_attributes": "not null, default: 1, check: `version > 0`",
+            "source_rationale": "schema.dbml sessions.version"
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml sessions.created_at"
+          },
+          {
+            "property": "endedAt",
+            "column": "ended_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml sessions.ended_at"
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  kind session_kind [not null]\n  status session_status [not null, default: 'LOBBY']\n  designated_host_principal_id char(36) [not null, ref: > principals.id]\n  host_participant_id char(36)\n  spotlighted_participant_id char(36)\n  version int [not null, default: 1, check: `version > 0`]\n  created_at datetime [not null]\n  ended_at datetime\n\n  indexes { (status, created_at) }",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "ParticipantsEntity",
+        "table": "participants",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml participants.id"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > sessions.id",
+            "source_rationale": "schema.dbml participants.session_id"
+          },
+          {
+            "property": "userId",
+            "column": "user_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "ref: > users.id",
+            "source_rationale": "schema.dbml participants.user_id"
+          },
+          {
+            "property": "principalId",
+            "column": "principal_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > principals.id",
+            "source_rationale": "schema.dbml participants.principal_id"
+          },
+          {
+            "property": "microphoneEnabled",
+            "column": "microphone_enabled",
+            "mysql_type": "BOOLEAN",
+            "nullable": false,
+            "default": "false",
+            "primary_key": false,
+            "source_attributes": "not null, default: false",
+            "source_rationale": "schema.dbml participants.microphone_enabled"
+          },
+          {
+            "property": "cameraEnabled",
+            "column": "camera_enabled",
+            "mysql_type": "BOOLEAN",
+            "nullable": false,
+            "default": "false",
+            "primary_key": false,
+            "source_attributes": "not null, default: false",
+            "source_rationale": "schema.dbml participants.camera_enabled"
+          },
+          {
+            "property": "displayName",
+            "column": "display_name",
+            "mysql_type": "VARCHAR(50)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml participants.display_name"
+          },
+          {
+            "property": "role",
+            "column": "role",
+            "mysql_type": "ENUM('HOST','BROADCASTER','VIEWER','STAGE_PARTICIPANT')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml participants.role"
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('JOINED','LEFT')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml participants.status"
+          },
+          {
+            "property": "joinedAt",
+            "column": "joined_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml participants.joined_at"
+          },
+          {
+            "property": "leftAt",
+            "column": "left_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml participants.left_at"
+          },
+          {
+            "property": "version",
+            "column": "version",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "1",
+            "primary_key": false,
+            "source_attributes": "not null, default: 1, check: `version > 0`",
+            "source_rationale": "schema.dbml participants.version"
+          },
+          {
+            "property": "joinedPrincipalId",
+            "column": "joined_principal_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": true,
+            "default": "GENERATED ALWAYS AS (CASE WHEN status = 'JOINED' THEN principal_id ELSE NULL END) STORED",
+            "primary_key": false,
+            "source_rationale": "DBML conditional joined membership uniqueness."
+          },
+          {
+            "property": "joinedHostSessionId",
+            "column": "joined_host_session_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": true,
+            "default": "GENERATED ALWAYS AS (CASE WHEN status = 'JOINED' AND role = 'HOST' THEN session_id ELSE NULL END) STORED",
+            "primary_key": false,
+            "source_rationale": "DBML conditional unique joined host."
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  session_id char(36) [not null, ref: > sessions.id]\n  user_id char(36) [ref: > users.id]\n  principal_id char(36) [not null, ref: > principals.id]\n  microphone_enabled boolean [not null, default: false]\n  camera_enabled boolean [not null, default: false]\n  display_name varchar(50) [not null]\n  role participant_role [not null]\n  status participant_status [not null]\n  joined_at datetime [not null]\n  left_at datetime\n  version int [not null, default: 1, check: `version > 0`]\n\n  indexes {\n    (session_id, status)\n    (session_id, user_id)\n    (session_id, id) [unique]\n    (session_id, `(CASE WHEN status = 'JOINED' THEN principal_id ELSE NULL END)`) [unique, name: 'one_joined_membership']\n    `(CASE WHEN status = 'JOINED' AND role = 'HOST' THEN session_id ELSE NULL END)` [unique, name: 'one_joined_host']\n  }",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "LiveStreamsEntity",
+        "table": "live_streams",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml live_streams.id"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, unique, ref: > sessions.id",
+            "source_rationale": "schema.dbml live_streams.session_id"
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('READY','STARTING','LIVE','ENDED')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml live_streams.status"
+          },
+          {
+            "property": "version",
+            "column": "version",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "1",
+            "primary_key": false,
+            "source_attributes": "not null, default: 1, check: `version > 0`",
+            "source_rationale": "schema.dbml live_streams.version"
+          },
+          {
+            "property": "startedAt",
+            "column": "started_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml live_streams.started_at"
+          },
+          {
+            "property": "endedAt",
+            "column": "ended_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml live_streams.ended_at"
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  session_id char(36) [not null, unique, ref: > sessions.id]\n  status stream_status [not null]\n  version int [not null, default: 1, check: `version > 0`]\n  started_at datetime\n  ended_at datetime",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "StageRequestsEntity",
+        "table": "stage_requests",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml stage_requests.id"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > sessions.id",
+            "source_rationale": "schema.dbml stage_requests.session_id"
+          },
+          {
+            "property": "participantId",
+            "column": "participant_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml stage_requests.participant_id"
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('PENDING','ACCEPTED','REJECTED','CANCELLED')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml stage_requests.status"
+          },
+          {
+            "property": "decidedByParticipantId",
+            "column": "decided_by_participant_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml stage_requests.decided_by_participant_id"
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml stage_requests.created_at"
+          },
+          {
+            "property": "decidedAt",
+            "column": "decided_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml stage_requests.decided_at"
+          },
+          {
+            "property": "version",
+            "column": "version",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "1",
+            "primary_key": false,
+            "source_attributes": "not null, default: 1, check: `version > 0`",
+            "source_rationale": "schema.dbml stage_requests.version"
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  session_id char(36) [not null, ref: > sessions.id]\n  participant_id char(36) [not null]\n  status stage_request_status [not null]\n  decided_by_participant_id char(36)\n  created_at datetime [not null]\n  decided_at datetime\n\n  version int [not null, default: 1, check: `version > 0`]\n  indexes {\n    (session_id, participant_id, status)\n    (session_id, participant_id, `(CASE WHEN status = 'PENDING' THEN 1 ELSE NULL END)`) [unique, name: 'one_pending_stage_request']\n  }",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "ContentSharesEntity",
+        "table": "content_shares",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml content_shares.id"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > sessions.id",
+            "source_rationale": "schema.dbml content_shares.session_id"
+          },
+          {
+            "property": "ownerParticipantId",
+            "column": "owner_participant_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml content_shares.owner_participant_id"
+          },
+          {
+            "property": "kind",
+            "column": "kind",
+            "mysql_type": "ENUM('SCREEN','PDF')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml content_shares.kind"
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('ACTIVE','STOPPED')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml content_shares.status"
+          },
+          {
+            "property": "sourceReference",
+            "column": "source_reference",
+            "mysql_type": "TEXT",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml content_shares.source_reference"
+          },
+          {
+            "property": "version",
+            "column": "version",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "1",
+            "primary_key": false,
+            "source_attributes": "not null, default: 1, check: `version > 0`",
+            "source_rationale": "schema.dbml content_shares.version"
+          },
+          {
+            "property": "startedAt",
+            "column": "started_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml content_shares.started_at"
+          },
+          {
+            "property": "stoppedAt",
+            "column": "stopped_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml content_shares.stopped_at"
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  session_id char(36) [not null, ref: > sessions.id]\n  owner_participant_id char(36) [not null]\n  kind share_kind [not null]\n  status share_status [not null]\n  source_reference text [not null]\n  version int [not null, default: 1, check: `version > 0`]\n  started_at datetime [not null]\n  stopped_at datetime\n\n  indexes {\n    (session_id, status)\n    `(CASE WHEN status = 'ACTIVE' THEN session_id ELSE NULL END)` [unique, name: 'one_active_share']\n  }",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "RecordingsEntity",
+        "table": "recordings",
+        "columns": [
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "`CURRENT_TIMESTAMP`",
+            "primary_key": false,
+            "source_attributes": "not null, default: `CURRENT_TIMESTAMP`",
+            "source_rationale": "schema.dbml recordings.created_at"
+          },
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml recordings.id"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > sessions.id",
+            "source_rationale": "schema.dbml recordings.session_id"
+          },
+          {
+            "property": "startedByParticipantId",
+            "column": "started_by_participant_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml recordings.started_by_participant_id"
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('IDLE','STARTING','RECORDING','STOPPED','FAILED')",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml recordings.status"
+          },
+          {
+            "property": "providerReference",
+            "column": "provider_reference",
+            "mysql_type": "VARCHAR(255)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml recordings.provider_reference"
+          },
+          {
+            "property": "version",
+            "column": "version",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "1",
+            "primary_key": false,
+            "source_attributes": "not null, default: 1, check: `version > 0`",
+            "source_rationale": "schema.dbml recordings.version"
+          },
+          {
+            "property": "startedAt",
+            "column": "started_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml recordings.started_at"
+          },
+          {
+            "property": "stoppedAt",
+            "column": "stopped_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "",
+            "source_rationale": "schema.dbml recordings.stopped_at"
+          }
+        ],
+        "source_dbml_block": "created_at datetime [not null, default: `CURRENT_TIMESTAMP`]\n  id char(36) [pk]\n  session_id char(36) [not null, ref: > sessions.id]\n  started_by_participant_id char(36) [not null]\n  status recording_status [not null]\n  provider_reference varchar(255)\n  version int [not null, default: 1, check: `version > 0`]\n  started_at datetime\n  stopped_at datetime\n\n  indexes {\n    (session_id, status)\n    `(CASE WHEN status IN ('STARTING', 'RECORDING') THEN session_id ELSE NULL END)` [unique, name: 'one_active_recording']\n  }",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "MutationResponsesEntity",
+        "table": "mutation_responses",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml mutation_responses.id"
+          },
+          {
+            "property": "httpStatus",
+            "column": "http_status",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml mutation_responses.http_status"
+          },
+          {
+            "property": "responseBody",
+            "column": "response_body",
+            "mysql_type": "JSON",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml mutation_responses.response_body"
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml mutation_responses.created_at"
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  http_status int [not null]\n  response_body json [not null]\n  created_at datetime [not null]",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      },
+      {
+        "entity": "IdempotencyRecordsEntity",
+        "table": "idempotency_records",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": true,
+            "source_attributes": "pk",
+            "source_rationale": "schema.dbml idempotency_records.id"
+          },
+          {
+            "property": "principalId",
+            "column": "principal_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > principals.id",
+            "source_rationale": "schema.dbml idempotency_records.principal_id"
+          },
+          {
+            "property": "sessionId",
+            "column": "session_id",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > sessions.id",
+            "source_rationale": "schema.dbml idempotency_records.session_id"
+          },
+          {
+            "property": "operation",
+            "column": "operation",
+            "mysql_type": "VARCHAR(160)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml idempotency_records.operation"
+          },
+          {
+            "property": "idempotencyKey",
+            "column": "idempotency_key",
+            "mysql_type": "TEXT",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml idempotency_records.idempotency_key"
+          },
+          {
+            "property": "payloadHash",
+            "column": "payload_hash",
+            "mysql_type": "CHAR(64)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml idempotency_records.payload_hash"
+          },
+          {
+            "property": "responseReference",
+            "column": "response_reference",
+            "mysql_type": "CHAR(36)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null, ref: > mutation_responses.id",
+            "source_rationale": "schema.dbml idempotency_records.response_reference"
+          },
+          {
+            "property": "completedAt",
+            "column": "completed_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml idempotency_records.completed_at"
+          },
+          {
+            "property": "expiresAt",
+            "column": "expires_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicitly supplied by adapter/service",
+            "primary_key": false,
+            "source_attributes": "not null",
+            "source_rationale": "schema.dbml idempotency_records.expires_at"
+          },
+          {
+            "property": "idempotencyKeyHash",
+            "column": "idempotency_key_hash",
+            "mysql_type": "BINARY(32)",
+            "nullable": false,
+            "default": "service SHA-256 of exact idempotency key bytes",
+            "primary_key": false,
+            "source_rationale": "Explicit physical index normalization for source TEXT key; compare full keys before replay."
+          }
+        ],
+        "source_dbml_block": "id char(36) [pk]\n  principal_id char(36) [not null, ref: > principals.id]\n  session_id char(36) [not null, ref: > sessions.id]\n  operation varchar(160) [not null]\n  idempotency_key text [not null]\n  payload_hash char(64) [not null]\n  response_reference char(36) [not null, ref: > mutation_responses.id]\n  completed_at datetime [not null]\n  expires_at datetime [not null]\n  indexes { (principal_id, session_id, operation, idempotency_key) [unique] }",
+        "normalization": "Explicit snake_case mappings; UUID CHAR(36) ASCII binary; case-sensitive opaque keys; UTC DATETIME(3); native enum domains as listed. Source attribute text is provenance; approved physical overrides below take precedence."
+      }
+    ],
+    "existing_constraints_and_indexes": [
+      "Explicit pk_/uq_/fk_/chk_/idx_ names according to repository policy. MySQL primary index uses engine-mandated PRIMARY.",
+      "Preserve DBML indexes and unique constraints for included tables, except TEXT idempotency indexing override below.",
+      "Unique nullable generated joined_principal_id = principal_id only when status=JOINED, plus unique(session_id, joined_principal_id); allows repeated historical LEFT rows.",
+      "Unique nullable generated joined_host_session_id = session_id only when status=JOINED and role=HOST.",
+      "Unique(session_id,id) on participants; composite FK sessions(id,host_participant_id) and sessions(id,spotlighted_participant_id) to participants(session_id,id).",
+      "Keep DBML same-session actor foreign keys for stage_requests, reaction_events, content_shares, recordings.",
+      "media_preferences and view_preferences use unique(participant_id) after surrogate id normalization.",
+      "view_preferences gains internal session_id CHAR(36) NOT NULL and composite FKs (session_id,participant_id) and (session_id,focused_participant_id) to participants(session_id,id), so personal focus cannot refer across sessions. session_id is not added to the public representation.",
+      "CHECK display_name=TRIM(display_name) and CHAR_LENGTH(display_name) BETWEEN 1 AND 50 on participants; version > 0; reaction sequence > 0; nonempty idempotency key and expires_at=completed_at+24h.",
+      "Conditional uniqueness of pending stage requests, active share and STARTING/RECORDING recording preserved from DBML; immutable response FK preserved.",
+      "idempotency_records adds idempotency_key_hash BINARY(32) NOT NULL (SHA-256 of exact opaque header bytes, computed by service), unique(principal_id,session_id,operation,idempotency_key_hash). Store full key as TEXT; compare exact full key before replay. Hash collision rejects safely and must never replay another key. No added public key length constraint."
+    ],
+    "existing_relationships": {
+      "source_foreign_keys": "Inline ref attributes and same-session Ref declarations for included tables are preserved, subject to physical naming and preference normalization.",
+      "cardinality": "User 1:N principals (principal.user_id nullable for guests); principal/session 1:N historical participants; participant 1:1 media/view; session 0:1 stream and 0:N supporting resources/receipts.",
+      "delete_policy": "ON DELETE RESTRICT and ON UPDATE RESTRICT for all FKs; no ORM cascade delete or update. Nullable references remain nullable.",
+      "ownership": "Verified token principal/session; resolve membership server-side; self preferences and host-visible stage requests filtered in service."
+    },
+    "existing_start_job_mapping": [
+      {
+        "entity": "StreamStartJobs",
+        "table": "stream_start_jobs",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; server-generated UUID",
+            "primary_key": true,
+            "source_rationale": "Internal job identity, not a secret or authorization credential."
+          },
+          {
+            "property": "liveStreamId",
+            "column": "live_stream_id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; selected from locked stream",
+            "primary_key": false,
+            "source_rationale": "Job belongs to exactly one stream; derive session through live_streams.session_id."
+          },
+          {
+            "property": "startingVersion",
+            "column": "starting_version",
+            "mysql_type": "INT SIGNED",
+            "nullable": false,
+            "default": "none; stream.version after START",
+            "primary_key": false,
+            "source_rationale": "Positive expected completion version; use same range as existing version contract."
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('PENDING','LIVE','FAILED','STALE')",
+            "nullable": false,
+            "default": "'PENDING'",
+            "primary_key": false,
+            "source_rationale": "Durable work/outcome for restart recovery; STALE is internal job state only."
+          },
+          {
+            "property": "deadlineAt",
+            "column": "deadline_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; UTC creation time + 30 seconds",
+            "primary_key": false,
+            "source_rationale": "Bound provider start; expired work cannot remain pending indefinitely."
+          },
+          {
+            "property": "nextAttemptAt",
+            "column": "next_attempt_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; initial UTC creation time",
+            "primary_key": false,
+            "source_rationale": "Indexable bounded polling schedule; at least 1 second between attempts."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicit UTC timestamp",
+            "primary_key": false,
+            "source_rationale": "Job creation timestamp."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; explicit UTC timestamp",
+            "primary_key": false,
+            "source_rationale": "Last worker mutation timestamp."
+          },
+          {
+            "property": "completedAt",
+            "column": "completed_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "NULL",
+            "primary_key": false,
+            "source_rationale": "Set only on terminal job transition."
+          }
+        ],
+        "constraints_and_indexes": [
+          {
+            "name": "pk_stream_start_jobs",
+            "type": "PRIMARY KEY",
+            "columns": [
+              "id"
+            ],
+            "physical_primary_index_name": "PRIMARY (MySQL requirement)"
+          },
+          {
+            "name": "uq_stream_start_jobs_live_stream_id_starting_version",
+            "type": "UNIQUE",
+            "columns": [
+              "live_stream_id",
+              "starting_version"
+            ]
+          },
+          {
+            "name": "idx_stream_start_jobs_status_next_attempt_at",
+            "type": "INDEX",
+            "columns": [
+              "status",
+              "next_attempt_at"
+            ]
+          },
+          {
+            "name": "chk_stream_start_jobs_starting_version",
+            "type": "CHECK",
+            "expression": "starting_version > 0"
+          },
+          {
+            "name": "chk_stream_start_jobs_deadline",
+            "type": "CHECK",
+            "expression": "deadline_at > created_at"
+          },
+          {
+            "name": "chk_stream_start_jobs_completion",
+            "type": "CHECK",
+            "expression": "(status = 'PENDING' AND completed_at IS NULL) OR (status <> 'PENDING' AND completed_at IS NOT NULL)"
+          }
+        ],
+        "relationships": [
+          {
+            "name": "fk_stream_start_jobs_live_stream",
+            "child": "stream_start_jobs.live_stream_id",
+            "parent": "live_streams.id",
+            "cardinality": "live_streams 1:N start attempts; each job exactly one stream",
+            "nullable": false,
+            "on_delete": "RESTRICT",
+            "on_update": "RESTRICT",
+            "orm_cascade": false,
+            "ownership": "Derive session through parent stream; authorize principal/membership or authenticated provider before mutation."
+          }
+        ]
+      }
+    ],
+    "new_tables": [
+      {
+        "entity": "StreamStopJobs",
+        "table": "stream_stop_jobs",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "CHAR(36) ASCII COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none; CSPRNG UUID supplied",
+            "rationale": "Primary key"
+          },
+          {
+            "property": "liveStreamId",
+            "column": "live_stream_id",
+            "mysql_type": "CHAR(36) ASCII COLLATE ascii_bin",
+            "nullable": false,
+            "default": "none",
+            "rationale": "FK to live_streams.id; session derived from stream"
+          },
+          {
+            "property": "stoppedVersion",
+            "column": "stopped_version",
+            "mysql_type": "INT",
+            "nullable": false,
+            "default": "none",
+            "rationale": "CHECK >0; committed ENDED stream version"
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "ENUM('PENDING','DONE')",
+            "nullable": false,
+            "default": "'PENDING'",
+            "rationale": "Internal worker state only"
+          },
+          {
+            "property": "nextAttemptAt",
+            "column": "next_attempt_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; transaction time",
+            "rationale": "UTC; pending scheduling index"
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; transaction time",
+            "rationale": "UTC"
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": false,
+            "default": "none; transaction/worker time",
+            "rationale": "UTC"
+          },
+          {
+            "property": "completedAt",
+            "column": "completed_at",
+            "mysql_type": "DATETIME(3)",
+            "nullable": true,
+            "default": "NULL",
+            "rationale": "UTC only after verified termination"
+          }
+        ],
+        "constraints": [
+          "PRIMARY KEY (id)",
+          "UNIQUE uq_stream_stop_jobs_stream_version (live_stream_id, stopped_version)",
+          "CHECK chk_stream_stop_jobs_version (stopped_version > 0)",
+          "FOREIGN KEY fk_stream_stop_jobs_live_stream (live_stream_id) REFERENCES live_streams(id) ON DELETE RESTRICT ON UPDATE RESTRICT"
+        ],
+        "indexes": [
+          "idx_stream_stop_jobs_status_next_attempt (status, next_attempt_at)"
+        ],
+        "relationships": [
+          {
+            "child": "stream_stop_jobs.live_stream_id",
+            "parent": "live_streams.id",
+            "cardinality": "N:1",
+            "nullable": false,
+            "on_delete": "RESTRICT",
+            "on_update": "RESTRICT",
+            "orm_cascade": false,
+            "ownership": "Internal worker derives session from stream and rechecks ENDED/version before provider calls."
+          }
+        ]
+      }
+    ],
+    "transactions": {
+      "stop": "SERIALIZABLE; lock session, authorize current HOST, replay valid receipt before fresh-only state/version checks, lock stream and affected rows in stable order. Set stream ENDED/ended_at, increment stream.version and session.version once while preserving session.status. Demote prior STAGE_PARTICIPANT rows and disable camera/mic; increment each changed participant version once per shared model. Stop ACTIVE shares, cancel PENDING requests, stop STARTING/RECORDING recordings with nonnull UTC completion time and increment their versions once. Mark pending stream_start_jobs STALE to fence completion. Atomically persist safe HTTP response, 24-hour stream.stop receipt and one PENDING stop job. No network I/O in SQL transaction.",
+      "rollback": "Any precommit failure rolls back every domain mutation, receipt and job. At most three bounded deadlock retries. Reject overflow safely before mutation.",
+      "worker": "Resume PENDING after restart; <=10 jobs/batch, one in-flight loop, provider calls outside SQL locks, per-request timeout 3 seconds, retry no faster than every 5 seconds. Recheck stream/session identity and stopped version, disconnect only provider WebRTC sessions belonging to that session path, reobserve no source/readers, then mark DONE. Keep PENDING on failure; do not claim physical termination from a queued job.",
+      "distributed_boundary": "ENDED is the committed domain state; external connection teardown follows through the durable outbox. This is not a distributed rollback. New media authentication is denied immediately after commit. Existing connections may persist until provider cleanup succeeds; this explicit behavior is proposed for researcher approval, not silently accepted as residual risk. A run remains non-terminal until real termination evidence passes."
+    },
+    "sensitive_data": {
+      "storage": "No tokens, signing keys, media, SDP, provider references or client URLs in stop jobs. Reuse existing protected receipt storage.",
+      "default_select_exclusions": "All stop-job fields private; existing principals/participants identity internals and recordings.provider_reference remain excluded.",
+      "public_response": "Only existing Stream/SessionSummary allowlists; no job/provider fields.",
+      "retention": "Retain terminal job metadata for this research run; no automatic purge, data deletion or new retention period.",
+      "logging": "Safe event metadata only; no credentials, full opaque keys, payloads or media."
+    },
+    "migration": {
+      "name": "CreateUc04StreamStopJobs",
+      "up": [
+        "Verify inherited schema compatibility.",
+        "Create only stream_stop_jobs with declared keys/check/index/FK.",
+        "Register entity/migration with synchronize=false."
+      ],
+      "down": "Document DROP of only stream_stop_jobs as destructive rollback; do not execute without separate authorization.",
+      "data_loss_risk": "Additive up; no data backfill or existing row deletion. Down would destroy job evidence.",
+      "locking": "Short metadata lock on live_streams FK; no volume reset."
+    }
+  },
+  "assumptions": [
+    {
+      "id": "UC04-SCHEMA-01",
+      "proposal": "Durable shutdown outbox separates atomic domain commit from retryable external termination; approve the distributed boundary explicitly."
+    },
+    {
+      "id": "UC04-SCHEMA-02",
+      "proposal": "Reuse all existing mapped types/constraints and 24-hour receipt contract; approve expanded STOP write scope."
+    },
+    {
+      "id": "UC04-SCHEMA-03",
+      "proposal": "Retain stop-job evidence without automatic deletion; provider cleanup is bounded per attempt and persists across restarts."
+    }
+  ],
+  "approval": {
+    "status": "Approved",
+    "source": "Researcher message in current chat",
+    "message": "approve",
+    "at": "2026-10-28T16:23:06.976843+07:00",
+    "scope": "Exact UC-04 prompt A–F, schema including stream_stop_jobs and expanded STOP write scopes, and domain-commit followed by durable provider-cleanup boundary."
+  }
+}

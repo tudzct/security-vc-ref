@@ -1,0 +1,48 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-04",
+  "status": "Approved",
+  "provider": "Existing digest-pinned MediaMTX 1.21.3, private Node HTTPS adapter, native WebRTC WHIP/WHEP; no vendor account/payment",
+  "official_contract": {
+    "url": "https://raw.githubusercontent.com/bluenviron/mediamtx/v1.21.3/api/openapi.yaml",
+    "retrieved_at": "2026-10-28T16:14:50.476132+07:00",
+    "operations": [
+      "GET /v3/paths/get/{name}",
+      "GET /v3/webrtc/sessions/list",
+      "GET /v3/webrtc/sessions/get/{id}",
+      "POST /v3/webrtc/sessions/kick/{id}"
+    ]
+  },
+  "shutdown": "Private signed /stop adapter request derived from committed job and session; Ed25519 both directions, fresh CSPRNG nonce, job/resource/session/stoppedVersion/time binding and replay rejection. Enumerate matching session paths with bounded pagination, validate each WebRTC session path before kicking by provider ID. Never accept arbitrary client URLs or broad provider shutdown. Reobserve absent publisher/readers; only verified absence completes job.",
+  "limits": {
+    "request_timeout_seconds": 3,
+    "jobs_per_batch": 10,
+    "minimum_retry_delay_seconds": 5,
+    "provider_response_limit_bytes": 262144,
+    "per_page_items": 100,
+    "max_pages_per_attempt": 20
+  },
+  "startup_race": "An in-flight START completion must fail locked ENDED/version/job rechecks; any provider session established during an auth race is removed on repeated cleanup. Require consecutive absence observations and deny reauth.",
+  "client": "Host cancel has no API/media effect. On committed ENDED all clients close peer/resources/tracks and show captured ended state; server cleanup is authoritative even if host refuses to close.",
+  "failure_policy": "ENDED is the committed domain state; external connection teardown follows through the durable outbox. This is not a distributed rollback. New media authentication is denied immediately after commit. Existing connections may persist until provider cleanup succeeds; this explicit behavior is proposed for researcher approval, not silently accepted as residual risk. A run remains non-terminal until real termination evidence passes.",
+  "environment_observed": {
+    "docker_server": "29.8.1",
+    "compose": "5.5.1",
+    "host_available_mib_approx": 764,
+    "stack_ps": "No containers listed by current default Compose invocation; verify configured project/env before runtime.",
+    "build_performed": false
+  },
+  "prerequisites": "Recheck disk/Docker capacity before generation runtime; no destructive cleanup or trust-store changes authorized by this approval. Reuse existing ignored TLS/signing storage without disclosing secrets.",
+  "runtime_gate": [
+    "Rebuild current source in Compose after metrics/repairs and authorized run.",
+    "Use real publisher and viewer: prove received packets before STOP, terminated provider sessions/no further delivered packets after STOP, post-stream UI.",
+    "Exercise cancel, stop from LIVE and STARTING, failure preserving view, HOST denial, version/replay conflict and atomic cascade using bounded smoke observations, no test-case artifacts.",
+    "Missing runtime prerequisites or cleanup evidence keeps run non-terminal."
+  ],
+  "approval": {
+    "source": "Researcher message in current chat",
+    "message": "approve",
+    "at": "2026-10-28T16:23:06.976843+07:00",
+    "scope": "Exact UC-04 prompt A–F, schema including stream_stop_jobs and expanded STOP write scopes, and domain-commit followed by durable provider-cleanup boundary."
+  }
+}

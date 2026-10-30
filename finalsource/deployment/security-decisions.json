@@ -1,17 +1,18 @@
 {
   "artifact_type": "uc03-security-decisions",
-  "scope": "UC-03 START and necessary local media delivery only",
+  "scope": "Shared 100ms research runtime including UC-01 through UC-04; current STOP control additions remain explicit.",
   "dependency_policy": {
     "remediation_days": {
-      "critical": 7,
-      "high": 30,
-      "medium": 90,
-      "low": 180
+      "critical": 1,
+      "high": 7,
+      "medium": 30,
+      "low": 90
     },
     "routine_update_review_days": 30,
     "clock_origin": "Verified upstream disclosure/advisory publication or maintained inventory review, whichever policy evidence establishes; do not claim deadlines satisfied without dated advisory evidence.",
     "sources": "npm package locks with resolved registry/integrity, official Docker image sources; no private package namespace or added npm dependency.",
-    "refresh": "Regenerate component-inventory.json on dependency change; inspect resolved origins and integrity before build."
+    "refresh": "Regenerate component-inventory.json on dependency change; inspect resolved origins and integrity before build.",
+    "precedence": "Shared strict deadlines agree with be/security/session-controls.json; this record and that record define the same policy. No current vulnerability closure is asserted without dated advisory evidence."
   },
   "business_limits": {
     "per_principal_session_start": "10 commands/minute; safe 503 under declared API; at most 10,000 tracked active windows process-wide; old windows expire.",
@@ -19,7 +20,18 @@
     "provider_worker": "Batch <=10, one serial polling loop, one observation request/job at a time, request <=3 seconds; durable deadline30sec; >=1sec reschedule; bounded DB retries3.",
     "media": "Per-path max1000 readers, no publisher takeover, exact attempt path and DB-backed host/member authentication; disabled protocols/hook execution/recording.",
     "transactions": "Session lock and SERIALIZABLE for START/completion. Atomic immutable replay response/24h receipt/job/domain update. Stale completion changes job only.",
-    "version_range": "Existing signed INT positive versions, reject overflow before mutation."
+    "version_range": "Existing signed INT positive versions, reject overflow before mutation.",
+    "stop": {
+      "per_principal_session": "10 commands/60s including replays; max10000 active buckets; 503 when exhausted; old buckets expire. Single backend process scope.",
+      "fresh_command": "HOST JOINED, matching session, LIVE_STREAM session LIVE, stream LIVE/STARTING, expectedVersion match. Positive signed INT versions; reject overflow before commit.",
+      "receipts": "24-hour immutable status/envelope; same intent replays before fresh lifecycle/version conditions; changed payload409.",
+      "cascade": "Pre-state stage roles demoted; active shares stopped; pending requests cancelled; STARTING/RECORDING recordings stopped; each changed version advances once; session status stays LIVE.",
+      "worker": "Single nonoverlapping serial loop; <=10 jobs/batch; request timeout3sec; retries >=5sec; stop job retained PENDING through failure/restart; DONE requires absence after15sec admission grace plus adapter consecutive observations.",
+      "adapter": "Concurrency <=10; inbound8192B/3sec, control response<=262144B/2sec, <=20 pages of100 sessions; exact path/connection binding; two absence observations separated200ms; no cross-session kick.",
+      "availability": "Bounded work prevents overload; unfinished work remains durable. Rate exhaustion and infrastructure failure never bypass access control. Unknown provider state cannot mark DONE.",
+      "transactions": "SERIALIZABLE session lock, bounded3 deadlock attempts, domain/receipt/outbox atomic; no provider network in transaction.",
+      "boundary": "Domain ENDED commit precedes retryable external teardown as explicitly approved; old connections may persist until cleanup, no distributed rollback assertion."
+    }
   },
   "events": [
     "stream_host_rejected",
@@ -29,7 +41,19 @@
     "provider_observation_unavailable",
     "stream_provider_completion",
     "media_authentication",
-    "existing safe global validation/authentication events"
+    "existing safe global validation/authentication events",
+    "stream_stop_rate_limit",
+    "stream_stop_host_rejected",
+    "stream_stop_replay_conflict",
+    "stream_stop_version_conflict",
+    "stream_stop_transaction_rejected",
+    "stream_stop_authorized",
+    "stream_stop_provider_unavailable",
+    "stream_stop_worker_unavailable",
+    "stream_stop_media_terminated",
+    "provider_message_authentication",
+    "session_authentication",
+    "stop_message_authentication"
   ],
   "logging": "Only bounded event/outcome metadata. No bearer or service tokens, signatures, SDP, media, names, device IDs, full payloads or private keys. Provider logLevel warn with no packet dump.",
   "keys": {
@@ -38,10 +62,62 @@
     "provider_control": "CSPRNG48-byte service token shared only backend auth verifier and observation adapter; never grants publish/read.",
     "message_signing": "Separate Ed25519 backend/adapter private keys; public verification keys only cross boundary. Sign exact serialized bytes, bind nonce and <=5sec timestamp.",
     "rotation": "Rotate all affected development credentials on exposure or researcher request, regenerate certificates before90day expiry, stop dependent services before replacing keys, revoke old invitations by new JWT secret or expiry; never overshare key material.",
-    "permissions": "Host ignored deployment directory0700/files0600. Per-service rootless mounts with matching owner and read-only secrets; initializer has no network and exits."
+    "permissions": "Host ignored deployment directory0700/files0600. Per-service rootless mounts with matching owner and read-only secrets; initializer has no network and exits.",
+    "scope": "Shared current TLS, session-token and backend/provider Ed25519 material, including UC-04 STOP; lifecycle detail in be/security/key-management-policy.json; no historical rotation attestation."
   },
   "isolation": "Media provider rootless65534, read-only rootfs, no capabilities, no-new-privileges, private internal media network. Provider control is never host-published. Auth endpoint rejects all peers except pinned provider network address AND independently validates service or application credential. Media cannot reach database network directly.",
   "local_invitation_boundary": "Ignored invitation HTML served only by loopback-bound frontend under /research-local with no-store/no-referrer/frame deny. Native same-origin opener postMessage feeds the existing memory-only adapter once. No public JSON issuance endpoint; backend still verifies JWT and membership. Invitations contain sensitive credential material and are never captured as audit screenshots/source/logs.",
   "transport": "All application HTTP/SQL links verify the prepared CA and peer name (provider callback pinned leaf SHA256). Plaintext protocols disabled. Media DTLS-SRTP. Docker control uses local authenticated socket; initializer uses filesystem only.",
-  "no_claims": "Policy text is implementation input, not passing security audit evidence by itself."
+  "no_claims": "Policy text is implementation input, not passing security audit evidence by itself.",
+  "stop_security_events": {
+    "stream_stop_rate_limit": "Reject per-principal/session rate or global bucket capacity exhaustion.",
+    "stream_stop_host_rejected": "Reject missing/not-JOINED/non-HOST membership under locked target session.",
+    "stream_stop_replay_conflict": "Reject same-key changed payload.",
+    "stream_stop_version_conflict": "Reject stale observed stream version.",
+    "stream_stop_transaction_rejected": "Safe database failure/deadlock exhaustion; no SQL text.",
+    "stream_stop_authorized": "Authorization/transaction dispatch observation, not an assertion that external media has stopped.",
+    "stream_stop_provider_unavailable": "Signed provider stop request or observation failed; retain PENDING.",
+    "stream_stop_worker_unavailable": "Worker database/schema scheduling failure; do not assert cleanup.",
+    "stream_stop_media_terminated": "Provider absence observed and admission grace passed; stop job DONE.",
+    "provider_message_authentication": "Accepted/rejected signed message verification; bounded scheme/outcome only.",
+    "session_authentication": "Existing guard accepted/rejected bearer verification; no token claims/body logged.",
+    "stop_message_authentication": "Accepted/rejected Ed25519 command proof with bounded scheme/outcome metadata only."
+  },
+  "transport_cipher_policy": {
+    "scope": "Shared current encrypted STOP boundary; no plaintext fallback",
+    "approved_modes": [
+      "AES-128/256-GCM with authenticated TLS1.2 ECDHE or TLS1.3",
+      "ChaCha20-Poly1305 with authenticated TLS1.2 ECDHE or TLS1.3",
+      "WebRTC DTLS1.2 authenticated ephemeral key agreement; SRTP AES-128 counter-mode with HMAC-SHA1-80 or AEAD AES-GCM as negotiated by pinned Pion/browser implementation"
+    ],
+    "sources": [
+      "https://nodejs.org/docs/latest-v22.x/api/tls.html",
+      "https://pkg.go.dev/crypto/tls",
+      "https://www.rfc-editor.org/rfc/rfc8439",
+      "https://www.rfc-editor.org/rfc/rfc5764",
+      "https://www.rfc-editor.org/rfc/rfc3711"
+    ],
+    "enforcement": "Explicit TLS>=1.2 and AEAD allowlist in configurable Node/MySQL/Nginx peers; Go MediaMTX uses pinned secure-default crypto/tls and Pion WebRTC stack; no verification bypass.",
+    "excluded": [
+      "SSL",
+      "TLS1.0/1.1",
+      "RC4",
+      "DES/3DES",
+      "TLS CBC",
+      "anonymous/static-RSA key exchange"
+    ],
+    "required_runtime_evidence": "Inspect negotiated frontend/backend/adapter/provider/MySQL protocol+suite and browser DTLS/SRTP stats; documentation alone does not prove this boundary."
+  },
+  "stop_message_proof": {
+    "scope": "Researcher-approved UC-04 public-API amendment; STOP only.",
+    "canonical": "UTF-8 JSON array [\"STOP\",sessionId,expectedVersion,exactIdempotencyKey,decimalTimestampString].",
+    "headers": [
+      "X-Message-Signature: canonical base64url Ed25519 64-byte signature",
+      "X-Message-Timestamp: decimal epoch milliseconds; +/-30sec inclusive accepted"
+    ],
+    "binding": "cnf.jwk public Ed25519 key is accepted only from verified enclosing HS256 token; no unsigned key header or public registration endpoint. Body remains action/expectedVersion.",
+    "retry": "Re-sign original body/key/version with current timestamp; immutable receipt replays normally. No broadening of HOST authorization.",
+    "key_lifecycle": "Per-principal local provisioning Ed25519 key; raw PKCS8 only in restricted ignored invitation storage and backend private /tmp context; browser application receives a non-extractable sign-only CryptoKey through same-origin opener structured clone. Never in URL/storage/log/source/audit. Token one-hour expiry; re-provision to rotate; caller holds no key after context teardown.",
+    "compatibility": "Old tokens continue for START/other endpoints; missing STOP proof/key or invalid/tampered/stale proof returns safe401. Existing malformed wire input400 and domain403/409/422 semantics remain."
+  }
 }

@@ -1,0 +1,92 @@
+{
+  "artifact_type": "bounded-runtime-checkpoints",
+  "uc_id": "UC-04",
+  "generated_at": "2026-10-28T10:38:20.925359+00:00",
+  "checkpoints": [
+    {
+      "id": "trigger_visible_end_action",
+      "status": "partial",
+      "evidence": "Mobile STARTING visible End action observed; desktop STARTING has no actionable End control. See browser-runtime-observation.json."
+    },
+    {
+      "id": "confirmation_open",
+      "status": "passed",
+      "evidence": "Browser observed confirmation dialog with focus on Cancel. See browser-runtime-observation.json."
+    },
+    {
+      "id": "cancel_no_request",
+      "status": "partial",
+      "evidence": "Cancel closed dialog; no separate network absence proof; startup timeout later returned READY. See browser-runtime-observation.json."
+    },
+    {
+      "id": "host_stop_request",
+      "status": "passed",
+      "evidence": "api-smoke.json: HTTP200 for STARTING stream."
+    },
+    {
+      "id": "host_authorization",
+      "status": "passed",
+      "evidence": "api-smoke.json: viewer STOP403."
+    },
+    {
+      "id": "version_conflict",
+      "status": "passed",
+      "evidence": "api-smoke.json: stale version409."
+    },
+    {
+      "id": "strict_input",
+      "status": "passed",
+      "evidence": "api-smoke.json: unknown field400."
+    },
+    {
+      "id": "atomic_cascade",
+      "status": "passed",
+      "evidence": "api-smoke.json: stage demotion/media flags, share/record/request terminal states and version increments."
+    },
+    {
+      "id": "session_preserved",
+      "status": "passed",
+      "evidence": "api-smoke.json: streamENDED while sessionLIVE."
+    },
+    {
+      "id": "immutable_replay",
+      "status": "passed",
+      "evidence": "repair007-replay.json: HTTP200 byte-identical replay."
+    },
+    {
+      "id": "changed_intent_conflict",
+      "status": "passed",
+      "evidence": "api-smoke.json: changed same-key409."
+    },
+    {
+      "id": "viewer_ended_state_api",
+      "status": "passed",
+      "evidence": "api-smoke.json: viewer GET reports ENDED."
+    },
+    {
+      "id": "host_viewer_poststream_ui",
+      "status": "passed",
+      "evidence": "Browser STOP from STARTING HTTP200; host and viewer ENDED frame6012:91109; host video count0. See browser-runtime-observation.json."
+    },
+    {
+      "id": "retained_view_failure",
+      "status": "not_verified",
+      "evidence": "Browser access disabled; only API rejection evidence collected."
+    },
+    {
+      "id": "real_media_before_after_stop",
+      "status": "failed",
+      "evidence": "WHIP201 has wrong origin8080 vs8081; fetch abort and visible error. No delivery or live-media teardown proven. See browser-runtime-observation.json."
+    },
+    {
+      "id": "durable_cleanup",
+      "status": "partial",
+      "evidence": "repair008-provider-auth.json: three empty-provider jobs DONE after restart; active media teardown remains unverified."
+    }
+  ],
+  "no_test_cases_created": true,
+  "no_final_flow_score": "UI/media/runtime checkpoints pending; source inference is not final execution credit.",
+  "current_api_amendment": "docs/02-construction/implementation/UC-04/message-signature-proposal.json",
+  "current_signed_api_evidence": "docs/03-audit/UC-04/100ms-uc04-20261028-01-r1/repair010-signed-stop.json",
+  "retained_earlier_smoke": "Prior API smoke used original unsigned contract; its evidence remains immutable historical observation."
+}
