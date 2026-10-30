@@ -1,0 +1,62 @@
+{
+  "artifact_type": "docker-preparation-review",
+  "uc_id": "UC-10",
+  "status": "PASS",
+  "observed_at": "2026-10-29T21:22:34.215461+07:00",
+  "checks": {
+    "compose_version": {
+      "exit_code": 0,
+      "version": "5.5.1"
+    },
+    "daemon": {
+      "exit_code": 0,
+      "version": "29.8.1"
+    },
+    "compose_config": {
+      "exit_code": 0
+    }
+  },
+  "services": [
+    {
+      "Service": "backend",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Service": "database",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Service": "frontend",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Service": "media-provider",
+      "State": "running",
+      "Health": ""
+    },
+    {
+      "Service": "provider-adapter",
+      "State": "running",
+      "Health": "healthy"
+    }
+  ],
+  "reachability": [
+    {
+      "path": "/",
+      "status": 200,
+      "tls_verified": true
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "tls_verified": true
+    }
+  ],
+  "secrets_presence_format_and_ignored_storage_valid": true,
+  "disk_free_bytes": 4874485760,
+  "source_mutated": false,
+  "note": "Read-only prerequisite review. Existing containers are not UC-10 current-source runtime evidence; rebuild is required after approved generation."
+}

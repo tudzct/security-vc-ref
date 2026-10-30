@@ -40,6 +40,6 @@ export function ConferencePage() {
       {self ? <><div className="conference-avatar" aria-hidden="true">{self.displayName.trim().split(/\s+/).map(word => word[0] ?? '').join('').slice(0,2)}</div><p>{self.displayName} (You)</p><p className="conference-devices">{self.role} · Microphone {self.microphoneEnabled ? 'on' : 'off'} · Camera {self.cameraEnabled ? 'on' : 'off'}</p><p className="conference-devices">No video track is attached to this roster view.</p></> : <p role="status">Loading joined session…</p>}
     </section>
     {error && <p role="alert" className="conference-error">{error}</p>}
-    <SessionPanels access={access} selfId={self?.participantId} embedded />
+    <SessionPanels reactions={state?.reactions} access={access} selfId={self?.participantId} embedded />
   </main>;
 }

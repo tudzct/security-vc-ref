@@ -21,6 +21,12 @@ async function bootstrap(): Promise<void> {
     if (!request.is('application/json')) { next(new BadRequestException('The request could not be completed.')); return; }
     chatJson(request, response, (error?: unknown) => next(error ? new BadRequestException('The request could not be completed.') : undefined));
   });
+  const reactionJson = json({ strict: false, limit: '1kb' });
+  app.use('/api/v1/sessions/:sessionId/reactions', (request: Request, response: Response, next: NextFunction) => {
+    if (request.method !== 'POST') { next(); return; }
+    if (!request.is('application/json')) { next(new BadRequestException('The request could not be completed.')); return; }
+    reactionJson(request, response, (error?: unknown) => next(error ? new BadRequestException('The request could not be completed.') : undefined));
+  });
   app.enableCors({
     origin: config.getOrThrow<string[]>('app.corsOrigins'),
     credentials: true,

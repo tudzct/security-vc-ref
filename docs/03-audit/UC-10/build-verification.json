@@ -1,0 +1,29 @@
+{
+  "artifact_type": "non-test-build-verification",
+  "uc_id": "UC-10",
+  "source_revision": "sha256:5a96ffe73ca6863012da49555aa4bd6420e78af0f495b608900381837a9a989d",
+  "observed_at": "2026-10-29T21:45:38.317872+07:00",
+  "commands": [
+    {
+      "command": "docker compose build backend frontend",
+      "exit_code": 0,
+      "evidence": "Observed current-source npm builds for Nest/TypeScript and tsc/Vite in Docker; source identity unchanged from first-pass hash."
+    },
+    {
+      "command": "Docker frontend build-stage npm run lint",
+      "exit_code": 0,
+      "evidence": "ESLint --max-warnings 0 passed."
+    },
+    {
+      "command": "Docker ESLint of backend src with backend configuration and compatible frontend build-stage toolchain",
+      "exit_code": 0,
+      "evidence": "ESLint src/**/*.ts --max-warnings 0 passed; no host Node/MySQL execution."
+    },
+    {
+      "command": "docker compose up -d",
+      "exit_code": 0,
+      "evidence": "Current backend/frontend containers recreated and running images match current build tags."
+    }
+  ],
+  "functional_tests_created_or_run": false
+}

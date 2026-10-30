@@ -10,6 +10,8 @@ import { StageService } from './stage.service';
 import { ChatMessages } from './chat.entity';
 import { ChatController } from './chat.controller';
 import { ChatService } from './chat.service';
+import { ReactionController } from './reaction.controller';
+import { ReactionService } from './reaction.service';
 
-@Module({ imports: [TypeOrmModule.forFeature([...sessionEntities, ChatMessages]), JwtModule.register({})], controllers: [SessionsController, StageController, ChatController], providers: [SessionAuthGuard, SessionsService, StageService, ChatService] })
+@Module({ imports: [TypeOrmModule.forFeature([...sessionEntities, ChatMessages]), JwtModule.register({})], controllers: [SessionsController, StageController, ChatController, ReactionController], providers: [SessionAuthGuard, SessionsService, StageService, ChatService, ReactionService] })
 export class SessionsModule {}
