@@ -1,0 +1,16 @@
+{
+  "artifact_type": "docker-incident",
+  "incident_id": "DEP-20261028-UC03-001",
+  "fingerprint": "uc03-partial-baseline-migration",
+  "recorded_at": "2026-10-28T15:18:04.394635+07:00",
+  "layer": "database migration/backend startup",
+  "status": "blocked",
+  "root_cause": "confirmed",
+  "evidence": "SHOW CREATE and migration journal reads verified three compatible preexisting baseline tables and no completed UC-02 migration. Unmodified baseline migration blindly CREATEs users.",
+  "attempt": "Repair010 adds fail-closed guards for these tables but lint rejects unknown-to-string conversion before current image build. Per-run cap reached.",
+  "files_changed": [
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "data_policy": "No tables or volumes dropped/reset; old source and first-pass evidence retained.",
+  "next_action": "Researcher review of capped run and explicit separate continuation/restart decision; no repair011."
+}

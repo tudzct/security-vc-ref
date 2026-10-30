@@ -1,0 +1,32 @@
+{
+  "artifact_type": "ui-reconstruction",
+  "uc_id": "UC-03",
+  "dataset_id": "2026-10-28-100ms-uc03-001",
+  "manifest_checksum": "sha256:10f348c66ebaa3d8a21988720f3bc3d40d3a8b936bb452876c6e83e508885c29",
+  "inventory": "docs/02-construction/implementation/UC-03/design-inventory.json",
+  "status": "Planned; not implemented",
+  "inferences": [
+    {
+      "id": "UC03-UI-01",
+      "evidence": "6007:51341 Details Filled has name and Go Live; UC-03 PRE-1 already has broadcaster session interface.",
+      "decision": "Use existing joined identity/displayName and preview media; bind Go Live to UC-03 START. Do not issue a duplicate join or add a name-update API."
+    },
+    {
+      "id": "UC03-UI-02",
+      "evidence": "EF-1 requires technical failure and retained broadcaster UI; a dedicated start-failure frame is not guaranteed.",
+      "decision": "Use nearest captured notification/error surface for safe failure and retry, keeping the broadcaster layout and tokens. No new business outcome state."
+    },
+    {
+      "id": "UC03-UI-03",
+      "evidence": "171 snapshots include many controls belonging to other UCs.",
+      "decision": "Reconstruct all visible groups and variants for visual inspection; only UC-03 interactions and necessary existing preview/join integration are functional. Ancillary actions remain visual-only, with no invented APIs or effects."
+    }
+  ],
+  "primary_flow_frames": {
+    "preview": "6007:51341",
+    "menu": "6007:51317",
+    "starting": "6007:51391",
+    "live": "6007:51102"
+  },
+  "visual_verification": "100% visible-node structural coverage and deterministic perceptual similarity >=0.90; no score claimed at planning time."
+}

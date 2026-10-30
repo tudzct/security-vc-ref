@@ -1,0 +1,334 @@
+const imgImage = "/broadcast-assets/be6ca96b5a23667c981122b3e2148bee764a09364aaab7d3d36cc6bcf93030e8.png";
+const imgIcon = "/broadcast-assets/4a6b85b6c35e8f2b299a9026f20068198544a2b6ec840156ffa2a1f671afdfe7.svg";
+const imgIcon1 = "/broadcast-assets/d40020579518d3772026e28f4927a7aec5c7ecb55c5a4cea3f1e4dae5c03a755.svg";
+const imgVector1 = "/broadcast-assets/bdc185dc0c747d5078cf62f94259ce8e8d006455719795ac17128cd231e80d42.svg";
+const imgOutlineOverflowMoreDotsVertical = "/broadcast-assets/7b7934723e4471adce34fb6cbd102db5b5b4ea531c969fd22df2ca9630e934ae.svg";
+const imgIcon2 = "/broadcast-assets/93ff6b0765ae553b1a4148f8ff6d89e26221330f7827271cee1cd654153e3729.svg";
+const imgIcon3 = "/broadcast-assets/40ffbf121a4171778a16fe46d42350c593c9393e765825bd01ed092c7939f1bb.svg";
+const imgIcon4 = "/broadcast-assets/da4fe1790a27d2bdd59c090e027ed52659b2f11c2d4319db181c777067386d4d.svg";
+const imgIcon5 = "/broadcast-assets/3d3bd6be116020b85d1c9526c20bf1779ff792378fecd7e9f7d3418b78e140a7.svg";
+const imgVector2 = "/broadcast-assets/ded864456b2e5fea7dd3a0fb6c45a3b5b1f1e6c6760ef5acac71bdd5cd12a7c5.svg";
+const imgOutlineOverflowMoreDotsVertical1 = "/broadcast-assets/1d84b407b0fc6ac745f9c5de21c1664812b19f9701e911c2e8ea649b6c7dbe7e.svg";
+const imgIcon6 = "/broadcast-assets/bce2a8615d376719fd918fa88b181cf368659666d21bec33c2f6719fc47c695b.svg";
+const imgIcon7 = "/broadcast-assets/cb77def623e37d0fa6c4f87d7ddaf3481ecebcecfdad6dd8b444564bdb8de805.svg";
+const imgIcon8 = "/broadcast-assets/ac7fe8ddeff602a2395857542a9dd19ae2167324787d9729719ed28abbca05f9.svg";
+const imgOutlineShareScreenShareScreenOn = "/broadcast-assets/7abbeafdcc4dc0fd032c67b0685d3145fa72069f2e66c7d51b29881fa34dc794.svg";
+const imgIconLeft = "/broadcast-assets/2a6756455273c9e5f2bf2a1d2ca84b4286017b82841ed9db8c0b632d41e69f65.svg";
+const imgIconMic = "/broadcast-assets/061b9bc588a8c5919f63423e57d20b95c98416108677bb89d1c48c1458546db9.svg";
+const imgOutlineCross = "/broadcast-assets/81266674d0d286f769ba016ce096d87632cc4b823f1801bb58ec549b9bf20926.svg";
+const imgOutlineSend = "/broadcast-assets/61cdfd9c079013b719b23020205cf72f2ae835e6d5315aa35c4cff1e7568a2cf.svg";
+const imgVector3 = "/broadcast-assets/2bfb7aa3592b8b1f61818afb20ec12dd5e8d695ecb99dbec65c4ecaf8b9d37be.svg";
+const imgPolygon1 = "/broadcast-assets/c4dffee75aea906e46179cbf17a833d5b17d1503259c4760fc2569c7058c7493.svg";
+const imgOutlinePeople2 = "/broadcast-assets/57f55922082676cf276ba66db33fbe5ff7b383433ac019ce6aefb7cc373287aa.svg";
+const imgOutlineChevronRight = "/broadcast-assets/f06cc877d0065af83797065cc1697274e69aa65c9f5d1ac784eee47e5d972dee.svg";
+const imgOutlineEmoji = "/broadcast-assets/150005a89722f695433ff5b417311e4028ac57d4966f282882e1ffa7ad581de0.svg";
+const imgOutlineSend1 = "/broadcast-assets/31eda2983ec32b817c3bc19d215a7f24527a8635f20f9c4f5aaadcd2cf821ef8.svg";
+
+export default function Snapshot46() {
+  return (
+    <div className="bg-[var(--background-dim,black)] relative size-full" data-node-id="6007:87343" data-name="Share Screen">
+      <div className="-translate-x-1/2 absolute content-stretch flex items-center justify-between left-1/2 p-[var(--spacing-5,24px)] top-0 w-[1512px]" data-node-id="6007:87344" data-name="Top Bar/Desktop">
+        <div className="content-stretch flex gap-[var(--spacing-5,24px)] items-center relative shrink-0" data-node-id="I6007:87344;6012:265491" data-name="Left Controls">
+          <div className="content-stretch flex items-center relative shrink-0" data-node-id="I6007:87344;6012:265492" data-name="Logo / Generic">
+            <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="I6007:87344;6012:265492;6012:265665">
+              <div className="bg-[var(--primary-bright,#538dff)] col-1 h-[32px] ml-[14.44px] mt-0 relative row-1 w-[3.122px]" data-node-id="I6007:87344;6012:265492;6012:265688" />
+              <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6007:87344;6012:265492;6012:265689">
+                <div className="flex-none rotate-30">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-1 w-[32px]" data-node-id="I6007:87344;6012:265492;6012:265690">
+                <div className="flex-none rotate-90">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6007:87344;6012:265492;6012:265691">
+                <div className="flex-none rotate-120">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6007:87344;6012:265492;6012:265692">
+                <div className="flex-none rotate-150">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6007:87344;6012:265492;6012:265693">
+                <div className="flex-none rotate-60">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] h-[48px] items-center justify-center relative shrink-0" data-node-id="I6007:87344;6012:265499" data-name="Right Controls">
+          <div className="content-stretch flex h-full items-center justify-center relative shrink-0" data-node-id="I6007:87344;6012:265500" data-name="Unit">
+            <div className="content-stretch flex flex-col gap-[4px] h-full items-center relative shrink-0" data-node-id="I6007:87344;6012:265501" data-name="Action Button/Desktop">
+              <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex flex-[1_0_0] items-center justify-center min-h-px overflow-clip px-[12px] py-[8px] relative rounded-[8px]" data-node-id="I6007:87344;6012:265502" data-name="Icon Button">
+                <div className="relative shrink-0 size-[16px]" data-node-id="I6007:87344;6012:265503" data-name="Icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
+                </div>
+                <div className="[word-break:break-word] content-stretch flex gap-[8px] items-start leading-[24px] not-italic px-[8px] relative shrink-0 text-[16px] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87344;6012:265504" data-name="Text Box">
+                  <p className="font-['Inter'] font-semibold relative shrink-0 text-[color:var(--on-surface-high,#eff0fa)]" data-node-id="I6007:87344;6012:265505">
+                    LIVE
+                  </p>
+                  <p className="font-['Inter'] font-normal relative shrink-0 text-[color:var(--on-surface-medium,#c5c6d0)]" data-node-id="I6007:87344;6012:265506">
+                    1:23
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute bg-[var(--background-dim,black)] content-stretch flex items-center justify-between left-0 p-[var(--spacing-3,24px)] top-[886px] w-[1512px]" data-node-id="6007:87345" data-name="Bottom Bar/Desktop">
+        <div className="content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265418" data-name="Left">
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265419" data-name="Action Button/Desktop">
+            <div className="bg-[var(--surface-brighter,#2e3038)] content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265419;6012:268610" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265419;6012:268611" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
+              </div>
+              <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6007:87345;6012:265419;6012:268614">
+                <div className="absolute inset-[0_-0.5px]">
+                  <img alt="" className="block max-w-none size-full" src={imgVector1} />
+                </div>
+              </div>
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87345;6012:265419;6012:268615" data-name="Outline/Overflow, More, Dots - Vertical">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical} />
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265420" data-name="Action Button/Desktop">
+            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265420;6012:268532" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265420;6012:268533" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon2} />
+              </div>
+              <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6007:87345;6012:265420;6012:268536">
+                <div className="absolute inset-[0_-0.5px]">
+                  <img alt="" className="block max-w-none size-full" src={imgVector1} />
+                </div>
+              </div>
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87345;6012:265420;6012:268537" data-name="Outline/Overflow, More, Dots - Vertical">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="-translate-x-1/2 -translate-y-1/2 absolute content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-start left-1/2 top-1/2" data-node-id="I6007:87345;6012:265421" data-name="Center">
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265422" data-name="Action Button/Desktop">
+            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265422;6012:268532" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265422;6012:268533" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon3} />
+              </div>
+              <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6007:87345;6012:265422;6012:268536">
+                <div className="absolute inset-[0_-0.5px]">
+                  <img alt="" className="block max-w-none size-full" src={imgVector1} />
+                </div>
+              </div>
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87345;6012:265422;6012:268537" data-name="Outline/Overflow, More, Dots - Vertical">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical} />
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265423" data-name="Action Button/Desktop">
+            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265423;6012:268516" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265423;6012:268517" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon4} />
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265424" data-name="Action Button/Desktop">
+            <div className="bg-[var(--alert-error-default,#c74e5b)] content-stretch flex gap-[8px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265424;6012:268678" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265424;6012:268679" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon5} />
+              </div>
+              <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6007:87345;6012:265424;6012:268682">
+                <div className="absolute inset-[0_-0.5px]">
+                  <img alt="" className="block max-w-none size-full" src={imgVector2} />
+                </div>
+              </div>
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87345;6012:265424;6012:268683" data-name="Outline/Overflow, More, Dots - Vertical">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical1} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-start relative shrink-0" data-node-id="I6007:87345;6012:265425" data-name="Right">
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265426" data-name="Action Button/Desktop">
+            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265426;6012:268516" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265426;6012:268517" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon6} />
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265427" data-name="Action Button/Desktop">
+            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265427;6012:268516" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265427;6012:268517" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon7} />
+              </div>
+              <div className="content-stretch flex items-start px-[8px] relative shrink-0" data-node-id="I6007:87345;6012:265427;6012:268518" data-name="Text Box">
+                <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87345;6012:265427;6012:268519">
+                  5
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87345;6012:265428" data-name="Action Button/Desktop">
+            <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87345;6012:265428;6012:268516" data-name="Icon Button">
+              <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87345;6012:265428;6012:268517" data-name="Icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon8} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="-translate-y-1/2 absolute content-stretch flex flex-col gap-[var(--spacing-5,24px)] h-[790px] items-center justify-center left-0 px-[var(--spacing-5,24px)] top-1/2 w-[1080px]" data-node-id="6007:87346" data-name="Container">
+        <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex flex-[1_0_0] flex-col gap-[var(--figma-placeholder-2,8px)] items-center justify-center min-h-px overflow-clip relative rounded-[var(--radius-2,16px)] w-full" data-node-id="6007:87347" data-name="Screenshare Tile/Desktop">
+          <div className="content-stretch flex flex-col gap-[32px] items-center relative shrink-0" data-node-id="I6007:87347;6015:1294456" data-name="Unit">
+            <div className="content-stretch flex flex-col gap-[16px] items-center relative shrink-0" data-node-id="I6007:87347;6015:1294457" data-name="Unit">
+              <div className="relative shrink-0 size-[80px]" data-node-id="I6007:87347;6015:1294458" data-name="Outline/Share Screen/Share Screen On">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineShareScreenShareScreenOn} />
+              </div>
+              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[32px] not-italic relative shrink-0 text-[24px] text-[color:var(--on-surface-high,#eff0fa)] text-center whitespace-nowrap" data-node-id="I6007:87347;6015:1294459">
+                You are sharing your screen
+              </p>
+            </div>
+            <div className="bg-[var(--alert-error-default,#c74e5b)] content-stretch flex h-[48px] items-center justify-center px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87347;6015:1294460" data-name="Button">
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87347;6015:1294460;6012:269009" data-name="Icon/Left">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIconLeft} />
+              </div>
+              <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start px-[var(--figma-placeholder-2,8px)] relative shrink-0" data-node-id="I6007:87347;6015:1294460;6012:269010" data-name="Text">
+                <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--alert-error-brighter,#ffedec)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87347;6015:1294460;6012:269011">
+                  Stop Screenshare
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute content-stretch flex flex-col gap-[16px] h-[790px] items-center left-[1080px] top-[96px] w-[400px]" data-node-id="6007:87348">
+        <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex flex-col h-[225px] items-start overflow-clip relative rounded-[var(--radius-2,16px)] shrink-0 w-full" data-node-id="6007:87349" data-name="Video Tile">
+          <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex flex-col items-start overflow-clip relative shrink-0 w-full" data-node-id="I6007:87349;6013:280836" data-name="Aspect Ratio">
+            <div className="flex h-[135px] items-center justify-center relative shrink-0 w-full" data-node-id="I6007:87349;6013:280836;6013:435024">
+              <div className="flex-none rotate-[-34.23deg] w-full">
+                <div className="h-0 relative w-full" data-name="Aspect ratio keeper # Rotated Auto Layout" />
+              </div>
+            </div>
+          </div>
+          <div className="-translate-x-1/2 -translate-y-1/2 absolute bg-[#7e47eb] content-stretch flex gap-[var(--spacing-3,12px)] items-center justify-center left-1/2 p-[var(--spacing-3,12px)] rounded-[80px] size-[88px] top-1/2" data-node-id="I6007:87349;6013:280837" data-name="Avatar">
+            <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[40px] not-italic relative shrink-0 text-[34px] text-[color:var(--base-white,white)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6007:87349;6013:280837;6013:280887">
+              KA
+            </p>
+          </div>
+          <div className="absolute inset-0" data-node-id="I6007:87349;6013:280838" data-name="Image">
+            <img alt="" className="absolute inset-0 max-w-none object-contain pointer-events-none size-full" src={imgImage} />
+          </div>
+          <div className="absolute bg-[var(--background-dim-64,rgba(0,0,0,0.64))] bottom-[8px] content-stretch flex gap-[var(--figma-placeholder-1,4px)] items-center left-[8px] px-[var(--figma-placeholder-2,8px)] py-[var(--figma-placeholder-1,4px)] rounded-[8px]" data-node-id="I6007:87349;6013:280839" data-name="Name Tag">
+            <div className="content-stretch flex flex-col items-start relative shrink-0" data-node-id="I6007:87349;6013:280839;6013:280819" data-name="Unit">
+              <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6007:87349;6013:280839;6013:280820">
+                Rita B
+              </p>
+            </div>
+          </div>
+          <div className="absolute bg-[var(--background-dim-64,rgba(0,0,0,0.64))] bottom-[8px] content-stretch flex items-center justify-center px-[8px] py-[4px] right-[8px] rounded-[8px] size-[28px]" data-node-id="I6007:87349;6013:280843" data-name="Container/Menu">
+            <div className="relative shrink-0 size-[20px]" data-node-id="I6007:87349;6013:280844" data-name="Icon/Mic">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIconMic} />
+            </div>
+          </div>
+        </div>
+        <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex flex-[1_0_0] flex-col items-center justify-between min-h-px p-[var(--spacing-5,24px)] relative rounded-[var(--radius-2,16px)] w-full" data-node-id="6007:87350" data-name="Chat/Desktop/Panel">
+          <div className="content-stretch flex flex-col items-start relative shrink-0 w-full" data-node-id="I6007:87350;6016:2948642" data-name="Unit">
+            <div className="content-stretch flex gap-[16px] items-center relative shrink-0 w-full" data-node-id="I6007:87350;6016:2948643">
+              <div className="bg-[var(--surface-default,#191b23)] content-stretch flex flex-[1_0_0] gap-[var(--figma-placeholder-1,8px)] items-start min-w-px p-[var(--figma-placeholder-0,4px)] relative rounded-[var(--radius-1,8px)]" data-node-id="I6007:87350;6016:2948644" data-name="Segmented Tabs">
+                <div className="bg-[var(--surface-bright,#272a31)] content-stretch flex flex-[1_0_0] gap-[var(--figma-placeholder-1,8px)] items-center justify-center min-w-px p-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-0,4px)]" data-node-id="I6007:87350;6016:2948644;6015:1096689" data-name="_Tab">
+                  <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6007:87350;6016:2948644;6015:1096689;6015:1096698">
+                    Chat
+                  </p>
+                </div>
+                <button className="content-stretch cursor-pointer flex flex-[1_0_0] gap-[var(--figma-placeholder-1,8px)] items-center justify-center min-w-px p-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-0,4px)]" data-node-id="I6007:87350;6016:2948644;6015:1096690" data-name="_Tab">
+                  <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-low,#8f9099)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6007:87350;6016:2948644;6015:1096690;6015:1096696">
+                    Participants
+                  </p>
+                </button>
+              </div>
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87350;6016:2948645" data-name="Outline/Cross">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineCross} />
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col gap-[16px] items-center relative shrink-0" data-node-id="I6007:87350;6016:2948647" data-name="Chat Empty">
+            <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="I6007:87350;6016:2948648" data-name="Chat Empty">
+              <div className="col-1 flex items-center justify-center ml-[136.74px] mt-[72.74px] relative row-1 size-[47.259px]" data-node-id="I6007:87350;6016:2948649">
+                <div className="flex-none rotate-[-30.89deg]">
+                  <div className="relative size-[34.457px]" data-name="Outline/Send">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineSend} />
+                  </div>
+                </div>
+              </div>
+              <div className="col-1 flex h-[108.814px] items-center justify-center ml-[45.62px] mt-[23.19px] relative row-1 w-[100.935px]" data-node-id="I6007:87350;6016:2948650">
+                <div className="flex-none rotate-[-18.63deg]">
+                  <div className="h-[89.041px] relative w-[76.498px]">
+                    <div className="absolute inset-[-1.13%_-0.35%_-1.26%_-1.42%]">
+                      <img alt="" className="block max-w-none size-full" src={imgVector3} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="col-1 grid-cols-[max-content] grid-rows-[max-content] inline-grid ml-0 mt-0 place-items-start relative row-1" data-node-id="I6007:87350;6016:2948651">
+                <div className="bg-[var(--surface-bright,#272a31)] col-1 h-[58.34px] ml-0 mt-0 relative rounded-[40.5px] row-1 w-[173.524px]" data-node-id="I6007:87350;6016:2948652">
+                  <div className="absolute bg-[var(--secondary-default,#444954)] h-[4.5px] left-[24.75px] opacity-40 rounded-[22.5px] top-[20.43px] w-[111px]" data-node-id="I6007:87350;6016:2948653" />
+                  <div className="absolute bg-[var(--secondary-default,#444954)] h-[4.5px] left-[38.25px] opacity-40 rounded-[22.5px] top-[33.93px] w-[110.25px]" data-node-id="I6007:87350;6016:2948654" />
+                </div>
+                <div className="col-1 flex h-[16.455px] items-center justify-center ml-[28.42px] mt-[54.6px] relative row-1 w-[23.934px]" data-node-id="I6007:87350;6016:2948655">
+                  <div className="flex-none rotate-180">
+                    <div className="h-[16.455px] relative w-[23.934px]">
+                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgPolygon1} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="[word-break:break-word] content-stretch flex flex-col gap-[8px] items-center not-italic relative shrink-0 text-center" data-node-id="I6007:87350;6016:2948656" data-name="Text">
+              <p className="font-['Inter'] font-semibold leading-[32px] relative shrink-0 text-[24px] text-[color:var(--on-surface-high,#eff0fa)] whitespace-nowrap" data-node-id="I6007:87350;6016:2948657">
+                Start a conversation
+              </p>
+              <p className="font-['Inter'] font-normal leading-[20px] relative shrink-0 text-[14px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.25px] w-[344px]" data-node-id="I6007:87350;6016:2948658">
+                There are no messages here yet. Start a conversation by sending a message.
+              </p>
+            </div>
+          </div>
+          <div className="content-stretch flex flex-col items-start relative shrink-0 w-full" data-node-id="I6007:87350;6016:2948659" data-name="Unit">
+            <div className="content-stretch flex gap-[8px] items-center py-[8px] relative shrink-0" data-node-id="I6007:87350;6108:319668" data-name="Unit">
+              <p className="[word-break:break-word] font-['Inter'] font-normal leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.4px] whitespace-nowrap" data-node-id="I6007:87350;6108:319669">
+                To
+              </p>
+              <button className="bg-[var(--primary-default,#2572ed)] content-stretch cursor-pointer flex gap-[var(--figma-placeholder-0,4px)] items-center pl-[var(--figma-placeholder-0,4px)] pr-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-0,4px)] relative rounded-[4px] shrink-0" data-node-id="I6007:87350;6108:319670" data-name="Chat Role Dropdown">
+                <div className="relative shrink-0 size-[16px]" data-node-id="I6007:87350;6108:319670;6108:83267" data-name="Outline/Search">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlinePeople2} />
+                </div>
+                <p className="[word-break:break-word] font-['Inter'] font-normal leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--on-primary-medium,#ccdaff)] text-center tracking-[0.4px] whitespace-nowrap" data-node-id="I6007:87350;6108:319670;6108:83268">
+                  Everyone
+                </p>
+                <div className="relative shrink-0 size-[12px]" data-node-id="I6007:87350;6108:319670;6108:83269" data-name="Outline/Chevron/Down">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineChevronRight} />
+                </div>
+              </button>
+            </div>
+            <div className="bg-[var(--surface-default,#191b23)] content-stretch flex items-center justify-between px-[16px] py-[12px] relative rounded-[8px] shrink-0 w-full" data-node-id="I6007:87350;6016:2948663" data-name="Chat/Message Input/Desktop">
+              <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] mr-[-24px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-low,#8f9099)] tracking-[0.25px] w-[280px]" data-node-id="I6007:87350;6016:2948663;6108:83597">
+                Send a message...
+              </p>
+              <div className="content-stretch flex gap-[16px] items-center relative shrink-0" data-node-id="I6007:87350;6016:2948663;6108:83598" data-name="Unit">
+                <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87350;6016:2948663;6108:83599" data-name="Outline/Emoji">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineEmoji} />
+                </div>
+                <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87350;6016:2948663;6108:83600" data-name="Outline/Send">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineSend1} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

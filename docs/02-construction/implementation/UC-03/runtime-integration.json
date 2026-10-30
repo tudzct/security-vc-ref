@@ -1,0 +1,77 @@
+{
+  "artifact_type": "runtime-integration-plan",
+  "uc_id": "UC-03",
+  "status": "DraftPendingPromptAndSchemaApproval",
+  "created_at": "2026-10-28T14:19:30.359110+07:00",
+  "provider": {
+    "choice": "MediaMTX 1.21.3 in Docker Compose, plus a small Node-built-in-only signed observation adapter. No paid account or hosted 100ms service.",
+    "official_sources": [
+      {
+        "url": "https://mediamtx.org/docs/features/authentication",
+        "use": "HTTP authentication callback and per-action access validation."
+      },
+      {
+        "url": "https://mediamtx.org/docs/references/configuration-file",
+        "use": "HTTPS signalling/control and pinned callback certificate support; encrypted WebRTC media."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/bluenviron/mediamtx/v1.21.3/api/openapi.yaml",
+        "use": "Versioned provider API schema for path readiness and received bytes."
+      },
+      {
+        "url": "https://www.rfc-editor.org/info/rfc9725/",
+        "use": "WHIP SDP exchange and bearer authorization."
+      }
+    ],
+    "image_policy": "Pin exact version and verified registry digest before source-generation timer; no latest tag. Registry manifest lookup is preflight, not runtime media proof.",
+    "image": "bluenviron/mediamtx:1.21.3@sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c",
+    "image_evidence": "docs/02-construction/implementation/UC-03/provider-image.json",
+    "verified_api_fields": {
+      "endpoint": "GET /v3/paths/get/{name}",
+      "available": "boolean",
+      "online": "boolean",
+      "inboundBytes": "uint64; validate safe bounded integer for this local run",
+      "tracks2": "array",
+      "source": "object or null",
+      "readiness": "Use available=true and online=true, nonnull WebRTC source, tracks2 and two increasing inboundBytes observations. Do not rely on deprecated ready/bytesReceived fields."
+    }
+  },
+  "flow": [
+    "Research-local provisioning uses existing principal/session schema and a signed expiring session-access token; host and viewer contexts are distinct and bound to the same session. Reuse the existing in-memory session-access adapter, never put tokens in URLs, browser storage, source or evidence. Provide a concrete local provisioning script that creates ignored restricted launcher files and feeds the adapter; do not leave provisioning as an empty interface.",
+    "A successfully joined HOST opens the broadcaster UI, issues START with stable idempotency key and observed stream version. Backend atomically writes STARTING, receipt and durable provider job, returns HTTP 200 with the original stream/session representation.",
+    "After receiving STARTING, the host publishes existing permitted local tracks through WHIP to an attempt-specific path sessions/{sessionId}/starts/{startingVersion}. Do not publish before backend authorization. Client uses native RTCPeerConnection and gathers SDP ICE candidates with a deadline. If microphone/camera is muted, transmit an explicitly muted local slate/silence track only as necessary for a real media path; never use a Figma image or prerecorded clip as proof of camera delivery. No implicit permission bypass.",
+    "Provider uses its private HTTPS auth callback to validate the existing bearer token, current DB membership and path generation. Publish only for joined HOST in STARTING/LIVE with matching job; read for joined members only when stream LIVE. No stage controls or wider publishing rights added. Auth callback is read-only, not a completion mutation.",
+    "Worker requests a fresh signed provider observation over verified HTTPS. Adapter queries authenticated MediaMTX control API and returns Ed25519-signed bytes binding job ID, resource/session IDs, starting version, exact path, request nonce, observation time, availability, online state and inboundBytes. Backend verifies signature/key and exact request binding. Domain completion requires available and online provider path, nonnull WebRTC source, tracks2 and positive and advancing inboundBytes from two observations. No always-available provider fallback, sample media source or fabricated success.",
+    "Successful authenticated completion runs version-bound locked transaction and sets LIVE, startedAt and both new versions; polling GET displays live UI. Joined viewer uses WHEP on the same attempt path, autoplay muted, records progressing received/decoded counters during runtime smoke. No UC-05 ancillary feature expansion.",
+    "No media before the deadline or an explicit provider failure produces signed failed observation and conditional completion READY with both versions incremented; UI keeps broadcaster interface and safe technical error. Invalid provider observations never complete domain writes.",
+    "Cleanup closes peer connection/session using authenticated WHIP/WHEP DELETE and stops local tracks on unmount/access change. A stale client response cannot update a different current session. No STOP/END business command is implemented here."
+  ],
+  "private_interfaces": {
+    "media_auth": "POST /internal/media/auth on backend private HTTPS listener; JSON provider auth request, bounded/allowlisted fields. Not routed by public frontend proxy. For action api, compare a dedicated provider-control credential in constant time; it never grants publish/read. For publish/read verify the application bearer and database membership/path. Disable other actions.",
+    "observation": "Private HTTPS adapter /observe accepts an Ed25519-signed bounded request and returns a signed bounded observation. Keys separated by direction; nonce echoed, timestamp window <=5 seconds; adapter rate/capacity bounded. No publicly reachable provider completion endpoint.",
+    "transport": "Same-origin browser /media/ proxy to provider over verified HTTPS; WHIP/WHEP and their session resources only. No public provider control API, metrics, recordings, debug, RTSP, RTMP, HLS, SRT or shell hooks. Media ICE loopback publishing with explicit local advertised host; encrypted DTLS-SRTP. No external STUN/TURN needed for local host research."
+  },
+  "certificates_and_keys": {
+    "generation": "CSPRNG credentials and Ed25519 keys; private local CA plus separate certificates for frontend localhost, backend, database, media server and adapter. Store under a preflight-verified ignored restricted deployment directory; files 0600, directories 0700. Public CA fingerprint may be retained, no private material in evidence.",
+    "verification": "Trust CA explicitly inside containers and verify names; MediaMTX callback uses documented pinned fingerprint. MySQL require_secure_transport and verifying TLS client options; no plaintext fallback. No rejectUnauthorized=false, insecure curl, certificate-error browser flags or trust modifications without explicit authorization.",
+    "browser_trust_gate": "Before source-generation timing, prepare the specific CA/public fingerprint and obtain explicit researcher permission if browser/OS trust-store installation is needed. Prompt approval alone is not trust-store permission.",
+    "rotation": "Separate service credentials and signing keys from application JWT key; document development key lifecycle and revoke/rotate on exposure. Do not log Authorization, SDP, credentials or raw observations.",
+    "prepared_material": "docs/02-construction/implementation/UC-03/local-certificate-preparation.json",
+    "public_ca": "docs/02-construction/implementation/UC-03/local-ca.crt"
+  },
+  "preflight": {
+    "observed_stack": "React 18/Vite 8/NestJS 11/MySQL 8.4; existing session guard/service/entities, UC-02 schema and adapter inspected. Current Compose has no media provider.",
+    "docker": "Daemon 29.8.1 and Compose v5.5.1 were reachable at initial preflight; recheck before activation.",
+    "capacity": "Initial observed free space ~3.9 GiB. Recheck image manifest sizes and available disk before source generation. No cleanup/prune authorized by this plan.",
+    "remaining_before_source_timer": [
+      "Prompt/schema approval and run activation with source baseline/hash.",
+      "Explicit trust-store permission for the already prepared public CA, then verify browser HTTPS trust.",
+      "Recheck disk and Docker capacity; use the verified compact provider image."
+    ],
+    "runtime_evidence_status": "Not executed; no media delivery claim.",
+    "technical_feasibility": "Provider protocol, authentication, API shape, image identity, certificates and schema are resolved at design/configuration level. No runtime delivery has been executed."
+  },
+  "public_api": "Keep specified POST and GET envelopes/status/business fields. Media transport is infrastructure for POST-2; no extra JSON token/provisioning/completion endpoints.",
+  "runtime_gate": "After initial generation audit, use researcher-authorized docker-deployment run, rebuild current source, apply approved migration, verify health/UI/API and exercise bounded real host-to-viewer flow plus failure/replay/authorization cases without tests.",
+  "failure_authority": "The trusted provider-observation worker may synthesize only an explicit local timeout/unavailable FAILURE event after the persisted deadline if the adapter is unreachable. It must sign/bind that internal event and apply the same conditional completion checks. It must never manufacture a successful observation."
+}

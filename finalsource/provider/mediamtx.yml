@@ -1,0 +1,43 @@
+logLevel: warn
+logDestinations: [stdout]
+logStructured: true
+readTimeout: 3s
+writeTimeout: 3s
+writeQueueSize: 256
+authMethod: http
+authHTTPAddress: https://backend:3000/api/internal/media/auth
+authHTTPExclude: []
+api: true
+apiAddress: :9997
+apiEncryption: true
+apiServerKey: /run/tls/media-provider.key
+apiServerCert: /run/tls/media-provider.crt
+apiAllowOrigins: []
+metrics: false
+pprof: false
+playback: false
+rtsp: false
+rtmp: false
+hls: false
+srt: false
+moq: false
+webrtc: true
+webrtcAddress: :8889
+webrtcEncryption: true
+webrtcServerKey: /run/tls/media-provider.key
+webrtcServerCert: /run/tls/media-provider.crt
+webrtcAllowOrigins: [https://localhost:8080]
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts: [127.0.0.1]
+webrtcICEServers2: []
+webrtcHandshakeTimeout: 10s
+webrtcTrackGatherTimeout: 3s
+pathDefaults:
+  source: publisher
+  overridePublisher: false
+  maxReaders: 1000
+  record: false
+paths:
+  '~^sessions/[0-9a-f-]{36}/starts/[1-9][0-9]*$':

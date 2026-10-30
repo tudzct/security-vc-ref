@@ -1,0 +1,57 @@
+{
+  "repair_id": "repair-004",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-03/sub-prompts/repair-004.md",
+  "category": "technical",
+  "trigger": "lint",
+  "error_fingerprint": "migration-async-without-await",
+  "files_changed": [
+    "finalsource/be/src/database/migrations/1793173126000-create-uc03.ts"
+  ],
+  "requirement_ids": [],
+  "source_revision_before": "sha256:c28f307b59ad8e3d278f36bdd97bb55b50a2467eb0d3f4771099793bbf4481fe",
+  "source_revision_after": "sha256:3083ff0172bcdb425cabf5f9ccf211d0b6220f9ab83391a1b7f623e74da37bf3",
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "started_at": "2026-10-28T14:59:48.200+07:00",
+    "started_epoch_ms": 1793174388200,
+    "ended_at": "2026-10-28T15:00:15.783+07:00",
+    "ended_epoch_ms": 1793174415784
+  },
+  "timing_provenance": {
+    "start": {
+      "at": "2026-10-28T14:59:48.200+07:00",
+      "epoch_ms": 1793174388200,
+      "uc_id": "UC-03",
+      "run_id": "100ms-uc03-20261028-01-r1",
+      "phase": "repair-004",
+      "event": "start",
+      "source_revision": "sha256:c28f307b59ad8e3d278f36bdd97bb55b50a2467eb0d3f4771099793bbf4481fe"
+    },
+    "end": {
+      "at": "2026-10-28T15:00:15.783+07:00",
+      "epoch_ms": 1793174415784,
+      "uc_id": "UC-03",
+      "run_id": "100ms-uc03-20261028-01-r1",
+      "phase": "repair-004",
+      "event": "end",
+      "source_revision": "sha256:3083ff0172bcdb425cabf5f9ccf211d0b6220f9ab83391a1b7f623e74da37bf3"
+    }
+  },
+  "duration_seconds": 27.584,
+  "total_tokens": null,
+  "token_unavailable_reason": "Runtime model-token telemetry not exposed.",
+  "model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "unavailable_reason": "Desktop runtime/tool interface does not expose effective model/snapshot/effort or measured turn token counts; no inference from labels."
+  },
+  "evidence_before": "Docker backend lint reports require-await in the new migration down() method, which only rejects destructive rollback. Return Promise.reject without async; retain the rollback prohibition.",
+  "evidence_after": "Complete backend Docker ESLint exits0 with unchanged destructive rollback rejection.",
+  "status": "resolved"
+}

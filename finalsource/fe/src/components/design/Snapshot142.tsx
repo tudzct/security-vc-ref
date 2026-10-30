@@ -1,0 +1,186 @@
+const imgImage1 = "/broadcast-assets/554bb3fda9e81717c1807d54ac805371ab1f9bc25bb05b192d00575acb4b8ebb.png";
+const imgImage = "/broadcast-assets/9367a4f165d47739b3a32e1bb1c16972ca8b8ea878466aaeaf596ae1872381f2.png";
+const imgImage2 = "/broadcast-assets/3ae84b2f7f046c243ad265b99317aa71fe85251a026ba663a7ab00ad17095660.png";
+const imgIcon = "/broadcast-assets/06056d315964cdee4fbdea625f81e7c81b5b0a48c450609ff53f4c1900f2f9f7.svg";
+const imgIcon1 = "/broadcast-assets/3d071cda1c2bd247a95884773328bd142049cf8f9443478e2cffae8c1c964ca4.svg";
+const imgIconMic = "/broadcast-assets/061b9bc588a8c5919f63423e57d20b95c98416108677bb89d1c48c1458546db9.svg";
+const imgIcon2 = "/broadcast-assets/6911945e89a35b1281b2fc53e8adefca5d2d940d3e336a095a40af672f0e9333.svg";
+const imgIcon3 = "/broadcast-assets/b281e19a825d43948f2b5b5f95b9ea83a0f3675f48aa57481792a51c0700596a.svg";
+const imgIcon4 = "/broadcast-assets/dd27f53e3ea54fdfa8b59fb1e1ddbdb102a7f184c31e38fe968f6631ddc4598e.svg";
+const imgIcon5 = "/broadcast-assets/0819f1f3255c6793d7d5b352db11e03b3eea6b2de03d29c2bd4774e854f19443.svg";
+const imgIcon6 = "/broadcast-assets/5018e4c1d77809c9630c8a817baafd986afc6223345a6b9bbe688b7f276aa478.svg";
+const imgOutlineAlertTriangle = "/broadcast-assets/34e9c70c04778f30fcd4869b1c0508b219e639674d09423627de70ae633cb22a.svg";
+const imgOutlineCross = "/broadcast-assets/4ef794674b3d3301fbb683b7a055568ee212310eb9457c49d961546d624aaf11.svg";
+
+function ScrimMobile({ className }: { className?: string }) {
+  return <div className={className || "bg-[var(--background-dim,black)] h-[780px] opacity-48 relative w-[390px]"} data-node-id="6015:1228533" data-name="Scrim/Mobile" />;
+}
+
+export default function Snapshot142() {
+  return (
+    <div className="bg-[var(--background-dim,black)] relative size-full" data-node-id="6012:90959" data-name="Dialog">
+      <div className="absolute bg-[var(--background-dim,black)] content-stretch flex flex-col h-[852px] items-center justify-between left-0 top-0 w-[393px]" data-node-id="6012:90960" data-name="Call Screen">
+        <div className="bg-[var(--background-dim,black)] content-stretch flex flex-col gap-[var(--figma-placeholder-1,8px)] items-start justify-center overflow-clip relative shrink-0 w-[390px]" data-node-id="6012:90961" data-name="Top Bar/Mobile">
+          <div className="h-[47px] relative shrink-0 w-[390px]" data-node-id="I6012:90961;6012:265865" data-name="image 1">
+            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage1} />
+          </div>
+          <div className="content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-center pb-[var(--figma-placeholder-2,16px)] px-[var(--figma-placeholder-2,16px)] relative shrink-0 w-full" data-node-id="I6012:90961;6012:265866" data-name="Unit">
+            <div className="content-stretch flex flex-[1_0_0] items-center min-w-px relative" data-node-id="I6012:90961;6012:265867" data-name="Unit">
+              <div className="content-stretch flex items-center relative shrink-0" data-node-id="I6012:90961;6012:265868" data-name="Logo / Generic">
+                <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="I6012:90961;6012:265868;6012:265665">
+                  <div className="bg-[var(--primary-bright,#538dff)] col-1 h-[32px] ml-[14.44px] mt-0 relative row-1 w-[3.122px]" data-node-id="I6012:90961;6012:265868;6012:265688" />
+                  <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6012:90961;6012:265868;6012:265689">
+                    <div className="flex-none rotate-30">
+                      <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                    </div>
+                  </div>
+                  <div className="col-1 flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-1 w-[32px]" data-node-id="I6012:90961;6012:265868;6012:265690">
+                    <div className="flex-none rotate-90">
+                      <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                    </div>
+                  </div>
+                  <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6012:90961;6012:265868;6012:265691">
+                    <div className="flex-none rotate-120">
+                      <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                    </div>
+                  </div>
+                  <div className="col-1 flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-1 w-[18.704px]" data-node-id="I6012:90961;6012:265868;6012:265692">
+                    <div className="flex-none rotate-150">
+                      <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                    </div>
+                  </div>
+                  <div className="col-1 flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-1 w-[29.274px]" data-node-id="I6012:90961;6012:265868;6012:265693">
+                    <div className="flex-none rotate-60">
+                      <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-center relative shrink-0" data-node-id="I6012:90961;6012:265872" data-name="Unit">
+              <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90961;6012:265873" data-name="Action Button/Mobile">
+                <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90961;6012:265873;6012:268318" data-name="Icon Button">
+                  <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90961;6012:265873;6012:268319" data-name="Icon">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
+                  </div>
+                </div>
+              </div>
+              <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90961;6012:265874" data-name="Action Button/Mobile">
+                <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90961;6012:265874;6012:268318" data-name="Icon Button">
+                  <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90961;6012:265874;6012:268319" data-name="Icon">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-[1_0_0] flex-col items-center justify-center min-h-px py-[8px] relative w-full" data-node-id="6012:90962" data-name="Tiles">
+          <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex flex-[1_0_0] flex-col items-start min-h-px overflow-clip relative rounded-[var(--radius-2,16px)] w-full" data-node-id="6012:90963" data-name="Video Tile">
+            <div className="bg-[var(--background-default,#0b0e15)] content-stretch flex flex-col items-start overflow-clip relative shrink-0 w-full" data-node-id="I6012:90963;6013:280836" data-name="Aspect Ratio">
+              <div className="flex h-[135px] items-center justify-center relative shrink-0 w-full" data-node-id="I6012:90963;6013:280836;6013:435024">
+                <div className="flex-none rotate-[-34.23deg] w-full">
+                  <div className="h-0 relative w-full" data-name="Aspect ratio keeper # Rotated Auto Layout" />
+                </div>
+              </div>
+            </div>
+            <div className="-translate-x-1/2 -translate-y-1/2 absolute bg-[#7e47eb] content-stretch flex gap-[var(--spacing-3,12px)] items-center justify-center left-1/2 p-[var(--spacing-3,12px)] rounded-[80px] size-[88px] top-1/2" data-node-id="I6012:90963;6013:280837" data-name="Avatar">
+              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[40px] not-italic relative shrink-0 text-[34px] text-[color:var(--base-white,white)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6012:90963;6013:280837;6013:280887">
+                KW
+              </p>
+            </div>
+            <div className="absolute inset-0" data-node-id="I6012:90963;6013:280838" data-name="Image">
+              <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
+            </div>
+            <div className="absolute bg-[var(--background-dim-64,rgba(0,0,0,0.64))] bottom-[8px] content-stretch flex gap-[var(--figma-placeholder-1,4px)] items-center left-[8px] px-[var(--figma-placeholder-2,8px)] py-[var(--figma-placeholder-1,4px)] rounded-[8px]" data-node-id="I6012:90963;6013:280839" data-name="Name Tag">
+              <div className="content-stretch flex flex-col items-start relative shrink-0" data-node-id="I6012:90963;6013:280839;6013:280819" data-name="Unit">
+                <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6012:90963;6013:280839;6013:280820">
+                  Karen (You)
+                </p>
+              </div>
+            </div>
+            <div className="absolute bg-[var(--background-dim-64,rgba(0,0,0,0.64))] bottom-[8px] content-stretch flex items-center justify-center px-[8px] py-[4px] right-[8px] rounded-[8px] size-[28px]" data-node-id="I6012:90963;6013:280843" data-name="Container/Menu">
+              <div className="relative shrink-0 size-[20px]" data-node-id="I6012:90963;6013:280844" data-name="Icon/Mic">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIconMic} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[var(--background-dim,black)] content-stretch flex flex-col gap-[var(--figma-placeholder-2,16px)] items-center pb-[var(--spacing-4,32px)] pt-[var(--figma-placeholder-2,16px)] px-[var(--figma-placeholder-2,16px)] relative rounded-tl-[8px] rounded-tr-[8px] shrink-0 w-[393px]" data-node-id="6012:90964" data-name="Bottom Bar/Mobile">
+          <div className="content-stretch flex gap-[var(--spacing-3,24px)] items-center justify-center relative shrink-0 w-full" data-node-id="I6012:90964;6012:265720" data-name="Unit">
+            <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90964;6012:265721" data-name="Action Button/Mobile">
+              <div className="bg-[var(--alert-error-default,#c74e5b)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90964;6012:265721;6012:268454" data-name="Icon Button">
+                <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90964;6012:265721;6012:268455" data-name="Icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon2} />
+                </div>
+              </div>
+            </div>
+            <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90964;6012:265722" data-name="Action Button/Mobile">
+              <div className="bg-[var(--surface-brighter,#2e3038)] border border-[var(--surface-brighter,#2e3038)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90964;6012:265722;6012:268424" data-name="Icon Button">
+                <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90964;6012:265722;6012:268425" data-name="Icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon3} />
+                </div>
+              </div>
+            </div>
+            <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90964;6012:265723" data-name="Action Button/Mobile">
+              <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90964;6012:265723;6012:268318" data-name="Icon Button">
+                <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90964;6012:265723;6012:268319" data-name="Icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon4} />
+                </div>
+              </div>
+            </div>
+            <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90964;6012:265724" data-name="Action Button/Mobile">
+              <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90964;6012:265724;6012:268318" data-name="Icon Button">
+                <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90964;6012:265724;6012:268319" data-name="Icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon5} />
+                </div>
+              </div>
+            </div>
+            <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6012:90964;6012:265725" data-name="Action Button/Mobile">
+              <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6012:90964;6012:265725;6012:268318" data-name="Icon Button">
+                <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90964;6012:265725;6012:268319" data-name="Icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon6} />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="absolute bottom-0 h-[13px] left-[129px] w-[134px]" data-node-id="I6012:90964;6012:265726" data-name="image 2">
+            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage2} />
+          </div>
+        </div>
+      </div>
+      <ScrimMobile className="-translate-x-1/2 -translate-y-1/2 absolute bg-[var(--background-dim,black)] h-[720px] left-1/2 opacity-24 top-[calc(50%-22px)] w-[393px]" />
+      <div className="-translate-x-1/2 absolute bg-[var(--surface-dim,#11131a)] bottom-0 content-stretch flex flex-col gap-[var(--spacing-4,16px)] items-center left-1/2 overflow-clip pb-[var(--spacing-6,32px)] pt-[var(--spacing-5,24px)] rounded-tl-[var(--radius-2,16px)] rounded-tr-[var(--radius-2,16px)] w-[393px]" data-node-id="6012:90966" data-name="Action Panel">
+        <div className="content-stretch flex flex-col gap-[24px] items-center px-[24px] relative shrink-0 w-full" data-node-id="I6012:90966;6016:2882605" data-name="Unit">
+          <div className="content-stretch flex flex-col gap-[8px] items-start relative shrink-0 w-full" data-node-id="I6012:90966;6016:2882606" data-name="Text">
+            <div className="content-stretch flex gap-[8px] items-start relative shrink-0 w-full" data-node-id="I6012:90966;6016:2882607">
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90966;6016:2882608" data-name="Outline/Alert-Triangle">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineAlertTriangle} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Inter'] font-semibold leading-[24px] min-w-px not-italic relative text-[20px] text-[color:var(--alert-error-default,#c74e5b)] tracking-[0.15px]" data-node-id="I6012:90966;6016:2882609">
+                End Session
+              </p>
+              <div className="relative shrink-0 size-[24px]" data-node-id="I6012:90966;6016:2882610" data-name="Outline/Cross">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineCross} />
+              </div>
+            </div>
+            <p className="[word-break:break-word] font-['Inter'] font-normal leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.25px] w-full" data-node-id="I6012:90966;6016:2882611">
+              The session will end for everyone in the room immediately.
+            </p>
+          </div>
+          <div className="bg-[var(--alert-error-default,#c74e5b)] content-stretch flex h-[48px] items-center justify-center px-[var(--spacing-4,16px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0 w-full" data-node-id="I6012:90966;6016:2882612" data-name="Button">
+            <div className="content-stretch flex gap-[var(--figma-placeholder-2,8px)] items-start px-[var(--figma-placeholder-2,8px)] relative shrink-0" data-node-id="I6012:90966;6016:2882612;6012:269010" data-name="Text">
+              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--alert-error-brighter,#ffedec)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6012:90966;6016:2882612;6012:269011">
+                End Session
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bottom-0 content-stretch flex flex-col h-[13px] items-center left-[129.5px] pb-[8px] w-[134px]" data-node-id="I6012:90966;6016:2882613" data-name="Home" />
+      </div>
+      <div className="-translate-x-1/2 absolute content-stretch flex flex-col items-center left-[calc(50%-0.5px)] pb-[8px] top-[839px]" data-node-id="6012:90967" data-name="Home">
+        <div className="bg-white h-[5px] relative rounded-[100px] shrink-0 w-[134px]" data-node-id="6012:90968" data-name="Home Indicator" />
+      </div>
+    </div>
+  );
+}

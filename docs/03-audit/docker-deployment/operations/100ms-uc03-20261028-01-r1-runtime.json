@@ -1,0 +1,42 @@
+{
+  "artifact_type": "docker-operation",
+  "uc_id": "UC-03",
+  "run_id": "100ms-uc03-20261028-01-r1",
+  "recorded_at": "2026-10-28T15:18:04.394635+07:00",
+  "mode": "run",
+  "status": "blocked",
+  "source_revision": "sha256:a881f66c8a1be5efbd35130437a187cfc16f13dc8f26844fa0975e4d3a42567b",
+  "authorization": "Researcher explicitly approved Docker rebuild/run, approved schema application and real runtime verification in async reply.",
+  "commands": [
+    {
+      "id": "compose-build-after-repair009",
+      "exit_code": 0,
+      "observation": "All FE/BE/provider images built; image identities captured in source inventory."
+    },
+    {
+      "id": "compose-up",
+      "exit_code": 1,
+      "observation": "Database healthy; backend fails CREATE users because three baseline tables preexist without migration history."
+    },
+    {
+      "id": "repair010-backend-lint",
+      "exit_code": 1,
+      "observation": "no-base-to-string at new migration guard String(defaultValue); rebuild/start gate not reached."
+    },
+    {
+      "id": "compose-stop",
+      "exit_code": 0,
+      "observation": "All task-started services stopped; frontend/provider services remained never-started; all volumes preserved."
+    }
+  ],
+  "blockers": [
+    "UPPER BOUND10 total repairs reached. No repair011 or additional source mutation.",
+    "Current migration compatibility guard fails backend ESLint no-base-to-string at String(defaultValue).",
+    "Last running image could not apply approved baseline migration because existing UC-01 users/principals/background tables have no UC-02 migration history.",
+    "UC-03 additive job migration not applied; backend health not achieved.",
+    "Frontend/provider dependency startup not reached; no real host/viewer delivery, failure/replay/ownership smoke or runtime UI comparison evidence.",
+    "Source review at cap also identifies missing 401/403 polling/media shutdown in BroadcastPage; no additional repair was attempted."
+  ],
+  "sensitive_payloads_retained": false,
+  "incident": "docs/03-audit/docker-deployment/incidents/uc03-partial-baseline-migration.json"
+}

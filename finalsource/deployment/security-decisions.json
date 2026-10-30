@@ -1,0 +1,47 @@
+{
+  "artifact_type": "uc03-security-decisions",
+  "scope": "UC-03 START and necessary local media delivery only",
+  "dependency_policy": {
+    "remediation_days": {
+      "critical": 7,
+      "high": 30,
+      "medium": 90,
+      "low": 180
+    },
+    "routine_update_review_days": 30,
+    "clock_origin": "Verified upstream disclosure/advisory publication or maintained inventory review, whichever policy evidence establishes; do not claim deadlines satisfied without dated advisory evidence.",
+    "sources": "npm package locks with resolved registry/integrity, official Docker image sources; no private package namespace or added npm dependency.",
+    "refresh": "Regenerate component-inventory.json on dependency change; inspect resolved origins and integrity before build."
+  },
+  "business_limits": {
+    "per_principal_session_start": "10 commands/minute; safe 503 under declared API; at most 10,000 tracked active windows process-wide; old windows expire.",
+    "state_reads": "Existing session-state limiter 120/minute per principal/session; cursor pages <=50.",
+    "provider_worker": "Batch <=10, one serial polling loop, one observation request/job at a time, request <=3 seconds; durable deadline30sec; >=1sec reschedule; bounded DB retries3.",
+    "media": "Per-path max1000 readers, no publisher takeover, exact attempt path and DB-backed host/member authentication; disabled protocols/hook execution/recording.",
+    "transactions": "Session lock and SERIALIZABLE for START/completion. Atomic immutable replay response/24h receipt/job/domain update. Stale completion changes job only.",
+    "version_range": "Existing signed INT positive versions, reject overflow before mutation."
+  },
+  "events": [
+    "stream_host_rejected",
+    "stream_rate_limit",
+    "stream_replay_conflict",
+    "stream_transaction_rejected",
+    "provider_observation_unavailable",
+    "stream_provider_completion",
+    "media_authentication",
+    "existing safe global validation/authentication events"
+  ],
+  "logging": "Only bounded event/outcome metadata. No bearer or service tokens, signatures, SDP, media, names, device IDs, full payloads or private keys. Provider logLevel warn with no packet dump.",
+  "keys": {
+    "local_ca": "Private root stays in ignored restricted researcher storage and is never mounted into any container. Service-specific volumes contain only own key/cert and public CA.",
+    "app_token": "Existing independently provisioned JWT_SECRET signs application session tokens; tokens expire after one hour in local invitations. No token browser storage or URL.",
+    "provider_control": "CSPRNG48-byte service token shared only backend auth verifier and observation adapter; never grants publish/read.",
+    "message_signing": "Separate Ed25519 backend/adapter private keys; public verification keys only cross boundary. Sign exact serialized bytes, bind nonce and <=5sec timestamp.",
+    "rotation": "Rotate all affected development credentials on exposure or researcher request, regenerate certificates before90day expiry, stop dependent services before replacing keys, revoke old invitations by new JWT secret or expiry; never overshare key material.",
+    "permissions": "Host ignored deployment directory0700/files0600. Per-service rootless mounts with matching owner and read-only secrets; initializer has no network and exits."
+  },
+  "isolation": "Media provider rootless65534, read-only rootfs, no capabilities, no-new-privileges, private internal media network. Provider control is never host-published. Auth endpoint rejects all peers except pinned provider network address AND independently validates service or application credential. Media cannot reach database network directly.",
+  "local_invitation_boundary": "Ignored invitation HTML served only by loopback-bound frontend under /research-local with no-store/no-referrer/frame deny. Native same-origin opener postMessage feeds the existing memory-only adapter once. No public JSON issuance endpoint; backend still verifies JWT and membership. Invitations contain sensitive credential material and are never captured as audit screenshots/source/logs.",
+  "transport": "All application HTTP/SQL links verify the prepared CA and peer name (provider callback pinned leaf SHA256). Plaintext protocols disabled. Media DTLS-SRTP. Docker control uses local authenticated socket; initializer uses filesystem only.",
+  "no_claims": "Policy text is implementation input, not passing security audit evidence by itself."
+}

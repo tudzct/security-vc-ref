@@ -1,0 +1,1226 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-03",
+  "source_use_case": "resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/uc-03-start-a-live-stream.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:fe820f17eb1b09b6920563846705227668afe82599c54c0343770f8db6871613",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:0a94222ff24a2b9f9da0ef92f3e5f34974535817a5fb7c2b056af96fe5869603",
+  "generated_at": "2026-10-28T14:08:37.213372+07:00",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "catalog_applicability": "Ứng dụng có chức năng hoặc thao tác bị hạn chế quyền truy cập.",
+      "uc_evidence": [
+        "BR-START-STREAM-01"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Only a joined HOST can start the broadcast."
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "catalog_applicability": "Request truy cập một đối tượng hoặc mục dữ liệu cụ thể.",
+      "uc_evidence": [
+        "BR-START-STREAM-01/02/04/08"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Bind principal, participant, session and stream at each lookup and completion."
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "catalog_applicability": "Đối tượng dữ liệu có các trường với quyền truy cập khác nhau.",
+      "uc_evidence": [
+        "API-LIVE-STREAM-CONTROL body; common Stream representation"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Client supplies action/version; ownership and provider-only state fields are server controlled."
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "catalog_applicability": "Ứng dụng thực thi quyết định phân quyền cho các thao tác được bảo vệ.",
+      "uc_evidence": [
+        "BR-START-STREAM-01/08"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Host authorization and provider authentication belong in the trusted backend."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "catalog_applicability": "Ứng dụng là hệ thống multi-tenant.",
+      "uc_evidence": [
+        "shared-domain-model"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Session boundaries are explicit; separate tenants are not specified."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "catalog_applicability": "Credential được dùng để xác thực service.",
+      "uc_evidence": [
+        "Live Stream Service; Docker MySQL"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Database and local provider service authentication require non-default credentials."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "catalog_applicability": "Ứng dụng được triển khai trong môi trường production.",
+      "uc_evidence": [
+        "research-local runtime"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "No production deployment is requested."
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "catalog_applicability": "Web server phục vụ thư mục hoặc tài nguyên tĩnh.",
+      "uc_evidence": [
+        "Related UI; frontend nginx"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Static UI and media resources must not expose directory inventories."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "catalog_applicability": "Ứng dụng có documentation hoặc monitoring endpoints.",
+      "uc_evidence": [
+        "PROJECT_CONTEXT system baseline; backend health/Swagger"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Explicitly restrict or document intended documentation and health exposure."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "catalog_applicability": "Ứng dụng được triển khai lên production.",
+      "uc_evidence": [
+        "research-local runtime"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Production deployment is outside this run."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "catalog_applicability": "Ứng dụng sử dụng component hoặc thư viện bên thứ ba.",
+      "uc_evidence": [
+        "React/NestJS stack; Live Stream Service"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Document risk-based dependency remediation periods including media components."
+    },
+    {
+      "sec_id": "SEC-A03-02",
+      "catalog_applicability": "Ứng dụng sử dụng thư viện bên thứ ba.",
+      "uc_evidence": [
+        "FE/BE package manifests; planned media provider"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Inventory direct/transitive libraries and media runtime with trusted origins."
+    },
+    {
+      "sec_id": "SEC-A03-03",
+      "catalog_applicability": "Ứng dụng có component chịu thời hạn cập nhật/khắc phục đã được tài liệu hóa.",
+      "uc_evidence": [
+        "third-party dependency lifecycle"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 2
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "Historical vulnerability dates and complete remediation-deadline evidence may be unavailable."
+    },
+    {
+      "sec_id": "SEC-A03-04",
+      "catalog_applicability": "Ứng dụng có component bên thứ ba hoặc transitive dependencies.",
+      "uc_evidence": [
+        "FE/BE lockfiles; provider image"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Review intended registries, transitive origins and dependency confusion exposure."
+    },
+    {
+      "sec_id": "SEC-A03-05",
+      "catalog_applicability": "Ứng dụng dùng risky components hoặc dangerous functionality đã được tài liệu hóa.",
+      "uc_evidence": [
+        "POST-2; Live Stream Service"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Planned media parsing/delivery is a prospective risky boundary; document and inspect container and network isolation."
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "catalog_applicability": "Ứng dụng sử dụng khóa mật mã.",
+      "uc_evidence": [
+        "Bearer access; providerAuthenticated in BR-08"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Document token, provider-authentication and local certificate key lifecycle."
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "catalog_applicability": "Ứng dụng thực hiện mã hóa.",
+      "uc_evidence": [
+        "local encrypted transport integration"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Application-level encryption is not specified; transport cipher applicability needs confirmation during implementation."
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "catalog_applicability": "Ứng dụng dùng hash function cho mục đích mật mã.",
+      "uc_evidence": [
+        "MutationGateway command receipts; bearer verification"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Command payload integrity and token authentication use cryptographic hashes/MACs."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "catalog_applicability": "Ứng dụng sinh giá trị cần không thể đoán được.",
+      "uc_evidence": [
+        "BR-08 provider authentication; local runtime credential provisioning"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Provision non-guessable provider credentials using a CSPRNG; identifiers alone do not satisfy entropy requirements."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "catalog_applicability": "Ứng dụng giao tiếp với hệ thống nội bộ hoặc bên ngoài.",
+      "uc_evidence": [
+        "browser/backend/database/provider trust boundaries"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Inspect all encrypted links and certificate verification; multiple media protocols add evidence uncertainty."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "catalog_applicability": "Ứng dụng đưa dữ liệu không tin cậy vào HTTP, HTML, XML, CSS hoặc header context.",
+      "uc_evidence": [
+        "Related UI technical failure and broadcaster session"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Render external session names and safe failure text in the correct output context."
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "catalog_applicability": "Ứng dụng xây dựng hoặc thực thi database query.",
+      "uc_evidence": [
+        "BR-01/02/04/08/09"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Membership queries, stream mutations, receipts and provider completion use parameterized persistence."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "catalog_applicability": "Ứng dụng gọi lệnh hệ điều hành.",
+      "uc_evidence": [
+        "API-LIVE-STREAM-CONTROL"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "UC specifies no application OS command invocation; local media integration should use a service protocol."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "catalog_applicability": "Ứng dụng xây dựng hoặc thực thi LDAP query.",
+      "uc_evidence": [
+        "UC-03 operation boundary"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "No LDAP query is specified."
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "catalog_applicability": "Ứng dụng có khả năng thực thi code hoặc expression động.",
+      "uc_evidence": [
+        "UC-03 operation boundary"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "No dynamic expression or user code execution is specified."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "catalog_applicability": "Ứng dụng có business rule, limit hoặc validation constraint.",
+      "uc_evidence": [
+        "BR-01 through BR-09; shared MutationGateway"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Document version, role, state, replay, provider completion and resource limits."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "catalog_applicability": "Ứng dụng có business flow nhiều bước.",
+      "uc_evidence": [
+        "Basic Flow 1-5; BR-06/07/08/09"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Enforce READY to STARTING to authenticated completion; state reads must not perform writes."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "catalog_applicability": "Có business-logic limit đã được tài liệu hóa.",
+      "uc_evidence": [
+        "BR-01/02/03/04/06/08"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Enforce host, target, command key, expected version and legal-state limits."
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "catalog_applicability": "Business operation thay đổi trạng thái qua transaction hoặc thao tác nhiều bước.",
+      "uc_evidence": [
+        "BR-08/09; shared MutationGateway"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Commit stream/session version changes and command receipt atomically."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "catalog_applicability": "Chức năng ứng dụng có thể bị gọi lặp lại hoặc tự động.",
+      "uc_evidence": [
+        "Start command and repeated state polling"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Bound repeated commands, polling and provider work to prevent resource exhaustion."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "catalog_applicability": "Ứng dụng xác thực user bằng credential.",
+      "uc_evidence": [
+        "Bearer session access token"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "This UC consumes an existing access token and adds no password challenge."
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "catalog_applicability": "Ứng dụng sử dụng mật khẩu do người dùng đặt để xác thực.",
+      "uc_evidence": [
+        "API request body"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "No user-set password is accepted."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "catalog_applicability": "Ứng dụng có authentication, registration hoặc forgot-password flow.",
+      "uc_evidence": [
+        "API 401; BR-01"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Bearer rejection can reveal identity indirectly; registration/password enumeration is outside the UC."
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "catalog_applicability": "Ứng dụng có chức năng khôi phục mật khẩu quên.",
+      "uc_evidence": [
+        "UC-03 operation boundary"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "No forgotten-password flow."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "catalog_applicability": "Ứng dụng tạo session sau authentication hoặc re-authentication.",
+      "uc_evidence": [
+        "Bearer session access token"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Starting a broadcast does not imply a new authentication or reauthentication session."
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "catalog_applicability": "Ứng dụng deserialize dữ liệu từ nguồn không tin cậy.",
+      "uc_evidence": [
+        "command JSON; provider completion"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Validate request types and allowlisted fields at both input boundaries."
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "catalog_applicability": "Request hoặc transaction có độ nhạy cảm cao hoặc đi qua nhiều hệ thống.",
+      "uc_evidence": [
+        "BR-08; host/backend/provider completion boundary"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Provider completion crosses systems and changes broadcast outcome; consider per-message signatures separately from transport authentication."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "catalog_applicability": "Ứng dụng chấp nhận self-contained token.",
+      "uc_evidence": [
+        "Bearer session access token"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Verify signature/MAC before accepting the access-token identity claims."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "catalog_applicability": "Hash function được dùng cho digital signature, data authentication hoặc data integrity.",
+      "uc_evidence": [
+        "shared MutationGateway payloadHash and receipt"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Replay integrity requires collision-resistant payload hashing."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "catalog_applicability": "External input có thể populate hoặc update field của object.",
+      "uc_evidence": [
+        "command action/expectedVersion; BR-08/09"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Allowlist public fields; reject client assignment of host, status or provider outcome."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "catalog_applicability": "Ứng dụng log dữ liệu có thể nhạy cảm.",
+      "uc_evidence": [
+        "bearer/provider credentials; session metadata"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Do not log authentication material, media payloads or sensitive URLs."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "catalog_applicability": "Ứng dụng thực hiện authentication.",
+      "uc_evidence": [
+        "BR-01/08 authentication"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Record safe authentication metadata for both application and provider attempts."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "catalog_applicability": "Ứng dụng có security control và security event đã định nghĩa.",
+      "uc_evidence": [
+        "BR-01/03/04/06/08"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Record documented authorization, replay, validation and provider-state bypass attempts."
+    },
+    {
+      "sec_id": "SEC-A09-04",
+      "catalog_applicability": "Ứng dụng tạo security log.",
+      "uc_evidence": [
+        "security event logs"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 2
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "Local stdout alone cannot prove immutable protected retention."
+    },
+    {
+      "sec_id": "SEC-A09-05",
+      "catalog_applicability": "Ứng dụng tạo log dùng cho phân tích bảo mật.",
+      "uc_evidence": [
+        "research-local runtime"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 1
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "A separate detection/alert/escalation system is not specified."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "catalog_applicability": "Có thể xảy ra lỗi unexpected hoặc security-sensitive.",
+      "uc_evidence": [
+        "EF-1; API safe errors"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Return safe errors without stack traces, query details or provider credentials."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "catalog_applicability": "Ứng dụng phụ thuộc external resource.",
+      "uc_evidence": [
+        "EF-1; Live Stream Service; BR-09 failure branch"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Bound provider timeouts and safely recover READY while retaining the broadcaster UI."
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "catalog_applicability": "Ứng dụng có thể gặp exception hoặc security-sensitive failure.",
+      "uc_evidence": [
+        "EF-1; BR-01/08/09"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "An exception must never bypass host/provider authentication or falsely assert live delivery."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "catalog_applicability": "Business operation nhiều bước làm thay đổi trạng thái.",
+      "uc_evidence": [
+        "BR-08/09 atomicCommit"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Rollback partial session/stream/receipt mutations on failure."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "catalog_applicability": "Ứng dụng có chức năng time-consuming hoặc resource-demanding.",
+      "uc_evidence": [
+        "POST-2 real media delivery; state polling"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile",
+        "docker_runtime"
+      ],
+      "rationale": "Document and implement resource defenses for media delivery, provider work and polling."
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A02-01",
+    "SEC-A02-03",
+    "SEC-A02-04",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A03-05",
+    "SEC-A04-01",
+    "SEC-A04-03",
+    "SEC-A04-04",
+    "SEC-A04-05",
+    "SEC-A05-01",
+    "SEC-A05-02",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-04",
+    "SEC-A06-05",
+    "SEC-A08-01",
+    "SEC-A08-02",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A03-03",
+    "SEC-A09-04"
+  ],
+  "researcher_action": "Confirm the exact proposed core IDs and the experiment configuration. Exploratory IDs are excluded unless explicitly added.",
+  "recommended_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A02-01",
+    "SEC-A02-03",
+    "SEC-A02-04",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A03-05",
+    "SEC-A04-01",
+    "SEC-A04-03",
+    "SEC-A04-04",
+    "SEC-A04-05",
+    "SEC-A05-01",
+    "SEC-A05-02",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-04",
+    "SEC-A06-05",
+    "SEC-A08-01",
+    "SEC-A08-02",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-04",
+    "SEC-A10-05"
+  ],
+  "proposed_core_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A02-01",
+    "SEC-A02-03",
+    "SEC-A02-04",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A03-05",
+    "SEC-A04-01",
+    "SEC-A04-03",
+    "SEC-A04-04",
+    "SEC-A04-05",
+    "SEC-A05-01",
+    "SEC-A05-02",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-04",
+    "SEC-A06-05",
+    "SEC-A08-01",
+    "SEC-A08-02",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-04",
+    "SEC-A10-05"
+  ],
+  "exploratory_presented_sec_ids": [
+    "SEC-A03-03",
+    "SEC-A09-04"
+  ],
+  "methodology_notes": [
+    "Prospective UC-specific ranking, not a source security assessment.",
+    "No catalog requirement rewritten; no tests generated.",
+    "Media integration is required for POST-2; technical provider selection remains delegated."
+  ]
+}

@@ -48,7 +48,37 @@ export class CreateUc02SessionJoinAndState1793130800000 implements MigrationInte
   "CREATE TRIGGER participant_capacity_guard_insert\nBEFORE INSERT ON participants\nFOR EACH ROW\nBEGIN\n  CALL assert_participant_capacity(NEW.id, NEW.session_id, NEW.principal_id, NEW.role, NEW.status);\nEND",
   "CREATE TRIGGER participant_capacity_guard_update\nBEFORE UPDATE ON participants\nFOR EACH ROW\nBEGIN\n  IF NOT (NEW.session_id <=> OLD.session_id)\n     OR NOT (NEW.principal_id <=> OLD.principal_id) THEN\n    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Membership identity is immutable';\n  END IF;\n  CALL assert_participant_capacity(NEW.id, NEW.session_id, NEW.principal_id, NEW.role, NEW.status);\nEND"
 ];
-    for (const statement of statements) await queryRunner.query(statement);
+    // UC-01 may provision these exact shared tables before this approved baseline migration.
+    // Reuse only matching structures; every other table remains a normal CREATE/fail operation.
+    type ExpectedColumn = { name: string; type: string; length?: string; precision?: number; nullable: boolean; defaultValue?: string };
+    const expected: Record<string, ExpectedColumn[]> = {
+      users: [{name:'id',type:'char',length:'36',nullable:false},{name:'display_name',type:'varchar',length:'50',nullable:false},{name:'created_at',type:'datetime',precision:3,nullable:false}],
+      principals: [{name:'id',type:'char',length:'36',nullable:false},{name:'user_id',type:'char',length:'36',nullable:true},{name:'created_at',type:'datetime',precision:3,nullable:false}],
+      virtual_backgrounds: [{name:'id',type:'char',length:'36',nullable:false},{name:'name',type:'varchar',length:'160',nullable:false},{name:'asset_reference',type:'varchar',length:'255',nullable:false},{name:'active',type:'tinyint',nullable:false,defaultValue:'1'},{name:'created_at',type:'datetime',precision:3,nullable:false}],
+    };
+    const compatible = new Set<string>();
+    for (const [name, columns] of Object.entries(expected)) {
+      const table = await queryRunner.getTable(name);
+      if (!table) continue;
+      const matches = table.columns.length === columns.length && table.primaryColumns.length === 1 && table.primaryColumns[0].name === 'id'
+        && columns.every((want) => {
+          const actual = table.columns.find((column) => column.name === want.name);
+          if (!actual || actual.type.toLowerCase() !== want.type || actual.isNullable !== want.nullable || actual.isGenerated) return false;
+          if (want.length && actual.length !== want.length || want.precision !== undefined && actual.precision !== want.precision) return false;
+          const defaultValue: unknown = actual.default;
+          if (defaultValue !== undefined && defaultValue !== null && !['string', 'number', 'boolean'].includes(typeof defaultValue)) return false;
+          const normalized = defaultValue === undefined || defaultValue === null || defaultValue === 'NULL' ? undefined : (typeof defaultValue === 'string' ? defaultValue : typeof defaultValue === 'number' || typeof defaultValue === 'boolean' ? defaultValue.toString() : '').replace(/^'|'$/g, '');
+          return normalized === want.defaultValue;
+        });
+      const expectedUnique = name !== 'virtual_backgrounds' || table.indices.some((index) => index.isUnique && index.columnNames.length === 1 && index.columnNames[0] === 'asset_reference');
+      if (!matches || !expectedUnique || table.foreignKeys.length !== 0) throw new Error('Existing approved baseline table does not match; migration stopped without replacement.');
+      compatible.add(name);
+    }
+    for (const statement of statements) {
+      const create = /^CREATE TABLE `([^`]+)`/.exec(statement);
+      if (create && compatible.has(create[1])) continue;
+      await queryRunner.query(statement);
+    }
   }
   down(): Promise<void> {
     throw new Error('Destructive rollback requires separate researcher authorization. Restore a reviewed snapshot instead.');

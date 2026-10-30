@@ -1,0 +1,108 @@
+const imgIcon = "/broadcast-assets/d40020579518d3772026e28f4927a7aec5c7ecb55c5a4cea3f1e4dae5c03a755.svg";
+const imgVector1 = "/broadcast-assets/bdc185dc0c747d5078cf62f94259ce8e8d006455719795ac17128cd231e80d42.svg";
+const imgOutlineOverflowMoreDotsVertical = "/broadcast-assets/7b7934723e4471adce34fb6cbd102db5b5b4ea531c969fd22df2ca9630e934ae.svg";
+const imgIcon1 = "/broadcast-assets/93ff6b0765ae553b1a4148f8ff6d89e26221330f7827271cee1cd654153e3729.svg";
+const imgIcon2 = "/broadcast-assets/40ffbf121a4171778a16fe46d42350c593c9393e765825bd01ed092c7939f1bb.svg";
+const imgIcon3 = "/broadcast-assets/da4fe1790a27d2bdd59c090e027ed52659b2f11c2d4319db181c777067386d4d.svg";
+const imgIcon4 = "/broadcast-assets/3d3bd6be116020b85d1c9526c20bf1779ff792378fecd7e9f7d3418b78e140a7.svg";
+const imgIcon5 = "/broadcast-assets/bce2a8615d376719fd918fa88b181cf368659666d21bec33c2f6719fc47c695b.svg";
+const imgIcon6 = "/broadcast-assets/cb77def623e37d0fa6c4f87d7ddaf3481ecebcecfdad6dd8b444564bdb8de805.svg";
+const imgIcon7 = "/broadcast-assets/ac7fe8ddeff602a2395857542a9dd19ae2167324787d9729719ed28abbca05f9.svg";
+
+export default function Snapshot73() {
+  return (
+    <div className="bg-[var(--background-dim,black)] content-stretch flex items-center justify-between p-[var(--spacing-3,24px)] relative size-full" data-node-id="6007:87111" data-name="Bottom Bar/Desktop">
+      <div className="content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265439" data-name="Left">
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265440" data-name="Action Button/Desktop">
+          <div className="bg-[var(--surface-brighter,#2e3038)] content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265440;6012:268610" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265440;6012:268611" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
+            </div>
+            <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6007:87111;6012:265440;6012:268614">
+              <div className="absolute inset-[0_-0.5px]">
+                <img alt="" className="block max-w-none size-full" src={imgVector1} />
+              </div>
+            </div>
+            <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87111;6012:265440;6012:268615" data-name="Outline/Overflow, More, Dots - Vertical">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical} />
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265441" data-name="Action Button/Desktop">
+          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265441;6012:268532" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265441;6012:268533" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
+            </div>
+            <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6007:87111;6012:265441;6012:268536">
+              <div className="absolute inset-[0_-0.5px]">
+                <img alt="" className="block max-w-none size-full" src={imgVector1} />
+              </div>
+            </div>
+            <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87111;6012:265441;6012:268537" data-name="Outline/Overflow, More, Dots - Vertical">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="-translate-x-1/2 -translate-y-1/2 absolute content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-start left-1/2 top-1/2" data-node-id="I6007:87111;6012:265442" data-name="Center">
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265443" data-name="Action Button/Desktop">
+          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265443;6012:268532" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265443;6012:268533" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon2} />
+            </div>
+            <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6007:87111;6012:265443;6012:268536">
+              <div className="absolute inset-[0_-0.5px]">
+                <img alt="" className="block max-w-none size-full" src={imgVector1} />
+              </div>
+            </div>
+            <div className="relative shrink-0 size-[24px]" data-node-id="I6007:87111;6012:265443;6012:268537" data-name="Outline/Overflow, More, Dots - Vertical">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical} />
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265444" data-name="Action Button/Desktop">
+          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265444;6012:268516" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265444;6012:268517" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon3} />
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265445" data-name="Action Button/Desktop">
+          <div className="bg-[var(--alert-error-default,#c74e5b)] content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265445;6012:268670" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265445;6012:268671" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon4} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="content-stretch flex gap-[var(--figma-placeholder-2,16px)] items-start relative shrink-0" data-node-id="I6007:87111;6012:265446" data-name="Right">
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265455" data-name="Action Button/Desktop">
+          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265455;6012:268516" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265455;6012:268517" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon5} />
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265456" data-name="Action Button/Desktop">
+          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265456;6012:268516" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265456;6012:268517" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon6} />
+            </div>
+            <div className="content-stretch flex items-start px-[8px] relative shrink-0" data-node-id="I6007:87111;6012:265456;6012:268518" data-name="Text Box">
+              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6007:87111;6012:265456;6012:268519">
+                5
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[var(--figma-placeholder-1,4px)] items-center relative shrink-0" data-node-id="I6007:87111;6012:265457" data-name="Action Button/Desktop">
+          <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(--figma-placeholder-1,8px)] py-[var(--figma-placeholder-2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6007:87111;6012:265457;6012:268516" data-name="Icon Button">
+            <div className="relative shrink-0 size-[32px]" data-node-id="I6007:87111;6012:265457;6012:268517" data-name="Icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon7} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

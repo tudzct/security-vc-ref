@@ -1,0 +1,60 @@
+{
+  "repair_id": "repair-001",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-03/sub-prompts/repair-001.md",
+  "category": "technical",
+  "trigger": "compile",
+  "error_fingerprint": "figma-unused-variant-bindings",
+  "files_changed": [
+    "finalsource/fe/src/components/design/Snapshot86.tsx",
+    "finalsource/fe/src/components/design/Snapshot109.tsx",
+    "finalsource/fe/src/components/design/Snapshot138.tsx",
+    "finalsource/fe/src/components/design/Snapshot139.tsx"
+  ],
+  "requirement_ids": [],
+  "source_revision_before": "sha256:27e00b9ce33b5650cff41edf8880a0d5f7968102456878963147b9cf532976b3",
+  "source_revision_after": "sha256:02e41d1a2f7f2a0e7c992d3d889a26559b701d4f8ae965077213d1786b034cc4",
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "started_at": "2026-10-28T14:57:50.444+07:00",
+    "started_epoch_ms": 1793174270445,
+    "ended_at": "2026-10-28T14:58:05.784+07:00",
+    "ended_epoch_ms": 1793174285784
+  },
+  "timing_provenance": {
+    "start": {
+      "at": "2026-10-28T14:57:50.444+07:00",
+      "epoch_ms": 1793174270445,
+      "uc_id": "UC-03",
+      "run_id": "100ms-uc03-20261028-01-r1",
+      "phase": "repair-001",
+      "event": "start",
+      "source_revision": "sha256:27e00b9ce33b5650cff41edf8880a0d5f7968102456878963147b9cf532976b3"
+    },
+    "end": {
+      "at": "2026-10-28T14:58:05.784+07:00",
+      "epoch_ms": 1793174285784,
+      "uc_id": "UC-03",
+      "run_id": "100ms-uc03-20261028-01-r1",
+      "phase": "repair-001",
+      "event": "end",
+      "source_revision": "sha256:02e41d1a2f7f2a0e7c992d3d889a26559b701d4f8ae965077213d1786b034cc4"
+    }
+  },
+  "duration_seconds": 15.339,
+  "total_tokens": null,
+  "token_unavailable_reason": "Runtime model-token telemetry not exposed.",
+  "model": {
+    "requested_label": "Sol 6.1 High",
+    "requested_model_id": "gpt-6.1-sol",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+    "unavailable_reason": "Desktop runtime/tool interface does not expose effective model/snapshot/effort or measured turn token counts; no inference from labels."
+  },
+  "evidence_before": "First-pass compiler TS6133 and ESLint no-unused-vars identify unused peer/states destructured variant parameters. Remove only unused bindings; preserve prop type and rendered component tree.",
+  "evidence_after": "Targeted ESLint still reports unused peer in Snapshot109 line30. Original transformation removed only peer=Local; Remote binding remains. Prior resolved entry was a bookkeeping error corrected after inspecting actual exit1; timing endpoints unchanged.",
+  "status": "unresolved"
+}
