@@ -1,0 +1,14 @@
+{
+  "scope": "UC-08 authenticated live roster GET, both session kinds; current single-process research Compose deployment",
+  "membership": "Verified bearer principal/session; JOINED same-session member and non-ENDED session checked inside read-only REPEATABLE READ transaction. No domain writes or version changes.",
+  "limits": { "per_principal_session_minute": 120, "global_minute": 600, "global_active_reads": 16, "principal_rate_bucket_capacity": 10000, "page_size_default": 50, "page_size_maximum": 50, "query_row_maximum": 51, "cursor_characters_maximum": 2048 },
+  "exhaustion": "Reject with declared safe503; never bypass membership or fall back to unscoped data. The global active-read count is released in finally on cursor, database and serialization failures.",
+  "pagination": "Authenticated session/collection/version/immutable joinedAt,id key; ascending live keyset, no host-first order, invented expiry or frozen snapshot. A departed cursor row does not invalidate its signed key.",
+  "cursor_crypto": "HMAC-SHA256 with separate participants-cursor domain under validated JWT_SECRET, canonical unpadded base64url and constant-time MAC comparison. Raw cursor/token/secret never logged. No encryption claim for opaque cursors; public ordering key contains no credential or private ownership field.",
+  "key_lifecycle": "Existing key-management-policy.json applies to the validated shared application secret: CSPRNG provisioning, restricted ignored storage, backend-only service ownership, rotation on exposure/researcher request, invalidation of previously signed tokens/cursors after replacement. No new default or hard-coded key.",
+  "client": { "request_timeout_ms": 12000, "first_page_refresh_ms": 10000, "after_pagination_refresh_ms": 30000, "concurrent_requests": 1, "retry": "Explicit, exact failed page; background refresh paused after failure; obsolete scopes and closed panels discard responses." },
+  "safe_events": ["participant_cursor_rejected", "participant_membership_rejected", "participant_global_limit", "participant_roster_read", "participant_roster_unavailable", "session_rate_limit", "session_scope_rejected", "session_authentication", "session_request_rejected"],
+  "event_payload": "Fixed event/outcome and bounded returned count only; no names, tokens, cursor MACs, principals, request bodies or SQL.",
+  "deployment_boundary": "Budgets are per application process; research Compose runs one backend. Do not claim distributed enforcement or production deployment assurance.",
+  "runtime_integrity": "No public local provisioning endpoint. Optional bounded research-local membership creation uses normal signed identity and existing join API, ignored restricted invitation files and the verified local CA. No OS trust-store mutation or certificate bypass."
+}

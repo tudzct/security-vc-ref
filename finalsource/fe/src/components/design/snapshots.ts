@@ -1,3 +1,172 @@
+import { ReactionSnapshot6045_42131, ReactionSnapshot6045_42142 } from './ReactionSnapshots';
+import ParticipantSnapshot6007_58158 from './ParticipantSnapshot6007_58158';
+import ParticipantSnapshot6007_58163 from './ParticipantSnapshot6007_58163';
+import ParticipantSnapshot6007_58165 from './ParticipantSnapshot6007_58165';
+import ParticipantSnapshot6066_111821 from './ParticipantSnapshot6066_111821';
+import ParticipantSnapshot6007_58141 from './ParticipantSnapshot6007_58141';
+import ParticipantSnapshot6007_58147 from './ParticipantSnapshot6007_58147';
+import ParticipantSnapshot6007_58149 from './ParticipantSnapshot6007_58149';
+import ParticipantSnapshot6066_111817 from './ParticipantSnapshot6066_111817';
+import ParticipantSnapshot6007_57987 from './ParticipantSnapshot6007_57987';
+import ParticipantSnapshot6007_57993 from './ParticipantSnapshot6007_57993';
+import ParticipantSnapshot6007_57999 from './ParticipantSnapshot6007_57999';
+import ParticipantSnapshot6007_58005 from './ParticipantSnapshot6007_58005';
+import ParticipantSnapshot6007_58011 from './ParticipantSnapshot6007_58011';
+import ParticipantSnapshot6007_58018 from './ParticipantSnapshot6007_58018';
+import ParticipantSnapshot6007_58024 from './ParticipantSnapshot6007_58024';
+import ParticipantSnapshot6007_58030 from './ParticipantSnapshot6007_58030';
+import ParticipantSnapshot6066_111813 from './ParticipantSnapshot6066_111813';
+import ParticipantSnapshot6007_58080 from './ParticipantSnapshot6007_58080';
+import ParticipantSnapshot6007_58088 from './ParticipantSnapshot6007_58088';
+import ParticipantSnapshot6007_58096 from './ParticipantSnapshot6007_58096';
+import ParticipantSnapshot6007_58131 from './ParticipantSnapshot6007_58131';
+import ParticipantSnapshot6066_111809 from './ParticipantSnapshot6066_111809';
+import ParticipantSnapshot6007_58041 from './ParticipantSnapshot6007_58041';
+import ParticipantSnapshot6007_58047 from './ParticipantSnapshot6007_58047';
+import ParticipantSnapshot6066_111795 from './ParticipantSnapshot6066_111795';
+import ParticipantSnapshot6007_58057 from './ParticipantSnapshot6007_58057';
+import ParticipantSnapshot6007_58063 from './ParticipantSnapshot6007_58063';
+import ParticipantSnapshot6007_58070 from './ParticipantSnapshot6007_58070';
+import ParticipantSnapshot6066_111765 from './ParticipantSnapshot6066_111765';
+import ParticipantSnapshot6007_57964 from './ParticipantSnapshot6007_57964';
+import ParticipantSnapshot6007_57969 from './ParticipantSnapshot6007_57969';
+import ParticipantSnapshot6007_57974 from './ParticipantSnapshot6007_57974';
+import ParticipantSnapshot6007_57979 from './ParticipantSnapshot6007_57979';
+import ParticipantSnapshot6066_111761 from './ParticipantSnapshot6066_111761';
+import ParticipantSnapshot6007_58204 from './ParticipantSnapshot6007_58204';
+import ParticipantSnapshot6007_58211 from './ParticipantSnapshot6007_58211';
+import ParticipantSnapshot6007_58218 from './ParticipantSnapshot6007_58218';
+import ParticipantSnapshot6007_58225 from './ParticipantSnapshot6007_58225';
+import ParticipantSnapshot6066_111757 from './ParticipantSnapshot6066_111757';
+import ParticipantSnapshot6007_58174 from './ParticipantSnapshot6007_58174';
+import ParticipantSnapshot6007_58181 from './ParticipantSnapshot6007_58181';
+import ParticipantSnapshot6007_58188 from './ParticipantSnapshot6007_58188';
+import ParticipantSnapshot6007_58195 from './ParticipantSnapshot6007_58195';
+import ParticipantSnapshot6066_111753 from './ParticipantSnapshot6066_111753';
+import ParticipantSnapshot6007_57919 from './ParticipantSnapshot6007_57919';
+import ParticipantSnapshot6007_57925 from './ParticipantSnapshot6007_57925';
+import ParticipantSnapshot6007_57932 from './ParticipantSnapshot6007_57932';
+import ParticipantSnapshot6007_57939 from './ParticipantSnapshot6007_57939';
+import ParticipantSnapshot6007_57946 from './ParticipantSnapshot6007_57946';
+import ParticipantSnapshot6007_57953 from './ParticipantSnapshot6007_57953';
+import ParticipantSnapshot6066_111749 from './ParticipantSnapshot6066_111749';
+import ParticipantSnapshot6007_58234 from './ParticipantSnapshot6007_58234';
+import ParticipantSnapshot6007_58241 from './ParticipantSnapshot6007_58241';
+import ParticipantSnapshot6007_58249 from './ParticipantSnapshot6007_58249';
+import ParticipantSnapshot6007_58258 from './ParticipantSnapshot6007_58258';
+import ParticipantSnapshot6007_58268 from './ParticipantSnapshot6007_58268';
+import ParticipantSnapshot6066_111719 from './ParticipantSnapshot6066_111719';
+import ParticipantSnapshot6007_57892 from './ParticipantSnapshot6007_57892';
+import ParticipantSnapshot6007_57898 from './ParticipantSnapshot6007_57898';
+import ParticipantSnapshot6007_57904 from './ParticipantSnapshot6007_57904';
+import ParticipantSnapshot6007_57911 from './ParticipantSnapshot6007_57911';
+import ParticipantSnapshot6066_111715 from './ParticipantSnapshot6066_111715';
+import ParticipantSnapshot6007_57830 from './ParticipantSnapshot6007_57830';
+import ParticipantSnapshot6007_57835 from './ParticipantSnapshot6007_57835';
+import ParticipantSnapshot6007_57847 from './ParticipantSnapshot6007_57847';
+import ParticipantSnapshot6007_57861 from './ParticipantSnapshot6007_57861';
+import ParticipantSnapshot6007_57867 from './ParticipantSnapshot6007_57867';
+import ParticipantSnapshot6007_57873 from './ParticipantSnapshot6007_57873';
+import ParticipantSnapshot6066_111711 from './ParticipantSnapshot6066_111711';
+import ParticipantSnapshot6066_111128 from './ParticipantSnapshot6066_111128';
+import ParticipantSnapshot6066_111132 from './ParticipantSnapshot6066_111132';
+import ParticipantSnapshot6066_111133 from './ParticipantSnapshot6066_111133';
+import ParticipantSnapshot6066_111135 from './ParticipantSnapshot6066_111135';
+import ParticipantSnapshot6066_111136 from './ParticipantSnapshot6066_111136';
+import ParticipantSnapshot6066_111137 from './ParticipantSnapshot6066_111137';
+import ParticipantSnapshot6066_111140 from './ParticipantSnapshot6066_111140';
+import ParticipantSnapshot6066_112567 from './ParticipantSnapshot6066_112567';
+import ParticipantSnapshot6066_112577 from './ParticipantSnapshot6066_112577';
+import ParticipantSnapshot6066_112591 from './ParticipantSnapshot6066_112591';
+import ParticipantSnapshot6066_113003 from './ParticipantSnapshot6066_113003';
+import ParticipantSnapshot6012_54187 from './ParticipantSnapshot6012_54187';
+import ParticipantSnapshot6066_112231 from './ParticipantSnapshot6066_112231';
+import ParticipantSnapshot6066_112897 from './ParticipantSnapshot6066_112897';
+import ParticipantSnapshot6012_54129 from './ParticipantSnapshot6012_54129';
+import ParticipantSnapshot6012_54134 from './ParticipantSnapshot6012_54134';
+import ParticipantSnapshot6012_54142 from './ParticipantSnapshot6012_54142';
+import ParticipantSnapshot6066_112227 from './ParticipantSnapshot6066_112227';
+import ParticipantSnapshot6012_53911 from './ParticipantSnapshot6012_53911';
+import ParticipantSnapshot6012_53919 from './ParticipantSnapshot6012_53919';
+import ParticipantSnapshot6012_53927 from './ParticipantSnapshot6012_53927';
+import ParticipantSnapshot6012_53935 from './ParticipantSnapshot6012_53935';
+import ParticipantSnapshot6012_53943 from './ParticipantSnapshot6012_53943';
+import ParticipantSnapshot6012_53951 from './ParticipantSnapshot6012_53951';
+import ParticipantSnapshot6012_53959 from './ParticipantSnapshot6012_53959';
+import ParticipantSnapshot6012_53965 from './ParticipantSnapshot6012_53965';
+import ParticipantSnapshot6012_53971 from './ParticipantSnapshot6012_53971';
+import ParticipantSnapshot6066_112223 from './ParticipantSnapshot6066_112223';
+import ParticipantSnapshot6012_53980 from './ParticipantSnapshot6012_53980';
+import ParticipantSnapshot6012_53988 from './ParticipantSnapshot6012_53988';
+import ParticipantSnapshot6012_53996 from './ParticipantSnapshot6012_53996';
+import ParticipantSnapshot6012_54004 from './ParticipantSnapshot6012_54004';
+import ParticipantSnapshot6066_112219 from './ParticipantSnapshot6066_112219';
+import ParticipantSnapshot6012_53869 from './ParticipantSnapshot6012_53869';
+import ParticipantSnapshot6012_53876 from './ParticipantSnapshot6012_53876';
+import ParticipantSnapshot6012_53894 from './ParticipantSnapshot6012_53894';
+import ParticipantSnapshot6012_53900 from './ParticipantSnapshot6012_53900';
+import ParticipantSnapshot6066_112006 from './ParticipantSnapshot6066_112006';
+import ParticipantSnapshot6012_54087 from './ParticipantSnapshot6012_54087';
+import ParticipantSnapshot6012_54095 from './ParticipantSnapshot6012_54095';
+import ParticipantSnapshot6012_54103 from './ParticipantSnapshot6012_54103';
+import ParticipantSnapshot6012_54111 from './ParticipantSnapshot6012_54111';
+import ParticipantSnapshot6012_54119 from './ParticipantSnapshot6012_54119';
+import ParticipantSnapshot6066_112002 from './ParticipantSnapshot6066_112002';
+import ParticipantSnapshot6012_54014 from './ParticipantSnapshot6012_54014';
+import ParticipantSnapshot6012_54022 from './ParticipantSnapshot6012_54022';
+import ParticipantSnapshot6012_54031 from './ParticipantSnapshot6012_54031';
+import ParticipantSnapshot6012_54039 from './ParticipantSnapshot6012_54039';
+import ParticipantSnapshot6012_54047 from './ParticipantSnapshot6012_54047';
+import ParticipantSnapshot6012_54055 from './ParticipantSnapshot6012_54055';
+import ParticipantSnapshot6012_54064 from './ParticipantSnapshot6012_54064';
+import ParticipantSnapshot6012_54072 from './ParticipantSnapshot6012_54072';
+import ParticipantSnapshot6012_54080 from './ParticipantSnapshot6012_54080';
+import ParticipantSnapshot6066_111998 from './ParticipantSnapshot6066_111998';
+import ParticipantSnapshot6012_53828 from './ParticipantSnapshot6012_53828';
+import ParticipantSnapshot6012_53835 from './ParticipantSnapshot6012_53835';
+import ParticipantSnapshot6012_53842 from './ParticipantSnapshot6012_53842';
+import ParticipantSnapshot6012_53847 from './ParticipantSnapshot6012_53847';
+import ParticipantSnapshot6012_53856 from './ParticipantSnapshot6012_53856';
+import ParticipantSnapshot6012_53861 from './ParticipantSnapshot6012_53861';
+import ParticipantSnapshot6066_111994 from './ParticipantSnapshot6066_111994';
+import ParticipantSnapshot6012_53790 from './ParticipantSnapshot6012_53790';
+import ParticipantSnapshot6012_53795 from './ParticipantSnapshot6012_53795';
+import ParticipantSnapshot6012_53800 from './ParticipantSnapshot6012_53800';
+import ParticipantSnapshot6012_53805 from './ParticipantSnapshot6012_53805';
+import ParticipantSnapshot6012_53812 from './ParticipantSnapshot6012_53812';
+import ParticipantSnapshot6012_53819 from './ParticipantSnapshot6012_53819';
+import ParticipantSnapshot6066_111990 from './ParticipantSnapshot6066_111990';
+import ParticipantSnapshot6012_53745 from './ParticipantSnapshot6012_53745';
+import ParticipantSnapshot6012_53752 from './ParticipantSnapshot6012_53752';
+import ParticipantSnapshot6012_53759 from './ParticipantSnapshot6012_53759';
+import ParticipantSnapshot6012_53766 from './ParticipantSnapshot6012_53766';
+import ParticipantSnapshot6012_53773 from './ParticipantSnapshot6012_53773';
+import ParticipantSnapshot6012_53780 from './ParticipantSnapshot6012_53780';
+import ParticipantSnapshot6012_53784 from './ParticipantSnapshot6012_53784';
+import ParticipantSnapshot6066_111986 from './ParticipantSnapshot6066_111986';
+import ParticipantSnapshot6012_53701 from './ParticipantSnapshot6012_53701';
+import ParticipantSnapshot6012_53708 from './ParticipantSnapshot6012_53708';
+import ParticipantSnapshot6012_53736 from './ParticipantSnapshot6012_53736';
+import ParticipantSnapshot6066_111982 from './ParticipantSnapshot6066_111982';
+import ParticipantSnapshot6012_53518 from './ParticipantSnapshot6012_53518';
+import ParticipantSnapshot6012_53523 from './ParticipantSnapshot6012_53523';
+import ParticipantSnapshot6012_53550 from './ParticipantSnapshot6012_53550';
+import ParticipantSnapshot6012_53556 from './ParticipantSnapshot6012_53556';
+import ParticipantSnapshot6012_53578 from './ParticipantSnapshot6012_53578';
+import ParticipantSnapshot6012_53602 from './ParticipantSnapshot6012_53602';
+import ParticipantSnapshot6012_53626 from './ParticipantSnapshot6012_53626';
+import ParticipantSnapshot6012_53632 from './ParticipantSnapshot6012_53632';
+import ParticipantSnapshot6012_53656 from './ParticipantSnapshot6012_53656';
+import ParticipantSnapshot6012_53662 from './ParticipantSnapshot6012_53662';
+import ParticipantSnapshot6012_53680 from './ParticipantSnapshot6012_53680';
+import ParticipantSnapshot6066_111978 from './ParticipantSnapshot6066_111978';
+import ParticipantSnapshot6012_53695 from './ParticipantSnapshot6012_53695';
+import ParticipantSnapshot6012_53696 from './ParticipantSnapshot6012_53696';
+import ParticipantSnapshot6012_53697 from './ParticipantSnapshot6012_53697';
+import ParticipantSnapshot6012_53698 from './ParticipantSnapshot6012_53698';
+import ParticipantSnapshot6066_111966 from './ParticipantSnapshot6066_111966';
+import ParticipantSnapshot6066_111970 from './ParticipantSnapshot6066_111970';
+import ParticipantSnapshot6066_111971 from './ParticipantSnapshot6066_111971';
 import Snapshot0 from './Snapshot0';
 import Snapshot1 from './Snapshot1';
 import Snapshot2 from './Snapshot2';
@@ -170,6 +339,8 @@ import Snapshot168 from './Snapshot168';
 import Snapshot169 from './Snapshot169';
 import Snapshot170 from './Snapshot170';
 export const snapshots = {
+ '6045:42131': { name: 'Emoji Reactions', width: 558, height: 596, Component: ReactionSnapshot6045_42131 },
+ '6045:42142': { name: '_Base', width: 624, height: 548, Component: ReactionSnapshot6045_42142 },
   "6007:51076": { Component: Snapshot0, width: 1512.0, height: 982.0, name: "A/V Muted" },
   "6007:51102": { Component: Snapshot1, width: 1512.0, height: 982.0, name: "Details Filled" },
   "6007:51128": { Component: Snapshot2, width: 1512.0, height: 982.0, name: "Details Filled" },
@@ -340,6 +511,174 @@ export const snapshots = {
   "6012:91161": { Component: Snapshot167, width: 393.0, height: 852.0, name: "Recording Panel" },
   "6012:91171": { Component: Snapshot168, width: 393.0, height: 852.0, name: "Recording" },
   "6012:91177": { Component: Snapshot169, width: 393.0, height: 852.0, name: "Recording Failed" },
-  "6066:108861": { Component: Snapshot170, width: 390.0, height: 56.0, name: "Screen Header" }
+  "6066:108861": { Component: Snapshot170, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:58158": { Component: ParticipantSnapshot6007_58158, width: 1512.0, height: 982.0, name: "Default" },
+  "6007:58163": { Component: ParticipantSnapshot6007_58163, width: 1512.0, height: 982.0, name: "Left" },
+  "6007:58165": { Component: ParticipantSnapshot6007_58165, width: 1512.0, height: 982.0, name: "Dialog" },
+  "6066:111821": { Component: ParticipantSnapshot6066_111821, width: 390.0, height: 104.0, name: "Screen Header" },
+  "6007:58141": { Component: ParticipantSnapshot6007_58141, width: 1512.0, height: 982.0, name: "Menu" },
+  "6007:58147": { Component: ParticipantSnapshot6007_58147, width: 1512.0, height: 982.0, name: "Ended" },
+  "6007:58149": { Component: ParticipantSnapshot6007_58149, width: 1512.0, height: 982.0, name: "Dialog" },
+  "6066:111817": { Component: ParticipantSnapshot6066_111817, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:57987": { Component: ParticipantSnapshot6007_57987, width: 1512.0, height: 982.0, name: "Join" },
+  "6007:57993": { Component: ParticipantSnapshot6007_57993, width: 1512.0, height: 982.0, name: "Left" },
+  "6007:57999": { Component: ParticipantSnapshot6007_57999, width: 1512.0, height: 982.0, name: "Message" },
+  "6007:58005": { Component: ParticipantSnapshot6007_58005, width: 1512.0, height: 982.0, name: "Multiple Message" },
+  "6007:58011": { Component: ParticipantSnapshot6007_58011, width: 1512.0, height: 982.0, name: "Raise Hand" },
+  "6007:58018": { Component: ParticipantSnapshot6007_58018, width: 1512.0, height: 982.0, name: "Multiple Raise Hand" },
+  "6007:58024": { Component: ParticipantSnapshot6007_58024, width: 1512.0, height: 982.0, name: "Multiple Joins" },
+  "6007:58030": { Component: ParticipantSnapshot6007_58030, width: 1512.0, height: 982.0, name: "Reconnecting" },
+  "6066:111813": { Component: ParticipantSnapshot6066_111813, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:58080": { Component: ParticipantSnapshot6007_58080, width: 1512.0, height: 982.0, name: "PiP - Default" },
+  "6007:58088": { Component: ParticipantSnapshot6007_58088, width: 1512.0, height: 982.0, name: "PiP - Hover" },
+  "6007:58096": { Component: ParticipantSnapshot6007_58096, width: 819.0, height: 937.0, name: "PiP Instance Table" },
+  "6007:58131": { Component: ParticipantSnapshot6007_58131, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6066:111809": { Component: ParticipantSnapshot6066_111809, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6007:58041": { Component: ParticipantSnapshot6007_58041, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:58047": { Component: ParticipantSnapshot6007_58047, width: 1512.0, height: 982.0, name: "Reactions" },
+  "6066:111795": { Component: ParticipantSnapshot6066_111795, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:58057": { Component: ParticipantSnapshot6007_58057, width: 1512.0, height: 982.0, name: "Share Screen Menu" },
+  "6007:58063": { Component: ParticipantSnapshot6007_58063, width: 1512.0, height: 982.0, name: "Share PDF" },
+  "6007:58070": { Component: ParticipantSnapshot6007_58070, width: 1512.0, height: 982.0, name: "Share Screen" },
+  "6066:111765": { Component: ParticipantSnapshot6066_111765, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:57964": { Component: ParticipantSnapshot6007_57964, width: 1512.0, height: 982.0, name: "Default" },
+  "6007:57969": { Component: ParticipantSnapshot6007_57969, width: 1512.0, height: 982.0, name: "Recording" },
+  "6007:57974": { Component: ParticipantSnapshot6007_57974, width: 1512.0, height: 982.0, name: "Starting" },
+  "6007:57979": { Component: ParticipantSnapshot6007_57979, width: 1512.0, height: 982.0, name: "Stop Recording" },
+  "6066:111761": { Component: ParticipantSnapshot6066_111761, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:58204": { Component: ParticipantSnapshot6007_58204, width: 1512.0, height: 982.0, name: "Default" },
+  "6007:58211": { Component: ParticipantSnapshot6007_58211, width: 1512.0, height: 982.0, name: "Participant Menu" },
+  "6007:58218": { Component: ParticipantSnapshot6007_58218, width: 1512.0, height: 982.0, name: "Group Menu" },
+  "6007:58225": { Component: ParticipantSnapshot6007_58225, width: 1512.0, height: 982.0, name: "Large Scale" },
+  "6066:111757": { Component: ParticipantSnapshot6066_111757, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6007:58174": { Component: ParticipantSnapshot6007_58174, width: 1512.0, height: 982.0, name: "Empty" },
+  "6007:58181": { Component: ParticipantSnapshot6007_58181, width: 1512.0, height: 982.0, name: "Messages & Pinned" },
+  "6007:58188": { Component: ParticipantSnapshot6007_58188, width: 1512.0, height: 982.0, name: "New Messages" },
+  "6007:58195": { Component: ParticipantSnapshot6007_58195, width: 1512.0, height: 982.0, name: "Send to List" },
+  "6066:111753": { Component: ParticipantSnapshot6066_111753, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6007:57919": { Component: ParticipantSnapshot6007_57919, width: 1512.0, height: 982.0, name: "1 peer" },
+  "6007:57925": { Component: ParticipantSnapshot6007_57925, width: 1512.0, height: 982.0, name: "Settings" },
+  "6007:57932": { Component: ParticipantSnapshot6007_57932, width: 1512.0, height: 982.0, name: "Settings" },
+  "6007:57939": { Component: ParticipantSnapshot6007_57939, width: 1512.0, height: 982.0, name: "Change Name" },
+  "6007:57946": { Component: ParticipantSnapshot6007_57946, width: 1512.0, height: 982.0, name: "Embed URL" },
+  "6007:57953": { Component: ParticipantSnapshot6007_57953, width: 1512.0, height: 982.0, name: "Raise Hand & BRB" },
+  "6066:111749": { Component: ParticipantSnapshot6066_111749, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6007:58234": { Component: ParticipantSnapshot6007_58234, width: 1512.0, height: 982.0, name: "2 peers" },
+  "6007:58241": { Component: ParticipantSnapshot6007_58241, width: 1512.0, height: 982.0, name: "3 peers" },
+  "6007:58249": { Component: ParticipantSnapshot6007_58249, width: 1512.0, height: 982.0, name: "4 peers" },
+  "6007:58258": { Component: ParticipantSnapshot6007_58258, width: 1512.0, height: 982.0, name: "5 peers" },
+  "6007:58268": { Component: ParticipantSnapshot6007_58268, width: 1512.0, height: 982.0, name: "6 peers" },
+  "6066:111719": { Component: ParticipantSnapshot6066_111719, width: 390.0, height: 128.0, name: "Screen Header" },
+  "6007:57892": { Component: ParticipantSnapshot6007_57892, width: 1512.0, height: 982.0, name: "On Hover" },
+  "6007:57898": { Component: ParticipantSnapshot6007_57898, width: 1512.0, height: 982.0, name: "Remote Tile: Degraded" },
+  "6007:57904": { Component: ParticipantSnapshot6007_57904, width: 1512.0, height: 982.0, name: "Remote Tile: Menu" },
+  "6007:57911": { Component: ParticipantSnapshot6007_57911, width: 1512.0, height: 982.0, name: "Remote Tile: Spotlighted" },
+  "6066:111715": { Component: ParticipantSnapshot6066_111715, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6007:57830": { Component: ParticipantSnapshot6007_57830, width: 1512.0, height: 982.0, name: "On Hover" },
+  "6007:57835": { Component: ParticipantSnapshot6007_57835, width: 1512.0, height: 982.0, name: "Local Tile: Menu" },
+  "6007:57847": { Component: ParticipantSnapshot6007_57847, width: 1512.0, height: 982.0, name: "Inset Tile: Menu" },
+  "6007:57861": { Component: ParticipantSnapshot6007_57861, width: 1512.0, height: 982.0, name: "Inset Tile: Status Indicator" },
+  "6007:57867": { Component: ParticipantSnapshot6007_57867, width: 1512.0, height: 982.0, name: "No Video State" },
+  "6007:57873": { Component: ParticipantSnapshot6007_57873, width: 1512.0, height: 982.0, name: "Inset Tile: Minimised" },
+  "6066:111711": { Component: ParticipantSnapshot6066_111711, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6066:111128": { Component: ParticipantSnapshot6066_111128, width: 1512.0, height: 96.0, name: "Bottom Bar/Desktop" },
+  "6066:111132": { Component: ParticipantSnapshot6066_111132, width: 1512.0, height: 96.0, name: "Top Bar/Desktop" },
+  "6066:111133": { Component: ParticipantSnapshot6066_111133, width: 1512.0, height: 96.0, name: "Top Bar/Desktop" },
+  "6066:111135": { Component: ParticipantSnapshot6066_111135, width: 284.0, height: 96.0, name: "Screen Header" },
+  "6066:111136": { Component: ParticipantSnapshot6066_111136, width: 284.0, height: 96.0, name: "Screen Header" },
+  "6066:111137": { Component: ParticipantSnapshot6066_111137, width: 284.0, height: 96.0, name: "Screen Header" },
+  "6066:111140": { Component: ParticipantSnapshot6066_111140, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6066:112567": { Component: ParticipantSnapshot6066_112567, width: 393.0, height: 852.0, name: "Modal" },
+  "6066:112577": { Component: ParticipantSnapshot6066_112577, width: 393.0, height: 852.0, name: "Dialog" },
+  "6066:112591": { Component: ParticipantSnapshot6066_112591, width: 393.0, height: 852.0, name: "Message" },
+  "6066:113003": { Component: ParticipantSnapshot6066_113003, width: 390.0, height: 104.0, name: "Screen Header" },
+  "6012:54187": { Component: ParticipantSnapshot6012_54187, width: 393.0, height: 852.0, name: "Message" },
+  "6066:112231": { Component: ParticipantSnapshot6066_112231, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6066:112897": { Component: ParticipantSnapshot6066_112897, width: 393.0, height: 852.0, name: "1 peer" },
+  "6012:54129": { Component: ParticipantSnapshot6012_54129, width: 393.0, height: 852.0, name: "2 peers" },
+  "6012:54134": { Component: ParticipantSnapshot6012_54134, width: 393.0, height: 852.0, name: "1 peer" },
+  "6012:54142": { Component: ParticipantSnapshot6012_54142, width: 371.0, height: 821.0, name: "PiP/Mobile Instance Table" },
+  "6066:112227": { Component: ParticipantSnapshot6066_112227, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6012:53911": { Component: ParticipantSnapshot6012_53911, width: 393.0, height: 852.0, name: "Join" },
+  "6012:53919": { Component: ParticipantSnapshot6012_53919, width: 393.0, height: 852.0, name: "Multiple Join" },
+  "6012:53927": { Component: ParticipantSnapshot6012_53927, width: 393.0, height: 852.0, name: "Raise Hand" },
+  "6012:53935": { Component: ParticipantSnapshot6012_53935, width: 393.0, height: 852.0, name: "Raise Hand - Multiple" },
+  "6012:53943": { Component: ParticipantSnapshot6012_53943, width: 393.0, height: 852.0, name: "New Message" },
+  "6012:53951": { Component: ParticipantSnapshot6012_53951, width: 393.0, height: 852.0, name: "Multiple Messages" },
+  "6012:53959": { Component: ParticipantSnapshot6012_53959, width: 393.0, height: 852.0, name: "Left" },
+  "6012:53965": { Component: ParticipantSnapshot6012_53965, width: 393.0, height: 852.0, name: "Recording Failed" },
+  "6012:53971": { Component: ParticipantSnapshot6012_53971, width: 393.0, height: 852.0, name: "Reconnecting" },
+  "6066:112223": { Component: ParticipantSnapshot6066_112223, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6012:53980": { Component: ParticipantSnapshot6012_53980, width: 393.0, height: 852.0, name: "Bottom Right" },
+  "6012:53988": { Component: ParticipantSnapshot6012_53988, width: 393.0, height: 852.0, name: "Top Right" },
+  "6012:53996": { Component: ParticipantSnapshot6012_53996, width: 393.0, height: 852.0, name: "Bottom Left" },
+  "6012:54004": { Component: ParticipantSnapshot6012_54004, width: 393.0, height: 852.0, name: "Top Left" },
+  "6066:112219": { Component: ParticipantSnapshot6066_112219, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6012:53869": { Component: ParticipantSnapshot6012_53869, width: 393.0, height: 852.0, name: "Session Menu" },
+  "6012:53876": { Component: ParticipantSnapshot6012_53876, width: 393.0, height: 852.0, name: "Menu" },
+  "6012:53894": { Component: ParticipantSnapshot6012_53894, width: 393.0, height: 852.0, name: "Screenshare" },
+  "6012:53900": { Component: ParticipantSnapshot6012_53900, width: 393.0, height: 852.0, name: "Screenshare" },
+  "6066:112006": { Component: ParticipantSnapshot6066_112006, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6012:54087": { Component: ParticipantSnapshot6012_54087, width: 393.0, height: 852.0, name: "Default" },
+  "6012:54095": { Component: ParticipantSnapshot6012_54095, width: 393.0, height: 852.0, name: "Collapsed State" },
+  "6012:54103": { Component: ParticipantSnapshot6012_54103, width: 393.0, height: 852.0, name: "Role Group Menu" },
+  "6012:54111": { Component: ParticipantSnapshot6012_54111, width: 393.0, height: 852.0, name: "Participant Menu" },
+  "6012:54119": { Component: ParticipantSnapshot6012_54119, width: 393.0, height: 852.0, name: "Load more" },
+  "6066:112002": { Component: ParticipantSnapshot6066_112002, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6012:54014": { Component: ParticipantSnapshot6012_54014, width: 393.0, height: 852.0, name: "Empty" },
+  "6012:54022": { Component: ParticipantSnapshot6012_54022, width: 393.0, height: 852.0, name: "Keyboard" },
+  "6012:54031": { Component: ParticipantSnapshot6012_54031, width: 393.0, height: 852.0, name: "With Messages" },
+  "6012:54039": { Component: ParticipantSnapshot6012_54039, width: 393.0, height: 852.0, name: "New Message Tag" },
+  "6012:54047": { Component: ParticipantSnapshot6012_54047, width: 393.0, height: 852.0, name: "Pinned" },
+  "6012:54055": { Component: ParticipantSnapshot6012_54055, width: 393.0, height: 852.0, name: "Message Dropdown" },
+  "6012:54064": { Component: ParticipantSnapshot6012_54064, width: 393.0, height: 852.0, name: "Send to Dropdown" },
+  "6012:54072": { Component: ParticipantSnapshot6012_54072, width: 393.0, height: 852.0, name: "Send to Dropdown" },
+  "6012:54080": { Component: ParticipantSnapshot6012_54080, width: 393.0, height: 852.0, name: "Unread Messages" },
+  "6066:111998": { Component: ParticipantSnapshot6066_111998, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6012:53828": { Component: ParticipantSnapshot6012_53828, width: 393.0, height: 852.0, name: "Session Menu" },
+  "6012:53835": { Component: ParticipantSnapshot6012_53835, width: 393.0, height: 852.0, name: "Session Menu - Active States" },
+  "6012:53842": { Component: ParticipantSnapshot6012_53842, width: 393.0, height: 852.0, name: "Loading" },
+  "6012:53847": { Component: ParticipantSnapshot6012_53847, width: 393.0, height: 852.0, name: "Recording Panel" },
+  "6012:53856": { Component: ParticipantSnapshot6012_53856, width: 393.0, height: 852.0, name: "Recording" },
+  "6012:53861": { Component: ParticipantSnapshot6012_53861, width: 393.0, height: 852.0, name: "Recording Failed" },
+  "6066:111994": { Component: ParticipantSnapshot6066_111994, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6012:53790": { Component: ParticipantSnapshot6012_53790, width: 393.0, height: 852.0, name: "Local Tile" },
+  "6012:53795": { Component: ParticipantSnapshot6012_53795, width: 393.0, height: 852.0, name: "BRB" },
+  "6012:53800": { Component: ParticipantSnapshot6012_53800, width: 393.0, height: 852.0, name: "Hand Raised" },
+  "6012:53805": { Component: ParticipantSnapshot6012_53805, width: 393.0, height: 852.0, name: "Session Menu" },
+  "6012:53812": { Component: ParticipantSnapshot6012_53812, width: 393.0, height: 852.0, name: "Session Menu - Hand Raised" },
+  "6012:53819": { Component: ParticipantSnapshot6012_53819, width: 393.0, height: 852.0, name: "Session Menu - Active States" },
+  "6066:111990": { Component: ParticipantSnapshot6066_111990, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6012:53745": { Component: ParticipantSnapshot6012_53745, width: 393.0, height: 852.0, name: "Hand Raise" },
+  "6012:53752": { Component: ParticipantSnapshot6012_53752, width: 393.0, height: 852.0, name: "Menu on Tap" },
+  "6012:53759": { Component: ParticipantSnapshot6012_53759, width: 393.0, height: 852.0, name: "Mute State" },
+  "6012:53766": { Component: ParticipantSnapshot6012_53766, width: 393.0, height: 852.0, name: "BRB" },
+  "6012:53773": { Component: ParticipantSnapshot6012_53773, width: 393.0, height: 852.0, name: "Minimised" },
+  "6012:53780": { Component: ParticipantSnapshot6012_53780, width: 352.0, height: 239.0, name: "Note" },
+  "6012:53784": { Component: ParticipantSnapshot6012_53784, width: 352.0, height: 173.0, name: "Note" },
+  "6066:111986": { Component: ParticipantSnapshot6066_111986, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6012:53701": { Component: ParticipantSnapshot6012_53701, width: 393.0, height: 852.0, name: "Remote Tile" },
+  "6012:53708": { Component: ParticipantSnapshot6012_53708, width: 393.0, height: 852.0, name: "Remote Tile Menu" },
+  "6012:53736": { Component: ParticipantSnapshot6012_53736, width: 393.0, height: 852.0, name: "Degraded" },
+  "6066:111982": { Component: ParticipantSnapshot6066_111982, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6012:53518": { Component: ParticipantSnapshot6012_53518, width: 393.0, height: 852.0, name: "Local Tile" },
+  "6012:53523": { Component: ParticipantSnapshot6012_53523, width: 393.0, height: 852.0, name: "Audio Output" },
+  "6012:53550": { Component: ParticipantSnapshot6012_53550, width: 393.0, height: 852.0, name: "UI Hidden" },
+  "6012:53556": { Component: ParticipantSnapshot6012_53556, width: 393.0, height: 852.0, name: "Local Tile Menu" },
+  "6012:53578": { Component: ParticipantSnapshot6012_53578, width: 393.0, height: 852.0, name: "Local Tile Menu" },
+  "6012:53602": { Component: ParticipantSnapshot6012_53602, width: 393.0, height: 852.0, name: "Pinned Tile" },
+  "6012:53626": { Component: ParticipantSnapshot6012_53626, width: 393.0, height: 852.0, name: "Pinned Tile" },
+  "6012:53632": { Component: ParticipantSnapshot6012_53632, width: 393.0, height: 852.0, name: "Spotlight" },
+  "6012:53656": { Component: ParticipantSnapshot6012_53656, width: 393.0, height: 852.0, name: "Spotlight" },
+  "6012:53662": { Component: ParticipantSnapshot6012_53662, width: 393.0, height: 852.0, name: "Change Name" },
+  "6012:53680": { Component: ParticipantSnapshot6012_53680, width: 393.0, height: 852.0, name: "Viewer" },
+  "6066:111978": { Component: ParticipantSnapshot6066_111978, width: 390.0, height: 56.0, name: "Screen Header" },
+  "6012:53695": { Component: ParticipantSnapshot6012_53695, width: 390.0, height: 88.0, name: "Bottom Bar/Mobile" },
+  "6012:53696": { Component: ParticipantSnapshot6012_53696, width: 390.0, height: 88.0, name: "Bottom Bar/Mobile" },
+  "6012:53697": { Component: ParticipantSnapshot6012_53697, width: 390.0, height: 111.0, name: "Top Bar/Mobile" },
+  "6012:53698": { Component: ParticipantSnapshot6012_53698, width: 390.0, height: 111.0, name: "Top Bar/Mobile" },
+  "6066:111966": { Component: ParticipantSnapshot6066_111966, width: 390.0, height: 80.0, name: "Screen Header" },
+  "6066:111970": { Component: ParticipantSnapshot6066_111970, width: 390.0, height: 32.0, name: "Screen Header" },
+  "6066:111971": { Component: ParticipantSnapshot6066_111971, width: 390.0, height: 56.0, name: "Screen Header" }
 };
 export type SnapshotId = keyof typeof snapshots;

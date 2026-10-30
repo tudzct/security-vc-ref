@@ -1,9 +1,15 @@
+import { useBackground } from '../hooks/useBackground';
+import { BackgroundChoices } from '../components/backgrounds/BackgroundChoices';
+import BackgroundSnapshot6026_1184330 from '../components/design/BackgroundSnapshot6026_1184330';
+import { getSessionAccess } from '../api/sessionAccess';
+import { ParticipantsPanel } from '../components/participants/ParticipantsPanel';
 import { reserveBroadcastPreview } from '../services/broadcastMedia';
 import { Link } from 'react-router-dom';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSessionJoin } from '../hooks/useSessionJoin';
 import { MediaPreview } from '../components/preview/MediaPreview';
+import { DeviceSettings } from '../components/devices/DeviceSettings';
 import { usePreviewMedia } from '../hooks/usePreviewMedia';
 import { capturedFrames, type CapturedFrameId } from '../components/preview/capturedFrames';
 import type { FrameBindings } from '../components/preview/bindCapturedTree';
@@ -31,8 +37,11 @@ export function PreviewPage() {
   const role = localRole(query.get('role'));
   const preview = usePreviewMedia(role);
   const join = useSessionJoin();
+  const [backgroundOpen, setBackgroundOpen] = useState(false);
+  const background = useBackground(preview.videoStream, getSessionAccess(), join.result?.participant.participantId, join.state?.media ?? join.result?.media);
   const liveStream = query.get('mode') === 'stream' || role === 'VIEWER';
   const [menu, setMenu] = useState(false);
+  const [settingsSignal, setSettingsSignal] = useState(0);
   const reference = query.get('frame');
   const referenceOnly = isCapturedFrame(reference);
   let frameId: CapturedFrameId = mobile ? '6066:89077' : broadcaster ? '6007:51246' : '6066:89729';
@@ -50,12 +59,15 @@ export function PreviewPage() {
   const Frame = capturedFrames[frameId].component;
   const bindings: FrameBindings = {
     ...preview,
-    join: () => { if (!referenceOnly) void join.submit({ displayName: preview.displayName, microphoneEnabled: preview.state.microphoneEnabled, cameraEnabled: preview.state.cameraEnabled, microphoneDeviceId: preview.microphoneDeviceId, cameraDeviceId: preview.cameraDeviceId, speakerDeviceId: null, virtualBackgroundId: null }); },
-    joinPending: join.pending,
+    videoStream: background.stream,
+    showBackground: () => setBackgroundOpen(true),
+    join: () => { if (!referenceOnly) void join.submit({ displayName: preview.displayName, microphoneEnabled: preview.state.microphoneEnabled, cameraEnabled: preview.state.cameraEnabled, microphoneDeviceId: preview.microphoneDeviceId, cameraDeviceId: preview.cameraDeviceId, speakerDeviceId: preview.speakerDeviceId, virtualBackgroundId: background.selectedId }); },
+    joinPending: join.pending || background.pending,
     draftLocked: join.draftLocked,
     viewer: role === 'VIEWER',
     grant: () => { if (!referenceOnly) void preview.acquire(['camera', 'microphone']); },
     showMenu: () => setMenu((previous) => !previous),
+    showSettings: () => setSettingsSignal(value => value + 1),
   };
 
   useEffect(() => {
@@ -72,16 +84,21 @@ export function PreviewPage() {
     return <main className="preview-page joined-session" aria-label="Joined session">
       <header><h1>{session.kind === 'LIVE_STREAM' ? 'Live Stream' : 'Video Conference'}</h1><p>{session.status}</p></header>
       <section className="joined-self-tile" aria-label="Your participant tile">
-        {self.cameraEnabled && preview.videoStream && <MediaPreview stream={preview.videoStream} />}
+        {self.cameraEnabled && preview.videoStream && <MediaPreview stream={background.stream ?? preview.videoStream} />}
         <div className="joined-avatar" aria-hidden="true">{self.displayName.trim().split(/\s+/).map((part) => part[0] ?? '').join('').slice(0,2)}</div>
         <p className="joined-name">{self.displayName}</p><p className="joined-media">{self.role} · Microphone {self.microphoneEnabled ? 'on' : 'off'} · Camera {self.cameraEnabled ? 'on' : 'off'}</p>
       </section>
       {session.kind === 'LIVE_STREAM' && <Link to="/broadcast" onClick={()=>reserveBroadcastPreview(preview.videoStream)} className="session-join-action">{self.role === 'HOST' ? 'Open broadcaster' : 'Watch broadcast'}</Link>}
+      <ParticipantsPanel access={getSessionAccess()} selfId={self.participantId} />
+      {session.kind === 'VIDEO_CONFERENCE' && <Link to="/session" className="session-join-action">Open conference</Link>}
       {join.error && <p className="preview-error" role="alert">{join.error}</p>}
+      <button type="button" className="background-trigger" onClick={() => setBackgroundOpen(true)}>Virtual backgrounds</button>
+      {backgroundOpen && <BackgroundChoices background={background} close={() => setBackgroundOpen(false)} />}
+      <DeviceSettings selection={preview.selection} prepare={preview.prepareDevices} access={getSessionAccess()} participantId={self.participantId} media={join.state?.media ?? join.result.media} locked={join.pending} />
     </main>;
   }
   return (
-    <main className={`preview-page${referenceOnly ? ' preview-reference' : ''}`} data-frame-id={frameId}
+    <main className={`preview-page${referenceOnly ? ' preview-reference' : ''}`} data-frame-id={!referenceOnly && !mobile && preview.state.cameraEnabled && !broadcaster ? "6026:1184330" : frameId}
       data-reference-only={referenceOnly || undefined}
       onKeyDown={(event) => {
         if (!preview.denied || referenceOnly) return;
@@ -94,7 +111,10 @@ export function PreviewPage() {
         if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog)) { event.preventDefault(); first.focus(); }
       }}>
-      <Frame bindings={referenceOnly ? undefined : bindings} />
+      {!referenceOnly && !mobile && preview.state.cameraEnabled && !broadcaster ? <BackgroundSnapshot6026_1184330 bindings={{ frame: bindings }} /> : <Frame bindings={referenceOnly ? undefined : bindings} />}
+      {!referenceOnly && mobile && <button type="button" className="background-trigger" onClick={() => setBackgroundOpen(true)}>Virtual backgrounds</button>}
+      {!referenceOnly && backgroundOpen && <BackgroundChoices background={background} close={() => setBackgroundOpen(false)} />}
+      {!referenceOnly && <DeviceSettings selection={preview.selection} prepare={preview.prepareDevices} openSignal={settingsSignal} locked={preview.pending || join.pending || join.draftLocked} />}
       {mobile && preview.denied && !referenceOnly && <div className="preview-dialog-scrim">
         <section className="preview-dialog" role="dialog" aria-modal="true" aria-label="Camera and microphone permission denied" tabIndex={-1}>
           <h2>Allow to use your microphone and camera</h2>

@@ -1,0 +1,90 @@
+{
+  "artifact_type": "docker-environment-operation",
+  "uc_id": "UC-08",
+  "run_id": "100ms-uc08-20261029-01-r1",
+  "observed_at": "2026-10-29T12:03:55.865587+00:00",
+  "mode": "run",
+  "source_revision": "sha256:ed890dd2db451ecc87ec62969b55b36f9c4118bcfcd5a0822c150cd772795d5a",
+  "docker_server_version": "29.8.1",
+  "compose_version": "5.5.1",
+  "services": [
+    {
+      "service": "backend",
+      "container_id": "d223b179b137bc3d4808371bf75f61ac6caf774bbcef56f10b9a8a619eac5844",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:69dfd82626517a1f66551b2cc8d1fe7a73220d3c9fa39589a9ecde23234c4988",
+      "build_evidence": "docs/03-audit/UC-08/build/repair-005-build.log",
+      "build_source_revision": "sha256:58af67877cfb11cd13ad9f0a1d2b32dbe32eeb311887e7c86e784edc83cf22d8",
+      "build_context_unchanged": true,
+      "exported_image_config": "sha256:a117ae471886caa1c15b9285be4025abfeca19e92f1332772465b6e6b5685130",
+      "exported_manifest": "sha256:69dfd82626517a1f66551b2cc8d1fe7a73220d3c9fa39589a9ecde23234c4988",
+      "running_image_matches_build": true
+    },
+    {
+      "service": "frontend",
+      "container_id": "93789b2ee205bf5ea8f18f55d8cc51f0c2df69b2fbb3e0a05a5ea3957b949860",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:30a9fb40c420682afd5e8914853b0f5297c22fbb92758a47ea94858e85567b5a",
+      "build_evidence": "docs/03-audit/UC-08/build/repair-010-build.log",
+      "build_source_revision": "sha256:ed890dd2db451ecc87ec62969b55b36f9c4118bcfcd5a0822c150cd772795d5a",
+      "build_context_unchanged": true,
+      "exported_image_config": "sha256:42d973b38a80599d9e1e7fbba408facbb1c335c06303a762127526c87970fed4",
+      "exported_manifest": "sha256:30a9fb40c420682afd5e8914853b0f5297c22fbb92758a47ea94858e85567b5a",
+      "running_image_matches_build": true
+    },
+    {
+      "service": "database",
+      "container_id": "54503b5f55029f0c436d92925db4110af777113e898f0a55d22ae416532c344f",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:a0225d1ea6631c8bc2385dc4c2faba17bbf1834ecf369e1659a9a382bd8d5dd7"
+    },
+    {
+      "service": "media-provider",
+      "container_id": "284b4d63c6d48315bd59c51643b247e3f6e79bd4b501af2611b18cee5a24373e",
+      "state": "running",
+      "health": "not_configured",
+      "image_id": "sha256:59e43552f3be43695b70c19424dc2a42fcec18075f88d91561a24ac5d70a586c"
+    },
+    {
+      "service": "provider-adapter",
+      "container_id": "0441ceb3e0bd43868ecba4ac0a3184b6f4dd5288801adaa541e980acd383984a",
+      "state": "running",
+      "health": "healthy",
+      "image_id": "sha256:5bd1822448188e01aa846e003e0fa23f626405346112a11ea1af2787ada1b100"
+    }
+  ],
+  "compose_configuration_valid": true,
+  "source_rebuild_performed": true,
+  "authorization": "Existing researcher approval for Docker build/start/audit and current approved UC-08 prompt",
+  "logging": {
+    "scope": "last30m current backend logs; operational observations, not exhaustive event injection",
+    "event_counts": {
+      "session_authentication": 282,
+      "session_request_rejected": 48,
+      "session_scope_rejected": 4,
+      "participant_cursor_rejected": 16,
+      "participant_roster_read": 53,
+      "participant_membership_rejected": 0,
+      "participant_global_limit": 0,
+      "participant_roster_unavailable": 0
+    },
+    "jwt_shaped_material_detected": false,
+    "raw_display_names_detected": false
+  },
+  "reachability": {
+    "frontend": "Verified HTTPS Chrome natural viewport captures; normal CA/hostname validation",
+    "backend": "Real authenticated HTTPS API observations, verified service CA/hostname",
+    "evidence": [
+      "docs/03-audit/UC-08/live-stream-api-observations.json",
+      "docs/03-audit/UC-08/conference-api-observations.json",
+      "docs/03-audit/UC-08/conference-ui-flow.json",
+      "docs/03-audit/UC-08/live-ui-flow.json"
+    ]
+  },
+  "status": "PASS",
+  "generation_run_status": "repair_required",
+  "note": "Deployment PASS does not imply completed generation: frozen-frame UI defects remain after10 total repairs. media-provider has no healthcheck; only its running state is observed."
+}

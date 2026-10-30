@@ -30,6 +30,7 @@ function originalResponse(value: unknown): { success: true; message: string; dat
 export class SessionsService {
   private readonly logger = new Logger('SessionSecurity');
   private readonly limits = new Map<string, { expires: number; calls: number }>();
+  private readonly participantBudget = { expires: 0, calls: 0, active: 0 };
   constructor(private readonly database: DataSource, private readonly config: ConfigService) {}
 
   private authorize(id: string, identity: SessionIdentity | undefined, operation: string): SessionIdentity {
@@ -139,6 +140,81 @@ export class SessionsService {
     result.microphoneEnabled = bool(row, 'microphoneEnabled'); result.cameraEnabled = bool(row, 'cameraEnabled');
     return result;
   }
+  private participantCursor(sessionId: string, row: DbRow): string {
+    const payload = Buffer.from(JSON.stringify({ v: 1, sessionId, collection: 'participants', joinedAt: date(row, 'joinedAt').toISOString(), id: str(row, 'id') })).toString('base64url');
+    return payload + '.' + createHmac('sha256', this.config.getOrThrow<string>('JWT_SECRET')).update('participants-cursor:' + payload).digest('base64url');
+  }
+
+  private participantPosition(sessionId: string, cursor: string | undefined): { joinedAt: Date; id: string } | undefined {
+    if (cursor === undefined) return undefined;
+    try {
+      if (cursor.length < 1 || cursor.length > 2048) throw new Error('invalid');
+      const parts = cursor.split('.');
+      if (parts.length !== 2 || !parts.every(part => /^[A-Za-z0-9_-]+$/.test(part))) throw new Error('invalid');
+      const [payload, signature] = parts;
+      const supplied = Buffer.from(signature, 'base64url');
+      const expected = createHmac('sha256', this.config.getOrThrow<string>('JWT_SECRET')).update('participants-cursor:' + payload).digest();
+      if (supplied.toString('base64url') !== signature || supplied.length !== expected.length || !timingSafeEqual(expected, supplied)) throw new Error('invalid');
+      const bytes = Buffer.from(payload, 'base64url');
+      if (bytes.toString('base64url') !== payload) throw new Error('invalid');
+      const decoded: unknown = JSON.parse(bytes.toString('utf8'));
+      if (typeof decoded !== 'object' || decoded === null || Array.isArray(decoded) || Object.keys(decoded).sort().join(',') !== 'collection,id,joinedAt,sessionId,v'
+        || !('v' in decoded) || decoded.v !== 1 || !('sessionId' in decoded) || decoded.sessionId !== sessionId
+        || !('collection' in decoded) || decoded.collection !== 'participants' || !('joinedAt' in decoded) || typeof decoded.joinedAt !== 'string'
+        || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(decoded.joinedAt)
+        || !('id' in decoded) || typeof decoded.id !== 'string' || !uuidPattern.test(decoded.id)) throw new Error('invalid');
+      const joinedAt = new Date(decoded.joinedAt);
+      if (!Number.isFinite(joinedAt.getTime()) || joinedAt.toISOString() !== decoded.joinedAt) throw new Error('invalid');
+      return { joinedAt, id: decoded.id };
+    } catch {
+      this.logger.warn({ event: 'participant_cursor_rejected' });
+      throw new BadRequestException(safeMessage);
+    }
+  }
+
+  async participants(id: string, pageSize: number, cursor: string | undefined, context: SessionIdentity | undefined): Promise<CommittedResponse<DbRow>> {
+    const identity = this.authorize(id, context, 'participants');
+    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 50) throw new BadRequestException(safeMessage);
+    const budget = this.participantBudget;
+    const now = Date.now();
+    if (budget.expires <= now) { budget.expires = now + 60000; budget.calls = 0; }
+    if (++budget.calls > 600 || budget.active >= 16) {
+      this.logger.warn({ event: 'participant_global_limit', outcome: 'rejected' });
+      throw new ServiceUnavailableException(safeMessage);
+    }
+    budget.active++;
+    try {
+      const position = this.participantPosition(id, cursor);
+      return await this.database.transaction('REPEATABLE READ', async manager => {
+        const session = await manager.getRepository(Sessions).createQueryBuilder('r').select(['r.id', 'r.status']).where('r.id = :id', { id }).getOne();
+        if (!session) throw new NotFoundException(safeMessage);
+        const self = await manager.getRepository(Participants).createQueryBuilder('r').select('r.id')
+          .where('r.sessionId = :sessionId AND r.principalId = :principalId AND r.status = :status', { ...identity, status: 'JOINED' }).getOne();
+        if (!self || str(session, 'status') === 'ENDED') {
+          this.logger.warn({ event: 'participant_membership_rejected' });
+          throw new ForbiddenException(safeMessage);
+        }
+        const query = manager.getRepository(Participants).createQueryBuilder('r').select(['r.id', ...participantFields.map(field => `r.${field}`)])
+          .where('r.sessionId = :id AND r.status = :status', { id, status: 'JOINED' });
+        if (position) query.andWhere('(r.joinedAt > :joinedAt OR (r.joinedAt = :joinedAt AND r.id > :participantId))', { joinedAt: position.joinedAt, participantId: position.id });
+        const rows = await query.orderBy('r.joinedAt', 'ASC').addOrderBy('r.id', 'ASC').take(pageSize + 1).getMany();
+        const page = rows.slice(0, pageSize);
+        const last = page.at(-1);
+        const data = { items: page.map(row => this.participant(row)), nextCursor: rows.length > pageSize && last ? this.participantCursor(id, last) : null };
+        this.logger.log({ event: 'participant_roster_read', outcome: 'accepted', returned: page.length });
+        return new CommittedResponse(200, { success: true, message, data });
+      });
+    } catch (failure: unknown) {
+      if (failure instanceof QueryFailedError) {
+        this.logger.warn({ event: 'participant_roster_unavailable' });
+        throw new ServiceUnavailableException(safeMessage);
+      }
+      throw failure;
+    } finally {
+      budget.active--;
+    }
+  }
+
   private cursor(sessionId: string, sequence: number): string {
     const payload = Buffer.from(JSON.stringify({ sessionId, collection: 'reactions', sequence })).toString('base64url');
     return payload + '.' + createHmac('sha256', this.config.getOrThrow<string>('JWT_SECRET')).update('reaction-cursor:' + payload).digest('base64url');

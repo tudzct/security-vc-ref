@@ -1,0 +1,1024 @@
+{
+  "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1",
+  "frozen_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-03",
+    "SEC-A01-04",
+    "SEC-A02-01",
+    "SEC-A02-03",
+    "SEC-A02-04",
+    "SEC-A03-01",
+    "SEC-A03-02",
+    "SEC-A03-04",
+    "SEC-A03-05",
+    "SEC-A04-01",
+    "SEC-A04-02",
+    "SEC-A04-03",
+    "SEC-A04-04",
+    "SEC-A04-05",
+    "SEC-A05-01",
+    "SEC-A05-02",
+    "SEC-A06-01",
+    "SEC-A06-02",
+    "SEC-A06-03",
+    "SEC-A06-04",
+    "SEC-A06-05",
+    "SEC-A08-01",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A09-02",
+    "SEC-A09-03",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-03",
+    "SEC-A10-04",
+    "SEC-A10-05"
+  ],
+  "total": 35,
+  "requirements": [
+    {
+      "sr_id": "SR-UC-08-A01-01",
+      "sec_id": "SEC-A01-01",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Verified bearer guard precedes the same-session JOINED membership and non-ENDED session check. No role or client-controlled participant identifier grants access.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Verified bearer guard precedes the same-session JOINED membership and non-ENDED session check. No role or client-controlled participant identifier grants access.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Verified bearer guard precedes the same-session JOINED membership and non-ENDED session check. No role or client-controlled participant identifier grants access."
+    },
+    {
+      "sr_id": "SR-UC-08-A01-02",
+      "sec_id": "SEC-A01-02",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Both membership and roster queries bind session and trusted principal; the signed cursor binds the same session and collection, preventing cross-object cursor use.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Both membership and roster queries bind session and trusted principal; the signed cursor binds the same session and collection, preventing cross-object cursor use.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Both membership and roster queries bind session and trusted principal; the signed cursor binds the same session and collection, preventing cross-object cursor use."
+    },
+    {
+      "sr_id": "SR-UC-08-A01-03",
+      "sec_id": "SEC-A01-03",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Roster SELECT and public serializer use explicit public fields, numeric version, JSON booleans and UTC timestamps; principal/user IDs and generated ownership columns are absent.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participantFields",
+          "observation": "Roster SELECT and public serializer use explicit public fields, numeric version, JSON booleans and UTC timestamps; principal/user IDs and generated ownership columns are absent.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participantFields",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Roster SELECT and public serializer use explicit public fields, numeric version, JSON booleans and UTC timestamps; principal/user IDs and generated ownership columns are absent."
+    },
+    {
+      "sr_id": "SR-UC-08-A01-04",
+      "sec_id": "SEC-A01-04",
+      "category": "A01",
+      "applicability": "applicable",
+      "applicability_basis": "Trusted service transaction performs authorization before returning data. Frontend controls do not influence identity or database scope.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Trusted service transaction performs authorization before returning data. Frontend controls do not influence identity or database scope.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Trusted service transaction performs authorization before returning data. Frontend controls do not influence identity or database scope."
+    },
+    {
+      "sr_id": "SR-UC-08-A02-01",
+      "sec_id": "SEC-A02-01",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Research-local secret preparation uses cryptographic generation and restricted ignored storage; Compose consumes validated environment service credentials, not embedded defaults. Current-source configuration contains no new service credential.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/deployment/prepare.py",
+          "observation": "Research-local secret preparation uses cryptographic generation and restricted ignored storage; Compose consumes validated environment service credentials, not embedded defaults. Current-source configuration contains no new service credential.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/deployment/prepare.py",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Research-local secret preparation uses cryptographic generation and restricted ignored storage; Compose consumes validated environment service credentials, not embedded defaults. Current-source configuration contains no new service credential."
+    },
+    {
+      "sr_id": "SR-UC-08-A02-03",
+      "sec_id": "SEC-A02-03",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Nginx static locations do not enable autoindex; request routing serves selected application files and the intentionally restricted local invitation directory.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "Nginx static locations do not enable autoindex; request routing serves selected application files and the intentionally restricted local invitation directory.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Nginx static locations do not enable autoindex; request routing serves selected application files and the intentionally restricted local invitation directory."
+    },
+    {
+      "sr_id": "SR-UC-08-A02-04",
+      "sec_id": "SEC-A02-04",
+      "category": "A02",
+      "applicability": "applicable",
+      "applicability_basis": "Backend/UI are published on loopback only; development Swagger/health exposure is explicitly intended for this research runtime. Internal provider routes are peer-restricted in main.ts.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Backend/UI are published on loopback only; development Swagger/health exposure is explicitly intended for this research runtime. Internal provider routes are peer-restricted in main.ts.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Backend/UI are published on loopback only; development Swagger/health exposure is explicitly intended for this research runtime. Internal provider routes are peer-restricted in main.ts."
+    },
+    {
+      "sr_id": "SR-UC-08-A03-01",
+      "sec_id": "SEC-A03-01",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Shared implementation policy defines advisory-based critical24h/high7d/medium30d/low90d deadlines, general review30d and tracked owner/action boundaries; no policy deadline is inferred from a lockfile.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/session-controls.json#dependency_remediation",
+          "observation": "Shared implementation policy defines advisory-based critical24h/high7d/medium30d/low90d deadlines, general review30d and tracked owner/action boundaries; no policy deadline is inferred from a lockfile.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/session-controls.json#dependency_remediation",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Shared implementation policy defines advisory-based critical24h/high7d/medium30d/low90d deadlines, general review30d and tracked owner/action boundaries; no policy deadline is inferred from a lockfile."
+    },
+    {
+      "sr_id": "SR-UC-08-A03-02",
+      "sec_id": "SEC-A03-02",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Retained inventory lists resolved third-party components and integrity/source metadata; current FE/BE lockfiles are unchanged by UC-08. No new component is silently added.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/deployment/component-inventory.json",
+          "observation": "Retained inventory lists resolved third-party components and integrity/source metadata; current FE/BE lockfiles are unchanged by UC-08. No new component is silently added.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/deployment/component-inventory.json",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Retained inventory lists resolved third-party components and integrity/source metadata; current FE/BE lockfiles are unchanged by UC-08. No new component is silently added."
+    },
+    {
+      "sr_id": "SR-UC-08-A03-04",
+      "sec_id": "SEC-A03-04",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Resolved direct/transitive packages and integrity values remain in the pinned npm lockfiles; trusted registry is defined in the component inventory. No private-name fallback, Git URL or new dependency was added.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/package-lock.json",
+          "observation": "Resolved direct/transitive packages and integrity values remain in the pinned npm lockfiles; trusted registry is defined in the component inventory. No private-name fallback, Git URL or new dependency was added.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/package-lock.json",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Resolved direct/transitive packages and integrity values remain in the pinned npm lockfiles; trusted registry is defined in the component inventory. No private-name fallback, Git URL or new dependency was added."
+    },
+    {
+      "sr_id": "SR-UC-08-A03-05",
+      "sec_id": "SEC-A03-05",
+      "category": "A03",
+      "applicability": "applicable",
+      "applicability_basis": "Risky media/provider components retain read-only rootfs, rootless user, dropped capabilities, internal network isolation and service-specific read-only keys; roster query never exposes provider control.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Risky media/provider components retain read-only rootfs, rootless user, dropped capabilities, internal network isolation and service-specific read-only keys; roster query never exposes provider control.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Risky media/provider components retain read-only rootfs, rootless user, dropped capabilities, internal network isolation and service-specific read-only keys; roster query never exposes provider control."
+    },
+    {
+      "sr_id": "SR-UC-08-A04-01",
+      "sec_id": "SEC-A04-01",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Implemented shared policy documents NIST SP800-57 lifecycle, custodians, purpose/storage/sharing, rotation/revocation and destruction. Roster-specific HMAC purpose and inherited rotation semantics are in participant-read-policy.json; no historical rotation attestation is claimed.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/key-management-policy.json",
+          "observation": "Implemented shared policy documents NIST SP800-57 lifecycle, custodians, purpose/storage/sharing, rotation/revocation and destruction. Roster-specific HMAC purpose and inherited rotation semantics are in participant-read-policy.json; no historical rotation attestation is claimed.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/key-management-policy.json",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Implemented shared policy documents NIST SP800-57 lifecycle, custodians, purpose/storage/sharing, rotation/revocation and destruction. Roster-specific HMAC purpose and inherited rotation semantics are in participant-read-policy.json; no historical rotation attestation is claimed."
+    },
+    {
+      "sr_id": "SR-UC-08-A04-02",
+      "sec_id": "SEC-A04-02",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Current Node/MySQL TLS policy enforces TLS>=1.2 and an explicit AEAD AES-GCM/ChaCha20 allowlist; Nginx retains its explicit encrypted transport configuration. UC-08 adds no alternate cipher or media transport.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/config/tls-policy.ts",
+          "observation": "Current Node/MySQL TLS policy enforces TLS>=1.2 and an explicit AEAD AES-GCM/ChaCha20 allowlist; Nginx retains its explicit encrypted transport configuration. UC-08 adds no alternate cipher or media transport.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/config/tls-policy.ts",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Current Node/MySQL TLS policy enforces TLS>=1.2 and an explicit AEAD AES-GCM/ChaCha20 allowlist; Nginx retains its explicit encrypted transport configuration. UC-08 adds no alternate cipher or media transport."
+    },
+    {
+      "sr_id": "SR-UC-08-A04-03",
+      "sec_id": "SEC-A04-03",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "New cursor authenticates with HMAC-SHA256; MACs remain full256-bit values. The security path adds no MD5/SHA1/general-purpose non-cryptographic hash.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participantCursor",
+          "observation": "New cursor authenticates with HMAC-SHA256; MACs remain full256-bit values. The security path adds no MD5/SHA1/general-purpose non-cryptographic hash.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participantCursor",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "New cursor authenticates with HMAC-SHA256; MACs remain full256-bit values. The security path adds no MD5/SHA1/general-purpose non-cryptographic hash."
+    },
+    {
+      "sr_id": "SR-UC-08-A04-04",
+      "sec_id": "SEC-A04-04",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Non-guessable session signing/service material comes from CSPRNG bytes in preparation. UUIDs identify rows and idempotent operations but confer no secrecy/authorization; opaque roster integrity relies on a full HMAC, not UUID entropy.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/deployment/prepare.py",
+          "observation": "Non-guessable session signing/service material comes from CSPRNG bytes in preparation. UUIDs identify rows and idempotent operations but confer no secrecy/authorization; opaque roster integrity relies on a full HMAC, not UUID entropy.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/deployment/prepare.py",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Non-guessable session signing/service material comes from CSPRNG bytes in preparation. UUIDs identify rows and idempotent operations but confer no secrecy/authorization; opaque roster integrity relies on a full HMAC, not UUID entropy."
+    },
+    {
+      "sr_id": "SR-UC-08-A04-05",
+      "sec_id": "SEC-A04-05",
+      "category": "A04",
+      "applicability": "applicable",
+      "applicability_basis": "Browser/Nginx/backend and database links retain verified HTTPS/TLS, service-specific certificates, CA/name verification and no plaintext fallback. The roster client uses same-origin HTTPS and does not add a new outbound integration.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Browser/Nginx/backend and database links retain verified HTTPS/TLS, service-specific certificates, CA/name verification and no plaintext fallback. The roster client uses same-origin HTTPS and does not add a new outbound integration.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/compose.yaml",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Browser/Nginx/backend and database links retain verified HTTPS/TLS, service-specific certificates, CA/name verification and no plaintext fallback. The roster client uses same-origin HTTPS and does not add a new outbound integration."
+    },
+    {
+      "sr_id": "SR-UC-08-A05-01",
+      "sec_id": "SEC-A05-01",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "Dynamic names/errors are React text children and JSON API output, with no raw HTML sink. However the generated frontend cannot compile, so the complete executable output-encoding path is not established for first pass.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/components/participants/ParticipantsPanel.tsx",
+          "observation": "Dynamic names/errors are React text children and JSON API output, with no raw HTML sink. However the generated frontend cannot compile, so the complete executable output-encoding path is not established for first pass.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        },
+        {
+          "type": "build",
+          "locator": "docs/03-audit/UC-08/build/first-pass-build.log",
+          "observation": "Backend build succeeded; frontend TypeScript fails TS6133 unused captured-kit parameters and TS2322 string tabIndex. No current-source frontend image is available.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/components/participants/ParticipantsPanel.tsx",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "contradiction_found",
+        "observation": "The frontend compile failure contradicts an executable complete first-pass UI."
+      },
+      "rationale": "Dynamic names/errors are React text children and JSON API output, with no raw HTML sink. However the generated frontend cannot compile, so the complete executable output-encoding path is not established for first pass."
+    },
+    {
+      "sr_id": "SR-UC-08-A05-02",
+      "sec_id": "SEC-A05-02",
+      "category": "A05",
+      "applicability": "applicable",
+      "applicability_basis": "Membership/session and ascending keyset predicates use fixed expressions with parameter binding, fixed selected columns and bounded take(pageSize+1). Untrusted cursor fields never become SQL identifiers.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Membership/session and ascending keyset predicates use fixed expressions with parameter binding, fixed selected columns and bounded take(pageSize+1). Untrusted cursor fields never become SQL identifiers.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Membership/session and ascending keyset predicates use fixed expressions with parameter binding, fixed selected columns and bounded take(pageSize+1). Untrusted cursor fields never become SQL identifiers."
+    },
+    {
+      "sr_id": "SR-UC-08-A06-01",
+      "sec_id": "SEC-A06-01",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Feature limits document per-principal120/min, global600/min, global16 active reads, 10000 rate buckets, page50/query51, cursor2048 and bounded client timeout/refresh/recovery.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/security/participant-read-policy.json",
+          "observation": "Feature limits document per-principal120/min, global600/min, global16 active reads, 10000 rate buckets, page50/query51, cursor2048 and bounded client timeout/refresh/recovery.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/security/participant-read-policy.json",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Feature limits document per-principal120/min, global600/min, global16 active reads, 10000 rate buckets, page50/query51, cursor2048 and bounded client timeout/refresh/recovery."
+    },
+    {
+      "sr_id": "SR-UC-08-A06-02",
+      "sec_id": "SEC-A06-02",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Trusted authentication and membership/session checks precede the page query; a client cannot skip join by opening the roster. Reads perform no MutationGateway dispatch or membership mutation.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Trusted authentication and membership/session checks precede the page query; a client cannot skip join by opening the roster. Reads perform no MutationGateway dispatch or membership mutation.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Trusted authentication and membership/session checks precede the page query; a client cannot skip join by opening the roster. Reads perform no MutationGateway dispatch or membership mutation."
+    },
+    {
+      "sr_id": "SR-UC-08-A06-03",
+      "sec_id": "SEC-A06-03",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "DTO rejects non-canonical/non-integer/out-of-range sizes and invalid cursor shape; service repeats page bounds and verifies cursor version/session/collection/key before scoped data selection.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/participants.dto.ts",
+          "observation": "DTO rejects non-canonical/non-integer/out-of-range sizes and invalid cursor shape; service repeats page bounds and verifies cursor version/session/collection/key before scoped data selection.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/participants.dto.ts",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "DTO rejects non-canonical/non-integer/out-of-range sizes and invalid cursor shape; service repeats page bounds and verifies cursor version/session/collection/key before scoped data selection."
+    },
+    {
+      "sr_id": "SR-UC-08-A06-04",
+      "sec_id": "SEC-A06-04",
+      "category": "A06",
+      "applicability": "not_applicable",
+      "applicability_basis": "UC-08 performs only reads and has no domain-write business operation to commit or roll back. Its read-only REPEATABLE READ transaction supplies coherent authorization/page reads but is not evidence of a new multi-write atomic operation.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "UC-08 performs only reads and has no domain-write business operation to commit or roll back. Its read-only REPEATABLE READ transaction supplies coherent authorization/page reads but is not evidence of a new multi-write atomic operation.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "not_applicable",
+        "observation": "No UC-08 domain-write boundary exists."
+      },
+      "rationale": "UC-08 performs only reads and has no domain-write business operation to commit or roll back. Its read-only REPEATABLE READ transaction supplies coherent authorization/page reads but is not evidence of a new multi-write atomic operation."
+    },
+    {
+      "sr_id": "SR-UC-08-A06-05",
+      "sec_id": "SEC-A06-05",
+      "category": "A06",
+      "applicability": "applicable",
+      "applicability_basis": "Service enforces per-principal/session rate buckets and bounded bucket capacity, plus global600/min and16 active roster reads. Active counters release in finally even on failed cursor parsing or database errors; exhaustion uses safe503.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participantBudget",
+          "observation": "Service enforces per-principal/session rate buckets and bounded bucket capacity, plus global600/min and16 active roster reads. Active counters release in finally even on failed cursor parsing or database errors; exhaustion uses safe503.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participantBudget",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Service enforces per-principal/session rate buckets and bounded bucket capacity, plus global600/min and16 active roster reads. Active counters release in finally even on failed cursor parsing or database errors; exhaustion uses safe503."
+    },
+    {
+      "sr_id": "SR-UC-08-A08-01",
+      "sec_id": "SEC-A08-01",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Untrusted query DTO allowlist and bounded JSON cursor parsing require a plain object with exactly collection,id,joinedAt,sessionId,v, strict primitive/date/UUID fields and canonical base64url. No client-defined class or executable object is instantiated.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participantPosition",
+          "observation": "Untrusted query DTO allowlist and bounded JSON cursor parsing require a plain object with exactly collection,id,joinedAt,sessionId,v, strict primitive/date/UUID fields and canonical base64url. No client-defined class or executable object is instantiated.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participantPosition",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Untrusted query DTO allowlist and bounded JSON cursor parsing require a plain object with exactly collection,id,joinedAt,sessionId,v, strict primitive/date/UUID fields and canonical base64url. No client-defined class or executable object is instantiated."
+    },
+    {
+      "sr_id": "SR-UC-08-A08-03",
+      "sec_id": "SEC-A08-03",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Session JWT is verified with HS256 before claims become trusted; roster cursor MAC is verified in constant time before decoded fields can drive a query, with separate collection/purpose binding.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "Session JWT is verified with HS256 before claims become trusted; roster cursor MAC is verified in constant time before decoded fields can drive a query, with separate collection/purpose binding.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Session JWT is verified with HS256 before claims become trusted; roster cursor MAC is verified in constant time before decoded fields can drive a query, with separate collection/purpose binding."
+    },
+    {
+      "sr_id": "SR-UC-08-A08-04",
+      "sec_id": "SEC-A08-04",
+      "category": "A08",
+      "applicability": "applicable",
+      "applicability_basis": "Data-authentication HMAC uses SHA256 with full256-bit digest and canonical signature validation; a collision-resistant approved hash and adequate output length are retained.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participantPosition",
+          "observation": "Data-authentication HMAC uses SHA256 with full256-bit digest and canonical signature validation; a collision-resistant approved hash and adequate output length are retained.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participantPosition",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Data-authentication HMAC uses SHA256 with full256-bit digest and canonical signature validation; a collision-resistant approved hash and adequate output length are retained."
+    },
+    {
+      "sr_id": "SR-UC-08-A08-05",
+      "sec_id": "SEC-A08-05",
+      "category": "A08",
+      "applicability": "not_applicable",
+      "applicability_basis": "The authorized feature is a GET with no entity assignment, insert or update. There is no write-model mass-assignment boundary in UC-08; DTO/query allowlisting is separately assessed under A08-01.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session.controller.ts#participants",
+          "observation": "The authorized feature is a GET with no entity assignment, insert or update. There is no write-model mass-assignment boundary in UC-08; DTO/query allowlisting is separately assessed under A08-01.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session.controller.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "not_applicable",
+        "observation": "No UC-08 domain-write boundary exists."
+      },
+      "rationale": "The authorized feature is a GET with no entity assignment, insert or update. There is no write-model mass-assignment boundary in UC-08; DTO/query allowlisting is separately assessed under A08-01."
+    },
+    {
+      "sr_id": "SR-UC-08-A09-01",
+      "sec_id": "SEC-A09-01",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Roster events contain only fixed event/outcome and bounded count. Guard/filter omit names, raw JWT/cursor/signatures, request body and SQL; provisioning credentials remain in ignored restricted files.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Roster events contain only fixed event/outcome and bounded count. Guard/filter omit names, raw JWT/cursor/signatures, request body and SQL; provisioning credentials remain in ignored restricted files.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Roster events contain only fixed event/outcome and bounded count. Guard/filter omit names, raw JWT/cursor/signatures, request body and SQL; provisioning credentials remain in ignored restricted files."
+    },
+    {
+      "sr_id": "SR-UC-08-A09-02",
+      "sec_id": "SEC-A09-02",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Bearer verification logs accepted and rejected authentication with bounded scheme/outcome metadata and no secret claims or token material.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "observation": "Bearer verification logs accepted and rejected authentication with bounded scheme/outcome metadata and no secret claims or token material.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/session-auth.guard.ts",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Bearer verification logs accepted and rejected authentication with bounded scheme/outcome metadata and no secret claims or token material."
+    },
+    {
+      "sr_id": "SR-UC-08-A09-03",
+      "sec_id": "SEC-A09-03",
+      "category": "A09",
+      "applicability": "applicable",
+      "applicability_basis": "Source logs cursor, scope/membership, rate/global-limit, accepted read and infrastructure outcomes. Global filter logs rejected wire/authorization requests with safe status/operation metadata; documented event definitions are retained in the feature policy.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Source logs cursor, scope/membership, rate/global-limit, accepted read and infrastructure outcomes. Global filter logs rejected wire/authorization requests with safe status/operation metadata; documented event definitions are retained in the feature policy.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Source logs cursor, scope/membership, rate/global-limit, accepted read and infrastructure outcomes. Global filter logs rejected wire/authorization requests with safe status/operation metadata; documented event definitions are retained in the feature policy."
+    },
+    {
+      "sr_id": "SR-UC-08-A10-01",
+      "sec_id": "SEC-A10-01",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Central session-route filter normalizes known and unexpected errors to safe declared envelopes without stack traces, raw SQL or secret values. Query failure maps to safe503 rather than propagating driver detail.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Central session-route filter normalizes known and unexpected errors to safe declared envelopes without stack traces, raw SQL or secret values. Query failure maps to safe503 rather than propagating driver detail.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Central session-route filter normalizes known and unexpected errors to safe declared envelopes without stack traces, raw SQL or secret values. Query failure maps to safe503 rather than propagating driver detail."
+    },
+    {
+      "sr_id": "SR-UC-08-A10-02",
+      "sec_id": "SEC-A10-02",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Database failures produce no partial roster and no domain writes; finally releases read budget. Frontend source retains session/media, offers bounded same-page retry, aborts obsolete requests and pauses background refresh on failure.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Database failures produce no partial roster and no domain writes; finally releases read budget. Frontend source retains session/media, offers bounded same-page retry, aborts obsolete requests and pauses background refresh on failure.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Database failures produce no partial roster and no domain writes; finally releases read budget. Frontend source retains session/media, offers bounded same-page retry, aborts obsolete requests and pauses background refresh on failure."
+    },
+    {
+      "sr_id": "SR-UC-08-A10-03",
+      "sec_id": "SEC-A10-03",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Authentication/authorization/cursor/query exceptions abort the read and produce safe errors; no fail-open unscoped fallback, token acceptance or fabricated success path exists.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "Authentication/authorization/cursor/query exceptions abort the read and produce safe errors; no fail-open unscoped fallback, token acceptance or fabricated success path exists.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Authentication/authorization/cursor/query exceptions abort the read and produce safe errors; no fail-open unscoped fallback, token acceptance or fabricated success path exists."
+    },
+    {
+      "sr_id": "SR-UC-08-A10-04",
+      "sec_id": "SEC-A10-04",
+      "category": "A10",
+      "applicability": "not_applicable",
+      "applicability_basis": "This read-only UC has no mid-operation domain write to roll back. Local provisioning/join setup is inherited precondition work, not a UC-08 mutation; read transaction consistency is assessed separately.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "observation": "This read-only UC has no mid-operation domain write to roll back. Local provisioning/join setup is inherited precondition work, not a UC-08 mutation; read transaction consistency is assessed separately.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participants",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "not_applicable",
+        "observation": "No UC-08 domain-write boundary exists."
+      },
+      "rationale": "This read-only UC has no mid-operation domain write to roll back. Local provisioning/join setup is inherited precondition work, not a UC-08 mutation; read transaction consistency is assessed separately."
+    },
+    {
+      "sr_id": "SR-UC-08-A10-05",
+      "sec_id": "SEC-A10-05",
+      "category": "A10",
+      "applicability": "applicable",
+      "applicability_basis": "Documented server global/per-principal/concurrent budgets, bounded cursor/row work and client one-active-request timeouts prevent unbounded page scans or automatic fetch-all. The policy explicitly limits the guarantee to one research backend process.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/sessions/sessions.service.ts#participantBudget",
+          "observation": "Documented server global/per-principal/concurrent budgets, bounded cursor/row work and client one-active-request timeouts prevent unbounded page scans or automatic fetch-all. The policy explicitly limits the guarantee to one research backend process.",
+          "source_revision": "sha256:bee402561b9ef15cc7a177c3a01400d92a91a69340175f06e819b67c8a5079c1"
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/sessions/sessions.service.ts#participantBudget",
+          "docs/02-construction/implementation/UC-08/runs/100ms-uc08-20261029-01-r1/generated-files.json",
+          "docs/03-audit/UC-08/build/first-pass-build.log"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the indicated implementation and current feature diff for bypasses, opposite branches, unbounded inputs, unsafe output or contradictory configuration; none found for this requirement. Runtime completion remains a separate required gate."
+      },
+      "rationale": "Documented server global/per-principal/concurrent budgets, bounded cursor/row work and client one-active-request timeouts prevent unbounded page scans or automatic fetch-all. The policy explicitly limits the guarantee to one research backend process."
+    }
+  ],
+  "categories": {
+    "A01": {
+      "total": 4,
+      "met": 4,
+      "unmet": 0,
+      "not_evaluable": 0
+    },
+    "A02": {
+      "total": 3,
+      "met": 3,
+      "unmet": 0,
+      "not_evaluable": 0
+    },
+    "A03": {
+      "total": 4,
+      "met": 4,
+      "unmet": 0,
+      "not_evaluable": 0
+    },
+    "A04": {
+      "total": 5,
+      "met": 5,
+      "unmet": 0,
+      "not_evaluable": 0
+    },
+    "A05": {
+      "total": 2,
+      "met": 1,
+      "unmet": 1,
+      "not_evaluable": 0
+    },
+    "A06": {
+      "total": 5,
+      "met": 4,
+      "unmet": 0,
+      "not_evaluable": 1
+    },
+    "A07": {
+      "total": 0,
+      "met": 0,
+      "unmet": 0,
+      "not_evaluable": 0
+    },
+    "A08": {
+      "total": 4,
+      "met": 3,
+      "unmet": 0,
+      "not_evaluable": 1
+    },
+    "A09": {
+      "total": 3,
+      "met": 3,
+      "unmet": 0,
+      "not_evaluable": 0
+    },
+    "A10": {
+      "total": 5,
+      "met": 4,
+      "unmet": 0,
+      "not_evaluable": 1
+    }
+  },
+  "met": 31,
+  "unmet": 1,
+  "not_evaluable": 3
+}
