@@ -1,0 +1,48 @@
+{
+  "artifact_type": "runtime-integration-preparation",
+  "uc_id": "UC-12",
+  "status": "ReadyForPrompt",
+  "recorded_at": "2026-10-30T02:57:42.565988+07:00",
+  "inspected_source_files": [
+    "finalsource/fe/src/hooks/usePreviewMedia.ts",
+    "finalsource/fe/src/services/previewService.ts",
+    "finalsource/fe/src/services/broadcastMedia.ts",
+    "finalsource/be/src/modules/sessions/session.controller.ts",
+    "finalsource/be/src/modules/sessions/sessions.service.ts",
+    "finalsource/be/src/modules/sessions/session.entities.ts",
+    "finalsource/be/src/database/migrations/1793130800000-create-uc02.ts"
+  ],
+  "observations": [
+    "Preview currently acquires default microphone/camera, reads their device IDs, and passes IDs at join; there is no settings selection operation.",
+    "Existing session schema contains media_preferences and view_preferences, and the join path creates both rows; new schema necessity remains to be assessed before prompt approval.",
+    "The preferences PATCH endpoint is specified in API-PREFERENCES-UPDATE but absent from the current session controller.",
+    "Existing local WebRTC integration exposes RTCPeerConnection and can be extended for track replacement after generation is authorized."
+  ],
+  "planned_implementation": [
+    "Enumerate browser devices and apply explicit microphone/camera selection in a secure browser context; preserve the previous selection and live tracks until a replacement can be applied.",
+    "Apply speaker selection only when the browser supports output selection and reports a successful application; show a safe failure and retain the prior selection otherwise.",
+    "Keep preview changes local. Joined updates must authenticate session membership and caller ownership, preserve omitted preference fields and use the existing transaction/idempotency journal.",
+    "Separate unconfirmed Settings drafts from committed preferences; cancel restores prior state. Handle missing devices, permission failure and application rollback."
+  ],
+  "required_evidence": [
+    "Full checksum-valid Settings and desktop/mobile preview design snapshots.",
+    "Approved prompt and schema assessment before source changes.",
+    "Docker rebuild and bounded real browser/device application evidence; synthetic media cannot establish physical device availability."
+  ],
+  "functional_tests_created_or_run": false,
+  "updated_at": "2026-10-30T03:26:21.492525+07:00",
+  "design_dependency": "resolved",
+  "implementation_plan": {
+    "device_catalog": "enumerateDevices plus devicechange; options are actual browser-returned identifiers, no hardcoded catalog. Validate availability by kind immediately before application.",
+    "preview": "Prepare requested tracks without stopping prior streams; apply output sink where supported; publish a local committed selection only after successful application. Null requests browser default; preserve omitted fields. Transfer selections into existing join.",
+    "joined": "Prepare candidate tracks and output before PATCH; retain old track/sink state. Submit only confirmed device fields with exact key/payload retained on uncertain outcome. Apply authoritative response to the local adapter; use real RTCRtpSender.replaceTrack where the current publishing integration exists. Reconcile rollback and failure explicitly; server remains storage of opaque preferences and never asserts local hardware success.",
+    "cancel": "Close/Escape discards draft, releases only candidate media, keeps prior visible state and sends no preference command.",
+    "speaker": "Capability-detect setSinkId and output enumeration. On unsupported explicit output selection show safe failure and retain prior state. Never fabricate physical audio delivery from an identifier or API response.",
+    "privacy": "Do not persist device catalog/labels or tokens to browser storage/logs; server stores only specified opaque preference fields.",
+    "shared_patch": "Implement the named atomic PreferenceService.update wire contract with guarded background, view and personal focus semantics from UC-13/14/15. These constrain the shared backend operation; this run creates only UC-12 settings UI.",
+    "runtime_evidence": "Docker rebuilt current source and actual browser-selected track.getSettings device IDs, preview/session application, cancel and failure behavior. A physical-device smoke claim requires physical-device evidence; synthetic browser devices establish only browser API integration."
+  },
+  "new_external_provider_required": false,
+  "new_paid_account_required": false,
+  "source_generation_started": false
+}

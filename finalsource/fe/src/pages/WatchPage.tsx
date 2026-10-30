@@ -1,4 +1,5 @@
-import { SessionPanels } from '../components/chat/SessionPanels';
+import { JoinedViewSurface } from '../components/layout/JoinedViewSurface';
+import { JoinedDeviceSettings } from '../components/devices/JoinedDeviceSettings';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useViewerSession } from '../hooks/useViewerSession';
@@ -52,12 +53,12 @@ export function WatchPage() {
       </div>}
     </header>
     {phase === 'loading' && <div className="viewer-empty" role="status">Loading live stream…</div>}
-    {phase === 'ready' && view && access && (view.canPlayMedia
+    <JoinedViewSurface access={access}>{phase === 'ready' && view && access && (view.canPlayMedia
       ? <ViewerPlayback key={`${access.sessionId}:${view.streamVersion}`} access={access} streamVersion={view.streamVersion} muted={muted} />
-      : <div className="viewer-empty" role="status">{view.streamStatus === 'ENDED' ? 'This live stream has ended.' : 'Waiting for the live stream.'}</div>)}
+      : <div className="viewer-empty" role="status">{view.streamStatus === 'ENDED' ? 'This live stream has ended.' : 'Waiting for the live stream.'}</div>)}</JoinedViewSurface>
     {phase === 'unavailable' && <div className="viewer-empty" role="alert"><p>The request could not be completed.</p>{access
       ? <button type="button" onClick={retry}>Retry</button> : <p>Open your local viewer invitation.</p>}</div>}
-    {!reference && <SessionPanels access={access} />}
+    {!reference && <JoinedDeviceSettings access={access} />}
     <StageRequestPanel access={access} enabled={!reference} />
     {view?.canPlayMedia && <footer className="viewer-footer"><button type="button" aria-pressed={!muted} onClick={() => setMuted(value => !value)}>{muted ? 'Unmute audio' : 'Mute audio'}</button><span>Audio starts muted</span></footer>}
   </main>;

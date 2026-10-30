@@ -1,0 +1,76 @@
+{
+  "artifact_type": "bounded-runtime-preference-evidence",
+  "uc_id": "UC-12",
+  "environment": "Current Docker backend/MySQL, verified TLS, newly provisioned conference; opaque-reference storage only, no physical-device availability claim",
+  "checkpoints": {
+    "trigger_membership": true,
+    "updated": {
+      "status": 200,
+      "opaque_refs_preserved": true,
+      "omitted_camera_preserved": true,
+      "revision_delta": 1,
+      "public_media_fields": [
+        "cameraDeviceId",
+        "microphoneDeviceId",
+        "participantId",
+        "speakerDeviceId",
+        "updatedAt",
+        "virtualBackgroundId"
+      ],
+      "public_view_fields": [
+        "focusedParticipantId",
+        "layout",
+        "participantId",
+        "pictureInPicture",
+        "sidePanel",
+        "updatedAt"
+      ]
+    },
+    "replay": {
+      "status": 200,
+      "immutable": true,
+      "after_later_updates": true,
+      "after_end": true
+    },
+    "rejections": {
+      "changed_payload": 409,
+      "other_participant": 403,
+      "unknown_field": 400,
+      "null_layout": 400,
+      "null_pip": 400,
+      "wrong_boolean": 400,
+      "empty_device": 422,
+      "inactive_background": 422,
+      "presenter_without_share": 422,
+      "foreign_focus": 422,
+      "undeclared_query": 400,
+      "wrong_content_type": 400,
+      "anonymous": 401,
+      "tampered_token": 401,
+      "ended_session": 422
+    },
+    "safe_envelopes": true,
+    "rejection_atomicity": true,
+    "null_clear": {
+      "status": 200,
+      "cleared": true,
+      "omitted_speaker_preserved": true
+    },
+    "shared_patch": {
+      "status": 200,
+      "personal_focus": true,
+      "pip_clears_panel": true
+    },
+    "serialized_concurrency": {
+      "statuses": [
+        200,
+        200
+      ],
+      "distinct_versions": true,
+      "both_fields_preserved": true
+    },
+    "other_participant_unchanged": true,
+    "fresh_mutation_count_delta": 5
+  },
+  "source_revision": "sha256:95781963fcde5359149726b92923baca809471b6a84ca75543bd5e6e68007ce6"
+}

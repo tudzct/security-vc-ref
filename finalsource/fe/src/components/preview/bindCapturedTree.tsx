@@ -17,6 +17,8 @@ export interface FrameBindings {
   grant: () => void;
   dismiss: () => void;
   showMenu: () => void;
+  showSettings?: () => void;
+  showBackground?: () => void;
 }
 
 interface CapturedProps extends HTMLAttributes<HTMLElement> {
@@ -65,6 +67,9 @@ export function bindCapturedTree(tree: ReactNode, bindings?: FrameBindings): Rea
     }
 
     if (isControl) {
+      if (currentControl === 2 && b.showBackground && name === 'Action Button/Desktop') return createElement('button', { ...props, key: node.key, type: 'button', 'aria-label': 'Virtual backgrounds', disabled: b.pending || b.denied || b.joinPending || b.draftLocked, onClick: b.showBackground }, children);
+      const settings = currentControl === 3 || name === 'Action Button/Mobile' && currentControl === 2;
+      if (settings && b.showSettings) return createElement('button', { ...props, key: node.key, type: 'button', 'aria-label': 'Device settings', disabled: b.pending || b.denied || b.joinPending || b.draftLocked, onClick: b.showSettings }, children);
       const kind: MediaKind = currentControl === 0 ? 'microphone' : 'camera';
       const interactive = currentControl < 2;
       return cloneElement(node, {

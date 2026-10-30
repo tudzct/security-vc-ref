@@ -1,0 +1,188 @@
+const imgImage = "/device-assets/62565362e5c77cd20444b0726229aa71dce391f7d9a52cd83755052b64e4c368.png";
+const imgIcon = "/device-assets/5908d9705c220350bccd726fc30a9697d5b407770ad0e00bd511c1733975124f.svg";
+const imgVector1 = "/device-assets/bdc185dc0c747d5078cf62f94259ce8e8d006455719795ac17128cd231e80d42.svg";
+const imgOutlineOverflowMoreDotsVertical = "/device-assets/7a89a1de5a7134911577abfbcd79705abefd01c0ea456b69ba61fdc6885f7834.svg";
+const imgIcon1 = "/device-assets/93ff6b0765ae553b1a4148f8ff6d89e26221330f7827271cee1cd654153e3729.svg";
+const imgOutlineOverflowMoreDotsVertical1 = "/device-assets/7b7934723e4471adce34fb6cbd102db5b5b4ea531c969fd22df2ca9630e934ae.svg";
+const imgIcon2 = "/device-assets/4b92713a3f261dcc7e9a85450a40b8cc7f4d039c0cd5c13351929dabcfc0529e.svg";
+const imgIconRight = "/device-assets/cdf9427e6fbdd164f344504bc83d144ca1b7beb6f95185ed264a043a1df19338.svg";
+const imgIcon3 = "/device-assets/9b290a38c9c6d3cfb7ef6447d566ac0ab22d0be00c493ba3cb254218276c82a8.svg";
+
+export default function DeviceSnapshot6066_89800() {
+  return (
+    <div className="bg-[var(--background-dim,black)] relative size-full" data-node-id="6066:89800" data-name="Menu">
+      <div className="-translate-x-1/2 -translate-y-1/2 absolute content-stretch flex flex-col gap-[var(--spacing-7,40px)] isolate items-center left-1/2 top-[calc(50%-32.25px)]" data-node-id="6066:89801" data-name="Pre-join Control/Desktop">
+        <div className="content-stretch flex gap-[24px] items-center relative shrink-0 z-[4]" data-node-id="6066:89802" data-name="Left Controls">
+          <div className="content-stretch flex items-center relative shrink-0" data-node-id="6066:89803" data-name="Logo / Generic">
+            <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid leading-[0] place-items-start relative shrink-0" data-node-id="I6066:89803;6012:265665">
+              <div className="bg-[var(--primary-bright,#538dff)] col-[1] h-[32px] ml-[14.44px] mt-0 relative row-[1] w-[3.122px]" data-node-id="I6066:89803;6012:265688" />
+              <div className="col-[1] flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-[1] w-[18.704px]" data-node-id="I6066:89803;6012:265689">
+                <div className="flex-none rotate-[30deg]">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-[1] flex h-[3.122px] items-center justify-center ml-0 mt-[14.44px] relative row-[1] w-[32px]" data-node-id="I6066:89803;6012:265690">
+                <div className="flex-none rotate-[90deg]">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-[1] flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-[1] w-[29.274px]" data-node-id="I6066:89803;6012:265691">
+                <div className="flex-none rotate-[120deg]">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-[1] flex h-[29.274px] items-center justify-center ml-[6.65px] mt-[1.36px] relative row-[1] w-[18.704px]" data-node-id="I6066:89803;6012:265692">
+                <div className="flex-none rotate-[150deg]">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+              <div className="col-[1] flex h-[18.704px] items-center justify-center ml-[1.36px] mt-[6.65px] relative row-[1] w-[29.274px]" data-node-id="I6066:89803;6012:265693">
+                <div className="flex-none rotate-[60deg]">
+                  <div className="bg-[var(--primary-bright,#538dff)] h-[32px] relative w-[3.122px]" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="[word-break:break-word] content-stretch flex flex-col gap-[var(---2,8px)] items-center not-italic relative shrink-0 whitespace-nowrap z-[3]" data-node-id="6066:89805" data-name="Container/Text">
+          <p className="font-['Inter'] font-semibold leading-[40px] relative shrink-0 text-[34px] text-[color:var(--on-surface-high,#eff0fa)] tracking-[0.25px]" data-node-id="6066:89806">
+            Get Started
+          </p>
+          <p className="font-['Inter'] font-normal leading-[24px] relative shrink-0 text-[16px] text-[color:var(--on-surface-medium,#c5c6d0)] tracking-[0.5px]" data-node-id="6066:89807">
+            Setup your audio and video before joining
+          </p>
+        </div>
+        <div className="bg-[var(--surface-default,#191b23)] border border-[var(--border-default,#1d1f27)] border-solid content-stretch flex h-[40px] items-center justify-center p-[var(---2,8px)] relative rounded-[var(--radius-5,40px)] shrink-0 z-[2]" data-node-id="6066:89808" data-name="Chip">
+          <div className="content-stretch flex items-start px-[8px] relative shrink-0" data-node-id="I6066:89808;6012:265238" data-name="Text Container">
+            <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-high,#eff0fa)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6066:89808;6012:265239">
+              You are the first to join
+            </p>
+          </div>
+        </div>
+        <div className="content-stretch flex flex-col gap-[var(--spacing-5,24px)] isolate items-start relative shrink-0 w-full z-[1]" data-node-id="6066:89809" data-name="Container/Preview">
+          <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex flex-col items-start overflow-clip relative rounded-[var(--radius-2,16px)] shrink-0 w-full z-[3]" data-node-id="6066:89810" data-name="Video Tile">
+            <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex flex-col items-start overflow-clip relative shrink-0 w-full" data-node-id="I6066:89810;6013:280836" data-name="Aspect Ratio">
+              <div className="flex h-[180px] items-center justify-center relative shrink-0 w-full" data-node-id="I6066:89810;6013:280836;6013:435069">
+                <div className="-rotate-45 flex-none w-full">
+                  <div className="content-stretch flex h-[240px] items-start relative w-full" data-name="Aspect ratio keeper # Additionally 45º rotated Auto Layout">
+                    <div className="flex h-full items-center justify-center relative shrink-0 w-[14.559px]" data-node-id="I6066:89810;6013:280836;6013:435070">
+                      <div className="flex-none h-full rotate-[3.48deg]">
+                        <div className="h-full relative w-0" data-name="Aspect ratio keeper # Rotated Auto Layout" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="-translate-x-1/2 -translate-y-1/2 absolute bg-[#7e47eb] content-stretch flex gap-[var(--spacing-3,12px)] items-center justify-center left-1/2 p-[var(--spacing-3,12px)] rounded-[80px] size-[88px] top-1/2" data-node-id="I6066:89810;6013:280837" data-name="Avatar">
+              <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[40px] not-italic relative shrink-0 text-[34px] text-[color:var(--base-white,white)] text-center tracking-[0.25px] whitespace-nowrap" data-node-id="I6066:89810;6013:280837;6013:280887">
+                KA
+              </p>
+            </div>
+            <div className="absolute inset-0" data-node-id="I6066:89810;6013:280838" data-name="Image">
+              <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
+            </div>
+          </div>
+          <div className="content-stretch flex items-center justify-between relative shrink-0 w-[480px] z-[2]" data-node-id="6066:89811" data-name="Unit">
+            <div className="content-stretch flex gap-[var(--spacing-4,16px)] items-center relative shrink-0" data-node-id="6066:89812" data-name="General Controls">
+              <div className="content-stretch flex flex-col gap-[var(---1,4px)] items-center relative shrink-0" data-node-id="6066:89813" data-name="Action Button/Desktop">
+                <div className="bg-[var(--surface-dim,#11131a)] content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(---1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6066:89813;6012:268628" data-name="Icon Button">
+                  <div className="relative shrink-0 size-[32px]" data-node-id="I6066:89813;6012:268629" data-name="Icon">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
+                  </div>
+                  <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6066:89813;6012:268632">
+                    <div className="absolute inset-[0_-0.5px]">
+                      <img alt="" className="block max-w-none size-full" src={imgVector1} />
+                    </div>
+                  </div>
+                  <div className="relative shrink-0 size-[24px]" data-node-id="I6066:89813;6012:268633" data-name="Outline/Overflow, More, Dots - Vertical">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical} />
+                  </div>
+                </div>
+              </div>
+              <div className="content-stretch flex flex-col gap-[var(---1,4px)] items-center relative shrink-0" data-node-id="6066:89814" data-name="Action Button/Desktop">
+                <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex gap-[9px] items-center justify-center overflow-clip px-[var(---1,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6066:89814;6012:268532" data-name="Icon Button">
+                  <div className="relative shrink-0 size-[32px]" data-node-id="I6066:89814;6012:268533" data-name="Icon">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
+                  </div>
+                  <div className="h-[48px] relative shrink-0 w-0" data-node-id="I6066:89814;6012:268536">
+                    <div className="absolute inset-[0_-0.5px]">
+                      <img alt="" className="block max-w-none size-full" src={imgVector1} />
+                    </div>
+                  </div>
+                  <div className="relative shrink-0 size-[24px]" data-node-id="I6066:89814;6012:268537" data-name="Outline/Overflow, More, Dots - Vertical">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgOutlineOverflowMoreDotsVertical1} />
+                  </div>
+                </div>
+              </div>
+              <div className="content-stretch flex flex-col gap-[var(---1,4px)] items-center relative shrink-0" data-node-id="6066:89815" data-name="Action Button/Desktop">
+                <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(---1,8px)] py-[var(---2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6066:89815;6012:268516" data-name="Icon Button">
+                  <div className="relative shrink-0 size-[32px]" data-node-id="I6066:89815;6012:268517" data-name="Icon">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon2} />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="absolute bg-[var(--surface-default,#191b23)] content-stretch flex flex-col items-start left-0 overflow-clip rounded-[8px] top-[56.41px]" data-node-id="6066:89816">
+              <div className="bg-[var(--surface-bright,#272a31)] border-[var(--border-bright,#272a31)] border-b border-solid content-stretch flex flex-col gap-[var(---2,16px)] items-start px-[8px] py-[var(---2,16px)] relative shrink-0 w-[344px]" data-node-id="6066:89817" data-name="List Item">
+                <div className="content-stretch flex gap-[var(---2,8px)] items-center px-[var(---2,8px)] relative shrink-0 w-full" data-node-id="I6066:89817;6012:272836" data-name="Content">
+                  <div className="content-stretch flex flex-[1_0_0] flex-col items-start min-w-px relative" data-node-id="I6066:89817;6012:272838" data-name="Text">
+                    <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[20px] min-w-full not-italic overflow-hidden relative shrink-0 text-[14px] text-[color:var(--on-surface-high,#eff0fa)] text-ellipsis tracking-[0.1px] w-[min-content] whitespace-nowrap" data-node-id="I6066:89817;6012:272839">
+                      Default - MacBook Pro Microphone (Built-in)
+                    </p>
+                  </div>
+                  <button className="block cursor-pointer relative shrink-0 size-[20px]" data-node-id="I6066:89817;6012:272844" data-name="Icon/Right">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIconRight} />
+                  </button>
+                </div>
+              </div>
+              <div className="border-[var(--border-bright,#272a31)] border-b border-solid content-stretch flex flex-col gap-[var(---2,16px)] items-start px-[8px] py-[var(---2,16px)] relative shrink-0 w-[344px]" data-node-id="6066:89818" data-name="List Item">
+                <div className="content-stretch flex gap-[var(---2,8px)] items-center px-[var(---2,8px)] relative shrink-0 w-full" data-node-id="I6066:89818;6012:272836" data-name="Content">
+                  <div className="content-stretch flex flex-[1_0_0] flex-col items-start min-w-px relative" data-node-id="I6066:89818;6012:272838" data-name="Text">
+                    <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-high,#eff0fa)] tracking-[0.1px] whitespace-nowrap" data-node-id="I6066:89818;6012:272839">
+                      MacBook Pro Microphone (Built-in)
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="content-stretch flex flex-col gap-[var(---2,16px)] items-start px-[8px] py-[var(---2,16px)] relative shrink-0 w-[344px]" data-node-id="6066:89819" data-name="List Item">
+                <div className="content-stretch flex gap-[var(---2,8px)] items-center px-[var(---2,8px)] relative shrink-0 w-full" data-node-id="I6066:89819;6012:272826" data-name="Content">
+                  <div className="content-stretch flex flex-[1_0_0] flex-col items-start min-w-px relative" data-node-id="I6066:89819;6012:272828" data-name="Text">
+                    <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[20px] not-italic relative shrink-0 text-[14px] text-[color:var(--on-surface-high,#eff0fa)] tracking-[0.1px] whitespace-nowrap" data-node-id="I6066:89819;6012:272829">
+                      Bose Microphone
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="content-stretch flex flex-col gap-[var(---1,4px)] items-center relative shrink-0" data-node-id="6066:89820" data-name="Action Button/Desktop">
+              <div className="border border-[var(--border-bright,#272a31)] border-solid content-stretch flex items-center justify-center overflow-clip px-[var(---1,8px)] py-[var(---2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="I6066:89820;6012:268516" data-name="Icon Button">
+                <div className="relative shrink-0 size-[32px]" data-node-id="I6066:89820;6012:268517" data-name="Icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon3} />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex gap-[var(--spacing-4,16px)] items-start relative shrink-0 w-full z-[1]" data-node-id="6066:89821" data-name="Container/Name Input">
+            <div className="content-stretch flex flex-[1_0_0] flex-col gap-[var(---2,8px)] items-start justify-center min-w-px relative" data-node-id="6066:89822" data-name="Input Field">
+              <div className="bg-[var(--surface-default,#191b23)] content-stretch flex gap-[var(--spacing-4,16px)] h-[48px] items-center px-[var(--spacing-4,16px)] py-[var(--spacing-3,12px)] relative rounded-[var(--radius-1,8px)] shrink-0 w-full" data-node-id="I6066:89822;6012:272927" data-name="Input Box">
+                <div className="content-stretch flex flex-[1_0_0] gap-[var(---1,4px)] items-center min-w-px relative" data-node-id="I6066:89822;6012:272927;6012:272922" data-name="Text">
+                  <p className="[word-break:break-word] font-['Inter'] font-normal leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--on-surface-high,#eff0fa)] tracking-[0.5px] whitespace-nowrap" data-node-id="I6066:89822;6012:272927;6012:272922;6012:272938">
+                    Karen A
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-[var(--primary-default,#2572ed)] content-stretch flex h-[48px] items-center justify-center px-[var(--spacing-4,16px)] py-[var(---2,8px)] relative rounded-[var(--radius-1,8px)] shrink-0" data-node-id="6066:89823" data-name="Button">
+              <div className="content-stretch flex gap-[var(---2,8px)] items-start px-[var(---2,8px)] relative shrink-0" data-node-id="I6066:89823;6012:268742" data-name="Text">
+                <p className="[word-break:break-word] font-['Inter'] font-semibold leading-[24px] not-italic relative shrink-0 text-[16px] text-[color:var(--on-primary-high,white)] text-center tracking-[0.5px] whitespace-nowrap" data-node-id="I6066:89823;6012:268743">
+                  Join Now
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

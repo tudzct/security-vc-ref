@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PreviewService, type MediaKind, type ParticipantRole, type PreviewOutcomes } from '../services/previewService';
+import { defaultDevices, prepareDeviceSelection } from '../services/deviceMedia';
+import type { DeviceSelection } from '../api/preferencesApi';
 
 const emptyOutcomes: PreviewOutcomes = {
   camera: { permission: 'UNKNOWN', available: false },
@@ -22,6 +24,7 @@ export function usePreviewMedia(role: ParticipantRole) {
   const [denied, setDenied] = useState(false);
   const [error, setError] = useState('');
   const [videoStream, setVideoStream] = useState<MediaStream | undefined>();
+  const [selection, setSelection] = useState<DeviceSelection>(defaultDevices);
   const active = useRef(false);
   const busy = useRef(false);
   const generation = useRef(0);
@@ -56,9 +59,16 @@ export function usePreviewMedia(role: ParticipantRole) {
       }
       for (const kind of kinds) {
         if (!active.current || ticket !== generation.current) break;
-        if (streams.current[kind]?.getTracks().some((track) => track.readyState === 'live')) continue;
+        if (streams.current[kind]?.getTracks().some((track) => track.readyState === 'live')) {
+          streams.current[kind]?.getTracks().forEach(track => { track.enabled = true; });
+          setRequested(previous => ({ ...previous, [kind]: true }));
+          if (kind === 'camera') setVideoStream(streams.current.camera);
+          continue;
+        }
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: kind === 'camera', audio: kind === 'microphone' });
+          const deviceId = kind === 'camera' ? selection.cameraDeviceId : selection.microphoneDeviceId;
+          const constraint = deviceId === null ? true : { deviceId: { exact: deviceId } };
+          const stream = await navigator.mediaDevices.getUserMedia({ video: kind === 'camera' ? constraint : false, audio: kind === 'microphone' ? constraint : false });
           if (!active.current || ticket !== generation.current) {
             stopStream(stream);
             break;
@@ -95,7 +105,7 @@ export function usePreviewMedia(role: ParticipantRole) {
       busy.current = false;
       if (active.current && ticket === generation.current) setPending(false);
     }
-  }, [role, stop]);
+  }, [role, stop, selection.cameraDeviceId, selection.microphoneDeviceId]);
 
   useEffect(() => {
     active.current = true;
@@ -123,6 +133,23 @@ export function usePreviewMedia(role: ParticipantRole) {
     else void acquire([kind]);
   };
 
-  const deviceIds = { microphoneDeviceId: streams.current.microphone?.getAudioTracks()[0]?.getSettings().deviceId ?? null, cameraDeviceId: streams.current.camera?.getVideoTracks()[0]?.getSettings().deviceId ?? null };
-  return { ...deviceIds, state, displayName, setDisplayName, pending, denied, error, videoStream, acquire, toggle, dismiss: () => setDenied(false) };
+  const prepareDevices = (next: DeviceSelection, signal: AbortSignal) => {
+    if (busy.current) return Promise.reject(new Error('Media request is pending'));
+    const previous = new MediaStream([...streams.current.camera?.getTracks() ?? [], ...streams.current.microphone?.getTracks() ?? []]);
+    return prepareDeviceSelection(next, { stream: previous, selection, enabled: { camera: requested.camera && role !== 'VIEWER', microphone: requested.microphone && role !== 'VIEWER' }, commit: (stream, selected) => {
+      const camera = stream.getVideoTracks(); const microphone = stream.getAudioTracks();
+      streams.current = { camera: new MediaStream(camera), microphone: new MediaStream(microphone) };
+      for (const [kind, selectedStream] of Object.entries(streams.current)) for (const track of selectedStream?.getTracks() ?? []) {
+        track.onended = () => {
+          if (!active.current || streams.current[kind === 'camera' ? 'camera' : 'microphone'] !== selectedStream) return;
+          stop(kind === 'camera' ? 'camera' : 'microphone');
+          setError('The selected media device is unavailable.');
+        };
+      }
+      setSelection({ ...selected }); setVideoStream(requested.camera ? streams.current.camera : undefined);
+      setOutcomes({ camera: { permission: 'GRANTED', available: true }, microphone: { permission: 'GRANTED', available: true } });
+      setError('');
+    } }, signal);
+  };
+  return { ...selection, selection, prepareDevices, state, displayName, setDisplayName, pending, denied, error, videoStream, acquire, toggle, dismiss: () => setDenied(false) };
 }
