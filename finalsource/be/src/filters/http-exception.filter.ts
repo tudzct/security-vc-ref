@@ -24,6 +24,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
           : path === '/api/v1/help/topics' ? 'help_topics'
             : path === '/api/v1/faqs' ? 'faqs'
               : path === '/api/v1/support/requests' ? 'support_requests'
+                : path.startsWith('/api/v1/blog/') ? 'blog_public_read'
               : null;
     if (routeFamily === null) return;
     const method = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) ? request.method : 'OTHER';

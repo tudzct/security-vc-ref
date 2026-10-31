@@ -17,6 +17,7 @@ import { OrderDetailsModule } from './modules/order-details/order-details.module
 import { OrderReviewsModule } from './modules/order-reviews/order-reviews.module';
 import { HelpModule } from './modules/help/help.module';
 import { SupportModule } from './modules/support/support.module';
+import { BlogModule } from './modules/blog/blog.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { SupportModule } from './modules/support/support.module';
     OrderReviewsModule,
     HelpModule,
     SupportModule,
+    BlogModule,
   ],
   controllers: [HealthController],
 })
