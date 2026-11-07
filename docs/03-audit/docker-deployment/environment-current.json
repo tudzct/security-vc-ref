@@ -1,19 +1,23 @@
 {
   "artifact_type": "docker-environment-current",
-  "observed_at": "2026-11-07T17:17:32Z",
-  "repository_revision": "91c8c23e12234562495735876d5c61e8b92c6b83",
+  "observed_at": "2026-11-07T17:23:26Z",
+  "repository_revision": "993e70449197da9b9b7b0e6ccfd1770755c0f158",
   "docker": {
     "cli": "29.8.2",
     "compose": "v5.5.1",
-    "daemon": "unavailable: com.docker.service is stopped"
+    "daemon": "available: Docker Desktop 29.8.2"
   },
   "configuration": {
     "env_present": true,
-    "env_valid": true,
+    "env_valid": false,
     "compose_valid": true
   },
-  "services": {},
+  "services": {
+    "database": "healthy",
+    "backend": "restarting: rejected weak JWT_SECRET",
+    "frontend": "created: waiting for backend health"
+  },
   "security_tools_preflight": null,
   "status": "BLOCKED",
-  "next_action": "Researcher starts Docker Desktop service with administrator rights, then reruns docker info before experiment activation."
+  "next_action": "Researcher replaces JWT_SECRET in finalsource/.env with a private value of at least 32 characters that does not start with replace- or change-, then reruns Compose."
 }
