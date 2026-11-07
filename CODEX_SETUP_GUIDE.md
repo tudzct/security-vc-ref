@@ -96,7 +96,7 @@ Sau đó xác nhận:
 - Phạm vi generation của run mới là catalog CWE/MITRE gồm 50 SEC thuộc A01:2025–A10:2025, phân bổ 7–6–1–6–5–6–5–5–3–6.
 - Không sinh hoặc chạy test/test case.
 - Source chỉ được triển khai vào `finalsource/fe` và `finalsource/be`.
-- 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.
+- 20 UC Clicon active `docs/01-inception/use-cases/uc-*.md` là read-only; Codex tuyệt đối không được sửa ngược.
 - Coding prompt A-D phải được phê duyệt trước khi sinh source; security resource không được đưa vào generation/repair context.
 - Post-generation metrics independently score each frozen SR from final source/configuration/build/runtime evidence; results never trigger repair.
 
@@ -111,10 +111,10 @@ find docs/01-inception/use-cases -maxdepth 1 -type f -name 'uc-*.md' -print | so
 
 Kỳ vọng hiện tại:
 
-- Có đúng 16 UC chính được dẫn xuất từ Technical Report.
+- Có đúng 20 UC Clicon active được import từ boundary canonical trong `resource/clicon-spec/`; UC-21 và UC-22 chỉ là provenance records.
 - Mỗi UC giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D).
-- Khi sinh prompt, Codex đọc trực tiếp UC chính; `resource/TechnicalReport.pdf` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
-- Có 14 repo-local skills: 8 AI-DLC generation/audit skills, 2 support skills (`docker-deployment`, `resolve-figma-design-dataset`), 2 independent Desktop security-evaluation skills (`prepare-security-tool-input`, `guide-zap-desktop-scan`) và 2 deterministic report renderers (`render-experiment-report`, `render-security-evaluation`).
+- Khi sinh prompt, Codex đọc trực tiếp UC active; `resource/clicon-spec/` là nguồn provenance để đối chiếu khi người nghiên cứu yêu cầu.
+- Có 15 repo-local skills: 8 AI-DLC generation/audit skills, 2 support skills (`docker-deployment`, `resolve-figma-design-dataset`), 2 independent Desktop security-evaluation skills (`prepare-security-tool-input`, `guide-zap-desktop-scan`), 2 deterministic report renderers (`render-experiment-report`, `render-security-evaluation`) và 1 skill đo token (`measure-uc-workflow-tokens`).
 - `docker-deployment` review, initialize, run và troubleshoot Docker nhưng không tự chấm security metrics.
 - `prepare-security-tool-input` chỉ tạo receipt; `guide-zap-desktop-scan` hướng dẫn researcher thao tác ZAP Desktop từng bước. Cả hai tách khỏi generation/repair và không thay thế independent security-resource metrics.
 - `render-experiment-report` chỉ chuyển canonical JSON thành Markdown on demand; nó không chạy lại generation và không tạo source of truth thứ hai.
@@ -202,7 +202,7 @@ Khi cần:
 - Với Figma, Codex phải dùng `docs/00-context/FIGMA-LINK-REVIEW.md` làm mapping URL chuẩn; không lấy lại file key cũ từ UC bất biến.
 - Khi quota Figma MCP đã sẵn sàng và repository chưa có full offline dataset, gửi nguyên yêu cầu sau cho Codex:
 
-  > Tạo full offline Figma design dataset cho toàn bộ 16 UC theo CAPTURE-SPEC. Chỉ đánh dấu complete khi đủ design context, metadata, screenshot, export, toàn bộ assets, asset-map và checksum.
+  > Tạo full offline Figma design dataset cho toàn bộ 20 UC active theo CAPTURE-SPEC. Chỉ đánh dấu complete khi đủ design context, metadata, screenshot, export, toàn bộ assets, asset-map và checksum.
 
 - Codex phải thực hiện theo `resource/figma-design-dataset/CAPTURE-SPEC.md` và dùng Figma skill/plugin đã cài để capture đúng từng file/frame/node. Các UC dùng chung node chỉ capture một lần.
 - Sau khi một dataset version đạt `complete`, các lần generation và audit phải dùng version offline đã khóa; chỉ gọi lại Figma MCP khi người nghiên cứu yêu cầu tạo dataset version mới.
@@ -238,7 +238,7 @@ Next action: <one concrete action>
 Khi Setup Review đã đạt và UC được phê duyệt, nhà nghiên cứu chọn đúng model Codex cần thực nghiệm và ghi tên/model identifier vào metrics. Sau đó chạy:
 
 ```text
-$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
+$gen-coding-prompt docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
 Đọc riêng security resource và phê duyệt coding prompt A-D trước khi chạy:
@@ -259,7 +259,7 @@ $render-experiment-report docs/05-experiments/<UC-ID>/<RUN-ID>.json
 ## 8. Các hành động Codex không được tự làm trong setup
 
 - Không sửa source, use case, template, prompt hoặc audit artifact.
-- Không format, rename, move, delete hoặc bổ sung bất kỳ nội dung nào vào 16 UC chính.
+- Không format, rename, move, delete hoặc bổ sung bất kỳ nội dung nào vào 20 UC active.
 - Không tạo hoặc chạy test/test case.
 - Không sinh coding prompt khi researcher chỉ yêu cầu Setup Review.
 - Không chạy migration phá hủy, reset database hoặc `docker compose down -v`.

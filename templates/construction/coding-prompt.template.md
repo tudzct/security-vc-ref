@@ -23,7 +23,7 @@ functional_tests_allowed: false
 
 ## Generation boundaries
 
-Use the approved TechnicalReport-derived use case, project rules, database schema, connected-source provenance and existing source conventions. Generate source code only under `finalsource/`. Do not create or run functional tests or test cases. Preserve approved behavior, HTTP status, business fields and safe messages, do not add unrelated behavior, and capture generation/repair telemetry plus the final source hash through the parent workflow.
+Use the approved immutable Clicon use case, project rules, database schema, connected-source provenance and existing source conventions. Generate source code only under `finalsource/`. Do not create or run functional tests or test cases. Preserve approved behavior, HTTP status, business fields and safe messages, do not add unrelated behavior, and capture generation/repair telemetry plus the final source hash through the parent workflow.
 
 ## Prompt A: Backend API
 

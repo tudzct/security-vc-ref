@@ -1,21 +1,39 @@
-### Security Requirement: [exact cwe_id] [exact cwe_name]
+### Security Requirement: [exact security_point_name from canonical JSON]
 
 **Requirement ID:** [mechanically derived from UC ID and SEC ID]
 
+**OWASP category:** [exact owasp value]
+
 **SEC ID:** [exact sec_id value]
-
-**OWASP category:** [exact owasp value] [exact owasp_category_name value]
-
-**CWE:** [exact cwe_id] [exact cwe_name] ([exact cwe_url])
 
 **Security point:** [exact security_point value]
 
-**Weakness to prevent (MITRE description):** [exact cwe_description value]
+**Vulnerability name:** [exact vulnerability_name value]
 
-**Static-review scope (study):** [exact static_review_scope value]
+**Applicability:** [exact applicability value]
 
-**Preferred mitigation ([exact preferred_mitigation.reference]):** [exact preferred_mitigation.text value]
+**Required condition:** [exact pass_condition value]
 
-**MITRE Potential Mitigations in implementable phases:** [every potential_mitigations entry whose prompt_e_included is true, rendered as its phases followed by its verbatim text]
+**Source mappings:** [exact source_mappings value]
 
-Do not paraphrase, translate or invent any field. Potential Mitigations rows whose prompt_e_included is false (for example Operation-only or Requirements-only phases) stay in the catalog and are not projected. Reproduce the catalog's MITRE copyright and license URL once at the end of the security-resource projection. RQ3: this projection is assessment input only and never enters the coding prompt.
+**Primary source URL:** [exact primary_source_url value]
+
+**ASVS category:** [exact asvs_category value]
+
+**ASVS requirement verbatim:** [exact asvs_requirement_verbatim value]
+
+**ASVS applicability:** [exact asvs_applicability value]
+
+**ASVS MUST DO:** [exact asvs_must_do value]
+
+**ASVS MUST NOT DO:** [exact asvs_must_not value]
+
+**ASVS acceptance criteria:** [exact asvs_acceptance_criteria value]
+
+**Suggested SAST evidence:** [exact suggested_sast_evidence value]
+
+**Suggested DAST evidence:** [exact suggested_dast_evidence value]
+
+**ASVS PDF location:** [exact asvs_pdf_location value]
+
+Do not paraphrase or invent any field. If a required field is empty or explicitly not specified/not populated, a separately labeled supplement may quote/extract only explicit information from that record's primary source URL and must include retrieval provenance.

@@ -1,19 +1,19 @@
 ---
 name: gen-coding-prompt
-description: Generate a functional coding prompt containing Prompts A-D directly from a use-case Markdown file while independently freezing the confirmed security resource for post-generation metrics. Use when the user provides or names a file such as uc-1-login.md; support researcher-selected and AI-suggested-then-researcher-confirmed scopes without adding security requirements or generating tests.
+description: Generate a functional coding prompt containing Prompts A-D directly from a Clicon use-case Markdown file while independently freezing the confirmed security resource for post-generation metrics. Use when the user provides or names a file such as uc-01-register-and-verify-email.md; support researcher-selected and AI-suggested-then-researcher-confirmed scopes without adding security requirements or generating tests.
 ---
 
 # Generate Coding Prompt From Use Case
 
 Accept a use-case path as the only required input, for example:
 
-`$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md`
+`$gen-coding-prompt docs/01-inception/use-cases/uc-01-register-and-verify-email.md`
 
 Do not ask the researcher to paste the use case or template when files are readable.
 
 ## Immutable source boundary
 
-- Treat `docs/01-inception/use-cases/uc-*.md` as read-only TechnicalReport-derived inputs.
+- Treat the 20 active `docs/01-inception/use-cases/uc-*.md` files as read-only Clicon inputs imported from `resource/clicon-spec/`.
 - Write derived values only under `docs/02-construction/`.
 - Apply the approved response normalization automatically while preserving UC status, business fields and safe messages.
 - Stop only for ambiguity that materially changes behavior, authorization, API, schema or data.

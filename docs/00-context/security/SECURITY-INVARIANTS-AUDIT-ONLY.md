@@ -12,7 +12,7 @@ RQ3 boundary: this file is **not** generation input. Coding-prompt composition, 
 - Store passwords only as adaptive hashes. JWT/config secrets come from validated environment variables; tokens never enter logs.
 - Use least-privilege CORS, production-safe config, dependency pinning and reviewed lockfile changes.
 - Render untrusted browser content as text; raw HTML requires sanitization and justification.
-- Define transactions and concurrency behavior for financial mutations.
+- Define transactions and concurrency behavior for order, checkout, cart, wishlist and other state-changing mutations where consistency matters.
 
 ## Former agent-contract security rules
 

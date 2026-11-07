@@ -14,7 +14,7 @@ Không gửi token, credential, storage value hoặc sensitive response. Khi l�
    - Mong đợi: UI có Logout; protected `/api/v1` trả `200`; chỉ xác nhận Authorization header hiện diện, không xem/gửi value.
 4. Tạo context `fe-authenticated`, include `http://localhost:8080.*`.
    - Mong đợi: authenticated FE traffic thuộc context.
-5. Đi qua Accounts, Transactions, Expenses, Bills, Goals.
+5. Đi qua các trang Clicon authenticated thuộc phạm vi active run, ví dụ Profile, Addresses, Wishlist, Checkout, Order History hoặc Order Details.
    - Mong đợi: operation browser hợp lệ trả `200/304`; reverse-proxied API không được tính lại là BE coverage.
 6. Không tuyên bố authenticated AJAX Spider: browser mới không kế thừa storage và context không có ZAP user.
    - Mong đợi: limitation được ghi thay vì copy JWT.

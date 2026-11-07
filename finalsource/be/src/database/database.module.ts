@@ -16,7 +16,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         autoLoadEntities: true,
         synchronize: false,
         logging: false,
-        timezone: 'Z',
       }),
     }),
   ],

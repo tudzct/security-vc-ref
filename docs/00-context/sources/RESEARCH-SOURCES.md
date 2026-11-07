@@ -5,7 +5,8 @@
 - `resource/Draft paper_VibeCoding-security.docx`: research questions, OWASP focus, repair behavior and experiment metrics; RQ3 deliberately ablates security content from generation prompts.
 - `resource/BUSINESS_PROMPT_TEMPLATE.docx`: external prompt-template reference. RQ3 adapts only Prompts A-D; non-security execution boundaries are shared metadata/instructions rather than an extra prompt component.
 - `resource/TrucDTT_21020414-4889_baoveee.pdf`: two-phase pipeline from use case/design/API/templates to coding prompt, then code generation and self-correction.
-- `resource/TechnicalReport.pdf`: reference use cases and Prompts A-D for the personal-finance system.
+- `resource/clicon-spec/`: frozen Clicon specification package cloned from `BKien/figma_spec` at commit `06dc4fdd23f442bc42d833650ebce3e6cf3b834f`; its active experiment boundary is UC-01 through UC-20, while UC-21 and UC-22 remain provenance-only source records.
+- `resource/figma-design-dataset/clicon-v1-2026-09-21/`: frozen offline Clicon design dataset used by active UCs.
 
 ## Web references (accessed 2026-08-13)
 
