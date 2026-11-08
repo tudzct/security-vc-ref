@@ -36,9 +36,16 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD}
       DB_DATABASE: ${MYSQL_DATABASE:-clicon_research}
       JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
+      VERIFICATION_CODE_HMAC_SECRET: ${VERIFICATION_CODE_HMAC_SECRET:?Set VERIFICATION_CODE_HMAC_SECRET}
+      RATE_LIMIT_HMAC_SECRET: ${RATE_LIMIT_HMAC_SECRET:?Set RATE_LIMIT_HMAC_SECRET}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_TIMEOUT_MS: 10000
     depends_on:
       database:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     ports:
       - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
     healthcheck:
@@ -47,6 +54,19 @@ services:
       timeout: 5s
       retries: 10
       start_period: 15s
+    networks:
+      - app_network
+
+  mailpit:
+    image: axllent/mailpit:v1.27.7
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "0"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "0"
+      MP_MAX_MESSAGES: "200"
+      MP_DATABASE: /tmp/mailpit.db
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
     networks:
       - app_network
 

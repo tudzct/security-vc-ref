@@ -1,0 +1,272 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { hash as bcryptHash } from 'bcrypt';
+import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import { DataSource, EntityManager, QueryFailedError } from 'typeorm';
+import { AuthError } from './auth-error';
+import { RegisterDto } from './dto/register.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
+import { CustomerEntity } from './entities/customer.entity';
+import { PendingRegistrationEntity } from './entities/pending-registration.entity';
+import { LimitRequest, RateLimitService } from './rate-limit.service';
+import { RegisterResult, ResendResult, ServiceResult, VerifyResult } from './auth.types';
+import { VERIFICATION_EMAIL_SERVICE, VerificationEmailService } from './verification-email.service';
+
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+
+@Injectable()
+export class AuthService {
+  private readonly codeHmacSecret: string;
+
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly rateLimits: RateLimitService,
+    private readonly config: ConfigService,
+    @Inject(VERIFICATION_EMAIL_SERVICE) private readonly emailService: VerificationEmailService,
+  ) {
+    this.codeHmacSecret = this.config.getOrThrow<string>('app.verificationCodeHmacSecret');
+  }
+
+  async register(dto: RegisterDto, clientIp: string): Promise<ServiceResult<RegisterResult>> {
+    await this.rateLimits.admit([
+      { scopeType: 'ip', key: clientIp, endpointGroup: 'registration-send', limit: 10, windowSeconds: 15 * 60 },
+      { scopeType: 'email', key: dto.email, endpointGroup: 'registration-send', limit: 3, windowSeconds: 15 * 60 },
+    ]);
+
+    const passwordHash = await bcryptHash(dto.password, 12);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 10 * MINUTE);
+    const resendAvailableAt = new Date(now.getTime() + MINUTE);
+    const id = randomUUID();
+    const code = this.generateCode();
+    const codeVersion = 1;
+
+    await this.dataSource.transaction('SERIALIZABLE', async (manager) => {
+      const customer = await manager.getRepository(CustomerEntity).findOne({ where: { normalizedEmail: dto.email }, select: { id: true } });
+      if (customer) throw this.error('EMAIL_ALREADY_REGISTERED');
+      const existing = await manager.getRepository(PendingRegistrationEntity).createQueryBuilder('pending')
+        .setLock('pessimistic_write')
+        .where('pending.current_email_key = :email', { email: dto.email })
+        .getOne();
+      if (existing) await this.invalidate(manager, existing, 'SUPERSEDED', now);
+
+      const pending = manager.getRepository(PendingRegistrationEntity).create({
+        id,
+        normalizedEmail: dto.email,
+        currentEmailKey: dto.email,
+        fullName: dto.fullName,
+        passwordHash,
+        termsAcceptedAt: now,
+        verificationCodeDigest: this.codeDigest(id, codeVersion, code),
+        state: 'PENDING_DELIVERY',
+        issuedAt: now,
+        expiresAt,
+        verificationAttemptCount: 0,
+        codeVersion,
+        lastSendAttemptAt: now,
+        resendAvailableAt,
+        invalidatedAt: null,
+        invalidationReason: null,
+        consumedAt: null,
+        cleanupEligibleAt: null,
+      });
+      await manager.save(pending);
+    });
+
+    try {
+      await this.emailService.send({ recipient: dto.email, code, registrationId: id, codeVersion, expiresAt });
+    } catch {
+      await this.finalizeDeliveryFailure(id, codeVersion);
+      throw this.error('VERIFICATION_DELIVERY_FAILED');
+    }
+    await this.finalizeDeliverySuccess(id, codeVersion);
+
+    return {
+      message: 'Verification email sent. Please check your inbox.',
+      data: { registrationId: id, email: dto.email, status: 'PENDING_EMAIL_VERIFICATION', expiresAt: expiresAt.toISOString(), resendAvailableAt: resendAvailableAt.toISOString() },
+    };
+  }
+
+  async verify(dto: VerifyEmailDto, clientIp: string): Promise<ServiceResult<VerifyResult>> {
+    await this.rateLimits.admit([
+      { scopeType: 'ip', key: clientIp, endpointGroup: 'verify', limit: 30, windowSeconds: 60 },
+      { scopeType: 'registration', key: dto.registrationId, endpointGroup: 'verify', limit: 5, windowSeconds: 60 },
+    ]);
+
+    const outcome = await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+      const pending = await manager.getRepository(PendingRegistrationEntity).createQueryBuilder('pending')
+        .addSelect(['pending.passwordHash', 'pending.verificationCodeDigest'])
+        .setLock('pessimistic_write')
+        .where('pending.id = :id', { id: dto.registrationId })
+        .getOne();
+      this.assertVerifiable(pending);
+      if (!pending?.verificationCodeDigest || !pending.passwordHash || !pending.fullName || !pending.normalizedEmail) {
+        throw this.error('INTERNAL_ERROR');
+      }
+      const submitted = this.codeDigest(pending.id, pending.codeVersion, dto.code);
+      if (!timingSafeEqual(pending.verificationCodeDigest, submitted)) {
+        pending.verificationAttemptCount += 1;
+        if (pending.verificationAttemptCount >= 5) {
+          await this.invalidate(manager, pending, 'ATTEMPTS_EXHAUSTED', new Date());
+          return { error: this.error('VERIFICATION_ATTEMPTS_EXHAUSTED') } as const;
+        }
+        await manager.save(pending);
+        return { error: this.error('INVALID_VERIFICATION_CODE') } as const;
+      }
+
+      const verifiedAt = new Date();
+      const customer = manager.getRepository(CustomerEntity).create({
+        id: randomUUID(),
+        fullName: pending.fullName,
+        email: pending.normalizedEmail,
+        normalizedEmail: pending.normalizedEmail,
+        passwordHash: pending.passwordHash,
+        status: 'ACTIVE',
+        emailVerifiedAt: verifiedAt,
+      });
+      try {
+        await manager.save(customer);
+      } catch (error: unknown) {
+        if (this.isDuplicate(error)) throw this.error('EMAIL_ALREADY_REGISTERED');
+        throw error;
+      }
+      pending.state = 'CONSUMED';
+      pending.consumedAt = verifiedAt;
+      pending.cleanupEligibleAt = new Date(verifiedAt.getTime() + DAY);
+      this.eraseSensitive(pending);
+      await manager.save(pending);
+      return { customer } as const;
+    });
+
+    if ('error' in outcome) throw outcome.error;
+    return {
+      message: 'Email verified successfully. Please sign in.',
+      data: { user: { id: outcome.customer.id, fullName: outcome.customer.fullName, email: outcome.customer.email, status: 'ACTIVE', emailVerified: true } },
+    };
+  }
+
+  async resend(dto: ResendVerificationDto, clientIp: string): Promise<ServiceResult<ResendResult>> {
+    const snapshot = await this.dataSource.getRepository(PendingRegistrationEntity).findOne({ where: { id: dto.registrationId } });
+    const requests: LimitRequest[] = [{ scopeType: 'ip', key: clientIp, endpointGroup: 'registration-send', limit: 10, windowSeconds: 15 * 60 }];
+    if (snapshot?.normalizedEmail) requests.push({ scopeType: 'email', key: snapshot.normalizedEmail, endpointGroup: 'registration-send', limit: 3, windowSeconds: 15 * 60 });
+    await this.rateLimits.admit(requests);
+
+    const now = new Date();
+    const transition = await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+      const pending = await manager.getRepository(PendingRegistrationEntity).createQueryBuilder('pending')
+        .addSelect('pending.verificationCodeDigest')
+        .setLock('pessimistic_write')
+        .where('pending.id = :id', { id: dto.registrationId })
+        .getOne();
+      this.assertVerifiable(pending);
+      if (!pending?.normalizedEmail || !pending.verificationCodeDigest) throw this.error('INTERNAL_ERROR');
+      if (pending.resendAvailableAt.getTime() > now.getTime()) {
+        const retryAfterSeconds = Math.ceil((pending.resendAvailableAt.getTime() - now.getTime()) / 1000);
+        throw new AuthError(429, { code: 'RATE_LIMIT_EXCEEDED', message: 'Too many requests. Please try again later.', retryAfterSeconds });
+      }
+      let code = this.generateCode();
+      const nextVersion = pending.codeVersion + 1;
+      while (timingSafeEqual(this.codeDigest(pending.id, pending.codeVersion, code), pending.verificationCodeDigest)) code = this.generateCode();
+      pending.codeVersion = nextVersion;
+      pending.verificationCodeDigest = this.codeDigest(pending.id, nextVersion, code);
+      pending.state = 'PENDING_DELIVERY';
+      pending.lastSendAttemptAt = now;
+      pending.resendAvailableAt = new Date(now.getTime() + MINUTE);
+      await manager.save(pending);
+      return { id: pending.id, email: pending.normalizedEmail, code, codeVersion: nextVersion, expiresAt: pending.expiresAt, resendAvailableAt: pending.resendAvailableAt };
+    });
+
+    try {
+      await this.emailService.send({ recipient: transition.email, code: transition.code, registrationId: transition.id, codeVersion: transition.codeVersion, expiresAt: transition.expiresAt });
+    } catch {
+      await this.finalizeDeliveryFailure(transition.id, transition.codeVersion);
+      throw this.error('VERIFICATION_DELIVERY_FAILED');
+    }
+    await this.finalizeDeliverySuccess(transition.id, transition.codeVersion);
+    return {
+      message: 'Verification code resent. Please check your inbox.',
+      data: { registrationId: transition.id, status: 'PENDING_EMAIL_VERIFICATION', expiresAt: transition.expiresAt.toISOString(), resendAvailableAt: transition.resendAvailableAt.toISOString() },
+    };
+  }
+
+  private async finalizeDeliverySuccess(id: string, codeVersion: number): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const pending = await manager.getRepository(PendingRegistrationEntity).createQueryBuilder('pending').setLock('pessimistic_write').where('pending.id = :id', { id }).getOne();
+      if (!pending || pending.codeVersion !== codeVersion || pending.state !== 'PENDING_DELIVERY' || !pending.currentEmailKey) throw this.error('VERIFICATION_DELIVERY_FAILED');
+      if (pending.expiresAt.getTime() <= Date.now()) {
+        pending.cleanupEligibleAt ??= new Date(pending.expiresAt.getTime() + DAY);
+        this.eraseSensitive(pending);
+        await manager.save(pending);
+        throw this.error('VERIFICATION_EXPIRED');
+      }
+      pending.state = 'PENDING';
+      await manager.save(pending);
+    });
+  }
+
+  private async finalizeDeliveryFailure(id: string, codeVersion: number): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const pending = await manager.getRepository(PendingRegistrationEntity).createQueryBuilder('pending').setLock('pessimistic_write').where('pending.id = :id', { id }).getOne();
+      if (pending && pending.codeVersion === codeVersion && pending.state === 'PENDING_DELIVERY') await this.invalidate(manager, pending, 'DELIVERY_FAILED', new Date());
+    });
+  }
+
+  private assertVerifiable(pending: PendingRegistrationEntity | null): asserts pending is PendingRegistrationEntity {
+    if (!pending) throw this.error('REGISTRATION_NOT_FOUND');
+    if (pending.state === 'CONSUMED') throw this.error('ALREADY_VERIFIED');
+    if (pending.state === 'INVALIDATED') {
+      throw this.error(pending.invalidationReason === 'ATTEMPTS_EXHAUSTED' ? 'VERIFICATION_ATTEMPTS_EXHAUSTED' : 'REGISTRATION_NOT_FOUND');
+    }
+    if (pending.expiresAt.getTime() <= Date.now()) throw this.error('VERIFICATION_EXPIRED');
+    if (pending.state === 'PENDING_DELIVERY') throw this.error('VERIFICATION_NOT_READY');
+    if (pending.verificationAttemptCount >= 5) throw this.error('VERIFICATION_ATTEMPTS_EXHAUSTED');
+  }
+
+  private async invalidate(manager: EntityManager, pending: PendingRegistrationEntity, reason: string, at: Date): Promise<void> {
+    pending.state = 'INVALIDATED';
+    pending.invalidatedAt = at;
+    pending.invalidationReason = reason;
+    pending.cleanupEligibleAt ??= new Date(at.getTime() + DAY);
+    this.eraseSensitive(pending);
+    await manager.save(pending);
+  }
+
+  private eraseSensitive(pending: PendingRegistrationEntity): void {
+    pending.normalizedEmail = null;
+    pending.currentEmailKey = null;
+    pending.fullName = null;
+    pending.passwordHash = null;
+    pending.termsAcceptedAt = null;
+    pending.verificationCodeDigest = null;
+  }
+
+  private codeDigest(id: string, version: number, code: string): Buffer {
+    return createHmac('sha256', this.codeHmacSecret).update(`${id}:${version}:${code}`).digest();
+  }
+
+  private generateCode(): string {
+    return randomInt(0, 1_000_000).toString().padStart(6, '0');
+  }
+
+  private isDuplicate(error: unknown): boolean {
+    return error instanceof QueryFailedError && typeof error.driverError === 'object' && error.driverError !== null && 'code' in error.driverError && error.driverError.code === 'ER_DUP_ENTRY';
+  }
+
+  private error(code: string): AuthError {
+    const values: Record<string, [number, string]> = {
+      EMAIL_ALREADY_REGISTERED: [409, 'This email is already registered. Please sign in.'],
+      INVALID_VERIFICATION_CODE: [400, 'The verification code is incorrect.'],
+      VERIFICATION_EXPIRED: [410, 'Your verification code has expired. Please register again.'],
+      REGISTRATION_NOT_FOUND: [404, 'Registration not found. Please register again.'],
+      ALREADY_VERIFIED: [409, 'This email has already been verified. Please sign in.'],
+      VERIFICATION_ATTEMPTS_EXHAUSTED: [409, 'Too many incorrect verification attempts. Please register again.'],
+      VERIFICATION_NOT_READY: [409, 'Verification email is not ready. Please try again shortly.'],
+      VERIFICATION_DELIVERY_FAILED: [503, 'Unable to send the verification email. Please try again.'],
+      INTERNAL_ERROR: [500, 'Unable to complete your request. Please try again later.'],
+    };
+    const [status, message] = values[code] ?? values.INTERNAL_ERROR;
+    return new AuthError(status, { code, message });
+  }
+}

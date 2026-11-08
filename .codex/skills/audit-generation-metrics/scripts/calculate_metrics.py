@@ -564,10 +564,52 @@ def main(path_string, mode="preview"):
                 repair_wall_clock.get("ended_at"), repair_wall_clock.get("ended_epoch_ms"),
                 required_text(repair.get("source_revision_after"), f"repairs[{index}].source_revision_after")
             )
-        duration = round((repair_end_ms - repair_start_ms) / 1000, 3)
+        raw_duration = round((repair_end_ms - repair_start_ms) / 1000, 3)
+        exclusions = repair.get("excluded_wait_intervals", [])
+        if not isinstance(exclusions, list):
+            raise ValueError(f"repairs[{index}].excluded_wait_intervals must be an array")
+        excluded_seconds = 0.0
+        previous_exclusion_end_ms = repair_start_ms
+        for exclusion_index, exclusion in enumerate(exclusions):
+            exclusion_field = f"repairs[{index}].excluded_wait_intervals[{exclusion_index}]"
+            if not isinstance(exclusion, dict):
+                raise ValueError(f"{exclusion_field} must be an object")
+            exclusion_start_ms = timestamp_pair(
+                exclusion.get("started_at"), exclusion.get("started_epoch_ms"), f"{exclusion_field}.start"
+            )
+            exclusion_end_ms = timestamp_pair(
+                exclusion.get("ended_at"), exclusion.get("ended_epoch_ms"), f"{exclusion_field}.end"
+            )
+            if exclusion_start_ms < repair_start_ms or exclusion_end_ms > repair_end_ms:
+                raise ValueError(f"{exclusion_field} must be contained within the repair interval")
+            if exclusion_end_ms <= exclusion_start_ms:
+                raise ValueError(f"{exclusion_field} end must follow start")
+            if exclusion_start_ms < previous_exclusion_end_ms:
+                raise ValueError(f"{exclusion_field} overlaps or is out of order")
+            reason = required_text(exclusion.get("reason"), f"{exclusion_field}.reason")
+            if reason not in {"researcher_waiting", "tool_or_service_unavailable"}:
+                raise ValueError(f"{exclusion_field}.reason is invalid")
+            required_text(exclusion.get("evidence"), f"{exclusion_field}.evidence")
+            exclusion_duration = round((exclusion_end_ms - exclusion_start_ms) / 1000, 3)
+            supplied_exclusion_duration = number(
+                exclusion.get("duration_seconds"), f"{exclusion_field}.duration_seconds"
+            )
+            if supplied_exclusion_duration is not None and abs(supplied_exclusion_duration - exclusion_duration) > 0.001:
+                raise ValueError(f"{exclusion_field}.duration_seconds must equal its timestamp delta")
+            exclusion["duration_seconds"] = exclusion_duration
+            excluded_seconds = round(excluded_seconds + exclusion_duration, 3)
+            previous_exclusion_end_ms = exclusion_end_ms
+        duration = round(raw_duration - excluded_seconds, 3)
+        if duration < 0:
+            raise ValueError(f"repairs[{index}] excluded wait exceeds raw duration")
+        supplied_raw_duration = number(repair.get("raw_duration_seconds"), f"repairs[{index}].raw_duration_seconds")
+        if supplied_raw_duration is not None and abs(supplied_raw_duration - raw_duration) > 0.001:
+            raise ValueError(f"repairs[{index}].raw_duration_seconds must equal the system timestamp delta")
+        repair["raw_duration_seconds"] = raw_duration
+        repair["excluded_wait_seconds"] = excluded_seconds
         supplied_duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
         if supplied_duration is not None and abs(supplied_duration - duration) > 0.001:
-            raise ValueError(f"repairs[{index}].duration_seconds must equal the system timestamp delta")
+            raise ValueError(f"repairs[{index}].duration_seconds must equal raw duration minus validated wait exclusions")
         repair["duration_seconds"] = duration
         repair_durations.append(duration)
         repair_model = repair.get("model")

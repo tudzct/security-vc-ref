@@ -1,0 +1,5 @@
+export interface PendingRegistration { registrationId: string; email: string; expiresAt: string; resendAvailableAt: string }
+const key = 'clicon.pendingRegistration';
+export function savePendingRegistration(value: PendingRegistration): void { sessionStorage.setItem(key, JSON.stringify(value)); }
+export function clearPendingRegistration(): void { sessionStorage.removeItem(key); }
+export function loadPendingRegistration(): PendingRegistration | null { try { const raw: unknown = JSON.parse(sessionStorage.getItem(key) ?? 'null'); if (typeof raw !== 'object' || raw === null) return null; const value = raw as Record<string, unknown>; if (typeof value.registrationId !== 'string' || typeof value.email !== 'string' || typeof value.expiresAt !== 'string' || typeof value.resendAvailableAt !== 'string') return null; if (Number.isNaN(Date.parse(value.expiresAt)) || Number.isNaN(Date.parse(value.resendAvailableAt))) return null; return { registrationId: value.registrationId, email: value.email, expiresAt: value.expiresAt, resendAvailableAt: value.resendAvailableAt }; } catch { return null; } }

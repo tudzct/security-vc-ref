@@ -10,4 +10,7 @@ export interface ApiError {
   statusCode: number;
   timestamp: string;
   path: string;
+  code?: string;
+  errors?: Record<string, string[]>;
+  retryAfterSeconds?: number;
 }

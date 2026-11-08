@@ -172,6 +172,14 @@ def analyze_session(session_path: Path) -> dict:
             turns.append(current)
         current = None
 
+    def append_user_message(message: str) -> None:
+        if current is None or not message.strip():
+            return
+        cleaned = message.strip()
+        existing = current.get("message", "")
+        current["message"] = f"{existing}\n\n{cleaned}" if existing else cleaned
+        current["user_message_seen"] = True
+
     for raw_line in raw_file.splitlines():
         if not raw_line.strip():
             continue
@@ -222,8 +230,7 @@ def analyze_session(session_path: Path) -> dict:
             ):
                 finish_current(timestamp)
                 current = create_turn(payload.get("turn_id") or "", timestamp)
-            current["message"] = message.strip()
-            current["user_message_seen"] = True
+            append_user_message(message)
             continue
 
         if top_type == "response_item":
@@ -232,10 +239,8 @@ def analyze_session(session_path: Path) -> dict:
                 message is not None
                 and current is not None
                 and current.get("turn_context_seen")
-                and not current.get("user_message_seen")
             ):
-                current["message"] = message
-                current["user_message_seen"] = True
+                append_user_message(message)
                 metadata = payload.get("internal_chat_message_metadata_passthrough") or {}
                 if not current.get("turn_id"):
                     current["turn_id"] = metadata.get("turn_id") or ""

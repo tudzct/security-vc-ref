@@ -1,0 +1,174 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-001",
+  "created_at": "2026-11-08T01:04:22.815+07:00",
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-11-08T01:09:15.711+07:00",
+    "source": "Researcher message: phê duyệt"
+  },
+  "evidence_and_scope": {
+    "source_use_case": "docs/01-inception/use-cases/uc-01-register-and-verify-email.md",
+    "api_operations": [
+      "POST /api/v1/auth/register",
+      "POST /api/v1/auth/verify-email",
+      "POST /api/v1/auth/resend-verification"
+    ],
+    "existing_source_inspected": [
+      "finalsource/be/src/app.module.ts",
+      "finalsource/be/src/database/database.module.ts",
+      "finalsource/be/src/config/database.config.ts",
+      "finalsource/be/src/main.ts",
+      "finalsource/be/src/interceptors/response.interceptor.ts",
+      "finalsource/be/src/filters/http-exception.filter.ts",
+      "finalsource/be/package.json",
+      "finalsource/compose.yaml"
+    ],
+    "existing_schema_observation": "The current backend baseline contains no entities or migrations. TypeORM autoLoadEntities is enabled and synchronize is false.",
+    "new_structures": [
+      "customers",
+      "pending_registrations",
+      "rate_limit_scopes",
+      "rate_limit_events"
+    ],
+    "out_of_scope": [
+      "Login sessions and access tokens",
+      "Google or Apple OAuth persistence",
+      "Unrelated customer profile, address, cart, order, wishlist, history, support, rating, or blog schema"
+    ]
+  },
+  "entities": [
+    {
+      "typescript_entity": "CustomerEntity",
+      "table": "customers",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "char(36)", "nullable": false, "default": null, "constraint_or_index": "pk_customers; application-generated UUID", "rationale": "Stable customer identifier returned by verification." },
+        { "property": "fullName", "column": "full_name", "mysql_type": "varchar(100)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "UC trims and validates 2-100 characters." },
+        { "property": "email", "column": "email", "mysql_type": "varchar(254)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Normalized email is the customer-facing identity value for this UC." },
+        { "property": "normalizedEmail", "column": "normalized_email", "mysql_type": "varchar(254)", "nullable": false, "default": null, "constraint_or_index": "uq_customers_normalized_email", "rationale": "Prevents duplicate active accounts for a normalized email." },
+        { "property": "passwordHash", "column": "password_hash", "mysql_type": "varchar(60)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "bcrypt cost-12 encoded hash length." },
+        { "property": "status", "column": "status", "mysql_type": "varchar(16)", "nullable": false, "default": "ACTIVE", "constraint_or_index": "chk_customers_status", "rationale": "UC creates an ACTIVE customer only after verification." },
+        { "property": "emailVerifiedAt", "column": "email_verified_at", "mysql_type": "datetime(3)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Required verification timestamp." },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "datetime(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Lifecycle timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "datetime(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Lifecycle timestamp." }
+      ]
+    },
+    {
+      "typescript_entity": "PendingRegistrationEntity",
+      "table": "pending_registrations",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "char(36)", "nullable": false, "default": null, "constraint_or_index": "pk_pending_registrations; application-generated UUID", "rationale": "Browser-visible pending registration identifier." },
+        { "property": "normalizedEmail", "column": "normalized_email", "mysql_type": "varchar(254)", "nullable": true, "default": null, "constraint_or_index": "idx_pending_registrations_normalized_email", "rationale": "Registration identity; nullable so terminal-state erasure can remove it." },
+        { "property": "currentEmailKey", "column": "current_email_key", "mysql_type": "varchar(254)", "nullable": true, "default": null, "constraint_or_index": "uq_pending_registrations_current_email_key", "rationale": "MySQL-compatible nullable unique marker enforcing at most one current registration per normalized email; cleared on terminal transition." },
+        { "property": "fullName", "column": "full_name", "mysql_type": "varchar(100)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Held until successful creation, then erased from pending storage." },
+        { "property": "passwordHash", "column": "password_hash", "mysql_type": "varchar(60)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Held until verification, then erased on consumption/invalidation/expiry." },
+        { "property": "termsAcceptedAt", "column": "terms_accepted_at", "mysql_type": "datetime(3)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Records accepted terms for the pending operation and is erased at terminal transition." },
+        { "property": "verificationCodeDigest", "column": "verification_code_digest", "mysql_type": "binary(32)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "HMAC-SHA-256 digest; no plaintext code persistence." },
+        { "property": "state", "column": "state", "mysql_type": "varchar(24)", "nullable": false, "default": "PENDING_DELIVERY", "constraint_or_index": "chk_pending_registrations_state; idx_pending_registrations_state_expires_at", "rationale": "UC lifecycle states PENDING_DELIVERY, PENDING, CONSUMED, INVALIDATED." },
+        { "property": "issuedAt", "column": "issued_at", "mysql_type": "datetime(3)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Original issuance timestamp retained across resend." },
+        { "property": "expiresAt", "column": "expires_at", "mysql_type": "datetime(3)", "nullable": false, "default": null, "constraint_or_index": "idx_pending_registrations_state_expires_at", "rationale": "Original ten-minute expiry retained across resend." },
+        { "property": "verificationAttemptCount", "column": "verification_attempt_count", "mysql_type": "tinyint unsigned", "nullable": false, "default": 0, "constraint_or_index": "chk_pending_registrations_attempt_count", "rationale": "Cumulative mismatch budget constrained to 0-5." },
+        { "property": "codeVersion", "column": "code_version", "mysql_type": "int unsigned", "nullable": false, "default": 1, "constraint_or_index": null, "rationale": "Guards resend/finalization races and binds the code digest." },
+        { "property": "lastSendAttemptAt", "column": "last_send_attempt_at", "mysql_type": "datetime(3)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Initial send and every admitted resend update this timestamp." },
+        { "property": "resendAvailableAt", "column": "resend_available_at", "mysql_type": "datetime(3)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Server-enforced 60-second cooldown boundary." },
+        { "property": "invalidatedAt", "column": "invalidated_at", "mysql_type": "datetime(3)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Terminal invalidation timestamp." },
+        { "property": "invalidationReason", "column": "invalidation_reason", "mysql_type": "varchar(32)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Distinguishes ATTEMPTS_EXHAUSTED and other invalidation outcomes required by response mapping." },
+        { "property": "consumedAt", "column": "consumed_at", "mysql_type": "datetime(3)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Successful verification terminal timestamp." },
+        { "property": "cleanupEligibleAt", "column": "cleanup_eligible_at", "mysql_type": "datetime(3)", "nullable": true, "default": null, "constraint_or_index": "idx_pending_registrations_cleanup_eligible_at", "rationale": "Drives bounded hourly/startup deletion after the fixed retention window." },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "datetime(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Lifecycle timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "datetime(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Lifecycle timestamp." }
+      ]
+    },
+    {
+      "typescript_entity": "RateLimitScopeEntity",
+      "table": "rate_limit_scopes",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "bigint unsigned", "nullable": false, "default": "AUTO_INCREMENT", "constraint_or_index": "pk_rate_limit_scopes", "rationale": "Compact lock target for atomic multi-scope admission." },
+        { "property": "scopeType", "column": "scope_type", "mysql_type": "varchar(24)", "nullable": false, "default": null, "constraint_or_index": "uq_rate_limit_scopes_type_key_group", "rationale": "IP, normalized-email, or registration-ID scope." },
+        { "property": "scopeKeyDigest", "column": "scope_key_digest", "mysql_type": "binary(32)", "nullable": false, "default": null, "constraint_or_index": "uq_rate_limit_scopes_type_key_group", "rationale": "HMAC-SHA-256 identifier avoids raw IP/email persistence." },
+        { "property": "endpointGroup", "column": "endpoint_group", "mysql_type": "varchar(24)", "nullable": false, "default": null, "constraint_or_index": "uq_rate_limit_scopes_type_key_group", "rationale": "Separates verify budget from shared register/resend budget." },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "datetime(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Lifecycle timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "datetime(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Lifecycle timestamp and cleanup signal." }
+      ]
+    },
+    {
+      "typescript_entity": "RateLimitEventEntity",
+      "table": "rate_limit_events",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "bigint unsigned", "nullable": false, "default": "AUTO_INCREMENT", "constraint_or_index": "pk_rate_limit_events", "rationale": "Ordered sliding-window event identifier." },
+        { "property": "scopeId", "column": "rate_limit_scope_id", "mysql_type": "bigint unsigned", "nullable": false, "default": null, "constraint_or_index": "fk_rate_limit_events_rate_limit_scopes; idx_rate_limit_events_scope_occurred_at", "rationale": "Associates an admitted request with its atomic scope lock." },
+        { "property": "occurredAt", "column": "occurred_at", "mysql_type": "datetime(3)", "nullable": false, "default": null, "constraint_or_index": "idx_rate_limit_events_scope_occurred_at", "rationale": "Sliding-window admission timestamp." },
+        { "property": "expiresAt", "column": "expires_at", "mysql_type": "datetime(3)", "nullable": false, "default": null, "constraint_or_index": "idx_rate_limit_events_expires_at", "rationale": "Bounded cleanup time at the end of the applicable window." }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "child": "rate_limit_events.rate_limit_scope_id",
+      "parent": "rate_limit_scopes.id",
+      "cardinality": "many-to-one",
+      "on_delete": "CASCADE",
+      "orm_cascade": false,
+      "rationale": "Deleting an expired scope removes only its short-lived limiter events. Business entities are unrelated."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "register_201": ["pending_registrations.id", "pending_registrations.normalized_email", "pending_registrations.expires_at", "pending_registrations.resend_available_at"],
+    "verify_200": ["customers.id", "customers.full_name", "customers.email", "customers.status", "customers.email_verified_at"],
+    "resend_200": ["pending_registrations.id", "pending_registrations.expires_at", "pending_registrations.resend_available_at"],
+    "terminal_erasure": "Consumption or invalidation clears normalized_email, current_email_key, full_name, password_hash, terms_accepted_at, and verification_code_digest in the same committed state transition.",
+    "expiry_cleanup": "The hourly/startup cleanup clears sensitive fields for expired rows and sets cleanup_eligible_at once; terminal metadata is deleted in bounded batches at or after the fixed deadline.",
+    "rate_limit_cleanup": "Delete expired rate_limit_events, then delete rate_limit_scopes with no remaining events after their longest applicable window.",
+    "import_export": "None."
+  },
+  "migration_plan": {
+    "migration_name": "<timestamp>-create-registration-verification-schema.ts",
+    "forward_operations": [
+      "Create customers with explicit primary, unique, status-check, and timestamp definitions.",
+      "Create pending_registrations with lifecycle checks and indexes, including the nullable unique current_email_key marker.",
+      "Create rate_limit_scopes and rate_limit_events with their unique key, foreign key, and cleanup/query indexes.",
+      "Register all entities in the Auth module while retaining autoLoadEntities and synchronize=false."
+    ],
+    "rollback_operations": [
+      "Drop rate_limit_events, rate_limit_scopes, pending_registrations, then customers in dependency order."
+    ],
+    "rollback_data_loss_risk": "High after data exists: rollback permanently deletes customer, pending-registration, and limiter records. Rollback must not be run against accepted run data without a separate researcher decision.",
+    "lock_backfill_deployment": "The baseline has no existing entities or migrations, so no backfill is proposed. Table creation still requires normal metadata locks. Run the migration before accepting traffic.",
+    "synchronize_remains_false": true
+  },
+  "assumptions_and_decisions_requiring_approval": [
+    {
+      "id": "SCHEMA-UC001-01",
+      "decision": "Use application-generated UUID strings stored as CHAR(36) for customer and pending-registration IDs.",
+      "alternative": "BINARY(16) would be smaller but changes serialization/mapping complexity without UC evidence."
+    },
+    {
+      "id": "SCHEMA-UC001-02",
+      "decision": "Store the canonical normalized email in both customers.email and customers.normalized_email; both contain the same lowercase value for this UC.",
+      "alternative": "Preserving original display casing would require a separate evidenced product decision."
+    },
+    {
+      "id": "SCHEMA-UC001-03",
+      "decision": "Use a nullable unique current_email_key to enforce one current pending registration per normalized email because MySQL has no partial unique index.",
+      "alternative": "A separate current-registration mapping table adds another transactional write and is not required by the current scope."
+    },
+    {
+      "id": "SCHEMA-UC001-04",
+      "decision": "Persist HMAC digests as BINARY(32) and bcrypt hashes as VARCHAR(60); required secrets remain environment configuration, never schema data.",
+      "alternative": "Hex HMAC storage would use CHAR(64) with no functional benefit."
+    },
+    {
+      "id": "SCHEMA-UC001-05",
+      "decision": "Implement shared sliding-window rate limits with lockable rate_limit_scopes and expiring rate_limit_events, storing only HMAC scope identifiers.",
+      "alternative": "An external Redis dependency would change deployment and dependency scope; process-local counters violate the UC."
+    },
+    {
+      "id": "SCHEMA-UC001-06",
+      "decision": "Use VARCHAR state/reason columns plus database CHECK constraints instead of MySQL ENUM to keep migrations evolvable while enforcing the current finite values.",
+      "alternative": "MySQL ENUM provides tighter type encoding but makes later state changes more invasive."
+    }
+  ],
+  "approval_question": "Researcher: approve this exact UC-001 schema proposal so it can be marked Approved and referenced by source generation?"
+}
