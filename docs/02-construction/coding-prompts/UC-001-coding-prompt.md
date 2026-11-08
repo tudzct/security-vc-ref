@@ -5,7 +5,7 @@ uc_id: UC-001
 uc_name: Register Account and Verify Email
 source_use_case: docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 experiment_configuration_artifact: docs/05-experiments/configurations/CONFIG-RQ3-UC001-20261108-001.json
-experiment_configuration_checksum: sha256:3a4566a9cbad8a5d862253b65303fe541764331d18918502e8a07a128cadf77b
+experiment_configuration_checksum: sha256:a8cee8ce9fa296d585cf35086f36ec35c37412f55afde3a61b14fe950667a2b2
 generated_at: 2026-11-08T01:07:38.588+07:00
 prompt_generation_timing_method: system_timestamp_delta
 prompt_generation_started_at: 2026-11-08T01:05:58.728+07:00

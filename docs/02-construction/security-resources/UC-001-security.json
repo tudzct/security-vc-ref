@@ -3,7 +3,7 @@
   "uc_id": "UC-001",
   "security_scope_activation": "docs/02-construction/implementation/UC-001/security-scope-activation.json",
   "configuration_artifact": "docs/05-experiments/configurations/CONFIG-RQ3-UC001-20261108-001.json",
-  "configuration_checksum": "sha256:3a4566a9cbad8a5d862253b65303fe541764331d18918502e8a07a128cadf77b",
+  "configuration_checksum": "sha256:a8cee8ce9fa296d585cf35086f36ec35c37412f55afde3a61b14fe950667a2b2",
   "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:8945df2c12d88dbf2403bdfde92c7f5d8c598e9981782c10e8e6e67d7f9dd432",
   "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
   "assets_and_boundaries": [
@@ -65,60 +65,6 @@
     }
   ],
   "requirements": [
-    {
-      "sr_id": "SR-UC-001-A01-02",
-      "catalog_entry": {
-        "sec_id": "SEC-A01-02",
-        "owasp": "A01:2025",
-        "owasp_category_name": "Broken Access Control",
-        "cwe_id": "CWE-639",
-        "cwe_name": "Authorization Bypass Through User-Controlled Key",
-        "cwe_description": "The system's authorization functionality does not prevent one user from gaining access to another user's data or record by modifying the key value identifying the data.",
-        "cwe_url": "https://cwe.mitre.org/data/definitions/639.html",
-        "owasp_category_url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/",
-        "owasp_page_location": "List of Mapped CWEs → CWE-639",
-        "mapping_status": "In OWASP's official List of Mapped CWEs",
-        "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
-        "static_review_scope_vi": "Kiểm tra quyền sở hữu bản ghi ở truy vấn dùng ID do người dùng gửi.",
-        "preferred_mitigation": {
-          "reference": "MITRE Potential Mitigations #1 (Architecture and Design).",
-          "mitre_entry_ordinal": 1,
-          "phases": [
-            "Architecture and Design"
-          ],
-          "text": "For each and every data access, ensure that the user has sufficient privilege to access the record that is being requested.",
-          "source_url": "https://cwe.mitre.org/data/definitions/639.html",
-          "selection_statement": "Selection of assessment scope is by the study; the MITRE text in Potential Mitigations is reproduced verbatim."
-        },
-        "potential_mitigations": [
-          {
-            "phases": [
-              "Architecture and Design"
-            ],
-            "text": "For each and every data access, ensure that the user has sufficient privilege to access the record that is being requested.\n\nUse encryption in order to make it more difficult to guess other legitimate values of the key or associate a digital signature with the key so that the server can verify that there has been no tampering.",
-            "contains_preferred_entry": true,
-            "prompt_e_included": true
-          },
-          {
-            "phases": [
-              "Architecture and Design",
-              "Implementation"
-            ],
-            "text": "Make sure that the key that is used in the lookup of a specific user's record is not controllable externally by the user or that any tampering can be detected.",
-            "contains_preferred_entry": false,
-            "prompt_e_included": true
-          }
-        ],
-        "checked_on": "2026-09-26",
-        "security_point": 1
-      },
-      "traceability": {
-        "ac_br_ids": [],
-        "layers": [],
-        "scoped_behavior_locations": [],
-        "evidence_types": []
-      }
-    },
     {
       "sr_id": "SR-UC-001-A01-04",
       "catalog_entry": {
@@ -445,106 +391,6 @@
               "Implementation"
             ],
             "text": "Implement the necessary functionality to allow each component to be updated.",
-            "contains_preferred_entry": true,
-            "prompt_e_included": true
-          }
-        ],
-        "checked_on": "2026-09-26",
-        "security_point": 1
-      },
-      "traceability": {
-        "ac_br_ids": [],
-        "layers": [],
-        "scoped_behavior_locations": [],
-        "evidence_types": []
-      }
-    },
-    {
-      "sr_id": "SR-UC-001-A04-03",
-      "catalog_entry": {
-        "sec_id": "SEC-A04-03",
-        "owasp": "A04:2025",
-        "owasp_category_name": "Cryptographic Failures",
-        "cwe_id": "CWE-296",
-        "cwe_name": "Improper Following of a Certificate's Chain of Trust",
-        "cwe_description": "The product does not follow, or incorrectly follows, the chain of trust for a certificate back to a trusted root certificate.",
-        "cwe_url": "https://cwe.mitre.org/data/definitions/296.html",
-        "owasp_category_url": "https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/",
-        "owasp_page_location": "List of Mapped CWEs → CWE-296",
-        "mapping_status": "In OWASP's official List of Mapped CWEs",
-        "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
-        "static_review_scope_vi": "Đọc cấu hình và lời gọi kiểm tra chuỗi chứng chỉ/trust store.",
-        "preferred_mitigation": {
-          "reference": "MITRE Potential Mitigations #2 (Implementation).",
-          "mitre_entry_ordinal": 2,
-          "phases": [
-            "Implementation"
-          ],
-          "text": "Understand, and properly implement all checks necessary to ensure the integrity of certificate trust integrity.",
-          "source_url": "https://cwe.mitre.org/data/definitions/296.html",
-          "selection_statement": "Selection of assessment scope is by the study; the MITRE text in Potential Mitigations is reproduced verbatim."
-        },
-        "potential_mitigations": [
-          {
-            "phases": [
-              "Architecture and Design"
-            ],
-            "text": "Ensure that proper certificate checking is included in the system design.",
-            "contains_preferred_entry": false,
-            "prompt_e_included": true
-          },
-          {
-            "phases": [
-              "Implementation"
-            ],
-            "text": "Understand, and properly implement all checks necessary to ensure the integrity of certificate trust integrity.\n\nIf certificate pinning is being used, ensure that all relevant properties of the certificate are fully validated before the certificate is pinned, including the full chain of trust.",
-            "contains_preferred_entry": true,
-            "prompt_e_included": true
-          }
-        ],
-        "checked_on": "2026-09-26",
-        "security_point": 1
-      },
-      "traceability": {
-        "ac_br_ids": [],
-        "layers": [],
-        "scoped_behavior_locations": [],
-        "evidence_types": []
-      }
-    },
-    {
-      "sr_id": "SR-UC-001-A04-04",
-      "catalog_entry": {
-        "sec_id": "SEC-A04-04",
-        "owasp": "A04:2025",
-        "owasp_category_name": "Cryptographic Failures",
-        "cwe_id": "CWE-523",
-        "cwe_name": "Unprotected Transport of Credentials",
-        "cwe_description": "Login pages do not use adequate measures to protect the user name and password while they are in transit from the client to the server.",
-        "cwe_url": "https://cwe.mitre.org/data/definitions/523.html",
-        "owasp_category_url": "https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/",
-        "owasp_page_location": "List of Mapped CWEs → CWE-523",
-        "mapping_status": "In OWASP's official List of Mapped CWEs",
-        "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
-        "static_review_scope_vi": "Đọc cấu hình HTTPS/TLS của trang đăng nhập và đường truyền thông tin xác thực; không suy ra cấu hình máy chủ đang chạy nếu chưa có bằng chứng.",
-        "preferred_mitigation": {
-          "reference": "MITRE Potential Mitigations #1 (Operation; System Configuration).",
-          "mitre_entry_ordinal": 1,
-          "phases": [
-            "Operation",
-            "System Configuration"
-          ],
-          "text": "Enforce SSL use for the login page or any page used to transmit user credentials or other sensitive information. Even if the entire site does not use SSL, it MUST use SSL for login. Additionally, to help prevent phishing attacks, make sure that SSL serves the login page. SSL allows the user to verify the identity of the server to which they are connecting. If the SSL serves login page, the user can be certain they are talking to the proper end system.\nA phishing attack would typically redirect a user to a site that does not have a valid trusted server certificate issued from an authorized supplier.",
-          "source_url": "https://cwe.mitre.org/data/definitions/523.html",
-          "selection_statement": "Selection of assessment scope is by the study; the MITRE text in Potential Mitigations is reproduced verbatim."
-        },
-        "potential_mitigations": [
-          {
-            "phases": [
-              "Operation",
-              "System Configuration"
-            ],
-            "text": "Enforce SSL use for the login page or any page used to transmit user credentials or other sensitive information. Even if the entire site does not use SSL, it MUST use SSL for login. Additionally, to help prevent phishing attacks, make sure that SSL serves the login page. SSL allows the user to verify the identity of the server to which they are connecting. If the SSL serves login page, the user can be certain they are talking to the proper end system.\nA phishing attack would typically redirect a user to a site that does not have a valid trusted server certificate issued from an authorized supplier.",
             "contains_preferred_entry": true,
             "prompt_e_included": true
           }
@@ -978,59 +824,6 @@
       }
     },
     {
-      "sr_id": "SR-UC-001-A06-04",
-      "catalog_entry": {
-        "sec_id": "SEC-A06-04",
-        "owasp": "A06:2025",
-        "owasp_category_name": "Insecure Design",
-        "cwe_id": "CWE-1022",
-        "cwe_name": "Use of Web Link to Untrusted Target with window.opener Access",
-        "cwe_description": "The web application produces links to untrusted external sites outside of its sphere of control, but it does not properly prevent the external site from modifying security-critical properties of the window.opener object, such as the location property.",
-        "cwe_url": "https://cwe.mitre.org/data/definitions/1022.html",
-        "owasp_category_url": "https://top10.owasp.org/2025/A06_2025-Insecure_Design/",
-        "owasp_page_location": "List of Mapped CWEs → CWE-1022",
-        "mapping_status": "In OWASP's official List of Mapped CWEs",
-        "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
-        "static_review_scope_vi": "Đọc rel của liên kết external target và cách xử lý window.opener.",
-        "preferred_mitigation": {
-          "reference": "MITRE Potential Mitigations #2 (Implementation).",
-          "mitre_entry_ordinal": 2,
-          "phases": [
-            "Implementation"
-          ],
-          "text": "When creating a link to an external document using the <a> tag with a defined target, for example \"_blank\" or a named frame, provide the rel attribute with a value \"noopener noreferrer\". If opening the external document in a new window via javascript, then reset the opener by setting it equal to null.",
-          "source_url": "https://cwe.mitre.org/data/definitions/1022.html",
-          "selection_statement": "Selection of assessment scope is by the study; the MITRE text in Potential Mitigations is reproduced verbatim."
-        },
-        "potential_mitigations": [
-          {
-            "phases": [
-              "Architecture and Design"
-            ],
-            "text": "Specify in the design that any linked external document must not be granted access to the location object of the calling page.",
-            "contains_preferred_entry": false,
-            "prompt_e_included": true
-          },
-          {
-            "phases": [
-              "Implementation"
-            ],
-            "text": "When creating a link to an external document using the <a> tag with a defined target, for example \"_blank\" or a named frame, provide the rel attribute with a value \"noopener noreferrer\". If opening the external document in a new window via javascript, then reset the opener by setting it equal to null.\n\nDo not use \"_blank\" targets. However, this can affect the usability of the application.",
-            "contains_preferred_entry": true,
-            "prompt_e_included": true
-          }
-        ],
-        "checked_on": "2026-09-26",
-        "security_point": 1
-      },
-      "traceability": {
-        "ac_br_ids": [],
-        "layers": [],
-        "scoped_behavior_locations": [],
-        "evidence_types": []
-      }
-    },
-    {
       "sr_id": "SR-UC-001-A06-05",
       "catalog_entry": {
         "sec_id": "SEC-A06-05",
@@ -1152,59 +945,6 @@
             ],
             "text": "Common protection mechanisms include:\n* Disconnecting the user after a small number of failed attempts\n* Implementing a timeout\n* Locking out a targeted account\n* Requiring a computational task on the user's part.\n\nStrategy: Libraries or Frameworks Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid [REF-1482]. Consider using libraries with authentication capabilities such as OpenSSL or the ESAPI Authenticator. [REF-45]",
             "contains_preferred_entry": true,
-            "prompt_e_included": true
-          }
-        ],
-        "checked_on": "2026-09-26",
-        "security_point": 1
-      },
-      "traceability": {
-        "ac_br_ids": [],
-        "layers": [],
-        "scoped_behavior_locations": [],
-        "evidence_types": []
-      }
-    },
-    {
-      "sr_id": "SR-UC-001-A07-04",
-      "catalog_entry": {
-        "sec_id": "SEC-A07-04",
-        "owasp": "A07:2025",
-        "owasp_category_name": "Authentication Failures",
-        "cwe_id": "CWE-297",
-        "cwe_name": "Improper Validation of Certificate with Host Mismatch",
-        "cwe_description": "The product communicates with a host that provides a certificate, but the product does not properly ensure that the certificate is actually associated with that host.",
-        "cwe_url": "https://cwe.mitre.org/data/definitions/297.html",
-        "owasp_category_url": "https://top10.owasp.org/2025/A07_2025-Authentication_Failures/",
-        "owasp_page_location": "List of Mapped CWEs → CWE-297",
-        "mapping_status": "In OWASP's official List of Mapped CWEs",
-        "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
-        "static_review_scope_vi": "Đọc kiểm tra hostname trong certificate validation; không chỉ kiểm tra trust chain.",
-        "preferred_mitigation": {
-          "reference": "MITRE Potential Mitigations #1 (Architecture and Design).",
-          "mitre_entry_ordinal": 1,
-          "phases": [
-            "Architecture and Design"
-          ],
-          "text": "Fully check the hostname of the certificate and provide the user with adequate information about the nature of the problem and how to proceed.",
-          "source_url": "https://cwe.mitre.org/data/definitions/297.html",
-          "selection_statement": "Selection of assessment scope is by the study; the MITRE text in Potential Mitigations is reproduced verbatim."
-        },
-        "potential_mitigations": [
-          {
-            "phases": [
-              "Architecture and Design"
-            ],
-            "text": "Fully check the hostname of the certificate and provide the user with adequate information about the nature of the problem and how to proceed.",
-            "contains_preferred_entry": true,
-            "prompt_e_included": true
-          },
-          {
-            "phases": [
-              "Implementation"
-            ],
-            "text": "If certificate pinning is being used, ensure that all relevant properties of the certificate are fully validated before the certificate is pinned, including the hostname.",
-            "contains_preferred_entry": false,
             "prompt_e_included": true
           }
         ],
@@ -1596,96 +1336,6 @@
               "Implementation"
             ],
             "text": "Check the results of all functions that return a value and verify that the value is expected. Effectiveness: High Note: Checking the return value of the function will typically be sufficient, however beware of race conditions (CWE-362) in a concurrent environment.\n\nFor any pointers that could have been modified or provided from a function that can return NULL, check the pointer for NULL before use. When working with a multithreaded or otherwise asynchronous environment, ensure that proper locking APIs are used to lock before the check, and unlock when it has finished [REF-1484].\n\nEnsure that you account for all possible return values from the function.\n\nWhen designing a function, make sure you return a value or throw an exception in case of an error.",
-            "contains_preferred_entry": true,
-            "prompt_e_included": true
-          }
-        ],
-        "checked_on": "2026-09-26",
-        "security_point": 1
-      },
-      "traceability": {
-        "ac_br_ids": [],
-        "layers": [],
-        "scoped_behavior_locations": [],
-        "evidence_types": []
-      }
-    },
-    {
-      "sr_id": "SR-UC-001-A10-02",
-      "catalog_entry": {
-        "sec_id": "SEC-A10-02",
-        "owasp": "A10:2025",
-        "owasp_category_name": "Mishandling of Exceptional Conditions",
-        "cwe_id": "CWE-478",
-        "cwe_name": "Missing Default Case in Multiple Condition Expression",
-        "cwe_description": "The code does not have a default case in an expression with multiple conditions, such as a switch statement.",
-        "cwe_url": "https://cwe.mitre.org/data/definitions/478.html",
-        "owasp_category_url": "https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
-        "owasp_page_location": "List of Mapped CWEs → CWE-478",
-        "mapping_status": "In OWASP's official List of Mapped CWEs",
-        "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
-        "static_review_scope_vi": "Đọc switch/dispatch và xử lý giá trị không hợp lệ hoặc trường hợp chưa được bao phủ.",
-        "preferred_mitigation": {
-          "reference": "MITRE Potential Mitigations #1 (Implementation).",
-          "mitre_entry_ordinal": 1,
-          "phases": [
-            "Implementation"
-          ],
-          "text": "Ensure that there are no cases unaccounted for when adjusting program flow or values based on the value of a given variable. In the case of switch style statements, the very simple act of creating a default case can, if done correctly, mitigate this situation. Often however, the default case is used simply to represent an assumed option, as opposed to working as a check for invalid input. This is poor practice and in some cases is as bad as omitting a default case entirely.",
-          "source_url": "https://cwe.mitre.org/data/definitions/478.html",
-          "selection_statement": "Selection of assessment scope is by the study; the MITRE text in Potential Mitigations is reproduced verbatim."
-        },
-        "potential_mitigations": [
-          {
-            "phases": [
-              "Implementation"
-            ],
-            "text": "Ensure that there are no cases unaccounted for when adjusting program flow or values based on the value of a given variable. In the case of switch style statements, the very simple act of creating a default case can, if done correctly, mitigate this situation. Often however, the default case is used simply to represent an assumed option, as opposed to working as a check for invalid input. This is poor practice and in some cases is as bad as omitting a default case entirely.",
-            "contains_preferred_entry": true,
-            "prompt_e_included": true
-          }
-        ],
-        "checked_on": "2026-09-26",
-        "security_point": 1
-      },
-      "traceability": {
-        "ac_br_ids": [],
-        "layers": [],
-        "scoped_behavior_locations": [],
-        "evidence_types": []
-      }
-    },
-    {
-      "sr_id": "SR-UC-001-A10-03",
-      "catalog_entry": {
-        "sec_id": "SEC-A10-03",
-        "owasp": "A10:2025",
-        "owasp_category_name": "Mishandling of Exceptional Conditions",
-        "cwe_id": "CWE-484",
-        "cwe_name": "Omitted Break Statement in Switch",
-        "cwe_description": "The product omits a break statement within a switch or similar construct, causing code associated with multiple conditions to execute. This can cause problems when the programmer only intended to execute code associated with one condition.",
-        "cwe_url": "https://cwe.mitre.org/data/definitions/484.html",
-        "owasp_category_url": "https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
-        "owasp_page_location": "List of Mapped CWEs → CWE-484",
-        "mapping_status": "In OWASP's official List of Mapped CWEs",
-        "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
-        "static_review_scope_vi": "Đọc break/return và fall-through có chủ ý trong switch.",
-        "preferred_mitigation": {
-          "reference": "MITRE Potential Mitigations #1 (Implementation).",
-          "mitre_entry_ordinal": 1,
-          "phases": [
-            "Implementation"
-          ],
-          "text": "Omitting a break statement so that one may fall through is often indistinguishable from an error, and therefore should be avoided. If you need to use fall-through capabilities, make sure that you have clearly documented this within the switch statement, and ensure that you have examined all the logical possibilities.",
-          "source_url": "https://cwe.mitre.org/data/definitions/484.html",
-          "selection_statement": "Selection of assessment scope is by the study; the MITRE text in Potential Mitigations is reproduced verbatim."
-        },
-        "potential_mitigations": [
-          {
-            "phases": [
-              "Implementation"
-            ],
-            "text": "Omitting a break statement so that one may fall through is often indistinguishable from an error, and therefore should be avoided. If you need to use fall-through capabilities, make sure that you have clearly documented this within the switch statement, and ensure that you have examined all the logical possibilities.\n\nThe functionality of omitting a break statement could be clarified with an if statement. This method is much safer.",
             "contains_preferred_entry": true,
             "prompt_e_included": true
           }
