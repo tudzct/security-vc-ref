@@ -1,14 +1,44 @@
-import { Body, Controller, HttpCode, HttpStatus, Ip, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Ip, Post, Res, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { AuthService } from './auth.service';
+import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
+import { JsonContentTypeGuard } from './json-content-type.guard';
+
+const SESSION_COOKIE = 'clicon_session';
+const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
 @ApiTags('Authentication')
 @Controller('v1/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JsonContentTypeGuard)
+  @ApiOperation({ summary: 'Create an eight-hour browser session' })
+  @ApiResponse({ status: 200, description: 'Browser session established' })
+  async login(@Body() dto: LoginDto, @Ip() ip: string, @Res({ passthrough: true }) response: Response) {
+    const outcome = await this.authService.login(dto, ip);
+    response.cookie(SESSION_COOKIE, outcome.credential, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+      path: '/',
+      maxAge: SESSION_MAX_AGE_MS,
+    });
+    return outcome.result;
+  }
+
+  @Get('session')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Read the current browser session without renewing it' })
+  session(@Headers('cookie') cookieHeader: string | undefined) {
+    return this.authService.currentSession(readCookie(cookieHeader, SESSION_COOKIE));
+  }
 
   @Post('register')
   @ApiOperation({ summary: 'Start registration and deliver a verification code' })
@@ -30,4 +60,15 @@ export class AuthController {
   resend(@Body() dto: ResendVerificationDto, @Ip() ip: string) {
     return this.authService.resend(dto, ip);
   }
+}
+
+function readCookie(header: string | undefined, name: string): string | undefined {
+  if (!header) return undefined;
+  for (const item of header.split(';')) {
+    const separator = item.indexOf('=');
+    if (separator < 0 || item.slice(0, separator).trim() !== name) continue;
+    const value = item.slice(separator + 1).trim();
+    try { return decodeURIComponent(value); } catch { return undefined; }
+  }
+  return undefined;
 }

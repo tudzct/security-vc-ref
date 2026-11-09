@@ -5,6 +5,8 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { EmailVerificationPage } from '../pages/EmailVerificationPage';
 import { SignInPage } from '../pages/SignInPage';
 import { SignUpPage } from '../pages/SignUpPage';
+import { AccountDashboardPage } from '../pages/AccountDashboardPage';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 
 const router = createBrowserRouter([
   {
@@ -15,6 +17,8 @@ const router = createBrowserRouter([
       { path: 'sign-up', element: <SignUpPage /> },
       { path: 'verify-email', element: <EmailVerificationPage /> },
       { path: 'sign-in', element: <SignInPage /> },
+      { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'account/dashboard', element: <AccountDashboardPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

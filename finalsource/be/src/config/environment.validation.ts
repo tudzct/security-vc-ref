@@ -10,13 +10,14 @@ interface Environment {
   JWT_SECRET?: string;
   VERIFICATION_CODE_HMAC_SECRET?: string;
   RATE_LIMIT_HMAC_SECRET?: string;
+  SESSION_HMAC_SECRET?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: string;
   SMTP_TIMEOUT_MS?: string;
   [key: string]: string | undefined;
 }
 
-const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'VERIFICATION_CODE_HMAC_SECRET', 'RATE_LIMIT_HMAC_SECRET'] as const;
+const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'VERIFICATION_CODE_HMAC_SECRET', 'RATE_LIMIT_HMAC_SECRET', 'SESSION_HMAC_SECRET'] as const;
 
 export function validateEnvironment(environment: Environment): Environment {
   const missing = required.filter((key) => !environment[key]?.trim());
@@ -31,7 +32,7 @@ export function validateEnvironment(environment: Environment): Environment {
   if (!secret || secret.length < 32 || secret.startsWith('replace-') || secret.startsWith('change-')) {
     throw new Error('JWT_SECRET must be a strong external secret');
   }
-  for (const key of ['VERIFICATION_CODE_HMAC_SECRET', 'RATE_LIMIT_HMAC_SECRET'] as const) {
+  for (const key of ['VERIFICATION_CODE_HMAC_SECRET', 'RATE_LIMIT_HMAC_SECRET', 'SESSION_HMAC_SECRET'] as const) {
     const value = environment[key];
     if (!value || value.length < 32 || value.startsWith('replace-') || value.startsWith('change-')) throw new Error(`${key} must be a strong external secret`);
   }

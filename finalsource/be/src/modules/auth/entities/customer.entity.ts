@@ -18,10 +18,10 @@ export class CustomerEntity {
   passwordHash!: string;
 
   @Column({ name: 'status', type: 'varchar', length: 16, default: 'ACTIVE' })
-  status!: 'ACTIVE';
+  status!: 'ACTIVE' | 'INACTIVE';
 
-  @Column({ name: 'email_verified_at', type: 'datetime', precision: 3 })
-  emailVerifiedAt!: Date;
+  @Column({ name: 'email_verified_at', type: 'datetime', precision: 3, nullable: true })
+  emailVerifiedAt!: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
   createdAt!: Date;

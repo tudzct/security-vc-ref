@@ -1,0 +1,226 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-002",
+  "created_at": "2026-11-08T23:40:30.687+07:00",
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-11-08T23:42:59.677+07:00",
+    "source": "Researcher message: phê duyệt schema"
+  },
+  "evidence_and_scope": {
+    "source_use_case": "docs/01-inception/use-cases/uc-02-sign-in.md",
+    "coding_prompt": "docs/02-construction/coding-prompts/UC-002-coding-prompt.md",
+    "api_operations": [
+      "POST /api/v1/auth/login",
+      "GET /api/v1/auth/session"
+    ],
+    "source_fields_and_rules": [
+      "A successful login creates one browser session with an absolute eight-hour expiry.",
+      "The session endpoint returns the current customer and expiry without creating or extending a session.",
+      "Only customers with status ACTIVE and non-null email_verified_at may sign in.",
+      "Unknown, wrong-password, pending-only, inactive, and unverified identities share the same external credential error.",
+      "The JSON response contains no authentication token."
+    ],
+    "existing_source_inspected": [
+      "finalsource/be/src/database/migrations/1794075000000-create-registration-verification-schema.ts",
+      "finalsource/be/src/database/database.module.ts",
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/modules/auth/entities/rate-limit-scope.entity.ts",
+      "finalsource/be/src/modules/auth/entities/rate-limit-event.entity.ts",
+      "finalsource/be/src/modules/auth/auth.module.ts",
+      "finalsource/be/src/modules/auth/auth.controller.ts",
+      "finalsource/be/src/modules/auth/auth.service.ts",
+      "finalsource/be/src/config/environment.validation.ts",
+      "finalsource/be/src/config/app.config.ts"
+    ],
+    "existing_schema_observation": "UC-001 provides customers plus reusable persisted rate-limit scopes/events. It has no browser-session table. The current customers constraint permits only ACTIVE and email_verified_at is NOT NULL, while UC-002 explicitly requires inactive and unverified customer states to be representable and rejected uniformly.",
+    "new_structures": [
+      "browser_sessions"
+    ],
+    "changed_structures": [
+      "customers.status check constraint",
+      "customers.email_verified_at nullability"
+    ],
+    "reused_structures": [
+      "customers",
+      "rate_limit_scopes",
+      "rate_limit_events"
+    ],
+    "out_of_scope": [
+      "Logout and explicit session revocation APIs",
+      "Remember-me or renewable/sliding sessions",
+      "Password recovery persistence",
+      "Google or Apple OAuth persistence",
+      "Dashboard statistics, orders, or other account-domain tables",
+      "Changes to pending-registration lifecycle"
+    ]
+  },
+  "entities": [
+    {
+      "typescript_entity": "BrowserSessionEntity",
+      "table": "browser_sessions",
+      "change_type": "create",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "mysql_type": "char(36)",
+          "nullable": false,
+          "default": null,
+          "constraint_or_index": "pk_browser_sessions; application-generated UUID",
+          "rationale": "Stable internal row identifier; it is not returned as an authentication credential."
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "mysql_type": "char(36)",
+          "nullable": false,
+          "default": null,
+          "constraint_or_index": "fk_browser_sessions_customers; idx_browser_sessions_customer_id",
+          "rationale": "Associates each browser session with the existing customer returned by the session API."
+        },
+        {
+          "property": "tokenDigest",
+          "column": "token_digest",
+          "mysql_type": "binary(32)",
+          "nullable": false,
+          "default": null,
+          "constraint_or_index": "uq_browser_sessions_token_digest",
+          "rationale": "Supports deterministic lookup from the browser credential without persisting the credential itself; the concrete token algorithm remains an implementation choice."
+        },
+        {
+          "property": "expiresAt",
+          "column": "expires_at",
+          "mysql_type": "datetime(3)",
+          "nullable": false,
+          "default": null,
+          "constraint_or_index": "idx_browser_sessions_expires_at",
+          "rationale": "Absolute expiry exactly eight hours after creation; session reads do not modify it."
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "mysql_type": "datetime(3)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "constraint_or_index": null,
+          "rationale": "Creation timestamp and audit anchor for the fixed eight-hour lifetime."
+        }
+      ]
+    },
+    {
+      "typescript_entity": "CustomerEntity",
+      "table": "customers",
+      "change_type": "alter",
+      "columns": [
+        {
+          "property": "status",
+          "column": "status",
+          "mysql_type": "varchar(16)",
+          "nullable": false,
+          "default": "ACTIVE",
+          "constraint_or_index": "replace chk_customers_status with values ACTIVE and INACTIVE",
+          "rationale": "UC-002 explicitly treats an inactive customer as ineligible while preserving the shared credential error."
+        },
+        {
+          "property": "emailVerifiedAt",
+          "column": "email_verified_at",
+          "mysql_type": "datetime(3)",
+          "nullable": true,
+          "default": null,
+          "constraint_or_index": null,
+          "rationale": "UC-002 explicitly requires a non-null verification timestamp for sign-in, so an unverified customer state must be representable."
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "child": "browser_sessions.customer_id",
+      "parent": "customers.id",
+      "cardinality": "many-to-one",
+      "on_delete": "CASCADE",
+      "orm_cascade": false,
+      "rationale": "A customer may sign in from multiple browsers. Deleting a customer must not leave usable orphan sessions; ORM writes do not cascade."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "login_200": [
+      "customers.id",
+      "customers.full_name",
+      "customers.email",
+      "customers.status",
+      "customers.email_verified_at",
+      "browser_sessions.expires_at"
+    ],
+    "session_200": [
+      "customers.id",
+      "customers.full_name",
+      "customers.email",
+      "customers.status",
+      "customers.email_verified_at",
+      "browser_sessions.expires_at"
+    ],
+    "session_lookup": "Look up an unexpired browser_sessions row by the unique token_digest, join its customer, and never update expires_at or created_at during GET /session.",
+    "expiry_cleanup": "Expired browser_sessions rows are unusable immediately by query predicate and are deleted later in bounded batches using idx_browser_sessions_expires_at; the UC specifies no post-expiry retention requirement.",
+    "logout_or_revocation": "Not part of UC-002; no revoked_at column or logout mutation is proposed.",
+    "import_export": "None."
+  },
+  "migration_plan": {
+    "migration_name": "<timestamp>-add-browser-sessions.ts",
+    "forward_operations": [
+      "Drop the existing chk_customers_status constraint and recreate it for ACTIVE and INACTIVE.",
+      "Alter customers.email_verified_at from NOT NULL to NULL without changing existing values.",
+      "Create browser_sessions with explicit primary key, unique token-digest key, customer foreign key, and customer/expiry indexes.",
+      "Register BrowserSessionEntity in the existing Auth module and add the migration to the explicit TypeORM migration list while retaining synchronize=false."
+    ],
+    "rollback_operations": [
+      "Drop browser_sessions.",
+      "Before restoring email_verified_at NOT NULL, abort rollback if any customer has a null verification timestamp; otherwise alter it back to NOT NULL.",
+      "Before restoring the ACTIVE-only status constraint, abort rollback if any customer is not ACTIVE; otherwise replace the status constraint with the original ACTIVE-only check."
+    ],
+    "rollback_data_loss_risk": "High after sessions exist because rollback deletes all browser sessions. Restoring the narrower customer constraints is conditionally destructive and must abort rather than silently rewrite inactive or unverified customer data.",
+    "lock_backfill_deployment": "Creating browser_sessions requires metadata locks but no backfill. Altering customers constraints/nullability requires a metadata lock and may rebuild the table depending on MySQL execution strategy. Apply before accepting UC-002 traffic and inspect production-sized lock risk separately if this research schema is reused outside the research environment.",
+    "synchronize_remains_false": true
+  },
+  "assumptions_and_decisions_requiring_approval": [
+    {
+      "id": "SCHEMA-UC002-01",
+      "decision": "Create a many-to-one browser_sessions table with application-generated CHAR(36) IDs so one customer may hold multiple simultaneous browser sessions.",
+      "alternative": "A single-session-per-customer unique constraint would invalidate another browser on sign-in and is not required by the UC."
+    },
+    {
+      "id": "SCHEMA-UC002-02",
+      "decision": "Persist only a unique BINARY(32) digest for session credential lookup and never persist or return the browser credential itself in JSON.",
+      "alternative": "Storing a plaintext credential is unnecessary; storing a longer encoded digest would increase index size without functional benefit."
+    },
+    {
+      "id": "SCHEMA-UC002-03",
+      "decision": "Use an immutable absolute expires_at value set to creation plus eight hours; GET /session performs no write and no renewal.",
+      "alternative": "A sliding expiry or last_seen_at write conflicts with the UC's non-renewal rule."
+    },
+    {
+      "id": "SCHEMA-UC002-04",
+      "decision": "Delete browser sessions automatically with ON DELETE CASCADE when their owning customer is deleted, without enabling ORM cascade writes.",
+      "alternative": "RESTRICT would require explicit session cleanup before customer deletion and can leave account-deletion workflows blocked."
+    },
+    {
+      "id": "SCHEMA-UC002-05",
+      "decision": "Expand customers.status from ACTIVE-only to ACTIVE or INACTIVE and make email_verified_at nullable so every eligibility state named by UC-002 is representable.",
+      "alternative": "Keeping the UC-001 constraints would make inactive and unverified customer branches structurally impossible and reduce the documented eligibility check to dead behavior."
+    },
+    {
+      "id": "SCHEMA-UC002-06",
+      "decision": "Reuse the existing persisted rate_limit_scopes and rate_limit_events tables with a sign-in endpoint group; no new limiter table is created.",
+      "alternative": "A separate login-attempt table would duplicate the existing sliding-window mechanism without a UC requirement."
+    },
+    {
+      "id": "SCHEMA-UC002-07",
+      "decision": "Expired session rows become unusable immediately and are hard-deleted later in bounded batches; no post-expiry retention is introduced.",
+      "alternative": "Retaining expired session history would add a data-retention policy not defined by the UC."
+    }
+  ],
+  "approval_question": "Researcher: approve this exact UC-002 schema proposal so it can be marked Approved and referenced by source generation?"
+}

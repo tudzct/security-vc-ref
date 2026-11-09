@@ -29,6 +29,7 @@ export class RegistrationCleanupService implements OnModuleInit, OnApplicationSh
          LIMIT 500`,
       );
       await manager.query('DELETE FROM pending_registrations WHERE cleanup_eligible_at <= CURRENT_TIMESTAMP(3) LIMIT 500');
+      await manager.query('DELETE FROM browser_sessions WHERE expires_at <= CURRENT_TIMESTAMP(3) LIMIT 500');
       await this.rateLimits.cleanup(manager);
     });
   }

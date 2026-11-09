@@ -1,0 +1,23 @@
+{
+  "artifact_type": "docker-deployment-incident",
+  "id": "DEP-20261108-002",
+  "observed_at": "2026-11-08T23:52:44.836+07:00",
+  "layer": "host-docker",
+  "fingerprint": "host-docker-daemon-unavailable",
+  "symptom": "Docker Compose v2 is installed but the Docker Desktop Linux engine cannot be reached.",
+  "evidence": "The Docker client could not open the Docker Desktop Linux engine named pipe. No credentials or environment values were retained.",
+  "root_cause": {
+    "status": "suspected",
+    "summary": "Docker Desktop is not running or its Linux engine has not started."
+  },
+  "actions_attempted": [
+    "Confirmed Docker Compose v2.5-compatible tooling is installed (reported v5.5.1).",
+    "Checked daemon connectivity separately from the CLI.",
+    "Confirmed the ignored finalsource/.env file is present without reading its values."
+  ],
+  "files_changed": [],
+  "commands_rerun": [],
+  "outcome": "resolved",
+  "resolution": "Researcher authorized Docker Desktop startup; the daemon became reachable and reported server version 29.8.2.",
+  "prevention": "Verify Docker Desktop daemon availability before source-generation runtime gates."
+}

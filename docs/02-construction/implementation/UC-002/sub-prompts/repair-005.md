@@ -1,0 +1,5 @@
+# repair-005 — Align remaining vertical shell boundaries
+
+At revision `sha256:e0cdc0ddabb13148bd21922d805dc877faebb589b77181da07d034b974679464`, repair-004 raised deterministic `1920×1468` block-SSIM from `0.888542` to `0.899434`, narrowly below the approved `0.90` gate. Pixel-run evidence shows the frozen frame boundaries at blue header end `y=139`, navigation end `y=219`, breadcrumb end `y=291`, main end `y=995`, while the implementation ends them at `y=140`, `y=215`, `y=283`, and `y=993`.
+
+Perform one bounded UI repair limited to vertical spacing: reduce the blue top strip by one pixel, increase desktop lower-navigation vertical padding to align its boundary, give breadcrumb text a 24px line height, and redistribute the Sign In section padding so the card moves down while the footer begins exactly at the frozen boundary. Preserve all horizontal geometry, assets, responsive behavior, accessibility, routes, authentication logic, backend/public API/schema behavior, and the card's internal controls. Do not create or run tests. Rebuild/redeploy, recapture the same deterministic viewport and recompute the same block-SSIM metric; require at least `0.90`.

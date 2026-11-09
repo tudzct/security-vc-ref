@@ -1,7 +1,26 @@
 import { Link } from 'react-router-dom';
+import logoWhite from '../../assets/clicon/9a958.svg';
+import searchIcon from '../../assets/clicon/d10dc.svg';
+import twitterIcon from '../../assets/clicon/6e59f.svg';
+import facebookIcon from '../../assets/clicon/549c2.svg';
+import pinterestIcon from '../../assets/clicon/6703a.svg';
+import redditIcon from '../../assets/clicon/58ef9.svg';
+import youtubeIcon from '../../assets/clicon/a156c.svg';
+import instagramIcon from '../../assets/clicon/17bbd.svg';
+import cartIcon from '../../assets/clicon/a5f45.svg';
+import heartIcon from '../../assets/clicon/bbc7f.svg';
+import userIcon from '../../assets/clicon/a08bf.svg';
+import mapIcon from '../../assets/clicon/7eb02.svg';
+import compareIcon from '../../assets/clicon/662fe.svg';
+import supportIcon from '../../assets/clicon/aacb6.svg';
+import infoIcon from '../../assets/clicon/cf7f0.svg';
+import phoneIcon from '../../assets/clicon/817a9.svg';
 
-const MiniIcon = ({ children }: { readonly children: string }) => <span aria-hidden className="grid h-8 w-8 place-items-center text-xl text-white">{children}</span>;
+const socialIcons = [twitterIcon, facebookIcon, pinterestIcon, redditIcon, youtubeIcon, instagramIcon] as const;
 
 export function CliconHeader() {
-  return <header className="overflow-hidden font-public-sans"><div className="bg-[#1b6392] text-white"><div className="mx-auto flex max-w-[1320px] items-center justify-between border-b border-white/15 px-4 py-3 text-sm"><p className="truncate">Welcome to Clicon online eCommerce store.</p><div className="hidden items-center gap-4 sm:flex"><span>Follow us:</span><span aria-hidden>● ● ● ●</span><span className="h-6 w-px bg-white/20"/><button type="button">Eng ▾</button><button type="button">USD ▾</button></div></div><div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-4 px-4 py-5 lg:flex-nowrap lg:gap-8"><Link to="/" className="flex items-center gap-2 text-3xl font-bold tracking-tight"><span className="grid h-12 w-12 place-items-center rounded-full bg-white text-[#1b6392]">C</span>CLICON</Link><div className="relative order-3 mx-auto w-full lg:order-none lg:max-w-[646px]"><input aria-label="Search products" className="h-12 w-full rounded-sm px-5 pr-12 text-[#191c1f] shadow-lg outline-none" placeholder="Search for anything..."/><span className="absolute right-4 top-3 text-2xl text-[#191c1f]" aria-hidden>⌕</span></div><nav aria-label="Account shortcuts" className="ml-auto flex gap-2 lg:gap-3"><MiniIcon>🛒</MiniIcon><MiniIcon>♡</MiniIcon><MiniIcon>♙</MiniIcon></nav></div></div><div className="border-b border-[#e4e7e9] bg-white"><div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 py-4 text-sm text-[#5f6c72]"><nav className="flex min-w-0 items-center gap-6"><button className="shrink-0 bg-[#f2f4f5] px-5 py-3 font-medium text-[#191c1f]" type="button">All Category ▾</button><div className="hidden items-center gap-6 xl:flex"><span>⌖ Track Order</span><span>↻ Compare</span><span>♧ Customer Support</span><span>ⓘ Need Help</span></div></nav><span className="hidden text-lg text-[#191c1f] md:inline">☎ +1-202-555-0104</span></div></div></header>;
+  return <header className="font-public-sans"><div className="bg-[#1b6392] text-white"><div className="mx-auto flex max-w-[1320px] items-center justify-between border-b border-white/15 px-4 py-[11.5px] text-sm xl:px-0"><p className="whitespace-nowrap">Welcome to Clicon online eCommerce store.</p><div className="hidden items-center gap-6 lg:flex"><div className="flex items-center gap-3"><span>Follow us:</span>{socialIcons.map((icon,index)=><img alt="" className="h-4 w-4" key={index} src={icon}/>)}</div><span className="h-7 w-px bg-white/20"/><span>Eng⌄</span><span>USD⌄</span></div></div><div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-6 px-4 py-5 lg:flex-nowrap xl:px-0"><Link to="/" className="flex items-center gap-2 text-[32px] font-bold tracking-[-.64px]"><img alt="" className="h-12 w-12" src={logoWhite}/>CLICON</Link><div className="relative order-3 w-full lg:order-none lg:max-w-[646px]"><input aria-label="Search products" className="h-12 w-full rounded-sm px-5 pr-12 text-[#191c1f] shadow-[0_8px_16px_rgba(0,0,0,.08)] outline-none" placeholder="Search for anything..."/><img alt="" className="absolute right-5 top-3.5 h-5 w-5" src={searchIcon}/></div><nav aria-label="Account shortcuts" className="flex items-center gap-6"><ShellIcon source={cartIcon}/><ShellIcon source={heartIcon}/><ShellIcon source={userIcon}/></nav></div></div><div className="border-b border-[#e4e7e9] bg-white"><div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 py-[15.5px] text-sm text-[#5f6c72] xl:px-0"><nav className="flex min-w-0 items-center gap-6"><button className="shrink-0 rounded-sm bg-[#f2f4f5] px-6 py-3.5 font-medium text-[#191c1f]" type="button">All Category⌄</button><div className="hidden items-center gap-6 xl:flex"><NavItem icon={mapIcon} text="Track Order"/><NavItem icon={compareIcon} text="Compare"/><NavItem icon={supportIcon} text="Customer Support"/><NavItem icon={infoIcon} text="Need Help"/></div></nav><span className="hidden items-center gap-2 text-lg text-[#191c1f] md:flex"><img alt="" className="h-7 w-7" src={phoneIcon}/>+1-202-555-0104</span></div></div></header>;
 }
+
+function ShellIcon({source}:{readonly source:string}) { return <img alt="" className="h-8 w-8" src={source}/>; }
+function NavItem({icon,text}:{readonly icon:string;readonly text:string}) { return <span className="flex items-center gap-1.5"><img alt="" className="h-6 w-6" src={icon}/>{text}</span>; }

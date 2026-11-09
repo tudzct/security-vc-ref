@@ -1,24 +1,28 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { hash as bcryptHash } from 'bcrypt';
-import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import { compare as bcryptCompare, hash as bcryptHash } from 'bcrypt';
+import { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { DataSource, EntityManager, QueryFailedError } from 'typeorm';
 import { AuthError } from './auth-error';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
+import { LoginDto } from './dto/login.dto';
+import { BrowserSessionEntity } from './entities/browser-session.entity';
 import { CustomerEntity } from './entities/customer.entity';
 import { PendingRegistrationEntity } from './entities/pending-registration.entity';
 import { LimitRequest, RateLimitService } from './rate-limit.service';
-import { RegisterResult, ResendResult, ServiceResult, VerifyResult } from './auth.types';
+import { LoginOutcome, RegisterResult, ResendResult, ServiceResult, SessionData, VerifyResult } from './auth.types';
 import { VERIFICATION_EMAIL_SERVICE, VerificationEmailService } from './verification-email.service';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
+const SESSION_LIFETIME_MS = 8 * 60 * MINUTE;
 
 @Injectable()
 export class AuthService {
   private readonly codeHmacSecret: string;
+  private readonly sessionHmacSecret: string;
 
   constructor(
     private readonly dataSource: DataSource,
@@ -27,6 +31,66 @@ export class AuthService {
     @Inject(VERIFICATION_EMAIL_SERVICE) private readonly emailService: VerificationEmailService,
   ) {
     this.codeHmacSecret = this.config.getOrThrow<string>('app.verificationCodeHmacSecret');
+    this.sessionHmacSecret = this.config.getOrThrow<string>('app.sessionHmacSecret');
+  }
+
+  async login(dto: LoginDto, clientIp: string): Promise<LoginOutcome> {
+    await this.rateLimits.admit([
+      { scopeType: 'ip', key: clientIp, endpointGroup: 'sign-in', limit: 5, windowSeconds: 60 },
+      { scopeType: 'email', key: dto.email, endpointGroup: 'sign-in', limit: 5, windowSeconds: 60 },
+    ], 'Too many sign-in attempts. Please try again later.');
+
+    try {
+      const customer = await this.dataSource.getRepository(CustomerEntity).createQueryBuilder('customer')
+        .addSelect('customer.passwordHash')
+        .where('customer.normalizedEmail = :email', { email: dto.email })
+        .getOne();
+      const matches = customer ? await bcryptCompare(dto.password, customer.passwordHash) : false;
+      if (!customer || !matches || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) {
+        throw this.error('INVALID_CREDENTIALS');
+      }
+
+      const credential = randomBytes(32).toString('base64url');
+      const expiresAt = new Date(Date.now() + SESSION_LIFETIME_MS);
+      const session = this.dataSource.getRepository(BrowserSessionEntity).create({
+        id: randomUUID(),
+        customerId: customer.id,
+        tokenDigest: this.sessionDigest(credential),
+        expiresAt,
+      });
+      await this.dataSource.getRepository(BrowserSessionEntity).save(session);
+      return {
+        credential,
+        result: {
+          message: 'Signed in successfully.',
+          data: this.sessionData(customer, expiresAt),
+        },
+      };
+    } catch (error: unknown) {
+      if (error instanceof AuthError) throw error;
+      throw this.error('AUTH_SERVICE_UNAVAILABLE');
+    }
+  }
+
+  async currentSession(credential: string | undefined): Promise<ServiceResult<SessionData>> {
+    if (!credential) throw this.error('UNAUTHENTICATED');
+    try {
+      const session = await this.dataSource.getRepository(BrowserSessionEntity).createQueryBuilder('session')
+        .innerJoinAndSelect('session.customer', 'customer')
+        .where('session.tokenDigest = :digest', { digest: this.sessionDigest(credential) })
+        .andWhere('session.expiresAt > CURRENT_TIMESTAMP(3)')
+        .getOne();
+      if (!session || session.customer.status !== 'ACTIVE' || !session.customer.emailVerifiedAt) {
+        throw this.error('UNAUTHENTICATED');
+      }
+      return {
+        message: 'Current session retrieved.',
+        data: this.sessionData(session.customer, session.expiresAt),
+      };
+    } catch (error: unknown) {
+      if (error instanceof AuthError) throw error;
+      throw this.error('AUTH_SERVICE_UNAVAILABLE');
+    }
   }
 
   async register(dto: RegisterDto, clientIp: string): Promise<ServiceResult<RegisterResult>> {
@@ -140,7 +204,10 @@ export class AuthService {
       return { customer } as const;
     });
 
-    if ('error' in outcome) throw outcome.error;
+    if ('error' in outcome) {
+      if (outcome.error instanceof Error) throw outcome.error;
+      throw this.error('INTERNAL_ERROR');
+    }
     return {
       message: 'Email verified successfully. Please sign in.',
       data: { user: { id: outcome.customer.id, fullName: outcome.customer.fullName, email: outcome.customer.email, status: 'ACTIVE', emailVerified: true } },
@@ -246,12 +313,31 @@ export class AuthService {
     return createHmac('sha256', this.codeHmacSecret).update(`${id}:${version}:${code}`).digest();
   }
 
+  private sessionDigest(credential: string): Buffer {
+    return createHmac('sha256', this.sessionHmacSecret).update(credential).digest();
+  }
+
+  private sessionData(customer: CustomerEntity, expiresAt: Date): SessionData {
+    return {
+      user: {
+        id: customer.id,
+        fullName: customer.fullName,
+        email: customer.email,
+        status: 'ACTIVE',
+        emailVerified: true,
+      },
+      session: { expiresAt: expiresAt.toISOString() },
+    };
+  }
+
   private generateCode(): string {
     return randomInt(0, 1_000_000).toString().padStart(6, '0');
   }
 
   private isDuplicate(error: unknown): boolean {
-    return error instanceof QueryFailedError && typeof error.driverError === 'object' && error.driverError !== null && 'code' in error.driverError && error.driverError.code === 'ER_DUP_ENTRY';
+    if (!(error instanceof QueryFailedError)) return false;
+    const driverError: unknown = error.driverError;
+    return typeof driverError === 'object' && driverError !== null && 'code' in driverError && Reflect.get(driverError, 'code') === 'ER_DUP_ENTRY';
   }
 
   private error(code: string): AuthError {
@@ -265,6 +351,9 @@ export class AuthService {
       VERIFICATION_NOT_READY: [409, 'Verification email is not ready. Please try again shortly.'],
       VERIFICATION_DELIVERY_FAILED: [503, 'Unable to send the verification email. Please try again.'],
       INTERNAL_ERROR: [500, 'Unable to complete your request. Please try again later.'],
+      INVALID_CREDENTIALS: [401, 'Email or password is incorrect.'],
+      UNAUTHENTICATED: [401, 'Please sign in to continue.'],
+      AUTH_SERVICE_UNAVAILABLE: [503, 'Sign-in is temporarily unavailable. Please try again later.'],
     };
     const [status, message] = values[code] ?? values.INTERNAL_ERROR;
     return new AuthError(status, { code, message });

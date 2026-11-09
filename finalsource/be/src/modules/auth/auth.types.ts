@@ -21,6 +21,24 @@ export interface VerifyResult {
   };
 }
 
+export interface SessionUser {
+  id: string;
+  fullName: string;
+  email: string;
+  status: 'ACTIVE';
+  emailVerified: true;
+}
+
+export interface SessionData {
+  user: SessionUser;
+  session: { expiresAt: string };
+}
+
+export interface LoginOutcome {
+  credential: string;
+  result: ServiceResult<SessionData>;
+}
+
 export interface ResendResult {
   registrationId: string;
   status: 'PENDING_EMAIL_VERIFICATION';

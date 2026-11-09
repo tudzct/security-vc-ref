@@ -6,6 +6,7 @@ export default registerAs('app', () => ({
   corsOrigins: (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',').map((origin) => origin.trim()).filter(Boolean),
   verificationCodeHmacSecret: process.env.VERIFICATION_CODE_HMAC_SECRET,
   rateLimitHmacSecret: process.env.RATE_LIMIT_HMAC_SECRET,
+  sessionHmacSecret: process.env.SESSION_HMAC_SECRET,
   smtpHost: process.env.SMTP_HOST ?? 'mailpit',
   smtpPort: Number.parseInt(process.env.SMTP_PORT ?? '1025', 10),
   smtpTimeoutMs: Number.parseInt(process.env.SMTP_TIMEOUT_MS ?? '10000', 10),

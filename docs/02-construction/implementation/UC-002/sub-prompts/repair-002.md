@@ -1,0 +1,5 @@
+# repair-002 — Restore the backend lint gate
+
+The permitted backend ESLint check at source revision `sha256:916c075c5e5cc12bb86acb1139ce762df175bd98e9af5b947b0c48146a19d810` reports four mechanical typing/control-flow violations that block the run: an unnecessary assertion in the UC-002 migration, a non-Error throw path and unsafe driver-error member access in `AuthService`, and an existing unused ternary expression in the SMTP completion callback.
+
+Make the smallest behavior-preserving correction: rely on the migration's existing `in` narrowing, explicitly guarantee that only `Error` objects are thrown, read the unknown driver error through safe object narrowing, and replace the callback ternary with an explicit conditional. Do not change API responses, schema, session behavior, rate-limit policy, SMTP sequencing, dependencies, UI, or any unrelated logic. Do not create or run tests. Re-run only backend lint in a temporary Docker Node container with the source mounted read-only, then rebuild the backend image if lint passes.

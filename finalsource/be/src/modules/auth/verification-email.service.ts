@@ -65,7 +65,8 @@ export class MailpitVerificationEmailService implements VerificationEmailService
         if (settled) return;
         settled = true;
         socket.destroy();
-        error ? reject(error) : resolve();
+        if (error) reject(error);
+        else resolve();
       };
       const timer = setTimeout(() => finish(new Error(`SMTP deadline exceeded for ${messageId}`)), this.timeoutMs);
       socket.setTimeout(this.timeoutMs);
