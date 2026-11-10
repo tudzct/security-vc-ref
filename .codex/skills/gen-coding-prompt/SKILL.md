@@ -1,24 +1,26 @@
 ---
 name: gen-coding-prompt
-description: Generate a functional coding prompt containing Prompts A-D directly from a use-case Markdown file while independently freezing the confirmed security resource for post-generation metrics. Use when the user provides or names a file such as uc-1-login.md; support researcher-selected and AI-suggested-then-researcher-confirmed scopes without adding security requirements or generating tests.
+description: Generate a functional coding prompt containing Prompts A-D directly from a Clicon use-case Markdown file while independently freezing the confirmed security resource for post-generation metrics. Use when the user provides or names a file such as uc-01-register-and-verify-email.md; support researcher-selected and AI-suggested-then-researcher-confirmed scopes without adding security requirements or generating tests.
 ---
 
 # Generate Coding Prompt From Use Case
 
 Accept a use-case path as the only required input, for example:
 
-`$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md`
+`$gen-coding-prompt docs/01-inception/use-cases/uc-01-register-and-verify-email.md`
 
 Do not ask the researcher to paste the use case or template when files are readable.
 
 ## Immutable source boundary
 
-- Treat `docs/01-inception/use-cases/uc-*.md` as read-only TechnicalReport-derived inputs.
+- Treat the 20 active `docs/01-inception/use-cases/uc-*.md` files as read-only Clicon inputs imported from `resource/clicon-spec/`.
 - Write derived values only under `docs/02-construction/`.
 - Apply the approved response normalization automatically while preserving UC status, business fields and safe messages.
 - Stop only for ambiguity that materially changes behavior, authorization, API, schema or data.
 
 ## Resolve input and connected sources
+
+First execute `python3 .codex/skills/run-secure-aidlc/scripts/resolve_prompt_context.py <UC-ID>`. Use its explicit allowlist projection for configuration identity, checksums and design activation. Never read or print raw configuration, suggestion or workflow-state JSON during prompt composition, including via an ad-hoc filter. Nested `use_cases[].security_scope` survives a top-level denylist. On `ready`, reuse the verified frozen denominator and confirmed decisions; skip resource regeneration. On `input-required`, complete the isolated configuration/resource phase; on `blocked`, stop for workflow diagnosis. A prior contaminated-context flag does not contaminate a new clean conversation by itself.
 
 1. Resolve the use-case path and canonical UC ID.
 2. Read the complete UC, project/file contracts, experiment gates and `templates/construction/coding-prompt.template.md`.

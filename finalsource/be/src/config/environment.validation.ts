@@ -1,6 +1,7 @@
 interface Environment {
   NODE_ENV?: string;
   PORT?: string;
+  CORS_ORIGINS?: string;
   DB_HOST?: string;
   DB_PORT?: string;
   DB_USERNAME?: string;
@@ -21,5 +22,11 @@ export function validateEnvironment(environment: Environment): Environment {
     const port = Number(value);
     if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error(`${name} must be a valid TCP port`);
   }
+  const secret = environment.JWT_SECRET;
+  if (!secret || secret.length < 32 || secret.startsWith('replace-') || secret.startsWith('change-')) {
+    throw new Error('JWT_SECRET must be a strong external secret');
+  }
+  const origins = environment.CORS_ORIGINS?.split(',').map((value) => value.trim()) ?? [];
+  if (origins.length === 0 || origins.includes('*')) throw new Error('CORS_ORIGINS must contain explicit trusted origins');
   return environment;
 }

@@ -22,7 +22,7 @@ Không gửi AI credential, JWT, Authorization header, object ID hoặc business
    - Mong đợi: user chọn được trong Spider/Active Scan. Nếu trống, kiểm tra có tạo nhầm dưới Default Context.
 8. Nếu không có Authentication Tester, Spider từ context với user; xác nhận History có Authentication POST thành công.
    - Mong đợi: processed seeds không được dùng một mình để chứng minh auth.
-9. Chọn Forced User, bật Forced User Mode tạm thời; resend `GET /api/v1/accounts` và `GET /api/v1/transactions/form-options`.
+9. Chọn Forced User, bật Forced User Mode tạm thời; resend các Clicon authenticated endpoint đã ghi nhận cho active run và xác minh expected success status.
    - Mong đợi: cả hai trả `200` không cần thêm Authorization thủ công. Sau đó tắt Forced User Mode.
 10. Active Scan từ context, chọn đúng ZAP user, recurse bật, policy Medium/Medium.
     - Mong đợi: authenticated messages có success responses thay vì toàn bộ `401`.

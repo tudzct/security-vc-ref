@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -59,11 +60,41 @@ def assert_projection_isolated(value: Any, path: str = "projection") -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("run_activation", type=Path)
+    parser.add_argument("run_activation", type=Path, nargs="?")
+    parser.add_argument("--activate-from", type=Path)
+    parser.add_argument("--uc-id")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    activation_path = args.run_activation.resolve()
+    if args.activate_from:
+        config_path = args.activate_from.resolve()
+        root = repository_root(config_path.parent)
+        if root not in config_path.parents:
+            raise ValueError("Configuration must remain inside repository")
+        config = load_object(config_path)
+        if config.get("status") != "Confirmed":
+            raise ValueError("Configuration must be Confirmed")
+        matches = [r for r in config.get("runs", []) if r.get("uc_id") == args.uc_id]
+        if len(matches) != 1:
+            raise ValueError("Automatic activation requires exactly one configured run for this UC")
+        run_id = required_text(matches[0].get("run_id"), "run_id")
+        if Path(run_id).name != run_id:
+            raise ValueError("Invalid run identity")
+        activation_path = root / "docs/02-construction/implementation" / args.uc_id / "runs" / run_id / "run-activation.json"
+        receipt = {
+            "artifact_type": "run-activation", "gate_version": 3,
+            "uc_id": args.uc_id, "run_id": run_id,
+            "configuration_artifact": str(config_path.relative_to(root)),
+            "configuration_checksum": f"sha256:{hashlib.sha256(config_path.read_bytes()).hexdigest()}",
+            "activated_at": datetime.now().astimezone().isoformat(), "status": "Confirmed",
+        }
+        if not activation_path.exists():
+            activation_path.parent.mkdir(parents=True, exist_ok=True)
+            activation_path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    elif args.run_activation:
+        activation_path = args.run_activation.resolve()
+    else:
+        parser.error("run_activation or --activate-from with --uc-id is required")
     activation = load_object(activation_path)
     if activation.get("status") != "Confirmed":
         raise ValueError("Run activation must be Confirmed")
@@ -122,6 +153,14 @@ def main() -> int:
         "auditor_assignment": required_text(run.get("auditor_assignment"), "auditor_assignment"),
         "audit_protocol": required_text(audit_design.get("protocol"), "audit_design.protocol"),
     }
+    if projection["audit_protocol"] == "fixed":
+        auditor = audit_design.get("fixed_auditor")
+        if not isinstance(auditor, dict):
+            raise ValueError("Fixed protocol requires a fixed_auditor model")
+        projection["audit_model"] = {
+            field: required_text(auditor.get(field), f"audit_design.fixed_auditor.{field}")
+            for field in ("requested_label", "requested_model_id", "requested_reasoning_effort", "requested_reasoning_mode")
+        }
     for field in ("replicate_index", "run_order"):
         if not isinstance(projection[field], int) or projection[field] < 1:
             raise ValueError(f"{field} must be a positive integer")

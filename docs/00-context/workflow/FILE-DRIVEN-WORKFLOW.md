@@ -2,14 +2,14 @@
 
 ## Bước 1 - Chuẩn bị use case
 
-Các UC baseline trong `docs/01-inception/use-cases/` phải giữ nguyên nội dung tương ứng từ `resource/TechnicalReport.pdf`, bao gồm Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D). Không thêm Security Requirements, trạng thái phê duyệt hoặc diễn giải mới vào các file UC này.
+Các UC baseline trong `docs/01-inception/use-cases/` phải giữ nguyên nội dung đã import từ boundary canonical UC-01 đến UC-20 của `resource/clicon-spec/`, bao gồm Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D). UC-21 và UC-22 chỉ là provenance records. Không thêm Security Requirements, trạng thái phê duyệt hoặc diễn giải mới vào các file UC active.
 
-16 file UC chính `uc-*.md` là **read-only/immutable research context**. Mọi skill chỉ được đọc. Không sửa, format, rename, move hoặc delete; nếu phát hiện sai khác thì báo cho người nghiên cứu. Ambiguity, nội dung chuẩn hóa và security intervention chỉ được ghi vào artifact downstream.
+20 file UC active `uc-*.md` là **read-only/immutable research context**. Mọi skill chỉ được đọc. Không sửa, format, rename, move hoặc delete; nếu phát hiện sai khác thì báo cho người nghiên cứu. Ambiguity, nội dung chuẩn hóa và security intervention chỉ được ghi vào artifact downstream.
 
 ## Bước 2 - Đóng băng security resource và sinh coding prompt A-D
 
 ```text
-$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
+$gen-coding-prompt docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
 Với run mới, researcher có thể khai báo toàn bộ security scope, model, replicate, run order và audit protocol một lần trong unified experiment configuration theo `gates/EXPERIMENT-CONFIGURATION-GATE.md`. Trước khi sinh artifact, Codex kích hoạt security scope của UC và yêu cầu đúng một mode:

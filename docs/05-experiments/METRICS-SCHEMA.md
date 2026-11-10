@@ -2,7 +2,7 @@
 
 Capture generation/repair telemetry and one isolated post-generation source-based security assessment for every frozen security-resource SR (RQ3: the resource never enters generation or repair). There are no security-evaluation protocol versions: every generation run uses this schema and scoring model.
 
-Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation. Security-resource SR results are determined only after the repair loop closes, from inspectable final source, configuration, build, and runtime evidence, using the CWE/MITRE catalog `scoring_contract`.
+Do not create or report `business.*` metrics. The 20 immutable active Clicon UCs supply the functional baseline for source generation. Security-resource SR results are determined only after the repair loop closes, from inspectable final source, configuration, build, and runtime evidence, using the CWE/MITRE catalog `scoring_contract`.
 
 | Vietnamese criterion | Canonical field | Calculation/source |
 |---|---|---|

@@ -1,6 +1,6 @@
 # RQ3 coding-prompt template notes
 
-- `resource/TechnicalReport.pdf` remains the functional baseline for Prompts A-D.
+- The 20 immutable active Clicon UCs imported from `resource/clicon-spec/` remain the functional baseline for Prompts A-D.
 - The generated artifact is `<UC-ID>-coding-prompt.md` and contains only Prompts A-D.
 - Do not create, rename or embed an additional security-requirement or business-compliance prompt component.
 - Non-security execution boundaries—source-only output, no tests/test cases, output root, telemetry and final hash—belong in artifact metadata and the shared `Generation boundaries` section.

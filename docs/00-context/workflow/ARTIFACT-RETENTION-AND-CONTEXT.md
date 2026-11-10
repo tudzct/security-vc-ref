@@ -39,6 +39,7 @@ Read the smallest artifact slice needed for the active step. Prefer validators/q
 - Docker run reads current environment state, not the complete history.
 - Troubleshooting reads an incident index first, then only a matching incident.
 - Generation and repair must not read security-resource artifacts, SR IDs or security-assessment rows.
+- Prompt composition/resume reads experiment identity and design metadata only through `.codex/skills/run-secure-aidlc/scripts/resolve_prompt_context.py <UC-ID>`; generation/repair uses the run-assignment resolver. Never emit raw configuration, suggestion or workflow-state objects or use an ad-hoc top-level denylist: nested `use_cases[]` carries the private scope. The resolver validates private inputs internally and rebuilds nested output from named scalars.
 - Only the independent post-generation assessment reads active SR entries after the repair loop is closed.
 - Figma resolution uses an explicitly referenced dataset. Unreferenced versions are cold evidence and must not be selected automatically.
 

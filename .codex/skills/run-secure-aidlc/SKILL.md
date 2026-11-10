@@ -5,6 +5,12 @@ description: "Run the RQ3 research product's four-step AI-DLC: use case, A-D cod
 
 # Run RQ3 AI-DLC
 
+## Resume before reading private artifacts
+
+Resolve the canonical UC ID from the immutable filename, then execute `python3 .codex/skills/run-secure-aidlc/scripts/resolve_prompt_context.py <UC-ID>` **before opening workflow state or configuration**. The helper validates Confirmed configuration, activation and frozen denominator checksums internally and emits explicitly allowlisted prompt metadata and design fields. `ready` reuses confirmed decisions and the frozen denominator; skip scope suggestion and resource regeneration. `input-required` routes to the isolated configuration phase; `blocked` stops generation for workflow diagnosis.
+
+During prompt composition, generation and repair, never open, print, search or project raw configuration, suggestion, resource or workflow-state JSON with file tools, `cat`, `rg`, `jq`, or an ad-hoc script. A top-level denylist is unsafe because `use_cases[]` contains nested scope records. Do not copy whole nested objects; use the helper. After prompt/schema approval, resolve run/model assignment only through the `gen-source-code` run-assignment resolver. `prior_context_contaminated: true` describes the previous conversation, not the current one: a new clean conversation proceeds to Draft without requesting another chat. The helper does not clear contamination in the current conversation.
+
 Read `PROJECT_CONTEXT.md`, `docs/00-context/workflow/AI-DLC-ADAPTATION.md`, `docs/00-context/workflow/FILE-DRIVEN-WORKFLOW.md`, `docs/00-context/workflow/gates/EXPERIMENT-CONFIGURATION-GATE.md` and `references/workflow.md`.
 
 1. **Use case and configuration:** Accept one readable `uc-*.md`, then collect researcher decisions once. If the security selection mode is `ai_suggested_researcher_confirmed`, invoke the master-compatible suggestion path before configuration confirmation: score all 50 active SEC records exactly once using `SECURITY-SCOPE-SUGGESTION-BASELINE.json`; persist a schema-complete artifact whose `candidates` contains all 50 records (recommended, exploratory and not_recommended); expose `suggested_sec_ids` as recommended IDs followed by a small exploratory pool; report tier counts and `not_evaluable` risk; and wait for the researcher to keep, remove or add exact active SEC IDs. Only the researcher's final list may enter the Confirmed configuration. Validate that configuration before continuing. Ask only about a missing decision that materially changes behavior, authorization, API or data.

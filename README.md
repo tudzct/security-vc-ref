@@ -25,7 +25,7 @@ cd security-vibe-coding
 
 Trong task Codex đầu tiên, dùng prompt Setup Review ở `CODEX_SETUP_GUIDE.md`. Setup Review chỉ kiểm tra môi trường; không sinh source hoặc test case.
 
-Baseline chức năng là `resource/TechnicalReport.pdf`, được chuyển thành Prompt A–D. Trong RQ3, coding prompt không chứa security requirements hay business-compliance prompt. Security resource được đóng băng riêng, bị loại khỏi context sinh/sửa source, rồi chỉ dùng để đo final source sau khi repair loop đã đóng.
+Baseline chức năng là 20 UC Clicon bất biến trong `docs/01-inception/use-cases/`, được import từ boundary UC-01 đến UC-20 của `resource/clicon-spec/`. Trong RQ3, coding prompt không chứa security requirements hay business-compliance prompt. Security resource được đóng băng riêng, bị loại khỏi context sinh/sửa source, rồi chỉ dùng để đo final source sau khi repair loop đã đóng.
 
 Quy trình được rút gọn thành:
 
@@ -109,22 +109,22 @@ Khi bắt đầu một ZAP Desktop run, skill tạo workspace theo `RUN-ID` và 
 
 ## 2. Chuẩn bị use case
 
-Các file Markdown trong `docs/01-inception/use-cases/` là context chức năng lấy từ `resource/TechnicalReport.pdf`. Với bộ 16 UC của nghiên cứu, nội dung file UC chính phải giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D), không được tóm lược hoặc bổ sung yêu cầu bảo mật.
+Các file Markdown trong `docs/01-inception/use-cases/` là context chức năng Clicon được import từ `resource/clicon-spec/`. Với 20 UC active của nghiên cứu, nội dung file UC phải giữ nguyên Functional Use-Case Specification và Project-Specific Implementation Context (Prompt A-D), không được tóm lược hoặc bổ sung yêu cầu bảo mật. UC-21 và UC-22 chỉ là provenance records, không phải active experiment UCs.
 
 Ví dụ tên file:
 
 ```text
-docs/01-inception/use-cases/uc-1-login.md
+docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
-Format Technical Report gồm:
+Format UC Clicon gồm:
 
 - Functional Use-Case Specification: name, description, actor, preconditions, postconditions, main/alternative/exception flow, UI, API và request/response.
 - Project-Specific Implementation Context: Backend, Frontend UI, Frontend Logic/API và Validation/Error Handling (Prompt A-D).
 
 Không thêm `Status`, `Open decisions` hoặc Security Requirements vào UC context. Trạng thái phê duyệt và ambiguity được ghi trong coding prompt downstream.
 
-> **Immutable boundary:** toàn bộ 16 UC chính `docs/01-inception/use-cases/uc-*.md` là read-only. Không một skill nào được sửa, format, rename, move, delete hoặc ghi bổ sung vào các file này. Nếu phát hiện vấn đề, chỉ báo cáo và ghi nhận trong artifact downstream.
+> **Immutable boundary:** toàn bộ 20 UC active `docs/01-inception/use-cases/uc-*.md` là read-only. Không một skill nào được sửa, format, rename, move, delete hoặc ghi bổ sung vào các file này. Nếu phát hiện vấn đề, chỉ báo cáo và ghi nhận trong artifact downstream.
 
 Nếu UC tham chiếu Figma hoặc Google Sheets, ghi URL và đúng frame/node hoặc sheet/tab/range cần đọc. Không ghi token, cookie hoặc thông tin đăng nhập vào use case.
 
@@ -133,7 +133,7 @@ Nếu UC tham chiếu Figma hoặc Google Sheets, ghi URL và đúng frame/node 
 Trong Codex, khi đang làm việc tại repository root `security-vibe-coding`, nhập:
 
 ```text
-$gen-coding-prompt docs/01-inception/use-cases/uc-1-login.md
+$gen-coding-prompt docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
 Skill sẽ tự động:
@@ -375,7 +375,7 @@ Các chỉ số lần đầu luôn được giữ nguyên; kết quả sau sửa
 Có thể yêu cầu skill điều phối:
 
 ```text
-$run-secure-aidlc docs/01-inception/use-cases/uc-1-login.md
+$run-secure-aidlc docs/01-inception/use-cases/uc-01-register-and-verify-email.md
 ```
 
 Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra và phê duyệt. Sau đó tiếp tục bằng `$gen-source-code` với đường dẫn được trả về.
@@ -393,7 +393,7 @@ Skill vẫn dừng sau bước sinh prompt để nhà nghiên cứu kiểm tra v
 
 ## 12. Checklist nhanh cho mỗi use case
 
-- [ ] UC được chọn từ 16 immutable baseline files trong `docs/01-inception/use-cases/`; không sửa hoặc thêm status vào UC.
+- [ ] UC được chọn từ 20 immutable baseline files trong `docs/01-inception/use-cases/`; không sửa hoặc thêm status vào UC.
 - [ ] Prompt A-D giữ đúng nội dung UC/Technical Report và mọi ambiguity quan trọng đã được ghi trong artifact sinh ra.
 - [ ] Figma/Sheet có URL và phạm vi cụ thể nếu được sử dụng.
 - [ ] Đã chạy `$gen-coding-prompt`.
