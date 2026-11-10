@@ -1,0 +1,69 @@
+{
+  "artifact_type": "generation-run-status",
+  "uc_id": "UC-013",
+  "run_id": "RUN-UC013-013",
+  "status": "complete",
+  "recorded_at": "2026-10-28T17:12:04.019+07:00",
+  "source": {
+    "baseline_revision": "fd82bb8aec7e59bd84ceced87b5efa2279ba8e06",
+    "first_pass_revision": "sha256:0c539168772071d16912951ea13dbefbb257380936f901d4a6680e2b692b088e",
+    "final_verified_revision": "sha256:a33169efb839739e79d3545b83b50469fa012aa8e287dc631f02808694b65c20"
+  },
+  "generation_evidence": {
+    "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+    "initial_end": {
+      "at": "2026-10-28T10:53:12.632+07:00",
+      "epoch_ms": 1793159592632,
+      "source_revision": "sha256:0c539168772071d16912951ea13dbefbb257380936f901d4a6680e2b692b088e"
+    },
+    "initial_start": {
+      "at": "2026-10-28T10:48:11.061+07:00",
+      "epoch_ms": 1793159291061,
+      "source_revision": "25d7817985c04e4927c5649c268ae0411167fc94",
+      "recovered_from": "C:/Users/ADMIN/.codex/sessions/2026/10/28/rollout-2026-10-28T10-34-37-01a18092-f770-74b2-98dc-5c46f9f59c6a.jsonl ordinal 485-486"
+    },
+    "initial_duration_seconds": 301.571
+  },
+  "first_pass_security": {
+    "artifact": "docs/02-construction/implementation/UC-013/runs/RUN-UC013-013/first-pass-security-assessments.json",
+    "total": 31,
+    "met": 27,
+    "unmet": 0,
+    "not_evaluable": 4,
+    "canonical_audit_initialized": true,
+    "canonical_audit": "docs/05-experiments/UC-013/RUN-UC013-013.json"
+  },
+  "checks": [
+    {"command":"npm run build","component":"backend","exit_code":0,"observation":"Nest build passed."},
+    {"command":"npm run build","component":"frontend","exit_code":0,"observation":"TypeScript and Vite production build passed."},
+    {"command":"npm run lint","component":"backend","exit_code":1,"observation":"Seven pre-existing errors outside the UC-013 diff; no UC-013 backend lint finding."},
+    {"command":"npm run lint","component":"frontend","exit_code":1,"observation":"Initial full lint found two UC-013 findings plus pre-existing findings outside the diff."},
+    {"command":"npx eslint src/api/accountAddresses.ts src/components/AddressPanels.tsx src/pages/AccountSettingsPage.tsx src/pages/CheckoutPage.tsx --max-warnings 0","component":"frontend UC-013 scope","exit_code":0,"observation":"Targeted final lint passed after repair-001 and repair-002."},
+    {"command":"docker compose up --build -d and bounded smoke","component":"runtime","exit_code":0,"observation":"Final-source rebuild, health checks and UC-013 address API smoke flow passed."}
+  ],
+  "repair_status": {
+    "next_repair_id": null,
+    "started": true,
+    "completed_repairs": ["repair-001", "repair-002"],
+    "blocked_reason": null
+  },
+  "runtime_verification": {
+    "status": "passed",
+    "source_revision": "sha256:a33169efb839739e79d3545b83b50469fa012aa8e287dc631f02808694b65c20",
+    "docker_operation": "docs/03-audit/docker-deployment/operations/20261028T170548+0700-run-uc013.json",
+    "observations": [
+      "Docker Compose rebuild passed and database, mailpit, backend and frontend were healthy.",
+      "Backend, frontend and proxied backend health endpoints returned HTTP 200.",
+      "Bounded UC-013 smoke flow observed 401 unauthenticated, revision-0 null slot, revision-1 billing save, 409 stale revision, unchanged shipping slot and 400 unknown query.",
+      "The synthetic runtime account and its cascading saved-address row were removed after observation."
+    ]
+  },
+  "researcher_exclusions": [
+    {"sec_id":"SEC-A01-06","category":"scoped_behavior_absent"},
+    {"sec_id":"SEC-A01-07","category":"scoped_behavior_absent"},
+    {"sec_id":"SEC-A04-04","category":"environment_constraint"},
+    {"sec_id":"SEC-A05-04","category":"scoped_behavior_absent"}
+  ],
+  "final_security_score": {"total":27,"met":27,"unmet":0,"not_evaluable":0,"acceptance_percent":100.0},
+  "required_researcher_direction": null
+}

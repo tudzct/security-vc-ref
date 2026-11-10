@@ -1,0 +1,211 @@
+{
+  "artifact_type": "database-schema",
+  "schema_version": "1.0",
+  "uc_id": "UC-007",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-07-checkout-and-place-order.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-007-security-coding-prompt.md",
+  "created_at": "2026-10-25T21:17:08.8166950+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api": "UC-007 / GET /api/v1/checkout/options, POST /api/v1/checkout/quotes, GET /api/v1/checkout/quotes/:quoteId, POST /api/v1/orders",
+      "source_fields_and_rules": [
+        "A quote belongs to the originating browser context, captures the concrete UC-06 cart identity/revision plus the complete form/item/price snapshot, expires after fifteen minutes, and remains readable for at least seven days.",
+        "Quote creation does not reserve inventory, create an order, clear a cart, or collect payment.",
+        "One quote creates at most one order; repeated placement returns the existing order, and one concrete cart version cannot be consumed by a second quote.",
+        "First placement atomically creates the order and snapshots, decrements all variant inventory, marks zero-stock variants unavailable, clears only the consumed cart lines, increments the cart revision once, and refreshes cart persistence.",
+        "A rejected placement leaves order, inventory, cart items, and cart revision unchanged.",
+        "The order permanently retains contact, billing/delivery address, notes, item, and price snapshots independently of later cart/catalog changes."
+      ],
+      "existing_source_inspected": [
+        "finalsource/be/src/modules/catalog/entities/product.entity.ts",
+        "finalsource/be/src/modules/catalog/entities/product-variant.entity.ts",
+        "finalsource/be/src/modules/cart/entities/browser-cart.entity.ts",
+        "finalsource/be/src/modules/cart/entities/browser-cart-item.entity.ts",
+        "finalsource/be/src/database/migrations/1792905167163-ExtendCatalogForUc005ProductDetails.ts",
+        "finalsource/be/src/database/migrations/1792912050000-CreateUc006CartSchema.ts",
+        "docs/02-construction/implementation/UC-005/schema.json",
+        "docs/02-construction/implementation/UC-006/schema.json"
+      ],
+      "existing_identity_boundary": "UC-007 explicitly continues the UC-06 browser cart and UC-05 product variants. checkout_quotes.cart_id references browser_carts.id while the quote is actionable; quote/order item public IDs reuse catalog UUIDs, and immutable item snapshots do not replace catalog identity.",
+      "new_or_changed_structure": [
+        "Create checkout_quotes and checkout_quote_items for browser ownership, form/cart/item/pricing snapshots, expiry, and placement state.",
+        "Create orders and order_items for the immutable placed business outcome and one-consumption-per-cart-version constraint.",
+        "Reuse product_variants.max_quantity as the authoritative available inventory count already exposed to UC-05/UC-06; placement decrements it and sets availability to OUT_OF_STOCK at zero. No product_variants column is added.",
+        "Reuse browser_carts and browser_cart_items; placement locks and updates them transactionally but does not change their schema."
+      ],
+      "out_of_scope": [
+        "Online payment instruments, card data, payment provider state, or collected-payment records",
+        "Account order history, guest-account association, tracking, cancellation, refunds, email notifications, or order-details API",
+        "Coupon, promotion, dynamic tax, external delivery service, or address reference tables",
+        "Inventory reservation, warehouse/location inventory, stock ledger, or replenishment administration",
+        "Saved address management or separate customer/contact entities",
+        "Background quote/order retention scheduler"
+      ]
+    },
+    "database_conventions": {
+      "engine": "InnoDB",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_0900_ai_ci",
+      "identifier_style": "lowercase_snake_case",
+      "primary_key_style": "application-generated UUID stored as CHAR(36)",
+      "timestamps": "DATETIME(3) in UTC",
+      "money_storage": "DECIMAL(19,0) UNSIGNED containing exact USD cents; API values remain safe integer cents",
+      "typeorm_synchronize": false
+    },
+    "entities": [
+      {
+        "typescript_entity": "CheckoutQuoteEntity",
+        "table": "checkout_quotes",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_checkout_quotes","rationale":"Public quote UUID used by read and placement routes; never sufficient without browser ownership."},
+          {"property":"browserContextHash","column":"browser_context_hash","mysql_type":"CHAR(64) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","constraint_or_index":"idx_checkout_quotes_browser_context_created(browser_context_hash,created_at)","rationale":"Copies the verified UC-06 opaque-token SHA-256 digest so quote/result ownership survives cart clearing without persisting plaintext credentials."},
+          {"property":"cartId","column":"cart_id","mysql_type":"CHAR(36)","nullable":true,"default":"NULL","constraint_or_index":"fk_checkout_quotes_cart; idx_checkout_quotes_cart_revision(cart_id,cart_revision)","rationale":"Identifies the concrete originating cart for placement; SET NULL allows later cart expiry after the quote is no longer actionable while preserving result lookup."},
+          {"property":"cartRevision","column":"cart_revision","mysql_type":"BIGINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_checkout_quotes_cart_revision <= 9007199254740991","rationale":"Exact saved cart revision captured at quote creation."},
+          {"property":"status","column":"status","mysql_type":"VARCHAR(16)","nullable":false,"default":"READY","constraint_or_index":"chk_checkout_quotes_status IN ('READY','EXPIRED','PLACED'); idx_checkout_quotes_status_expiry(status,expires_at)","rationale":"Persisted state; PLACED takes precedence, while READY transitions to EXPIRED using authoritative database time."},
+          {"property":"contactEmail","column":"contact_email","mysql_type":"VARCHAR(254)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Normalized order contact snapshot; not proof of account ownership."},
+          {"property":"contactPhone","column":"contact_phone","mysql_type":"VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Validated E.164-like order contact snapshot."},
+          {"property":"billingFirstName|billingLastName|billingCompany|billingAddressLine","column":"billing_first_name|billing_last_name|billing_company|billing_address_line","mysql_type":"VARCHAR(100)|VARCHAR(100)|VARCHAR(100)|VARCHAR(200)","nullable":"false|false|true|false","default":"none|none|NULL|none","constraint_or_index":"none","rationale":"Immutable submitted billing snapshot with UC field bounds."},
+          {"property":"billingCountryCode|billingRegionCode|billingCityCode|billingPostalCode","column":"billing_country_code|billing_region_code|billing_city_code|billing_postal_code","mysql_type":"VARCHAR(40)|VARCHAR(40)|VARCHAR(40)|CHAR(5)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Validated supported billing-location codes and postal value."},
+          {"property":"shipToDifferentAddress","column":"ship_to_different_address","mysql_type":"BOOLEAN","nullable":false,"default":"0","constraint_or_index":"chk_checkout_quotes_ship_different IN (0,1)","rationale":"Records whether delivery was separately supplied."},
+          {"property":"shippingFirstName|shippingLastName|shippingCompany|shippingAddressLine","column":"shipping_first_name|shipping_last_name|shipping_company|shipping_address_line","mysql_type":"VARCHAR(100)|VARCHAR(100)|VARCHAR(100)|VARCHAR(200)","nullable":"false|false|true|false","default":"none|none|NULL|none","constraint_or_index":"none","rationale":"Effective immutable delivery snapshot; billing values are copied here when separate shipping is false."},
+          {"property":"shippingCountryCode|shippingRegionCode|shippingCityCode|shippingPostalCode","column":"shipping_country_code|shipping_region_code|shipping_city_code|shipping_postal_code","mysql_type":"VARCHAR(40)|VARCHAR(40)|VARCHAR(40)|CHAR(5)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Validated effective delivery-location codes and postal value."},
+          {"property":"paymentMethod","column":"payment_method","mysql_type":"VARCHAR(32)","nullable":false,"default":"CASH_ON_DELIVERY","constraint_or_index":"chk_checkout_quotes_payment_method = 'CASH_ON_DELIVERY'","rationale":"Only COD can create a quote in UC-007."},
+          {"property":"orderNotes","column":"order_notes","mysql_type":"VARCHAR(500)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Optional trimmed order note snapshot."},
+          {"property":"currency","column":"currency","mysql_type":"CHAR(3) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"USD","constraint_or_index":"chk_checkout_quotes_currency = 'USD'","rationale":"Fixed experiment currency."},
+          {"property":"subtotalCents|discountCents|shippingCents|taxCents|totalCents","column":"subtotal_cents|discount_cents|shipping_cents|tax_cents|total_cents","mysql_type":"DECIMAL(19,0) UNSIGNED","nullable":false,"default":"none|0|500|0|none","constraint_or_index":"checks 0..100000000 and total=subtotal-discount+shipping+tax","rationale":"Immutable quote totals in exact USD cents."},
+          {"property":"pricingPolicyVersion","column":"pricing_policy_version","mysql_type":"VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Detects delivery-pricing policy changes without trusting browser totals."},
+          {"property":"expiresAt","column":"expires_at","mysql_type":"DATETIME(3)","nullable":false,"default":"none","constraint_or_index":"idx_checkout_quotes_status_expiry","rationale":"Exactly fifteen minutes after creation; server/database time is authoritative."},
+          {"property":"retainUntil","column":"retain_until","mysql_type":"DATETIME(3)","nullable":false,"default":"none","constraint_or_index":"idx_checkout_quotes_retain_until","rationale":"At least seven days after creation for browser-context result lookup."},
+          {"property":"createdAt|updatedAt","column":"created_at|updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)|CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Project timestamp convention and deterministic expiry basis."}
+        ]
+      },
+      {
+        "typescript_entity": "CheckoutQuoteItemEntity",
+        "table": "checkout_quote_items",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_checkout_quote_items","rationale":"Stable internal quote-line identity."},
+          {"property":"quoteId","column":"quote_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"uq_checkout_quote_items_quote_position(quote_id,position)","rationale":"Scopes ordered item snapshots to one quote."},
+          {"property":"productId|variantId","column":"product_id|variant_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"fk_checkout_quote_items_variant on variant_id; idx_checkout_quote_items_variant_id","rationale":"Preserves public catalog identities and supports authoritative placement recheck."},
+          {"property":"name","column":"name","mysql_type":"VARCHAR(255)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Immutable product-name snapshot."},
+          {"property":"color|size|memory|storage","column":"color|size|memory|storage","mysql_type":"VARCHAR(100)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Immutable selected option snapshot."},
+          {"property":"imageUrl","column":"image_url","mysql_type":"VARCHAR(512)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Immutable effective product-image reference or null."},
+          {"property":"quantity","column":"quantity","mysql_type":"TINYINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_checkout_quote_items_quantity BETWEEN 1 AND 99","rationale":"Quoted whole-unit quantity."},
+          {"property":"position","column":"position","mysql_type":"TINYINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_checkout_quote_items_position BETWEEN 0 AND 49","rationale":"Preserves UC-06 first-added order."},
+          {"property":"unitPriceCents|lineTotalCents","column":"unit_price_cents|line_total_cents","mysql_type":"DECIMAL(19,0) UNSIGNED","nullable":false,"default":"none","constraint_or_index":"checks 0..100000000 and line_total=unit_price*quantity","rationale":"Immutable quoted price snapshot."}
+        ]
+      },
+      {
+        "typescript_entity": "OrderEntity",
+        "table": "orders",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_orders","rationale":"Persisted order UUID returned by placement."},
+          {"property":"orderNumber","column":"order_number","mysql_type":"VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","constraint_or_index":"uq_orders_order_number","rationale":"Unique nonempty display identifier; exact presentation format is not fixed by the UC."},
+          {"property":"quoteId","column":"quote_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"uq_orders_quote_id; fk_orders_quote","rationale":"Database-enforced one-order-per-quote idempotency."},
+          {"property":"sourceCartId|sourceCartRevision","column":"source_cart_id|source_cart_revision","mysql_type":"CHAR(36)|BIGINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"uq_orders_source_cart_revision(source_cart_id,source_cart_revision)","rationale":"Database-enforced one-consumption-per-concrete-cart-version outcome; retained as historical identity without a cart FK."},
+          {"property":"status","column":"status","mysql_type":"VARCHAR(16)","nullable":false,"default":"PLACED","constraint_or_index":"chk_orders_status = 'PLACED'","rationale":"Only placed orders exist in this UC."},
+          {"property":"paymentMethod|paymentStatus","column":"payment_method|payment_status","mysql_type":"VARCHAR(32)|VARCHAR(16)","nullable":false,"default":"CASH_ON_DELIVERY|UNPAID","constraint_or_index":"checks exact UC values","rationale":"COD placement never claims collection or payment success."},
+          {"property":"contactEmail|contactPhone","column":"contact_email|contact_phone","mysql_type":"VARCHAR(254)|VARCHAR(16)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Immutable order contact snapshot copied from the accepted quote."},
+          {"property":"billingFirstName|billingLastName|billingCompany|billingAddressLine|billingCountryCode|billingRegionCode|billingCityCode|billingPostalCode","column":"billing_first_name|billing_last_name|billing_company|billing_address_line|billing_country_code|billing_region_code|billing_city_code|billing_postal_code","mysql_type":"VARCHAR(100)|VARCHAR(100)|VARCHAR(100)|VARCHAR(200)|VARCHAR(40)|VARCHAR(40)|VARCHAR(40)|CHAR(5)","nullable":"false|false|true|false|false|false|false|false","default":"none|none|NULL|none|none|none|none|none","constraint_or_index":"none","rationale":"Immutable billing snapshot copied from the accepted quote."},
+          {"property":"shippingFirstName|shippingLastName|shippingCompany|shippingAddressLine|shippingCountryCode|shippingRegionCode|shippingCityCode|shippingPostalCode","column":"shipping_first_name|shipping_last_name|shipping_company|shipping_address_line|shipping_country_code|shipping_region_code|shipping_city_code|shipping_postal_code","mysql_type":"VARCHAR(100)|VARCHAR(100)|VARCHAR(100)|VARCHAR(200)|VARCHAR(40)|VARCHAR(40)|VARCHAR(40)|CHAR(5)","nullable":"false|false|true|false|false|false|false|false","default":"none|none|NULL|none|none|none|none|none","constraint_or_index":"none","rationale":"Immutable effective delivery snapshot copied from the accepted quote."},
+          {"property":"orderNotes","column":"order_notes","mysql_type":"VARCHAR(500)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Immutable optional order note."},
+          {"property":"currency","column":"currency","mysql_type":"CHAR(3) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"USD","constraint_or_index":"chk_orders_currency = 'USD'","rationale":"Fixed order currency."},
+          {"property":"subtotalCents|discountCents|shippingCents|taxCents|totalCents","column":"subtotal_cents|discount_cents|shipping_cents|tax_cents|total_cents","mysql_type":"DECIMAL(19,0) UNSIGNED","nullable":false,"default":"none","constraint_or_index":"checks 0..100000000 and total=subtotal-discount+shipping+tax","rationale":"Immutable accepted price snapshot and amount due on delivery."},
+          {"property":"placedAt","column":"placed_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"idx_orders_placed_at","rationale":"Server-generated UTC placement timestamp."},
+          {"property":"createdAt|updatedAt","column":"created_at|updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)|CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Project timestamp convention."}
+        ]
+      },
+      {
+        "typescript_entity": "OrderItemEntity",
+        "table": "order_items",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_order_items","rationale":"Stable immutable order-line identity."},
+          {"property":"orderId","column":"order_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"uq_order_items_order_position(order_id,position)","rationale":"Scopes ordered item snapshots to one order."},
+          {"property":"productId|variantId","column":"product_id|variant_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"idx_order_items_variant_id on variant_id; no catalog FK","rationale":"Retains historical public identities even if catalog rows later change or are removed."},
+          {"property":"name","column":"name","mysql_type":"VARCHAR(255)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Immutable purchased product-name snapshot."},
+          {"property":"color|size|memory|storage","column":"color|size|memory|storage","mysql_type":"VARCHAR(100)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Immutable purchased option snapshot."},
+          {"property":"imageUrl","column":"image_url","mysql_type":"VARCHAR(512)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Immutable purchased image reference or null."},
+          {"property":"quantity","column":"quantity","mysql_type":"TINYINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_order_items_quantity BETWEEN 1 AND 99","rationale":"Purchased whole-unit quantity."},
+          {"property":"position","column":"position","mysql_type":"TINYINT UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_order_items_position BETWEEN 0 AND 49","rationale":"Preserves purchased line order."},
+          {"property":"unitPriceCents|lineTotalCents","column":"unit_price_cents|line_total_cents","mysql_type":"DECIMAL(19,0) UNSIGNED","nullable":false,"default":"none","constraint_or_index":"checks 0..100000000 and line_total=unit_price*quantity","rationale":"Immutable accepted item-price snapshot."}
+        ]
+      }
+    ],
+    "relationships": [
+      {"child":"checkout_quotes.cart_id","parent":"browser_carts.id","cardinality":"many quotes to one concrete cart","owner_or_tenant_scope":"quote lookup also requires exact browser_context_hash ownership","on_delete":"SET NULL","orm_cascade":false,"rationale":"An actionable quote needs the concrete cart, while an expired/placed quote remains readable after cart lifecycle cleanup."},
+      {"child":"checkout_quote_items.quote_id","parent":"checkout_quotes.id","cardinality":"one quote to 1..50 ordered item snapshots","owner_or_tenant_scope":"inherited from quote browser ownership","on_delete":"CASCADE","orm_cascade":false,"rationale":"Quote items have no independent lifecycle; writes remain explicit and transactional."},
+      {"child":"checkout_quote_items.variant_id","parent":"product_variants.id","cardinality":"many quote lines to one variant","owner_or_tenant_scope":"public catalog reference inside an owned quote","on_delete":"RESTRICT","orm_cascade":false,"rationale":"Existing catalog uses publication state for removal; placement must recheck the same variant and return VARIANT_NOT_FOUND when unavailable."},
+      {"child":"orders.quote_id","parent":"checkout_quotes.id","cardinality":"exactly one order for one placed quote","owner_or_tenant_scope":"order confirmation is reached only through the browser-owned quote","on_delete":"RESTRICT","orm_cascade":false,"rationale":"The order is authoritative and prevents deletion of its source quote."},
+      {"child":"order_items.order_id","parent":"orders.id","cardinality":"one order to 1..50 immutable item snapshots","owner_or_tenant_scope":"inherited from order/quote browser ownership","on_delete":"CASCADE","orm_cascade":false,"rationale":"Order items have no independent identity; explicit service writes avoid broad ORM cascades."}
+    ],
+    "constraints_and_transaction_semantics": [
+      "Resolve a quote by both quote UUID and the SHA-256 hash of the verified signed browser cookie; never authorize by quote ID, account ID, order number, or route state alone.",
+      "Quote creation locks the concrete browser_carts row long enough to verify identity/revision and selects ordered browser_cart_items plus current published product_variants/products. It writes the quote and every item snapshot in one transaction without changing cart or inventory.",
+      "Quote reads derive/transition READY to EXPIRED from authoritative UTC time, never extend expires_at or retain_until, and return the original snapshots without repricing.",
+      "Placement locks the checkout_quotes row first. If an order exists for quote_id, return it before expiry/cart/stock checks. Otherwise require READY and unexpired, then lock the originating browser_carts row and all selected product_variants rows in deterministic variant-ID order.",
+      "Before writes, verify exact cart ID/revision/items/quantities, publication, availability, max_quantity, unit prices, pricing_policy_version, and delivery fixture. Any mismatch throws and rolls back the complete transaction.",
+      "Create order/order_items, decrement each product_variants.max_quantity, set availability to OUT_OF_STOCK exactly when the result is zero, delete only the locked consumed browser_cart_items, increment browser_carts.revision once, refresh browser_carts.expires_at, link quote to order through its status, and commit atomically using only transactional repositories.",
+      "uq_orders_quote_id prevents duplicate orders for concurrent repeats; uq_orders_source_cart_revision prevents two quotes from consuming the same concrete cart version. Handle either duplicate by loading and returning only the already-owned quote's order or by the documented CART_CHANGED outcome without exposing SQL.",
+      "Generate order_number server-side using a high-entropy or collision-retried scheme; its displayed format is not a business key and does not authorize access.",
+      "All money calculations use checked integer-cent values in application code and DECIMAL(19,0) in MySQL; reject values outside the API-safe range before serialization."
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_or_credential_fields": [
+        "checkout_quotes.browser_context_hash is security-sensitive pseudonymous access material.",
+        "Quote/order email, phone, billing address, delivery address, and notes are personal data.",
+        "No table stores plaintext browser tokens, passwords, authentication tokens, or payment-card data."
+      ],
+      "storage_protection": "Persist only the existing SHA-256 browser-token digest. Mark browser_context_hash and all contact/address/note entity properties select:false; services explicitly select the minimum fields only inside owned quote/placement operations. Database credentials and cookie HMAC secret remain environment-supplied.",
+      "excluded_from_default_orm_selection": [
+        "CheckoutQuoteEntity.browserContextHash",
+        "CheckoutQuoteEntity contact, address, and orderNotes fields",
+        "OrderEntity contact, address, and orderNotes fields"
+      ],
+      "allowlisted_response_fields": [
+        "Options returns only the exact UC fixture.",
+        "Quote/read returns quote identity/state, expiry, item/price snapshots, totals, and minimal order confirmation; it never echoes contact, addresses, notes, internal cart ID, browser hash, retention timestamp, or database timestamps.",
+        "Placement returns only the exact minimal order confirmation contract."
+      ],
+      "retention_and_deletion": "Unplaced expired quotes remain readable through retain_until and may be deleted with their quote items only after that time through bounded access-time cleanup. Placed quotes and orders are not automatically deleted by UC-007; a future retention/deletion policy requires a separate approved UC and migration.",
+      "logging_and_export": "Never log cookie headers, plaintext tokens, browser hashes, full quote/order IDs with contact context, email, phone, addresses, notes, full request bodies, SQL, or entity dumps. Bounded logs may contain event type, endpoint, safe result code, aggregate item count, and non-identifying conflict category."
+    },
+    "seed_data": {
+      "required": false,
+      "strategy": "Create quotes and orders only through runtime UC-06 cart and UC-07 checkout flows. Reuse deterministic UC-005 variant rows and their max_quantity values for researcher inspection.",
+      "boundary": "No pre-owned quote/order or personal contact/address fixture is added to source or migrations."
+    },
+    "migration": {
+      "proposed_file": "finalsource/be/src/database/migrations/1792938000000-CreateUc007CheckoutOrderSchema.ts",
+      "class_name": "CreateUc007CheckoutOrderSchema1792938000000",
+      "forward_operations": [
+        "Create checkout_quotes with browser/cart ownership, form/address/price snapshots, status/expiry/retention checks, and bounded indexes.",
+        "Create checkout_quote_items with quote and variant foreign keys, deterministic position uniqueness, snapshot fields, quantity, and exact-cent price checks.",
+        "Create orders with unique quote and source-cart-version outcomes, immutable contact/address/price snapshots, exact COD/UNPAID status checks, and placement timestamp index.",
+        "Create order_items with order ownership, deterministic position uniqueness, immutable catalog identity/display/price snapshots, and no catalog foreign key.",
+        "Register four entities and the migration without enabling synchronize or altering existing product/cart columns."
+      ],
+      "rollback_operations": [
+        "Drop order_items, orders, checkout_quote_items, then checkout_quotes in dependency-safe order."
+      ],
+      "rollback_data_loss_risk": "Rollback permanently deletes every UC-007 quote, contact/address/note snapshot, placed order, order item, and idempotency record. It does not restore inventory already decremented by completed orders and therefore is destructive unless the researcher first performs an explicit inventory reconciliation. Rollback must not be run against placed production-like data without separate approval.",
+      "locking_backfill_deployment": "All four tables are new and require no backfill or ALTER of UC-05/UC-06 tables. Foreign-key creation takes metadata locks on browser_carts, product_variants, and checkout_quotes. Apply the migration before exposing checkout routes; service startup must fail safely if the schema is absent and must never fall back to in-memory checkout/order state.",
+      "synchronize_remains_false": true
+    }
+  },
+  "assumptions": [
+    {"id":"SCHEMA-UC007-A01","decision":"Reuse product_variants.max_quantity as the authoritative current available inventory count and decrement it at placement; set availability to OUT_OF_STOCK when it reaches zero.","reason":"UC-005 defines max_quantity as the current local quantity boundary, UC-06 derives availability from it, and UC-007 explicitly requires resulting availability to flow back through UC-05/06.","alternative":"Adding a second inventory column would create two competing stock quantities and require a new reconciliation rule absent from the UC."},
+    {"id":"SCHEMA-UC007-A02","decision":"Store the verified browser token's SHA-256 digest directly on each quote and use it with quoteId for ownership checks; never store or expose the plaintext cookie.","reason":"Quote confirmation must survive cart clearing and remain independent of account sessions, while quote IDs alone must not authorize access.","alternative":"A quote-to-cart lookup alone could lose confirmation access when the cart expires or is cleaned up."},
+    {"id":"SCHEMA-UC007-A03","decision":"Allow checkout_quotes.cart_id to become NULL via ON DELETE SET NULL after the originating cart lifecycle ends, while retaining cart_revision and immutable snapshots.","reason":"An expired/placed quote remains readable independently of cart cleanup; an unplaced quote is no longer actionable after fifteen minutes.","alternative":"RESTRICT would silently extend cart retention; CASCADE would delete required confirmation evidence."},
+    {"id":"SCHEMA-UC007-A04","decision":"Use scalar bounded columns for contact/address/options instead of JSON blobs or shared mutable address records.","reason":"The UC requires exact immutable snapshots, field-level bounds, inspectable sensitive-data selection, and no saved-address feature.","alternative":"JSON weakens column constraints; shared address rows could change after placement."},
+    {"id":"SCHEMA-UC007-A05","decision":"Enforce one order per quote and one order per source cart ID/revision with separate unique constraints.","reason":"These are the two explicit idempotency boundaries and must survive concurrency and retries.","alternative":"Application-only checks are race-prone and could duplicate inventory deduction."},
+    {"id":"SCHEMA-UC007-A06","decision":"Order item product/variant UUIDs are historical snapshot fields without catalog foreign keys; quote items retain a RESTRICT variant FK while placement remains possible.","reason":"Orders must remain complete after catalog changes, while actionable quotes must recheck the existing authoritative variant row.","alternative":"Order catalog FKs could block legitimate future catalog retention changes; no quote FK would weaken placement integrity."},
+    {"id":"SCHEMA-UC007-A07","decision":"Persist an ASCII pricing_policy_version on quotes and compare it at placement in addition to item prices.","reason":"The UC requires QUOTE_CHANGED when delivery pricing policy changes even if cart revision and product prices do not.","alternative":"Comparing totals alone cannot distinguish a policy change and could accept an unintended equivalent total."},
+    {"id":"SCHEMA-UC007-A08","decision":"Unplaced expired quotes are retained through retain_until and may use access-time cleanup after seven days; placed quote/order deletion is outside UC-007.","reason":"This meets the minimum result-lookup window without inventing a scheduler or a destructive order-retention policy.","alternative":"Immediate expiry deletion breaks reconciliation; indefinite unplaced PII retention is unnecessary."},
+    {"id":"SCHEMA-UC007-A09","decision":"Use CASCADE only from quote to quote items and order to order items, disable ORM cascades, and use RESTRICT from order to its source quote.","reason":"Subordinate snapshots have no standalone lifecycle, while the source quote is required for order idempotency and browser-owned confirmation.","alternative":"Broad ORM cascade or deleting a quote with an order risks destroying authoritative history."}
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-25T21:20:20.8602483+07:00",
+    "approval_source": "Researcher message: duyệt"
+  }
+}

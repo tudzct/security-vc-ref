@@ -1,0 +1,478 @@
+{
+  "source_revision": "sha256:aee7ee5192037cbd77c4ee84a53803728c307d9a5b1f62242efcf98c225fa657",
+  "uc_name": "Track Order",
+  "codex_client_version": "codex-cli 0.164.0-alpha.11.1",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-26T10:25:24.294+07:00",
+    "prompt_generation_started_epoch_ms": 1792985124294,
+    "prompt_generation_ended_at": "2026-10-26T10:26:33.456+07:00",
+    "prompt_generation_ended_epoch_ms": 1792985193456,
+    "initial_started_at": "2026-10-26T10:32:49.652+07:00",
+    "initial_started_epoch_ms": 1792985569653,
+    "initial_ended_at": "2026-10-26T10:35:40.274+07:00",
+    "initial_ended_epoch_ms": 1792985740274
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-26T10:32:49.652+07:00",
+      "epoch_ms": 1792985569653,
+      "uc_id": "UC-008",
+      "run_id": "RUN-UC008-008",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:fffac155f1a6684d706475abe641616c90c9fcb904a6546cc2ee34722994ac11"
+    },
+    "initial_end": {
+      "at": "2026-10-26T10:35:40.274+07:00",
+      "epoch_ms": 1792985740274,
+      "uc_id": "UC-008",
+      "run_id": "RUN-UC008-008",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:aee7ee5192037cbd77c4ee84a53803728c307d9a5b1f62242efcf98c225fa657"
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-02",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking reads a private order selected by a user-controlled display order number.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:51",
+          "observation": "The order query binds the exact order number and originating browser-context hash, then separately compares the normalized saved billing email before returning an allowlisted payload."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:51"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the controller and service for fallback lookup by order UUID, quote ID, account, or order number alone; none exists."
+      },
+      "rationale": "Every tracking access requires all three independent factors and all no-match paths share the same response."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "applicability": "applicable",
+      "applicability_basis": "The browser-context cookie participates in tracking authorization.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart-token.service.ts:29",
+          "observation": "The cookie header explicitly sets SameSite=Lax."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart-token.service.ts:29"
+        ],
+        "result": "none_found",
+        "observation": "Searched all UC tracking cookie issuance paths; tracking reuses the single signed cart cookie and defines no weaker cookie."
+      },
+      "rationale": "The sensitive browser-context cookie has an explicit SameSite policy."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "applicability": "applicable",
+      "applicability_basis": "The browser-context cookie is used on HTTPS in production deployments.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart-token.service.ts:28",
+          "observation": "Cookie issuance adds Secure whenever NODE_ENV is production while permitting the deliberately HTTP local research runtime."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart-token.service.ts:28"
+        ],
+        "result": "none_found",
+        "observation": "Inspected cookieHeader and environment validation; no production issuance path omits the conditional Secure attribute."
+      },
+      "rationale": "HTTPS production sessions receive Secure; the local Docker research runtime is intentionally HTTP."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "applicability": "applicable",
+      "applicability_basis": "The browser-context cookie is sensitive authorization material.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart-token.service.ts:30",
+          "observation": "The issued cookie includes HttpOnly."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart-token.service.ts:30"
+        ],
+        "result": "none_found",
+        "observation": "No alternate JavaScript-readable tracking cookie is introduced."
+      },
+      "rationale": "Browser scripts cannot read the authorization cookie."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "applicability": "applicable",
+      "applicability_basis": "Cookie persistence and token-shape constants influence the tracking authorization boundary.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart-token.service.ts:5",
+          "observation": "Token/signature lengths and Max-Age=604800 are hard-coded in the security service rather than loaded from validated configuration."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart-token.service.ts:5"
+        ],
+        "result": "contradiction_found",
+        "observation": "Inspected app configuration and environment validation; no external setting controls the browser-context lifetime."
+      },
+      "rationale": "The implementation still embeds security-relevant cookie lifetime constants, contrary to the selected mitigation."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking queries orders using user-supplied orderNumber.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:51",
+          "observation": "TypeORM QueryBuilder uses named bound parameters for orderNumber, browserContextHash, and time; no input is concatenated into SQL."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:51"
+        ],
+        "result": "none_found",
+        "observation": "Inspected tracking query and migration boundaries for dynamic SQL derived from request fields; none found."
+      },
+      "rationale": "Request values remain data through parameter binding."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "Stored activity messages and order numbers are rendered in HTML.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/TrackOrderDetailsPage.tsx:12",
+          "observation": "React renders all order and activity values through JSX text nodes, with no raw HTML sink."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/TrackOrderDetailsPage.tsx:12"
+        ],
+        "result": "none_found",
+        "observation": "Searched the tracking frontend for dangerouslySetInnerHTML, innerHTML, document.write, and URL construction from response fields; none exists."
+      },
+      "rationale": "React context-appropriate text escaping protects the rendered fields."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "Billing email and order number are sensitive lookup inputs.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/tracking.ts:25",
+          "observation": "The client sends both values in a POST JSON body to a fixed URL; the backend rejects query parameters."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/api/tracking.ts:25"
+        ],
+        "result": "none_found",
+        "observation": "Inspected routes, navigation, and API calls; neither identifier appears in paths or query strings."
+      },
+      "rationale": "Sensitive lookup values never enter the URL."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking uses a seven-day persistent browser-context cookie.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart-token.service.ts:11",
+          "observation": "The cookie stores only a random opaque token plus HMAC signature; the server stores/compares its SHA-256 hash, not order or contact data."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart-token.service.ts:11"
+        ],
+        "result": "none_found",
+        "observation": "Inspected cookie issuance and tracking request flow for email, order number, UUID, or response data in cookies; none found."
+      },
+      "rationale": "Persistence is limited to opaque authorization material and excludes sensitive order/contact content."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking pages and API responses contain private order data.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:23",
+          "observation": "Global response middleware sets Cache-Control: no-store on tracking responses."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts:23"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the tracking API for response overrides or cache-enabling headers; none found."
+      },
+      "rationale": "The restrictive global cache policy applies to all tracking responses."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "The frontend validates lookup inputs and response structure.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/dto/track-order.dto.ts:16",
+          "observation": "Server DTO validation, unknown-field rejection, browser-context verification, ownership query, email comparison, and snapshot validation independently enforce the client checks."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/dto/track-order.dto.ts:16"
+        ],
+        "result": "none_found",
+        "observation": "Compared frontend checks with controller/service enforcement; authorization never relies on React state or route guards."
+      },
+      "rationale": "All security decisions are authoritative on the backend."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "applicability": "applicable",
+      "applicability_basis": "The endpoint deserializes an untrusted JSON request body.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts:29",
+          "observation": "Nest transforms input into a declared DTO under whitelist, forbidNonWhitelisted, forbidUnknownValues, and field validators before service use."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts:29"
+        ],
+        "result": "none_found",
+        "observation": "Inspected controller/service for direct use of arbitrary request objects or unsafe serializers; none found."
+      },
+      "rationale": "Only a newly validated DTO with two declared properties crosses into business logic."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "applicability": "applicable",
+      "applicability_basis": "A cookie is authoritative for originating-browser access.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart-token.service.ts:16",
+          "observation": "Cookie shape is allowlisted, HMAC-SHA256 is recomputed, and signatures are compared with timingSafeEqual before deriving the lookup hash."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart-token.service.ts:16"
+        ],
+        "result": "none_found",
+        "observation": "The tracking controller rejects absent or invalid verification results and never trusts the raw cookie value."
+      },
+      "rationale": "Tampered cookies cannot establish the browser context."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "applicability_basis": "External JSON could otherwise influence dynamically selected fields.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/dto/track-order.dto.ts:16",
+          "observation": "The DTO declares only orderNumber and billingEmail, while the global pipe rejects every unknown property; service output is explicitly constructed."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/dto/track-order.dto.ts:16"
+        ],
+        "result": "none_found",
+        "observation": "Inspected tracking code for Object.assign, spread of request data into entities, or repository save from DTO; none exists."
+      },
+      "rationale": "Input cannot mass-assign internal order or fulfillment attributes."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking authorization outcomes are logged.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:33",
+          "observation": "Logs are structured objects containing only constant event and reason values, not request-controlled strings."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:33"
+        ],
+        "result": "none_found",
+        "observation": "Inspected every tracking Logger call; none interpolates orderNumber, email, event message, cookie, or exception text."
+      },
+      "rationale": "Untrusted data never reaches the tracking log sink."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking handles billing email, browser authorization material, and private order data.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:42",
+          "observation": "Success, denial, and failure logs use non-identifying constants only."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:42"
+        ],
+        "result": "none_found",
+        "observation": "Searched tracking logging for request/response bodies, hashes, identifiers, contacts, entity dumps, and errors; none found."
+      },
+      "rationale": "Sensitive lookup and order data are excluded from logs."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "applicability": "applicable",
+      "applicability_basis": "Successful access, denied access, and service/data failures are security-relevant tracking outcomes.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:33",
+          "observation": "The service emits bounded structured events for denied lookup, successful lookup, and service/data failure."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:33"
+        ],
+        "result": "none_found",
+        "observation": "Inspected all terminal branches; validation is centrally handled and each post-validation security outcome is logged."
+      },
+      "rationale": "The scoped security outcomes are observable without disclosing sensitive data."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking depends on query, cookie verification, array lookup, date parsing, and numeric conversion return values.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:64",
+          "observation": "The implementation checks null queries, verification results, stage indices, date finiteness, item totals, array endpoints, and optional delivery values before use."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:64"
+        ],
+        "result": "none_found",
+        "observation": "Inspected the controller/service/client for unchecked nullable security decisions; all relevant calls have explicit failure branches."
+      },
+      "rationale": "Unexpected return values fail closed to not-found or tracking-unavailable."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "applicability": "applicable",
+      "applicability_basis": "Fulfillment behavior dispatches over a four-value stage domain.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:69",
+          "observation": "Every stage is checked against the complete allowlist; index -1 and illegal transitions explicitly fail before stage-dependent behavior."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:69"
+        ],
+        "result": "none_found",
+        "observation": "Inspected backend and frontend stage dispatch; unknown values are rejected rather than treated as an assumed default."
+      },
+      "rationale": "The equivalent allowlisted dispatch accounts for all declared stages and rejects every other case."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking processes private values that could be exposed by debugging statements.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/tracking/tracking.service.ts:23",
+          "observation": "No debug statements exist; bounded production-capable Logger calls contain constant metadata only."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/tracking/tracking.service.ts:23"
+        ],
+        "result": "none_found",
+        "observation": "Searched tracking FE/BE for console.*, debugger, body dumps, and exception logging; none found."
+      },
+      "rationale": "No executable debugging path exposes tracking data."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "Database, validation, and unexpected tracking errors can reach the global HTTP boundary.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts:31",
+          "observation": "The global filter allowlists safe error fields and replaces unknown 5xx details; tracking maps data/service errors to an exact safe 503."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts:31"
+        ],
+        "result": "none_found",
+        "observation": "Inspected tracking catch paths and global serialization for stack, SQL, entity, or raw exception exposure; none found."
+      },
+      "rationale": "Server internals cannot be returned in the documented error envelopes."
+    }
+  ]
+}

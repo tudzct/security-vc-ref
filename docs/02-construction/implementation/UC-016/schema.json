@@ -1,0 +1,253 @@
+{
+  "artifact_type": "database-schema",
+  "schema_version": "1.0",
+  "uc_id": "UC-016",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-16-view-order-details.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-016-security-coding-prompt.md",
+  "created_at": "2026-10-29T14:23:32.071+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api": [
+        "UC-016",
+        "GET /api/v1/account/orders/:orderId",
+        "GET /api/v1/checkout/orders/:orderId"
+      ],
+      "source_fields_and_rules": [
+        "The account endpoint authorizes by active verified session plus the immutable orders.account_id association approved for UC-015.",
+        "The original-browser endpoint authorizes by the verified browser context saved with the source UC-07 quote; knowledge of orderId alone is insufficient and the existing quote retain_until controls availability.",
+        "Placed-order item, address, contact and monetary snapshots are authoritative and must not be reconstructed from current catalog, profile or address-book data.",
+        "The API requires saved billing and shipping address snapshots plus subtotal, discount, shipping, tax and total cents; the current orders table retains only delivery_address and total_cents directly.",
+        "New orders retain nullable categoryName and imageUrl item snapshots; historical rows with no category snapshot remain null.",
+        "The detail read is coherent and read-only; it does not mutate order, quote, fulfillment, inventory, cart, session, payment or review state."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "docs/02-construction/implementation/UC-007/schema.json",
+        "docs/02-construction/implementation/UC-008/schema.json",
+        "docs/02-construction/implementation/UC-015/schema.json",
+        "finalsource/be/src/modules/checkout/entities/checkout-quote.entity.ts",
+        "finalsource/be/src/modules/checkout/entities/checkout-quote-item.entity.ts",
+        "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+        "finalsource/be/src/modules/checkout/entities/order-item.entity.ts",
+        "finalsource/be/src/modules/tracking/entities/order-fulfillment-event.entity.ts",
+        "finalsource/be/src/database/migrations/1792938000000-CreateUc007CheckoutOrderSchema.ts",
+        "finalsource/be/src/database/migrations/1792985570000-AddUc008OrderTrackingSchema.ts",
+        "finalsource/be/src/database/migrations/1793330000000-AddUc015AccountOrderOwnership.ts"
+      ],
+      "reuse_without_schema_change": [
+        "orders.account_id and idx_orders_account_placed_id for account ownership",
+        "orders.quote_id plus checkout_quotes.browser_context_hash and checkout_quotes.retain_until for original-browser authorization",
+        "orders.contact for the original checkout contact",
+        "orders.delivery_address as the immutable shippingAddress snapshot",
+        "orders.order_notes, status, payment fields, currency, total_cents and placed_at",
+        "order_items product/variant IDs, name, options, image_url, quantity, position and price snapshots",
+        "orders fulfillment columns and order_fulfillment_events from UC-008"
+      ],
+      "new_or_changed_structure": [
+        "Add orders.billing_address JSON, backfill it from the linked checkout quote, then require NOT NULL.",
+        "Add orders.subtotal_cents, discount_cents, shipping_cents and tax_cents as BIGINT UNSIGNED, backfill them from the linked checkout quote, then require NOT NULL.",
+        "Add nullable checkout_quote_items.category_name and order_items.category_name VARCHAR(255) so new quotes/orders can retain an optional category snapshot while all historical rows remain null.",
+        "Add database checks for nonnegative/safe monetary values and order total arithmetic after validating the backfill."
+      ],
+      "out_of_scope": [
+        "No new table, order-detail cache table, public lookup table or ownership-claim table.",
+        "No account association backfill, email-based ownership inference or conversion of guest orders.",
+        "No plaintext browser token/capability column; reuse the existing non-selectable SHA-256 browser_context_hash on checkout_quotes.",
+        "No separate shipping-contact field; both address sections use the one saved orders.contact object labeled Order contact.",
+        "No current catalog/address/profile lookup to repair historical snapshots.",
+        "No order mutation, cancellation, refund, payment, review or fulfillment-writer schema.",
+        "No destructive rename of delivery_address to shipping_address and no money-type conversion across prior UCs."
+      ]
+    },
+    "database_conventions": {
+      "engine": "InnoDB",
+      "identifier_style": "lowercase_snake_case with explicit TypeORM column names",
+      "primary_key_style": "existing application-generated UUID CHAR(36)",
+      "timestamps": "existing DATETIME(3) UTC semantics",
+      "money_storage": "existing BIGINT UNSIGNED exact USD cents, limited to JavaScript safe-integer range by checks and service validation",
+      "typeorm_synchronize": false
+    },
+    "entity_mapping": [
+      {
+        "typescript_entity_property": "OrderEntity.billingAddress",
+        "table_column": "orders.billing_address",
+        "mysql_type": "JSON",
+        "null_default": "NOT NULL after deterministic backfill; no default",
+        "constraint_index": "JSON validity provided by MySQL JSON type; no index",
+        "source_rationale": "UC-016 requires an immutable billing snapshot distinct from the existing delivery/shipping snapshot."
+      },
+      {
+        "typescript_entity_property": "OrderEntity.subtotalCents",
+        "table_column": "orders.subtotal_cents",
+        "mysql_type": "BIGINT UNSIGNED",
+        "null_default": "NOT NULL after deterministic backfill; no default",
+        "constraint_index": "chk_orders_subtotal_safe: subtotal_cents <= 9007199254740991",
+        "source_rationale": "Exact accepted subtotal snapshot required to explain the order total."
+      },
+      {
+        "typescript_entity_property": "OrderEntity.discountCents",
+        "table_column": "orders.discount_cents",
+        "mysql_type": "BIGINT UNSIGNED",
+        "null_default": "NOT NULL after deterministic backfill; no default",
+        "constraint_index": "chk_orders_discount_safe: discount_cents <= subtotal_cents",
+        "source_rationale": "Exact accepted discount snapshot; prevents an underflowing total formula."
+      },
+      {
+        "typescript_entity_property": "OrderEntity.shippingCents",
+        "table_column": "orders.shipping_cents",
+        "mysql_type": "BIGINT UNSIGNED",
+        "null_default": "NOT NULL after deterministic backfill; no default",
+        "constraint_index": "chk_orders_shipping_safe: shipping_cents <= 9007199254740991",
+        "source_rationale": "Exact accepted shipping snapshot required by the UC response."
+      },
+      {
+        "typescript_entity_property": "OrderEntity.taxCents",
+        "table_column": "orders.tax_cents",
+        "mysql_type": "BIGINT UNSIGNED",
+        "null_default": "NOT NULL after deterministic backfill; no default",
+        "constraint_index": "chk_orders_tax_safe: tax_cents <= 9007199254740991",
+        "source_rationale": "Exact accepted tax snapshot required by the UC response."
+      },
+      {
+        "typescript_entity_property": "OrderEntity.totalCents (existing)",
+        "table_column": "orders.total_cents",
+        "mysql_type": "BIGINT UNSIGNED (unchanged)",
+        "null_default": "existing NOT NULL",
+        "constraint_index": "chk_orders_total_arithmetic: total_cents = subtotal_cents - discount_cents + shipping_cents + tax_cents and total_cents <= 9007199254740991",
+        "source_rationale": "Bind the existing total snapshot to the newly persisted component snapshots without changing its public/storage type."
+      },
+      {
+        "typescript_entity_property": "CheckoutQuoteItemEntity.categoryName",
+        "table_column": "checkout_quote_items.category_name",
+        "mysql_type": "VARCHAR(255)",
+        "null_default": "NULL; default NULL",
+        "constraint_index": "no index",
+        "source_rationale": "Optional category label snapshot captured for new quotes; historical rows remain null and no current replacement is fetched."
+      },
+      {
+        "typescript_entity_property": "OrderItemEntity.categoryName",
+        "table_column": "order_items.category_name",
+        "mysql_type": "VARCHAR(255)",
+        "null_default": "NULL; default NULL",
+        "constraint_index": "no index",
+        "source_rationale": "Optional immutable category label copied from the accepted quote item for new orders."
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child_table_column": "orders.account_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "many nullable orders to one customer",
+        "owner_tenant_scope": "Account detail query must constrain orders.id and orders.account_id to the authenticated customer in the same database lookup.",
+        "on_delete_cascade": "Reuse approved UC-015 ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Preserves authoritative historical account ownership and prevents IDOR."
+      },
+      {
+        "child_table_column": "orders.quote_id",
+        "parent_table_column": "checkout_quotes.id",
+        "cardinality": "exactly one source quote per order",
+        "owner_tenant_scope": "Guest detail query must constrain orders.id through its linked quote's browser_context_hash and retain_until using the server-validated current browser context.",
+        "on_delete_cascade": "Reuse approved/existing ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Retains the original-browser authorization evidence without adding or exposing a new credential."
+      },
+      {
+        "child_table_column": "order_items.order_id",
+        "parent_table_column": "orders.id",
+        "cardinality": "one order to one-or-more ordered item snapshots",
+        "owner_tenant_scope": "Items are selected only after the parent order is authorized in the same coherent read.",
+        "on_delete_cascade": "Reuse existing ON DELETE CASCADE at the database; no ORM cascade",
+        "rationale": "Item rows have no lifecycle or authorization boundary outside their parent order."
+      },
+      {
+        "child_table_column": "order_fulfillment_events.order_id",
+        "parent_table_column": "orders.id",
+        "cardinality": "one order to one-or-more ordered fulfillment events",
+        "owner_tenant_scope": "Events are selected only for the already-authorized parent order.",
+        "on_delete_cascade": "Reuse approved UC-008 ON DELETE CASCADE; no ORM cascade",
+        "rationale": "UC-016 reads but does not change the UC-008 lifecycle."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_fields_and_storage": [
+        "orders.account_id is an internal ownership key and never accepted from request input.",
+        "checkout_quotes.browser_context_hash remains select:false and stores only the existing one-way digest, never the plaintext browser token.",
+        "orders.contact, billing_address and delivery_address contain personal data and remain server-selected only after authorization."
+      ],
+      "fields_excluded_from_default_orm_selection": [
+        "checkout_quotes.browser_context_hash remains select:false; guest authorization explicitly adds only its comparison predicate rather than returning the field."
+      ],
+      "allowlisted_api_fields": [
+        "order id/number/status/payment/placedAt/currency/itemCount",
+        "saved item productId/variantId/name/categoryName/options/imageUrl/quantity/unitPrice/lineTotal",
+        "saved totals",
+        "saved billingAddress/shippingAddress/contact/orderNotes",
+        "coherent UC-008 tracking projection"
+      ],
+      "retention_or_deletion": "No new retention/deletion policy. Existing order/quote foreign-key restrictions and approved UC-07 at-least-seven-day browser access boundary remain authoritative.",
+      "logging_export_restrictions": "Never log/export account_id, browser context/token/hash, contact, address, notes or full receipt payload. Log only bounded event codes and sanitized failure reasons."
+    },
+    "migration_plan": {
+      "proposed_name": "1793412212000-AddUc016OrderDetailSnapshots.ts",
+      "forward_operations": [
+        "Add orders.billing_address JSON NULL and orders.subtotal_cents, discount_cents, shipping_cents, tax_cents BIGINT UNSIGNED NULL.",
+        "Add checkout_quote_items.category_name VARCHAR(255) NULL and order_items.category_name VARCHAR(255) NULL; do not backfill category labels from the current catalog.",
+        "Backfill each new orders snapshot column from its existing linked checkout_quotes row in one set-based UPDATE. Refuse to continue if any order lacks a source quote or if existing total_cents differs from the quote total/arithmetic.",
+        "Validate that every order has a non-null billing snapshot and all monetary components are within the JavaScript safe-integer range and satisfy subtotal - discount + shipping + tax = total.",
+        "Alter the five new order snapshot columns to NOT NULL.",
+        "Add named monetary bounds/arithmetic CHECK constraints.",
+        "Update first-placement source so every future order copies billingAddress and all component totals from the already accepted quote in the existing transaction and copies nullable categoryName from each quote item."
+      ],
+      "rollback_operations": [
+        "Drop the UC-016 monetary CHECK constraints.",
+        "Drop order_items.category_name and checkout_quote_items.category_name.",
+        "Drop orders.billing_address, subtotal_cents, discount_cents, shipping_cents and tax_cents.",
+        "Rollback intentionally removes UC-016-only duplicate snapshots but retains the pre-existing source quote, delivery_address, contact, total_cents, items and order identity."
+      ],
+      "data_loss_risk": "Forward migration is additive and derives values only from immutable linked quote snapshots. Rollback removes the newly duplicated billing/totals/category snapshots; it does not delete orders but makes the UC-016 API contract unavailable and must be treated as a deliberate destructive rollback.",
+      "lock_backfill_deployment": "ALTER TABLE and the set-based order/quote backfill may lock orders, order_items and checkout_quote_items in the research runtime. Run during the authorized Compose migration window, validate counts/arithmetic before NOT NULL/check constraints, and fail closed on any mismatch.",
+      "synchronize_false": true
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC016-01",
+      "proposal": "Reuse orders.delivery_address as the shippingAddress snapshot and add only orders.billing_address; do not rename the existing column.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC016-02",
+      "proposal": "Reuse orders.quote_id -> checkout_quotes.id, browser_context_hash and retain_until for guest receipt authorization; add no browser credential or capability column.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC016-03",
+      "proposal": "Persist subtotal/discount/shipping/tax directly on orders and deterministically backfill from the linked immutable quote instead of joining quote monetary values on every detail read.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC016-04",
+      "proposal": "Keep the repository's existing BIGINT UNSIGNED cents representation for UC-016 snapshot columns rather than widening the run into a cross-UC conversion to DECIMAL; enforce JavaScript safe-integer bounds and arithmetic checks.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC016-05",
+      "proposal": "Add nullable category_name to quote and order item snapshots for new orders; leave every historical value NULL and never backfill from current catalog data.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC016-06",
+      "proposal": "Use a fail-closed migration: abort before NOT NULL/check constraints if any order lacks its linked quote snapshot or existing totals disagree.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC016-07",
+      "proposal": "Keep all existing foreign-key delete policies and indexes; add no new index because the account, order primary-key, quote unique-key and fulfillment indexes already serve the two detail lookups.",
+      "decision_required": "Approve"
+    }
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-10-29T14:45:44.635+07:00",
+    "approval_source": "Researcher message: phê duyệt prompt và schema UC-016"
+  }
+}

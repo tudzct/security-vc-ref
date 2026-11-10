@@ -1,0 +1,259 @@
+{
+  "artifact_type": "database-schema",
+  "schema_version": "1.0",
+  "uc_id": "UC-004",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-04-browse-search-filter-products.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-004-security-coding-prompt.md",
+  "created_at": "2026-10-24T21:43:28.556+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "GET /api/v1/catalog/filters",
+        "GET /api/v1/products"
+      ],
+      "source_rules": [
+        "Expose only published products and return coherent category, brand, tag, product image, price, rating, badge, publication-time and popularity data.",
+        "Support one category, OR within repeated brands, OR within repeated tags, AND across groups, inclusive cent price bounds, optional exact rating=5, case-insensitive substring search over name or SKU, four fixed sort modes, deterministic ID tie-breaking and fixed page size 24.",
+        "Return reference options in display order; unknown slugs are validation errors; priceRange reflects current published selling prices and is null for an empty published catalog.",
+        "The flow is public and read-only and must not mutate inventory, account, cart, wishlist or order data."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/*.entity.ts",
+        "finalsource/be/src/database/migrations/1792340191000-CreateUc001RegistrationSchema.ts",
+        "finalsource/be/src/database/migrations/1792345000000-CreateUc002SessionSchema.ts",
+        "finalsource/be/src/database/migrations/1792458800000-CreateUc003PasswordRecoverySchema.ts",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "finding": "No catalog, category, brand, tag, product or product-tag persisted structure exists in the current backend.",
+      "new_structures": [
+        "catalog_categories",
+        "catalog_brands",
+        "catalog_tags",
+        "products",
+        "product_tags"
+      ],
+      "out_of_scope": [
+        "Inventory quantities or purchasing eligibility",
+        "Promotion or discount calculation",
+        "Review creation or aggregation jobs",
+        "Category hierarchy",
+        "Cart, wishlist, compare, quick-view and product-detail persistence",
+        "Currency conversion",
+        "Popularity-score assignment or administration"
+      ]
+    },
+    "database_conventions": {
+      "engine": "InnoDB",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_0900_ai_ci",
+      "identifier_style": "lowercase_snake_case",
+      "primary_key_style": "application-generated UUID stored as CHAR(36)",
+      "timestamps": "DATETIME(3)",
+      "money_storage": "DECIMAL(19,0) containing exact USD cents; API values remain safe integer cents",
+      "typeorm_synchronize": false
+    },
+    "entities": [
+      {
+        "typescript_entity": "CatalogCategoryEntity",
+        "table": "catalog_categories",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_catalog_categories","rationale":"Stable internal UUID identity."},
+          {"property":"slug","column":"slug","mysql_type":"VARCHAR(100)","nullable":false,"default":"none","constraint_or_index":"uq_catalog_categories_slug","rationale":"Public category selector and URL value."},
+          {"property":"name","column":"name","mysql_type":"VARCHAR(100)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Display label returned by the filters endpoint."},
+          {"property":"displayOrder","column":"display_order","mysql_type":"INT UNSIGNED","nullable":false,"default":"0","constraint_or_index":"idx_catalog_categories_display_order_id(display_order,id)","rationale":"Deterministic reference-option order."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."}
+        ]
+      },
+      {
+        "typescript_entity": "CatalogBrandEntity",
+        "table": "catalog_brands",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_catalog_brands","rationale":"Stable internal UUID identity."},
+          {"property":"slug","column":"slug","mysql_type":"VARCHAR(100)","nullable":false,"default":"none","constraint_or_index":"uq_catalog_brands_slug","rationale":"Public repeated brand selector and URL value."},
+          {"property":"name","column":"name","mysql_type":"VARCHAR(100)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Display label returned by the filters endpoint."},
+          {"property":"displayOrder","column":"display_order","mysql_type":"INT UNSIGNED","nullable":false,"default":"0","constraint_or_index":"idx_catalog_brands_display_order_id(display_order,id)","rationale":"Deterministic reference-option order."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."}
+        ]
+      },
+      {
+        "typescript_entity": "CatalogTagEntity",
+        "table": "catalog_tags",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_catalog_tags","rationale":"Stable internal UUID identity."},
+          {"property":"slug","column":"slug","mysql_type":"VARCHAR(100)","nullable":false,"default":"none","constraint_or_index":"uq_catalog_tags_slug","rationale":"Public repeated tag selector and URL value."},
+          {"property":"name","column":"name","mysql_type":"VARCHAR(100)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Display label returned by the filters endpoint."},
+          {"property":"displayOrder","column":"display_order","mysql_type":"INT UNSIGNED","nullable":false,"default":"0","constraint_or_index":"idx_catalog_tags_display_order_id(display_order,id)","rationale":"Deterministic reference-option order."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."}
+        ]
+      },
+      {
+        "typescript_entity": "ProductEntity",
+        "table": "products",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_products","rationale":"UC response requires UUID product IDs and all sort modes use ID as final tie-breaker."},
+          {"property":"slug","column":"slug","mysql_type":"VARCHAR(160)","nullable":false,"default":"none","constraint_or_index":"uq_products_slug","rationale":"Stable public product identifier."},
+          {"property":"sku","column":"sku","mysql_type":"VARCHAR(100)","nullable":false,"default":"none","constraint_or_index":"uq_products_sku","rationale":"Internal search target; never returned in card summaries."},
+          {"property":"name","column":"name","mysql_type":"VARCHAR(255)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Search target and required card field."},
+          {"property":"imageUrl","column":"image_url","mysql_type":"VARCHAR(512)","nullable":false,"default":"none","constraint_or_index":"none","rationale":"Required card image URL; seed records must reference supplied catalog assets."},
+          {"property":"priceCents","column":"price_cents","mysql_type":"DECIMAL(19,0) UNSIGNED","nullable":false,"default":"none","constraint_or_index":"chk_products_price_cents (0..100000000)","rationale":"Exact current selling price in API USD cents without floating point."},
+          {"property":"compareAtPriceCents","column":"compare_at_price_cents","mysql_type":"DECIMAL(19,0) UNSIGNED","nullable":true,"default":"NULL","constraint_or_index":"chk_products_compare_at_price (NULL or greater than price_cents and <=100000000)","rationale":"Nullable comparison price returned only when greater than current price."},
+          {"property":"currency","column":"currency","mysql_type":"CHAR(3)","nullable":false,"default":"USD","constraint_or_index":"chk_products_currency (currency='USD')","rationale":"UC-04 display currency is USD and conversion is out of scope."},
+          {"property":"categoryId","column":"category_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"idx_products_category_id(category_id)","rationale":"Each catalog product belongs to one selected category."},
+          {"property":"brandId","column":"brand_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"idx_products_brand_id(brand_id)","rationale":"Each catalog product has one brand used by repeated brand filtering."},
+          {"property":"publicationStatus","column":"publication_status","mysql_type":"VARCHAR(16)","nullable":false,"default":"DRAFT","constraint_or_index":"chk_products_publication_status (DRAFT or PUBLISHED)","rationale":"Only PUBLISHED records may appear in the public flow."},
+          {"property":"ratingAverage","column":"rating_average","mysql_type":"DECIMAL(3,2) UNSIGNED","nullable":true,"default":"NULL","constraint_or_index":"chk_products_rating_average (NULL or 0.00..5.00)","rationale":"Preserves unrounded stored average for exact rating=5 matching and partial-star display."},
+          {"property":"reviewCount","column":"review_count","mysql_type":"INT UNSIGNED","nullable":false,"default":"0","constraint_or_index":"chk_products_rating_consistency (review_count=0 iff rating_average IS NULL; review_count>0 iff rating_average IS NOT NULL)","rationale":"UC requires nonnegative review count and null average when no reviews."},
+          {"property":"badge","column":"badge","mysql_type":"VARCHAR(32)","nullable":true,"default":"NULL","constraint_or_index":"none","rationale":"Nullable catalog-provided display string; no promotion semantics are inferred."},
+          {"property":"publishedAt","column":"published_at","mysql_type":"DATETIME(3)","nullable":true,"default":"NULL","constraint_or_index":"chk_products_published_at (PUBLISHED requires non-null; DRAFT requires null)","rationale":"Newest ordering and explicit publication state."},
+          {"property":"popularityScore","column":"popularity_score","mysql_type":"DECIMAL(19,4)","nullable":false,"default":"0.0000","constraint_or_index":"none","rationale":"Deterministic Most Popular ordering; assignment is outside UC-04."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System timestamp convention."}
+        ],
+        "query_indexes": [
+          "idx_products_publication_popularity_id(publication_status, popularity_score, id)",
+          "idx_products_publication_price_id(publication_status, price_cents, id)",
+          "idx_products_publication_published_at_id(publication_status, published_at, id)",
+          "idx_products_publication_category_id(publication_status, category_id, id)",
+          "idx_products_publication_brand_id(publication_status, brand_id, id)",
+          "idx_products_publication_rating_id(publication_status, rating_average, review_count, id)"
+        ],
+        "search_note": "The UC requires case-insensitive complete-phrase substring matching, including leading wildcard behavior. The approved utf8mb4_0900_ai_ci collation supplies case-insensitive comparison; ordinary B-tree indexes cannot guarantee acceleration for every %phrase% pattern, so no behavior-changing FULLTEXT semantics are introduced."
+      },
+      {
+        "typescript_entity": "ProductTagEntity",
+        "table": "product_tags",
+        "columns": [
+          {"property":"productId","column":"product_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_product_tags(product_id,tag_id)","rationale":"Join ownership and efficient product-to-tag loading."},
+          {"property":"tagId","column":"tag_id","mysql_type":"CHAR(36)","nullable":false,"default":"none","constraint_or_index":"pk_product_tags(product_id,tag_id); idx_product_tags_tag_product(tag_id,product_id)","rationale":"Repeated tag filtering with duplicate relationships prevented."}
+        ]
+      }
+    ],
+    "relationships": [
+      {"child":"products.category_id","parent":"catalog_categories.id","cardinality":"many-to-one, required","owner_or_tenant_scope":"public shared catalog","on_delete":"RESTRICT","orm_cascade":false,"rationale":"Prevent deleting a category that still owns products; reassign/remove products explicitly first."},
+      {"child":"products.brand_id","parent":"catalog_brands.id","cardinality":"many-to-one, required","owner_or_tenant_scope":"public shared catalog","on_delete":"RESTRICT","orm_cascade":false,"rationale":"Prevent deleting a brand that still owns products; reassign/remove products explicitly first."},
+      {"child":"product_tags.product_id","parent":"products.id","cardinality":"many-to-one join","owner_or_tenant_scope":"public shared catalog","on_delete":"CASCADE","orm_cascade":false,"rationale":"A deleted product cannot retain orphaned tag links."},
+      {"child":"product_tags.tag_id","parent":"catalog_tags.id","cardinality":"many-to-one join","owner_or_tenant_scope":"public shared catalog","on_delete":"CASCADE","orm_cascade":false,"rationale":"Deleting a tag removes only its join rows; subsequent requests for its slug become validation errors as UC-04 requires."}
+    ],
+    "constraints_and_query_semantics": [
+      "All public query values are mapped to fixed columns and parameter-bound; client-provided SQL fragments or column names are never accepted.",
+      "Sort values map through a fixed server-side allowlist to popularity_score, price_cents, or published_at; id is appended as the deterministic tie-breaker.",
+      "Reference slug existence is checked before the product query so unknown values produce VALIDATION_ERROR rather than zero results.",
+      "Multiple brand and tag values use parameterized IN clauses and tag matching uses EXISTS or a distinct-ID subquery to avoid duplicate product rows.",
+      "The count and page query share one normalized filter expression.",
+      "No transaction is required for the two read-only endpoints; each request uses ordinary consistent InnoDB reads. E.3 normalizes pages when catalog changes between count and item retrieval."
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_or_credential_fields": [],
+      "excluded_from_default_orm_selection": [
+        "products.sku is internal and omitted from the public response DTO although it remains selectable for server-side search"
+      ],
+      "allowlisted_filter_response_fields": [
+        "currency",
+        "categories[].slug",
+        "categories[].name",
+        "brands[].slug",
+        "brands[].name",
+        "tags[].slug",
+        "tags[].name",
+        "priceRange.min",
+        "priceRange.max"
+      ],
+      "allowlisted_product_response_fields": [
+        "id",
+        "slug",
+        "name",
+        "imageUrl",
+        "price",
+        "compareAtPrice",
+        "currency",
+        "ratingAverage",
+        "reviewCount",
+        "badge"
+      ],
+      "retention_and_deletion": "UC-04 defines no retention or catalog-administration flow. The migration seeds deterministic research data; no runtime endpoint in this UC can mutate it.",
+      "logging_and_export": "Do not log raw query payloads as unstructured text, SQL, database errors, or complete product rows. Structured logs may record bounded event metadata after CR/LF-safe handling."
+    },
+    "seed_data": {
+      "required": true,
+      "strategy": "Insert deterministic, idempotently identified research catalog rows inside the migration using fixed UUIDs and coherent local image URLs. Include enough categories, brands, tags and products to exercise default browsing, combined filters, all sort modes, pagination, no-result handling, rating=5 and published-record exclusion without copying the inconsistent sampled Figma image/title pairing.",
+      "minimum_dataset": {
+        "categories": 12,
+        "brands": 12,
+        "tags": 8,
+        "published_products": 30,
+        "draft_products": 1
+      },
+      "boundary": "The quantities support the UC flow and 24-item pagination in the research runtime; they are deterministic seed scope, not a new public API or production catalog-management requirement."
+    },
+    "migration": {
+      "proposed_file": "finalsource/be/src/database/migrations/1792853008556-CreateUc004CatalogSchema.ts",
+      "class_name": "CreateUc004CatalogSchema1792853008556",
+      "forward_operations": [
+        "Create catalog_categories, catalog_brands and catalog_tags with unique slugs and display-order indexes.",
+        "Create products with explicit checks, foreign keys and constrained filter/sort indexes.",
+        "Create product_tags with a composite primary key and reverse lookup index.",
+        "Insert deterministic coherent research catalog seed data after all structures exist.",
+        "Register the migration and catalog entities through the existing DatabaseModule and feature module without enabling synchronize."
+      ],
+      "rollback_operations": [
+        "Drop product_tags, then products, then catalog_tags, catalog_brands and catalog_categories."
+      ],
+      "rollback_data_loss_risk": "Rollback permanently deletes all UC-004 catalog and seed data in the five new tables. It does not alter the pre-existing authentication tables.",
+      "locking_backfill_deployment": "Forward migration creates only new tables and seed rows, so it requires no existing-table backfill. Metadata locks are limited to new objects. The migration must run before backend readiness; failure leaves the backend unhealthy rather than enabling synchronize or serving fabricated data.",
+      "synchronize_remains_false": true
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC004-A01",
+      "decision": "Store API money values as DECIMAL(19,0) exact cents rather than DECIMAL(19,4) major currency units.",
+      "reason": "The immutable UC defines every stored/request/response price as an integer number of USD cents and caps query values at 100000000 cents; scale zero avoids conversion and floating-point behavior while satisfying fixed-precision storage policy.",
+      "alternative": "DECIMAL(19,4) USD major units would require exact conversion at every boundary and increases mismatch risk."
+    },
+    {
+      "id": "SCHEMA-UC004-A02",
+      "decision": "Products require exactly one category and one brand; tags are optional many-to-many values.",
+      "reason": "The UC models one category selector, repeated brands/tags, and product records with category, brand and tags; no hierarchy or multi-brand product is defined.",
+      "alternative": "A many-to-many category/brand model would add behavior not present in UC-04."
+    },
+    {
+      "id": "SCHEMA-UC004-A03",
+      "decision": "Use DRAFT and PUBLISHED as the complete publication-status set for UC-04.",
+      "reason": "The public endpoint must distinguish published records from nonpublished records; lifecycle states beyond that distinction are not specified.",
+      "alternative": "Additional status values should be introduced only by an owning catalog-management use case."
+    },
+    {
+      "id": "SCHEMA-UC004-A04",
+      "decision": "Delete category/brand is RESTRICT; deletion of product or tag cascades only through product_tags.",
+      "reason": "This preserves required product references while preventing orphan joins and allows a removed tag slug to become invalid on later requests.",
+      "alternative": "Broad ORM cascades or SET NULL would weaken required relationships and are not approved."
+    },
+    {
+      "id": "SCHEMA-UC004-A05",
+      "decision": "Seed a deterministic minimum of 30 published products plus one draft product and coherent local assets.",
+      "reason": "The repository has no catalog data, while UC-04 requires real reference options, matching, a 24-item page boundary, empty results and unpublished exclusion for researcher runtime inspection.",
+      "alternative": "An external catalog import is not referenced or authorized by the UC."
+    },
+    {
+      "id": "SCHEMA-UC004-A06",
+      "decision": "Use utf8mb4_0900_ai_ci and LIKE with bound parameters for case-insensitive complete-phrase substring matching.",
+      "reason": "This preserves the exact UC matching semantics. FULLTEXT search would introduce tokenization and relevance behavior not defined by the UC.",
+      "alternative": "A binary or accent-sensitive collation would change matching behavior and requires a separate product decision."
+    },
+    {
+      "id": "SCHEMA-UC004-A07",
+      "decision": "Rollback may drop all five newly created UC-004 tables and their data but cannot alter existing authentication tables.",
+      "reason": "This makes the new migration reversible while explicitly recording its destructive rollback boundary.",
+      "alternative": "A non-destructive archival rollback would add retention structures outside UC-04."
+    }
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-25T10:50:55.801+07:00",
+    "approval_source": "Researcher message: DUYỆT schema UC-004"
+  }
+}

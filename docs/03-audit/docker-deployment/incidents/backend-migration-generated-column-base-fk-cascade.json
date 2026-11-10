@@ -1,0 +1,40 @@
+{
+  "artifact_type": "docker-deployment-incident",
+  "incident_id": "DEP-20261025-002",
+  "observed_at": "2026-10-25T12:27:24.103+07:00",
+  "resolved_at": "2026-10-25T12:32:08.498+07:00",
+  "uc_id": "UC-005",
+  "run_id": "RUN-UC005-005",
+  "layer": "backend migration/runtime",
+  "fingerprint": "backend-migration-generated-column-base-fk-cascade",
+  "symptom": "Backend remained unhealthy because the UC-005 product_variants table could not be created with its foreign key.",
+  "evidence": "Bounded backend logs recorded ER_CANNOT_ADD_FOREIGN for product_variants; schema metadata confirmed products.id is compatible CHAR(36)/utf8mb4_0900_ai_ci/InnoDB. The migration combines ON DELETE CASCADE on product_id with a stored generated column derived from product_id, which MySQL prohibits.",
+  "root_cause": {
+    "status": "confirmed",
+    "summary": "MySQL prohibits CASCADE actions on a foreign key whose child column is the base of a stored generated column."
+  },
+  "actions": [
+    "Confirmed Docker/Compose/environment readiness without exposing secret values.",
+    "Rebuilt both images successfully after repair-002.",
+    "Inspected bounded backend logs and database schema metadata.",
+    "Stopped before the schema repair to obtain researcher approval.",
+    "Applied the approved RESTRICT action in migration and ORM metadata.",
+    "Rebuilt and started Compose, verified all healthchecks, API outcomes and visible product-detail states."
+  ],
+  "files_changed": [
+    "finalsource/be/src/database/migrations/1792905167163-ExtendCatalogForUc005ProductDetails.ts",
+    "finalsource/be/src/modules/catalog/entities/product-variant.entity.ts",
+    "docs/02-construction/implementation/UC-005/schema.json"
+  ],
+  "commands_rerun": [
+    "compose-up-build",
+    "compose-ps",
+    "bounded-backend-logs",
+    "bounded-database-schema-metadata",
+    "compose-up-build-after-approved-repair",
+    "health-api-ui-checks"
+  ],
+  "outcome": "resolved",
+  "reusable_resolution": "Use RESTRICT/NO ACTION for a foreign key on a base column used by a stored generated uniqueness marker, or redesign the uniqueness mechanism with explicit approval.",
+  "sensitive_data_retained": false
+}

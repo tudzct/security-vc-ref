@@ -1,0 +1,167 @@
+{
+  "uc_name": "Rate Delivered Order",
+  "source_revision": "sha256:bc10eb0bf5a9ae540fbb72659847a5483cfc984b42dda40ac44a5ddce49773a5",
+  "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-30T09:56:51.560+07:00",
+    "prompt_generation_started_epoch_ms": 1793329011561,
+    "prompt_generation_ended_at": "2026-10-30T09:58:11.022+07:00",
+    "prompt_generation_ended_epoch_ms": 1793329091022,
+    "initial_started_at": "2026-10-30T10:04:20.668+07:00",
+    "initial_started_epoch_ms": 1793329460669,
+    "initial_ended_at": "2026-10-30T10:07:36.953+07:00",
+    "initial_ended_epoch_ms": 1793329656954
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-017", "run_id": "RUN-UC017-017", "phase": "initial_generation", "event": "start",
+      "source_revision": "92cf3b282dff0ed23d571173a3bcc2ec7ba72bd5", "at": "2026-10-30T10:04:20.668+07:00", "epoch_ms": 1793329460669
+    },
+    "initial_end": {
+      "uc_id": "UC-017", "run_id": "RUN-UC017-017", "phase": "initial_generation", "event": "end",
+      "source_revision": "sha256:bc10eb0bf5a9ae540fbb72659847a5483cfc984b42dda40ac44a5ddce49773a5", "at": "2026-10-30T10:07:36.953+07:00", "epoch_ms": 1793329656954
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-01", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Both review endpoints handle private account-order data.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:21-78", "observation": "Every read and write resolves an active authenticated session server-side before accessing the order."}],
+      "counter_evidence_check": "Inspected controller and service paths; no unauthenticated review-data path was found.",
+      "rationale": "Server-side active-session authorization guards every protected operation."
+    },
+    {
+      "sec_id": "SEC-A01-02", "applicability": "applicable", "status": "met",
+      "applicability_basis": "The order UUID is controlled by the application user.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:62-67", "observation": "The order query binds both order.id and the authenticated accountId on every lookup."}],
+      "counter_evidence_check": "Searched review repositories and queries; no lookup by orderId alone authorizes access.",
+      "rationale": "The authoritative query enforces record ownership."
+    },
+    {
+      "sec_id": "SEC-A05-01", "applicability": "applicable", "status": "met",
+      "applicability_basis": "User-controlled orderId and review fields reach MySQL operations.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:62-66", "observation": "TypeORM parameters bind orderId and accountId; persistence uses repository APIs rather than SQL concatenation."}],
+      "counter_evidence_check": "Searched the UC module and migration for raw user-input SQL concatenation; none found.",
+      "rationale": "All externally influenced database values use parameterized TypeORM APIs."
+    },
+    {
+      "sec_id": "SEC-A05-03", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Untrusted feedback is rendered in the saved-review UI.",
+      "evidence": [{"type": "source", "locator": "finalsource/fe/src/components/order-reviews/OrderReviewModal.tsx:108-111", "observation": "React renders feedback as a text child and uses no HTML injection sink."}],
+      "counter_evidence_check": "Searched UC frontend code for dangerouslySetInnerHTML or equivalent sinks; none found.",
+      "rationale": "React text escaping prevents feedback from executing as markup or script."
+    },
+    {
+      "sec_id": "SEC-A06-01", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Review state is private and the order identifier is user supplied.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review-request.guard.ts:10-16", "observation": "The endpoint accepts the order UUID only in the path and explicitly rejects every query string."}],
+      "counter_evidence_check": "Inspected client path construction and server guard; no sensitive query parameter is used.",
+      "rationale": "Sensitive review payloads and session credentials are not transported in URL query parameters."
+    },
+    {
+      "sec_id": "SEC-A06-03", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Authenticated review responses contain private account data.",
+      "evidence": [{"type": "configuration", "locator": "finalsource/be/src/main.ts:22-27", "observation": "Global middleware sets Cache-Control: no-store on all API responses."}],
+      "counter_evidence_check": "Inspected response middleware and UC controller; no conflicting cache-enabling header was found.",
+      "rationale": "Private review responses are explicitly non-cacheable."
+    },
+    {
+      "sec_id": "SEC-A06-05", "applicability": "applicable", "status": "met",
+      "applicability_basis": "The frontend exposes review eligibility and submit controls.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:21-67", "observation": "Authentication, ownership, delivered status, uniqueness, and idempotency are enforced by the backend regardless of UI state."}],
+      "counter_evidence_check": "Inspected backend paths for reliance on frontend flags; none found.",
+      "rationale": "Frontend controls are UX only; the server is authoritative."
+    },
+    {
+      "sec_id": "SEC-A07-01", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Review endpoints depend on authenticated sessions.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/auth/session-auth.service.ts:120-144", "observation": "Session resolution rejects missing, malformed, expired, inactive, or unverifiable sessions and deletes expired records."}],
+      "counter_evidence_check": "Inspected UC session resolution; no bypass of active-session validation was found.",
+      "rationale": "Expired sessions cannot authorize review access."
+    },
+    {
+      "sec_id": "SEC-A08-03", "applicability": "applicable", "status": "met",
+      "applicability_basis": "The POST endpoint deserializes an untrusted JSON body.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/dto/create-order-review.dto.ts:1-14", "observation": "The body is mapped to a fixed DTO with integer/string type and range/length validators."}],
+      "counter_evidence_check": "Inspected the controller and DTO; no dynamic type materialization or arbitrary object construction exists.",
+      "rationale": "Deserialization is constrained to explicit primitive DTO fields."
+    },
+    {
+      "sec_id": "SEC-A08-05", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Untrusted JSON could otherwise set unintended properties.",
+      "evidence": [{"type": "configuration", "locator": "finalsource/be/src/main.ts:30-36", "observation": "The global ValidationPipe enables whitelist and forbidNonWhitelisted with transformation."}],
+      "counter_evidence_check": "Inspected DTO and save mapping; only rating and feedback are copied into a new entity.",
+      "rationale": "Unexpected properties are rejected and persistence uses an allowlisted mapping."
+    },
+    {
+      "sec_id": "SEC-A09-01", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Review requests generate application logs.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:32-58", "observation": "Logs use fixed event and outcome tokens and never interpolate orderId, feedback, or request strings."}],
+      "counter_evidence_check": "Inspected all UC logger calls; no untrusted value reaches a log record.",
+      "rationale": "Fixed structured log fields prevent log injection."
+    },
+    {
+      "sec_id": "SEC-A09-02", "applicability": "applicable", "status": "met",
+      "applicability_basis": "UC processing has access to session tokens, account IDs, order IDs, and feedback.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:32-58", "observation": "Success and failure records contain only event/outcome/status classifications."}],
+      "counter_evidence_check": "Inspected UC logging and exception mapping; credentials, identifiers, and feedback are not logged.",
+      "rationale": "Sensitive review and authentication values are excluded from logs."
+    },
+    {
+      "sec_id": "SEC-A09-03", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Authorization, read, write, repeat, and failure outcomes are security-relevant.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:21-78", "observation": "The service logs state reads, creations, identical repeats, and categorized failures; session resolution records authorization outcomes."}],
+      "counter_evidence_check": "Inspected all UC branches; each terminal operation passes through an audit event or categorized error path.",
+      "rationale": "Security-relevant review outcomes are recorded without sensitive payloads."
+    },
+    {
+      "sec_id": "SEC-A10-01", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Database and API calls can fail or return absent results.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:21-86", "observation": "Async operations are awaited inside try/catch, absence and eligibility states are explicit, and unknown failures map to a safe 503."}],
+      "counter_evidence_check": "Inspected UC async calls and response branches; no ignored return or floating promise was found.",
+      "rationale": "Return values and failures are checked and mapped to controlled outcomes."
+    },
+    {
+      "sec_id": "SEC-A10-02", "applicability": "applicable", "status": "met",
+      "applicability_basis": "The frontend dispatches on a finite review-state union.",
+      "evidence": [{"type": "source", "locator": "finalsource/fe/src/pages/OrderDetailPage.tsx:154-165", "observation": "The discriminated-union switch handles guest, loading, failed, and ready; ready reasons are exhaustively validated by the API decoder."}],
+      "counter_evidence_check": "Inspected state construction and response validators; unrecognized server states are rejected as malformed before dispatch.",
+      "rationale": "All reachable dispatch values have a defined safe outcome."
+    },
+    {
+      "sec_id": "SEC-A10-04", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Review creation combines ownership, uniqueness, and persistence operations.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/modules/order-reviews/order-review.service.ts:39-58", "observation": "Creation runs in a TypeORM transaction with a pessimistic order lock; thrown failures trigger rollback."}],
+      "counter_evidence_check": "Inspected write paths; no partial multi-step write occurs outside the managed transaction.",
+      "rationale": "Framework-managed transaction cleanup preserves a consistent database state."
+    },
+    {
+      "sec_id": "SEC-A10-05", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Production responses and logs could expose debug data.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/filters/http-exception.filter.ts:8-38", "observation": "The global filter returns a fixed safe envelope and generic 5xx text without stack traces or internal exception objects."}],
+      "counter_evidence_check": "Inspected UC errors, controller responses, and logger calls; no debug dump or sensitive diagnostic output exists.",
+      "rationale": "Operational output excludes debugging and internal failure detail."
+    },
+    {
+      "sec_id": "SEC-A10-06", "applicability": "applicable", "status": "met",
+      "applicability_basis": "Unhandled review failures could reveal internals.",
+      "evidence": [{"type": "source", "locator": "finalsource/be/src/filters/http-exception.filter.ts:8-38", "observation": "All exceptions are normalized to the safe error envelope; non-HTTP and 5xx failures receive generic messages."}],
+      "counter_evidence_check": "Inspected service error mapping and global filter; no raw database or stack error reaches the client.",
+      "rationale": "The centralized fail-closed error boundary prevents information exposure."
+    },
+    {
+      "sec_id": "SEC-A06-06", "applicability": "applicable", "status": "met",
+      "applicability_basis": "The review modal is rendered in a browser page and is sensitive to UI redress.",
+      "evidence": [{"type": "configuration", "locator": "finalsource/be/src/main.ts:22-27", "observation": "Every application response sets X-Frame-Options: DENY."}],
+      "counter_evidence_check": "Inspected global response headers; no route overrides the anti-framing policy.",
+      "rationale": "The application cannot be embedded in an attacker-controlled frame."
+    },
+    {
+      "sec_id": "SEC-A10-03", "applicability": "applicable", "status": "met",
+      "applicability_basis": "The frontend uses switch dispatch for review state.",
+      "evidence": [{"type": "source", "locator": "finalsource/fe/src/pages/OrderDetailPage.tsx:154-165", "observation": "Every switch case returns immediately, so execution cannot fall through into another state handler."}],
+      "counter_evidence_check": "Inspected UC switch statements; no omitted break or unintended fall-through exists.",
+      "rationale": "Immediate returns make control flow explicit and non-fall-through."
+    }
+  ]
+}

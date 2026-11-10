@@ -1,0 +1,26 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "observed_at": "2026-10-31T13:32:30.866+07:00",
+  "mode": "run",
+  "uc_id": "UC-020",
+  "run_id": "RUN-UC020-020",
+  "source_hash": "sha256:bc15e8ad646421ac8525d84c7fb1a325a0abcc8f4d9787219969bb0b7ad5f7a9",
+  "tool_versions": {"docker":"29.8.2","compose":"5.5.1","daemon":"29.8.2"},
+  "commands": [
+    {"id":"compose-config-validation","exit_code":0},
+    {"id":"compose-full-rebuild","exit_code":0,"observation":"Backend and frontend images were rebuilt; the final backend image was rebuilt again after repair-005 to apply the last body-image migration."},
+    {"id":"compose-ps","exit_code":0,"observation":"Database, mailpit, backend and frontend were running and healthy."},
+    {"id":"uc020-migration","exit_code":0,"observation":"All seven approved UC-020 tables, four additive UC-020 migration records and nine published fixtures were present; semantic article, gallery and body image URLs were verified."},
+    {"id":"frontend-proxy-backend-reachability","exit_code":0,"observation":"Frontend, proxied health and direct backend health returned HTTP 200."},
+    {"id":"uc020-api-runtime","exit_code":0,"observation":"Metadata, list, page 2, exact category filter and detail returned normalized 200 responses; draft, duplicate sort, unknown tag and unexpected metadata query returned the approved safe errors."},
+    {"id":"uc020-browser-flow","exit_code":0,"observation":"Observed search/sort URL state, category filter, detail navigation, Browser Back restoration, no-results recovery, pagination, unpublished not-found, complete structured body and disabled UC-021 comments/share controls."}
+  ],
+  "services_at_verification": {"database":"healthy","mailpit":"healthy","backend":"healthy","frontend":"healthy"},
+  "runtime_captures": [
+    {"path":"docs/02-construction/implementation/UC-020/runtime-evidence/blog-list-desktop.png","sha256":"01fddd4febcad1da93e7ce784682d021fb38c5342d43a63205033ab692cea0ff"},
+    {"path":"docs/02-construction/implementation/UC-020/runtime-evidence/blog-detail-desktop.png","sha256":"f2ac6bb745c09245bd126b3f72f0f32caa19aa9282da58b1bd69ab996c8d47f4"}
+  ],
+  "outcome": "passed",
+  "research_data_setup": "Only deterministic public editorial fixtures were read; no account, payment, contact or customer data was created.",
+  "sensitive_output_retained": false
+}

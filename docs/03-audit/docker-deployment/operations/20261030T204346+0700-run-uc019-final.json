@@ -1,0 +1,64 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "observed_at": "2026-10-30T20:43:46.707+07:00",
+  "mode": "run",
+  "uc_id": "UC-019",
+  "run_id": "RUN-UC019-019",
+  "source_hash": "sha256:2cb3ef5b023e64e4764c65179869feb220b7af1c33a7f1f2fb1fd7812a0ca3b8",
+  "tool_versions": {
+    "docker": "29.8.2",
+    "compose": "5.5.1",
+    "daemon": "29.8.2"
+  },
+  "commands": [
+    {
+      "id": "compose-config-validation",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-full-rebuild",
+      "exit_code": 0,
+      "observation": "Backend and frontend images rebuilt from the final UC-019 source revision."
+    },
+    {
+      "id": "compose-ps",
+      "exit_code": 0,
+      "observation": "database, mailpit, backend and frontend were running and healthy after rebuild."
+    },
+    {
+      "id": "uc019-migration",
+      "exit_code": 0,
+      "observation": "Both approved UC-019 tables and one matching TypeORM migration record were present."
+    },
+    {
+      "id": "frontend-proxy-backend-reachability",
+      "exit_code": 0,
+      "observation": "Frontend, proxied health and direct backend health returned HTTP 200."
+    },
+    {
+      "id": "uc019-api-runtime",
+      "exit_code": 0,
+      "observation": "Observed 201 create, 200 identical replay with the same reference, 409 conflict, 400 validation/query rejection, and 429 with positive Retry-After."
+    },
+    {
+      "id": "uc019-browser-flow",
+      "exit_code": 0,
+      "observation": "Observed Customer Support trigger, FAQ form, client validation, success/reference, rate-limit countdown, uncertain locked state, explicit same-submission retry and success after backend recovery."
+    },
+    {
+      "id": "post-verification-current-daemon-check",
+      "exit_code": 1,
+      "observation": "Docker Desktop became unavailable after all retained UC-019 runtime evidence had passed; no source changed afterward."
+    }
+  ],
+  "services_at_verification": {
+    "database": "healthy",
+    "mailpit": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy"
+  },
+  "outcome": "passed",
+  "current_environment": "docker_daemon_unavailable_after_verification",
+  "research_data_setup": "Only synthetic example.invalid support requests were submitted; no real contact, account, payment or customer data was used.",
+  "sensitive_output_retained": false
+}

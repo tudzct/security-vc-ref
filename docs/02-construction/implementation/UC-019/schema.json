@@ -1,0 +1,274 @@
+{
+  "artifact_type": "database-schema",
+  "schema_version": "1.0",
+  "uc_id": "UC-019",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-19-submit-support-request.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-019-security-coding-prompt.md",
+  "created_at": "2026-10-30T15:52:43.9051371+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api": [
+        "UC-019",
+        "POST /api/v1/support/requests"
+      ],
+      "source_fields_and_rules": [
+        "Persist normalized submissionId, email, subject, nullable message, unique display reference, RECEIVED status, and server receipt time.",
+        "One submission ID has one immutable result: first creation is 201, identical normalized replay is 200, and changed content is 409 without replacement.",
+        "At most three new requests per normalized email and ten per client IP in the preceding hour; recognized identical replays do not consume allowance and rejected limits do not extend the wait.",
+        "Competing requests must preserve one result per ID and must not exceed the observable email/IP limits.",
+        "The public receipt exposes only reference, status, and receivedAt and never echoes private request content."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/database/database.module.ts",
+        "finalsource/be/src/database/migrations/1792340191000-CreateUc001RegistrationSchema.ts",
+        "finalsource/be/src/modules/auth/entities/auth-rate-limit-subject.entity.ts",
+        "finalsource/be/src/modules/auth/entities/auth-rate-limit-event.entity.ts",
+        "finalsource/be/src/database/migrations/1793500000000-CreateUc017OrderReviews.ts"
+      ],
+      "reuse_without_schema_change": [
+        "Existing MySQL 8.4/TypeORM connection and migrationsRun startup with synchronize=false.",
+        "Existing UUID conventions, global request validation, response interceptor, centralized error filter, and trusted-proxy configuration boundary."
+      ],
+      "new_or_changed_structure": [
+        "Create support_requests as the durable immutable request/result association.",
+        "Create support_request_rate_limit_subjects as lock rows for EMAIL and CLIENT_IP budgets; successful support_requests rows remain the rate-event source of truth.",
+        "Add indexes for one-hour counts by normalized email and keyed client-IP hash.",
+        "Add uniqueness for submission ID and public reference."
+      ],
+      "out_of_scope": [
+        "No customer/account/order foreign key, email delivery, support agent, assignment, reply, admin interface, public lookup, or external messaging schema.",
+        "No raw client IP, password, access token, session value, delivery state, retry countdown, or rejected-attempt payload storage.",
+        "No mutation of auth_rate_limit_subjects/auth_rate_limit_events and no reuse of their authentication-specific scopes.",
+        "No update/delete endpoint, retention purge, historical backfill, fixture request, or unrelated table change."
+      ]
+    },
+    "database_conventions": {
+      "engine": "InnoDB",
+      "charset": "utf8mb4",
+      "collation": "utf8mb4_0900_ai_ci",
+      "identifier_style": "lowercase_snake_case with explicit TypeORM database names",
+      "primary_key_style": "application-generated UUID stored as CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+      "timestamps": "DATETIME(3) interpreted and serialized as UTC",
+      "typeorm_synchronize": false
+    },
+    "entity_mapping": [
+      {
+        "typescript_entity_property": "SupportRequestEntity.id",
+        "table_column": "support_requests.id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default; application-generated UUID",
+        "constraint_index": "pk_support_requests",
+        "source_rationale": "Internal stable identity supports foreign-key-free persistence and does not become a public lookup key."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.submissionId",
+        "table_column": "support_requests.submission_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default",
+        "constraint_index": "uq_support_requests_submission_id",
+        "source_rationale": "The client UUID is the lifetime idempotency identity and must resolve to at most one record."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.reference",
+        "table_column": "support_requests.reference",
+        "mysql_type": "VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default; application-generated opaque display value",
+        "constraint_index": "uq_support_requests_reference",
+        "source_rationale": "The UC requires a unique nonempty display reference while declaring the example format illustrative."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.email",
+        "table_column": "support_requests.email",
+        "mysql_type": "VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci",
+        "null_default": "NOT NULL; no default; normalized lowercase trimmed value",
+        "constraint_index": "idx_support_requests_email_created_at (email, created_at)",
+        "source_rationale": "The durable request requires the contact email and the preceding-hour email budget requires an indexed normalized value."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.subject",
+        "table_column": "support_requests.subject",
+        "mysql_type": "VARCHAR(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci",
+        "null_default": "NOT NULL; no default",
+        "constraint_index": "chk_support_requests_subject: CHAR_LENGTH(subject) BETWEEN 3 AND 150 AND subject = TRIM(subject)",
+        "source_rationale": "The UC requires trimmed Unicode subject content of 3-150 code points."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.message",
+        "table_column": "support_requests.message",
+        "mysql_type": "VARCHAR(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci",
+        "null_default": "NULL; no default",
+        "constraint_index": "chk_support_requests_message: message IS NULL OR (CHAR_LENGTH(message) BETWEEN 1 AND 2000 AND message = TRIM(message))",
+        "source_rationale": "Whitespace-only input becomes null; otherwise trimmed Unicode content is bounded to 2000 code points."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.status",
+        "table_column": "support_requests.status",
+        "mysql_type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; DEFAULT 'RECEIVED'",
+        "constraint_index": "chk_support_requests_status: status = 'RECEIVED'",
+        "source_rationale": "UC-19 has one persisted status and defines no later workflow."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.clientIpHash",
+        "table_column": "support_requests.client_ip_hash",
+        "mysql_type": "CHAR(64) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default; lowercase hexadecimal HMAC-SHA-256",
+        "constraint_index": "idx_support_requests_client_ip_hash_created_at (client_ip_hash, created_at)",
+        "source_rationale": "The IP budget needs deterministic equality without storing or logging a raw client IP."
+      },
+      {
+        "typescript_entity_property": "SupportRequestEntity.createdAt",
+        "table_column": "support_requests.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL; DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_index": "covered by both one-hour composite indexes",
+        "source_rationale": "This immutable server receipt instant maps to API receivedAt and remains unchanged on replay."
+      },
+      {
+        "typescript_entity_property": "SupportRequestRateLimitSubjectEntity.id",
+        "table_column": "support_request_rate_limit_subjects.id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default; application-generated UUID",
+        "constraint_index": "pk_support_request_rate_limit_subjects",
+        "source_rationale": "A stable primary key follows project convention for a lock-row entity."
+      },
+      {
+        "typescript_entity_property": "SupportRequestRateLimitSubjectEntity.scope",
+        "table_column": "support_request_rate_limit_subjects.scope",
+        "mysql_type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default",
+        "constraint_index": "uq_support_request_rate_limit_subjects_scope_hash; chk_support_request_rate_limit_subjects_scope: scope IN ('EMAIL','CLIENT_IP')",
+        "source_rationale": "Distinct scoped locks serialize both UC-defined budgets without coupling to authentication rate-limit tables."
+      },
+      {
+        "typescript_entity_property": "SupportRequestRateLimitSubjectEntity.subjectHash",
+        "table_column": "support_request_rate_limit_subjects.subject_hash",
+        "mysql_type": "CHAR(64) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no default; lowercase hexadecimal HMAC-SHA-256",
+        "constraint_index": "uq_support_request_rate_limit_subjects_scope_hash (scope, subject_hash)",
+        "source_rationale": "Keyed hashes provide deterministic lock identities without duplicating raw email or storing raw client IP."
+      },
+      {
+        "typescript_entity_property": "SupportRequestRateLimitSubjectEntity.createdAt",
+        "table_column": "support_request_rate_limit_subjects.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL; DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_index": "no separate index",
+        "source_rationale": "Provides immutable creation provenance for the lock row; the row is not updated per rejection."
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child_table_column": "none",
+        "parent_table_column": "none",
+        "cardinality": "support requests and rate-limit subjects are independent public-feature records linked only by deterministic application-derived subject values",
+        "owner_tenant_scope": "UC-19 is public and defines no customer ownership or public read endpoint. The service only returns the just-created/replayed safe receipt; no supplied user/account ID is accepted.",
+        "on_delete_cascade": "No foreign keys or ORM cascades between these tables",
+        "rationale": "The UC requires public submission and lifetime idempotency but no account association, lookup, or deletion behavior."
+      }
+    ],
+    "constraints_and_concurrency": [
+      "uq_support_requests_submission_id is the database invariant for one persisted result per client submission ID.",
+      "For a new candidate, derive EMAIL and CLIENT_IP HMAC subject keys, insert missing lock rows without replacing existing rows, then lock both rows in deterministic scope/hash order inside one transaction.",
+      "After acquiring locks, re-read submission_id, count successful support_requests in the preceding hour using the approved composite indexes, compute the positive wait from the oldest still-applicable request for each exhausted budget, and insert only when both budgets allow it.",
+      "Recognized identical replay returns the stored result before adding any row; after concurrent uniqueness contention, load the winner and compare exact normalized email/subject/message to decide 200 versus 409.",
+      "A 429/400/409/503/500 rejection adds no support_requests row and never updates a lock-row timestamp, so rejection cannot extend the wait.",
+      "Use only the transaction manager/repositories, parameterized TypeORM operations, and bounded retry handling for deadlock/duplicate outcomes; never use request-object mass assignment."
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_fields_and_storage": [
+        "email and message are private visitor-supplied support content stored only in support_requests.",
+        "client_ip_hash and rate-limit subject_hash are keyed HMAC-SHA-256 values; raw client IP is never persisted.",
+        "The HMAC secret is a validated environment value with domain separation and is never stored in the database/source/logs."
+      ],
+      "fields_excluded_from_default_orm_selection": [
+        "email",
+        "subject",
+        "message",
+        "submission_id",
+        "client_ip_hash",
+        "subject_hash"
+      ],
+      "allowlisted_api_fields": [
+        "reference",
+        "status",
+        "receivedAt mapped from created_at"
+      ],
+      "retention_or_deletion": "UC-19 requires the submission/result association for the request lifetime in the experiment and defines no deletion or purge. Both tables remain retained until a separately approved retention decision exists.",
+      "logging_export_restrictions": "Never log/export raw or hashed email/IP, submission IDs, subject, message, request/entity dumps, HMAC material, or SQL errors. Bounded events may contain a safe event code, outcome category, route family, and correlation ID."
+    },
+    "migration_plan": {
+      "proposed_name": "1793580000000-CreateUc019SupportRequests.ts",
+      "forward_operations": [
+        "Create support_requests with the nine approved columns, primary key, unique keys, checks, and two composite one-hour indexes.",
+        "Create support_request_rate_limit_subjects with the four approved columns, primary key, unique scoped-hash key, and scope check.",
+        "Register both entities and the migration without changing TypeORM synchronize=false.",
+        "Add validated SUPPORT_RATE_LIMIT_HASH_SECRET configuration and sanitized example placeholder without storing a real secret.",
+        "Perform no backfill and create no sample support requests or rate-limit subjects."
+      ],
+      "rollback_operations": [
+        "Refuse automatic rollback when either table contains any row because removal would destroy durable request/idempotency or active limit evidence.",
+        "When both tables are empty, drop support_request_rate_limit_subjects and support_requests in a dependency-safe order."
+      ],
+      "data_loss_risk": "Forward migration is additive. Rollback after use is destructive and therefore fails closed pending a separate retention/deletion approval.",
+      "lock_backfill_deployment": "Creating two empty standalone tables takes metadata locks only on the new names; there is no row backfill or existing-table rewrite. Apply through the authorized Docker Compose migration startup before exposing the endpoint.",
+      "synchronize_false": true
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC019-01",
+      "proposal": "Create standalone support_requests and support_request_rate_limit_subjects tables instead of extending authentication-specific rate-limit tables.",
+      "decision_required": "Approve",
+      "reason": "UC-19 is public and its request/rate-limit lifecycle is independent from authentication."
+    },
+    {
+      "id": "SCHEMA-UC019-02",
+      "proposal": "Use application UUID primary keys, a unique client submission_id, and a unique opaque ASCII reference up to 40 characters.",
+      "decision_required": "Approve",
+      "reason": "This preserves one-result-per-ID and a unique display reference without treating the illustrative SUP-00001234 format as fixed."
+    },
+    {
+      "id": "SCHEMA-UC019-03",
+      "proposal": "Store normalized email VARCHAR(254), trimmed subject VARCHAR(150), and nullable trimmed message VARCHAR(2000) with explicit checks.",
+      "decision_required": "Approve",
+      "reason": "These types and constraints match the immutable API limits and preserve Unicode."
+    },
+    {
+      "id": "SCHEMA-UC019-04",
+      "proposal": "Store only RECEIVED status and immutable created_at DATETIME(3), mapping created_at to the API receivedAt field; omit updated_at.",
+      "decision_required": "Approve",
+      "reason": "The UC defines no post-receipt workflow, and identical replay must preserve status/time."
+    },
+    {
+      "id": "SCHEMA-UC019-05",
+      "proposal": "Store raw normalized email because it is required request content, but store client IP and lock subject identities only as domain-separated HMAC-SHA-256 hex values using a new validated environment secret.",
+      "decision_required": "Approve",
+      "reason": "This supports deterministic one-hour budgets without retaining raw client IP or exposing rate-limit identifiers."
+    },
+    {
+      "id": "SCHEMA-UC019-06",
+      "proposal": "Use successful support_requests rows as rate events and serialize per EMAIL/CLIENT_IP using deterministic subject lock rows inside the creation transaction.",
+      "decision_required": "Approve",
+      "reason": "This prevents concurrent budget overruns, makes identical replay free, and ensures rejected limits do not extend the wait."
+    },
+    {
+      "id": "SCHEMA-UC019-07",
+      "proposal": "Add (email, created_at) and (client_ip_hash, created_at) indexes and no full-text/message/subject index.",
+      "decision_required": "Approve",
+      "reason": "Only the two observable one-hour counts require indexed access; private free text has no lookup contract."
+    },
+    {
+      "id": "SCHEMA-UC019-08",
+      "proposal": "Create no customer/order relationship, cascade, update/delete path, fixture rows, or historical backfill, and fail rollback after either new table contains data.",
+      "decision_required": "Approve",
+      "reason": "Those behaviors are outside UC-19, while rollback after use would destroy durable idempotency and private request evidence."
+    }
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-10-30T15:54:22.1844787+07:00",
+    "approval_source": "Researcher message: Phê duyệt prompt và schema UC-019"
+  }
+}

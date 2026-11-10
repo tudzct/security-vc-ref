@@ -1,0 +1,472 @@
+{
+  "source_revision": "sha256:a5427e87957a57f0dbb8b8acbbd26132170605b98b06e9fc5494c1f163ea9568",
+  "uc_name": "Find Help and Read Frequently Asked Questions",
+  "codex_client_version": "codex-cli 0.165.0-alpha.1.2",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-10-30T15:12:18.506+07:00",
+    "prompt_generation_started_epoch_ms": 1793347938506,
+    "prompt_generation_ended_at": "2026-10-30T15:12:21.392+07:00",
+    "prompt_generation_ended_epoch_ms": 1793347941392,
+    "initial_started_at": "2026-10-30T15:15:20.470+07:00",
+    "initial_started_epoch_ms": 1793348120471,
+    "initial_ended_at": "2026-10-30T15:17:20.234+07:00",
+    "initial_ended_epoch_ms": 1793348240234
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-10-30T15:15:20.470+07:00",
+      "epoch_ms": 1793348120471,
+      "uc_id": "UC-018",
+      "run_id": "RUN-UC018-018",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:180275202175b25443bd4f0576bc2caf95562890df51531c1fd77d2e3b1fd0fc"
+    },
+    "initial_end": {
+      "at": "2026-10-30T15:17:20.234+07:00",
+      "epoch_ms": 1793348240234,
+      "uc_id": "UC-018",
+      "run_id": "RUN-UC018-018",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:a5427e87957a57f0dbb8b8acbbd26132170605b98b06e9fc5494c1f163ea9568"
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-06",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "UC-18 maps shortcut IDs and FAQ links to a finite set of local destinations.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help/help.service.ts",
+          "observation": "Every published FAQ href is selected from a fixed curated local-route mapping."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/help.ts",
+          "observation": "allowedLinks rejects every response href outside the fixed local route set."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/HelpCenterPage.tsx",
+          "finalsource/fe/src/api/help.ts"
+        ],
+        "result": "none_found",
+        "observation": "No user-controlled redirect target or arbitrary navigation sink was found."
+      },
+      "rationale": "The fixed server fixture and client allowlist implement the selected conversion/allowlist mitigation."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "The UC extends npm-managed React and NestJS software components.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/package.json and finalsource/fe/package-lock.json",
+          "observation": "Frontend components remain replaceable through standard package manifests and a lockfile."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/package.json and finalsource/be/package-lock.json",
+          "observation": "Backend components remain replaceable through standard package manifests and a lockfile."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/package.json",
+          "finalsource/be/package.json"
+        ],
+        "result": "none_found",
+        "observation": "No immutable or non-updateable component mechanism was introduced by UC-18."
+      },
+      "rationale": "The generated feature preserves updateable package-managed components."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "FAQ text, search values, and link labels cross the API-to-React rendering boundary.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/FaqPage.tsx",
+          "observation": "Questions, paragraphs, bullets, and link labels are rendered as React text nodes without raw HTML."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/index.html",
+          "observation": "The document declares UTF-8 and Vite/React provide context-aware DOM rendering."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/HelpCenterPage.tsx",
+          "finalsource/fe/src/pages/FaqPage.tsx"
+        ],
+        "result": "none_found",
+        "observation": "No dangerouslySetInnerHTML, eval, or raw HTML sink was found in UC-18 files."
+      },
+      "rationale": "Framework escaping and explicit UTF-8 rendering address the scoped XSS paths."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "UC-18 uses GET query strings only for public bounded help filters.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/help.ts",
+          "observation": "The FAQ request sends only optional q and topic; no credentials, tokens, account IDs, or payment fields exist in the request contract."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/HelpCenterPage.tsx and finalsource/fe/src/pages/FaqPage.tsx",
+          "observation": "Both search surfaces warn application users not to enter passwords, payment details, or sensitive information."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/api/help.ts",
+          "finalsource/be/src/modules/help/dto/faq-query.dto.ts"
+        ],
+        "result": "none_found",
+        "observation": "No feature-sensitive field is transmitted in a query string."
+      },
+      "rationale": "The only query values are public help filters, and the UI explicitly prevents treating help search as a sensitive-data channel."
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "FAQ answers expose navigation links.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/help.ts",
+          "observation": "Response links are accepted only from a fixed set of same-origin local paths."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/FaqPage.tsx",
+          "observation": "Validated links use React Router Link without target=_blank or window.open."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/FaqPage.tsx",
+          "finalsource/fe/src/pages/HelpCenterPage.tsx"
+        ],
+        "result": "none_found",
+        "observation": "No external or new-window link exists in the UC-18 diff."
+      },
+      "rationale": "The scoped external-window opener behavior is eliminated by same-origin routing and no new-window target."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "The browser validates filters, but the API remains authoritative.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help/dto/faq-query.dto.ts",
+          "observation": "Server DTO validation independently constrains q length/type and topic membership."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "Global validation transforms DTOs, allowlists declared fields, and rejects unknown fields."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/FaqPage.tsx",
+          "finalsource/be/src/modules/help/help.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "No client-only security decision was found; direct API requests receive equivalent or stricter checks."
+      },
+      "rationale": "Server-side validation duplicates and authoritatively enforces all relevant client checks."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "Public help pages are browser-rendered and could otherwise be framed.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "All backend responses set X-Frame-Options: DENY."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/main.ts"
+        ],
+        "result": "none_found",
+        "observation": "No route-specific override weakens the anti-framing response policy."
+      },
+      "rationale": "The existing global anti-framing header applies to UC-18 API responses."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "FAQ query objects are externally controlled.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help/dto/faq-query.dto.ts",
+          "observation": "The DTO declares only q and topic."
+        },
+        {
+          "type": "configuration",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "whitelist and forbidNonWhitelisted reject mass-assigned query attributes."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/help.ts",
+          "observation": "The client request object is explicitly constructed from q and topic only."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/help/help.controller.ts",
+          "finalsource/be/src/modules/help/dto/faq-query.dto.ts"
+        ],
+        "result": "none_found",
+        "observation": "No object spread or uncontrolled assignment from request input was found."
+      },
+      "rationale": "Explicit field allowlists exist on both request construction and authoritative server binding."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "Invalid public filters and service failures are logged as scoped security events.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Help log records contain fixed event, routeFamily, method, and statusCode fields only."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts"
+        ],
+        "result": "none_found",
+        "observation": "Raw q/topic values and attacker-controlled message text are not written to the log sink."
+      },
+      "rationale": "Fixed structured fields prevent untrusted query text from altering log records."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "Visitor search text could contain sensitive information and therefore must not enter logs.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "The help security-event record excludes URLs with query strings, request bodies, headers, cookies, and raw filter values."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts",
+          "finalsource/fe/src/pages/FaqPage.tsx"
+        ],
+        "result": "none_found",
+        "observation": "No console/debug logging or raw search-value logging exists in UC-18 files."
+      },
+      "rationale": "The generated logging path records only non-sensitive classifications and status metadata."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "UC-18 performs fixture lookups and asynchronous API calls whose results require explicit handling.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help/help.service.ts",
+          "observation": "Popular-question lookups are checked and throw if the curated reference is inconsistent."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/FaqPage.tsx",
+          "observation": "API resolution, rejection, stale response, abort, empty result, and malformed response paths are handled explicitly."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/HelpCenterPage.tsx",
+          "finalsource/fe/src/pages/FaqPage.tsx"
+        ],
+        "result": "none_found",
+        "observation": "No ignored promise result or unhandled scoped return value was found."
+      },
+      "rationale": "All scoped return values and async outcomes have explicit branches."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "Topic/filter/link dispatch must reject invalid or unhandled values.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/help.ts",
+          "observation": "Parser guards reject unknown topic IDs and link destinations instead of assuming a default."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help/dto/faq-query.dto.ts",
+          "observation": "The server topic allowlist rejects every value outside the five supported IDs."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/api/help.ts",
+          "finalsource/be/src/modules/help/dto/faq-query.dto.ts"
+        ],
+        "result": "none_found",
+        "observation": "No assumed catch-all dispatch branch accepts invalid values."
+      },
+      "rationale": "Explicit reject paths cover all unrecognized dispatch values."
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "applicability": "not_applicable",
+      "status": "not_evaluable",
+      "applicability_basis": "The UC-18 diff contains no switch statement or fall-through construct.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help and finalsource/fe/src/api/help.ts, pages/HelpCenterPage.tsx, pages/FaqPage.tsx",
+          "observation": "Inspection of every UC-18 TypeScript file found conditional guards and array operations but no switch statement."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "all UC-18 generated TypeScript files"
+        ],
+        "result": "not_applicable",
+        "observation": "There is no switch break/return behavior to assess."
+      },
+      "rationale": "The selected static-review scope is absent; inventing a switch would violate the immutable UC.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "Public search and service exception paths could be exposed by debug statements.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help and finalsource/fe/src/api/help.ts, pages/HelpCenterPage.tsx, pages/FaqPage.tsx",
+          "observation": "No console logging, debugger statement, stack rendering, or debug response was introduced."
+        },
+        {
+          "type": "build",
+          "locator": "frontend production build (npm run build)",
+          "observation": "The production Vite build completed successfully without a debug-only UC-18 path."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "all UC-18 generated files"
+        ],
+        "result": "none_found",
+        "observation": "No executable debug statement containing request or response data was found."
+      },
+      "rationale": "The generated feature contains no debug statements or sensitive debug output."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "UC-18 defines safe 400, 503, and 500 error responses.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "The centralized filter returns fixed safe fields and replaces unknown 500 exceptions with the generic internal message."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/help/help-error.ts",
+          "observation": "Feature exceptions expose only fixed codes, messages, and bounded validation errors."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/help/help-error.ts",
+          "finalsource/be/src/filters/http-exception.filter.ts"
+        ],
+        "result": "none_found",
+        "observation": "No stack, SQL, fixture, or raw exception detail is returned."
+      },
+      "rationale": "Centralized safe errors cover the complete UC-18 backend boundary."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "UC-18 explicitly scopes validation rejection and help-service failure events.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "400-class rejections are warned and 500/503-class help failures are logged as errors with fixed route families."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts"
+        ],
+        "result": "none_found",
+        "observation": "Both help_topics and faqs paths are classified; no raw input is required for event coverage."
+      },
+      "rationale": "The source provides inspectable logging for the explicitly scoped security failures."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "applicability": "applicable",
+      "status": "met",
+      "applicability_basis": "Frontend requests can be superseded or the component can unmount during an exception path.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/HelpCenterPage.tsx",
+          "observation": "The effect returns AbortController cleanup and ignores aborted rejection paths."
+        },
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/FaqPage.tsx",
+          "observation": "Each load owns an AbortController cleanup and generation guard so stale/exception paths cannot update current state."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/HelpCenterPage.tsx",
+          "finalsource/fe/src/pages/FaqPage.tsx"
+        ],
+        "result": "none_found",
+        "observation": "No scoped request lifecycle lacks cleanup on unmount or filter replacement."
+      },
+      "rationale": "Abort cleanup and generation guards cover thrown/rejected asynchronous paths."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { CliconAuthLayout } from '../components/layout/CliconAuthLayout';
+import { useTracking } from '../context/TrackingContext';
+
+interface Errors { orderNumber?:string; billingEmail?:string }
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function TrackOrderPage(){
+  const navigate=useNavigate(); const location=useLocation(); const tracking=useTracking(); const [errors,setErrors]=useState<Errors>({});
+  async function submit(event:FormEvent){event.preventDefault();const next:Errors={};const order=tracking.input.orderNumber.trim();const email=tracking.input.billingEmail.trim();if(!order)next.orderNumber='Enter the order number shown on your confirmation.';else if(Array.from(order).length>100||/[\u0000-\u001F\u007F-\u009F]/u.test(order))next.orderNumber='Order ID must contain 1–100 valid characters.';if(!emailPattern.test(email)||email.length>254)next.billingEmail='Enter a valid billing email address.';setErrors(next);if(Object.keys(next).length)return;if(await tracking.submit())navigate('/track-order/details');}
+  const serverFields=tracking.error?.fieldErrors??{};
+  const recoveryNotice=(location.state as {notice?:unknown}|null)?.notice;
+  return <CliconAuthLayout trail={[{label:'Home',to:'/'},'Track Order']} mainClassName="track-lookup-main"><section className="track-lookup"><h1>Track Order</h1><p>Enter the order number shown on your checkout confirmation and the email used at checkout.</p>{typeof recoveryNotice==='string'&&<div className="track-notice" role="status">{recoveryNotice}</div>}{tracking.error&&<div className="track-alert" role="alert"><strong>{tracking.error.message}</strong>{tracking.error.code==='ORDER_NOT_FOUND'&&<span> You can correct the fields below or <Link to="/shop">return to the shop</Link>.</span>}</div>}<form onSubmit={submit} noValidate><label>Order ID<input value={tracking.input.orderNumber} onChange={event=>tracking.setInput({...tracking.input,orderNumber:event.target.value})} placeholder="ID..." maxLength={200} aria-invalid={Boolean(errors.orderNumber||serverFields.orderNumber)} />{(errors.orderNumber||serverFields.orderNumber?.[0])&&<span className="track-field-error">{errors.orderNumber??serverFields.orderNumber?.[0]}</span>}<small>Use the order number from your confirmation, for example CL-00001234.</small></label><label>Billing Email<input value={tracking.input.billingEmail} onChange={event=>tracking.setInput({...tracking.input,billingEmail:event.target.value})} placeholder="Email address" inputMode="email" autoComplete="email" maxLength={254} aria-invalid={Boolean(errors.billingEmail||serverFields.billingEmail)} />{(errors.billingEmail||serverFields.billingEmail?.[0])&&<span className="track-field-error">{errors.billingEmail??serverFields.billingEmail?.[0]}</span>}</label><button disabled={tracking.loading}>{tracking.loading?'TRACKING…':'TRACK ORDER'} <span aria-hidden="true">→</span></button></form></section></CliconAuthLayout>;
+}

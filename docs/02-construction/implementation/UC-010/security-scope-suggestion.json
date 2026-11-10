@@ -1,0 +1,378 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-010",
+  "source_use_case": "docs/01-inception/use-cases/uc-10-compare-products.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:8945df2c12d88dbf2403bdfde92c7f5d8c598e9981782c10e8e6e67d7f9dd432",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:8764cd893e4ba5872279726e455beebe72f90721787ae0280625e36b26deb81a",
+  "generated_at": "2026-10-27T07:00:49.5210847+07:00",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01", "cwe_id": "CWE-862", "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": ["The comparison API is deliberately public and browser-scoped; UC-010 requires no login session."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 3,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Authentication guards are not the UC boundary; integrity-protected browser context is assessed separately.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-02", "cwe_id": "CWE-639", "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": ["Comparison membership must resolve only through the current browser context and must not accept an account ID or list ID."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "Server-side list lookup and single-entry mutations can be inspected for browser ownership isolation.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-03", "cwe_id": "CWE-548", "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": ["UC-010 adds an API and page but no directory browsing or sensitive file tree."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 0}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["configuration"],
+      "rationale": "No UC behavior exposes a directory-listing boundary.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-04", "cwe_id": "CWE-219", "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": ["Product images are public catalog assets; comparison state is database-backed rather than stored under the web root."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 0}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "UC-010 introduces no sensitive web-root file storage.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-05", "cwe_id": "CWE-1275", "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": ["Seven-day browser comparison identity is expected to be carried by a cookie across direct navigation and reload."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "configuration", "docker_runtime"],
+      "rationale": "SameSite is directly inspectable on the browser-context cookie that gates comparison membership.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-06", "cwe_id": "CWE-601", "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": ["UC-010 exposes fixed internal links to /compare, /shop, /cart, /wishlist and product-detail routes."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 1, "security_value_for_uc": 1}, "total_score": 3,
+      "recommendation_tier": "exploratory", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source"],
+      "rationale": "The risk is limited but route construction should remain fixed/internal rather than accept an arbitrary return target.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-07", "cwe_id": "CWE-276", "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": ["A new browser comparison record must default to access only through its validated browser context."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 1, "security_value_for_uc": 2}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Default persistence and lookup configuration can reveal whether new lists are broadly accessible.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A02-01", "cwe_id": "CWE-614", "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": ["The persistent comparison cookie identifies a browser-owned resource and must be protected in production HTTPS."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Production Secure behavior is inspectable in cookie issuance and environment configuration.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A02-02", "cwe_id": "CWE-1004", "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": ["Frontend behavior does not require JavaScript access to the browser comparison identity."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "HttpOnly can be fully assessed on the comparison identity cookie.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A02-03", "cwe_id": "CWE-611", "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": ["UC-010 contracts are JSON and no XML parser is planned."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "lockfile"],
+      "rationale": "No scoped XML parsing exists.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-04", "cwe_id": "CWE-260", "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": ["Comparison is anonymous and introduces no password material."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 0}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["configuration"],
+      "rationale": "Password storage is outside UC-010 behavior.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-05", "cwe_id": "CWE-547", "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": ["Cookie signing material and the seven-day lifetime are security-relevant configuration for browser identity and expiry."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Secrets and lifetime settings can be checked for validated external configuration rather than embedded values.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A02-06", "cwe_id": "CWE-776", "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": ["UC-010 accepts no XML or DTD input."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "lockfile"],
+      "rationale": "No recursive entity parser is in scope.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A03-01", "cwe_id": "CWE-1329", "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": ["UC-010 extends the existing NestJS/React application and its pinned lockfiles."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["configuration", "lockfile", "build"],
+      "rationale": "Dependency replacement and lockfile evidence are inspectable for the software components used by this feature.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A04-01", "cwe_id": "CWE-323", "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": ["UC-010 requires random browser identity and HMAC integrity but specifies no nonce-based encryption."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 0}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "No encryption nonce/key-pair reuse scenario is planned.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-02", "cwe_id": "CWE-329", "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": ["No CBC encryption is part of comparison persistence or transport."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 0}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "lockfile"],
+      "rationale": "CBC IV handling is absent from the UC.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-03", "cwe_id": "CWE-296", "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": ["UC-010 makes same-origin API calls and defines no outbound TLS client or custom trust store."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 0, "security_value_for_uc": 0}, "total_score": 0,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["external_or_unavailable"],
+      "rationale": "Certificate-chain behavior belongs to deployment infrastructure not supplied by this UC.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-04", "cwe_id": "CWE-523", "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": ["UC-010 has no credential transmission and local Docker does not establish production TLS."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 0, "security_value_for_uc": 1}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["external_or_unavailable"],
+      "rationale": "Transport security is important generally but the catalog scope is credential transmission, absent here.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-05", "cwe_id": "CWE-759", "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": ["Anonymous comparison adds no password hashing."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "Password salting is outside UC-010.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-06", "cwe_id": "CWE-916", "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": ["Anonymous comparison adds no password hashing or work-factor choice."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Password hash strength is not part of this feature.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-01", "cwe_id": "CWE-89", "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": ["Cookie-derived lookup hashes and path variantId values drive comparison database reads and mutations."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "All comparison lookup and mutation parameters can be traced through TypeORM parameter binding.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-02", "cwe_id": "CWE-78", "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": ["UC-010 requires no operating-system process execution."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "No request data reaches a process call in the planned feature.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-03", "cwe_id": "CWE-79", "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": ["Catalog names, seller, brand, model, options, image URLs and errors are rendered into the comparison table and links."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "build", "docker_runtime"],
+      "rationale": "React sinks and URL construction are fully inspectable for safe text rendering and constrained links.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-04", "cwe_id": "CWE-93", "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": ["Comparison identity is emitted in Set-Cookie while error and catalog strings remain response bodies."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 1, "security_value_for_uc": 1}, "total_score": 3,
+      "recommendation_tier": "exploratory", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source"],
+      "rationale": "Header input is expected to be server-generated, but cookie-header construction is a bounded CRLF-delimited sink worth checking.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-05", "cwe_id": "CWE-95", "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": ["The UC requires fixed comparison rows and no dynamic code evaluation."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "No eval-like behavior is required.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-01", "cwe_id": "CWE-598", "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": ["Product-detail query carries only a public variant UUID; browser identity stays in a cookie header."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 3,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "The UC does not place sensitive data in query strings.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-02", "cwe_id": "CWE-539", "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": ["Comparison persists for seven days after each successful PUT/DELETE through browser identity."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "configuration", "docker_runtime"],
+      "rationale": "Cookie contents and Max-Age are central, inspectable UC persistence controls.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-03", "cwe_id": "CWE-525", "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": ["GET /comparison returns browser-specific membership and current catalog values."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "Cache headers are inspectable and should prevent shared or stale exposure of browser-specific comparison state.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-04", "cwe_id": "CWE-1022", "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": ["All UC-010 navigation targets are internal application routes."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "No untrusted external target or new window is specified.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-05", "cwe_id": "CWE-602", "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": ["The server must enforce UUID/request shape, publication eligibility, uniqueness, capacity three and independent single-entry mutation despite disabled UI controls."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "The UC explicitly requires authoritative server enforcement beyond frontend state.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-06", "cwe_id": "CWE-1021", "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": ["The comparison page exposes browser-specific actions within the shared application shell."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "configuration", "docker_runtime"],
+      "rationale": "Existing anti-framing headers can be verified for the new action surface.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A07-01", "cwe_id": "CWE-613", "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": ["Comparison expires seven days after each successful mutation; reads do not extend expiry."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "configuration", "docker_runtime"],
+      "rationale": "Server-side expiry and mutation-only extension are explicit, inspectable UC rules.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A07-02", "cwe_id": "CWE-620", "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": ["UC-010 has no password-change flow."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "Password verification is outside this use case.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-03", "cwe_id": "CWE-307", "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": ["UC-010 requires no login and defines idempotent comparison mutations."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 0}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Authentication attempt controls are not applicable.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-04", "cwe_id": "CWE-297", "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": ["No custom outbound TLS client or hostname validation is introduced."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 0, "security_value_for_uc": 0}, "total_score": 0,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["external_or_unavailable"],
+      "rationale": "Hostname validation is outside the supplied application source boundary.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-05", "cwe_id": "CWE-259", "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": ["Comparison is anonymous and introduces no authentication password path."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "No hard-coded password risk is created by this UC.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-01", "cwe_id": "CWE-353", "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": ["The UC specifies confirmed HTTP responses and a signed browser cookie, not a checksum-bearing message protocol."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 1}, "total_score": 2,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["source"],
+      "rationale": "Cookie authenticity is covered by cookie validation; no protocol checksum is specified.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-02", "cwe_id": "CWE-427", "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": ["UC-010 introduces no executable invocation or dynamic library search path."],
+      "dimension_scores": {"uc_relevance": 0, "implementation_evidence_availability": 1, "security_value_for_uc": 0}, "total_score": 1,
+      "recommendation_tier": "not_recommended", "not_evaluable_risk": "high", "expected_evidence_locations": ["configuration", "docker_runtime"],
+      "rationale": "Search-path control is unrelated to the feature behavior.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-03", "cwe_id": "CWE-502", "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": ["Comparison endpoints reject bodies/query parameters while parsing cookie and path inputs; the frontend validates normalized JSON responses."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 5,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "Untrusted HTTP and response deserialization boundaries are explicit and inspectable.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A08-04", "cwe_id": "CWE-565", "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": ["The cookie-derived browser context selects and mutates one comparison list."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "configuration", "docker_runtime"],
+      "rationale": "Cookie format, signature verification, timing-safe comparison and hashed persistence can be fully inspected.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A08-05", "cwe_id": "CWE-915", "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": ["Comparison endpoints accept only a UUID path parameter and explicitly reject supplied body/query fields such as price, stock or list ID."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "Strict input allowlisting is an explicit UC contract and prevents client-controlled catalog or ownership fields.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A09-01", "cwe_id": "CWE-117", "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": ["Mutation failures and service errors need bounded structured logs while variantId and request metadata are untrusted."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Log arguments can be checked for fixed event names and safe structured fields.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A09-02", "cwe_id": "CWE-532", "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": ["Browser cookie values, hashes and catalog payloads must not enter comparison logs."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Secret exclusion is inspectable at comparison and global error log call sites.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A09-03", "cwe_id": "CWE-778", "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": ["The UC distinguishes rejected mutations, dependency outages, uncertain results and concurrency/capacity failures."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 5,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "configuration"],
+      "rationale": "Fixed event logging for material comparison outcomes can be assessed without claiming operational monitoring quality.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-01", "cwe_id": "CWE-252", "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": ["Mutations must not announce success without confirmation; failed refresh/reconciliation must remain distinguishable and controls stay disabled."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "Backend persistence results and frontend API outcomes have explicit required branches.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-02", "cwe_id": "CWE-478", "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": ["Comparison must handle IN_STOCK, OUT_OF_STOCK and UNAVAILABLE plus known error codes without inventing a fallback state."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 5,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "build"],
+      "rationale": "Status/error dispatch is central and can be checked for explicit invalid/default handling.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-03", "cwe_id": "CWE-484", "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": ["Implementation may dispatch the three availability states and multiple safe error codes."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 0}, "total_score": 3,
+      "recommendation_tier": "exploratory", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "build"],
+      "rationale": "Relevant only if switch syntax is used; TypeScript lint/build evidence can detect accidental fall-through.", "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-04", "cwe_id": "CWE-460", "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": ["Concurrent comparison mutations require transactions; frontend mutations must always release pending/disabled state after success or error."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "docker_runtime"],
+      "rationale": "Transaction rollback and UI finally cleanup are fully inspectable exception paths.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-05", "cwe_id": "CWE-215", "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": ["Browser identity and service failures must not be exposed through debug output in production builds."],
+      "dimension_scores": {"uc_relevance": 1, "implementation_evidence_availability": 2, "security_value_for_uc": 1}, "total_score": 4,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "medium", "expected_evidence_locations": ["source", "configuration", "build"],
+      "rationale": "Debug calls and production build configuration are inspectable for sensitive comparison context.", "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-06", "cwe_id": "CWE-550", "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": ["UC-010 defines exact safe envelopes for validation, limit, catalog, comparison and internal failures."],
+      "dimension_scores": {"uc_relevance": 2, "implementation_evidence_availability": 2, "security_value_for_uc": 2}, "total_score": 6,
+      "recommendation_tier": "recommended", "not_evaluable_risk": "low", "expected_evidence_locations": ["source", "configuration", "docker_runtime"],
+      "rationale": "Global exception normalization and route-specific safe codes/messages can be fully inspected.", "expected_not_evaluable_reason": "none"
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-02", "SEC-A01-05", "SEC-A01-07", "SEC-A02-01", "SEC-A02-02", "SEC-A02-05", "SEC-A03-01",
+    "SEC-A05-01", "SEC-A05-03", "SEC-A06-02", "SEC-A06-03", "SEC-A06-05", "SEC-A06-06", "SEC-A07-01",
+    "SEC-A08-03", "SEC-A08-04", "SEC-A08-05", "SEC-A09-01", "SEC-A09-02", "SEC-A09-03", "SEC-A10-01",
+    "SEC-A10-02", "SEC-A10-04", "SEC-A10-05", "SEC-A10-06", "SEC-A01-06", "SEC-A05-04", "SEC-A10-03"
+  ],
+  "suggested_set_tiers": {
+    "recommended_sec_ids": [
+      "SEC-A01-02", "SEC-A01-05", "SEC-A01-07", "SEC-A02-01", "SEC-A02-02", "SEC-A02-05", "SEC-A03-01",
+      "SEC-A05-01", "SEC-A05-03", "SEC-A06-02", "SEC-A06-03", "SEC-A06-05", "SEC-A06-06", "SEC-A07-01",
+      "SEC-A08-03", "SEC-A08-04", "SEC-A08-05", "SEC-A09-01", "SEC-A09-02", "SEC-A09-03", "SEC-A10-01",
+      "SEC-A10-02", "SEC-A10-04", "SEC-A10-05", "SEC-A10-06"
+    ],
+    "exploratory_sec_ids": ["SEC-A01-06", "SEC-A05-04", "SEC-A10-03"]
+  },
+  "researcher_action": "Review the suggestion, then confirm the final exact IDs in the unified experiment configuration. The researcher may keep, remove, or add any active catalog SEC ID."
+}

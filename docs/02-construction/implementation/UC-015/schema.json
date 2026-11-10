@@ -1,0 +1,144 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-015",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-15-view-order-history.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-015-security-coding-prompt.md",
+  "created_at": "2026-10-29T08:28:06.072+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api": [
+        "UC-015",
+        "GET /api/v1/account/orders",
+        "UC-07 quote creation and first placement integration"
+      ],
+      "source_rules": [
+        "Bind each new quote to the trusted current account ID or null for a genuinely unauthenticated checkout.",
+        "Copy the immutable quote association to the order inside first placement.",
+        "Never infer ownership from email and never backfill existing orders.",
+        "History reads only orders whose saved account association equals the authenticated account, newest first by placed_at then id."
+      ],
+      "inspected_source": [
+        "finalsource/be/src/modules/checkout/entities/checkout-quote.entity.ts",
+        "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+        "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+        "finalsource/be/src/database/migrations/1792938000000-CreateUc007CheckoutOrderSchema.ts",
+        "finalsource/be/src/database/migrations/1792985570000-AddUc008OrderTrackingSchema.ts"
+      ],
+      "changes_required": [
+        "Add nullable checkout_quotes.account_id.",
+        "Add nullable orders.account_id.",
+        "Add foreign keys to customers.id.",
+        "Add an orders account/history composite index."
+      ],
+      "out_of_scope": [
+        "No backfill or guest-order claim.",
+        "No ownership assignment endpoint.",
+        "No customer deletion workflow or cascade.",
+        "No order-detail, cancellation, refund, payment, search, or import schema."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "typescript_entity_property": "CheckoutQuoteEntity.accountId",
+        "table_column": "checkout_quotes.account_id",
+        "mysql_type": "char(36)",
+        "null_default": "NULL; default NULL",
+        "constraint_index": "fk_checkout_quotes_customer_account; supporting index idx_checkout_quotes_account_id",
+        "source_rationale": "A quote is bound to a trusted authenticated account or remains explicitly guest-bound."
+      },
+      {
+        "typescript_entity_property": "OrderEntity.accountId",
+        "table_column": "orders.account_id",
+        "mysql_type": "char(36)",
+        "null_default": "NULL; default NULL",
+        "constraint_index": "fk_orders_customer_account; idx_orders_account_placed_id (account_id, placed_at, id)",
+        "source_rationale": "Persist immutable order ownership and support deterministic account history filtering/sorting."
+      }
+    ],
+    "relationships": [
+      {
+        "child_table_column": "checkout_quotes.account_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "many nullable quotes to one customer",
+        "owner_tenant_scope": "Resolved only from trusted server session during quote creation; never from request data.",
+        "on_delete_cascade": "ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Deleting or nulling an account-bound quote association could silently convert it to guest semantics."
+      },
+      {
+        "child_table_column": "orders.account_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "many nullable orders to one customer",
+        "owner_tenant_scope": "Copied from the quote in the existing placement transaction and immutable thereafter.",
+        "on_delete_cascade": "ON DELETE RESTRICT; no ORM cascade",
+        "rationale": "Historical ownership must remain stable and must not be reassigned or erased implicitly."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": "account_id is an internal authorization/ownership key; it is stored as a foreign key and never accepted from client input.",
+      "default_selection": "Scalar accountId may be selected only in backend ownership/placement logic; no customer relation is eager-loaded.",
+      "allowlisted_api_fields": [
+        "id",
+        "orderNumber",
+        "orderStatus",
+        "fulfillmentStatus",
+        "displayStatus",
+        "placedAt",
+        "currency",
+        "total",
+        "itemCount"
+      ],
+      "retention_deletion": "Existing rows remain null. New associations follow quote/order retention; customer deletion is blocked while referenced.",
+      "logging_export": "Do not log or return account_id, quote ownership, contact data, addresses, payment credentials, or session tokens."
+    },
+    "migration_plan": {
+      "proposed_name": "1793330000000-AddUc015AccountOrderOwnership.ts",
+      "forward_operations": [
+        "Add checkout_quotes.account_id char(36) NULL.",
+        "Add orders.account_id char(36) NULL.",
+        "Leave every pre-existing row NULL; perform no email-based or other backfill.",
+        "Add idx_checkout_quotes_account_id and idx_orders_account_placed_id (account_id, placed_at, id).",
+        "Add foreign keys to customers.id with ON DELETE RESTRICT and ON UPDATE NO ACTION."
+      ],
+      "rollback_operations": [
+        "Refuse automatic rollback when either table contains a non-NULL account_id because dropping the columns would erase ownership evidence.",
+        "When no associations exist, drop foreign keys, indexes, then columns in dependency-safe order."
+      ],
+      "data_loss_risk": "Forward migration is additive and nullable. Rollback becomes destructive after any account-bound quote/order exists and must fail closed.",
+      "lock_backfill_deployment": "ALTER TABLE operations may lock checkout/order tables; schedule within the research runtime. No row backfill is permitted.",
+      "synchronize_false": true
+    }
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC015-01",
+      "proposal": "Use char(36) to match customers.id and existing UUID foreign-key conventions.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC015-02",
+      "proposal": "Use ON DELETE RESTRICT for both ownership foreign keys; do not cascade or SET NULL.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC015-03",
+      "proposal": "Keep every existing quote/order unassociated (NULL), exactly as UC-015 requires.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC015-04",
+      "proposal": "Use idx_orders_account_placed_id(account_id, placed_at, id) for account-scoped newest-first pagination and a supporting quote account index.",
+      "decision_required": "Approve"
+    },
+    {
+      "id": "SCHEMA-UC015-05",
+      "proposal": "Block rollback after any non-NULL association instead of silently losing ownership history.",
+      "decision_required": "Approve"
+    }
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-10-29T08:30:11.663+07:00",
+    "approval_source": "Researcher message: phê duyệt prompt và schema UC-015"
+  }
+}

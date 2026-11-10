@@ -1,0 +1,37 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "observed_at": "2026-10-30T15:27:59.921+07:00",
+  "mode": "run",
+  "uc_id": "UC-018",
+  "run_id": "RUN-UC018-018",
+  "source_hash": "sha256:76b06b27a3ac5189f5293822b14f520f474731057aaa06e84d855c5cd6632530",
+  "tool_versions": {
+    "docker": "29.8.2",
+    "compose": "5.5.1",
+    "daemon": "29.8.2"
+  },
+  "commands": [
+    {"id": "compose-config-validation", "exit_code": 0},
+    {"id": "compose-full-rebuild", "exit_code": 0},
+    {"id": "compose-ps", "exit_code": 0, "observation": "database, mailpit, backend and frontend healthy"},
+    {"id": "frontend-reachability", "exit_code": 0, "observation": "HTTP 200"},
+    {"id": "proxy-health", "exit_code": 0, "observation": "HTTP 200 with normalized success envelope"},
+    {"id": "backend-health", "exit_code": 0, "observation": "HTTP 200 with normalized success envelope"},
+    {"id": "uc018-topics-and-faqs", "exit_code": 0, "observation": "Public topics and FAQ list returned HTTP 200 with curated payloads."},
+    {"id": "uc018-search-and-topic-filters", "exit_code": 0, "observation": "Bounded q and topic filters returned HTTP 200; no-match search returned an empty items array."},
+    {"id": "uc018-invalid-input", "exit_code": 0, "observation": "Invalid topic, unknown key and duplicate q returned HTTP 400 with the centralized safe validation envelope."},
+    {"id": "uc018-browser-help", "exit_code": 0, "observation": "Codex in-app browser at 1920x1080 rendered the mapped help hero, shortcuts, popular questions and support slot."},
+    {"id": "uc018-browser-faq-flow", "exit_code": 0, "observation": "Search navigation, filtered results, accordion expansion, deep-link expansion, no-result and invalid-filter states were observed."},
+    {"id": "uc018-network-failure-retry", "exit_code": 0, "observation": "With only backend stopped, the FAQ page showed the safe retry state; after backend restart became healthy, RETRY restored the FAQ list."}
+  ],
+  "services": {
+    "database": "healthy",
+    "mailpit": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy"
+  },
+  "outcome": "passed",
+  "ui_visual_evidence": "Codex in-app browser runtime inspection at 1920x1080 plus the default narrow responsive viewport; screenshots were displayed in-session and the complete accessibility observations are summarized in the UC-018 UI-flow artifact.",
+  "research_data_setup": "No account, credential, payment data or customer fixture was required for the public help flow.",
+  "sensitive_output_retained": false
+}

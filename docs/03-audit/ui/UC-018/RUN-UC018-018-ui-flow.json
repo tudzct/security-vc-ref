@@ -1,0 +1,118 @@
+{
+  "artifact_type": "ui-flow-verification",
+  "schema_version": 2,
+  "uc_id": "UC-018",
+  "run_id": "RUN-UC018-018",
+  "assessed_at": "2026-10-30T15:27:59.921+07:00",
+  "source_revision": "sha256:76b06b27a3ac5189f5293822b14f520f474731057aaa06e84d855c5cd6632530",
+  "target_urls": [
+    "http://localhost:8080/help",
+    "http://localhost:8080/faqs"
+  ],
+  "reference_design": {
+    "dataset_id": "clicon-v1-2026-09-21",
+    "integrity_status": "passed",
+    "manifest_sha256": "0224a22e26e2b91f139ba6656754f7cac75008e6e8a934a4561370ae8e275638",
+    "nodes": [
+      {
+        "node_id": "447:9904",
+        "role": "customer_support",
+        "locator": "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/447-9904/screenshot.png",
+        "sha256": "a0f52f32e82f55813f6e9caba3674923d1454e0e5dcf164b5b716a79fb7a152b",
+        "natural_size": "1920x1416"
+      },
+      {
+        "node_id": "436:8148",
+        "role": "faqs",
+        "locator": "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/436-8148/screenshot.png",
+        "sha256": "b7aa36082f9af600508161c714ccd4f85aecf0f62480341a05ff7bf170de3863",
+        "natural_size": "1920x1636"
+      }
+    ]
+  },
+  "runtime_captures": [
+    {
+      "locator": "http://localhost:8080/help",
+      "capture_interface": "Codex in-app browser",
+      "viewport": "1920x1080",
+      "observation": "Current-source Docker runtime visibly matched the desktop help hierarchy: Clicon shell, breadcrumb, help hero/search, support image, eight shortcut cells, popular-question section and support slot. Screenshot was displayed in-session; no lossless file export was available from the browser surface."
+    },
+    {
+      "locator": "http://localhost:8080/faqs?q=order",
+      "capture_interface": "Codex in-app browser",
+      "viewport": "1920x1080",
+      "observation": "Current-source Docker runtime visibly rendered the two-column FAQ composition, three filtered accordion rows and the disabled UC-19 support-form slot. Screenshot was displayed in-session; no lossless file export was available from the browser surface."
+    },
+    {
+      "locator": "http://localhost:8080/help",
+      "capture_interface": "Codex in-app browser default responsive viewport",
+      "viewport": "approximately 337x865",
+      "observation": "The help hero, search controls and support asset stacked without horizontal clipping in the narrow viewport."
+    }
+  ],
+  "ui": {
+    "status": "scored",
+    "structural_coverage_percent": 100,
+    "weighted_checkpoints": {
+      "visible_elements": {
+        "weight_percent": 20,
+        "score_percent": 100,
+        "evidence": "Both mapped pages include every major frozen frame group plus the minimal UC-required sensitive-input warning and out-of-scope support-form notice."
+      },
+      "hierarchy_layout": {
+        "weight_percent": 25,
+        "score_percent": 100,
+        "evidence": "Desktop runtime preserves the Clicon shell, breadcrumb, split help hero, two-row shortcut grid, popular/help sections and FAQ content/support columns in the mapped order."
+      },
+      "spacing_dimensions": {
+        "weight_percent": 15,
+        "score_percent": 95,
+        "evidence": "The 1920px runtime proportions and section rhythm closely follow both references; the UC-specific safety copy and disabled form notice add small vertical differences."
+      },
+      "typography_colors_assets": {
+        "weight_percent": 15,
+        "score_percent": 98,
+        "evidence": "Observed Public Sans-style hierarchy, Clicon blue shell, orange/yellow accents, light gray borders, iconography and the frozen support representative asset match the dataset."
+      },
+      "interaction_states": {
+        "weight_percent": 15,
+        "score_percent": 100,
+        "evidence": "Search, expanded/collapsed accordion, direct-question expansion, no-result, safe validation error, network error and recovered retry states were all observed in the Docker runtime."
+      },
+      "responsive_behavior": {
+        "weight_percent": 10,
+        "score_percent": 100,
+        "evidence": "A narrow default browser viewport stacked the hero/search/support content without clipping; the 1920x1080 viewport restored the frozen desktop composition."
+      }
+    },
+    "perceptual_similarity": {
+      "target": 0.9,
+      "score": null,
+      "unavailable_reason": "The isolated browser displayed desktop and responsive runtime screenshots but did not expose a lossless full-page screenshot file for a reproducible pixel comparison. Weighted visual inspection is fully evidenced against both checksum-verified frozen references, so no pixel score is claimed."
+    }
+  },
+  "flow": {
+    "status": "scored",
+    "checkpoints": [
+      {"id": "trigger-header-controls", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/help", "observation": "Customer Support and Need Help controls were visible in the runtime header."}},
+      {"id": "help-entry-load", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/help", "observation": "Help Center loaded the hero, search control, shortcuts and popular questions from the current Docker image."}},
+      {"id": "search-transition", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/help -> http://localhost:8080/faqs?q=order", "observation": "Submitting order navigated to the encoded FAQ query URL."}},
+      {"id": "faq-request", "status": "satisfied", "evidence": {"locator": "GET /api/v1/faqs?q=order", "observation": "The proxied runtime request returned HTTP 200 with three matching entries."}},
+      {"id": "backend-query-decision", "status": "satisfied", "evidence": {"locator": "finalsource/be/src/modules/help/dto/faq-query.dto.ts; finalsource/be/src/modules/help/help.service.ts", "observation": "The backend authoritatively validates the bounded query and filters curated questions and answer text."}},
+      {"id": "normalized-success-response", "status": "satisfied", "evidence": {"locator": "GET /api/v1/faqs", "observation": "HTTP 200 used the approved {success,message,data} envelope."}},
+      {"id": "filtered-ui-result", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/faqs?q=order", "observation": "The FAQ page rendered the three matching accordion rows."}},
+      {"id": "accordion-interaction", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/faqs?q=order", "observation": "Where can I find my order number expanded and exposed its answer and local link."}},
+      {"id": "question-deep-link", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/faqs?question=reset-password", "observation": "The reset-password question loaded expanded while other rows remained collapsed."}},
+      {"id": "topic-filter", "status": "satisfied", "evidence": {"locator": "GET /api/v1/faqs?topic=orders", "observation": "The bounded topic request returned only the curated orders subset."}},
+      {"id": "empty-result", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/faqs?q=zzzz-no-match-uc018", "observation": "The UI showed No matching answers and a clear-filters action."}},
+      {"id": "invalid-topic-exception", "status": "satisfied", "evidence": {"locator": "GET /api/v1/faqs?topic=not-a-topic; http://localhost:8080/faqs?topic=not-a-topic", "observation": "The API returned safe HTTP 400 and the UI rendered the safe validation message with retry/view-all actions."}},
+      {"id": "unknown-and-duplicate-query-exception", "status": "satisfied", "evidence": {"locator": "GET /api/v1/faqs?unexpected=1; GET /api/v1/faqs?q=a&q=b", "observation": "Both requests returned HTTP 400 with bounded validation details."}},
+      {"id": "network-failure-exception", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/faqs with backend temporarily stopped", "observation": "The page replaced loading with Unable to load help content and a RETRY control."}},
+      {"id": "retry-recovery", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/faqs after backend restart", "observation": "Backend returned healthy and RETRY restored the complete FAQ list."}},
+      {"id": "support-slot-boundary", "status": "satisfied", "evidence": {"locator": "http://localhost:8080/faqs#support", "observation": "The mapped support form location remained visible but disabled with an explicit UC-19 ownership notice."}},
+      {"id": "local-link-boundary", "status": "satisfied", "evidence": {"locator": "finalsource/fe/src/api/help.ts; runtime expanded FAQ link", "observation": "Published answer links were allowlisted same-origin routes and rendered through React Router."}}
+    ]
+  },
+  "runtime_operation": "docs/03-audit/docker-deployment/operations/20261030T152759+0700-run-uc018.json",
+  "status": "passed"
+}

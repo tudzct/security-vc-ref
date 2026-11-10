@@ -1,0 +1,27 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "mode": "run",
+  "observed_at": "2026-10-30T16:13:23.179+07:00",
+  "uc_id": "UC-019",
+  "run_id": "RUN-UC019-019",
+  "source_revision": "sha256:2cb3ef5b023e64e4764c65179869feb220b7af1c33a7f1f2fb1fd7812a0ca3b8",
+  "commands": [
+    {
+      "id": "env-sanitized-validation",
+      "exit_code": 1,
+      "observation": "SUPPORT_RATE_LIMIT_HASH_SECRET remains absent from finalsource/.env; no secret values were displayed or retained."
+    },
+    {
+      "id": "compose-config-validation",
+      "exit_code": 1,
+      "error_excerpt": "Compose interpolation rejected the missing required SUPPORT_RATE_LIMIT_HASH_SECRET."
+    },
+    {
+      "id": "compose-full-rebuild",
+      "exit_code": null,
+      "observation": "Not started because configuration validation failed."
+    }
+  ],
+  "result": "BLOCKED",
+  "next_action": "Save the required independent secret in finalsource/.env, then resume the already authorized Docker run."
+}

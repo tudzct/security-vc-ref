@@ -1,0 +1,115 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-014",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-14-manage-browsing-history.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-014-security-coding-prompt.md",
+  "created_at": "2026-10-28T17:51:47.0844068+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "GET /api/v1/account/browsing-history",
+        "PUT /api/v1/account/browsing-history/preference",
+        "POST /api/v1/account/browsing-history/views"
+      ],
+      "source_rules": [
+        "Persist one enabled preference and monotonically nonnegative history revision per authenticated account.",
+        "Persist at most one entry per account, product ID, and UTC calendar date; repeated views update the same entry UUID and lastViewedAt.",
+        "Keep retained entries readable when a product is removed or unpublished, using saved name/image and productId.",
+        "Retain today plus the preceding 29 UTC dates and cap each account at 200 entries per UTC date.",
+        "Search savedName as a case-insensitive literal substring; filter exact UTC date; order newest first with entry ID tie-breaker."
+      ],
+      "existing_evidence_inspected": [
+        "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+        "finalsource/be/src/modules/catalog/entities/product.entity.ts",
+        "finalsource/be/src/database/migrations/1792340191000-CreateUc001RegistrationSchema.ts",
+        "finalsource/be/src/database/migrations/1792853008556-CreateUc004CatalogSchema.ts",
+        "finalsource/be/src/database/migrations/1793159100000-CreateUc013AccountAddressesSchema.ts"
+      ],
+      "new_structure": [
+        "account_browsing_history_states",
+        "account_browsing_history_entries"
+      ],
+      "out_of_scope": [
+        "Guest history, browser history, recommendation data, cart/wishlist/comparison/order data",
+        "Individual or bulk history deletion and clear-history behavior",
+        "Variant/quantity history, price history, and product-review history"
+      ]
+    },
+    "entities": [
+      {
+        "entity": "BrowsingHistoryStateEntity",
+        "table": "account_browsing_history_states",
+        "purpose": "One lockable preference/revision row per customer.",
+        "columns": [
+          {"property":"customerId","column":"customer_id","mysql_type":"CHAR(36) using the existing customers.id character set and collation","nullable":false,"default":null,"constraint_or_index":"pk_account_browsing_history_states; fk_account_browsing_history_states_customer","rationale":"Server-resolved account identity, one state row per customer, and physical compatibility with the referenced customers.id column."},
+          {"property":"enabled","column":"enabled","mysql_type":"BOOLEAN (TINYINT(1))","nullable":false,"default":true,"constraint_or_index":"chk_account_browsing_history_states_enabled CHECK (enabled IN (0,1))","rationale":"New accounts record by default; PUT stores an explicit boolean."},
+          {"property":"revision","column":"revision","mysql_type":"INT UNSIGNED","nullable":false,"default":0,"constraint_or_index":"none","rationale":"API revision starts at zero and advances on membership/preference changes."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"System audit timestamp."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Last state mutation timestamp."}
+        ]
+      },
+      {
+        "entity": "BrowsingHistoryEntryEntity",
+        "table": "account_browsing_history_entries",
+        "purpose": "One retained product-view snapshot per customer/product/UTC date.",
+        "columns": [
+          {"property":"id","column":"id","mysql_type":"CHAR(36) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":null,"constraint_or_index":"pk_account_browsing_history_entries","rationale":"Stable API entry UUID retained across repeated same-day views."},
+          {"property":"customerId","column":"customer_id","mysql_type":"CHAR(36) using the existing customers.id character set and collation","nullable":false,"default":null,"constraint_or_index":"fk_account_browsing_history_entries_customer; ownership indexes","rationale":"Authoritative account ownership resolved from the session and physical compatibility with the referenced customers.id column."},
+          {"property":"productId","column":"product_id","mysql_type":"CHAR(36) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":null,"constraint_or_index":"uq_account_browsing_history_entries_customer_product_date","rationale":"Shared catalog identity must remain available even when the catalog row is later removed."},
+          {"property":"viewDate","column":"view_date","mysql_type":"DATE","nullable":false,"default":null,"constraint_or_index":"uq_account_browsing_history_entries_customer_product_date; idx_account_browsing_history_entries_customer_date_last_id","rationale":"Server-derived UTC calendar date used for grouping, exact filtering, retention, and daily capacity."},
+          {"property":"lastViewedAt","column":"last_viewed_at","mysql_type":"DATETIME(3)","nullable":false,"default":null,"constraint_or_index":"idx_account_browsing_history_entries_customer_last_id; idx_account_browsing_history_entries_customer_date_last_id","rationale":"Server-generated ordering timestamp updated by repeated same-day views."},
+          {"property":"savedName","column":"saved_name","mysql_type":"VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci","nullable":false,"default":null,"constraint_or_index":"chk_account_browsing_history_entries_saved_name CHECK (CHAR_LENGTH(TRIM(saved_name)) BETWEEN 1 AND 255)","rationale":"Latest product-name snapshot for the day and case-insensitive, accent-sensitive literal substring search."},
+          {"property":"savedImageUrl","column":"saved_image_url","mysql_type":"VARCHAR(512)","nullable":true,"default":null,"constraint_or_index":"none","rationale":"Nullable latest effective summary-image snapshot for unavailable-product display."},
+          {"property":"createdAt","column":"created_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Creation timestamp; repeated views do not replace the row."},
+          {"property":"updatedAt","column":"updated_at","mysql_type":"DATETIME(3)","nullable":false,"default":"CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)","constraint_or_index":"none","rationale":"Last row mutation timestamp."}
+        ],
+        "constraints_and_indexes": [
+          "CONSTRAINT uq_account_browsing_history_entries_customer_product_date UNIQUE (customer_id, product_id, view_date)",
+          "INDEX idx_account_browsing_history_entries_customer_last_id (customer_id, last_viewed_at DESC, id DESC)",
+          "INDEX idx_account_browsing_history_entries_customer_date_last_id (customer_id, view_date, last_viewed_at, id)",
+          "Search escapes LIKE wildcard characters and binds parameters; saved_name collation supplies case-insensitive literal comparison."
+        ]
+      }
+    ],
+    "relationships_and_ownership": [
+      {"child":"account_browsing_history_states.customer_id","parent":"customers.id","cardinality":"exactly zero-or-one state row per customer, lazily created as enabled=true/revision=0","owner_scope":"All state lookup/mutation uses the server-resolved authenticated customer ID.","on_delete":"CASCADE","cascade_in_orm":false,"rationale":"Hard account deletion removes its private preference state; sign-out/session/password changes do not touch it."},
+      {"child":"account_browsing_history_entries.customer_id","parent":"customers.id","cardinality":"many entries per customer","owner_scope":"Every read, write, cleanup, count, and pagination query is constrained by server-resolved customer_id.","on_delete":"CASCADE","cascade_in_orm":false,"rationale":"Hard account deletion removes private history; normal authentication lifecycle events do not."},
+      {"child":"account_browsing_history_entries.product_id","parent":"products.id","cardinality":"logical reference only; no database foreign key","owner_scope":"POST validates current public product state before insert/update; GET left-projects current catalog data by product ID.","on_delete":"no foreign key","cascade_in_orm":false,"rationale":"The UC requires productId and retained snapshot visibility after catalog removal; a restrictive/cascading FK would violate retention and SET NULL would lose required productId."}
+    ],
+    "sensitive_data_and_exposure": {
+      "classification": ["Account-linked browsing activity, saved product-name/image snapshot, UTC timestamps, and recording preference are personal account data."],
+      "storage_protection": ["MySQL remains internal to Docker Compose and is accessed with validated runtime credentials.","No credentials, tokens, client timestamps, or full request payloads are stored in these tables."],
+      "orm_selection": ["Entities are never returned directly; services select/project only the UC response fields.","No history field is added to CustomerEntity default selection."],
+      "api_allowlist": ["enabled, revision, timeZone, page, pageSize, totalItems, hasMore, and declared entry/product projection fields only"],
+      "retention": ["Transactional cleanup retains only the current UTC date and preceding 29 UTC dates and a maximum 200 entries per customer/date."],
+      "logging": ["Do not log search terms, saved names/images, entry lists, session values, or raw account-linked history payloads; security events use bounded codes and non-sensitive identifiers only."]
+    },
+    "migration": {
+      "proposed_file": "finalsource/be/src/database/migrations/<timestamp>-CreateUc014BrowsingHistorySchema.ts",
+      "class_name": "CreateUc014BrowsingHistorySchema<timestamp>",
+      "forward": [
+        "Create account_browsing_history_states with its primary/foreign/check constraints.",
+        "Create account_browsing_history_entries with primary/foreign/unique/check constraints and two ownership/order indexes.",
+        "Do not backfill state rows; create them lazily with enabled=true and revision=0 under transaction/duplicate handling."
+      ],
+      "rollback": ["Drop account_browsing_history_entries, then account_browsing_history_states."],
+      "data_loss_risk": "Rollback permanently deletes browsing-history entries and preferences; rollback is destructive and must not be run without separate researcher authorization once data exists.",
+      "deployment_considerations": ["New empty tables require no backfill and only schema metadata/table-creation locks.","TypeORM synchronize remains false.","The application must tolerate concurrent first state-row creation and same-day entry upserts without leaking database errors."]
+    }
+  },
+  "assumptions": [
+    {"id":"SCHEMA-UC014-01","decision":"Use a separate one-row-per-customer state table rather than adding preference/revision columns to customers.","reason":"Keeps feature state isolated and provides a row-lock target for consistent revision/preference/history transactions.","alternative":"Add enabled/revision to customers; this couples unrelated account updates and expands an existing table."},
+    {"id":"SCHEMA-UC014-02","decision":"Use INT UNSIGNED for revision.","reason":"It matches the nonnegative JSON number contract and existing TypeScript number handling while allowing more than four billion changes per account.","alternative":"BIGINT UNSIGNED requires explicit string/bigint serialization handling."},
+    {"id":"SCHEMA-UC014-03","decision":"Do not create a product foreign key.","reason":"The immutable UC requires retained productId/name/image after a product is removed; product existence is validated on record and catalog data is projected on read.","alternative":"A soft-delete-only catalog could allow a restrictive FK, but the UC does not guarantee that rows are never hard-deleted."},
+    {"id":"SCHEMA-UC014-04","decision":"Use utf8mb4_0900_as_ci for saved_name.","reason":"Provides Unicode case-insensitive but accent-sensitive matching; LIKE wildcard characters are escaped to preserve literal substring semantics.","alternative":"Accent-insensitive collation broadens matching beyond the stated case-insensitive rule."},
+    {"id":"SCHEMA-UC014-05","decision":"Cascade both history tables only on hard customer deletion.","reason":"Private account data should not outlive a deleted customer; ordinary sign-out/session expiry/password changes do not delete the customer and therefore preserve history.","alternative":"RESTRICT would require a separate account-deletion cleanup workflow not defined by UC-14."},
+    {"id":"SCHEMA-UC014-06","decision":"Create state rows lazily instead of backfilling all customers.","reason":"New accounts and existing accounts receive the same enabled=true/revision=0 semantics without a large migration update.","alternative":"Backfill every customer, increasing migration write/lock cost without changing public behavior."}
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-10-28T17:53:32.4663911+07:00",
+    "source": "Researcher message: phê duyệt prompt và schema UC-014",
+    "scope": "Exact schema contract and six assumptions recorded in this artifact; researcher additionally approved FK-compatible customer_id character set/collation correction on 2026-10-28"
+  }
+}
