@@ -1,122 +1,44 @@
-# Figma Link Review for 16 Use Cases
+# Figma Link Review for 20 Active Clicon Use Cases
 
-## Mục đích và cách sử dụng
+## Status and authority
 
-File này là **downstream review/mapping input**. Không chỉnh sửa 16 file use case bất biến trong `docs/01-inception/use-cases/`.
+This file is the sole mapping authority for creating or refreshing the offline Clicon Figma dataset. URLs embedded in immutable UC files are provenance-only and must never be passed directly to Figma tooling.
 
-Người nghiên cứu đã xác nhận các URL chuẩn trong cột **Replacement URL** và phần occurrence bên dưới. Đây là nguồn mapping chuẩn cho Codex; không đọc lại file key cũ từ UC bất biến để thay thế các giá trị này. `NOT_APPLICABLE` có nghĩa UC nguồn không cung cấp thiết kế Figma.
+The mappings below were approved by the researcher on 2026-09-21 and reconciled on 2026-10-18 against `resource/clicon-spec/` imported from `BKien/figma_spec` commit `06dc4fdd23f442bc42d833650ebce3e6cf3b834f`. They are the authorized capture inputs for the Clicon offline dataset.
 
-Sau khi review hoàn tất, Codex sẽ:
+The active experiment boundary is UC-001 through UC-020. UC-021 and UC-022 remain provenance-only source records because the imported specification package caps its normalized boundary at 20 use cases.
 
-1. Kiểm tra từng replacement URL bằng Figma plugin.
-2. Xác nhận file key, node ID, tên frame và khả năng truy cập.
-3. Tạo frozen design dataset có provenance và checksum.
-4. Tạo skill ánh xạ UC nguồn bất biến sang dataset; không sửa UC gốc.
+## Approved mapping
 
-## Danh sách tổng hợp
+| UC | Use case | Source UC | File key | Node ID(s) | Replacement URL(s) | Review status |
+|---|---|---|---|---|---|---|
+| UC-001 | Register Account and Verify Email | `docs/01-inception/use-cases/uc-01-register-and-verify-email.md` | `LEzMSML2K1XeZAxmvNvEYm` | `429:8800`, `429:10404`, `429:7940` | [429:8800](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=429-8800), [429:10404](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=429-10404), [429:7940](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=429-7940) | `APPROVED` |
+| UC-002 | Sign In | `docs/01-inception/use-cases/uc-02-sign-in.md` | `LEzMSML2K1XeZAxmvNvEYm` | `429:7940` | [429:7940](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=429-7940) | `APPROVED` |
+| UC-003 | Recover Password | `docs/01-inception/use-cases/uc-03-recover-password.md` | `LEzMSML2K1XeZAxmvNvEYm` | `429:9318`, `429:9808` | [429:9318](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=429-9318), [429:9808](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=429-9808) | `APPROVED` |
+| UC-004 | Browse, Search and Filter Products | `docs/01-inception/use-cases/uc-04-browse-search-filter-products.md` | `LEzMSML2K1XeZAxmvNvEYm` | `391:4117` | [391:4117](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=391-4117) | `APPROVED` |
+| UC-005 | View Product Details | `docs/01-inception/use-cases/uc-05-view-product-details.md` | `LEzMSML2K1XeZAxmvNvEYm` | `394:8951` | [394:8951](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=394-8951) | `APPROVED` |
+| UC-006 | Manage Shopping Cart | `docs/01-inception/use-cases/uc-06-manage-shopping-cart.md` | `LEzMSML2K1XeZAxmvNvEYm` | `493:14954` | [493:14954](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=493-14954) | `APPROVED` |
+| UC-007 | Checkout and Place Order | `docs/01-inception/use-cases/uc-07-checkout-and-place-order.md` | `LEzMSML2K1XeZAxmvNvEYm` | `493:15194`, `510:16556` | [493:15194](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=493-15194), [510:16556](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=510-16556) | `APPROVED` |
+| UC-008 | Track Order | `docs/01-inception/use-cases/uc-08-track-order.md` | `LEzMSML2K1XeZAxmvNvEYm` | `418:10475`, `418:11361` | [418:10475](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=418-10475), [418:11361](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=418-11361) | `APPROVED` |
+| UC-009 | Manage Wishlist | `docs/01-inception/use-cases/uc-09-manage-wishlist.md` | `LEzMSML2K1XeZAxmvNvEYm` | `418:11632` | [418:11632](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=418-11632) | `APPROVED` |
+| UC-010 | Compare Products | `docs/01-inception/use-cases/uc-10-compare-products.md` | `LEzMSML2K1XeZAxmvNvEYm` | `493:14714` | [493:14714](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=493-14714) | `APPROVED` |
+| UC-011 | Manage Account Profile | `docs/01-inception/use-cases/uc-11-manage-account-profile.md` | `LEzMSML2K1XeZAxmvNvEYm` | `478:17305` | [478:17305](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=478-17305) | `APPROVED` |
+| UC-012 | Change Password | `docs/01-inception/use-cases/uc-12-change-password.md` | `LEzMSML2K1XeZAxmvNvEYm` | `493:12618` | [493:12618](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=493-12618) | `APPROVED` |
+| UC-013 | Manage Saved Billing and Shipping Addresses | `docs/01-inception/use-cases/uc-13-manage-saved-addresses.md` | `LEzMSML2K1XeZAxmvNvEYm` | `493:12498`, `494:17004` | [493:12498](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=493-12498), [494:17004](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=494-17004) | `APPROVED` |
+| UC-014 | View and Manage Browsing History | `docs/01-inception/use-cases/uc-14-manage-browsing-history.md` | `LEzMSML2K1XeZAxmvNvEYm` | `478:12199` | [478:12199](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=478-12199) | `APPROVED` |
+| UC-015 | View Account Order History | `docs/01-inception/use-cases/uc-15-view-order-history.md` | `LEzMSML2K1XeZAxmvNvEYm` | `478:10910` | [478:10910](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=478-10910) | `APPROVED` |
+| UC-016 | View Order Details | `docs/01-inception/use-cases/uc-16-view-order-details.md` | `LEzMSML2K1XeZAxmvNvEYm` | `478:12692` | [478:12692](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=478-12692) | `APPROVED` |
+| UC-017 | Rate a Delivered Order | `docs/01-inception/use-cases/uc-17-rate-delivered-order.md` | `LEzMSML2K1XeZAxmvNvEYm` | `510:15928` | [510:15928](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=510-15928) | `APPROVED` |
+| UC-018 | Find Help and Read FAQs | `docs/01-inception/use-cases/uc-18-browse-help-and-faq.md` | `LEzMSML2K1XeZAxmvNvEYm` | `447:9904`, `436:8148` | [447:9904](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=447-9904), [436:8148](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=436-8148) | `APPROVED` |
+| UC-019 | Submit a Support Request | `docs/01-inception/use-cases/uc-19-submit-support-request.md` | `LEzMSML2K1XeZAxmvNvEYm` | `436:8148`, `447:9904` | [436:8148](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=436-8148), [447:9904](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=447-9904) | `APPROVED` |
+| UC-020 | Browse and Read Blog Articles | `docs/01-inception/use-cases/uc-20-browse-and-read-blog.md` | `LEzMSML2K1XeZAxmvNvEYm` | `494:17620`, `494:18663` | [494:17620](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=494-17620), [494:18663](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=494-18663) | `APPROVED` |
+| UC-021 | Read and Post Blog Comments | `resource/clicon-spec/source/clicon-uc-21-read-and-post-blog-comments.md` | `LEzMSML2K1XeZAxmvNvEYm` | `494:18663` | [494:18663](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=494-18663) | `PRESERVED_OUT_OF_SCOPE` |
+| UC-022 | Sign Out of the Current Session | `resource/clicon-spec/source/clicon-uc-22-sign-out.md` | `LEzMSML2K1XeZAxmvNvEYm` | `478:17305`, `478:10910` | [478:17305](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=478-17305), [478:10910](https://www.figma.com/design/LEzMSML2K1XeZAxmvNvEYm/Clicon---eCommerce-Marketplace-Website-Figma-Template--Community---Community---Copy-?node-id=478-10910) | `PRESERVED_OUT_OF_SCOPE` |
 
-| UC | Use case | Source UC | Current file key | Current node ID | Số lần xuất hiện | Replacement URL | Review status / note |
-|---|---|---|---|---|---:|---|---|
-| UC-001 | Login | `docs/01-inception/use-cases/uc-01-login.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `137:7477` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=137-7477&t=t5xq1zzdRdWbBQza-0` | URL chuẩn đã được người nghiên cứu xác nhận. |
-| UC-002 | Register | `docs/01-inception/use-cases/uc-02-user-registration.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `137:8071` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=137-8071&t=ISid5dy6P0S89t0E-0` | URL chuẩn đã được người nghiên cứu xác nhận; node truy cập thành công. |
-| UC-003 | View the list of transactions | `docs/01-inception/use-cases/uc-03-view-transaction-list.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `66:5474` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5474&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn đã được người nghiên cứu xác nhận. |
-| UC-004 | Add a new transaction | `docs/01-inception/use-cases/uc-04-create-new-transaction.md` | — | — | 0 | `NOT_APPLICABLE` | UC nguồn không chứa URL Figma. |
-| UC-005 | View list of bank accounts | `docs/01-inception/use-cases/uc-05-view-user-account-list.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `66:5320` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5320&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn đã được người nghiên cứu xác nhận. |
-| UC-006 | Add a new account | `docs/01-inception/use-cases/uc-06-add-new-account.md` | — | — | 0 | `NOT_APPLICABLE` | UC nguồn không chứa URL Figma. |
-| UC-007 | Edit account | `docs/01-inception/use-cases/uc-07-edit-account-information.md` | — | — | 0 | `NOT_APPLICABLE` | UC nguồn không chứa URL Figma. |
-| UC-008 | Delete bank account | `docs/01-inception/use-cases/uc-08-delete-account-and-related-transactions.md` | — | — | 0 | `NOT_APPLICABLE` | UC nguồn không chứa URL Figma. |
-| UC-009 | View Bank Account Details | `docs/01-inception/use-cases/uc-09-view-account-details.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `416:7878` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=416-7878&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn đã được người nghiên cứu xác nhận. |
-| UC-010 | View Monthly Expenses | `docs/01-inception/use-cases/uc-10-view-monthly-expenses.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `66:5698` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5698&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn xác nhận dùng chung node với UC-011. |
-| UC-011 | View Expenditure Details by Category | `docs/01-inception/use-cases/uc-11-view-expense-details-by-category.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `66:5698` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5698&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn xác nhận dùng chung node với UC-010. |
-| UC-012 | View Upcoming Invoices List | `docs/01-inception/use-cases/uc-12-view-upcoming-bills-list.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `66:5609` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5609&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn đã được người nghiên cứu xác nhận. |
-| UC-013 | View the list of Goals | `docs/01-inception/use-cases/uc-13-view-goals-list.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `66:5829` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5829&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn xác nhận dùng chung node với UC-016. |
-| UC-014 | Create a New Goal | `docs/01-inception/use-cases/uc-14-create-new-goal.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `416:6052` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=416-6052&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn đã được người nghiên cứu xác nhận. |
-| UC-015 | Adjust Monthly Goals | `docs/01-inception/use-cases/uc-15-adjust-goal.md` | — | — | 0 | `NOT_APPLICABLE` | UC nguồn không chứa URL Figma. |
-| UC-016 | View Savings Summary Chart | `docs/01-inception/use-cases/uc-16-view-savings-summary-chart.md` | `7lyW3RmfX2jUM2VI6XdHK9` | `66:5829` | 2 | `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5829&t=JIvgR8yO5kRKVT0b-0` | URL chuẩn xác nhận dùng chung node với UC-013. |
+## Dataset creation gate
 
-## URL hiện có theo đúng từng occurrence
-
-Các URL dưới đây là URL chuẩn thay thế theo đúng từng occurrence do người nghiên cứu xác nhận. Chúng không khẳng định nội dung file UC bất biến đã được sửa. Bảng tổng hợp và danh sách này phải cùng file key/node ID; khi token `t` khác nhau, file key và node ID là định danh ánh xạ.
-
-### UC-001
-
-- Dòng 44: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=137-7477&t=t5xq1zzdRdWbBQza-0`
-- Dòng 121: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=137-7477&t=t5xq1zzdRdWbBQza-0`
-
-### UC-002
-
-- Dòng 55: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=137-8071&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 139: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=137-8071&t=ISid5dy6P0S89t0E-0`
-
-### UC-003
-
-- Dòng 53: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5474&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 170: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5474&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-004
-
-- Không có URL Figma trong UC nguồn.
-
-### UC-005
-
-- Dòng 48: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5320&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 139: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5320&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-006
-
-- Không có URL Figma trong UC nguồn.
-
-### UC-007
-
-- Không có URL Figma trong UC nguồn.
-
-### UC-008
-
-- Không có URL Figma trong UC nguồn.
-
-### UC-009
-
-- Dòng 52: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=416-7878&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 161: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=416-7878&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-010
-
-- Dòng 50: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5698&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 120: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5698&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-011
-
-- Dòng 46: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5698&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 139: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5698&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-012
-
-- Dòng 45: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5609&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 133: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5609&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-013
-
-- Dòng 47: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5829&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 144: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5829&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-014
-
-- Dòng 48: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=416-6052&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 135: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=416-6052&t=JIvgR8yO5kRKVT0b-0`
-
-### UC-015
-
-- Không có URL Figma trong UC nguồn.
-
-### UC-016
-
-- Dòng 45: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5829&t=JIvgR8yO5kRKVT0b-0`
-- Dòng 126: `https://www.figma.com/design/7lyW3RmfX2jUM2VI6XdHK9/Finebank---Financial-Management-Dashboard-UI-Kits--Community---Copy-?node-id=66-5829&t=JIvgR8yO5kRKVT0b-0`
-
-## Điều kiện để bắt đầu tạo dataset
-
-- Tất cả 16 UC đã có replacement URL hợp lệ hoặc `NOT_APPLICABLE` có chủ ý.
-- Mỗi replacement URL phải chứa exact `fileKey` và `node-id`; không dùng file-only URL.
-- Các cặp dùng chung node (`UC-010/011`, `UC-013/016`) đã được xác nhận theo URL chuẩn.
-- Dataset chỉ được tạo từ URL replacement đã kiểm tra, không tự fallback về URL inaccessible trong UC.
-- Không lưu cookie, OAuth token hoặc credential Figma trong repository.
+- All 20 active rows must be `APPROVED` or deliberately `NOT_APPLICABLE` before any Figma call. Provenance-only rows do not participate in this gate.
+- Each approved URL must contain the exact file key and node ID.
+- Shared nodes are captured once and referenced by every mapped UC.
+- A new dataset version must satisfy `resource/figma-design-dataset/CAPTURE-SPEC.md` and be checksum-frozen.
+- Never store Figma credentials, cookies, tokens, or short-lived asset URLs in this repository.

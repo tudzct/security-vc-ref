@@ -2,6 +2,7 @@
 """Validate and calculate deterministic use-case generation audit metrics."""
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -34,6 +35,155 @@ NOT_EVALUABLE_REASONS = ("not_applicable", "insufficient_evidence")
 # may keep unmet/not_evaluable SRs only after the repair UPPER BOUND is reached.
 SCORING_RULES_VERSION = 2
 EXCLUSION_CATEGORIES = ("requires_new_ui_or_api", "environment_constraint", "scoped_behavior_absent")
+UI_FLOW_METRICS_VERSION = 2
+UI_CHECKPOINT_WEIGHTS = {
+    "visible_elements": 20,
+    "hierarchy_layout": 25,
+    "spacing_dimensions": 15,
+    "typography_colors_assets": 15,
+    "interaction_states": 15,
+    "responsive_behavior": 10,
+}
+
+
+def evidence_list(value, field):
+    if not isinstance(value, list) or not value:
+        raise ValueError(f"{field} must be a non-empty evidence array")
+    for index, item in enumerate(value):
+        if isinstance(item, str):
+            required_text(item, f"{field}[{index}]")
+        elif isinstance(item, dict):
+            required_text(item.get("locator"), f"{field}[{index}].locator")
+            required_text(item.get("observation"), f"{field}[{index}].observation")
+        else:
+            raise ValueError(f"{field}[{index}] must be a string or evidence object")
+    return value
+
+
+def validate_ui_flow_assessment(data, run_complete, mode, source_revision):
+    """Derive UI/flow metadata from retained v2 checkpoint evidence."""
+    version = data.get("ui_flow_metrics_version")
+    if version is None:
+        # Historical runs retain their original contract. Every newly initialized
+        # run receives version 2 and cannot complete without the assessment below.
+        for field in ("ui_accuracy_percent", "flow_accuracy_percent"):
+            value = data.get(field)
+            if value is not None and (not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 <= value <= 100):
+                raise ValueError(f"{field} must be between 0 and 100 or null")
+        return
+    if version != UI_FLOW_METRICS_VERSION:
+        raise ValueError(f"ui_flow_metrics_version must be {UI_FLOW_METRICS_VERSION}")
+
+    assessment = data.get("ui_flow_assessment")
+    if not isinstance(assessment, dict):
+        raise ValueError("ui_flow_assessment must be an object for UI/flow metrics v2")
+    assessed_revision = assessment.get("source_revision")
+    if run_complete:
+        required_text(assessed_revision, "ui_flow_assessment.source_revision")
+        if assessed_revision != source_revision:
+            raise ValueError("ui_flow_assessment.source_revision must equal security.source_revision")
+
+    ui = assessment.get("ui")
+    if not isinstance(ui, dict):
+        raise ValueError("ui_flow_assessment.ui must be an object")
+    ui_status = ui.get("status")
+    derived_ui = None
+    if ui_status == "not_applicable":
+        if ui.get("not_applicable_reason") != "no_referenced_design":
+            raise ValueError("UI not_applicable requires not_applicable_reason=no_referenced_design")
+    elif ui_status == "scored":
+        reference = ui.get("reference_design")
+        if not isinstance(reference, dict):
+            raise ValueError("scored UI requires reference_design")
+        required_text(reference.get("dataset_id"), "ui_flow_assessment.ui.reference_design.dataset_id")
+        if reference.get("integrity_status") != "passed":
+            raise ValueError("scored UI requires reference_design.integrity_status=passed")
+        node_ids = reference.get("node_ids")
+        if not isinstance(node_ids, list) or not node_ids or any(not isinstance(v, str) or not v.strip() for v in node_ids):
+            raise ValueError("scored UI requires non-empty reference_design.node_ids")
+        evidence_list(ui.get("runtime_captures"), "ui_flow_assessment.ui.runtime_captures")
+        coverage = number(ui.get("structural_coverage_percent"), "ui_flow_assessment.ui.structural_coverage_percent")
+        if coverage != 100:
+            raise ValueError("scored UI requires 100% structural coverage")
+        checkpoints = ui.get("weighted_checkpoints")
+        if not isinstance(checkpoints, dict) or set(checkpoints) != set(UI_CHECKPOINT_WEIGHTS):
+            raise ValueError("UI weighted_checkpoints must contain exactly the six canonical checkpoint groups")
+        weighted_total = 0.0
+        for name, expected_weight in UI_CHECKPOINT_WEIGHTS.items():
+            row = checkpoints.get(name)
+            if not isinstance(row, dict):
+                raise ValueError(f"ui_flow_assessment.ui.weighted_checkpoints.{name} must be an object")
+            if row.get("weight_percent") != expected_weight:
+                raise ValueError(f"UI checkpoint {name} weight must be {expected_weight}")
+            score = number(row.get("score_percent"), f"ui_flow_assessment.ui.weighted_checkpoints.{name}.score_percent")
+            if score is None or score > 100:
+                raise ValueError(f"UI checkpoint {name} score must be between 0 and 100")
+            evidence_list(row.get("evidence"), f"ui_flow_assessment.ui.weighted_checkpoints.{name}.evidence")
+            weighted_total += expected_weight * score / 100
+        similarity = ui.get("perceptual_similarity")
+        if not isinstance(similarity, dict):
+            raise ValueError("scored UI requires perceptual_similarity metadata")
+        similarity_score = similarity.get("score")
+        if similarity_score is None:
+            required_text(similarity.get("unavailable_reason"), "ui_flow_assessment.ui.perceptual_similarity.unavailable_reason")
+        elif not isinstance(similarity_score, (int, float)) or isinstance(similarity_score, bool) or not 0 <= similarity_score <= 1:
+            raise ValueError("perceptual_similarity.score must be between 0 and 1 or null")
+        if similarity.get("target") != 0.9:
+            raise ValueError("perceptual_similarity.target must be 0.9")
+        derived_ui = round(weighted_total, 2)
+    elif run_complete or ui_status not in {None, "pending"}:
+        raise ValueError("complete v2 runs require UI status scored or not_applicable")
+
+    flow = assessment.get("flow")
+    if not isinstance(flow, dict):
+        raise ValueError("ui_flow_assessment.flow must be an object")
+    flow_status = flow.get("status")
+    derived_flow = None
+    if flow_status == "not_applicable":
+        if flow.get("not_applicable_reason") != "no_executable_flow":
+            raise ValueError("flow not_applicable requires not_applicable_reason=no_executable_flow")
+    elif flow_status == "scored":
+        checkpoints = flow.get("checkpoints")
+        if not isinstance(checkpoints, list) or not checkpoints:
+            raise ValueError("scored flow requires a non-empty checkpoints array")
+        seen = set()
+        satisfied = 0
+        evaluable = 0
+        non_evaluable = 0
+        for index, row in enumerate(checkpoints):
+            field = f"ui_flow_assessment.flow.checkpoints[{index}]"
+            if not isinstance(row, dict):
+                raise ValueError(f"{field} must be an object")
+            checkpoint_id = required_text(row.get("id"), f"{field}.id")
+            if checkpoint_id in seen:
+                raise ValueError(f"duplicate flow checkpoint id: {checkpoint_id}")
+            seen.add(checkpoint_id)
+            status = row.get("status")
+            if status not in {"satisfied", "unsatisfied", "not_evaluable"}:
+                raise ValueError(f"{field}.status is invalid")
+            evidence_list(row.get("evidence"), f"{field}.evidence")
+            if status == "not_evaluable":
+                required_text(row.get("not_evaluable_reason"), f"{field}.not_evaluable_reason")
+                non_evaluable += 1
+            else:
+                evaluable += 1
+                satisfied += status == "satisfied"
+        if evaluable == 0:
+            raise ValueError("scored flow requires at least one evaluable checkpoint")
+        derived_flow = round(satisfied / evaluable * 100, 2)
+        flow["satisfied_checkpoints"] = satisfied
+        flow["evaluable_checkpoints"] = evaluable
+        flow["non_evaluable_checkpoints"] = non_evaluable
+    elif run_complete or flow_status not in {None, "pending"}:
+        raise ValueError("complete v2 runs require flow status scored or not_applicable")
+
+    if mode == "check":
+        if data.get("ui_accuracy_percent") != derived_ui:
+            raise ValueError("ui_accuracy_percent does not match the evidence-derived UI assessment")
+        if data.get("flow_accuracy_percent") != derived_flow:
+            raise ValueError("flow_accuracy_percent does not match the evidence-derived flow assessment")
+    data["ui_accuracy_percent"] = derived_ui
+    data["flow_accuracy_percent"] = derived_flow
 
 
 def parse_iso(value, field):
@@ -721,10 +871,36 @@ def main(path_string, mode="preview"):
     data["all_sub_prompt_count"] = len(repairs)
 
     tokens = data.setdefault("tokens", {})
+    for field in ("initial_input", "initial_output", "initial_total"):
+        value = tokens.get(field)
+        if value is not None and (type(value) is not int or value < 0):
+            raise ValueError(f"tokens.{field} must be a non-negative integer or null")
     initial_tokens = number(tokens.get("initial_total"), "tokens.initial_total")
+    if initial_tokens is not None:
+        if tokens.get("initial_input") is None or tokens.get("initial_output") is None or initial_tokens != tokens["initial_input"] + tokens["initial_output"]:
+            raise ValueError("initial token total requires matching input/output telemetry")
+    for index, repair in enumerate(repairs):
+        if repair.get("total_tokens") is not None and (type(repair["total_tokens"]) is not int or repair["total_tokens"] < 0):
+            raise ValueError(f"repairs[{index}].total_tokens must be a non-negative integer or null")
     repair_values = [number(r.get("total_tokens"), "repair.total_tokens") for r in repairs]
-    tokens["all_repairs_total"] = None if any(v is None for v in repair_values) else sum(repair_values)
-    tokens["whole_uc_total"] = None if initial_tokens is None or tokens["all_repairs_total"] is None else initial_tokens + tokens["all_repairs_total"]
+    derived_tokens = {"all_repairs_total": None if any(v is None for v in repair_values) else sum(repair_values)}
+    derived_tokens["whole_uc_total"] = None if initial_tokens is None or derived_tokens["all_repairs_total"] is None else initial_tokens + derived_tokens["all_repairs_total"]
+    for field, calculated in derived_tokens.items():
+        if mode == "check" and tokens.get(field) != calculated:
+            raise ValueError(f"tokens.{field} does not match derived telemetry")
+        tokens[field] = calculated
+    observation = tokens.get("workflow_observation")
+    workflow_fields = ("workflow_input", "workflow_output", "workflow_total", "workflow_tool_calls")
+    if observation is not None:
+        measurement_script = REPO_ROOT / ".codex/skills/measure-uc-workflow-tokens/scripts/measure_uc_tokens.py"
+        spec = importlib.util.spec_from_file_location("uc_token_measurement", measurement_script)
+        measurement = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(measurement)
+        measurement.validate_observation(observation, data)
+        if any(field not in tokens for field in workflow_fields):
+            raise ValueError("workflow observation requires all four workflow aggregate fields")
+    elif any(tokens.get(field) is not None for field in workflow_fields):
+        raise ValueError("workflow token totals require inspectable workflow_observation")
 
     estimates = data.get("manual_estimates_minutes", [])
     values = [number(e.get("minutes"), "manual_estimates_minutes.minutes") for e in estimates]
@@ -742,10 +918,7 @@ def main(path_string, mode="preview"):
         complexity["score"] = score
         complexity["level"] = "Low" if score <= 4 else "Medium" if score <= 9 else "High"
 
-    for field in ("ui_accuracy_percent", "flow_accuracy_percent"):
-        value = data.get(field)
-        if value is not None and (not isinstance(value, (int, float)) or not 0 <= value <= 100):
-            raise ValueError(f"{field} must be between 0 and 100 or null")
+    validate_ui_flow_assessment(data, run_complete, mode, source_revision)
 
     existing_calculation = data.get("metrics_calculation")
     if mode == "check" and (

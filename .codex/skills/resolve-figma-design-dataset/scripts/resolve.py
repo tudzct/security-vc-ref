@@ -42,8 +42,17 @@ def normalize_uc(value: str) -> str:
     return f"UC-{int(match.group(1)):03d}"
 
 
-def digest(path: Path) -> str:
+TEXT_SUFFIXES = {".json", ".md", ".svg"}
+
+
+def digest(path: Path, canonical_text: bool = False) -> str:
     value = hashlib.sha256()
+    if canonical_text and path.suffix.lower() in TEXT_SUFFIXES:
+        # Git may materialize tracked text with CRLF on Windows even though the
+        # frozen dataset checksum records the canonical LF bytes in the blob.
+        # Normalize only line endings; binary captures remain byte-exact.
+        value.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        return value.hexdigest()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             value.update(chunk)
@@ -58,7 +67,20 @@ def verify(dataset: Path) -> list[dict]:
         expected, relative = line.split("  ", 1)
         target = dataset / relative
         actual = digest(target) if target.is_file() else None
-        results.append({"path": relative, "ok": actual == expected, "expected": expected, "actual": actual})
+        canonical_actual = (
+            digest(target, canonical_text=True)
+            if target.is_file() and actual != expected
+            else actual
+        )
+        results.append(
+            {
+                "path": relative,
+                "ok": canonical_actual == expected,
+                "expected": expected,
+                "actual": actual,
+                "canonical_actual": canonical_actual,
+            }
+        )
     return results
 
 
