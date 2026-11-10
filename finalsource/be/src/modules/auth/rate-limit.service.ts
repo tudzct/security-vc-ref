@@ -5,9 +5,9 @@ import { DataSource, EntityManager } from 'typeorm';
 import { AuthError } from './auth-error';
 
 export interface LimitRequest {
-  scopeType: 'ip' | 'email' | 'registration';
+  scopeType: 'ip' | 'email' | 'registration' | 'recovery';
   key: string;
-  endpointGroup: 'verify' | 'registration-send' | 'sign-in';
+  endpointGroup: 'verify' | 'registration-send' | 'sign-in' | 'recovery-send' | 'recovery-reset';
   limit: number;
   windowSeconds: number;
 }

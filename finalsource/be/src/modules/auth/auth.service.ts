@@ -8,16 +8,20 @@ import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { BrowserSessionEntity } from './entities/browser-session.entity';
 import { CustomerEntity } from './entities/customer.entity';
+import { PasswordRecoveryRequestEntity } from './entities/password-recovery-request.entity';
 import { PendingRegistrationEntity } from './entities/pending-registration.entity';
 import { LimitRequest, RateLimitService } from './rate-limit.service';
-import { LoginOutcome, RegisterResult, ResendResult, ServiceResult, SessionData, VerifyResult } from './auth.types';
+import { LoginOutcome, PasswordResetResult, RecoveryAcceptedResult, RegisterResult, ResendResult, ServiceResult, SessionData, VerifyResult } from './auth.types';
 import { VERIFICATION_EMAIL_SERVICE, VerificationEmailService } from './verification-email.service';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 const SESSION_LIFETIME_MS = 8 * 60 * MINUTE;
+const RECOVERY_LIFETIME_MS = 15 * MINUTE;
 
 @Injectable()
 export class AuthService {
@@ -91,6 +95,102 @@ export class AuthService {
       if (error instanceof AuthError) throw error;
       throw this.error('AUTH_SERVICE_UNAVAILABLE');
     }
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto, clientIp: string): Promise<ServiceResult<RecoveryAcceptedResult>> {
+    await this.rateLimits.admit([
+      { scopeType: 'ip', key: clientIp, endpointGroup: 'recovery-send', limit: 10, windowSeconds: 15 * 60 },
+      { scopeType: 'email', key: dto.email, endpointGroup: 'recovery-send', limit: 3, windowSeconds: 15 * 60 },
+    ], 'Too many recovery attempts. Please try again later.');
+
+    try {
+      await this.emailService.assertAvailable();
+    } catch {
+      throw this.error('RECOVERY_SERVICE_UNAVAILABLE');
+    }
+
+    let delivery: { recipient: string; recoveryCode: string; requestId: string; expiresAt: Date } | null = null;
+    try {
+      delivery = await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const customer = await manager.getRepository(CustomerEntity).createQueryBuilder('customer')
+          .setLock('pessimistic_write')
+          .where('customer.normalizedEmail = :email', { email: dto.email })
+          .getOne();
+        if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) return null;
+
+        const repository = manager.getRepository(PasswordRecoveryRequestEntity);
+        await repository.delete({ customerId: customer.id });
+        const requestId = randomUUID();
+        const recoveryCode = randomBytes(32).toString('base64url');
+        const issuedAt = new Date();
+        const expiresAt = new Date(issuedAt.getTime() + RECOVERY_LIFETIME_MS);
+        await repository.save(repository.create({
+          id: requestId,
+          customerId: customer.id,
+          codeDigest: this.recoveryDigest(recoveryCode),
+          issuedAt,
+          expiresAt,
+        }));
+        return { recipient: customer.email, recoveryCode, requestId, expiresAt };
+      });
+    } catch (error: unknown) {
+      if (error instanceof AuthError) throw error;
+      throw this.error('INTERNAL_ERROR');
+    }
+
+    if (delivery) {
+      const frontendBaseUrl = this.config.getOrThrow<string[]>('app.corsOrigins')[0];
+      try {
+        await this.emailService.sendRecovery({ ...delivery, frontendBaseUrl });
+      } catch {
+        // The request remains accepted. A later request replaces this link if delivery failed.
+      }
+    }
+
+    return {
+      message: 'If an eligible account exists, you will receive password recovery instructions by email.',
+      data: { status: 'REQUEST_ACCEPTED' },
+    };
+  }
+
+  async resetPassword(dto: ResetPasswordDto, clientIp: string): Promise<ServiceResult<PasswordResetResult>> {
+    await this.rateLimits.admit([
+      { scopeType: 'ip', key: clientIp, endpointGroup: 'recovery-reset', limit: 5, windowSeconds: 60 },
+      { scopeType: 'recovery', key: dto.recoveryCode, endpointGroup: 'recovery-reset', limit: 5, windowSeconds: 60 },
+    ], 'Too many recovery attempts. Please try again later.');
+
+    const passwordHash = await bcryptHash(dto.password, 12);
+    try {
+      const outcome = await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const request = await manager.getRepository(PasswordRecoveryRequestEntity).createQueryBuilder('request')
+          .addSelect('request.codeDigest')
+          .innerJoinAndSelect('request.customer', 'customer')
+          .setLock('pessimistic_write')
+          .where('request.codeDigest = :digest', { digest: this.recoveryDigest(dto.recoveryCode) })
+          .getOne();
+        if (!request || request.customer.status !== 'ACTIVE' || !request.customer.emailVerifiedAt) {
+          return { error: this.error('INVALID_RECOVERY_LINK') } as const;
+        }
+        if (request.expiresAt.getTime() <= Date.now()) {
+          await manager.getRepository(PasswordRecoveryRequestEntity).delete({ id: request.id });
+          return { error: this.error('RECOVERY_LINK_EXPIRED') } as const;
+        }
+
+        await manager.getRepository(CustomerEntity).update({ id: request.customerId }, { passwordHash });
+        await manager.getRepository(PasswordRecoveryRequestEntity).delete({ customerId: request.customerId });
+        await manager.getRepository(BrowserSessionEntity).delete({ customerId: request.customerId });
+        return { completed: true } as const;
+      });
+      if ('error' in outcome) throw outcome.error;
+    } catch (error: unknown) {
+      if (error instanceof AuthError) throw error;
+      throw this.error('INTERNAL_ERROR');
+    }
+
+    return {
+      message: 'Password reset successfully. Please sign in.',
+      data: { status: 'PASSWORD_RESET' },
+    };
   }
 
   async register(dto: RegisterDto, clientIp: string): Promise<ServiceResult<RegisterResult>> {
@@ -317,6 +417,10 @@ export class AuthService {
     return createHmac('sha256', this.sessionHmacSecret).update(credential).digest();
   }
 
+  private recoveryDigest(credential: string): Buffer {
+    return createHmac('sha256', this.codeHmacSecret).update(`password-recovery:${credential}`).digest();
+  }
+
   private sessionData(customer: CustomerEntity, expiresAt: Date): SessionData {
     return {
       user: {
@@ -354,6 +458,9 @@ export class AuthService {
       INVALID_CREDENTIALS: [401, 'Email or password is incorrect.'],
       UNAUTHENTICATED: [401, 'Please sign in to continue.'],
       AUTH_SERVICE_UNAVAILABLE: [503, 'Sign-in is temporarily unavailable. Please try again later.'],
+      INVALID_RECOVERY_LINK: [400, 'This recovery link is invalid or no longer available. Please request a new link.'],
+      RECOVERY_LINK_EXPIRED: [410, 'This recovery link has expired. Please request a new link.'],
+      RECOVERY_SERVICE_UNAVAILABLE: [503, 'Password recovery is temporarily unavailable. Please try again later.'],
     };
     const [status, message] = values[code] ?? values.INTERNAL_ERROR;
     return new AuthError(status, { code, message });

@@ -7,6 +7,8 @@ import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { JsonContentTypeGuard } from './json-content-type.guard';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 const SESSION_COOKIE = 'clicon_session';
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
@@ -31,6 +33,24 @@ export class AuthController {
       maxAge: SESSION_MAX_AGE_MS,
     });
     return outcome.result;
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @UseGuards(JsonContentTypeGuard)
+  @ApiOperation({ summary: 'Accept an email-only password recovery request' })
+  @ApiResponse({ status: 202, description: 'Recovery request accepted without disclosing account eligibility' })
+  forgotPassword(@Body() dto: ForgotPasswordDto, @Ip() ip: string) {
+    return this.authService.forgotPassword(dto, ip);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JsonContentTypeGuard)
+  @ApiOperation({ summary: 'Replace a password using the credential from a recovery email link' })
+  @ApiResponse({ status: 200, description: 'Password replaced and existing sessions ended' })
+  resetPassword(@Body() dto: ResetPasswordDto, @Ip() ip: string) {
+    return this.authService.resetPassword(dto, ip);
   }
 
   @Get('session')

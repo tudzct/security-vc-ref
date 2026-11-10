@@ -45,3 +45,11 @@ export interface ResendResult {
   expiresAt: string;
   resendAvailableAt: string;
 }
+
+export interface RecoveryAcceptedResult {
+  status: 'REQUEST_ACCEPTED';
+}
+
+export interface PasswordResetResult {
+  status: 'PASSWORD_RESET';
+}

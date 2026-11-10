@@ -13,6 +13,16 @@ export interface VerificationEmailInput {
 
 export interface VerificationEmailService {
   send(input: VerificationEmailInput): Promise<void>;
+  sendRecovery(input: PasswordRecoveryEmailInput): Promise<void>;
+  assertAvailable(): Promise<void>;
+}
+
+export interface PasswordRecoveryEmailInput {
+  recipient: string;
+  recoveryCode: string;
+  requestId: string;
+  expiresAt: Date;
+  frontendBaseUrl: string;
 }
 
 export const VERIFICATION_EMAIL_SERVICE = Symbol('VERIFICATION_EMAIL_SERVICE');
@@ -44,6 +54,64 @@ export class MailpitVerificationEmailService implements VerificationEmailService
       `It expires at ${input.expiresAt.toISOString()}.`,
     ].join('\r\n');
     await this.smtpConversation(input.recipient, messageId, body);
+  }
+
+  async sendRecovery(input: PasswordRecoveryEmailInput): Promise<void> {
+    const messageId = `<recovery.${input.requestId}.${randomUUID()}@clicon.local>`;
+    const recoveryUrl = new URL('/reset-password', input.frontendBaseUrl);
+    recoveryUrl.searchParams.set('code', input.recoveryCode);
+    const body = [
+      'From: Clicon <no-reply@clicon.local>',
+      `To: ${input.recipient}`,
+      'Subject: Reset your Clicon password',
+      `Message-ID: ${messageId}`,
+      `X-Clicon-Correlation-ID: recovery.${input.requestId}`,
+      'Content-Type: text/plain; charset=utf-8',
+      '',
+      'Use this link to reset your Clicon password:',
+      recoveryUrl.toString(),
+      `This link expires at ${input.expiresAt.toISOString()} (15 minutes after issuance).`,
+      'If it is no longer available, request another recovery link.',
+    ].join('\r\n');
+    await this.smtpConversation(input.recipient, messageId, body);
+  }
+
+  async assertAvailable(): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
+      const socket = new Socket();
+      let buffer = '';
+      let settled = false;
+      const finish = (error?: Error): void => {
+        if (settled) return;
+        settled = true;
+        socket.destroy();
+        if (error) reject(error);
+        else resolve();
+      };
+      const timer = setTimeout(() => finish(new Error('SMTP availability deadline exceeded')), this.timeoutMs);
+      socket.setTimeout(this.timeoutMs);
+      socket.on('error', (error) => { clearTimeout(timer); finish(error); });
+      socket.on('timeout', () => { clearTimeout(timer); finish(new Error('SMTP availability timeout')); });
+      socket.on('data', (chunk: Buffer) => {
+        buffer += chunk.toString('utf8');
+        const lines = buffer.split('\r\n');
+        buffer = lines.pop() ?? '';
+        for (const line of lines) {
+          if (!/^\d{3}[ -]/.test(line) || line[3] === '-') continue;
+          const status = Number(line.slice(0, 3));
+          if (status !== 220) {
+            clearTimeout(timer);
+            finish(new Error('SMTP availability rejected'));
+            return;
+          }
+          clearTimeout(timer);
+          socket.write('QUIT\r\n');
+          finish();
+          return;
+        }
+      });
+      socket.connect(this.port, this.host);
+    });
   }
 
   private async smtpConversation(recipient: string, messageId: string, body: string): Promise<void> {

@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "database-schema-proposal",
+  "status": "Approved",
+  "uc_id": "UC-003",
+  "uc_name": "Recover Password",
+  "created_at": "2026-11-09T16:40:22.1327549+07:00",
+  "evidence_and_scope": {
+    "operations": [
+      "POST /api/v1/auth/forgot-password",
+      "POST /api/v1/auth/reset-password"
+    ],
+    "source_rules": [
+      "Only an active, verified customer may receive a recovery link.",
+      "A recovery link expires 15 minutes after issuance.",
+      "A newly issued link replaces every earlier link for the same customer.",
+      "A successful reset makes the used link and every outstanding link for that customer unusable.",
+      "A successful reset replaces customers.password_hash and deletes every browser_sessions row for that customer in the same transaction.",
+      "A failed request does not change the password or consume an otherwise valid link."
+    ],
+    "existing_artifacts_inspected": [
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/modules/auth/entities/browser-session.entity.ts",
+      "finalsource/be/src/modules/auth/entities/rate-limit-scope.entity.ts",
+      "finalsource/be/src/modules/auth/entities/rate-limit-event.entity.ts",
+      "finalsource/be/src/database/migrations/1794075000000-create-registration-verification-schema.ts",
+      "finalsource/be/src/database/migrations/1794156000000-add-browser-sessions.ts"
+    ],
+    "new_structure": "Create one password_recovery_requests table. Reuse customers, browser_sessions, rate_limit_scopes, and rate_limit_events without altering their columns.",
+    "out_of_scope": [
+      "No password history table.",
+      "No email-delivery log table.",
+      "No recovery-attempt audit-history table.",
+      "No change to account identity, verification state, or customer status.",
+      "No storage of the plain recovery code or recovery URL."
+    ]
+  },
+  "entities": [
+    {
+      "typescript_entity": "PasswordRecoveryRequestEntity",
+      "table": "password_recovery_requests",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "mysql_type": "CHAR(36)",
+          "nullable": false,
+          "default": "none",
+          "constraint_or_index": "pk_password_recovery_requests",
+          "rationale": "Uses the UUID representation already established by customers and browser_sessions."
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "mysql_type": "CHAR(36)",
+          "nullable": false,
+          "default": "none",
+          "constraint_or_index": "uq_password_recovery_requests_customer_id; idx_password_recovery_requests_customer_id; fk_password_recovery_requests_customers",
+          "rationale": "One persisted current request per customer makes a newly issued link replace the prior request atomically."
+        },
+        {
+          "property": "codeDigest",
+          "column": "code_digest",
+          "mysql_type": "BINARY(32)",
+          "nullable": false,
+          "default": "none",
+          "constraint_or_index": "uq_password_recovery_requests_code_digest",
+          "rationale": "Supports exact lookup without persisting the plain link credential; 32 bytes matches an HMAC-SHA-256 digest."
+        },
+        {
+          "property": "issuedAt",
+          "column": "issued_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "none",
+          "constraint_or_index": "none",
+          "rationale": "Records the issuance boundary used to establish the fixed 15-minute lifetime."
+        },
+        {
+          "property": "expiresAt",
+          "column": "expires_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "none",
+          "constraint_or_index": "idx_password_recovery_requests_expires_at",
+          "rationale": "Supports expiry checks and bounded cleanup of expired current requests."
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "constraint_or_index": "none",
+          "rationale": "Follows the repository system-timestamp convention."
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+          "constraint_or_index": "none",
+          "rationale": "Follows the repository system-timestamp convention and records replacement updates."
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "child": "password_recovery_requests.customer_id",
+      "parent": "customers.id",
+      "cardinality": "many historical database identities to one customer, constrained to one current persisted row per customer",
+      "on_delete": "CASCADE",
+      "typeorm_cascade": false,
+      "rationale": "A recovery request has no meaning after its owning customer is removed; application writes remain explicit."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "forgot_password": "For an eligible customer, lock by customer identity and replace the current password_recovery_requests row in a transaction. The API returns only status REQUEST_ACCEPTED and never returns a code, row ID, or eligibility signal.",
+    "reset_password": "Lock the matching unexpired recovery row and customer. On success, update customers.password_hash, delete the recovery row, and delete all browser_sessions rows for that customer in one transaction.",
+    "invalid_or_expired": "Incorrect, superseded, used, or ineligible links do not mutate customer data. Expired rows may be removed during request/reset handling or scheduled cleanup.",
+    "retention": "No recovery history is retained by this proposal; superseded, used, and expired rows are hard-deleted.",
+    "import_export": "None."
+  },
+  "migration": {
+    "name": "<next-timestamp>-create-password-recovery-requests.ts",
+    "forward_operations": [
+      "Create password_recovery_requests with the declared columns, primary key, unique constraints, indexes, and customer foreign key.",
+      "Leave TypeORM synchronize disabled."
+    ],
+    "rollback_operations": [
+      "Drop password_recovery_requests."
+    ],
+    "data_loss_risk": "Rollback invalidates every outstanding password-recovery link but does not delete customers, passwords, or browser sessions.",
+    "lock_backfill_deployment": "The new table is empty at creation, requires no backfill, and does not alter an existing table. Deployment must apply the migration before enabling the new endpoints."
+  },
+  "decisions_requiring_approval": [
+    {
+      "id": "SCHEMA-UC003-01",
+      "proposal": "Persist only the single current recovery request per customer and hard-delete superseded, used, and expired rows.",
+      "material_alternative": "Retain a status/history row for every request, which adds retention and cleanup policy not required by UC-003."
+    },
+    {
+      "id": "SCHEMA-UC003-02",
+      "proposal": "Store a 32-byte HMAC-SHA-256 code digest and never store the plain recovery credential.",
+      "material_alternative": "Use another deterministic lookup representation, which would change column type/length and configuration."
+    },
+    {
+      "id": "SCHEMA-UC003-03",
+      "proposal": "Use ON DELETE CASCADE from password_recovery_requests.customer_id to customers.id with no TypeORM write cascade.",
+      "material_alternative": "Use RESTRICT and require explicit cleanup before customer deletion."
+    },
+    {
+      "id": "SCHEMA-UC003-04",
+      "proposal": "Rollback may drop outstanding recovery requests because they are temporary credentials and no customer data is removed.",
+      "material_alternative": "Block rollback while any recovery request exists."
+    }
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-11-09T22:42:56.1037995+07:00",
+    "approval_source": "Researcher replied 'duyệt' to the exact Draft proposal in the active Codex chat."
+  },
+  "approval_question": "Approved without changes."
+}

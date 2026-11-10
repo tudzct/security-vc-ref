@@ -11,9 +11,10 @@ import { RateLimitService } from './rate-limit.service';
 import { RegistrationCleanupService } from './registration-cleanup.service';
 import { MailpitVerificationEmailService, VERIFICATION_EMAIL_SERVICE } from './verification-email.service';
 import { JsonContentTypeGuard } from './json-content-type.guard';
+import { PasswordRecoveryRequestEntity } from './entities/password-recovery-request.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([CustomerEntity, PendingRegistrationEntity, RateLimitScopeEntity, RateLimitEventEntity, BrowserSessionEntity])],
+  imports: [TypeOrmModule.forFeature([CustomerEntity, PendingRegistrationEntity, RateLimitScopeEntity, RateLimitEventEntity, BrowserSessionEntity, PasswordRecoveryRequestEntity])],
   controllers: [AuthController],
   providers: [
     AuthService,

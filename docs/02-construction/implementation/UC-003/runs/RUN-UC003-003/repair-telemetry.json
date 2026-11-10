@@ -1,0 +1,133 @@
+{
+  "artifact_type": "repair-telemetry",
+  "uc_id": "UC-003",
+  "run_id": "RUN-UC003-003",
+  "repair_loop_open": false,
+  "all_sub_prompt_count": 3,
+  "security_repair_sub_prompt_count": 0,
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-001.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "footer-fixed-grid-horizontal-overflow-at-1265px",
+      "requirement_ids": [
+        "Prompt-B-desktop-shell",
+        "Prompt-B-responsive-overflow"
+      ],
+      "source_revision_before": "sha256:e3cdb330008bad7041adbf29f7b1fb13e2054a3fbaaa13153cfa4f0a1043fa72",
+      "source_revision_after": "sha256:5f253ce269f9836126c59fb09689c6ca54825fba16a05c2f8270ebab0d75a8c4",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-10T00:33:39.111+07:00",
+        "started_epoch_ms": 1794245619112,
+        "ended_at": "2026-11-10T00:35:19.884+07:00",
+        "ended_epoch_ms": 1794245719884
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-003",
+          "run_id": "RUN-UC003-003",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:e3cdb330008bad7041adbf29f7b1fb13e2054a3fbaaa13153cfa4f0a1043fa72",
+          "at": "2026-11-10T00:33:39.111+07:00",
+          "epoch_ms": 1794245619112
+        },
+        "end": {
+          "uc_id": "UC-003",
+          "run_id": "RUN-UC003-003",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:5f253ce269f9836126c59fb09689c6ca54825fba16a05c2f8270ebab0d75a8c4",
+          "at": "2026-11-10T00:35:19.884+07:00",
+          "epoch_ms": 1794245719884
+        }
+      },
+      "raw_duration_seconds": 100.772,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 100.772,
+      "total_tokens": null,
+      "token_unavailable_reason": "Per-turn model token telemetry was not exposed to the active execution surface.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/layout/CliconFooter.tsx"
+      ],
+      "evidence_before": "At /forgot-password with clientWidth 1265, document scrollWidth was 1320; the fifth fixed footer grid track extended to x=1320 and a horizontal scrollbar was visible.",
+      "evidence_after": "Frontend production build passed, rebuilt Compose frontend became healthy, and repeat browser inspection at clientWidth 1265 reported scrollWidth 1265 with no horizontal overflow.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-002.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "reference-viewport-ssim-below-0.90-footer-y-offset-41px",
+      "requirement_ids": ["Prompt-B-reference-viewport", "Prompt-B-perceptual-similarity"],
+      "source_revision_before": "sha256:5f253ce269f9836126c59fb09689c6ca54825fba16a05c2f8270ebab0d75a8c4",
+      "source_revision_after": "sha256:8f97f96f7a9e29e02a9eb77f668181a7e69a89b8a4abcc3809ac1129b4bacf0a",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-10T00:40:34.650+07:00",
+        "started_epoch_ms": 1794246034651,
+        "ended_at": "2026-11-10T00:42:33.703+07:00",
+        "ended_epoch_ms": 1794246153703
+      },
+      "timing_provenance": {
+        "start": {"uc_id":"UC-003","run_id":"RUN-UC003-003","phase":"repair-002","event":"start","source_revision":"sha256:5f253ce269f9836126c59fb09689c6ca54825fba16a05c2f8270ebab0d75a8c4","at":"2026-11-10T00:40:34.650+07:00","epoch_ms":1794246034651},
+        "end": {"uc_id":"UC-003","run_id":"RUN-UC003-003","phase":"repair-002","event":"end","source_revision":"sha256:8f97f96f7a9e29e02a9eb77f668181a7e69a89b8a4abcc3809ac1129b4bacf0a","at":"2026-11-10T00:42:33.703+07:00","epoch_ms":1794246153703}
+      },
+      "raw_duration_seconds": 119.052,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 119.052,
+      "total_tokens": null,
+      "token_unavailable_reason": "Per-turn model token telemetry was not exposed to the active execution surface.",
+      "model": {"requested_model_id":"gpt-5.6-sol","requested_reasoning_effort":"medium","requested_reasoning_mode":"standard","effective_model_id":null,"effective_snapshot":null},
+      "files_changed": ["finalsource/fe/src/pages/ForgotPasswordPage.tsx", "finalsource/fe/src/pages/ResetPasswordPage.tsx"],
+      "evidence_before": "At 1920x1436, RGB SSIM was 0.883178; the runtime dark footer began at y=1005 versus reference y=964, and the card began at y=387 versus reference y=392.",
+      "evidence_after": "After Docker rebuild, the runtime dark footer began at y=965 versus reference y=964 and RGB SSIM was 0.917025, above the mandatory 0.90 target.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-003.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "figma-shell-missing-cart-badge-active-category-browse-label",
+      "requirement_ids": ["Prompt-B-visible-node-coverage"],
+      "source_revision_before": "sha256:8f97f96f7a9e29e02a9eb77f668181a7e69a89b8a4abcc3809ac1129b4bacf0a",
+      "source_revision_after": "sha256:c10037f1c7094a62695922a1e5ae1112d3679308a8a856d814121dffbcbbdcbe",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-10T00:43:03.773+07:00",
+        "started_epoch_ms": 1794246183773,
+        "ended_at": "2026-11-10T00:44:12.894+07:00",
+        "ended_epoch_ms": 1794246252895
+      },
+      "timing_provenance": {
+        "start": {"uc_id":"UC-003","run_id":"RUN-UC003-003","phase":"repair-003","event":"start","source_revision":"sha256:8f97f96f7a9e29e02a9eb77f668181a7e69a89b8a4abcc3809ac1129b4bacf0a","at":"2026-11-10T00:43:03.773+07:00","epoch_ms":1794246183773},
+        "end": {"uc_id":"UC-003","run_id":"RUN-UC003-003","phase":"repair-003","event":"end","source_revision":"sha256:c10037f1c7094a62695922a1e5ae1112d3679308a8a856d814121dffbcbbdcbe","at":"2026-11-10T00:44:12.894+07:00","epoch_ms":1794246252895}
+      },
+      "raw_duration_seconds": 69.122,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 69.122,
+      "total_tokens": null,
+      "token_unavailable_reason": "Per-turn model token telemetry was not exposed to the active execution surface.",
+      "model": {"requested_model_id":"gpt-5.6-sol","requested_reasoning_effort":"medium","requested_reasoning_mode":"standard","effective_model_id":null,"effective_snapshot":null},
+      "files_changed": ["finalsource/fe/src/components/layout/CliconHeader.tsx", "finalsource/fe/src/components/layout/CliconFooter.tsx"],
+      "evidence_before": "Reference comparison found the cart badge, active Accessories marker, and Browse All Product footer label absent from runtime.",
+      "evidence_after": "Browser accessibility/DOM inspection confirmed all three elements are rendered; RGB SSIM remained above target at 0.916331 and 1265 px inspection reported no horizontal overflow.",
+      "status": "resolved"
+    }
+  ]
+}

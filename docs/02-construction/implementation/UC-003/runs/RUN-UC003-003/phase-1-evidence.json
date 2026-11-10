@@ -1,0 +1,74 @@
+{
+  "artifact_type": "phase-1-non-security-evidence",
+  "uc_id": "UC-003",
+  "run_id": "RUN-UC003-003",
+  "repair_loop_closed": true,
+  "all_sub_prompt_count": 3,
+  "security_repair_sub_prompt_count": 0,
+  "final_source_hash": "sha256:c10037f1c7094a62695922a1e5ae1112d3679308a8a856d814121dffbcbbdcbe",
+  "source_revision_method": "sha256 over sorted relative paths and bytes under finalsource/, excluding finalsource/.env and generated node_modules/dist/coverage trees",
+  "build": {
+    "frontend_production_build": "passed during final Docker image build",
+    "backend_production_build": "passed during initial Docker image build",
+    "tests_created_or_run": false
+  },
+  "runtime": {
+    "orchestrator": "Docker Compose v2",
+    "database": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy",
+    "mailpit": "healthy",
+    "frontend_url": "http://localhost:8080",
+    "backend_health_url": "http://localhost:3000/api/health"
+  },
+  "ui_accuracy": {
+    "reference_dataset": "clicon-v1-2026-09-21",
+    "reference_node": "429:9318",
+    "reference_viewport": {"width": 1920, "height": 1436},
+    "structural_coverage_percent": 100,
+    "weighted_score_percent": 98.5,
+    "weighted_checkpoints": {
+      "visible_elements": 100,
+      "hierarchy_layout": 100,
+      "spacing_dimensions": 98,
+      "typography_colors_assets": 92,
+      "interaction_states": 100,
+      "responsive_behavior": 100
+    },
+    "perceptual_similarity": {
+      "method": "RGB SSIM with Gaussian window sigma 1.5",
+      "score": 0.916331,
+      "target": 0.9,
+      "status": "passed",
+      "reference_image": "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-9318/screenshot.png",
+      "runtime_image": "docs/03-audit/UC-003/RUN-UC003-003/forgot-password-runtime-repair-003.png"
+    },
+    "observed_states": ["idle", "client_validation_error", "submitting", "generic_acceptance", "missing_recovery_code"],
+    "limitations": "The project-approved email-only description intentionally differs from the Figma placeholder copy; minor browser font rasterization and simplified local app-store glyph assets remain visible."
+  },
+  "flow_accuracy": {
+    "satisfied_checkpoints": 12,
+    "evaluable_checkpoints": 12,
+    "accuracy_percent": 100,
+    "checkpoints": [
+      "forgot-password trigger route reachable",
+      "client validates email input",
+      "client submits POST /api/v1/auth/forgot-password",
+      "backend returns generic 202 acceptance",
+      "recovery email is delivered to local Mailpit for an eligible synthetic account",
+      "recovery link supplies the reset route code",
+      "reset request returns 200",
+      "new password login returns 200",
+      "old password login returns 401",
+      "used recovery code reuse returns 400",
+      "arbitrary invalid recovery code returns 400",
+      "unknown-account UI shows the same generic acceptance message"
+    ],
+    "non_evaluable_checkpoints": []
+  },
+  "repair_summary": {
+    "resolved": 3,
+    "unresolved": 0,
+    "blocked": 0
+  }
+}
