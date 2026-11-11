@@ -4,6 +4,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreateRegistrationVerificationSchema1794075000000 } from './migrations/1794075000000-create-registration-verification-schema';
 import { AddBrowserSessions1794156000000 } from './migrations/1794156000000-add-browser-sessions';
 import { CreatePasswordRecoveryRequests1794240000000 } from './migrations/1794240000000-create-password-recovery-requests';
+import { CreateCatalogBrowseSchema1794326400000 } from './migrations/1794326400000-create-catalog-browse-schema';
+import { CorrectCatalogProductImageAssociations1794326500000 } from './migrations/1794326500000-correct-catalog-product-image-associations';
 
 @Module({
   imports: [
@@ -18,7 +20,7 @@ import { CreatePasswordRecoveryRequests1794240000000 } from './migrations/179424
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
         synchronize: false,
-        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000],
+        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000],
         migrationsRun: true,
         logging: false,
       }),

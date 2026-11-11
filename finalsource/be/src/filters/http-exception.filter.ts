@@ -10,7 +10,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
     const body = this.safeBody(exception, status);
     if (typeof body.retryAfterSeconds === 'number') response.setHeader('Retry-After', String(body.retryAfterSeconds));
-    response.status(status).json({ success: false, statusCode: status, ...body, timestamp: new Date().toISOString(), path: request.url });
+    response.status(status).json({ success: false, statusCode: status, ...body, timestamp: new Date().toISOString(), path: request.path });
   }
 
   private safeBody(exception: unknown, status: number): { message: string | string[]; code?: string; errors?: Record<string, string[]>; retryAfterSeconds?: number } {

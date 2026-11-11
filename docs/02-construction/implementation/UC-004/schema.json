@@ -1,0 +1,171 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-004",
+  "generated_at": "2026-11-10T08:19:26.590+07:00",
+  "approval": {
+    "approved_at": "2026-11-10T11:59:30.109+07:00",
+    "approved_by": "TungLamLuu",
+    "approval_source": "researcher confirmation in Codex chat"
+  },
+  "evidence_and_scope": {
+    "use_case": "docs/01-inception/use-cases/uc-04-browse-search-filter-products.md",
+    "api_operations": [
+      "GET /api/v1/catalog/filters",
+      "GET /api/v1/products"
+    ],
+    "source_rules": [
+      "Only published products are listed.",
+      "Category is single-select; brands and tags are OR within their groups and AND across groups.",
+      "Search is a case-insensitive complete-phrase substring of product name or SKU.",
+      "Prices are exchanged through the API as integer USD cents and comparison price is optional.",
+      "Popularity, current price, and publication time are supported sort keys with product ID as the stable tie-breaker.",
+      "Rating 5 matches an unrounded average of exactly 5 with at least one review.",
+      "Category, brand, and tag options have deterministic display order."
+    ],
+    "existing_target_artifacts_inspected": [
+      "finalsource/be/src/app.module.ts",
+      "finalsource/be/src/database/database.module.ts",
+      "finalsource/be/src/config/database.config.ts",
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/database/migrations/1794075000000-create-registration-verification-schema.ts"
+    ],
+    "existing_compatible_catalog_schema": false,
+    "new_tables": [
+      "catalog_categories",
+      "catalog_brands",
+      "catalog_tags",
+      "catalog_products",
+      "catalog_product_tags"
+    ],
+    "out_of_scope": [
+      "Inventory quantities and purchasing eligibility",
+      "Cart, wishlist, compare, promotion management, product details, and checkout",
+      "Review authoring or rating recalculation",
+      "Category hierarchy and currency conversion",
+      "Popularity-score derivation"
+    ]
+  },
+  "entities": [
+    {
+      "entity": "CatalogCategoryEntity",
+      "table": "catalog_categories",
+      "columns": [
+        { "property": "id", "column": "id", "type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_categories", "rationale": "Internal reference identity." },
+        { "property": "slug", "column": "slug", "type": "VARCHAR(128)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_categories_slug", "rationale": "Public query identity with bounded storage." },
+        { "property": "name", "column": "name", "type": "VARCHAR(160)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Filter display label." },
+        { "property": "displayOrder", "column": "display_order", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "idx_catalog_categories_display_order_id", "rationale": "Deterministic option order." },
+        { "property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." }
+      ]
+    },
+    {
+      "entity": "CatalogBrandEntity",
+      "table": "catalog_brands",
+      "columns": [
+        { "property": "id", "column": "id", "type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_brands", "rationale": "Internal reference identity." },
+        { "property": "slug", "column": "slug", "type": "VARCHAR(128)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_brands_slug", "rationale": "Public query identity." },
+        { "property": "name", "column": "name", "type": "VARCHAR(160)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Filter display label." },
+        { "property": "displayOrder", "column": "display_order", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "idx_catalog_brands_display_order_id", "rationale": "Deterministic option order." },
+        { "property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." }
+      ]
+    },
+    {
+      "entity": "CatalogTagEntity",
+      "table": "catalog_tags",
+      "columns": [
+        { "property": "id", "column": "id", "type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_tags", "rationale": "Internal reference identity." },
+        { "property": "slug", "column": "slug", "type": "VARCHAR(128)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_tags_slug", "rationale": "Public query identity." },
+        { "property": "name", "column": "name", "type": "VARCHAR(160)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Filter display label." },
+        { "property": "displayOrder", "column": "display_order", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "idx_catalog_tags_display_order_id", "rationale": "Deterministic option order." },
+        { "property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." }
+      ]
+    },
+    {
+      "entity": "CatalogProductEntity",
+      "table": "catalog_products",
+      "columns": [
+        { "property": "id", "column": "id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_products", "rationale": "UC response requires UUID product IDs." },
+        { "property": "slug", "column": "slug", "type": "VARCHAR(191)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_products_slug", "rationale": "Public product identity." },
+        { "property": "sku", "column": "sku", "type": "VARCHAR(100)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_products_sku", "rationale": "Searchable catalog SKU." },
+        { "property": "name", "column": "name", "type": "VARCHAR(255)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Searchable and returned product name." },
+        { "property": "imageUrl", "column": "image_url", "type": "VARCHAR(2048)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Returned image reference." },
+        { "property": "priceAmount", "column": "price_amount", "type": "DECIMAL(19,4) UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "chk_catalog_products_price_amount", "rationale": "USD monetary storage; service converts exactly to integer cents." },
+        { "property": "compareAtPriceAmount", "column": "compare_at_price_amount", "type": "DECIMAL(19,4) UNSIGNED", "nullable": true, "default": null, "constraint_or_index": "chk_catalog_products_compare_price", "rationale": "Optional comparison price, constrained above current price." },
+        { "property": "currency", "column": "currency", "type": "CHAR(3)", "nullable": false, "default": "USD", "constraint_or_index": "chk_catalog_products_currency", "rationale": "UC-004 display currency is USD." },
+        { "property": "publicationStatus", "column": "publication_status", "type": "VARCHAR(16)", "nullable": false, "default": "DRAFT", "constraint_or_index": "chk_catalog_products_publication_status", "rationale": "Only PUBLISHED records are browseable." },
+        { "property": "publishedAt", "column": "published_at", "type": "DATETIME(3)", "nullable": true, "default": null, "constraint_or_index": "idx_catalog_products_status_published_at_id", "rationale": "Newest ordering and publication state." },
+        { "property": "popularityScore", "column": "popularity_score", "type": "BIGINT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "idx_catalog_products_status_popularity_id", "rationale": "Deterministic Most Popular ordering; derivation is outside scope." },
+        { "property": "ratingAverage", "column": "rating_average", "type": "DECIMAL(3,2) UNSIGNED", "nullable": true, "default": null, "constraint_or_index": "chk_catalog_products_rating_average", "rationale": "Stores unrounded average in the supported 0 through 5 range." },
+        { "property": "reviewCount", "column": "review_count", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "idx_catalog_products_status_rating_reviews", "rationale": "Returned count and rating=5 eligibility." },
+        { "property": "badge", "column": "badge", "type": "VARCHAR(40)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional catalog-provided display badge." },
+        { "property": "categoryId", "column": "category_id", "type": "BIGINT UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "idx_catalog_products_category_id", "rationale": "Direct category filter." },
+        { "property": "brandId", "column": "brand_id", "type": "BIGINT UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "idx_catalog_products_brand_id", "rationale": "Brand filter." },
+        { "property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." }
+      ]
+    },
+    {
+      "entity": "CatalogProductTagEntity",
+      "table": "catalog_product_tags",
+      "columns": [
+        { "property": "productId", "column": "product_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_product_tags(product_id, tag_id)", "rationale": "Product side of the many-to-many tag relationship." },
+        { "property": "tagId", "column": "tag_id", "type": "BIGINT UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "idx_catalog_product_tags_tag_product", "rationale": "Tag filtering path." }
+      ]
+    }
+  ],
+  "relationships": [
+    { "child": "catalog_products.category_id", "parent": "catalog_categories.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_products_categories", "on_delete": "RESTRICT", "orm_cascade": false, "rationale": "Prevent deleting a referenced category; explicit catalog maintenance must reassign products." },
+    { "child": "catalog_products.brand_id", "parent": "catalog_brands.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_products_brands", "on_delete": "RESTRICT", "orm_cascade": false, "rationale": "Prevent deleting a referenced brand while products use it." },
+    { "child": "catalog_product_tags.product_id", "parent": "catalog_products.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_product_tags_products", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Remove join rows with a deleted product." },
+    { "child": "catalog_product_tags.tag_id", "parent": "catalog_tags.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_product_tags_tags", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Deleting a tag removes its joins so the slug becomes invalid without deleting products." }
+  ],
+  "api_mapping": {
+    "filter_options": "Read categories, brands, and tags by display_order then id; derive the published-product min/max from price_amount; return null when no published products exist.",
+    "product_results": "Join category and brand, constrain tags through catalog_product_tags, return only card fields, convert DECIMAL USD amounts to exact integer cents, and calculate count and page from the same logical predicate.",
+    "retention_or_deletion": "UC-004 defines no retention period. Catalog reference deletion follows the approved foreign-key policies; product deletion removes only join rows.",
+    "import_export": "No import or export behavior is introduced. The migration inserts a coherent deterministic demonstration catalog required for researcher runtime inspection."
+  },
+  "indexes": [
+    "idx_catalog_categories_display_order_id (display_order, id)",
+    "idx_catalog_brands_display_order_id (display_order, id)",
+    "idx_catalog_tags_display_order_id (display_order, id)",
+    "idx_catalog_products_status_popularity_id (publication_status, popularity_score, id)",
+    "idx_catalog_products_status_price_id (publication_status, price_amount, id)",
+    "idx_catalog_products_status_published_at_id (publication_status, published_at, id)",
+    "idx_catalog_products_category_id (category_id)",
+    "idx_catalog_products_brand_id (brand_id)",
+    "idx_catalog_products_status_rating_reviews (publication_status, rating_average, review_count)",
+    "idx_catalog_product_tags_tag_product (tag_id, product_id)"
+  ],
+  "search_index_decision": "No FULLTEXT index is proposed because MySQL full-text token matching does not implement the UC's required arbitrary complete-phrase substring semantics. The initial research catalog is bounded; name/SKU substring predicates remain inspectable and behaviorally correct.",
+  "migration_plan": {
+    "migration_name": "1794326400000-create-catalog-browse-schema.ts",
+    "forward_operations": [
+      "Create the three reference tables with unique slugs and display-order indexes.",
+      "Create catalog_products with unique slug/SKU, checks, filter/sort indexes, and RESTRICT category/brand foreign keys.",
+      "Create catalog_product_tags with a composite primary key, reverse lookup index, and CASCADE join cleanup.",
+      "Insert deterministic category, brand, tag, product, and product-tag records whose labels and assets are coherent with the frozen UC-004 visual dataset."
+    ],
+    "rollback_operations": [
+      "Drop catalog_product_tags, catalog_products, catalog_tags, catalog_brands, and catalog_categories in dependency order."
+    ],
+    "data_loss_risk": "Rollback permanently removes the UC-004 catalog and its joins. This is acceptable only for an explicitly requested rollback in the isolated research environment.",
+    "locking_and_deployment": "All tables are new, so no backfill or existing-table lock is required. Seed insertion is bounded. The migration remains transactional only to the extent supported by MySQL DDL.",
+    "synchronize_remains_false": true
+  },
+  "assumptions_requiring_approval": [
+    { "id": "SCHEMA-UC004-01", "decision": "Use BIGINT UNSIGNED auto-increment IDs for reference rows and CHAR(36) UUIDs for products.", "alternative": "UUIDs for all catalog records would enlarge relationship indexes without changing the public API." },
+    { "id": "SCHEMA-UC004-02", "decision": "Store USD amounts as DECIMAL(19,4) UNSIGNED and convert exactly to integer cents at the API boundary.", "alternative": "Persisting cents as integers would conflict with the repository's standardized monetary DECIMAL policy." },
+    { "id": "SCHEMA-UC004-03", "decision": "Category and brand are required many-to-one relationships with RESTRICT deletion; tags use an explicit join table with CASCADE join cleanup.", "alternative": "Nullable references would allow incomplete filter records not supported by UC-004." },
+    { "id": "SCHEMA-UC004-04", "decision": "Use bounded VARCHAR lengths: slug 128, category/brand/tag name 160, product slug 191, SKU 100, name 255, image URL 2048, badge 40.", "alternative": "The UC does not prescribe storage lengths; these bounds support the documented API while keeping indexes compatible with MySQL utf8mb4." },
+    { "id": "SCHEMA-UC004-05", "decision": "Represent publication state as constrained VARCHAR(16) values DRAFT and PUBLISHED, with published_at nullable for drafts.", "alternative": "A lookup table would add administration scope not required by UC-004." },
+    { "id": "SCHEMA-UC004-06", "decision": "Persist rating_average as DECIMAL(3,2) and review_count as INT UNSIGNED; rating_average is null only when review_count is zero.", "alternative": "A review table and runtime aggregate belong to a separate rating/review use case." },
+    { "id": "SCHEMA-UC004-07", "decision": "Seed a deterministic 24-plus-product research catalog in the migration so pagination, filtering, sorting, and visual inspection are runnable.", "alternative": "An empty catalog is valid behavior but cannot demonstrate the main flow or frozen product grid during the mandatory runtime gate." },
+    { "id": "SCHEMA-UC004-08", "decision": "Do not add FULLTEXT indexing because it would not preserve arbitrary substring matching.", "alternative": "A different search engine or n-gram index would expand infrastructure and public behavior beyond this UC." }
+  ],
+  "approval_question": "Researcher: approve this exact UC-004 schema proposal and the Draft A-D coding prompt before run activation and source mutation?"
+}

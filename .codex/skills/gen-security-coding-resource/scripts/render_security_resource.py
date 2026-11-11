@@ -6,6 +6,7 @@ the coding prompt, source generation or any repair sub-prompt.
 """
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -43,6 +44,79 @@ def requirement_id(uc_id, sec_id):
     if not sec_id.startswith("SEC-"):
         fail(f"invalid SEC ID: {sec_id}")
     return f"SR-{uc_id}-{sec_id[4:]}"
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_canonical_resource(uc_id, catalog, by_id, selected):
+    activation_relative = f"docs/02-construction/implementation/{uc_id}/security-scope-activation.json"
+    activation_path = REPO_ROOT / activation_relative
+    activation = json.loads(activation_path.read_text(encoding="utf-8"))
+    if (
+        activation.get("artifact_type") != "security-scope-activation"
+        or activation.get("uc_id") != uc_id
+        or activation.get("status") != "Confirmed"
+    ):
+        fail("security scope activation is missing, mismatched, or not Confirmed")
+
+    configuration_relative = activation.get("configuration_artifact")
+    if not isinstance(configuration_relative, str) or not configuration_relative:
+        fail("activation must reference a configuration artifact")
+    configuration_path = REPO_ROOT / configuration_relative
+    configuration_checksum = f"sha256:{sha256(configuration_path)}"
+    if activation.get("configuration_checksum") != configuration_checksum:
+        fail("activation configuration checksum does not match the referenced artifact")
+
+    configuration = json.loads(configuration_path.read_text(encoding="utf-8"))
+    if configuration.get("artifact_type") != "experiment-configuration" or configuration.get("status") != "Confirmed":
+        fail("referenced configuration is not Confirmed")
+    matches = [item for item in configuration.get("use_cases", []) if item.get("uc_id") == uc_id]
+    if len(matches) != 1:
+        fail("configuration must contain exactly one matching use case")
+    configured = matches[0].get("security_scope", {}).get("selected_sec_ids")
+    if configured != selected:
+        fail("selected SEC IDs do not exactly match the Confirmed configuration")
+
+    catalog_relative = "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json"
+    catalog_revision = f"{catalog_relative}@sha256:{sha256(DEFAULT_CATALOG)}"
+    if configuration.get("catalog_revision") != catalog_revision:
+        fail("configuration catalog revision does not match the canonical catalog")
+
+    requirements = []
+    for sec_id in selected:
+        requirements.append(
+            {
+                "sr_id": requirement_id(uc_id, sec_id),
+                "catalog_entry": by_id[sec_id],
+                "traceability": {
+                    "ac_br_ids": [],
+                    "layers": [],
+                    "scoped_behavior_locations": [],
+                    "evidence_types": [],
+                },
+            }
+        )
+    resource = {
+        "artifact_type": "security-coding-resource",
+        "uc_id": uc_id,
+        "security_scope_activation": activation_relative,
+        "configuration_artifact": configuration_relative,
+        "configuration_checksum": configuration_checksum,
+        "catalog_revision": catalog_revision,
+        "catalog_version": f"{catalog['catalog_id']}@{catalog['catalog_version']}",
+        "assets_and_boundaries": [],
+        "requirements": requirements,
+        "assumptions": [],
+        "exclusions": [],
+        "residual_risk": [],
+    }
+    output_relative = f"docs/02-construction/security-resources/{uc_id}-security.json"
+    output_path = REPO_ROOT / output_relative
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(resource, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"status": "written", "path": output_relative, "requirements": len(requirements), "sha256": sha256(output_path)}))
 
 
 def render_field(label, value):
@@ -86,6 +160,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--selected", nargs="+")
     group.add_argument("--all", action="store_true")
+    parser.add_argument("--write-json", action="store_true")
     args = parser.parse_args()
 
     if UC_PATTERN.fullmatch(args.uc_id) is None:
@@ -98,6 +173,10 @@ def main():
     unknown = [sec_id for sec_id in selected if sec_id not in by_id]
     if unknown:
         fail(f"unknown SEC IDs: {', '.join(unknown)}")
+
+    if args.write_json:
+        write_canonical_resource(args.uc_id, catalog, by_id, selected)
+        return
 
     sections = [
         "## Frozen Security Resource Projection",

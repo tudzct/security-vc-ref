@@ -1,3 +1,4 @@
 export { httpClient } from './httpClient';
 export type { ApiError, ApiSuccess } from './types';
 export * from './auth';
+export * from './catalog';
