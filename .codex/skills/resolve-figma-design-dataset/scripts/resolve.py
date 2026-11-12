@@ -26,19 +26,15 @@ def select_dataset(version: Optional[str]) -> Path:
         if not (candidate / "manifest.json").is_file():
             raise FileNotFoundError(f"Dataset version không tồn tại hoặc thiếu manifest: {version}")
         return candidate
-    candidates = sorted(
-        path for path in DATASET_ROOT.iterdir()
-        if path.is_dir() and (path / "manifest.json").is_file()
-    )
-    if not candidates:
-        raise FileNotFoundError("Chưa có full offline Figma dataset")
-    return candidates[-1]
+    raise FileNotFoundError("Cần --dataset-version từ configuration/prompt đã kích hoạt; không tự chọn version mới nhất")
 
 
-def normalize_uc(value: str) -> str:
+def normalize_uc(value: str, manifest: dict) -> str:
     match = re.search(r"(?i)uc[-_ ]*0*(\d{1,3})", value)
     if not match:
         raise ValueError(f"Không nhận diện được UC từ: {value}")
+    if manifest.get("product_specification") == "100ms-video-conferencing-and-live-streaming":
+        return f"UC-{int(match.group(1)):02d}"
     return f"UC-{int(match.group(1)):03d}"
 
 
@@ -74,7 +70,11 @@ def main() -> int:
         print(json.dumps({"status": "no-dataset", "error": str(error)}, ensure_ascii=False), file=sys.stderr)
         return 4
     manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
-    checks = verify(dataset)
+    try:
+        checks = verify(dataset)
+    except FileNotFoundError:
+        print(json.dumps({"status": "incomplete-integrity-evidence", "dataset_id": manifest["dataset_id"], "error": "Thiếu checksums.sha256"}, ensure_ascii=False))
+        return 3
     integrity_ok = all(item["ok"] for item in checks)
     if args.validate_all:
         print(json.dumps({"dataset_id": manifest["dataset_id"], "integrity_ok": integrity_ok, "files": checks}, ensure_ascii=False, indent=2))
@@ -82,7 +82,7 @@ def main() -> int:
     if not args.target:
         parser.error("cần target hoặc --validate-all")
     try:
-        key = normalize_uc(args.target)
+        key = normalize_uc(args.target, manifest)
     except ValueError as error:
         print(json.dumps({"error": str(error)}, ensure_ascii=False), file=sys.stderr)
         return 2
@@ -90,8 +90,12 @@ def main() -> int:
     if entry is None:
         print(json.dumps({"error": f"{key} không có trong manifest"}, ensure_ascii=False), file=sys.stderr)
         return 2
-    node = manifest["nodes"].get(entry["node_id"]) if entry["node_id"] else None
-    output = {"uc_id": key, "status": entry["status"], "dataset_id": manifest["dataset_id"], "node_id": entry["node_id"], "integrity_ok": integrity_ok}
+    node_ids = entry.get("node_ids", [entry.get("node_id")])
+    primary_id = entry.get("node_id") or next((n for n in node_ids if n), None)
+    node = manifest["nodes"].get(primary_id) if primary_id else None
+    output = {"uc_id": key, "status": entry["status"], "dataset_id": manifest["dataset_id"], "node_id": primary_id, "node_ids": node_ids, "integrity_ok": integrity_ok}
+    if len(node_ids) > 1:
+        output["snapshot_dirs"] = [str(dataset / manifest["nodes"][n]["snapshot_dir"]) for n in node_ids if n and n in manifest["nodes"]]
     if node:
         output.update({"frame_name": node["frame_name"], "snapshot_dir": str(dataset / node["snapshot_dir"]) if node["snapshot_dir"] else None})
     print(json.dumps(output, ensure_ascii=False, indent=2))

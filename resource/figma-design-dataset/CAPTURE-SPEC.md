@@ -20,3 +20,7 @@ Một node chỉ được đánh dấu `complete` khi dataset chứa đủ dữ 
 - Node ID được suy đoán thay vì xác minh qua plugin.
 
 Dataset là snapshot bất biến theo phiên bản. Thay đổi trên Figma phải được lấy bằng một capture run mới và tạo version mới; generation và audit dùng cùng một version để bảo đảm tái lập.
+
+## Page/Section collections
+
+Khi nguồn UC trỏ tới Page/Section chứa nhiều màn hình, giữ nguyên container nguồn và cây metadata trong `collections`; ánh xạ UC tới toàn bộ frontier màn hình/component con đã xác minh. Container không được giả nhận là một snapshot màn hình hoặc có reference code nếu MCP không trả code cho container. Mỗi snapshot con vẫn phải đáp ứng đủ bảy mục ở trên. Collection chỉ sẵn sàng khi tất cả snapshot con sẵn sàng; không chọn một màn hình đại diện thay cho các trạng thái khác. Ghi phép ánh xạ này vào `FIGMA-LINK-REVIEW.md` và manifest downstream, không sửa UC bất biến.

@@ -1,0 +1,11 @@
+function utf8(s){const b=[];for(const c of s){const n=c.codePointAt(0);if(n<128)b.push(n);else if(n<2048)b.push(192|(n>>>6),128|(n&63));else if(n<65536)b.push(224|(n>>>12),128|((n>>>6)&63),128|(n&63));else b.push(240|(n>>>18),128|((n>>>12)&63),128|((n>>>6)&63),128|(n&63));}return b;}
+function deflateRaw(b){
+const out=[];let acc=0,bits=0;function put(v,n){acc|=v<<bits;bits+=n;while(bits>=8){out.push(acc&255);acc>>>=8;bits-=8;}}function reverse(v,n){let r=0;while(n--){r=(r<<1)|(v&1);v>>>=1;}return r;}
+function literal(s){if(s<=143)put(reverse(s+48,8),8);else if(s<=255)put(reverse(s-144+400,9),9);else if(s<=279)put(reverse(s-256,7),7);else put(reverse(s-280+192,8),8);}
+const lb=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],le=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+const db=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],de=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+const head=new Map(),prev=[];function key(p){return(b[p]<<16)|(b[p+1]<<8)|b[p+2];}function add(p){if(p+2>=b.length)return;const k=key(p);prev[p]=head.has(k)?head.get(k):-1;head.set(k,p);}
+put(3,3);let p=0;while(p<b.length){let best=0,distance=0;if(p+2<b.length){let q=head.has(key(p))?head.get(key(p)):-1,count=0;const max=Math.min(258,b.length-p);while(q>=0&&p-q<=32768&&count++<48){if(b[q+best]===b[p+best]){let len=0;while(len<max&&b[q+len]===b[p+len])len++;if(len>best){best=len;distance=p-q;if(len===max)break;}}q=prev[q]===undefined?-1:prev[q];}}
+if(best>=3){let i=lb.length-1;while(lb[i]>best)i--;literal(257+i);put(best-lb[i],le[i]);let j=db.length-1;while(db[j]>distance)j--;put(reverse(j,5),5);put(distance-db[j],de[j]);for(let t=0;t<best;t++)add(p+t);p+=best;}else{literal(b[p]);add(p);p++;}}
+literal(256);if(bits)out.push(acc&255);return out;}
+function base64(bytes){const a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let out="";for(let j=0;j<bytes.length;j+=3){const x=bytes[j],y=bytes[j+1],z=bytes[j+2];out+=a[x>>>2]+a[((x&3)<<4)|((y||0)>>>4)]+(y===undefined?"=":a[((y&15)<<2)|((z||0)>>>6)])+(z===undefined?"=":a[z&63]);}return out;}

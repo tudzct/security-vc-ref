@@ -27,9 +27,9 @@ Do not require a new researcher to read every skill or historical artifact. Rout
 
 ## Research objective
 
-This is an experimental secure vibe-coding workbench. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only TechnicalReport-derived use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Every frozen Prompt E SR receives one source-based `met`, `unmet`, or `not_evaluable` result from inspectable source/configuration/build/runtime evidence.
+This is an experimental secure vibe-coding workbench for the 100ms Video Conferencing and Live Streaming baseline. It extends the two-phase use-case-to-code method in `TrucDTT_21020414-4889_baoveee` and VC-AWG with security knowledge during generation. A read-only 100ms Video Conferencing and Live Streaming use case becomes Prompts A-D, a security resource becomes Prompt E, and generated code enters an evidence-driven correction loop. Before prompt generation, the selected SR list is frozen. Model configuration is an independent variable. A unified experiment configuration captures researcher identity, frozen UC security scopes, audit design, and all run assignments once. Two logical gates activate it: security scope before Prompt E, then one run/model assignment before source mutation. Every run records generation and repair model ID/snapshot/reasoning settings plus replicate and run order. Every frozen Prompt E SR receives one source-based `met`, `unmet`, or `not_evaluable` result from inspectable source/configuration/build/runtime evidence.
 
-`resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`, selected from the A01–A10 CWE/MITRE generation catalog (50 CWEs from the OWASP Top 10:2025 official mapped lists with verbatim MITRE Potential Mitigations). The researcher may select exact SEC IDs, use the full catalog, or confirm a Codex suggestion ranked with the repository security-scope baseline; the final scope is always frozen before source generation. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors.
+The 18 immutable 100ms Video Conferencing and Live Streaming use cases under `docs/01-inception/use-cases/` are copied byte-for-byte from `resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/` (with their linked `shared-domain-model.md`) at source commit `06dc4fdd23f442bc42d833650ebce3e6cf3b834f`. They define the active UC-01 through UC-18 boundary. Functional use cases, UML/business rules, the shared domain model and the companion API contracts under `resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/api/` together supply Prompts A-D; this package does not contain prewritten A-D blocks inside every UC. Preserve the input structure and derive downstream prompts without editing the inputs. `schema.dbml` and `persistence.sql` in the package are inputs, not an approved migration. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`, selected from the A01–A10 CWE/MITRE generation catalog (50 CWEs from the OWASP Top 10:2025 official mapped lists with verbatim MITRE Potential Mitigations). The researcher may select exact SEC IDs, use the full catalog, or confirm a Codex suggestion ranked with the repository security-scope baseline; the final scope is always frozen before source generation. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors.
 
 ## Simplified AI-DLC
 
@@ -46,7 +46,26 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 - Backend: NestJS 11, TypeScript, TypeORM 0.3, MySQL, class-validator/class-transformer, Passport JWT, bcrypt, Swagger.
 - Architecture: component/page/service separation on FE; feature modules with controller/service/entity/DTO on BE.
 - API prefix: `/api`; success envelope `{ success, message, data }`; errors are centrally normalized as `{ success: false, statusCode, message, timestamp, path }` without internal details. For every immutable UC, preserve its HTTP status, business payload fields and safe message while automatically adapting raw response examples to these envelopes in downstream prompts/source. This approved normalization is project-wide and does not require repeated user confirmation; only a conflict in status, fields or message semantics requires a decision.
-- Domain: users own accounts, bills and goals; accounts own transactions; categories classify transactions and goals.
+- Domain: live-stream and video-conference sessions, participants, stage requests, chat, reactions, content sharing, media/view preferences and recording controls. Exact behavior, roles and integration boundaries come from the immutable UCs and companion contracts. Backend authorization is authoritative.
+- Figma: each UC has its own frozen dataset version; always pass `--dataset-version` to the resolver and record that version in the experiment configuration:
+  - UC-01: `resource/figma-design-dataset/2026-10-27-100ms-uc01-001`
+  - UC-02: `resource/figma-design-dataset/2026-10-27-100ms-uc02-001`
+  - UC-03: `resource/figma-design-dataset/2026-10-28-100ms-uc03-001`
+  - UC-04: `resource/figma-design-dataset/2026-10-28-100ms-uc04-001`
+  - UC-05: `resource/figma-design-dataset/2026-10-28-100ms-uc05-001`
+  - UC-06: `resource/figma-design-dataset/2026-10-28-100ms-uc06-001`
+  - UC-07: `resource/figma-design-dataset/2026-10-29-100ms-uc07-001`
+  - UC-08: `resource/figma-design-dataset/2026-10-29-100ms-uc08-001`
+  - UC-09: `resource/figma-design-dataset/2026-10-29-100ms-uc09-001`
+  - UC-10: `resource/figma-design-dataset/2026-10-29-100ms-uc10-001`
+  - UC-11: `resource/figma-design-dataset/2026-10-29-100ms-uc11-001`
+  - UC-12: `resource/figma-design-dataset/2026-10-30-100ms-uc12-001`
+  - UC-13: `resource/figma-design-dataset/2026-10-30-100ms-uc13-001`
+  - UC-14: `resource/figma-design-dataset/2026-10-30-100ms-uc14-001`
+  - UC-15: `resource/figma-design-dataset/2026-10-30-100ms-uc15-001`
+  - UC-16: `resource/figma-design-dataset/2026-10-30-100ms-uc16-001`
+  - UC-17: `resource/figma-design-dataset/2026-10-31-100ms-uc17-001`
+  - UC-18: `resource/figma-design-dataset/2026-10-31-100ms-uc18-001`
 
 Technical coding conventions and framework rules are routed by `docs/00-context/engineering/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
 
@@ -62,7 +81,7 @@ Generic database naming, type, proposal and approval rules are defined in `docs/
 - Store passwords only as adaptive hashes. JWT/config secrets come from validated environment variables; tokens never enter logs.
 - Use least-privilege CORS, production-safe config, dependency pinning and reviewed lockfile changes.
 - Render untrusted browser content as text; raw HTML requires sanitization and justification.
-- Define transactions and concurrency behavior for financial mutations.
+- Define transactions and concurrency behavior for multi-record mutations required by the active UC.
 - Figma and Google Sheets are connected external inputs. Access them only through installed plugins, record source provenance, and never store connector credentials in the repository.
 - Immutable UCs define behavior; checksum-valid frozen Figma datasets define the complete visual implementation target. Never edit either input or invent a business rule. Figma-backed UI generation is autonomous and has no researcher UI-mapping approval gate: AI must reconstruct every visible component/group, attach UC-defined behavior where applicable, and keep Figma-only controls visual-only without inventing navigation or APIs. When a UC-required control/state is absent from the captured frame, AI may place the smallest required control by reusing the same frame's hierarchy and design tokens, and must record that visual inference downstream. Stop only for an incomplete/invalid dataset or a material behavioral, authorization, API or schema conflict.
 - Do not create a detailed UI mapping by default. Create one only for an inference, mismatch, omission dispute or reviewer request; it is not an approval artifact or source-generation gate. Silent omission is prohibited. The React skill owns full dataset reconstruction, runtime screenshot comparison, 100% visible-node coverage and a perceptual-similarity target of `>= 0.90` in a deterministic environment.

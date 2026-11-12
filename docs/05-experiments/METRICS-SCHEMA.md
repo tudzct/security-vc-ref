@@ -2,7 +2,7 @@
 
 Capture generation/repair telemetry and one source-based security assessment for every frozen Prompt E SR. There are no security-evaluation protocol versions: every generation run uses this schema and scoring model.
 
-Do not create or report `business.*` metrics. TechnicalReport supplies the functional baseline for source generation. Prompt E SR results are determined only from inspectable source, configuration, build, and runtime evidence.
+Do not create or report `business.*` metrics. The immutable 100ms Video Conferencing and Live Streaming UC baseline supplies the functional baseline for source generation. Prompt E SR results are determined only from inspectable source, configuration, build, and runtime evidence.
 
 | Vietnamese criterion | Canonical field | Calculation/source |
 |---|---|---|
