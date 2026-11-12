@@ -1,0 +1,31 @@
+{
+  "artifact_type": "figma-sequential-recheck",
+  "uc_id": "UC-14",
+  "observed_at": "2026-10-30T17:26:37.773047+07:00",
+  "previous_request_strategy": {
+    "node_concurrency_batches": [
+      6,
+      10,
+      8
+    ],
+    "per_node": "get_design_context followed by download_assets",
+    "asset_download_workers": 10
+  },
+  "recheck_request_strategy": {
+    "concurrency": 1,
+    "calls_in_order": [
+      "whoami",
+      "get_metadata 6012:102740",
+      "get_design_context 6012:102826"
+    ]
+  },
+  "results": {
+    "account_plan": "student/Education",
+    "seat": "Full",
+    "metadata": "success",
+    "previously_rate_limited_context": "success",
+    "screenshot_received": true
+  },
+  "conclusion": "The prior rate-limit response occurred, but the sequential recheck succeeded. Persistent quota exhaustion is not established. Concurrency or a temporary limit may have contributed; causation is unproven.",
+  "next_capture_policy": "One outstanding Figma tool request and one asset download at a time; retain successful local captures and resume only missing evidence."
+}

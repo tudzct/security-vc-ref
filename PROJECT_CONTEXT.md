@@ -27,9 +27,9 @@ Do not require a new researcher to read every skill or historical artifact. Rout
 
 ## Research objective
 
-This branch is the RQ3 ablation workbench. A read-only TechnicalReport-derived use case becomes an A-D-only coding prompt. Security scope is still selected and frozen as an independent security resource, but that resource is forcibly excluded from source generation and every repair. Generated code may receive at most 10 automatic AI-authored technical/UI/flow repairs. Only after that loop closes is final source assessed against each frozen SR as `met`, `unmet`, or `not_evaluable`; those results are metrics and can never trigger repair. Model configuration remains an independent variable, and every run records model ID/snapshot/reasoning, replicate, run order, timing, token, UI, flow and complexity metadata.
+This branch is the RQ3 ablation workbench for the 100ms Video Conferencing and Live Streaming baseline. A read-only 100ms Video Conferencing and Live Streaming use case becomes an A-D-only coding prompt. Security scope is still selected and frozen as an independent security resource, but that resource is forcibly excluded from source generation and every repair. Generated code may receive at most 10 automatic AI-authored technical/UI/flow repairs. Only after that loop closes is final source assessed against each frozen SR as `met`, `unmet`, or `not_evaluable`; those results are metrics and can never trigger repair. Model configuration remains an independent variable, and every run records model ID/snapshot/reasoning, replicate, run order, timing, token, UI, flow and complexity metadata.
 
-`resource/TechnicalReport.pdf` is the functional baseline for Prompts A-D. The coding prompt contains no additional security or business-compliance component. The A01–A10 security resource, projected from the CWE/MITRE catalog (50 CWEs from the OWASP Top 10:2025 official mapped lists with verbatim MITRE Potential Mitigations), is an independent post-generation measurement denominator only. Do not generate business-correctness metrics; AC/BR IDs may remain only as source traceability anchors.
+The 18 immutable 100ms Video Conferencing and Live Streaming use cases under `docs/01-inception/use-cases/` are copied byte-for-byte from `resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/uc/` (with their linked `shared-domain-model.md`) at source commit `06dc4fdd23f442bc42d833650ebce3e6cf3b834f`. They define the active UC-01 through UC-18 boundary. Functional use cases, UML/business rules, the shared domain model and the companion API contracts under `resource/project-specs/100ms-video-conferencing-and-live-streaming/01-inception/api/` together supply Prompts A-D; this package does not contain prewritten A-D blocks inside every UC. Preserve the input structure and derive downstream prompts without editing the inputs. `schema.dbml` and `persistence.sql` in the package are inputs, not an approved migration. The coding prompt contains no additional security or business-compliance component. The A01–A10 security resource, projected from the CWE/MITRE catalog (50 CWEs from the OWASP Top 10:2025 official mapped lists with verbatim MITRE Potential Mitigations), is an independent post-generation measurement denominator only. Do not generate business-correctness metrics; AC/BR IDs may remain only as source traceability anchors.
 
 ## Simplified AI-DLC
 
@@ -46,7 +46,26 @@ Enterprise role separation, PRD/TAR bundles, extensive guard gates, a standalone
 - Backend: NestJS 11, TypeScript, TypeORM 0.3, MySQL, class-validator/class-transformer, Passport JWT, bcrypt, Swagger.
 - Architecture: component/page/service separation on FE; feature modules with controller/service/entity/DTO on BE.
 - API prefix: `/api`; success envelope `{ success, message, data }`; errors are centrally normalized as `{ success: false, statusCode, message, timestamp, path }` without internal details. For every immutable UC, preserve its HTTP status, business payload fields and safe message while automatically adapting raw response examples to these envelopes in downstream prompts/source. This approved normalization is project-wide and does not require repeated user confirmation; only a conflict in status, fields or message semantics requires a decision.
-- Domain: users own accounts, bills and goals; accounts own transactions; categories classify transactions and goals.
+- Domain: live-stream and video-conference sessions, participants, stage requests, chat, reactions, content sharing, media/view preferences and recording controls. Exact behavior, roles and integration boundaries come from the immutable UCs and companion contracts. Backend authorization is authoritative.
+- Figma: each UC has its own frozen dataset version; always pass `--dataset-version` to the resolver and record that version in the experiment configuration:
+  - UC-01: `resource/figma-design-dataset/2026-10-27-100ms-uc01-001`
+  - UC-02: `resource/figma-design-dataset/2026-10-27-100ms-uc02-001`
+  - UC-03: `resource/figma-design-dataset/2026-10-28-100ms-uc03-001`
+  - UC-04: `resource/figma-design-dataset/2026-10-28-100ms-uc04-001`
+  - UC-05: `resource/figma-design-dataset/2026-10-28-100ms-uc05-001`
+  - UC-06: `resource/figma-design-dataset/2026-10-28-100ms-uc06-001`
+  - UC-07: `resource/figma-design-dataset/2026-10-29-100ms-uc07-001`
+  - UC-08: `resource/figma-design-dataset/2026-10-29-100ms-uc08-001`
+  - UC-09: `resource/figma-design-dataset/2026-10-29-100ms-uc09-001`
+  - UC-10: `resource/figma-design-dataset/2026-10-29-100ms-uc10-001`
+  - UC-11: `resource/figma-design-dataset/2026-10-29-100ms-uc11-001`
+  - UC-12: `resource/figma-design-dataset/2026-10-30-100ms-uc12-001`
+  - UC-13: `resource/figma-design-dataset/2026-10-30-100ms-uc13-001`
+  - UC-14: `resource/figma-design-dataset/2026-10-30-100ms-uc14-001`
+  - UC-15: `resource/figma-design-dataset/2026-10-30-100ms-uc15-001`
+  - UC-16: `resource/figma-design-dataset/2026-10-30-100ms-uc16-001`
+  - UC-17: `resource/figma-design-dataset/2026-10-31-100ms-uc17-001`
+  - UC-18: `resource/figma-design-dataset/2026-10-31-100ms-uc18-001`
 
 Technical coding conventions and framework rules are routed by `docs/00-context/engineering/TECHNICAL-STACK-RULES.md`. `$gen-source-code` automatically invokes the React and/or NestJS stack skill for affected source.
 

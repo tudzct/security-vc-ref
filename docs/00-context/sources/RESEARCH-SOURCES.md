@@ -5,7 +5,7 @@
 - `resource/Draft paper_VibeCoding-security.docx`: research questions, OWASP focus, repair behavior and experiment metrics; RQ3 deliberately ablates security content from generation prompts.
 - `resource/BUSINESS_PROMPT_TEMPLATE.docx`: external prompt-template reference. RQ3 adapts only Prompts A-D; non-security execution boundaries are shared metadata/instructions rather than an extra prompt component.
 - `resource/TrucDTT_21020414-4889_baoveee.pdf`: two-phase pipeline from use case/design/API/templates to coding prompt, then code generation and self-correction.
-- `resource/TechnicalReport.pdf`: reference use cases and Prompts A-D for the personal-finance system.
+- `resource/project-specs/100ms-video-conferencing-and-live-streaming/`: frozen 100ms Video Conferencing and Live Streaming specification package cloned from `BKien/figma_spec` at commit `06dc4fdd23f442bc42d833650ebce3e6cf3b834f`; UC-01 through UC-18 form the active boundary. Per-file SHA-256 values are retained in `SOURCE-PROVENANCE.json`; the package and the UC projections remain immutable.
 
 ## Web references (accessed 2026-08-13)
 
