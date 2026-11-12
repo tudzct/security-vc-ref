@@ -1,10 +1,13 @@
-import { BadRequestException, HttpException, Injectable, InternalServerErrorException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository, SelectQueryBuilder } from 'typeorm';
+import { CatalogError } from './catalog-error';
 import { ProductQueryDto } from './dto/product-query.dto';
 import { CatalogBrandEntity } from './entities/catalog-brand.entity';
 import { CatalogCategoryEntity } from './entities/catalog-category.entity';
+import { CatalogProductAssociationEntity, ProductAssociationType } from './entities/catalog-product-association.entity';
 import { CatalogProductEntity } from './entities/catalog-product.entity';
+import { CatalogProductVariantEntity } from './entities/catalog-product-variant.entity';
 import { CatalogTagEntity } from './entities/catalog-tag.entity';
 
 const maxPriceCents = 100_000_000;
@@ -17,6 +20,15 @@ export interface ProductCard {
   compareAtPrice: number | null; currency: 'USD'; ratingAverage: number | null;
   reviewCount: number; badge: string | null;
 }
+interface ProductImage { id: string; url: string; alt: string }
+interface LabelValue { label: string; value: string }
+interface ProductVariant {
+  id: string; sku: string;
+  options: { color: string | null; size: string | null; memory: string | null; storage: string | null };
+  colorHex: string | null; price: number; compareAtPrice: number | null;
+  availability: 'IN_STOCK' | 'OUT_OF_STOCK'; maxQuantity: number;
+  images: ProductImage[]; specifications: LabelValue[];
+}
 
 @Injectable()
 export class CatalogService {
@@ -25,6 +37,7 @@ export class CatalogService {
     @InjectRepository(CatalogBrandEntity) private readonly brands: Repository<CatalogBrandEntity>,
     @InjectRepository(CatalogTagEntity) private readonly tags: Repository<CatalogTagEntity>,
     @InjectRepository(CatalogProductEntity) private readonly products: Repository<CatalogProductEntity>,
+    @InjectRepository(CatalogProductAssociationEntity) private readonly associations: Repository<CatalogProductAssociationEntity>,
   ) {}
 
   async getFilterOptions() {
@@ -68,6 +81,64 @@ export class CatalogService {
       return {
         message: 'Products retrieved.',
         data: { items: items.map(toProductCard), pagination: { page, pageSize, totalItems, totalPages } },
+      };
+    } catch (error: unknown) {
+      throw this.mapFailure(error);
+    }
+  }
+
+  async getProductDetail(slug: string, requestedVariantId?: string) {
+    try {
+      const product = await this.products.findOne({
+        where: { slug, publicationStatus: 'PUBLISHED' },
+        relations: { brand: true, category: true, images: true, variants: { images: true } },
+      });
+      if (!product) throw productNotFound();
+
+      const variants = product.variants
+        .filter((variant) => variant.publicationStatus === 'PUBLISHED')
+        .sort((left, right) => left.displayOrder - right.displayOrder || left.id.localeCompare(right.id));
+      if (variants.length === 0) throw productNotFound();
+
+      const selectedId = requestedVariantId ?? product.defaultVariantId;
+      const selected = variants.find((variant) => variant.id === selectedId);
+      if (!selected) {
+        if (requestedVariantId) throw variantNotFound();
+        throw productNotFound();
+      }
+
+      const associations = await this.associations.find({
+        where: { sourceProductId: product.id },
+        relations: { targetProduct: { brand: true, category: true } },
+        order: { associationType: 'ASC', displayOrder: 'ASC', targetProductId: 'ASC' },
+      });
+      const productImages = product.images
+        .sort((left, right) => left.displayOrder - right.displayOrder || left.id.localeCompare(right.id))
+        .map((image) => ({ id: image.publicId, url: image.url, alt: image.alt }));
+
+      return {
+        message: 'Product details retrieved.',
+        data: {
+          product: {
+            id: product.id,
+            slug: product.slug,
+            name: product.name,
+            brand: { slug: product.brand.slug, name: product.brand.name },
+            category: { slug: product.category.slug, name: product.category.name },
+            currency: product.currency,
+            ratingAverage: product.ratingAverage === null ? null : Number(product.ratingAverage),
+            reviewCount: product.reviewCount,
+            images: productImages,
+            description: readStringArray(product.description),
+            features: readStringArray(product.features),
+            shippingInformation: readLabelValues(product.shippingInformation),
+            additionalInformation: readLabelValues(product.additionalInformation),
+            defaultVariantId: product.defaultVariantId,
+            variants: variants.map(toVariant),
+          },
+          selectedVariantId: selected.id,
+          recommendations: toRecommendationGroups(product.id, associations),
+        },
       };
     } catch (error: unknown) {
       throw this.mapFailure(error);
@@ -126,8 +197,10 @@ export class CatalogService {
 
   private mapFailure(error: unknown): HttpException {
     if (error instanceof HttpException) return error;
-    if (error instanceof QueryFailedError) return new ServiceUnavailableException('The product catalog is temporarily unavailable. Please try again later.');
-    return new InternalServerErrorException('Unable to complete your request. Please try again later.');
+    if (error instanceof QueryFailedError) {
+      return new CatalogError(HttpStatus.SERVICE_UNAVAILABLE, 'CATALOG_UNAVAILABLE', 'The product catalog is temporarily unavailable. Please try again later.');
+    }
+    return new CatalogError(HttpStatus.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
   }
 }
 
@@ -155,3 +228,46 @@ function toProductCard(product: CatalogProductEntity): ProductCard {
     reviewCount: product.reviewCount, badge: product.badge,
   };
 }
+function toVariant(variant: CatalogProductVariantEntity): ProductVariant {
+  return {
+    id: variant.id,
+    sku: variant.sku,
+    options: { color: variant.color, size: variant.size, memory: variant.memory, storage: variant.storage },
+    colorHex: variant.colorHex,
+    price: decimalToCents(variant.priceAmount),
+    compareAtPrice: variant.compareAtPriceAmount === null ? null : decimalToCents(variant.compareAtPriceAmount),
+    availability: variant.availability,
+    maxQuantity: variant.maxQuantity,
+    images: variant.images
+      .sort((left, right) => left.displayOrder - right.displayOrder || left.id.localeCompare(right.id))
+      .map((image) => ({ id: image.publicId, url: image.url, alt: image.alt })),
+    specifications: readLabelValues(variant.specifications),
+  };
+}
+function toRecommendationGroups(sourceId: string, associations: CatalogProductAssociationEntity[]) {
+  const groups: Record<ProductAssociationType, ProductCard[]> = { RELATED: [], ACCESSORY: [], BRAND_PRODUCT: [], FEATURED: [] };
+  for (const association of associations) {
+    const target = association.targetProduct;
+    if (target.id === sourceId || target.publicationStatus !== 'PUBLISHED' || groups[association.associationType].length >= 3) continue;
+    groups[association.associationType].push(toProductCard(target));
+  }
+  return { related: groups.RELATED, accessories: groups.ACCESSORY, brandProducts: groups.BRAND_PRODUCT, featured: groups.FEATURED };
+}
+function readStringArray(value: unknown): string[] {
+  if (!Array.isArray(value) || !value.every((entry) => typeof entry === 'string' && entry.length > 0)) throw new Error('Invalid catalog string array');
+  return value;
+}
+function readLabelValues(value: unknown): LabelValue[] {
+  if (!Array.isArray(value)) throw new Error('Invalid catalog label/value array');
+  const result: LabelValue[] = [];
+  for (const entry of value) {
+    if (!isRecord(entry) || typeof entry.label !== 'string' || entry.label.length === 0 || typeof entry.value !== 'string' || entry.value.length === 0) {
+      throw new Error('Invalid catalog label/value entry');
+    }
+    result.push({ label: entry.label, value: entry.value });
+  }
+  return result;
+}
+function isRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null; }
+function productNotFound(): CatalogError { return new CatalogError(HttpStatus.NOT_FOUND, 'PRODUCT_NOT_FOUND', 'This product is not available.'); }
+function variantNotFound(): CatalogError { return new CatalogError(HttpStatus.NOT_FOUND, 'VARIANT_NOT_FOUND', 'This product configuration is not available.'); }

@@ -2,6 +2,9 @@ import { Check, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, 
 import { CatalogBrandEntity } from './catalog-brand.entity';
 import { CatalogCategoryEntity } from './catalog-category.entity';
 import { CatalogProductTagEntity } from './catalog-product-tag.entity';
+import { CatalogProductAssociationEntity } from './catalog-product-association.entity';
+import { CatalogProductImageEntity } from './catalog-product-image.entity';
+import { CatalogProductVariantEntity } from './catalog-product-variant.entity';
 
 export type PublicationStatus = 'DRAFT' | 'PUBLISHED';
 
@@ -76,6 +79,30 @@ export class CatalogProductEntity {
 
   @OneToMany(() => CatalogProductTagEntity, (productTag) => productTag.product)
   productTags!: CatalogProductTagEntity[];
+
+  @Column({ name: 'description', type: 'json' })
+  description!: unknown;
+
+  @Column({ name: 'features', type: 'json' })
+  features!: unknown;
+
+  @Column({ name: 'shipping_information', type: 'json' })
+  shippingInformation!: unknown;
+
+  @Column({ name: 'additional_information', type: 'json' })
+  additionalInformation!: unknown;
+
+  @Column({ name: 'default_variant_id', type: 'char', length: 36, unique: true })
+  defaultVariantId!: string;
+
+  @OneToMany(() => CatalogProductVariantEntity, (variant) => variant.product)
+  variants!: CatalogProductVariantEntity[];
+
+  @OneToMany(() => CatalogProductImageEntity, (image) => image.product)
+  images!: CatalogProductImageEntity[];
+
+  @OneToMany(() => CatalogProductAssociationEntity, (association) => association.sourceProduct)
+  outgoingAssociations!: CatalogProductAssociationEntity[];
 
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
   createdAt!: Date;

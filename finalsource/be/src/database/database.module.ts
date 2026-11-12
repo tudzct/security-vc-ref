@@ -6,6 +6,9 @@ import { AddBrowserSessions1794156000000 } from './migrations/1794156000000-add-
 import { CreatePasswordRecoveryRequests1794240000000 } from './migrations/1794240000000-create-password-recovery-requests';
 import { CreateCatalogBrowseSchema1794326400000 } from './migrations/1794326400000-create-catalog-browse-schema';
 import { CorrectCatalogProductImageAssociations1794326500000 } from './migrations/1794326500000-correct-catalog-product-image-associations';
+import { ExtendCatalogProductDetails1794412800000 } from './migrations/1794412800000-extend-catalog-product-details';
+import { CorrectMacBookDetailSeed1794412801000 } from './migrations/1794412801000-correct-macbook-detail-seed';
+import { CorrectMacBookDetailContent1794412802000 } from './migrations/1794412802000-correct-macbook-detail-content';
 
 @Module({
   imports: [
@@ -20,7 +23,7 @@ import { CorrectCatalogProductImageAssociations1794326500000 } from './migration
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
         synchronize: false,
-        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000],
+        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000, ExtendCatalogProductDetails1794412800000, CorrectMacBookDetailSeed1794412801000, CorrectMacBookDetailContent1794412802000],
         migrationsRun: true,
         logging: false,
       }),

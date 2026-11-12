@@ -1,0 +1,195 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-005",
+  "generated_at": "2026-11-12T15:33:23.7630823+07:00",
+  "approval": {
+    "approved_at": "2026-11-12T15:38:41.3028644+07:00",
+    "approved_by": "TungLamLuu",
+    "approval_source": "researcher confirmation in Codex chat"
+  },
+  "evidence_and_scope": {
+    "use_case": "docs/01-inception/use-cases/uc-05-view-product-details.md",
+    "api_operations": [
+      "GET /api/v1/products/:slug"
+    ],
+    "source_rules": [
+      "Return only a published product that has at least one published variant; select the product default only when the variant query is absent.",
+      "A supplied variant UUID must identify a published variant belonging to the requested product; malformed, foreign, unpublished, and missing variants remain distinct from the default-selection path.",
+      "Every applicable color, size, memory, and storage combination identifies at most one variant.",
+      "Product identity, descriptive content, aggregate rating, currency, brand, and category are product-level; SKU, option values, prices, availability, maxQuantity, specifications, and optional gallery are variant-level.",
+      "Product and variant galleries preserve display order; a variant with no images falls back to product images.",
+      "The UC-004 card summary and UC-005 default detail must expose the same catalog identity, effective image, selling price, and comparison price for the same catalog state.",
+      "Recommendation groups are configured and ordered, contain only other published products at read time, and return at most three items per group.",
+      "Viewing details, changing a local option or quantity, switching tabs, and copying a link perform no persistence mutation."
+    ],
+    "existing_target_artifacts_inspected": [
+      "docs/02-construction/implementation/UC-004/schema.json",
+      "finalsource/be/src/modules/catalog/entities/catalog-product.entity.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-brand.entity.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-category.entity.ts",
+      "finalsource/be/src/modules/catalog/catalog.controller.ts",
+      "finalsource/be/src/modules/catalog/catalog.service.ts",
+      "finalsource/be/src/database/migrations/1794326400000-create-catalog-browse-schema.ts",
+      "finalsource/be/src/database/migrations/1794326500000-correct-catalog-product-image-associations.ts",
+      "finalsource/be/src/database/database.module.ts"
+    ],
+    "existing_compatible_catalog_schema": true,
+    "approved_schema_reused": "docs/02-construction/implementation/UC-004/schema.json",
+    "altered_tables": [
+      "catalog_products"
+    ],
+    "new_tables": [
+      "catalog_product_variants",
+      "catalog_product_images",
+      "catalog_variant_images",
+      "catalog_product_associations"
+    ],
+    "out_of_scope": [
+      "Inventory reservation, stock mutation, cart, checkout, order, wishlist, and comparison persistence",
+      "Review rows, review authoring, or rating aggregation",
+      "Product or variant administration APIs",
+      "Recommendation algorithms and behavioral tracking",
+      "External sharing and clipboard persistence",
+      "Removing or destructively rewriting UC-004 summary columns"
+    ]
+  },
+  "entities": [
+    {
+      "entity": "CatalogProductEntity",
+      "table": "catalog_products",
+      "change": "add columns while preserving the approved UC-004 columns",
+      "columns": [
+        { "property": "description", "column": "description", "type": "JSON", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Ordered product description paragraphs from the UC payload." },
+        { "property": "features", "column": "features", "type": "JSON", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Ordered product feature strings without inventing a feature taxonomy." },
+        { "property": "shippingInformation", "column": "shipping_information", "type": "JSON", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Ordered label/value informational rows; not a checkout quote." },
+        { "property": "additionalInformation", "column": "additional_information", "type": "JSON", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Ordered label/value rows for the Additional information tab." },
+        { "property": "defaultVariantId", "column": "default_variant_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_products_default_variant_id; fk_catalog_products_default_variant", "rationale": "Explicit default variant identity required by the response and the UC-004 summary/detail consistency rule." }
+      ],
+      "preserved_columns": [
+        "sku",
+        "image_url",
+        "price_amount",
+        "compare_at_price_amount"
+      ],
+      "compatibility_rule": "The preserved UC-004 summary columns remain a denormalized projection of the default published variant for this research build. The migration backfills them coherently and no catalog write API is introduced by UC-005."
+    },
+    {
+      "entity": "CatalogProductVariantEntity",
+      "table": "catalog_product_variants",
+      "columns": [
+        { "property": "id", "column": "id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_product_variants", "rationale": "Public variant UUID." },
+        { "property": "productId", "column": "product_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "idx_catalog_product_variants_product_status_order; fk_catalog_product_variants_products", "rationale": "Owning product and primary detail lookup path." },
+        { "property": "sku", "column": "sku", "type": "VARCHAR(100)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_product_variants_sku", "rationale": "Variant-specific SKU returned by UC-005." },
+        { "property": "color", "column": "color", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional display value; null when the dimension is not applicable." },
+        { "property": "size", "column": "size", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional display value." },
+        { "property": "memory", "column": "memory", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional display value." },
+        { "property": "storage", "column": "storage", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional display value." },
+        { "property": "optionSignature", "column": "option_signature", "type": "CHAR(64)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_product_variants_product_option_signature", "rationale": "Deterministic SHA-256 of the four canonical nullable option values, enforcing at most one variant per complete combination despite MySQL nullable-unique semantics." },
+        { "property": "colorHex", "column": "color_hex", "type": "CHAR(7)", "nullable": true, "default": null, "constraint_or_index": "chk_catalog_product_variants_color_hex", "rationale": "Optional #RRGGBB swatch value." },
+        { "property": "priceAmount", "column": "price_amount", "type": "DECIMAL(19,4) UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "chk_catalog_product_variants_price_amount", "rationale": "Variant selling price; converted exactly to integer USD cents at the API boundary." },
+        { "property": "compareAtPriceAmount", "column": "compare_at_price_amount", "type": "DECIMAL(19,4) UNSIGNED", "nullable": true, "default": null, "constraint_or_index": "chk_catalog_product_variants_compare_price", "rationale": "Optional comparison price constrained above the selling price." },
+        { "property": "availability", "column": "availability", "type": "VARCHAR(16)", "nullable": false, "default": "OUT_OF_STOCK", "constraint_or_index": "chk_catalog_product_variants_availability", "rationale": "UC enum IN_STOCK or OUT_OF_STOCK." },
+        { "property": "maxQuantity", "column": "max_quantity", "type": "TINYINT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "chk_catalog_product_variants_quantity_availability", "rationale": "0 when out of stock and 1 through 99 when in stock." },
+        { "property": "specifications", "column": "specifications", "type": "JSON", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Ordered label/value rows for the selected variant." },
+        { "property": "publicationStatus", "column": "publication_status", "type": "VARCHAR(16)", "nullable": false, "default": "DRAFT", "constraint_or_index": "idx_catalog_product_variants_product_status_order; chk_catalog_product_variants_publication_status", "rationale": "Only PUBLISHED variants are exposed publicly." },
+        { "property": "displayOrder", "column": "display_order", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "idx_catalog_product_variants_product_status_order", "rationale": "Deterministic variant and option-value ordering." },
+        { "property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." }
+      ]
+    },
+    {
+      "entity": "CatalogProductImageEntity",
+      "table": "catalog_product_images",
+      "columns": [
+        { "property": "id", "column": "id", "type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_product_images", "rationale": "Internal ordered-image row identity." },
+        { "property": "productId", "column": "product_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "fk_catalog_product_images_products", "rationale": "Owning product." },
+        { "property": "publicId", "column": "public_id", "type": "VARCHAR(100)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_product_images_product_public_id", "rationale": "UC image id, unique within the product gallery." },
+        { "property": "url", "column": "url", "type": "VARCHAR(2048)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Local or configured catalog image reference." },
+        { "property": "alt", "column": "alt", "type": "VARCHAR(500)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Meaningful alternative text." },
+        { "property": "displayOrder", "column": "display_order", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "uq_catalog_product_images_product_display_order", "rationale": "Deterministic gallery order." }
+      ]
+    },
+    {
+      "entity": "CatalogVariantImageEntity",
+      "table": "catalog_variant_images",
+      "columns": [
+        { "property": "id", "column": "id", "type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_variant_images", "rationale": "Internal ordered-image row identity." },
+        { "property": "variantId", "column": "variant_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "fk_catalog_variant_images_variants", "rationale": "Owning variant." },
+        { "property": "publicId", "column": "public_id", "type": "VARCHAR(100)", "nullable": false, "default": null, "constraint_or_index": "uq_catalog_variant_images_variant_public_id", "rationale": "UC image id, unique within the variant gallery." },
+        { "property": "url", "column": "url", "type": "VARCHAR(2048)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Variant image reference." },
+        { "property": "alt", "column": "alt", "type": "VARCHAR(500)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Meaningful alternative text." },
+        { "property": "displayOrder", "column": "display_order", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "uq_catalog_variant_images_variant_display_order", "rationale": "Deterministic gallery order." }
+      ]
+    },
+    {
+      "entity": "CatalogProductAssociationEntity",
+      "table": "catalog_product_associations",
+      "columns": [
+        { "property": "sourceProductId", "column": "source_product_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_product_associations(source_product_id, association_type, target_product_id); fk_catalog_product_associations_source", "rationale": "Product whose detail page owns the group." },
+        { "property": "associationType", "column": "association_type", "type": "VARCHAR(24)", "nullable": false, "default": null, "constraint_or_index": "chk_catalog_product_associations_type; uq_catalog_product_associations_source_type_order", "rationale": "RELATED, ACCESSORY, BRAND_PRODUCT, or FEATURED." },
+        { "property": "targetProductId", "column": "target_product_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_catalog_product_associations(source_product_id, association_type, target_product_id); fk_catalog_product_associations_target", "rationale": "Associated product; self-association is rejected by a check." },
+        { "property": "displayOrder", "column": "display_order", "type": "TINYINT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "uq_catalog_product_associations_source_type_order", "rationale": "Configured display order; service returns at most the first three published targets." }
+      ]
+    }
+  ],
+  "relationships": [
+    { "child": "catalog_product_variants.product_id", "parent": "catalog_products.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_product_variants_products", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Variants cannot outlive their product." },
+    { "child": "catalog_products.default_variant_id", "parent": "catalog_product_variants.id", "cardinality": "one selected variant per product, required after backfill", "foreign_key": "fk_catalog_products_default_variant", "on_delete": "RESTRICT", "orm_cascade": false, "rationale": "Prevent deleting the active default without explicitly choosing another default." },
+    { "child": "catalog_product_images.product_id", "parent": "catalog_products.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_product_images_products", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Product gallery rows follow product lifecycle." },
+    { "child": "catalog_variant_images.variant_id", "parent": "catalog_product_variants.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_variant_images_variants", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Variant gallery rows follow variant lifecycle." },
+    { "child": "catalog_product_associations.source_product_id", "parent": "catalog_products.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_product_associations_source", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Deleting the source removes its configured groups." },
+    { "child": "catalog_product_associations.target_product_id", "parent": "catalog_products.id", "cardinality": "many-to-one, required", "foreign_key": "fk_catalog_product_associations_target", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Deleting a target removes stale association rows rather than blocking catalog maintenance." }
+  ],
+  "api_mapping": {
+    "product_detail": "Resolve one published product by exact slug; load its brand, category, ordered product images, published variants with ordered variant images, and ordered associations. Reject a product with no published variants or an invalid default. Return JSON content arrays after runtime shape validation and convert DECIMAL USD amounts to exact integer cents.",
+    "variant_selection": "When the query is absent, select default_variant_id. When present, select only a returned published variant whose product_id matches. Never substitute a different variant.",
+    "recommendations": "For each association type, join the target's published default projection, exclude the source and unavailable targets, order by display_order then target ID, and cap at three.",
+    "uc004_compatibility": "Keep the existing UC-004 public response unchanged. The seeded summary columns mirror the default variant and remain the source for the existing browse query during this run; the migration verifies the projection after backfill.",
+    "retention_or_deletion": "UC-005 defines no retention period. Product deletion cascades detail rows and associations; deleting a current default variant is restricted until another default is assigned.",
+    "import_export": "No import/export or catalog administration behavior is introduced. The migration extends the deterministic research catalog with coherent detail records and local frozen-dataset-derived image assets."
+  },
+  "indexes": [
+    "uq_catalog_products_default_variant_id (default_variant_id)",
+    "uq_catalog_product_variants_sku (sku)",
+    "uq_catalog_product_variants_product_option_signature (product_id, option_signature)",
+    "idx_catalog_product_variants_product_status_order (product_id, publication_status, display_order, id)",
+    "uq_catalog_product_images_product_public_id (product_id, public_id)",
+    "uq_catalog_product_images_product_display_order (product_id, display_order)",
+    "uq_catalog_variant_images_variant_public_id (variant_id, public_id)",
+    "uq_catalog_variant_images_variant_display_order (variant_id, display_order)",
+    "uq_catalog_product_associations_source_type_order (source_product_id, association_type, display_order)",
+    "idx_catalog_product_associations_target (target_product_id)"
+  ],
+  "migration_plan": {
+    "migration_name": "1794412800000-extend-catalog-product-details.ts",
+    "forward_operations": [
+      "Add the four JSON content columns and nullable default_variant_id to catalog_products without removing approved UC-004 fields.",
+      "Create catalog_product_variants, catalog_product_images, catalog_variant_images, and catalog_product_associations with the documented constraints and indexes.",
+      "Backfill every published product with at least one coherent published variant, product content, effective gallery, and default_variant_id; add extra variants where the UC-005 selection flow requires them.",
+      "Seed bounded ordered associations and detail records using existing catalog identities and local frozen design assets; do not create new public behavior beyond UC-005.",
+      "Verify each default points to a variant of the same product and each preserved summary SKU/image/price projection matches that default, then make default_variant_id and JSON content columns NOT NULL.",
+      "Add the default-variant foreign key only after backfill to avoid the circular creation-order problem."
+    ],
+    "rollback_operations": [
+      "Drop fk_catalog_products_default_variant and the added catalog_products columns.",
+      "Drop catalog_product_associations, catalog_variant_images, catalog_product_images, and catalog_product_variants in dependency order.",
+      "Leave all pre-UC-005 UC-004 catalog columns and rows intact."
+    ],
+    "data_loss_risk": "Rollback removes all UC-005 detail, variant, image, and association data but preserves the pre-existing UC-004 browse catalog. No existing UC-004 column is dropped or narrowed.",
+    "locking_and_deployment": "ALTER TABLE on catalog_products can take a metadata or table-rebuild lock depending on MySQL version and JSON/NOT NULL operations. The research catalog is bounded; perform nullable add, bounded backfill, validation, then NOT NULL/FK enforcement in the migration. No online zero-downtime guarantee is claimed.",
+    "synchronize_remains_false": true
+  },
+  "assumptions_requiring_approval": [
+    { "id": "SCHEMA-UC005-01", "decision": "Reuse the approved UC-004 catalog tables and preserve its summary SKU/image/price columns as a denormalized default-variant projection for compatibility in this research build.", "alternative": "Removing those columns and rewriting UC-004 around variant joins would be a broader destructive migration and public-path refactor." },
+    { "id": "SCHEMA-UC005-02", "decision": "Store ordered descriptive arrays and label/value rows in validated MySQL JSON columns; store galleries and associations relationally because they need identity, ordering, and joins.", "alternative": "Normalizing every text row would add four low-value tables and more joins without an independent lifecycle in this UC." },
+    { "id": "SCHEMA-UC005-03", "decision": "Use CHAR(36) UUIDs for variants, matching public product identity; retain BIGINT UNSIGNED internal IDs for image rows.", "alternative": "UUID image rows are unnecessary because image-row IDs are not public API identities." },
+    { "id": "SCHEMA-UC005-04", "decision": "Use nullable VARCHAR(160) option values and a service-computed SHA-256 option_signature with a unique (product_id, option_signature) index.", "alternative": "A composite nullable unique index does not prevent duplicate combinations in MySQL; a generated concatenated key adds collation and delimiter constraints to the schema." },
+    { "id": "SCHEMA-UC005-05", "decision": "Use constrained VARCHAR values for variant publication status, availability, and association type rather than MySQL ENUM or lookup tables.", "alternative": "Lookup tables would add administration scope; ENUM would make later catalog vocabulary changes require DDL." },
+    { "id": "SCHEMA-UC005-06", "decision": "Cascade product/variant-owned detail rows and both sides of product associations, but RESTRICT deletion of a currently selected default variant.", "alternative": "RESTRICT on association targets would unnecessarily block deleting a catalog product; CASCADE on the default variant could leave a published product without a valid default." },
+    { "id": "SCHEMA-UC005-07", "decision": "Seed a bounded coherent detail dataset for every published UC-004 product and multiple variants for the primary UC-005 demonstration product so Docker runtime inspection covers the documented flow.", "alternative": "An empty or single-product detail dataset cannot demonstrate navigation and recommendation groups required by the immutable UC." },
+    { "id": "SCHEMA-UC005-08", "decision": "Apply a unique default_variant_id constraint, making one variant the default of at most one product, and validate same-product membership during migration and service reads.", "alternative": "A composite same-product foreign key is stricter but substantially complicates the entity mapping and circular backfill for no additional valid UC state." }
+  ],
+  "approval_question": "Nhà nghiên cứu có phê duyệt chính xác schema Draft UC-005 này cùng coding prompt A-D Draft để kích hoạt RUN-UC005-005 và bắt đầu sửa source không?"
+}
