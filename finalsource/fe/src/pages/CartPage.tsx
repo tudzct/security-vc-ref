@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Cart, CartLine, CartUiError } from '../api/cart';
 import { useCart } from '../context/CartContext';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 export function CartPage() {
+  const navigate = useNavigate();
   const { cart, loading, mutating, error, refreshCart, saveDraft, clearError } = useCart();
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [message, setMessage] = useState<string>();
@@ -56,6 +57,25 @@ export function CartPage() {
       }
     }
   };
+  const proceedToCheckout = async () => {
+    if (!cart || dirty || mutating || lockedForReconciliation) return;
+    setMessage(undefined);
+    clearError();
+    const current = await refreshCart();
+    if (!current) {
+      setMessage('Unable to connect. Please check your connection and try again.');
+      return;
+    }
+    if (current.items.length === 0) {
+      setMessage('Your cart is empty.');
+      return;
+    }
+    if (!current.eligibleForCheckout) {
+      setMessage('Some products are no longer eligible for checkout. Review your cart.');
+      return;
+    }
+    navigate('/checkout');
+  };
 
   return <div className="font-public-sans">
     <nav className="bg-[#f2f4f5]" aria-label="Breadcrumb"><div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-3 px-4 text-sm text-[#5f6c72] xl:px-0"><Link to="/">⌂ Home</Link><span>›</span><span className="text-[#2da5f3]">Shopping Card</span></div></nav>
@@ -73,7 +93,7 @@ export function CartPage() {
             {(message || error) && <div className="border-t border-[#e4e7e9] px-6 py-4 text-sm" role="status"><p>{message ?? error?.message}</p>{lockedForReconciliation && <button type="button" onClick={() => void reconcile()} className="mt-3 bg-[#2da5f3] px-4 py-2 font-semibold text-white">RELOAD CART</button>}</div>}
           </section>
           <aside className="space-y-6">
-            <section className="rounded border border-[#e4e7e9] bg-white p-6" aria-labelledby="totals-heading"><h2 id="totals-heading" className="mb-5 text-lg font-medium">Card Totals</h2><dl className="space-y-3 text-sm"><TotalRow label="Sub-total" value={formatAmount(dirty ? draftSubtotal : cart.totals.subtotal)} /><TotalRow label="Shipping" value="Calculated at checkout" /><TotalRow label="Discount" value={money.format(0)} /><TotalRow label="Tax" value="Calculated at checkout" /></dl><div className="my-5 border-t border-[#e4e7e9]"/><div className="mb-6 flex items-center justify-between"><span>Estimated total</span><strong>{formatAmount(dirty ? draftSubtotal : cart.totals.estimatedTotal)}</strong></div>{dirty && <p className="mb-3 text-sm text-[#8a3b16]">Unsaved changes</p>}<button type="button" disabled title="Checkout is not available yet." className="h-14 w-full bg-[#fa8232] font-bold text-white disabled:cursor-not-allowed disabled:opacity-60">PROCEED TO CHECKOUT　→</button><p className="mt-3 text-sm text-[#5f6c72]">Checkout is not available yet.</p></section>
+            <section className="rounded border border-[#e4e7e9] bg-white p-6" aria-labelledby="totals-heading"><h2 id="totals-heading" className="mb-5 text-lg font-medium">Card Totals</h2><dl className="space-y-3 text-sm"><TotalRow label="Sub-total" value={formatAmount(dirty ? draftSubtotal : cart.totals.subtotal)} /><TotalRow label="Shipping" value="Calculated at checkout" /><TotalRow label="Discount" value={money.format(0)} /><TotalRow label="Tax" value="Calculated at checkout" /></dl><div className="my-5 border-t border-[#e4e7e9]"/><div className="mb-6 flex items-center justify-between"><span>Estimated total</span><strong>{formatAmount(dirty ? draftSubtotal : cart.totals.estimatedTotal)}</strong></div>{dirty && <p className="mb-3 text-sm text-[#8a3b16]">Unsaved changes must be saved before checkout.</p>}<button type="button" disabled={dirty || mutating || lockedForReconciliation || cart.items.length === 0 || !cart.eligibleForCheckout} onClick={() => void proceedToCheckout()} className="h-14 w-full bg-[#fa8232] font-bold text-white disabled:cursor-not-allowed disabled:opacity-60">PROCEED TO CHECKOUT　→</button>{cart.items.length > 0 && !cart.eligibleForCheckout && <p className="mt-3 text-sm text-[#b42318]">Review unavailable or ineligible products before checkout.</p>}</section>
             <section className="overflow-hidden rounded border border-[#e4e7e9] bg-white" aria-labelledby="coupon-heading"><h2 id="coupon-heading" className="border-b border-[#e4e7e9] px-6 py-5 text-lg font-medium">Coupon Code</h2><div className="space-y-4 p-6"><input disabled aria-label="Coupon code" placeholder="Coupon code" className="h-11 w-full border border-[#e4e7e9] px-4 disabled:bg-white disabled:opacity-60"/><button type="button" disabled className="h-12 bg-[#2da5f3] px-6 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60">APPLY COUPON</button><p className="text-sm text-[#5f6c72]">Coupon application is not available yet.</p></div></section>
           </aside>
         </div>}

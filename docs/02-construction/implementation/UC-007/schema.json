@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "database-schema-proposal",
+  "status": "Approved",
+  "uc_id": "UC-007",
+  "created_at": "2026-11-13T17:02:29+07:00",
+  "evidence_and_scope": {
+    "apis": [
+      "GET /api/v1/checkout/options",
+      "POST /api/v1/checkout/quotes",
+      "GET /api/v1/checkout/quotes/:quoteId",
+      "POST /api/v1/orders"
+    ],
+    "source_rules": [
+      "Persist a quote with its originating browser/cart identity, cart revision, complete submitted form, item and pricing snapshots, creation/expiry times, and resulting order identity.",
+      "Permit at most one order per quote and consume one concrete cart version once.",
+      "Persist order contact, billing/delivery address, notes, item, and price snapshots independently of later catalog/cart changes.",
+      "Place the order, deduct variant inventory, and clear/advance the cart in one transaction.",
+      "Keep quote/result lookup available to the originating browser for at least seven days."
+    ],
+    "existing_entities_and_migrations": [
+      "ShoppingCartEntity and ShoppingCartItemEntity",
+      "CatalogProductVariantEntity",
+      "BrowserSessionEntity",
+      "1794499200000-create-shopping-cart-schema.ts"
+    ],
+    "new_tables": [
+      "checkout_quotes",
+      "checkout_quote_items",
+      "orders",
+      "order_items"
+    ],
+    "out_of_scope": [
+      "Online payment records",
+      "Coupons",
+      "Account order history/details",
+      "Tracking and cancellation",
+      "Email notifications",
+      "Saved addresses"
+    ]
+  },
+  "entities": [
+    {
+      "entity": "CheckoutQuoteEntity",
+      "table": "checkout_quotes",
+      "columns": [
+        {"property": "id", "column": "id", "type": "CHAR(36)", "null": false, "constraint": "pk_checkout_quotes", "rationale": "UC quoteId UUID."},
+        {"property": "cartId", "column": "cart_id", "type": "CHAR(36)", "null": false, "constraint": "fk_checkout_quotes_carts; idx_checkout_quotes_cart_revision", "rationale": "Binds the quote to one concrete cart, not merely a repeated revision number."},
+        {"property": "cartRevision", "column": "cart_revision", "type": "INT UNSIGNED", "null": false, "constraint": "idx_checkout_quotes_cart_revision", "rationale": "Expected saved cart revision used by quote and placement checks."},
+        {"property": "ownerTokenDigest", "column": "owner_token_digest", "type": "BINARY(32)", "null": false, "constraint": "idx_checkout_quotes_owner_expiry", "rationale": "Snapshot of the originating browser-cart credential digest for quote/result ownership after cart clearing."},
+        {"property": "state", "column": "state", "type": "VARCHAR(16)", "null": false, "default": "READY", "constraint": "chk_checkout_quotes_state READY|PLACED", "rationale": "EXPIRED is derived when an unplaced READY quote reaches expires_at; PLACED takes precedence."},
+        {"property": "contactEmail", "column": "contact_email", "type": "VARCHAR(254)", "null": false, "rationale": "Normalized order contact snapshot."},
+        {"property": "contactPhone", "column": "contact_phone", "type": "VARCHAR(16)", "null": false, "rationale": "UC E.164-like plus sign and 8-15 digits."},
+        {"property": "billingAddress", "column": "billing_address", "type": "JSON", "null": false, "rationale": "Complete validated eight-key billing address snapshot."},
+        {"property": "shippingAddress", "column": "shipping_address", "type": "JSON", "null": false, "rationale": "Effective delivery snapshot; billing is copied when separate shipping is false."},
+        {"property": "shipToDifferentAddress", "column": "ship_to_different_address", "type": "BOOLEAN", "null": false, "default": false, "rationale": "Preserves the submitted conditional-address choice."},
+        {"property": "paymentMethod", "column": "payment_method", "type": "VARCHAR(32)", "null": false, "constraint": "chk_checkout_quotes_payment_method recognized UC enum", "rationale": "Only CASH_ON_DELIVERY is accepted for a quote, while recognized unavailable enums remain distinguishable."},
+        {"property": "orderNotes", "column": "order_notes", "type": "VARCHAR(500)", "null": true, "rationale": "Optional normalized note snapshot."},
+        {"property": "currency", "column": "currency", "type": "CHAR(3)", "null": false, "default": "USD", "constraint": "chk_checkout_quotes_currency", "rationale": "UC fixed currency."},
+        {"property": "subtotalAmount", "column": "subtotal_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false, "rationale": "Server-calculated merchandise snapshot; API converts exactly to integer cents."},
+        {"property": "discountAmount", "column": "discount_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false, "default": "0.0000", "rationale": "Experiment pricing snapshot."},
+        {"property": "shippingAmount", "column": "shipping_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false, "rationale": "Experiment flat shipping snapshot."},
+        {"property": "taxAmount", "column": "tax_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false, "default": "0.0000", "rationale": "Experiment tax snapshot."},
+        {"property": "totalAmount", "column": "total_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false, "rationale": "Reviewed amount due snapshot."},
+        {"property": "expiresAt", "column": "expires_at", "type": "DATETIME(3)", "null": false, "constraint": "idx_checkout_quotes_owner_expiry", "rationale": "Fifteen-minute placement validity."},
+        {"property": "retainUntil", "column": "retain_until", "type": "DATETIME(3)", "null": false, "constraint": "idx_checkout_quotes_retain_until", "rationale": "At-least-seven-day browser confirmation lookup boundary."},
+        {"property": "placedAt", "column": "placed_at", "type": "DATETIME(3)", "null": true, "rationale": "Set only with the successful atomic placement."},
+        {"property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "null": false},
+        {"property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "null": false}
+      ]
+    },
+    {
+      "entity": "CheckoutQuoteItemEntity",
+      "table": "checkout_quote_items",
+      "columns": [
+        {"property": "quoteId", "column": "quote_id", "type": "CHAR(36)", "null": false, "constraint": "pk_checkout_quote_items(quote_id,position); fk_checkout_quote_items_quotes", "rationale": "Ordered quote-owned snapshot."},
+        {"property": "position", "column": "position", "type": "TINYINT UNSIGNED", "null": false, "constraint": "pk_checkout_quote_items(quote_id,position)"},
+        {"property": "productId", "column": "product_id", "type": "CHAR(36)", "null": false},
+        {"property": "variantId", "column": "variant_id", "type": "CHAR(36)", "null": false, "constraint": "idx_checkout_quote_items_variant_id"},
+        {"property": "name", "column": "name", "type": "VARCHAR(255)", "null": false},
+        {"property": "options", "column": "options", "type": "JSON", "null": false, "rationale": "Exact four-key color/size/memory/storage snapshot."},
+        {"property": "imageUrl", "column": "image_url", "type": "VARCHAR(2048)", "null": true},
+        {"property": "quantity", "column": "quantity", "type": "TINYINT UNSIGNED", "null": false, "constraint": "chk_checkout_quote_items_quantity 1..99"},
+        {"property": "unitPriceAmount", "column": "unit_price_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false},
+        {"property": "lineTotalAmount", "column": "line_total_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false}
+      ]
+    },
+    {
+      "entity": "OrderEntity",
+      "table": "orders",
+      "columns": [
+        {"property": "id", "column": "id", "type": "CHAR(36)", "null": false, "constraint": "pk_orders"},
+        {"property": "orderNumber", "column": "order_number", "type": "VARCHAR(32)", "null": false, "constraint": "uq_orders_order_number", "rationale": "Unique nonempty display identifier; concrete format is implementation-owned because the UC example is illustrative."},
+        {"property": "quoteId", "column": "quote_id", "type": "CHAR(36)", "null": false, "constraint": "uq_orders_quote_id; fk_orders_quotes", "rationale": "Database-enforced one order per quote."},
+        {"property": "cartId", "column": "cart_id", "type": "CHAR(36)", "null": false, "constraint": "idx_orders_cart_id", "rationale": "Records the consumed concrete cart identity."},
+        {"property": "status", "column": "status", "type": "VARCHAR(16)", "null": false, "default": "PLACED", "constraint": "chk_orders_status PLACED"},
+        {"property": "paymentMethod", "column": "payment_method", "type": "VARCHAR(32)", "null": false, "default": "CASH_ON_DELIVERY", "constraint": "chk_orders_payment_method"},
+        {"property": "paymentStatus", "column": "payment_status", "type": "VARCHAR(16)", "null": false, "default": "UNPAID", "constraint": "chk_orders_payment_status"},
+        {"property": "contactEmail", "column": "contact_email", "type": "VARCHAR(254)", "null": false},
+        {"property": "contactPhone", "column": "contact_phone", "type": "VARCHAR(16)", "null": false},
+        {"property": "billingAddress", "column": "billing_address", "type": "JSON", "null": false},
+        {"property": "shippingAddress", "column": "shipping_address", "type": "JSON", "null": false},
+        {"property": "orderNotes", "column": "order_notes", "type": "VARCHAR(500)", "null": true},
+        {"property": "currency", "column": "currency", "type": "CHAR(3)", "null": false, "default": "USD"},
+        {"property": "subtotalAmount", "column": "subtotal_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false},
+        {"property": "discountAmount", "column": "discount_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false},
+        {"property": "shippingAmount", "column": "shipping_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false},
+        {"property": "taxAmount", "column": "tax_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false},
+        {"property": "totalAmount", "column": "total_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false},
+        {"property": "placedAt", "column": "placed_at", "type": "DATETIME(3)", "null": false},
+        {"property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "null": false},
+        {"property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "null": false}
+      ]
+    },
+    {
+      "entity": "OrderItemEntity",
+      "table": "order_items",
+      "columns": [
+        {"property": "orderId", "column": "order_id", "type": "CHAR(36)", "null": false, "constraint": "pk_order_items(order_id,position); fk_order_items_orders"},
+        {"property": "position", "column": "position", "type": "TINYINT UNSIGNED", "null": false, "constraint": "pk_order_items(order_id,position)"},
+        {"property": "productId", "column": "product_id", "type": "CHAR(36)", "null": false},
+        {"property": "variantId", "column": "variant_id", "type": "CHAR(36)", "null": false},
+        {"property": "name", "column": "name", "type": "VARCHAR(255)", "null": false},
+        {"property": "options", "column": "options", "type": "JSON", "null": false},
+        {"property": "imageUrl", "column": "image_url", "type": "VARCHAR(2048)", "null": true},
+        {"property": "quantity", "column": "quantity", "type": "TINYINT UNSIGNED", "null": false, "constraint": "chk_order_items_quantity 1..99"},
+        {"property": "unitPriceAmount", "column": "unit_price_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false},
+        {"property": "lineTotalAmount", "column": "line_total_amount", "type": "DECIMAL(19,4) UNSIGNED", "null": false}
+      ]
+    }
+  ],
+  "relationships": [
+    {"child": "checkout_quotes.cart_id", "parent": "shopping_carts.id", "cardinality": "many-to-one", "on_delete": "RESTRICT", "cascade": false, "rationale": "A retained quote must keep its concrete cart identity; cart cleanup must not remove a cart while retained quotes reference it."},
+    {"child": "checkout_quote_items.quote_id", "parent": "checkout_quotes.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "cascade": true, "rationale": "Quote items are owned snapshots."},
+    {"child": "orders.quote_id", "parent": "checkout_quotes.id", "cardinality": "one-to-one", "on_delete": "RESTRICT", "cascade": false, "rationale": "A placed order prevents deletion of its quote and enforces idempotency."},
+    {"child": "order_items.order_id", "parent": "orders.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "cascade": true, "rationale": "Order items are owned immutable snapshots."}
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "options": "No persisted fixture table; return the UC-fixed US/California/city hierarchy, payment availability, and pricing constants.",
+    "quote_create_read": "Map checkout_quotes plus ordered checkout_quote_items to the normalized checkout payload. Derive EXPIRED only for unplaced READY quotes at/after expires_at.",
+    "placement": "Within one MySQL transaction, lock quote, cart/items, and affected variants; return an existing order first; otherwise verify expiry/cart/pricing/stock, insert order/order_items snapshots, deduct max_quantity and update availability, delete only the consumed cart items, advance cart revision once, refresh cart expiry, and mark the quote PLACED.",
+    "retention": "retain_until is seven days after quote creation. No destructive cleanup is introduced in this UC; future cleanup must preserve orders and respect quote retention."
+  },
+  "migration_plan": {
+    "name": "<next-timestamp>-create-checkout-and-order-schema.ts",
+    "forward": [
+      "Create checkout_quotes and checkout_quote_items with checks, indexes, and foreign keys.",
+      "Create orders and order_items with unique quote/order-number constraints, checks, indexes, and foreign keys."
+    ],
+    "rollback": "Drop order_items, orders, checkout_quote_items, then checkout_quotes. Rollback is destructive to UC-007 quote/order history and is acceptable only before real retained data exists or with explicit researcher authorization.",
+    "locking_and_backfill": "Additive empty-table migration; no backfill. DDL may briefly acquire metadata locks. Runtime placement uses row locks in a single transaction.",
+    "synchronize": false
+  },
+  "assumptions_requiring_approval": [
+    "Use JSON columns for validated address and option snapshots; application DTOs still enforce exact keys and field constraints.",
+    "Store monetary snapshots as DECIMAL(19,4) currency units and convert exactly to/from integer USD cents at API boundaries.",
+    "Use an opaque unique order number of at most 32 characters; do not promise the illustrative sequential CL-00001234 format.",
+    "Keep a RESTRICT foreign key from retained quotes to shopping carts; cart cleanup must defer deletion while a retained quote exists.",
+    "Compute EXPIRED from READY plus expires_at rather than persisting an EXPIRED state transition.",
+    "Use catalog_product_variants.max_quantity as the current inventory quantity and set availability to OUT_OF_STOCK when it reaches zero."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-11-13T18:12:22+07:00",
+    "source": "Researcher message: Phê duyệt Prompt A–D và schema UC‑007"
+  }
+}
