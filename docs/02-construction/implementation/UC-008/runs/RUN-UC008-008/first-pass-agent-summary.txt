@@ -1,0 +1,51 @@
+Đã hoàn tất first-pass source generation UC-008, chỉ thay đổi `finalsource/`.
+
+Backend:
+
+- Thêm migration fulfillment tracking, backfill order cũ.
+- Thêm fulfillment snapshot/event entities.
+- Thêm strict DTO và `POST /api/v1/orders/track`.
+- Kiểm tra browser ownership qua `clicon_cart` digest.
+- Kiểm tra chronology, stage progression, delivery state và integer cents.
+- Khởi tạo `ORDER_PLACED` cùng transaction đặt hàng.
+
+Frontend:
+
+- Thêm `/track-order` và `/track-order/details`.
+- Thêm typed API cùng runtime response validation.
+- Dùng in-memory Context; reload trực tiếp details sẽ quay về form.
+- Hỗ trợ validation, cancellation, obsolete responses, refresh giữ snapshot và recovery states.
+- Tái dựng form, summary, progress và activity theo frozen Figma frames.
+- Kết nối Track Order trong header/footer.
+
+File sửa:
+
+- [database.module.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/database/database.module.ts)
+- [checkout.controller.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/checkout.controller.ts)
+- [checkout.module.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/checkout.module.ts)
+- [checkout.service.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/checkout.service.ts)
+- [order.entity.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/entities/order.entity.ts)
+- [api/index.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/api/index.ts)
+- [AppShell.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/components/layout/AppShell.tsx)
+- [CliconHeader.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/components/layout/CliconHeader.tsx)
+- [CliconFooter.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/components/layout/CliconFooter.tsx)
+- [AppRouter.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/router/AppRouter.tsx)
+
+File mới:
+
+- [1794672000000-add-order-fulfillment-tracking.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/database/migrations/1794672000000-add-order-fulfillment-tracking.ts)
+- [track-order.dto.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/dto/track-order.dto.ts)
+- [order-fulfillment.entity.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/entities/order-fulfillment.entity.ts)
+- [order-fulfillment-event.entity.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/entities/order-fulfillment-event.entity.ts)
+- [tracking-error.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/tracking-error.ts)
+- [tracking.service.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/be/src/modules/checkout/tracking.service.ts)
+- [tracking.ts](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/api/tracking.ts)
+- [6165c.svg](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/assets/clicon/6165c.svg)
+- [TrackingBreadcrumb.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/components/tracking/TrackingBreadcrumb.tsx)
+- [TrackingContext.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/context/TrackingContext.tsx)
+- [TrackOrderPage.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/pages/TrackOrderPage.tsx)
+- [TrackOrderDetailsPage.tsx](D:/vibeTesting/AI-DLC/VibeTestingCliconRQ3/finalsource/fe/src/pages/TrackOrderDetailsPage.tsx)
+
+First-pass source checksum: `sha256:10188ca79305964f3bf9c53eee2cd68c68e4aa2581244f3f86e7238096ddccdf`.
+
+Theo yêu cầu, không chạy build, lint, Docker, test/test case, audit hoặc repair; không sửa workflow artifact ngoài `finalsource/`.

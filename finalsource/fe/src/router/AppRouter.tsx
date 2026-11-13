@@ -13,6 +13,8 @@ import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { CheckoutSuccessPage } from '../pages/CheckoutSuccessPage';
+import { TrackOrderPage } from '../pages/TrackOrderPage';
+import { TrackOrderDetailsPage } from '../pages/TrackOrderDetailsPage';
 
 const router = createBrowserRouter([
   {
@@ -31,6 +33,8 @@ const router = createBrowserRouter([
       { path: 'cart', element: <CartPage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'checkout/success/:quoteId', element: <CheckoutSuccessPage /> },
+      { path: 'track-order', element: <TrackOrderPage /> },
+      { path: 'track-order/details', element: <TrackOrderDetailsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -11,7 +11,7 @@ export class OrderEntity {
   @PrimaryColumn({ name: 'id', type: 'char', length: 36 })
   id!: string;
 
-  @Column({ name: 'order_number', type: 'varchar', length: 32, unique: true })
+  @Column({ name: 'order_number', type: 'varchar', length: 100, unique: true })
   orderNumber!: string;
 
   @Column({ name: 'quote_id', type: 'char', length: 36, unique: true })

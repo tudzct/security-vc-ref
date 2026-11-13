@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "database-schema-proposal",
+  "status": "Approved",
+  "uc_id": "UC-008",
+  "source_use_case": "docs/01-inception/use-cases/uc-08-track-order.md",
+  "created_at": "2026-11-13T22:06:23.737+07:00",
+  "evidence_and_scope": {
+    "api_operations": [
+      "POST /api/v1/orders/track",
+      "UC-07 POST /api/v1/orders (bổ sung khởi tạo fulfillment trong cùng transaction)"
+    ],
+    "source_fields_and_rules": [
+      "Tra cứu theo orderNumber, billingEmail đã chuẩn hóa và browser context gốc.",
+      "Đơn mới bắt đầu ở ORDER_PLACED với placement event tại placedAt.",
+      "fulfillmentStatus gồm ORDER_PLACED, PACKAGING, ON_THE_ROAD, DELIVERED.",
+      "expectedDeliveryDate có thể null; deliveryTimeZone của fixture là America/Los_Angeles.",
+      "events có UUID id, sequence dương duy nhất trong đơn, stage, occurredAt và message tối đa 500 code point.",
+      "Sự kiện được đọc newest-first; chronology và stage phải nhất quán với snapshot hiện tại."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+      "finalsource/be/src/modules/checkout/entities/order-item.entity.ts",
+      "finalsource/be/src/modules/checkout/entities/checkout-quote.entity.ts",
+      "finalsource/be/src/database/migrations/1794585600000-create-checkout-and-order-schema.ts",
+      "finalsource/be/src/modules/checkout/checkout.service.ts"
+    ],
+    "new_or_changed_structure": [
+      "Mở rộng orders.order_number từ VARCHAR(32) lên VARCHAR(100).",
+      "Thêm bảng order_fulfillments cho snapshot fulfillment một-một với orders.",
+      "Thêm bảng order_fulfillment_events cho activity đã ghi nhận một-nhiều theo order."
+    ],
+    "out_of_scope": [
+      "Không tạo public/admin status-update API.",
+      "Không tích hợp carrier, polling tự động, email, cancellation, return hoặc refund.",
+      "Không thay đổi order/payment status của UC-07.",
+      "Không thêm item-level purchase details vào tracking response."
+    ]
+  },
+  "entity_mapping": [
+    {
+      "typescript_entity_property": "OrderEntity.orderNumber",
+      "table_column": "orders.order_number",
+      "mysql_type": "VARCHAR(100)",
+      "null_default": "NOT NULL; không default",
+      "constraint_index": "uq_orders_order_number giữ nguyên",
+      "source_rationale": "UC-008 nhận display order number dài 1–100 Unicode code point và yêu cầu order writers nằm trong contract này."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEntity.orderId",
+      "table_column": "order_fulfillments.order_id",
+      "mysql_type": "CHAR(36)",
+      "null_default": "NOT NULL; không default",
+      "constraint_index": "pk_order_fulfillments; fk_order_fulfillments_orders",
+      "source_rationale": "Mỗi order có đúng một fulfillment snapshot, dùng order ID hiện hữu làm shared primary key."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEntity.status",
+      "table_column": "order_fulfillments.status",
+      "mysql_type": "VARCHAR(32)",
+      "null_default": "NOT NULL DEFAULT 'ORDER_PLACED'",
+      "constraint_index": "chk_order_fulfillments_status",
+      "source_rationale": "Lưu current fulfillment stage tách khỏi orders.status='PLACED'."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEntity.expectedDeliveryDate",
+      "table_column": "order_fulfillments.expected_delivery_date",
+      "mysql_type": "DATE",
+      "null_default": "NULL; không default",
+      "constraint_index": "none",
+      "source_rationale": "UC định nghĩa đây là delivery-local calendar date hoặc null, không phải midnight UTC."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEntity.deliveryTimeZone",
+      "table_column": "order_fulfillments.delivery_time_zone",
+      "mysql_type": "VARCHAR(64)",
+      "null_default": "NOT NULL DEFAULT 'America/Los_Angeles'",
+      "constraint_index": "none",
+      "source_rationale": "Fixture UC-07/UC-08 dùng California và API yêu cầu timezone rõ ràng."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEntity.deliveredAt",
+      "table_column": "order_fulfillments.delivered_at",
+      "mysql_type": "DATETIME(3)",
+      "null_default": "NULL; không default",
+      "constraint_index": "none",
+      "source_rationale": "Chỉ có giá trị khi DELIVERED và phải bằng thời điểm DELIVERED event đầu tiên."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEntity.createdAt / updatedAt",
+      "table_column": "order_fulfillments.created_at / updated_at",
+      "mysql_type": "DATETIME(3)",
+      "null_default": "NOT NULL; CURRENT_TIMESTAMP(3), updated_at tự cập nhật",
+      "constraint_index": "none",
+      "source_rationale": "Theo timestamp policy của project."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEventEntity.id",
+      "table_column": "order_fulfillment_events.id",
+      "mysql_type": "CHAR(36)",
+      "null_default": "NOT NULL; UUID do ứng dụng tạo",
+      "constraint_index": "pk_order_fulfillment_events",
+      "source_rationale": "API trả event UUID ổn định."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEventEntity.orderId",
+      "table_column": "order_fulfillment_events.order_id",
+      "mysql_type": "CHAR(36)",
+      "null_default": "NOT NULL; không default",
+      "constraint_index": "fk_order_fulfillment_events_orders; idx_order_fulfillment_events_order_occurred_at",
+      "source_rationale": "Sự kiện thuộc một order và cần đọc newest-first theo đơn."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEventEntity.sequence",
+      "table_column": "order_fulfillment_events.sequence",
+      "mysql_type": "INT UNSIGNED",
+      "null_default": "NOT NULL; không default",
+      "constraint_index": "uq_order_fulfillment_events_order_sequence; chk_order_fulfillment_events_sequence",
+      "source_rationale": "Sequence dương và duy nhất trong order; earliest event có sequence 1."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEventEntity.stage",
+      "table_column": "order_fulfillment_events.stage",
+      "mysql_type": "VARCHAR(32)",
+      "null_default": "NOT NULL; không default",
+      "constraint_index": "chk_order_fulfillment_events_stage",
+      "source_rationale": "Stage chỉ thuộc bốn giá trị fulfillment đã duyệt."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEventEntity.occurredAt",
+      "table_column": "order_fulfillment_events.occurred_at",
+      "mysql_type": "DATETIME(3)",
+      "null_default": "NOT NULL; không default",
+      "constraint_index": "idx_order_fulfillment_events_order_occurred_at (order_id, occurred_at)",
+      "source_rationale": "API yêu cầu ISO-8601 UTC; database lưu instant với millisecond precision."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEventEntity.message",
+      "table_column": "order_fulfillment_events.message",
+      "mysql_type": "VARCHAR(500)",
+      "null_default": "NOT NULL; không default",
+      "constraint_index": "none",
+      "source_rationale": "UC giới hạn message không rỗng, tối đa 500 Unicode code point; service tiếp tục kiểm tra code-point length."
+    },
+    {
+      "typescript_entity_property": "OrderFulfillmentEventEntity.createdAt / updatedAt",
+      "table_column": "order_fulfillment_events.created_at / updated_at",
+      "mysql_type": "DATETIME(3)",
+      "null_default": "NOT NULL; CURRENT_TIMESTAMP(3), updated_at tự cập nhật",
+      "constraint_index": "none",
+      "source_rationale": "Theo timestamp policy của project."
+    }
+  ],
+  "relationships": [
+    {
+      "child": "order_fulfillments.order_id",
+      "parent": "orders.id",
+      "cardinality": "one-to-one; mandatory after migration/backfill",
+      "on_delete_cascade": "ON DELETE CASCADE; TypeORM cascade insert/update không bật ngầm",
+      "rationale": "Snapshot không có vòng đời độc lập với order."
+    },
+    {
+      "child": "order_fulfillment_events.order_id",
+      "parent": "orders.id",
+      "cardinality": "many-to-one; mỗi order có ít nhất placement event",
+      "on_delete_cascade": "ON DELETE CASCADE; TypeORM cascade insert/update không bật ngầm",
+      "rationale": "Activity là dữ liệu con của order và được ghi rõ trong transaction."
+    },
+    {
+      "child": "orders.quote_id",
+      "parent": "checkout_quotes.id",
+      "cardinality": "existing one-to-one",
+      "on_delete_cascade": "ON DELETE RESTRICT giữ nguyên",
+      "rationale": "Tra cứu browser ownership tái sử dụng checkout_quotes.owner_token_digest; không nhân bản token digest sang order."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "api_fields": [
+      "orders: orderNumber, placedAt, currency, totalAmount",
+      "order_items: quantity để tính itemCount",
+      "order_fulfillments: status, expectedDeliveryDate, deliveryTimeZone, deliveredAt",
+      "order_fulfillment_events: id, sequence, stage, occurredAt, message"
+    ],
+    "retention_and_deletion": "Giữ order, fulfillment và event theo lifecycle order. Browser ownership dựa vào quote được giữ ít nhất 7 ngày như UC-07; xóa order (nếu có quy trình tương lai) cascade fulfillment/events nhưng vẫn RESTRICT quote hiện tại.",
+    "import_export": "Không có import/export. Seed experiment có thể cung cấp snapshot/events nhất quán; không sao chép lịch sử mẫu Figma."
+  },
+  "migration_plan": {
+    "migration_name": "1794672000000-add-order-fulfillment-tracking.ts",
+    "forward_operations": [
+      "ALTER orders.order_number thành VARCHAR(100) NOT NULL, giữ unique constraint.",
+      "CREATE order_fulfillments với shared PK/FK order_id, status check, local-date estimate, timezone và delivered_at.",
+      "CREATE order_fulfillment_events với UUID PK, order FK, unique(order_id, sequence), positive sequence check, stage check và index đọc activity.",
+      "Backfill mọi order hiện có chưa có fulfillment: ORDER_PLACED, estimate/deliveredAt null, America/Los_Angeles; tạo đúng một sequence=1 placement event tại orders.placed_at.",
+      "UC-07 placeOrder tạo fulfillment snapshot và placement event trong cùng transaction cho mọi order mới."
+    ],
+    "rollback_operations_and_risk": "DROP order_fulfillment_events, DROP order_fulfillments, rồi thu order_number về VARCHAR(32). Thu hẹp có rủi ro mất/truncate dữ liệu nếu đã có order number dài hơn 32; down migration phải kiểm tra và dừng thay vì truncate.",
+    "lock_backfill_deployment": "ALTER orders có thể khóa bảng tùy MySQL; backfill chạy theo set-based INSERT...SELECT và phải idempotent theo PK/unique. Triển khai migration trước application code. Không destructive migration ở forward path.",
+    "synchronize_false": true
+  },
+  "assumptions_and_decisions_requiring_approval": [
+    {
+      "id": "DB-UC008-01",
+      "decision": "Mở rộng orders.order_number từ 32 lên 100 ký tự để phù hợp public contract 1–100 code point.",
+      "recommended": true
+    },
+    {
+      "id": "DB-UC008-02",
+      "decision": "Dùng hai bảng order_fulfillments và order_fulfillment_events thay vì nhét snapshot/event vào JSON hoặc orders.",
+      "recommended": true
+    },
+    {
+      "id": "DB-UC008-03",
+      "decision": "Dùng VARCHAR(32)+CHECK cho stage thay vì MySQL ENUM để migration/review rõ ràng và tương thích convention hiện tại.",
+      "recommended": true
+    },
+    {
+      "id": "DB-UC008-04",
+      "decision": "delivery_time_zone là VARCHAR(64) NOT NULL mặc định America/Los_Angeles; expected_delivery_date là DATE nullable.",
+      "recommended": true
+    },
+    {
+      "id": "DB-UC008-05",
+      "decision": "Tái sử dụng checkout_quotes.owner_token_digest và quan hệ quote hiện hữu cho originating-browser access; không lưu thêm browser token/digest trong orders.",
+      "recommended": true
+    },
+    {
+      "id": "DB-UC008-06",
+      "decision": "Backfill order hiện hữu bằng đúng placement snapshot/event từ persisted orders.placed_at, không phát minh các stage sau.",
+      "recommended": true
+    },
+    {
+      "id": "DB-UC008-07",
+      "decision": "ON DELETE CASCADE từ orders sang fulfillment snapshot/events; quan hệ orders→checkout_quotes tiếp tục RESTRICT.",
+      "recommended": true
+    },
+    {
+      "id": "DB-UC008-08",
+      "decision": "Chronology, stage progression, deliveredAt consistency và message code-point length được kiểm tra trong service transaction/read validation vì CHECK constraint không thể diễn đạt đầy đủ quan hệ nhiều hàng.",
+      "recommended": true
+    }
+  ],
+  "approval": {
+    "approved_at": "2026-11-13T22:10:29.144+07:00",
+    "approved_by": "TungLamLuu",
+    "approval_source": "researcher chat confirmation: Phê duyệt coding prompt và toàn bộ schema UC-008"
+  },
+  "approval_question": "Nhà nghiên cứu có phê duyệt toàn bộ đề xuất schema DB-UC008-01 đến DB-UC008-08 để chuyển cùng artifact này sang Approved trước khi sửa entity/migration không?"
+}

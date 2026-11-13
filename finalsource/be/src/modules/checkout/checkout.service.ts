@@ -11,6 +11,8 @@ import { CheckoutQuoteEntity, type CheckoutAddressSnapshot } from './entities/ch
 import { CheckoutQuoteItemEntity } from './entities/checkout-quote-item.entity';
 import { OrderEntity } from './entities/order.entity';
 import { OrderItemEntity } from './entities/order-item.entity';
+import { OrderFulfillmentEntity } from './entities/order-fulfillment.entity';
+import { OrderFulfillmentEventEntity } from './entities/order-fulfillment-event.entity';
 
 const cartLifetimeMs = 7 * 24 * 60 * 60 * 1000;
 const quoteLifetimeMs = 15 * 60 * 1000;
@@ -258,6 +260,21 @@ export class CheckoutService {
           unitPriceAmount: item.unitPriceAmount,
           lineTotalAmount: item.lineTotalAmount,
         })));
+        await manager.save(manager.create(OrderFulfillmentEntity, {
+          orderId: order.id,
+          status: 'ORDER_PLACED',
+          expectedDeliveryDate: null,
+          deliveryTimeZone: 'America/Los_Angeles',
+          deliveredAt: null,
+        }));
+        await manager.save(manager.create(OrderFulfillmentEventEntity, {
+          id: randomUUID(),
+          orderId: order.id,
+          sequence: 1,
+          stage: 'ORDER_PLACED',
+          occurredAt: placedAt,
+          message: 'Your order has been placed.',
+        }));
 
         for (const variant of variants) {
           const quoted = quoteItems.find((item) => item.variantId === variant.id);

@@ -9,6 +9,9 @@ import { CheckoutQuoteEntity } from './entities/checkout-quote.entity';
 import { CheckoutQuoteItemEntity } from './entities/checkout-quote-item.entity';
 import { OrderEntity } from './entities/order.entity';
 import { OrderItemEntity } from './entities/order-item.entity';
+import { OrderFulfillmentEntity } from './entities/order-fulfillment.entity';
+import { OrderFulfillmentEventEntity } from './entities/order-fulfillment-event.entity';
+import { TrackingService } from './tracking.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([
@@ -19,8 +22,10 @@ import { OrderItemEntity } from './entities/order-item.entity';
     CheckoutQuoteItemEntity,
     OrderEntity,
     OrderItemEntity,
+    OrderFulfillmentEntity,
+    OrderFulfillmentEventEntity,
   ])],
   controllers: [CheckoutController],
-  providers: [CheckoutService],
+  providers: [CheckoutService, TrackingService],
 })
 export class CheckoutModule {}

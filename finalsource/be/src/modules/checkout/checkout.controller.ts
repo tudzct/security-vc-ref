@@ -3,13 +3,18 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CheckoutService } from './checkout.service';
 import { CheckoutQuoteIdDto, CreateCheckoutQuoteDto, EmptyCheckoutQueryDto, PlaceOrderDto } from './dto/checkout.dto';
+import { TrackOrderDto } from './dto/track-order.dto';
+import { TrackingService } from './tracking.service';
 
 const cookieName = 'clicon_cart';
 
 @ApiTags('Checkout')
 @Controller('v1')
 export class CheckoutController {
-  constructor(private readonly checkoutService: CheckoutService) {}
+  constructor(
+    private readonly checkoutService: CheckoutService,
+    private readonly trackingService: TrackingService,
+  ) {}
 
   @Get('checkout/options')
   @HttpCode(HttpStatus.OK)
@@ -51,6 +56,20 @@ export class CheckoutController {
     const result = await this.checkoutService.placeOrder(readCookie(cookie), body.quoteId);
     response.status(result.created ? HttpStatus.CREATED : HttpStatus.OK);
     return { message: result.message, data: result.data };
+  }
+
+  @Post('orders/track')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Read tracking for an order placed by the current browser' })
+  @ApiResponse({ status: 200, description: 'Order tracking retrieved' })
+  @ApiResponse({ status: 404, description: 'No accessible matching order' })
+  @ApiResponse({ status: 503, description: 'Tracking data is unavailable or inconsistent' })
+  trackOrder(
+    @Headers('cookie') cookie: string | undefined,
+    @Body() body: TrackOrderDto,
+    @Query() _query: EmptyCheckoutQueryDto,
+  ) {
+    return this.trackingService.track(readCookie(cookie), body);
   }
 }
 

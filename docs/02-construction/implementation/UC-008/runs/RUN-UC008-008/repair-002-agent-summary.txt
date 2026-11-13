@@ -1,0 +1,8 @@
+Đã thực hiện repair-002, chỉ sửa:
+
+- `finalsource/fe/src/api/tracking.ts`
+  - Thêm `typeof value.expectedDeliveryDate === 'string'` trước khi gọi `isLocalDate`.
+  - `null` vẫn được chấp nhận; `undefined`, object và các kiểu khác bị từ chối.
+  - Narrowing này loại bỏ lỗi TypeScript `TS2345`.
+
+Không chạy build, lint, Docker, audit hoặc test theo ràng buộc của sub-prompt.
