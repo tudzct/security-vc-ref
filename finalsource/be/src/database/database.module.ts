@@ -9,6 +9,7 @@ import { CorrectCatalogProductImageAssociations1794326500000 } from './migration
 import { ExtendCatalogProductDetails1794412800000 } from './migrations/1794412800000-extend-catalog-product-details';
 import { CorrectMacBookDetailSeed1794412801000 } from './migrations/1794412801000-correct-macbook-detail-seed';
 import { CorrectMacBookDetailContent1794412802000 } from './migrations/1794412802000-correct-macbook-detail-content';
+import { CreateShoppingCartSchema1794499200000 } from './migrations/1794499200000-create-shopping-cart-schema';
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { CorrectMacBookDetailContent1794412802000 } from './migrations/179441280
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
         synchronize: false,
-        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000, ExtendCatalogProductDetails1794412800000, CorrectMacBookDetailSeed1794412801000, CorrectMacBookDetailContent1794412802000],
+        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000, ExtendCatalogProductDetails1794412800000, CorrectMacBookDetailSeed1794412801000, CorrectMacBookDetailContent1794412802000, CreateShoppingCartSchema1794499200000],
         migrationsRun: true,
         logging: false,
       }),

@@ -1,5 +1,6 @@
 import { AppRouter } from './router/AppRouter';
+import { CartProvider } from './context/CartContext';
 
 export function App() {
-  return <AppRouter />;
+  return <CartProvider><AppRouter /></CartProvider>;
 }

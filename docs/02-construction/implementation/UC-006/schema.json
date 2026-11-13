@@ -1,0 +1,131 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-006",
+  "generated_at": "2026-11-12T21:34:00.986+07:00",
+  "approval": {
+    "approved_at": "2026-11-12T21:37:35.4797010+07:00",
+    "approved_by": "TungLamLuu",
+    "approval_source": "researcher confirmation in Codex chat"
+  },
+  "evidence_and_scope": {
+    "use_case": "docs/01-inception/use-cases/uc-06-manage-shopping-cart.md",
+    "api_operations": [
+      "GET /api/v1/cart",
+      "POST /api/v1/cart/items",
+      "PUT /api/v1/cart"
+    ],
+    "source_rules": [
+      "A cart belongs to one browser context independently of account login and remains available for seven days after each successful mutation; reads do not extend expiry.",
+      "Each variant appears at most once, item order is first-added order, and a cart contains at most 50 distinct variants.",
+      "POST adds to an existing variant quantity or appends a new line; PUT atomically replaces the complete desired set and cannot introduce a new variant.",
+      "Revision starts at zero and advances exactly once for every successful POST or PUT, including an unchanged PUT; failed requests and reads do not advance it.",
+      "Saved lines retain last-known product, option, and image identity when catalog records become unavailable, while prices and availability always come from the current catalog.",
+      "Cart persistence does not reserve inventory, synchronize with an account, apply coupons, quote shipping or tax, or create an order."
+    ],
+    "existing_target_artifacts_inspected": [
+      "docs/02-construction/implementation/UC-004/schema.json",
+      "docs/02-construction/implementation/UC-005/schema.json",
+      "finalsource/be/src/modules/catalog/entities/catalog-product.entity.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-product-variant.entity.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-variant-image.entity.ts",
+      "finalsource/be/src/modules/catalog/catalog.service.ts",
+      "finalsource/be/src/modules/auth/entities/browser-session.entity.ts",
+      "finalsource/be/src/database/database.module.ts",
+      "finalsource/be/src/database/migrations/1794412800000-extend-catalog-product-details.ts",
+      "finalsource/be/src/database/migrations/1794412801000-correct-macbook-detail-seed.ts",
+      "finalsource/be/src/database/migrations/1794412802000-correct-macbook-detail-content.ts"
+    ],
+    "approved_schema_reused": [
+      "docs/02-construction/implementation/UC-004/schema.json",
+      "docs/02-construction/implementation/UC-005/schema.json"
+    ],
+    "new_tables": [
+      "shopping_carts",
+      "shopping_cart_items"
+    ],
+    "out_of_scope": [
+      "Account-owned or account-synchronized carts and guest-to-account merge",
+      "Inventory reservation or decrement",
+      "Coupon, shipping, tax, checkout, payment, and order persistence",
+      "Client-supplied prices, totals, or availability",
+      "Catalog administration or destructive changes to UC-004/UC-005 tables"
+    ]
+  },
+  "entities": [
+    {
+      "entity": "ShoppingCartEntity",
+      "table": "shopping_carts",
+      "columns": [
+        { "property": "id", "column": "id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_shopping_carts", "rationale": "Internal UUID identity used by owned cart lines." },
+        { "property": "tokenDigest", "column": "token_digest", "type": "BINARY(32)", "nullable": false, "default": null, "constraint_or_index": "uq_shopping_carts_token_digest", "rationale": "Lookup identity for an opaque browser cart token without coupling the cart to an account session." },
+        { "property": "revision", "column": "revision", "type": "INT UNSIGNED", "nullable": false, "default": 0, "constraint_or_index": "chk_shopping_carts_revision", "rationale": "Optimistic concurrency value returned by the API and advanced by successful mutations." },
+        { "property": "expiresAt", "column": "expires_at", "type": "DATETIME(3)", "nullable": false, "default": null, "constraint_or_index": "idx_shopping_carts_expires_at", "rationale": "Seven-day browser-cart lifetime measured from the last successful mutation." },
+        { "property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp; not used as the cart-expiry authority." }
+      ]
+    },
+    {
+      "entity": "ShoppingCartItemEntity",
+      "table": "shopping_cart_items",
+      "columns": [
+        { "property": "cartId", "column": "cart_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_shopping_cart_items(cart_id, variant_id); fk_shopping_cart_items_carts", "rationale": "Owning browser cart." },
+        { "property": "variantId", "column": "variant_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_shopping_cart_items(cart_id, variant_id)", "rationale": "Public variant identity and merge key. It deliberately has no catalog foreign key so a saved unavailable line remains removable." },
+        { "property": "position", "column": "position", "type": "TINYINT UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "uq_shopping_cart_items_cart_position", "rationale": "Stable first-added order within the 50-line cart limit." },
+        { "property": "quantity", "column": "quantity", "type": "TINYINT UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "chk_shopping_cart_items_quantity", "rationale": "Saved quantity constrained to 1 through 99." },
+        { "property": "lastKnownProductId", "column": "last_known_product_id", "type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Retained product identity for an unavailable saved line; no catalog foreign key by design." },
+        { "property": "lastKnownSlug", "column": "last_known_slug", "type": "VARCHAR(191)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Last-known product-detail route identity." },
+        { "property": "lastKnownName", "column": "last_known_name", "type": "VARCHAR(255)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Last-known display name." },
+        { "property": "lastKnownColor", "column": "last_known_color", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Last-known nullable selected color." },
+        { "property": "lastKnownSize", "column": "last_known_size", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Last-known nullable selected size." },
+        { "property": "lastKnownMemory", "column": "last_known_memory", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Last-known nullable selected memory." },
+        { "property": "lastKnownStorage", "column": "last_known_storage", "type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Last-known nullable selected storage." },
+        { "property": "lastKnownImageUrl", "column": "last_known_image_url", "type": "VARCHAR(2048)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Last-known effective UC-005 image or null when none is usable." },
+        { "property": "createdAt", "column": "created_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Line creation timestamp; position remains the ordering authority." },
+        { "property": "updatedAt", "column": "updated_at", "type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "System timestamp." }
+      ]
+    }
+  ],
+  "relationships": [
+    { "child": "shopping_cart_items.cart_id", "parent": "shopping_carts.id", "cardinality": "many-to-one, required", "foreign_key": "fk_shopping_cart_items_carts", "on_delete": "CASCADE", "orm_cascade": false, "rationale": "Deleting or expiring a cart removes only its owned lines." },
+    { "child": "shopping_cart_items.variant_id", "parent": "catalog_product_variants.id", "cardinality": "logical reference only", "foreign_key": null, "on_delete": "NO DATABASE RELATION", "orm_cascade": false, "rationale": "UC-006 requires saved lines to survive catalog removal and remain visible/removable as UNAVAILABLE." }
+  ],
+  "api_mapping": {
+    "browser_context": "Resolve an opaque cart token from the browser cookie, hash it for token_digest lookup, and never accept accountId or cartId from the request. A missing, invalid, or expired context reads as a new empty revision-0 cart; the first successful mutation creates a persisted cart and returns the browser token cookie.",
+    "read_cart": "Load non-expired cart and lines by position, resolve current published product/variant data and effective UC-005 images, derive AVAILABLE, OUT_OF_STOCK, QUANTITY_EXCEEDED, or UNAVAILABLE, and compute integer-cent totals from current catalog prices. Reads do not update revision or expires_at.",
+    "post_item": "Lock the current cart row in a transaction, compare expectedRevision first, validate current catalog state, merge or append by variant_id, enforce 50 distinct lines and resulting maxQuantity, update last-known identity, advance revision once, and set expires_at to mutation time plus seven days.",
+    "put_cart": "Lock the current cart row in a transaction, compare expectedRevision before interpreting lines, reject duplicates/new variant IDs, validate every retained line, atomically replace quantities/removals, compact surviving positions without reordering them, advance revision once even if unchanged, and extend expiry seven days.",
+    "retention_or_deletion": "Expired carts and their lines may be deleted lazily during cart access or by later maintenance; either path must make subsequent reads behave as a new empty revision-0 cart. Reads alone never extend retention.",
+    "import_export": "No import, export, account merge, or cart transfer behavior is introduced."
+  },
+  "indexes": [
+    "uq_shopping_carts_token_digest (token_digest)",
+    "idx_shopping_carts_expires_at (expires_at)",
+    "pk_shopping_cart_items (cart_id, variant_id)",
+    "uq_shopping_cart_items_cart_position (cart_id, position)"
+  ],
+  "migration_plan": {
+    "migration_name": "1794499200000-create-shopping-cart-schema.ts",
+    "forward_operations": [
+      "Create shopping_carts with opaque-token digest uniqueness, revision and expiry checks, and expiry index.",
+      "Create shopping_cart_items with composite cart/variant identity, stable per-cart position, quantity checks, last-known display fields, and CASCADE ownership cleanup.",
+      "Register the two entities and migration without changing the approved UC-004/UC-005 catalog schema or synchronize=false."
+    ],
+    "rollback_operations": [
+      "Drop shopping_cart_items, then shopping_carts."
+    ],
+    "data_loss_risk": "Rollback permanently removes all browser carts and saved cart lines. It does not remove catalog, customer, session, order, or payment data.",
+    "locking_and_deployment": "Both tables are new and require no backfill or existing-table alteration. MySQL DDL transactional limits still apply; deploy before enabling the cart routes.",
+    "synchronize_remains_false": true
+  },
+  "assumptions_requiring_approval": [
+    { "id": "SCHEMA-UC006-01", "decision": "Use a dedicated opaque browser cart cookie named clicon_cart and store only its SHA-256 digest in BINARY(32); keep this identity independent of browser_sessions and customer login.", "alternative": "Reusing the account browser-session token would violate the UC rule that sign-in, sign-out, and account-session expiry do not transfer or clear the cart." },
+    { "id": "SCHEMA-UC006-02", "decision": "Create no database foreign key from shopping_cart_items.variant_id or last_known_product_id to catalog tables, so deleted/unpublished catalog records remain visible and removable as unavailable cart lines.", "alternative": "A catalog foreign key with RESTRICT would block catalog deletion, while CASCADE would silently remove a cart line, both conflicting with UC-006." },
+    { "id": "SCHEMA-UC006-03", "decision": "Persist last-known identity in bounded scalar columns matching approved UC-004/UC-005 lengths; do not persist prices, availability, maxQuantity, or totals.", "alternative": "Persisting a JSON snapshot is more flexible but weakens column-level shape constraints; persisting prices would risk treating stale values as current." },
+    { "id": "SCHEMA-UC006-04", "decision": "Use INT UNSIGNED for revision, TINYINT UNSIGNED for 1-99 quantity and 0-49 position, and a unique (cart_id, position) constraint.", "alternative": "Wider types add no valid UC state; omission of the position constraint permits ambiguous first-added order." },
+    { "id": "SCHEMA-UC006-05", "decision": "Use row locking and one transaction per POST/PUT so expectedRevision comparison and the complete line mutation are atomic; an accepted unchanged PUT still increments revision.", "alternative": "Application-only compare/write without locking can lose concurrent updates and violate CART_CHANGED behavior." },
+    { "id": "SCHEMA-UC006-06", "decision": "Treat an expired cart as inaccessible revision-0 state and allow lazy deletion; a stale nonzero expectedRevision then fails with CART_CHANGED rather than reviving the old cart.", "alternative": "Retaining and reviving the expired row would violate the seven-day expiry contract." }
+  ],
+  "approval_question": "Researcher: approve this exact UC-006 schema Draft together with the UC-006 A-D coding-prompt Draft before run activation and any source/entity/migration mutation?"
+}
