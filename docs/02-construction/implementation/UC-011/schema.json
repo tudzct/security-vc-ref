@@ -1,0 +1,99 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-011",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-11-manage-account-profile.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-011-coding-prompt.md",
+  "created_at": "2026-11-14T18:21:34.037+07:00",
+  "contract": {
+    "scope": "GET và PUT /api/v1/account/profile. Mở rộng customers và CustomerEntity hiện có từ migration 1794075000000-create-registration-verification-schema.ts.",
+    "existing_columns": {
+      "id": "CHAR(36), khóa chính và định danh hồ sơ",
+      "full_name": "VARCHAR(100) NOT NULL, tiếp tục là nguồn tên chuẩn cho hồ sơ và phiên",
+      "normalized_email": "VARCHAR(254) NOT NULL, email chính chỉ đọc",
+      "updated_at": "DATETIME(3), cập nhật khi ghi thành công"
+    },
+    "new_columns": [
+      {
+        "property": "profileRevision",
+        "column": "profile_revision",
+        "type": "INT UNSIGNED",
+        "nullable": false,
+        "default": 0
+      },
+      {
+        "property": "displayName",
+        "column": "display_name",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "property": "username",
+        "column": "username",
+        "type": "VARCHAR(30)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "property": "secondaryEmail",
+        "column": "secondary_email",
+        "type": "VARCHAR(254)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "property": "phone",
+        "column": "phone",
+        "type": "VARCHAR(16)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "property": "profileCountryCode",
+        "column": "profile_country_code",
+        "type": "CHAR(2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "property": "profileRegionCode",
+        "column": "profile_region_code",
+        "type": "CHAR(2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "property": "profilePostalCode",
+        "column": "profile_postal_code",
+        "type": "CHAR(5)",
+        "nullable": true,
+        "default": null
+      }
+    ],
+    "constraints": [
+      "chk_customers_profile_location: ba cột vị trí đều NULL hoặc đều có giá trị. Kiểm tra fixture US/CA và năm chữ số trong API.",
+      "Không thêm UNIQUE cho username, secondary_email hoặc phone. Dùng khóa chính hiện có cho tra cứu và ghi."
+    ],
+    "relationships": "Hồ sơ nằm trên chính hàng customers tương ứng. Không thêm bảng, khóa ngoại, cascade hoặc quan hệ với địa chỉ giao hàng.",
+    "write_contract": "Khóa hàng tài khoản bằng giao dịch hoặc dùng cập nhật có điều kiện tương đương. Kiểm tra trạng thái tài khoản và revision, cập nhật tên và toàn bộ trường hồ sơ rồi tăng revision trong cùng giao dịch. Chụp phản hồi của lần ghi trước khi thả khóa. Revision sai trả 409 và không ghi.",
+    "response_mapping": "Revision và các trường hồ sơ lấy từ customers. Vị trí được trả dưới dạng null hoặc một đối tượng đầy đủ. locationOptions lấy từ fixture UC. Baseline chưa có cột avatar, nên avatarUrl trả null.",
+    "migration": {
+      "forward": "Thêm cột và CHECK bằng migration mới sau migration cuối của baseline. Giá trị mặc định cung cấp revision 0 và hồ sơ tùy chọn NULL cho tài khoản cũ, không cần cập nhật từng hàng.",
+      "rollback": "Gỡ CHECK và các cột mới. Thao tác làm mất dữ liệu hồ sơ bổ sung và revision. Tên chuẩn đã lưu được giữ trên customers.full_name.",
+      "deployment": "Xác minh hành vi ALTER TABLE trên MySQL của Compose trước khi áp dụng. Cân nhắc thời gian giữ metadata lock và sao lưu dữ liệu hồ sơ trước rollback.",
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    "INT UNSIGNED tương thích với số JavaScript và baseline revision hiện tại. Nếu đạt giới hạn 4.294.967.295, ghi tiếp sẽ thất bại nguyên tử qua lỗi nội bộ an toàn.",
+    "Giữ charset và collation hiện có của customers. So khớp định dạng ASCII của username, phone và postalCode trong API.",
+    "Lưu ba cột vị trí để biểu diễn đầy đủ giá trị hồ sơ. Khi khách hàng bị xóa theo quy trình hiện có, giá trị hồ sơ thuộc cùng hàng.",
+    "Avatar chưa có nguồn lưu trong baseline nên sử dụng placeholder theo UC."
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-11-14T18:28:23+07:00",
+    "source": "Xác nhận duyệt prompt A–D và schema trong chat"
+  }
+}

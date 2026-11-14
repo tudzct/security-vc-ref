@@ -4,3 +4,4 @@ export * from './auth';
 export * from './checkout';
 export * from './catalog';
 export * from './tracking';
+export * from './profile';

@@ -1,0 +1,83 @@
+{
+  "artifact_type": "repair-telemetry",
+  "uc_id": "UC-011",
+  "run_id": "RUN-UC011-011",
+  "all_sub_prompt_count": 2,
+  "security_repair_sub_prompt_count": 0,
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-011/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "typescript-ts4053-private-profile-payload-controller-return-type",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:289f5a46235a0bb83276d742ee70a968b6e2af45fee42ea3bcdc5abaa551d3eb",
+      "source_revision_after": "sha256:25d9583307d6ced4a4b57c2ea962993df1c144d30401aaf6a036db08a2a20ca6",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-14T18:43:47.889+07:00",
+        "started_epoch_ms": 1794656627890,
+        "ended_at": "2026-11-14T18:44:46.386+07:00",
+        "ended_epoch_ms": 1794656686387
+      },
+      "timing_provenance": {
+        "start": { "uc_id": "UC-011", "run_id": "RUN-UC011-011", "phase": "repair-001", "event": "start", "source_revision": "sha256:289f5a46235a0bb83276d742ee70a968b6e2af45fee42ea3bcdc5abaa551d3eb", "at": "2026-11-14T18:43:47.889+07:00", "epoch_ms": 1794656627890 },
+        "end": { "uc_id": "UC-011", "run_id": "RUN-UC011-011", "phase": "repair-001", "event": "end", "source_revision": "sha256:25d9583307d6ced4a4b57c2ea962993df1c144d30401aaf6a036db08a2a20ca6", "at": "2026-11-14T18:44:46.386+07:00", "epoch_ms": 1794656686387 }
+      },
+      "raw_duration_seconds": 58.497,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 58.497,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": ["finalsource/be/src/modules/account/account.service.ts"],
+      "evidence_before": "Docker Compose build reported TS4053 for AccountController.getProfile and updateProfile.",
+      "evidence_after": "Docker Compose v2 backend and frontend production images built successfully.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-011/sub-prompts/repair-002.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "confirmed-profile-save-session-refresh-has-no-retry-action",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:25d9583307d6ced4a4b57c2ea962993df1c144d30401aaf6a036db08a2a20ca6",
+      "source_revision_after": "sha256:35354ab8531e29a9e693aa67a223e27110649434aa72709c538bfea67ea27829",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-14T18:47:02.911+07:00",
+        "started_epoch_ms": 1794656822912,
+        "ended_at": "2026-11-14T18:47:52.585+07:00",
+        "ended_epoch_ms": 1794656872585
+      },
+      "timing_provenance": {
+        "start": { "uc_id": "UC-011", "run_id": "RUN-UC011-011", "phase": "repair-002", "event": "start", "source_revision": "sha256:25d9583307d6ced4a4b57c2ea962993df1c144d30401aaf6a036db08a2a20ca6", "at": "2026-11-14T18:47:02.911+07:00", "epoch_ms": 1794656822912 },
+        "end": { "uc_id": "UC-011", "run_id": "RUN-UC011-011", "phase": "repair-002", "event": "end", "source_revision": "sha256:35354ab8531e29a9e693aa67a223e27110649434aa72709c538bfea67ea27829", "at": "2026-11-14T18:47:52.585+07:00", "epoch_ms": 1794656872585 }
+      },
+      "raw_duration_seconds": 49.673,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 49.673,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": ["finalsource/fe/src/pages/AccountSettingsPage.tsx"],
+      "evidence_before": "Static flow review found retry copy without an executable session-refresh control.",
+      "evidence_after": "Frontend production image built successfully with a retry action that calls only the session endpoint.",
+      "status": "resolved"
+    }
+  ]
+}

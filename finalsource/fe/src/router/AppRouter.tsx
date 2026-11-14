@@ -17,6 +17,7 @@ import { TrackOrderPage } from '../pages/TrackOrderPage';
 import { TrackOrderDetailsPage } from '../pages/TrackOrderDetailsPage';
 import { WishlistPage } from '../pages/WishlistPage';
 import { ComparePage } from '../pages/ComparePage';
+import { AccountSettingsPage } from '../pages/AccountSettingsPage';
 
 const router = createBrowserRouter([
   {
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'account/dashboard', element: <AccountDashboardPage /> },
+      { path: 'account/settings', element: <AccountSettingsPage /> },
       { path: 'shop', element: <ShopPage /> },
       { path: 'products/:slug', element: <ProductDetailPage /> },
       { path: 'cart', element: <CartPage /> },
