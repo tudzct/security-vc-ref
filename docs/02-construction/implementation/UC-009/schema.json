@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "database-schema-proposal",
+  "status": "Approved",
+  "uc_id": "UC-009",
+  "created_at": "2026-11-14T11:44:35.723+07:00",
+  "source_use_case": "docs/01-inception/use-cases/uc-09-manage-wishlist.md",
+  "coding_prompt": "docs/02-construction/coding-prompts/UC-009-coding-prompt.md",
+  "evidence_and_scope": {
+    "api_operations": [
+      "GET /api/v1/wishlist",
+      "PUT /api/v1/wishlist/items/:variantId",
+      "DELETE /api/v1/wishlist/items/:variantId"
+    ],
+    "inspected_target": [
+      "finalsource/be/src/modules/cart/entities/shopping-cart.entity.ts",
+      "finalsource/be/src/modules/cart/cart.controller.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-product.entity.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-product-variant.entity.ts",
+      "finalsource/be/src/database/migrations/1794412800000-extend-catalog-product-details.ts",
+      "finalsource/be/src/database/migrations/1794499200000-create-shopping-cart-schema.ts"
+    ],
+    "scope": "Lưu membership theo browser, giữ thứ tự lần lưu đầu, tối đa 50 variant và giữ thông tin hiển thị cuối cùng. Giá và tình trạng kho đọc từ catalog. Giỏ hàng tiếp tục dùng UC-06."
+  },
+  "entity_mapping": [
+    {
+      "entity": "WishlistEntity",
+      "table": "wishlists",
+      "engine": "InnoDB",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "mysql_type": "CHAR(36)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "PRIMARY KEY",
+          "rationale": "UUID sinh bởi ứng dụng, cùng kiểu như shopping_carts."
+        },
+        {
+          "property": "tokenDigest",
+          "column": "token_digest",
+          "mysql_type": "BINARY(32)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "uq_wishlists_token_digest",
+          "rationale": "SHA-256 của định danh wishlist trong cookie riêng của trình duyệt."
+        },
+        {
+          "property": "expiresAt",
+          "column": "expires_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "idx_wishlists_expires_at",
+          "rationale": "UTC, bảy ngày kể từ mutation thành công gần nhất."
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "constraint": "UTC",
+          "rationale": "Thời điểm tạo"
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "constraint": "UTC, ON UPDATE CURRENT_TIMESTAMP(3)",
+          "rationale": "Thời điểm ghi gần nhất"
+        }
+      ]
+    },
+    {
+      "entity": "WishlistItemEntity",
+      "table": "wishlist_items",
+      "engine": "InnoDB",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "mysql_type": "BIGINT UNSIGNED",
+          "nullable": false,
+          "default": "AUTO_INCREMENT",
+          "constraint": "PRIMARY KEY, AUTO_INCREMENT",
+          "rationale": "Dùng chuỗi trong TypeScript để giữ độ chính xác. Giá trị tăng dần quyết định thứ tự dưới khóa theo wishlist."
+        },
+        {
+          "property": "wishlistId",
+          "column": "wishlist_id",
+          "mysql_type": "CHAR(36)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "fk_wishlist_items_wishlists, uq_wishlist_items_wishlist_variant, idx_wishlist_items_wishlist_order",
+          "rationale": "Danh sách sở hữu mục đã lưu."
+        },
+        {
+          "property": "variantId",
+          "column": "variant_id",
+          "mysql_type": "CHAR(36)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "uq_wishlist_items_wishlist_variant",
+          "rationale": "UUID catalog dùng để đối chiếu và xóa mục đã lưu."
+        },
+        {
+          "property": "productId",
+          "column": "product_id",
+          "mysql_type": "CHAR(36)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "snapshot",
+          "rationale": "UUID sản phẩm gần nhất."
+        },
+        {
+          "property": "slug",
+          "column": "slug",
+          "mysql_type": "VARCHAR(191)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "snapshot",
+          "rationale": "Cùng độ dài với catalog."
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "mysql_type": "VARCHAR(255)",
+          "nullable": false,
+          "default": "none",
+          "constraint": "snapshot",
+          "rationale": "Cùng độ dài với catalog."
+        },
+        {
+          "property": "color",
+          "column": "color",
+          "mysql_type": "VARCHAR(160)",
+          "nullable": true,
+          "default": "NULL",
+          "constraint": "snapshot",
+          "rationale": "Cùng kiểu và độ dài với tùy chọn của catalog."
+        },
+        {
+          "property": "size",
+          "column": "size",
+          "mysql_type": "VARCHAR(160)",
+          "nullable": true,
+          "default": "NULL",
+          "constraint": "snapshot",
+          "rationale": "Cùng kiểu và độ dài với tùy chọn của catalog."
+        },
+        {
+          "property": "memory",
+          "column": "memory",
+          "mysql_type": "VARCHAR(160)",
+          "nullable": true,
+          "default": "NULL",
+          "constraint": "snapshot",
+          "rationale": "Cùng kiểu và độ dài với tùy chọn của catalog."
+        },
+        {
+          "property": "storage",
+          "column": "storage",
+          "mysql_type": "VARCHAR(160)",
+          "nullable": true,
+          "default": "NULL",
+          "constraint": "snapshot",
+          "rationale": "Cùng kiểu và độ dài với tùy chọn của catalog."
+        },
+        {
+          "property": "imageUrl",
+          "column": "image_url",
+          "mysql_type": "VARCHAR(2048)",
+          "nullable": true,
+          "default": "NULL",
+          "constraint": "snapshot",
+          "rationale": "URL ảnh hiệu lực theo fallback UC-05. Cho phép không có ảnh."
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "constraint": "UTC",
+          "rationale": "Thời điểm tạo"
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "mysql_type": "DATETIME(3)",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP(3)",
+          "constraint": "UTC, ON UPDATE CURRENT_TIMESTAMP(3)",
+          "rationale": "Thời điểm ghi gần nhất"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "child": "wishlist_items.wishlist_id",
+      "parent": "wishlists.id",
+      "cardinality": "many-to-one, required",
+      "on_delete": "CASCADE",
+      "on_update": "RESTRICT"
+    },
+    {
+      "child": "wishlist_items.variant_id / product_id",
+      "parent": "catalog_product_variants.id / catalog_products.id",
+      "cardinality": "logical reference",
+      "foreign_key": false,
+      "rationale": "Giữ mục UNAVAILABLE và snapshot khi bản ghi catalog bị gỡ."
+    }
+  ],
+  "indexes": [
+    {
+      "name": "uq_wishlists_token_digest",
+      "table": "wishlists",
+      "columns": [
+        "token_digest"
+      ],
+      "unique": true
+    },
+    {
+      "name": "idx_wishlists_expires_at",
+      "table": "wishlists",
+      "columns": [
+        "expires_at"
+      ],
+      "unique": false
+    },
+    {
+      "name": "uq_wishlist_items_wishlist_variant",
+      "table": "wishlist_items",
+      "columns": [
+        "wishlist_id",
+        "variant_id"
+      ],
+      "unique": true
+    },
+    {
+      "name": "idx_wishlist_items_wishlist_order",
+      "table": "wishlist_items",
+      "columns": [
+        "wishlist_id",
+        "id"
+      ],
+      "unique": false
+    }
+  ],
+  "data_lifecycle_and_api_mapping": [
+    "Cookie clicon_wishlist nhận dạng browser, dùng token ngẫu nhiên 32 byte. GET đầu có thể cấp định danh để các thao tác sau dùng cùng danh sách. GET không tạo bản ghi danh sách, không gia hạn cookie hiện có hay expiry trong DB. Cookie được gia hạn sau mutation thành công.",
+    "Khởi tạo hàng cha an toàn qua unique token_digest rồi khóa hàng cha trong transaction. Với hàng hết hạn, bỏ membership cũ trong cùng transaction. Kiểm tra membership và số lượng dưới khóa. Một PUT mới tra catalog rồi ghi snapshot. PUT trùng giữ thứ tự và DELETE mục vắng mặt vẫn thành công. Mọi ghi được rollback khi mutation bị từ chối.",
+    "GET dùng item id tăng dần. Danh sách thiếu hoặc hết hạn trả itemCount 0. Đọc catalog cho danh sách còn hạn và cập nhật snapshot hiển thị hợp lệ đã quan sát khi có thay đổi, chỉ nếu mục gốc vẫn còn. Tuần tự hóa refresh snapshot cùng hàng cha để tránh ghi đè sau khi mục bị xóa hoặc lưu lại. GET giữ nguyên membership và expires_at.",
+    "GET lấy giá/giá so sánh và trạng thái kho hiện tại, dùng USD và đơn vị cent khi trả API. Nếu sản phẩm bị gỡ hoặc ẩn, dùng snapshot cuối cùng, status UNAVAILABLE và giá null. Lỗi catalog trả lỗi dịch vụ.",
+    "PUT và DELETE trả variantId, saved, itemCount. Hạn lưu theo thời gian DB UTC. Dữ liệu hết hạn được coi là rỗng ngay khi đọc. Mutation tiếp theo với cùng định danh dọn mục cũ trước khi sử dụng lại hàng cha."
+  ],
+  "migration": {
+    "name_pattern": "<timestamp>-create-wishlist-schema.ts",
+    "forward": [
+      "Tạo wishlists trước, sau đó wishlist_items cùng khóa và chỉ mục đã nêu.",
+      "Không cần seed hoặc backfill."
+    ],
+    "rollback": [
+      "Xóa wishlist_items trước rồi wishlists.",
+      "Rollback làm mất wishlist đã ghi kể từ khi triển khai. Cần quyết định riêng trước khi rollback dữ liệu thực."
+    ],
+    "deployment": "Đăng ký migration theo cấu hình TypeORM hiện hành. Triển khai migration trước khi chạy mã sử dụng bảng mới. Giữ synchronize: false."
+  },
+  "decisions_requiring_approval": [
+    "Hai bảng độc lập với tài khoản/giỏ hàng và dùng cookie riêng như nêu trên.",
+    "Chọn BIGINT UNSIGNED tự tăng cho thứ tự, ràng buộc duy nhất theo danh sách/variant, khóa hàng cha và xóa dây chuyền chỉ từ wishlist sang mục.",
+    "Giữ nhận dạng catalog dưới dạng snapshot, cập nhật khi quan sát dữ liệu mới trên GET và giữ mục sau khi catalog xóa bản ghi.",
+    "Dọn mục hết hạn khi tái sử dụng định danh. Không bổ sung vòng dọn định kỳ trong phạm vi UC."
+  ],
+  "approved_at": "2026-11-14T11:45:37.878+07:00",
+  "approved_by": "TungLamLuu",
+  "approval_source": "researcher chat confirmation: duyệt"
+}

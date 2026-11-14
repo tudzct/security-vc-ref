@@ -9,7 +9,7 @@ interface CartContextValue {
   mutating: boolean;
   error?: CartUiError;
   refreshCart: () => Promise<Cart | undefined>;
-  addItem: (variantId: string, quantity: number) => Promise<Cart>;
+  addItem: (variantId: string, quantity: number, expectedRevision?: number) => Promise<Cart>;
   saveDraft: (items: Array<{ variantId: string; quantity: number }>) => Promise<Cart>;
   clearError: () => void;
 }
@@ -41,12 +41,12 @@ export function CartProvider({ children }: { readonly children: React.ReactNode 
 
   useEffect(() => { void refreshCart(); }, [refreshCart]);
 
-  const addItem = useCallback(async (variantId: string, quantity: number): Promise<Cart> => {
+  const addItem = useCallback(async (variantId: string, quantity: number, expectedRevision?: number): Promise<Cart> => {
     if (!cart) throw { kind: 'service', message: 'Load your cart before adding an item.' } satisfies CartUiError;
     setMutating(true);
     setError(undefined);
     try {
-      const next = await addCartItem({ variantId, quantity, expectedRevision: cart.revision });
+      const next = await addCartItem({ variantId, quantity, expectedRevision: expectedRevision ?? cart.revision });
       setCart(next);
       return next;
     } catch (caught: unknown) {
