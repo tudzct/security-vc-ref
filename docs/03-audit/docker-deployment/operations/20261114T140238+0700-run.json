@@ -1,0 +1,44 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "mode": "run",
+  "observed_at": "2026-11-14T14:02:38.553+07:00",
+  "uc_id": "UC-010",
+  "run_id": "RUN-UC010-010",
+  "source_revision": "sha256:a1ee99fa464ae6722c635844e078dc3cb547eb9e88ceaaac3059760887ac1b18",
+  "docker_cli": "29.8.2",
+  "compose": "v5.5.1",
+  "commands": [
+    {"id": "compose-config-quiet", "exit_code": 0},
+    {"id": "compose-build-backend", "exit_code": 0},
+    {"id": "compose-build-frontend-initial", "exit_code": 0},
+    {"id": "targeted-frontend-lint-initial", "exit_code": 1, "error_excerpt": "UC-010 irregular whitespace and fast-refresh export diagnostics."},
+    {"id": "targeted-frontend-lint-after-repair-001", "exit_code": 0},
+    {"id": "compose-build-frontend-after-repair-001", "exit_code": 0},
+    {"id": "compose-up-detached", "exit_code": 0},
+    {"id": "compose-ps-health", "exit_code": 0},
+    {"id": "backend-and-proxy-health", "exit_code": 0},
+    {"id": "approved-comparison-mutation-smoke", "exit_code": 0},
+    {"id": "browser-empty-and-populated-ui-gates", "exit_code": 0},
+    {"id": "comparison-cleanup", "exit_code": 0}
+  ],
+  "services": {
+    "database": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy",
+    "mailpit": "healthy"
+  },
+  "reachability": {
+    "ui_status": 200,
+    "backend_health_status": 200,
+    "comparison_status": 200,
+    "catalog_status": 200
+  },
+  "comparison_flow": {
+    "three_adds_confirmed": true,
+    "duplicate_idempotent": true,
+    "fourth_distinct_status": 409,
+    "order_preserved": true,
+    "cleanup_item_count": 0
+  },
+  "outcome": "resolved"
+}

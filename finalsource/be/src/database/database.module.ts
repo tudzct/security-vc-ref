@@ -13,6 +13,7 @@ import { CreateShoppingCartSchema1794499200000 } from './migrations/179449920000
 import { CreateCheckoutAndOrderSchema1794585600000 } from './migrations/1794585600000-create-checkout-and-order-schema';
 import { AddOrderFulfillmentTracking1794672000000 } from './migrations/1794672000000-add-order-fulfillment-tracking';
 import { CreateWishlistSchema1794758400000 } from './migrations/1794758400000-create-wishlist-schema';
+import { CreateComparisonSchema1794844800000 } from './migrations/1794844800000-create-comparison-schema';
 
 @Module({
   imports: [
@@ -27,7 +28,7 @@ import { CreateWishlistSchema1794758400000 } from './migrations/1794758400000-cr
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
         synchronize: false,
-        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000, ExtendCatalogProductDetails1794412800000, CorrectMacBookDetailSeed1794412801000, CorrectMacBookDetailContent1794412802000, CreateShoppingCartSchema1794499200000, CreateCheckoutAndOrderSchema1794585600000, AddOrderFulfillmentTracking1794672000000, CreateWishlistSchema1794758400000],
+        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000, ExtendCatalogProductDetails1794412800000, CorrectMacBookDetailSeed1794412801000, CorrectMacBookDetailContent1794412802000, CreateShoppingCartSchema1794499200000, CreateCheckoutAndOrderSchema1794585600000, AddOrderFulfillmentTracking1794672000000, CreateWishlistSchema1794758400000, CreateComparisonSchema1794844800000],
         migrationsRun: true,
         logging: false,
       }),

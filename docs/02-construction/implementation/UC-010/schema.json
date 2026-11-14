@@ -1,0 +1,118 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-010",
+  "uc_name": "Compare Products",
+  "source_use_case": "docs/01-inception/use-cases/uc-10-compare-products.md",
+  "created_at": "2026-11-14T13:31:38.125+07:00",
+  "evidence_and_scope": {
+    "api_operations": [
+      "GET /api/v1/comparison",
+      "PUT /api/v1/comparison/items/:variantId",
+      "DELETE /api/v1/comparison/items/:variantId"
+    ],
+    "business_rules": [
+      "Browser-scoped ordered exact-variant membership with a maximum of three entries",
+      "Seven-day expiry extended by every successful PUT or DELETE but not by GET",
+      "Duplicate include and absent remove are successful and preserve unrelated entries",
+      "Unavailable saved variants retain identity, options and image for recognition and removal",
+      "Current published catalog data supplies price, rating, brand, seller, model, size and weight"
+    ],
+    "existing_entities_inspected": [
+      "ShoppingCartEntity and ShoppingCartItemEntity",
+      "WishlistEntity and WishlistItemEntity",
+      "CatalogProductEntity, CatalogProductVariantEntity and CatalogBrandEntity"
+    ],
+    "new_or_changed_structure": [
+      "New comparisons table",
+      "New comparison_items table",
+      "Nullable catalog_products.seller_name",
+      "Nullable catalog_product_variants.model",
+      "Nullable catalog_product_variants.weight"
+    ],
+    "out_of_scope": [
+      "Seller-management subsystem",
+      "Account ownership or cross-device synchronization",
+      "Inventory reservation, price history, unit conversion or ranking",
+      "Changes to UC-05 response shape"
+    ]
+  },
+  "entities": [
+    {
+      "entity": "ComparisonEntity",
+      "table": "comparisons",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_comparisons", "rationale": "Stable internal identifier matching existing browser-scoped resources." },
+        { "property": "tokenDigest", "column": "token_digest", "mysql_type": "BINARY(32)", "nullable": false, "default": null, "constraint_or_index": "uq_comparisons_token_digest", "rationale": "One comparison per opaque browser token without storing the raw token." },
+        { "property": "expiresAt", "column": "expires_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": null, "constraint_or_index": "idx_comparisons_expires_at", "rationale": "Seven-day rolling expiry and cleanup lookup." },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Standard lifecycle timestamp." },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Standard lifecycle timestamp." }
+      ]
+    },
+    {
+      "entity": "ComparisonItemEntity",
+      "table": "comparison_items",
+      "columns": [
+        { "property": "comparisonId", "column": "comparison_id", "mysql_type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_comparison_items; fk_comparison_items_comparisons", "rationale": "Scopes membership to one browser comparison." },
+        { "property": "variantId", "column": "variant_id", "mysql_type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": "pk_comparison_items", "rationale": "Exact selected configuration; composite primary key enforces uniqueness." },
+        { "property": "position", "column": "position", "mysql_type": "TINYINT UNSIGNED", "nullable": false, "default": null, "constraint_or_index": "uq_comparison_items_comparison_position; chk_comparison_items_position", "rationale": "Stable first-added order with approved values 0 through 2." },
+        { "property": "lastKnownProductId", "column": "last_known_product_id", "mysql_type": "CHAR(36)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Retained identity for unavailable variants." },
+        { "property": "lastKnownSlug", "column": "last_known_slug", "mysql_type": "VARCHAR(191)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Matches catalog slug length and retained identity." },
+        { "property": "lastKnownName", "column": "last_known_name", "mysql_type": "VARCHAR(255)", "nullable": false, "default": null, "constraint_or_index": null, "rationale": "Matches catalog product-name length." },
+        { "property": "lastKnownColor", "column": "last_known_color", "mysql_type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Retained optional selected option." },
+        { "property": "lastKnownSize", "column": "last_known_size", "mysql_type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Retained optional selected option." },
+        { "property": "lastKnownMemory", "column": "last_known_memory", "mysql_type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Retained optional selected option." },
+        { "property": "lastKnownStorage", "column": "last_known_storage", "mysql_type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Retained optional selected option." },
+        { "property": "lastKnownImageUrl", "column": "last_known_image_url", "mysql_type": "VARCHAR(2048)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Retained optional image using the established URL limit." },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint_or_index": "idx_comparison_items_comparison_created", "rationale": "Deterministic oldest-first order fallback and lifecycle evidence." },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)", "constraint_or_index": null, "rationale": "Standard lifecycle timestamp." }
+      ]
+    }
+  ],
+  "catalog_changes": [
+    { "entity": "CatalogProductEntity", "table": "catalog_products", "property": "sellerName", "column": "seller_name", "mysql_type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional catalog seller display string; no seller subsystem is introduced." },
+    { "entity": "CatalogProductVariantEntity", "table": "catalog_product_variants", "property": "model", "column": "model", "mysql_type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional structured selected-variant comparison model." },
+    { "entity": "CatalogProductVariantEntity", "table": "catalog_product_variants", "property": "weight", "column": "weight", "mysql_type": "VARCHAR(160)", "nullable": true, "default": null, "constraint_or_index": null, "rationale": "Optional supplied display value including unit; no parsing or conversion." }
+  ],
+  "relationships": [
+    { "child": "comparison_items.comparison_id", "parent": "comparisons.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "cascade": "database delete only", "rationale": "Items are owned exclusively by the comparison." },
+    { "child": "comparison_items.variant_id", "parent": null, "cardinality": "retained identifier, no foreign key", "on_delete": null, "cascade": null, "rationale": "UC requires saved entries to remain removable and recognizable after catalog deletion/unpublication." }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "retention": "Expire the comparison seven days after each successful PUT or DELETE. GET does not extend expiry. Expired rows may be removed asynchronously or transactionally without changing the empty-read contract.",
+    "api_mapping": "Membership and retained identity come from comparison tables; current publishability, price, availability, rating, brand, seller, model, size and weight are projected from catalog tables at read time.",
+    "import_export": "None."
+  },
+  "migration_plan": {
+    "name": "<timestamp>-create-comparison-schema.ts",
+    "forward_operations": [
+      "Add nullable seller_name to catalog_products",
+      "Add nullable model and weight to catalog_product_variants",
+      "Create comparisons with primary key, unique token digest and expiry index",
+      "Create comparison_items with composite primary key, unique position, position check, order index and cascading comparison foreign key"
+    ],
+    "rollback_operations": [
+      "Drop comparison_items",
+      "Drop comparisons",
+      "Drop catalog_product_variants.weight and catalog_product_variants.model",
+      "Drop catalog_products.seller_name"
+    ],
+    "data_loss_risk": "Rollback deletes all comparison membership and any populated optional seller/model/weight values.",
+    "deployment_considerations": "Adding nullable columns avoids backfill. Table creation is additive. Apply during a controlled migration window and retain synchronize=false."
+  },
+  "assumptions_requiring_approval": [
+    { "decision": "Use an opaque comparison cookie whose SHA-256 digest is uniquely stored as BINARY(32), matching cart/wishlist browser scoping.", "recommended": true },
+    { "decision": "Represent item order with position values 0 through 2 and enforce uniqueness per comparison.", "recommended": true },
+    { "decision": "Retain color, size, memory and storage in dedicated nullable VARCHAR(160) columns to match the existing catalog option contract.", "recommended": true },
+    { "decision": "Store sellerName at product level and model/weight at variant level as nullable VARCHAR(160) display values.", "recommended": true },
+    { "decision": "Do not foreign-key saved variantId so catalog deletion cannot remove or block required unavailable comparison entries.", "recommended": true },
+    { "decision": "Rollback data loss is accepted only for an explicit rollback of this not-yet-deployed feature migration.", "recommended": true }
+  ],
+  "approval": {
+    "approved_at": "2026-11-14T13:34:39.4819765+07:00",
+    "approved_by": "TungLamLuu",
+    "source": "researcher confirmation in chat",
+    "scope": "Approved exactly as drafted, including all assumptions_requiring_approval."
+  }
+}

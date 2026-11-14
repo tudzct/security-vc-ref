@@ -32,7 +32,10 @@ export function CliconHeader() {
 
 function ShellIcon({source,count}:{readonly source:string;readonly count?:number}) { return <span className="relative inline-flex"><img alt="" className="h-8 w-8" src={source}/>{source===cartIcon&&<span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#1b6392] bg-white px-1 text-xs font-semibold leading-none text-[#1b6392]">{count ?? 0}</span>}</span>; }
 function NavItem({icon,text,to,active=false}:{readonly icon:string;readonly text:string;readonly to?:string;readonly active?:boolean}) {
+  const location = useLocation();
+  const destination = to ?? (text === 'Compare' ? '/compare' : undefined);
+  const selected = active || (destination === '/compare' && location.pathname.startsWith('/compare'));
   const content = <><img alt="" className="h-6 w-6" src={icon}/>{text}</>;
-  const className = `flex items-center gap-1.5 ${active ? 'font-semibold text-[#fa8232]' : ''}`;
-  return to ? <Link className={className} to={to}>{content}</Link> : <span className={className}>{content}</span>;
+  const className = `flex items-center gap-1.5 ${selected ? 'font-semibold text-[#fa8232]' : ''}`;
+  return destination ? <Link className={className} to={destination}>{content}</Link> : <span className={className}>{content}</span>;
 }

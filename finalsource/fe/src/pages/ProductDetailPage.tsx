@@ -10,6 +10,7 @@ import { ProductLinkGroup } from '../components/catalog/ProductLinkGroup';
 import { useCart } from '../context/CartContext';
 import type { CartUiError } from '../api/cart';
 import { useWishlist } from '../context/WishlistContext';
+import { useComparison } from '../hooks/useComparison';
 
 type OptionKey = 'color' | 'size' | 'memory' | 'storage';
 type OptionSelection = Record<OptionKey, string | null>;
@@ -42,6 +43,8 @@ export function ProductDetailPage() {
   const [cartMutationLocked, setCartMutationLocked] = useState(false);
   const { wishlist, loading: wishlistLoading, mutating: wishlistMutating, error: wishlistError, setSaved, refreshWishlist } = useWishlist();
   const [wishlistMessage, setWishlistMessage] = useState<string>();
+  const { loading: comparisonLoading, mutating: comparisonMutating, locked: comparisonLocked, error: comparisonError, isIncluded, setIncluded, refreshComparison } = useComparison();
+  const [comparisonMessage, setComparisonMessage] = useState<string>();
 
   useEffect(() => {
     if (!route.ok) {
@@ -165,6 +168,16 @@ export function ProductDetailPage() {
     }
   };
 
+  const toggleComparison = async () => {
+    if (!selectedVariant) return;
+    const included = isIncluded(selectedVariant.id);
+    setComparisonMessage(undefined);
+    try {
+      const result = await setIncluded(selectedVariant.id, !included);
+      setComparisonMessage(result.refreshFailed ? `${included ? 'Removed from' : 'Added to'} comparison. Saved change, refresh failed.` : included ? 'Removed from comparison.' : 'Added to comparison.');
+    } catch (caught: unknown) { setComparisonMessage(messageOf(caught)); }
+  };
+
   return <div className="font-public-sans">
     <nav className="bg-[#f2f4f5]" aria-label="Breadcrumb"><div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-3 px-4 text-sm text-[#5f6c72] xl:px-0"><Link to="/">⌂ Home</Link><span>›</span><Link to="/shop">Shop</Link><span>›</span><Link to={`/shop?category=${encodeURIComponent(detail.product.category.slug)}`}>{detail.product.category.name}</Link><span>›</span><span className="text-[#2da5f3]">{detail.product.name}</span></div></nav>
     <main className="mx-auto max-w-[1320px] px-4 pb-20 pt-8 xl:px-0">
@@ -186,8 +199,9 @@ export function ProductDetailPage() {
             <button type="button" disabled title="Buy Now belongs to a separate use case" className="h-14 border-2 border-[#fa8232] font-bold text-[#fa8232] disabled:cursor-not-allowed disabled:opacity-70">BUY NOW</button>
           </div>
           {(cartMessage || cartLoadError) && <div className="mt-4 rounded border border-[#e4e7e9] p-3 text-sm" role="status"><p>{cartMessage ?? cartLoadError?.message}</p>{cartMessage === 'Added to cart.' && <Link to="/cart" className="mt-2 inline-block font-semibold text-[#2da5f3]">View cart</Link>}{cartMutationLocked && <button type="button" onClick={() => void refreshCart().then((result) => { if (result) { setCartMutationLocked(false); setCartMessage('Cart reloaded. Review it before trying again.'); } })} className="mt-2 block font-semibold text-[#2da5f3]">Reload cart</button>}</div>}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm"><div className="flex gap-6"><button type="button" disabled={!selectedVariant || !wishlist || wishlistLoading || wishlistMutating || Boolean(wishlistError)} onClick={() => void toggleWishlist()} className="disabled:cursor-not-allowed disabled:opacity-50">♡ {selectedVariant && wishlist?.items.some((item) => item.variantId === selectedVariant.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}</button><button type="button" disabled title="Comparison belongs to a separate use case" className="disabled:cursor-not-allowed">⟳ Add to Compare</button></div><div className="flex items-center gap-3"><span>Share product:</span><button type="button" disabled={!selectedVariant} onClick={() => void copyProductLink()} aria-label="Copy product link" className="text-lg disabled:opacity-30">▣</button><button type="button" disabled title="External sharing is outside this use case" className="text-[#fa8232] disabled:cursor-not-allowed">●</button><button type="button" disabled title="External sharing is outside this use case" className="disabled:cursor-not-allowed">●</button></div></div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm"><div className="flex gap-6"><button type="button" disabled={!selectedVariant || !wishlist || wishlistLoading || wishlistMutating || Boolean(wishlistError)} onClick={() => void toggleWishlist()} className="disabled:cursor-not-allowed disabled:opacity-50">♡ {selectedVariant && wishlist?.items.some((item) => item.variantId === selectedVariant.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}</button><button type="button" disabled={!selectedVariant || comparisonLoading || comparisonMutating || comparisonLocked} onClick={() => void toggleComparison()} className="disabled:cursor-not-allowed disabled:opacity-50">⟳ {selectedVariant && isIncluded(selectedVariant.id) ? 'Remove from Compare' : 'Add to Compare'}</button></div><div className="flex items-center gap-3"><span>Share product:</span><button type="button" disabled={!selectedVariant} onClick={() => void copyProductLink()} aria-label="Copy product link" className="text-lg disabled:opacity-30">▣</button><button type="button" disabled title="External sharing is outside this use case" className="text-[#fa8232] disabled:cursor-not-allowed">●</button><button type="button" disabled title="External sharing is outside this use case" className="disabled:cursor-not-allowed">●</button></div></div>
           {(wishlistMessage || wishlistError) && <div className="mt-3 text-sm" role="status"><p>{wishlistMessage ?? wishlistError?.message}</p>{wishlistError && <button type="button" onClick={() => void refreshWishlist()} className="mt-2 font-semibold text-[#2da5f3]">Retry wishlist</button>}</div>}
+          {(comparisonMessage || comparisonError) && <div className="mt-3 text-sm" role="status"><p>{comparisonMessage ?? comparisonError?.message}</p>{comparisonLocked && <button type="button" onClick={() => void refreshComparison()} className="mt-2 font-semibold text-[#2da5f3]">Reload comparison</button>}{comparisonMessage?.startsWith('Added to comparison.') && <Link to="/compare" className="ml-3 font-semibold text-[#2da5f3]">View comparison</Link>}</div>}
           {copyMessage && <div className="mt-3 text-sm" role="status"><p>{copyMessage}</p>{manualLink && <input readOnly value={manualLink} aria-label="Product link for manual copying" className="mt-2 w-full border border-[#e4e7e9] p-2" onFocus={(event) => event.currentTarget.select()} />}</div>}
           <div className="mt-8 rounded border border-[#e4e7e9] p-5"><p className="mb-3 text-sm">100% Guarantee Safe Checkout</p><div className="flex gap-2 text-xs text-[#5f6c72]"><span className="rounded bg-[#f2f4f5] px-3 py-2">VISA</span><span className="rounded bg-[#f2f4f5] px-3 py-2">Mastercard</span><span className="rounded bg-[#f2f4f5] px-3 py-2">PayPal</span><span className="rounded bg-[#f2f4f5] px-3 py-2">AMEX</span></div></div>
         </section>
@@ -232,3 +246,4 @@ function PageState({ title, action, onAction, href, busy = false }: { readonly t
 }
 
 const emptyOptions: OptionSelection = { color: null, size: null, memory: null, storage: null };
+function messageOf(value: unknown): string { return typeof value === 'object' && value !== null && 'message' in value && typeof value.message === 'string' ? value.message : 'Unable to complete your request. Please try again later.'; }

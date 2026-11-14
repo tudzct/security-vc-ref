@@ -73,6 +73,9 @@ export class CatalogProductEntity {
   @Column({ name: 'brand_id', type: 'bigint', unsigned: true })
   brandId!: string;
 
+  @Column({ name: 'seller_name', type: 'varchar', length: 160, nullable: true })
+  sellerName!: string | null;
+
   @ManyToOne(() => CatalogBrandEntity, (brand) => brand.products, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'brand_id', foreignKeyConstraintName: 'fk_catalog_products_brands' })
   brand!: CatalogBrandEntity;

@@ -39,6 +39,12 @@ export class CatalogProductVariantEntity {
   @Column({ name: 'storage', type: 'varchar', length: 160, nullable: true })
   storage!: string | null;
 
+  @Column({ name: 'model', type: 'varchar', length: 160, nullable: true })
+  model!: string | null;
+
+  @Column({ name: 'weight', type: 'varchar', length: 160, nullable: true })
+  weight!: string | null;
+
   @Column({ name: 'option_signature', type: 'char', length: 64 })
   optionSignature!: string;
 
