@@ -4,7 +4,7 @@ import { changePassword, getCurrentSession, isInconclusiveMutationError, toUiApi
 import { useAuthStore } from '../../store/authStore';
 import eyeIcon from '../../assets/clicon/63793.svg';
 
-interface Props { readonly profileDirty: boolean }
+interface Props { readonly settingsDirty: boolean }
 interface PasswordFields { currentPassword: string; newPassword: string; confirmPassword: string }
 type FieldName = keyof PasswordFields;
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -13,7 +13,7 @@ type UncertainState = 'none' | 'checking' | 'resolved' | 'check-failed';
 const emptyFields: PasswordFields = { currentPassword: '', newPassword: '', confirmPassword: '' };
 const emptyVisibility = { currentPassword: false, newPassword: false, confirmPassword: false };
 
-export function ChangePasswordPanel({ profileDirty }: Props) {
+export function ChangePasswordPanel({ settingsDirty }: Props) {
   const navigate = useNavigate();
   const clearSession = useAuthStore((state) => state.clearSession);
   const setSession = useAuthStore((state) => state.setSession);
@@ -78,7 +78,7 @@ export function ChangePasswordPanel({ profileDirty }: Props) {
   };
 
   const validation = useMemo(() => validate(fields), [fields]);
-  const blocked = profileDirty || submitting || retrySeconds > 0 || uncertainState === 'checking' || uncertainState === 'check-failed';
+  const blocked = settingsDirty || submitting || retrySeconds > 0 || uncertainState === 'checking' || uncertainState === 'check-failed';
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -129,7 +129,7 @@ export function ChangePasswordPanel({ profileDirty }: Props) {
           <p className="text-[#77878f]">At least 8 characters, up to 72 UTF-8 bytes.</p>
           <Link className="font-medium text-[#2da5f3]" to="/forgot-password" onClick={resetSecrets}>Forgot your password?</Link>
         </div>
-        {profileDirty && <p className="rounded-sm bg-amber-50 p-3 text-sm text-amber-800" role="status">Save your profile changes first; changing your password will sign you out.</p>}
+        {settingsDirty && <p className="rounded-sm bg-amber-50 p-3 text-sm text-amber-800" role="status">Save or discard your settings changes first; changing your password will sign you out.</p>}
         {feedback && <div className="rounded-sm bg-red-50 p-3 text-sm text-red-700" role="alert">
           <p>{feedback}</p>
           {retrySeconds > 0 && <p className="mt-1">Try again in {retrySeconds} second{retrySeconds === 1 ? '' : 's'}.</p>}

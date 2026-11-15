@@ -13,6 +13,7 @@ import {
 } from '../api/checkout';
 import { AddressFields, type AddressDraft } from '../components/checkout/AddressFields';
 import { useCart } from '../context/CartContext';
+import { getCurrentSession, getSavedAddresses, toUiApiError, type SavedAddress, type SavedAddresses } from '../api';
 import {
   clearUnresolvedCheckout,
   readUnresolvedCheckout,
@@ -49,6 +50,8 @@ export function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [unknownQuoteId, setUnknownQuoteId] = useState<string>();
   const [retryPlacement, setRetryPlacement] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddresses>();
+  const [savedAddressMessage, setSavedAddressMessage] = useState<string>();
   const quoteSequence = useRef(0);
 
   useEffect(() => {
@@ -64,6 +67,20 @@ export function CheckoutPage() {
       });
     return () => controller.abort();
   }, [refreshCart]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getCurrentSession(controller.signal)
+      .then(() => getSavedAddresses(controller.signal))
+      .then((addresses) => { if (!controller.signal.aborted) setSavedAddresses(addresses); })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        const ui = toUiApiError(error);
+        setSavedAddresses(undefined);
+        if (ui.statusCode !== 401) setSavedAddressMessage('Unable to load saved addresses. Please try again.');
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const unresolved = readUnresolvedCheckout();
@@ -196,6 +213,28 @@ export function CheckoutPage() {
     }
   }
 
+  const invalidateQuote = () => {
+    quoteSequence.current += 1;
+    setQuote(undefined);
+    setQuoteFingerprint(undefined);
+    setErrors({});
+    setMessage(undefined);
+  };
+
+  const useSavedBilling = (address: SavedAddress) => {
+    if (placing || unknownQuoteId) return;
+    invalidateQuote();
+    setBilling(toCheckoutDraft(address));
+    setContact({ email: address.email, phone: address.phone });
+  };
+
+  const useSavedShipping = (address: SavedAddress) => {
+    if (placing || unknownQuoteId) return;
+    invalidateQuote();
+    setShipping(toCheckoutDraft(address));
+    setShipDifferent(true);
+  };
+
   const cartUnavailable = !cartLoading && (!cart || cart.items.length === 0);
   const cartIneligible = Boolean(cart && cart.items.length > 0 && !cart.eligibleForCheckout);
   const pendingSummary = !quoteMatches;
@@ -218,6 +257,11 @@ export function CheckoutPage() {
             <div className="space-y-8">
               <section aria-labelledby="billing-heading">
                 <h1 id="billing-heading" className="mb-5 text-lg font-medium">Billing Information</h1>
+                {savedAddresses?.billing.address && <SavedAddressAction
+                  label="Use saved billing address" help="Replaces the current billing and contact fields."
+                  disabled={placing || quoteLoading || Boolean(unknownQuoteId)} onClick={() => { const address = savedAddresses?.billing.address; if (address) useSavedBilling(address); }}
+                />}
+                {savedAddressMessage && <p className="mb-4 text-sm text-[#b42318]" role="status">{savedAddressMessage}</p>}
                 <AddressFields prefix="billingAddress" value={billing} options={options} errors={errors} disabled={placing} onChange={setBilling}/>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <ContactField id="contact-email" label="Email Address" error={errors['contact.email']}>
@@ -231,6 +275,10 @@ export function CheckoutPage() {
                   <input type="checkbox" checked={shipDifferent} onChange={(event) => setShipDifferent(event.target.checked)} className="size-5 accent-[#fa8232]"/>
                   Ship into different address
                 </label>
+                {savedAddresses?.shipping.address && <SavedAddressAction
+                  label="Use saved shipping address" help="Replaces the current shipping address; checkout contact details stay unchanged."
+                  disabled={placing || quoteLoading || Boolean(unknownQuoteId)} onClick={() => { const address = savedAddresses?.shipping.address; if (address) useSavedShipping(address); }}
+                />}
               </section>
               {shipDifferent && <section aria-labelledby="shipping-heading"><AddressFields legend="Shipping Information" prefix="shippingAddress" value={shipping} options={options} errors={errors} disabled={placing} onChange={setShipping}/></section>}
               <section className="rounded border border-[#e4e7e9]" aria-labelledby="payment-heading">
@@ -325,6 +373,7 @@ function normalizeAddress(value: AddressDraft): CheckoutAddress {
     postalCode: value.postalCode.trim(),
   };
 }
+function toCheckoutDraft(value: SavedAddress): AddressDraft { return { firstName: value.firstName, lastName: value.lastName, company: value.company ?? '', addressLine: value.addressLine, countryCode: value.countryCode, regionCode: value.regionCode, cityCode: value.cityCode, postalCode: value.postalCode }; }
 function focusFirstError(errors: Record<string, string[]>) {
   const first = Object.keys(errors)[0]?.replace('.', '-');
   if (first) document.getElementById(first)?.focus();
@@ -337,6 +386,9 @@ function SummaryRow({ label, value }: { readonly label: string; readonly value: 
 }
 function StatePanel({ text, link, action }: { readonly text: string; readonly link?: string; readonly action?: string }) {
   return <div className="rounded border border-[#e4e7e9] p-12 text-center" role="status"><p className="text-lg">{text}</p>{link && action && <Link to={link} className="mt-6 inline-flex h-12 items-center bg-[#fa8232] px-6 text-sm font-bold text-white">{action}</Link>}</div>;
+}
+function SavedAddressAction({ label, help, disabled, onClick }: { readonly label: string; readonly help: string; readonly disabled: boolean; readonly onClick: () => void }) {
+  return <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-[#e4e7e9] bg-[#f7f8f9] p-3"><div><p className="text-sm font-medium">{label}</p><p className="text-xs text-[#5f6c72]">{help}</p></div><button type="button" disabled={disabled} onClick={onClick} className="rounded-sm border border-[#fa8232] px-4 py-2 text-xs font-bold uppercase text-[#fa8232] disabled:cursor-not-allowed disabled:opacity-50">Use address</button></div>;
 }
 function controlClass(error?: string[]): string {
   return `h-11 w-full rounded-sm border bg-white px-3 text-sm outline-none ${error ? 'border-[#b42318]' : 'border-[#e4e7e9]'} focus:border-[#fa8232]`;

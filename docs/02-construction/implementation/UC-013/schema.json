@@ -1,0 +1,102 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": "1.0",
+  "status": "Approved",
+  "uc_id": "UC-013",
+  "title": "Persist independently versioned billing and shipping addresses",
+  "evidence_and_scope": {
+    "uc_api_operations": [
+      "GET /api/v1/account/addresses",
+      "PUT /api/v1/account/addresses/:type"
+    ],
+    "source_rules": [
+      "Each active verified customer owns at most one billing slot and one shipping slot.",
+      "A missing row represents revision 0 with address null.",
+      "Each accepted PUT stores one complete address atomically and advances only that slot revision.",
+      "Rejected saves and reads do not advance revisions.",
+      "Saved addresses are distinct from account profile fields and checkout/order snapshots."
+    ],
+    "existing_source_inspected": [
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/modules/account/account.service.ts",
+      "finalsource/be/src/modules/account/account.controller.ts",
+      "finalsource/be/src/database/migrations/1794931200000-add-account-profile.ts",
+      "finalsource/be/src/modules/checkout/entities/checkout-quote.entity.ts",
+      "finalsource/be/src/modules/checkout/entities/order.entity.ts"
+    ],
+    "recommended_change": "Create a dedicated customer_saved_addresses table with one row per customer and address_type. Do not add address columns to customers or reuse quote/order snapshot tables.",
+    "out_of_scope": [
+      "Multiple-address books",
+      "Deletion and default-address selection",
+      "Payment cards",
+      "Geocoding or carrier verification",
+      "Changes to existing quote or order address snapshots"
+    ]
+  },
+  "entity_mapping": [
+    { "property": "id", "table_column": "customer_saved_addresses.id", "mysql_type": "CHAR(36)", "null_default": "NOT NULL; application-generated UUID", "constraint_index": "pk_customer_saved_addresses", "rationale": "Stable row identity following existing UUID conventions." },
+    { "property": "customerId", "table_column": "customer_saved_addresses.customer_id", "mysql_type": "CHAR(36)", "null_default": "NOT NULL", "constraint_index": "fk_customer_saved_addresses_customer; uq_customer_saved_addresses_customer_type (1)", "rationale": "Authenticated customer owns both slots." },
+    { "property": "addressType", "table_column": "customer_saved_addresses.address_type", "mysql_type": "VARCHAR(8)", "null_default": "NOT NULL", "constraint_index": "chk_customer_saved_addresses_type; uq_customer_saved_addresses_customer_type (2)", "rationale": "Only billing or shipping is accepted." },
+    { "property": "revision", "table_column": "customer_saved_addresses.revision", "mysql_type": "INT UNSIGNED", "null_default": "NOT NULL; initial persisted value 1", "constraint_index": "chk_customer_saved_addresses_revision", "rationale": "Optimistic concurrency is independent per slot; absence maps to revision 0." },
+    { "property": "firstName", "table_column": "customer_saved_addresses.first_name", "mysql_type": "VARCHAR(100)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "UC limit is 1-100 Unicode code points." },
+    { "property": "lastName", "table_column": "customer_saved_addresses.last_name", "mysql_type": "VARCHAR(100)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "UC limit is 1-100 Unicode code points." },
+    { "property": "company", "table_column": "customer_saved_addresses.company", "mysql_type": "VARCHAR(100)", "null_default": "NULL", "constraint_index": "none", "rationale": "Only optional address field; blanks normalize to null." },
+    { "property": "addressLine", "table_column": "customer_saved_addresses.address_line", "mysql_type": "VARCHAR(200)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "UC limit is 1-200 Unicode code points." },
+    { "property": "countryCode", "table_column": "customer_saved_addresses.country_code", "mysql_type": "VARCHAR(40)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "UC accepts 1-40 uppercase ASCII letters/underscores and validates fixture membership." },
+    { "property": "regionCode", "table_column": "customer_saved_addresses.region_code", "mysql_type": "VARCHAR(40)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "UC accepts 1-40 uppercase ASCII letters/underscores and validates parent-child membership." },
+    { "property": "cityCode", "table_column": "customer_saved_addresses.city_code", "mysql_type": "VARCHAR(40)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "UC accepts 1-40 uppercase ASCII letters/underscores and validates parent-child membership." },
+    { "property": "postalCode", "table_column": "customer_saved_addresses.postal_code", "mysql_type": "CHAR(5)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "Exactly five ASCII digits." },
+    { "property": "email", "table_column": "customer_saved_addresses.email", "mysql_type": "VARCHAR(254)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "Normalized saved-address contact email; not a login identity." },
+    { "property": "phone", "table_column": "customer_saved_addresses.phone", "mysql_type": "VARCHAR(16)", "null_default": "NOT NULL", "constraint_index": "none", "rationale": "Plus sign followed by 8-15 digits." },
+    { "property": "createdAt", "table_column": "customer_saved_addresses.created_at", "mysql_type": "DATETIME(3)", "null_default": "NOT NULL; current timestamp", "constraint_index": "none", "rationale": "Standard audit timestamp." },
+    { "property": "updatedAt", "table_column": "customer_saved_addresses.updated_at", "mysql_type": "DATETIME(3)", "null_default": "NOT NULL; current timestamp/on update", "constraint_index": "none", "rationale": "Standard last-write timestamp." }
+  ],
+  "relationships": [
+    {
+      "child": "customer_saved_addresses.customer_id",
+      "parent": "customers.id",
+      "cardinality": "customer 1 to saved-address rows 0..2",
+      "on_delete": "CASCADE",
+      "orm_cascade": false,
+      "rationale": "Rows are owned account data; database cascade prevents orphaned addresses without allowing application-side broad cascade saves."
+    }
+  ],
+  "constraints_and_indexes": [
+    "UNIQUE (customer_id, address_type) as uq_customer_saved_addresses_customer_type",
+    "CHECK (address_type IN ('billing', 'shipping')) as chk_customer_saved_addresses_type",
+    "CHECK (revision >= 1) as chk_customer_saved_addresses_revision",
+    "Foreign key customer_id -> customers.id as fk_customer_saved_addresses_customer"
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "get": "Read zero, one, or two rows and map absent types to {revision: 0, address: null}.",
+    "put": "Insert revision 1 only when expectedRevision is 0 and the slot is absent; otherwise atomically update the matching row only when revision equals expectedRevision and increment it by one.",
+    "retention": "Persist across login sessions and password changes. The UC adds no separate deletion or retention workflow.",
+    "checkout": "Copy values into checkout request drafts only; never persist a mutable saved-address reference in quote/order rows."
+  },
+  "migration_plan": {
+    "name": "create-customer-saved-addresses",
+    "forward": [
+      "Create customer_saved_addresses with the columns, primary key, checks, unique key, and foreign key above.",
+      "No data backfill; all existing customers begin with two logically missing slots at revision 0."
+    ],
+    "rollback": "Drop customer_saved_addresses. Rollback is destructive for any addresses created after deployment.",
+    "deployment": "Additive table creation only; no rewrite of customers, checkout quotes, or orders. Keep TypeORM synchronize=false."
+  },
+  "decisions_requiring_approval": [
+    "Approve a dedicated table rather than adding two groups of address columns to customers.",
+    "Approve VARCHAR(8) plus a CHECK constraint for address_type rather than a MySQL ENUM.",
+    "Approve ON DELETE CASCADE for account-owned address rows while leaving TypeORM cascade disabled.",
+    "Approve the non-destructive forward migration and acknowledge that rollback drops saved-address data."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-11-15T09:36:44.054+07:00",
+    "approval_source": "Researcher confirmation in the active Codex chat",
+    "approved_decisions": [
+      "Dedicated customer_saved_addresses table",
+      "VARCHAR(8) plus CHECK constraint for address_type",
+      "ON DELETE CASCADE with TypeORM cascade disabled",
+      "Additive forward migration with destructive rollback acknowledged"
+    ]
+  }
+}

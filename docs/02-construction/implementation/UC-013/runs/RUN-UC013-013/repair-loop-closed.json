@@ -1,0 +1,19 @@
+{
+  "artifact_type": "repair-loop-closure",
+  "schema_version": 1,
+  "uc_id": "UC-013",
+  "run_id": "RUN-UC013-013",
+  "status": "closed",
+  "closed_at": "2026-11-15T09:54:45.000+07:00",
+  "final_source_hash": "sha256:3f8cca95e3b25f4d735a7913f9060b936dbeab4e13ccdbe4a1bf7e776c697ef4",
+  "hash_scope": "All regular files under finalsource/, sorted by POSIX relative path; SHA-256 over each relative path, a NUL byte, then file bytes; node_modules and dist excluded.",
+  "all_sub_prompt_count": 2,
+  "security_repair_sub_prompt_count": 0,
+  "build_evidence": {
+    "backend": "docker compose -f finalsource/compose.yaml build backend exited 0 after repair-002",
+    "frontend": "docker compose -f finalsource/compose.yaml build frontend exited 0 after first-pass generation",
+    "runtime": "database, backend, frontend and mailpit reported healthy; GET /api/health returned 200; unauthenticated GET /api/v1/account/addresses returned 401"
+  },
+  "ui_evidence": "Read-only browser inspection confirmed /account/settings redirects an unauthenticated application user to /sign-in. Authenticated visual comparison was not executed because it would require using credentials or creating persistent test data.",
+  "closure_rule": "Security assessment is read-only and cannot reopen this repair loop or mutate finalsource/."
+}

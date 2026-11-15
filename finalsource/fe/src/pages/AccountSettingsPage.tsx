@@ -6,6 +6,7 @@ import type { AccountProfile, LocationOption, UpdateProfileRequest } from '../ap
 import { AuthBreadcrumb, Field, inputClass } from '../components/auth/AuthCard';
 import { useAuthStore } from '../store/authStore';
 import { ChangePasswordPanel } from '../components/account/ChangePasswordPanel';
+import { SavedAddressesSection } from '../components/account/SavedAddressesSection';
 
 interface Draft {
   fullName: string;
@@ -34,6 +35,7 @@ export function AccountSettingsPage() {
   const [notice, setNotice] = useState('');
   const [sessionRefreshNeeded, setSessionRefreshNeeded] = useState(false);
   const [recovery, setRecovery] = useState<'none' | 'conflict' | 'uncertain'>('none');
+  const [addressDirty, setAddressDirty] = useState(false);
   const requestNumber = useRef(0);
 
   const redirectToSignIn = useCallback(() => {
@@ -71,12 +73,13 @@ export function AccountSettingsPage() {
 
   useEffect(() => { void loadProfile(); return () => { requestNumber.current += 1; }; }, [loadProfile]);
   const dirty = useMemo(() => Boolean(profile && draft && JSON.stringify(draft) !== JSON.stringify(toDraft(profile))), [draft, profile]);
+  const settingsDirty = dirty || addressDirty;
   useEffect(() => {
-    if (!dirty) return;
+    if (!settingsDirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [settingsDirty]);
 
   const validation = useMemo(() => draft ? validateDraft(draft) : {}, [draft]);
   const canSave = Boolean(dirty && Object.keys(validation).length === 0 && !saving && recovery === 'none');
@@ -176,8 +179,8 @@ export function AccountSettingsPage() {
               </div>
             </div> : null}
           </section>
-          <div className="grid gap-6 md:grid-cols-2"><UnavailablePanel title="Billing Address" /><UnavailablePanel title="Shipping Address" /></div>
-          <ChangePasswordPanel profileDirty={dirty} />
+          <SavedAddressesSection onDirtyChange={setAddressDirty} onSessionExpired={redirectToSignIn} />
+          <ChangePasswordPanel settingsDirty={settingsDirty} />
         </div>
       </div>
     </section>
@@ -200,8 +203,6 @@ function Avatar({ profile }: { readonly profile: AccountProfile }) {
 }
 
 function Alert({ text, children }: { readonly text: string; readonly children?: ReactNode }) { return <div className="m-5 flex flex-wrap items-center justify-between gap-3 rounded-sm bg-red-50 p-3 text-sm text-red-700" role="alert"><span>{text}</span>{children}</div>; }
-function UnavailablePanel({ title }: { readonly title: string }) { return <section className="min-h-36 rounded-sm border border-[#e4e7e9] bg-white"><h2 className="border-b border-[#e4e7e9] px-6 py-4 text-sm font-medium uppercase">{title}</h2><p className="px-6 py-5 text-sm text-[#77878f]">Available in a separate account feature.</p></section>; }
-
 function toDraft(profile: AccountProfile): Draft { return { fullName: profile.fullName, displayName: profile.displayName ?? '', username: profile.username ?? '', secondaryEmail: profile.secondaryEmail ?? '', phone: profile.phone ?? '', countryCode: profile.location?.countryCode ?? '', regionCode: profile.location?.regionCode ?? '', postalCode: profile.location?.postalCode ?? '' }; }
 function optional(value: string): string | null { const trimmed = value.trim(); return trimmed === '' ? null : trimmed; }
 function toRequest(revision: number, draft: Draft): UpdateProfileRequest { return { expectedRevision: revision, fullName: draft.fullName.trim(), displayName: optional(draft.displayName), username: optional(draft.username), secondaryEmail: optional(draft.secondaryEmail)?.toLowerCase() ?? null, phone: optional(draft.phone), location: draft.countryCode ? { countryCode: draft.countryCode, regionCode: draft.regionCode, postalCode: draft.postalCode } : null }; }
