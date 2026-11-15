@@ -11,6 +11,8 @@ export interface SessionData { user: { id: string; fullName: string; email: stri
 export interface RecoveryAcceptedData { status: 'REQUEST_ACCEPTED' }
 export interface PasswordResetData { status: 'PASSWORD_RESET' }
 export interface ResetPasswordRequest { recoveryCode: string; password: string; confirmPassword: string }
+export interface ChangePasswordRequest { currentPassword: string; newPassword: string; confirmPassword: string }
+export interface ChangePasswordData { requiresSignIn: true }
 
 export async function registerAccount(request: RegisterRequest): Promise<ApiSuccess<RegisterData>> { return (await httpClient.post<ApiSuccess<RegisterData>>('/v1/auth/register', request)).data; }
 export async function verifyEmail(registrationId: string, code: string): Promise<ApiSuccess<VerifyData>> { return (await httpClient.post<ApiSuccess<VerifyData>>('/v1/auth/verify-email', { registrationId, code })).data; }
@@ -19,6 +21,15 @@ export async function signIn(email: string, password: string): Promise<ApiSucces
 export async function getCurrentSession(signal?: AbortSignal): Promise<ApiSuccess<SessionData>> { return (await httpClient.get<ApiSuccess<SessionData>>('/v1/auth/session', { signal })).data; }
 export async function requestPasswordRecovery(email: string): Promise<ApiSuccess<RecoveryAcceptedData>> { return (await httpClient.post<ApiSuccess<RecoveryAcceptedData>>('/v1/auth/forgot-password', { email }, { headers: { 'Content-Type': 'application/json' } })).data; }
 export async function resetPassword(request: ResetPasswordRequest): Promise<ApiSuccess<PasswordResetData>> { return (await httpClient.post<ApiSuccess<PasswordResetData>>('/v1/auth/reset-password', request, { headers: { 'Content-Type': 'application/json' } })).data; }
+export async function changePassword(request: ChangePasswordRequest): Promise<ApiSuccess<ChangePasswordData>> { return (await httpClient.post<ApiSuccess<ChangePasswordData>>('/v1/auth/change-password', request, { headers: { 'Content-Type': 'application/json' } })).data; }
+
+export function isInconclusiveMutationError(error: unknown): boolean {
+  if (!axios.isAxiosError(error) || !error.response) return true;
+  const body: unknown = error.response.data;
+  return !(typeof body === 'object' && body !== null && 'success' in body && body.success === false
+    && 'statusCode' in body && typeof body.statusCode === 'number'
+    && 'message' in body && typeof body.message === 'string');
+}
 
 export function toUiApiError(error: unknown): UiApiError & { statusCode?: number } {
   if (axios.isAxiosError<ApiError>(error) && error.response?.data) {

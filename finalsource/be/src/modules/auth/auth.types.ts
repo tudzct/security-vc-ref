@@ -53,3 +53,7 @@ export interface RecoveryAcceptedResult {
 export interface PasswordResetResult {
   status: 'PASSWORD_RESET';
 }
+
+export interface ChangePasswordResult {
+  requiresSignIn: true;
+}

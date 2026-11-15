@@ -5,9 +5,9 @@ import { DataSource, EntityManager } from 'typeorm';
 import { AuthError } from './auth-error';
 
 export interface LimitRequest {
-  scopeType: 'ip' | 'email' | 'registration' | 'recovery';
+  scopeType: 'ip' | 'email' | 'registration' | 'recovery' | 'account';
   key: string;
-  endpointGroup: 'verify' | 'registration-send' | 'sign-in' | 'recovery-send' | 'recovery-reset';
+  endpointGroup: 'verify' | 'registration-send' | 'sign-in' | 'recovery-send' | 'recovery-reset' | 'password-change';
   limit: number;
   windowSeconds: number;
 }
@@ -23,7 +23,11 @@ export class RateLimitService {
     this.hmacSecret = config.getOrThrow<string>('app.rateLimitHmacSecret');
   }
 
-  async admit(requests: readonly LimitRequest[], limitMessage = 'Too many requests. Please try again later.'): Promise<void> {
+  async admit(
+    requests: readonly LimitRequest[],
+    limitMessage = 'Too many requests. Please try again later.',
+    limitCode = 'RATE_LIMIT_EXCEEDED',
+  ): Promise<void> {
     try {
       await this.dataSource.transaction('READ COMMITTED', async (manager) => {
         const ordered = [...requests].sort((a, b) => `${a.scopeType}:${a.endpointGroup}:${a.key}`.localeCompare(`${b.scopeType}:${b.endpointGroup}:${b.key}`));
@@ -57,7 +61,7 @@ export class RateLimitService {
         }
 
         if (retryAfterSeconds > 0) {
-          throw new AuthError(429, { code: 'RATE_LIMIT_EXCEEDED', message: limitMessage, retryAfterSeconds });
+          throw new AuthError(429, { code: limitCode, message: limitMessage, retryAfterSeconds });
         }
         for (const admission of admissions) {
           await manager.query(

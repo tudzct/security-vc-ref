@@ -1,0 +1,30 @@
+{
+  "artifact_type": "final-runtime-evidence",
+  "uc_id": "UC-012",
+  "run_id": "RUN-UC012-012",
+  "source_revision": "sha256:5a2349144a1e0a929ebb1535c671e99258f9e3f921d837051a799bacc7256a1c",
+  "captured_at": "2026-11-14T21:58:03.107+07:00",
+  "runtime": "Docker Compose v2",
+  "services": {
+    "database": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy",
+    "mailpit": "healthy"
+  },
+  "read_only_reachability": [
+    { "target": "frontend", "url": "http://localhost:8080/", "method": "GET", "status": 200 },
+    { "target": "frontend-proxy-health", "url": "http://localhost:8080/api/health", "method": "GET", "status": 200 },
+    { "target": "backend-health", "url": "http://localhost:3000/api/health", "method": "GET", "status": 200 },
+    { "target": "openapi", "url": "http://localhost:3000/docs-json", "method": "GET", "status": 200 }
+  ],
+  "openapi_change_password": {
+    "request_body_present": true,
+    "required_fields": ["currentPassword", "newPassword", "confirmPassword"],
+    "additional_properties": false,
+    "response_codes": [200, 400, 401, 429, 500, 503]
+  },
+  "browser_observation": "An unauthenticated visit to /account/settings redirected to /sign-in as designed.",
+  "mutation_smoke": "not_executed",
+  "mutation_smoke_reason": "Repository policy prohibits creating or running functional tests or test cases; final evidence therefore uses build, read-only runtime and source inspection only.",
+  "baseline_lint_note": "UC-012-introduced lint finding was resolved. Remaining backend and frontend lint findings pre-existed this use-case change and were not modified."
+}

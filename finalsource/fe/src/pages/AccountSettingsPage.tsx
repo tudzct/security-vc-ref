@@ -5,6 +5,7 @@ import { getAccountProfile, getCurrentSession, toUiApiError, updateAccountProfil
 import type { AccountProfile, LocationOption, UpdateProfileRequest } from '../api';
 import { AuthBreadcrumb, Field, inputClass } from '../components/auth/AuthCard';
 import { useAuthStore } from '../store/authStore';
+import { ChangePasswordPanel } from '../components/account/ChangePasswordPanel';
 
 interface Draft {
   fullName: string;
@@ -176,7 +177,7 @@ export function AccountSettingsPage() {
             </div> : null}
           </section>
           <div className="grid gap-6 md:grid-cols-2"><UnavailablePanel title="Billing Address" /><UnavailablePanel title="Shipping Address" /></div>
-          <UnavailablePanel title="Change Password" />
+          <ChangePasswordPanel profileDirty={dirty} />
         </div>
       </div>
     </section>

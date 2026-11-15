@@ -1,0 +1,154 @@
+{
+  "artifact_type": "repair-telemetry",
+  "uc_id": "UC-012",
+  "run_id": "RUN-UC012-012",
+  "all_sub_prompt_count": 4,
+  "security_repair_sub_prompt_count": 0,
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-012/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "typescript-ts18048-validation-dto-possibly-undefined-auth-service-change-password",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:92197cfbf3b834e927763a4630d27f3899c8d2647f984dfb38415f7a1199ef5e",
+      "source_revision_after": "sha256:ae998aef8417a3c109b2824d35aa6ed463467295f5ea37799aa854db2c7c78df",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-14T21:42:10.048+07:00",
+        "started_epoch_ms": 1794667330049,
+        "ended_at": "2026-11-14T21:43:04.153+07:00",
+        "ended_epoch_ms": 1794667384154
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-012",
+          "run_id": "RUN-UC012-012",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:92197cfbf3b834e927763a4630d27f3899c8d2647f984dfb38415f7a1199ef5e"
+        },
+        "end": {
+          "uc_id": "UC-012",
+          "run_id": "RUN-UC012-012",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:ae998aef8417a3c109b2824d35aa6ed463467295f5ea37799aa854db2c7c78df"
+        }
+      },
+      "raw_duration_seconds": 54.105,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 54.105,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/auth/auth.service.ts"
+      ],
+      "evidence_before": "Docker backend build: TS18048 at auth.service.ts current-password comparison",
+      "evidence_after": "docker compose build backend exited 0",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-012/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "eslint-only-throw-error-change-password-transaction-outcome",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:ae998aef8417a3c109b2824d35aa6ed463467295f5ea37799aa854db2c7c78df",
+      "source_revision_after": "sha256:0128cf2c9bc87e87e17efc3392079704fe9a3a2d4a1f4e84de1ece8cba6b3d6c",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-14T21:48:16.920+07:00",
+        "started_epoch_ms": 1794667696921,
+        "ended_at": "2026-11-14T21:49:47.823+07:00",
+        "ended_epoch_ms": 1794667787823
+      },
+      "timing_provenance": {
+        "start": { "uc_id": "UC-012", "run_id": "RUN-UC012-012", "phase": "repair-002", "event": "start", "source_revision": "sha256:ae998aef8417a3c109b2824d35aa6ed463467295f5ea37799aa854db2c7c78df" },
+        "end": { "uc_id": "UC-012", "run_id": "RUN-UC012-012", "phase": "repair-002", "event": "end", "source_revision": "sha256:0128cf2c9bc87e87e17efc3392079704fe9a3a2d4a1f4e84de1ece8cba6b3d6c" }
+      },
+      "raw_duration_seconds": 90.902,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 90.902,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": ["finalsource/be/src/modules/auth/auth.service.ts"],
+      "evidence_before": "Backend lint reported 13 errors including the UC-012 change-password branch.",
+      "evidence_after": "Backend lint reported 12 baseline errors; the UC-012 finding was removed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-012/sub-prompts/repair-003.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "uc012-unauthenticated-message-reused-from-uc02",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:0128cf2c9bc87e87e17efc3392079704fe9a3a2d4a1f4e84de1ece8cba6b3d6c",
+      "source_revision_after": "sha256:ca4c8109538a7f1a48d99cfa4d68709060f658e119347f645cea11fac8a96060",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": { "started_at": "2026-11-14T21:51:19.854+07:00", "started_epoch_ms": 1794667879855, "ended_at": "2026-11-14T21:52:12.919+07:00", "ended_epoch_ms": 1794667932919 },
+      "timing_provenance": {
+        "start": { "uc_id": "UC-012", "run_id": "RUN-UC012-012", "phase": "repair-003", "event": "start", "source_revision": "sha256:0128cf2c9bc87e87e17efc3392079704fe9a3a2d4a1f4e84de1ece8cba6b3d6c" },
+        "end": { "uc_id": "UC-012", "run_id": "RUN-UC012-012", "phase": "repair-003", "event": "end", "source_revision": "sha256:ca4c8109538a7f1a48d99cfa4d68709060f658e119347f645cea11fac8a96060" }
+      },
+      "raw_duration_seconds": 53.064,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 53.064,
+      "total_tokens": null,
+      "model": { "requested_model_id": "gpt-5.6-sol", "requested_reasoning_effort": "medium", "requested_reasoning_mode": "standard", "effective_model_id": null, "effective_snapshot": null },
+      "files_changed": ["finalsource/be/src/modules/auth/auth.service.ts"],
+      "evidence_before": "UC-012 requires the exact 401 message You must sign in to continue; source reused UC-02 wording.",
+      "evidence_after": "Change-password-specific 401 helper is used at both session checks; backend Docker build exited 0.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-012/sub-prompts/repair-004.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "openapi-change-password-missing-request-body-and-error-responses",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:ca4c8109538a7f1a48d99cfa4d68709060f658e119347f645cea11fac8a96060",
+      "source_revision_after": "sha256:5a2349144a1e0a929ebb1535c671e99258f9e3f921d837051a799bacc7256a1c",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-14T21:53:09.133+07:00",
+        "started_epoch_ms": 1794667989133,
+        "ended_at": "2026-11-14T21:56:42.311+07:00",
+        "ended_epoch_ms": 1794668202311
+      },
+      "timing_provenance": {
+        "start": { "uc_id": "UC-012", "run_id": "RUN-UC012-012", "phase": "repair-004", "event": "start", "source_revision": "sha256:ca4c8109538a7f1a48d99cfa4d68709060f658e119347f645cea11fac8a96060" },
+        "end": { "uc_id": "UC-012", "run_id": "RUN-UC012-012", "phase": "repair-004", "event": "end", "source_revision": "sha256:5a2349144a1e0a929ebb1535c671e99258f9e3f921d837051a799bacc7256a1c" }
+      },
+      "raw_duration_seconds": 213.178,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0,
+      "duration_seconds": 213.178,
+      "total_tokens": null,
+      "model": { "requested_model_id": "gpt-5.6-sol", "requested_reasoning_effort": "medium", "requested_reasoning_mode": "standard", "effective_model_id": null, "effective_snapshot": null },
+      "files_changed": ["finalsource/be/src/modules/auth/auth.controller.ts"],
+      "evidence_before": "Runtime OpenAPI operation exposed neither a requestBody nor the documented non-200 responses.",
+      "evidence_after": "Runtime OpenAPI exposes the exact three required fields, additionalProperties false, and response codes 200, 400, 401, 429, 500 and 503; backend Docker build and health check passed.",
+      "status": "resolved"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Ip, Post, Res, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -51,6 +51,38 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Password replaced and existing sessions ended' })
   resetPassword(@Body() dto: ResetPasswordDto, @Ip() ip: string) {
     return this.authService.resetPassword(dto, ip);
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Replace the signed-in customer password and end every existing session' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['currentPassword', 'newPassword', 'confirmPassword'],
+      properties: {
+        currentPassword: { type: 'string', maxLength: 72 },
+        newPassword: { type: 'string', minLength: 8, maxLength: 72 },
+        confirmPassword: { type: 'string', minLength: 8, maxLength: 72 },
+      },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Password replaced; a fresh sign-in is required' })
+  @ApiResponse({ status: 400, description: 'Validation failed or the current password is incorrect' })
+  @ApiResponse({ status: 401, description: 'The browser session is no longer eligible' })
+  @ApiResponse({ status: 429, description: 'Password-change submission limit reached' })
+  @ApiResponse({ status: 500, description: 'The request could not be completed' })
+  @ApiResponse({ status: 503, description: 'Password change is temporarily unavailable' })
+  async changePassword(
+    @Body() body: unknown,
+    @Headers('cookie') cookieHeader: string | undefined,
+    @Ip() ip: string,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.authService.changePassword(body, readCookie(cookieHeader, SESSION_COOKIE), ip);
+    response.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: 'lax', secure: false, path: '/' });
+    return result;
   }
 
   @Get('session')

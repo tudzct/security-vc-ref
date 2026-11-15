@@ -10,12 +10,13 @@ import { VerifyEmailDto } from './dto/verify-email.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { parseChangePasswordDto } from './dto/change-password.dto';
 import { BrowserSessionEntity } from './entities/browser-session.entity';
 import { CustomerEntity } from './entities/customer.entity';
 import { PasswordRecoveryRequestEntity } from './entities/password-recovery-request.entity';
 import { PendingRegistrationEntity } from './entities/pending-registration.entity';
 import { LimitRequest, RateLimitService } from './rate-limit.service';
-import { LoginOutcome, PasswordResetResult, RecoveryAcceptedResult, RegisterResult, ResendResult, ServiceResult, SessionData, VerifyResult } from './auth.types';
+import { ChangePasswordResult, LoginOutcome, PasswordResetResult, RecoveryAcceptedResult, RegisterResult, ResendResult, ServiceResult, SessionData, VerifyResult } from './auth.types';
 import { VERIFICATION_EMAIL_SERVICE, VerificationEmailService } from './verification-email.service';
 
 const MINUTE = 60_000;
@@ -191,6 +192,73 @@ export class AuthService {
       message: 'Password reset successfully. Please sign in.',
       data: { status: 'PASSWORD_RESET' },
     };
+  }
+
+  async changePassword(body: unknown, credential: string | undefined, clientIp: string): Promise<ServiceResult<ChangePasswordResult>> {
+    const identity = await this.resolveAuthenticatedIdentity(credential);
+    await this.rateLimits.admit([
+      { scopeType: 'account', key: identity.customerId, endpointGroup: 'password-change', limit: 5, windowSeconds: 15 * 60 },
+      { scopeType: 'ip', key: clientIp, endpointGroup: 'password-change', limit: 30, windowSeconds: 15 * 60 },
+    ], 'Too many password-change attempts. Please try again later.', 'PASSWORD_CHANGE_RATE_LIMITED');
+
+    const validation = parseChangePasswordDto(body);
+    if (!validation.dto) {
+      throw new AuthError(400, { code: 'VALIDATION_ERROR', message: 'Please correct the highlighted fields.', errors: validation.errors });
+    }
+    const dto = validation.dto;
+
+    try {
+      const nextHash = await bcryptHash(dto.newPassword, 12);
+      const outcome = await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const session = await manager.getRepository(BrowserSessionEntity).createQueryBuilder('session')
+          .innerJoinAndSelect('session.customer', 'customer')
+          .addSelect('customer.passwordHash')
+          .setLock('pessimistic_write')
+          .where('session.tokenDigest = :digest', { digest: this.sessionDigest(identity.credential) })
+          .andWhere('session.expiresAt > CURRENT_TIMESTAMP(3)')
+          .getOne();
+        if (!session || session.customer.id !== identity.customerId || session.customer.status !== 'ACTIVE' || !session.customer.emailVerifiedAt) {
+          return { error: this.changePasswordUnauthenticated() } as const;
+        }
+        if (!await bcryptCompare(dto.currentPassword, session.customer.passwordHash)) {
+          return { error: this.error('CURRENT_PASSWORD_INCORRECT') } as const;
+        }
+
+        await manager.getRepository(CustomerEntity).update({ id: session.customer.id }, { passwordHash: nextHash });
+        await manager.getRepository(PasswordRecoveryRequestEntity).delete({ customerId: session.customer.id });
+        await manager.getRepository(BrowserSessionEntity).delete({ customerId: session.customer.id });
+        return { completed: true } as const;
+      });
+      if ('error' in outcome) {
+        if (outcome.error instanceof Error) throw outcome.error;
+        throw this.error('INTERNAL_ERROR');
+      }
+    } catch (error: unknown) {
+      if (error instanceof AuthError) throw error;
+      throw this.error('PASSWORD_CHANGE_UNAVAILABLE');
+    }
+
+    return { message: 'Password changed successfully. Please sign in.', data: { requiresSignIn: true } };
+  }
+
+  private async resolveAuthenticatedIdentity(credential: string | undefined): Promise<{ customerId: string; credential: string }> {
+    if (!credential) throw this.changePasswordUnauthenticated();
+    try {
+      const session = await this.dataSource.getRepository(BrowserSessionEntity).createQueryBuilder('session')
+        .innerJoinAndSelect('session.customer', 'customer')
+        .where('session.tokenDigest = :digest', { digest: this.sessionDigest(credential) })
+        .andWhere('session.expiresAt > CURRENT_TIMESTAMP(3)')
+        .getOne();
+      if (!session || session.customer.status !== 'ACTIVE' || !session.customer.emailVerifiedAt) throw this.changePasswordUnauthenticated();
+      return { customerId: session.customerId, credential };
+    } catch (error: unknown) {
+      if (error instanceof AuthError) throw error;
+      throw this.error('PASSWORD_CHANGE_UNAVAILABLE');
+    }
+  }
+
+  private changePasswordUnauthenticated(): AuthError {
+    return new AuthError(401, { code: 'UNAUTHENTICATED', message: 'You must sign in to continue.' });
   }
 
   async register(dto: RegisterDto, clientIp: string): Promise<ServiceResult<RegisterResult>> {
@@ -461,6 +529,8 @@ export class AuthService {
       INVALID_RECOVERY_LINK: [400, 'This recovery link is invalid or no longer available. Please request a new link.'],
       RECOVERY_LINK_EXPIRED: [410, 'This recovery link has expired. Please request a new link.'],
       RECOVERY_SERVICE_UNAVAILABLE: [503, 'Password recovery is temporarily unavailable. Please try again later.'],
+      CURRENT_PASSWORD_INCORRECT: [400, 'Current password is incorrect.'],
+      PASSWORD_CHANGE_UNAVAILABLE: [503, 'Password change is temporarily unavailable. Please try again later.'],
     };
     const [status, message] = values[code] ?? values.INTERNAL_ERROR;
     return new AuthError(status, { code, message });

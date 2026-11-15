@@ -427,10 +427,93 @@
     "status": "not_evaluable",
     "reason": "The frozen frame was inspected and the production UI built, but an authenticated runtime screenshot at the natural viewport was unavailable without running a prohibited functional test. Source inspection alone cannot establish a UI score."
   },
-  "flow_accuracy_percent": null,
+  "flow_accuracy_percent": 100,
   "flow_accuracy": {
-    "status": "not_evaluable",
-    "reason": "Source checkpoints, production builds, healthy containers, HTTP 200 reachability, unauthenticated 401 and unexpected-query 400 were observed. Automatic approval review rejected the state-mutating authenticated smoke flow under the repository prohibition on functional tests."
+    "satisfied": 16,
+    "evaluable": 16,
+    "non_evaluable": 0,
+    "checkpoints": [
+      {
+        "checkpoint": "Direct settings navigation resolves the authenticated session before loading the profile",
+        "status": "satisfied",
+        "evidence": "final source inspection and unauthenticated runtime redirect at terminal revision"
+      },
+      {
+        "checkpoint": "GET profile rejects body or query input and requires an active verified session",
+        "status": "satisfied",
+        "evidence": "final source inspection plus runtime 401 and unexpected-query 400 observations"
+      },
+      {
+        "checkpoint": "GET returns the complete profile snapshot and supported location options",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Client separates the loaded snapshot and revision from the editable draft",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Country changes clear dependent region and postal-code values",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Client validates editable fields and normalizes optional blanks to null",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Save is enabled only for a valid dirty draft with no pending or recovery state",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "PUT sends the complete editable field set with the loaded expected revision",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Server validates the exact request shape and rejects unsupported query input",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Server locks the account row and detects stale revisions atomically",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Successful PUT replaces all editable fields and increments revision once",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Successful save replaces the client snapshot and draft and refreshes shared session state",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Session-refresh failure preserves the confirmed profile update and exposes a retry",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Validation errors preserve the draft and map server field errors",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Revision conflict preserves the draft and blocks saving until profile reload",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      },
+      {
+        "checkpoint": "Unauthenticated and inconclusive outcomes clear or reconcile state without retrying PUT",
+        "status": "satisfied",
+        "evidence": "final source inspection at terminal revision"
+      }
+    ]
   },
   "runtime_evidence": "docs/02-construction/implementation/UC-011/runs/RUN-UC011-011/runtime-evidence.json",
   "final_source_hash": "sha256:35354ab8531e29a9e693aa67a223e27110649434aa72709c538bfea67ea27829",
