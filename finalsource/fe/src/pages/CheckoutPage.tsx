@@ -19,6 +19,7 @@ import {
   readUnresolvedCheckout,
   saveUnresolvedCheckout,
 } from '../utils/checkoutPersistence';
+import { useAuthStore } from '../store/authStore';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const emptyAddress: AddressDraft = {
@@ -34,6 +35,7 @@ const emptyAddress: AddressDraft = {
 
 export function CheckoutPage() {
   const navigate = useNavigate();
+  const clearSession = useAuthStore((state) => state.clearSession);
   const { cart, loading: cartLoading, refreshCart } = useCart();
   const [options, setOptions] = useState<CheckoutOptions>();
   const [optionsLoading, setOptionsLoading] = useState(true);
@@ -52,6 +54,8 @@ export function CheckoutPage() {
   const [retryPlacement, setRetryPlacement] = useState(false);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddresses>();
   const [savedAddressMessage, setSavedAddressMessage] = useState<string>();
+  const [checkoutIdentity, setCheckoutIdentity] = useState<string>();
+  const [quoteIdentity, setQuoteIdentity] = useState<string>();
   const quoteSequence = useRef(0);
 
   useEffect(() => {
@@ -71,13 +75,14 @@ export function CheckoutPage() {
   useEffect(() => {
     const controller = new AbortController();
     void getCurrentSession(controller.signal)
-      .then(() => getSavedAddresses(controller.signal))
+      .then((session) => { setCheckoutIdentity(`account:${session.data.user.id}`); return getSavedAddresses(controller.signal); })
       .then((addresses) => { if (!controller.signal.aborted) setSavedAddresses(addresses); })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
         const ui = toUiApiError(error);
         setSavedAddresses(undefined);
-        if (ui.statusCode !== 401) setSavedAddressMessage('Unable to load saved addresses. Please try again.');
+        if (ui.statusCode === 401) setCheckoutIdentity('guest');
+        else { setCheckoutIdentity(undefined); setSavedAddressMessage('Unable to resolve checkout identity. Please try again.'); }
       });
     return () => controller.abort();
   }, []);
@@ -104,12 +109,12 @@ export function CheckoutPage() {
       orderNotes: notes.trim() || null,
     };
   }, [billing, cart, contact, notes, options, shipDifferent, shipping]);
-  const fingerprint = normalizedInput ? JSON.stringify(normalizedInput) : undefined;
+  const fingerprint = normalizedInput && checkoutIdentity ? JSON.stringify({ input: normalizedInput, checkoutIdentity }) : undefined;
   const quoteMatches = Boolean(quote && quote.status === 'READY' && quoteFingerprint === fingerprint
-    && quote.cartRevision === cart?.revision && Date.parse(quote.expiresAt) > Date.now());
+    && quoteIdentity === checkoutIdentity && quote.cartRevision === cart?.revision && Date.parse(quote.expiresAt) > Date.now());
 
   useEffect(() => {
-    if (!normalizedInput || !fingerprint || unknownQuoteId || retryPlacement) return;
+    if (!normalizedInput || !fingerprint || !checkoutIdentity || unknownQuoteId || retryPlacement) return;
     const current = ++quoteSequence.current;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
@@ -120,6 +125,7 @@ export function CheckoutPage() {
           if (current !== quoteSequence.current) return;
           setQuote(next);
           setQuoteFingerprint(fingerprint);
+          setQuoteIdentity(checkoutIdentity);
           setErrors({});
         })
         .catch((caught: unknown) => {
@@ -136,7 +142,7 @@ export function CheckoutPage() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [fingerprint, normalizedInput, retryPlacement, unknownQuoteId]);
+  }, [checkoutIdentity, fingerprint, normalizedInput, retryPlacement, unknownQuoteId]);
 
   const submit = async () => {
     if (!options) return;
@@ -172,9 +178,18 @@ export function CheckoutPage() {
         clearUnresolvedCheckout(quoteId);
         setMessage(mapped.message);
         if (mapped.errors) setErrors(mapped.errors);
+        if (mapped.code === 'UNAUTHENTICATED') {
+          clearSession();
+          setQuote(undefined); setQuoteFingerprint(undefined); setQuoteIdentity(undefined);
+          navigate('/sign-in', { replace: true });
+          return;
+        }
+        if (mapped.code === 'CHECKOUT_ACCOUNT_CHANGED') {
+          setQuote(undefined); setQuoteFingerprint(undefined); setQuoteIdentity(undefined);
+          void refreshCheckoutIdentity(setCheckoutIdentity);
+        }
         if (mapped.code === 'QUOTE_EXPIRED' || mapped.code === 'QUOTE_CHANGED') {
-          setQuote(undefined);
-          setQuoteFingerprint(undefined);
+          setQuote(undefined); setQuoteFingerprint(undefined); setQuoteIdentity(undefined);
         }
         if (['CART_CHANGED', 'CART_EMPTY', 'VARIANT_NOT_FOUND', 'QUANTITY_UNAVAILABLE'].includes(mapped.code ?? '')) {
           await refreshCart();
@@ -199,6 +214,7 @@ export function CheckoutPage() {
       if (reviewed.status === 'READY') {
         setQuote(reviewed);
         setQuoteFingerprint(fingerprint);
+        setQuoteIdentity(checkoutIdentity);
         setRetryPlacement(true);
         setMessage('Your order was not placed. You can retry using the same checkout quote.');
         return;
@@ -207,6 +223,7 @@ export function CheckoutPage() {
       setUnknownQuoteId(undefined);
       setQuote(undefined);
       setQuoteFingerprint(undefined);
+      setQuoteIdentity(undefined);
       setMessage('Your checkout quote has expired. Review a new quote before placing your order.');
     } catch (caught: unknown) {
       setMessage(asCheckoutError(caught).message);
@@ -217,6 +234,7 @@ export function CheckoutPage() {
     quoteSequence.current += 1;
     setQuote(undefined);
     setQuoteFingerprint(undefined);
+    setQuoteIdentity(undefined);
     setErrors({});
     setMessage(undefined);
   };
@@ -322,6 +340,7 @@ export function CheckoutPage() {
                 <SummaryRow label="Tax (experiment)" value={quoteMatches && quote ? formatAmount(quote.totals.tax) : options ? formatAmount(options.pricing.tax) : '—'} />
               </dl>
               <div className="my-5 border-t border-[#e4e7e9]"/>
+              <p className="mb-4 rounded-sm bg-[#f2f4f5] px-3 py-2 text-sm text-[#475156]">{checkoutIdentity?.startsWith('account:') ? 'This order will be linked to your signed-in account.' : checkoutIdentity === 'guest' ? 'Guest order' : 'Resolving checkout identity…'}</p>
               <div className="flex items-center justify-between"><span>Total</span><strong className="text-lg">{pendingSummary ? quoteLoading ? 'Updating quote' : 'Pending quote' : formatAmount(quote?.totals.total ?? null)}</strong></div>
               {message && <div className="mt-4 text-sm text-[#b42318]" role="status">{message}</div>}
               {unknownQuoteId && !retryPlacement && <button type="button" disabled={placing} onClick={() => void reconcile(unknownQuoteId)} className="mt-4 h-11 w-full border-2 border-[#2da5f3] font-bold text-[#2da5f3] disabled:opacity-50">RETRY STATUS</button>}
@@ -399,4 +418,14 @@ function asCheckoutError(value: unknown): CheckoutUiError {
   return typeof value === 'object' && value !== null && 'kind' in value && 'message' in value
     ? value as CheckoutUiError
     : { kind: 'shape', message: 'Unable to load checkout information. Please try again.' };
+}
+
+async function refreshCheckoutIdentity(setIdentity: (value: string | undefined) => void): Promise<void> {
+  try {
+    const session = await getCurrentSession();
+    setIdentity(`account:${session.data.user.id}`);
+  } catch (error: unknown) {
+    const mapped = toUiApiError(error);
+    setIdentity(mapped.statusCode === 401 ? 'guest' : undefined);
+  }
 }

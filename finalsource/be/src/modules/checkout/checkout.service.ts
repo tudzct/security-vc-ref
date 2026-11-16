@@ -1,10 +1,12 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, QueryFailedError, Repository } from 'typeorm';
 import { ShoppingCartEntity } from '../cart/entities/shopping-cart.entity';
 import { ShoppingCartItemEntity } from '../cart/entities/shopping-cart-item.entity';
 import { CatalogProductVariantEntity } from '../catalog/entities/catalog-product-variant.entity';
+import { BrowserSessionEntity } from '../auth/entities/browser-session.entity';
 import { CheckoutError } from './checkout-error';
 import type { CheckoutAddressDto, CreateCheckoutQuoteDto } from './dto/checkout.dto';
 import { CheckoutQuoteEntity, type CheckoutAddressSnapshot } from './entities/checkout-quote.entity';
@@ -48,10 +50,15 @@ type OrderConfirmation = {
 
 @Injectable()
 export class CheckoutService {
+  private readonly sessionHmacSecret: string;
+
   constructor(
     private readonly dataSource: DataSource,
     @InjectRepository(CheckoutQuoteEntity) private readonly quotes: Repository<CheckoutQuoteEntity>,
-  ) {}
+    config: ConfigService,
+  ) {
+    this.sessionHmacSecret = config.getOrThrow<string>('app.sessionHmacSecret');
+  }
 
   getOptions() {
     return {
@@ -81,7 +88,7 @@ export class CheckoutService {
     };
   }
 
-  async createQuote(browserToken: string | null, input: CreateCheckoutQuoteDto) {
+  async createQuote(browserToken: string | null, sessionCredential: string | null, input: CreateCheckoutQuoteDto) {
     validateConditionalAddress(input);
     validateDelivery(input.billingAddress);
     if (input.shippingAddress) validateDelivery(input.shippingAddress);
@@ -89,6 +96,7 @@ export class CheckoutService {
 
     try {
       return await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const customerId = await this.resolveCustomerId(manager, sessionCredential);
         const cart = await findBrowserCart(manager, browserToken, false);
         if (!cart) throw cartEmpty();
         if (cart.revision !== input.expectedCartRevision) throw cartChanged();
@@ -125,6 +133,7 @@ export class CheckoutService {
           id: randomUUID(),
           cartId: cart.id,
           cartRevision: cart.revision,
+          customerId,
           ownerTokenDigest: digestToken(browserToken as string),
           state: 'READY',
           contactEmail: input.contact.email,
@@ -177,7 +186,7 @@ export class CheckoutService {
     }
   }
 
-  async placeOrder(browserToken: string | null, quoteId: string): Promise<{
+  async placeOrder(browserToken: string | null, sessionCredential: string | null, quoteId: string): Promise<{
     created: boolean;
     message: string;
     data: { order: OrderConfirmation };
@@ -191,6 +200,10 @@ export class CheckoutService {
         if (existingOrder) return { created: false, message: 'Order placed successfully.', data: { order: orderPayload(existingOrder) } };
         if (quote.state === 'PLACED') throw checkoutUnavailable();
         if (quote.expiresAt.getTime() <= Date.now()) throw quoteExpired();
+
+        const currentCustomerId = await this.resolveCustomerId(manager, sessionCredential);
+        if (quote.customerId && !currentCustomerId) throw unauthenticated();
+        if (quote.customerId !== currentCustomerId) throw checkoutAccountChanged();
 
         const cart = await manager.getRepository(ShoppingCartEntity).createQueryBuilder('cart')
           .where('cart.id = :cartId', { cartId: quote.cartId })
@@ -231,6 +244,7 @@ export class CheckoutService {
           orderNumber: createOrderNumber(),
           quoteId: quote.id,
           cartId: cart.id,
+          customerId: quote.customerId,
           status: 'PLACED',
           paymentMethod: 'CASH_ON_DELIVERY',
           paymentStatus: 'UNPAID',
@@ -295,6 +309,22 @@ export class CheckoutService {
       });
     } catch (error: unknown) {
       throw mapFailure(error);
+    }
+  }
+
+  private async resolveCustomerId(manager: EntityManager, credential: string | null): Promise<string | null> {
+    if (!credential) return null;
+    try {
+      const digest = createHmac('sha256', this.sessionHmacSecret).update(credential).digest();
+      const session = await manager.getRepository(BrowserSessionEntity).createQueryBuilder('session')
+        .innerJoinAndSelect('session.customer', 'customer')
+        .where('session.tokenDigest = :digest', { digest })
+        .andWhere('session.expiresAt > CURRENT_TIMESTAMP(3)')
+        .getOne();
+      if (!session || session.customer.status !== 'ACTIVE' || !session.customer.emailVerifiedAt) return null;
+      return session.customerId;
+    } catch {
+      throw checkoutUnavailable();
     }
   }
 }
@@ -447,3 +477,5 @@ function quoteChanged(): CheckoutError { return new CheckoutError(HttpStatus.CON
 function deliveryUnavailable(): CheckoutError { return new CheckoutError(HttpStatus.UNPROCESSABLE_ENTITY, 'DELIVERY_UNAVAILABLE', 'This address is outside the supported delivery area.'); }
 function paymentUnavailable(): CheckoutError { return new CheckoutError(HttpStatus.UNPROCESSABLE_ENTITY, 'PAYMENT_METHOD_UNAVAILABLE', 'This payment method is not available.'); }
 function checkoutUnavailable(): CheckoutError { return new CheckoutError(HttpStatus.SERVICE_UNAVAILABLE, 'CHECKOUT_UNAVAILABLE', 'Checkout is temporarily unavailable. Please try again later.'); }
+function checkoutAccountChanged(): CheckoutError { return new CheckoutError(HttpStatus.CONFLICT, 'CHECKOUT_ACCOUNT_CHANGED', 'Your checkout account changed. Review a new quote before placing your order.'); }
+function unauthenticated(): CheckoutError { return new CheckoutError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'You must sign in to continue.'); }

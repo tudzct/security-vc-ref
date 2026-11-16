@@ -7,6 +7,7 @@ import { OrderItemEntity } from './order-item.entity';
 @Check('chk_orders_payment_method', "payment_method = 'CASH_ON_DELIVERY'")
 @Check('chk_orders_payment_status', "payment_status = 'UNPAID'")
 @Index('idx_orders_cart_id', ['cartId'])
+@Index('idx_orders_customer_placed_at_id', ['customerId', 'placedAt', 'id'])
 export class OrderEntity {
   @PrimaryColumn({ name: 'id', type: 'char', length: 36 })
   id!: string;
@@ -23,6 +24,9 @@ export class OrderEntity {
 
   @Column({ name: 'cart_id', type: 'char', length: 36 })
   cartId!: string;
+
+  @Column({ name: 'customer_id', type: 'char', length: 36, nullable: true, default: null })
+  customerId!: string | null;
 
   @Column({ name: 'status', type: 'varchar', length: 16, default: 'PLACED' })
   status!: 'PLACED';

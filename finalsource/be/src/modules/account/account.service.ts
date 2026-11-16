@@ -1,13 +1,16 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, randomUUID } from 'node:crypto';
-import { DataSource, EntityManager, QueryFailedError } from 'typeorm';
+import { DataSource, EntityManager, In, QueryFailedError } from 'typeorm';
 import { BrowserSessionEntity } from '../auth/entities/browser-session.entity';
 import { CustomerEntity } from '../auth/entities/customer.entity';
 import { AccountError } from './account-error';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { SaveAddressDto, SavedAddressDto } from './dto/saved-address.dto';
 import { CustomerSavedAddressEntity, type SavedAddressType } from './entities/customer-saved-address.entity';
+import { OrderEntity } from '../checkout/entities/order.entity';
+import { OrderItemEntity } from '../checkout/entities/order-item.entity';
+import { OrderFulfillmentEntity, fulfillmentStages, type FulfillmentStage } from '../checkout/entities/order-fulfillment.entity';
 
 export interface ProfilePayload {
   profile: {
@@ -41,6 +44,15 @@ export interface SavedAddressValue {
 }
 
 export interface SavedAddressSlot { revision: number; address: SavedAddressValue | null }
+
+export interface OrderHistoryPayload {
+  items: Array<{
+    id: string; orderNumber: string; orderStatus: 'PLACED'; fulfillmentStatus: FulfillmentStage;
+    displayStatus: 'IN_PROGRESS' | 'COMPLETED'; placedAt: string; currency: 'USD'; total: number; itemCount: number;
+  }>;
+  page: number; pageSize: 12; totalItems: number; totalPages: number;
+  displayTimeZone: 'America/Los_Angeles';
+}
 
 @Injectable()
 export class AccountService {
@@ -134,6 +146,53 @@ export class AccountService {
     }
   }
 
+  async getOrderHistory(credential: string | undefined, page: number): Promise<{ message: string; data: OrderHistoryPayload }> {
+    try {
+      return await this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+        const customer = await this.authenticatedCustomer(manager, credential, false);
+        const repository = manager.getRepository(OrderEntity);
+        const totalItems = await repository.count({ where: { customerId: customer.id } });
+        const rows = await repository.find({
+          where: { customerId: customer.id }, order: { placedAt: 'DESC', id: 'DESC' },
+          skip: (page - 1) * 12, take: 12,
+        });
+        const ids = rows.map((row) => row.id);
+        const [orderItems, fulfillments] = ids.length === 0
+          ? [[], []] as [OrderItemEntity[], OrderFulfillmentEntity[]]
+          : await Promise.all([
+            manager.getRepository(OrderItemEntity).find({ where: { orderId: In(ids) } }),
+            manager.getRepository(OrderFulfillmentEntity).find({ where: { orderId: In(ids) } }),
+          ]);
+        const itemsByOrder = new Map<string, OrderItemEntity[]>();
+        for (const item of orderItems) itemsByOrder.set(item.orderId, [...(itemsByOrder.get(item.orderId) ?? []), item]);
+        const fulfillmentByOrder = new Map(fulfillments.map((entry) => [entry.orderId, entry]));
+        const items = rows.map((order) => {
+          const fulfillment = fulfillmentByOrder.get(order.id);
+          const savedItems = itemsByOrder.get(order.id);
+          const total = decimalToCents(order.totalAmount);
+          const itemCount = savedItems?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+          if (!fulfillment || !fulfillmentStages.includes(fulfillment.status) || !Number.isSafeInteger(total) || total < 0 || itemCount < 1) {
+            throw this.orderHistoryUnavailable();
+          }
+          return {
+            id: order.id, orderNumber: order.orderNumber, orderStatus: order.status,
+            fulfillmentStatus: fulfillment.status,
+            displayStatus: fulfillment.status === 'DELIVERED' ? 'COMPLETED' as const : 'IN_PROGRESS' as const,
+            placedAt: order.placedAt.toISOString(), currency: order.currency, total, itemCount,
+          };
+        });
+        return {
+          message: 'Order history retrieved.',
+          data: { items, page, pageSize: 12, totalItems, totalPages: Math.ceil(totalItems / 12), displayTimeZone: 'America/Los_Angeles' },
+        };
+      });
+    } catch (error: unknown) {
+      if (error instanceof AccountError && ['UNAUTHENTICATED', 'ORDER_HISTORY_UNAVAILABLE'].includes(error.code)) throw error;
+      if (error instanceof QueryFailedError) throw this.orderHistoryUnavailable();
+      throw new AccountError(HttpStatus.INTERNAL_SERVER_ERROR, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
+    }
+  }
+
   private async authenticatedCustomer(manager: EntityManager, credential: string | undefined, lock: boolean): Promise<CustomerEntity> {
     if (!credential) throw this.unauthenticated();
     const session = await manager.getRepository(BrowserSessionEntity).createQueryBuilder('session')
@@ -220,6 +279,10 @@ export class AccountService {
     return new AccountError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'You must sign in to continue.');
   }
 
+  private orderHistoryUnavailable(): AccountError {
+    return new AccountError(HttpStatus.SERVICE_UNAVAILABLE, 'ORDER_HISTORY_UNAVAILABLE', 'Order history is temporarily unavailable. Please try again later.');
+  }
+
   private mapFailure(error: unknown): HttpException {
     if (error instanceof HttpException) return error;
     if (error instanceof QueryFailedError) {
@@ -241,4 +304,12 @@ export class AccountService {
     const driverError = error.driverError as { code?: unknown; errno?: unknown } | undefined;
     return driverError?.code === 'ER_DUP_ENTRY' || driverError?.errno === 1062;
   }
+}
+
+function decimalToCents(value: string): number {
+  if (!/^\d+(?:\.\d{1,4})?$/.test(value)) return Number.NaN;
+  const [whole, fraction = ''] = value.split('.');
+  const tenThousandths = Number(`${whole}${fraction.padEnd(4, '0')}`);
+  if (!Number.isSafeInteger(tenThousandths) || tenThousandths % 100 !== 0) return Number.NaN;
+  return tenThousandths / 100;
 }

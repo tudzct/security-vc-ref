@@ -15,7 +15,7 @@ import { useAuthStore } from '../store/authStore';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const sidebarItems = [
-  ['▱', 'Dashboard', '/account/dashboard'], ['▤', 'Order History', ''], ['⌖', 'Track Order', '/track-order'],
+  ['▱', 'Dashboard', '/account/dashboard'], ['▤', 'Order History', '/account/orders'], ['⌖', 'Track Order', '/track-order'],
   ['🛒', 'Shopping Cart', '/cart'], ['♡', 'Wishlist', '/wishlist'], ['⟳', 'Compare', '/compare'],
   ['▣', 'Cards & Address', '/account/settings'], ['◷', 'Browsing History', '/account/browsing-history'],
   ['⚙', 'Setting', '/account/settings'], ['⇥', 'Log-out', ''],

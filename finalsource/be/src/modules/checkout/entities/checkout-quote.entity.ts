@@ -11,6 +11,7 @@ export type CheckoutQuoteState = 'READY' | 'PLACED';
 @Index('idx_checkout_quotes_cart_revision', ['cartId', 'cartRevision'])
 @Index('idx_checkout_quotes_owner_expiry', ['ownerTokenDigest', 'expiresAt'])
 @Index('idx_checkout_quotes_retain_until', ['retainUntil'])
+@Index('idx_checkout_quotes_customer_id', ['customerId'])
 export class CheckoutQuoteEntity {
   @PrimaryColumn({ name: 'id', type: 'char', length: 36 })
   id!: string;
@@ -24,6 +25,9 @@ export class CheckoutQuoteEntity {
 
   @Column({ name: 'cart_revision', type: 'int', unsigned: true })
   cartRevision!: number;
+
+  @Column({ name: 'customer_id', type: 'char', length: 36, nullable: true, default: null })
+  customerId!: string | null;
 
   @Column({ name: 'owner_token_digest', type: 'binary', length: 32 })
   ownerTokenDigest!: Buffer;

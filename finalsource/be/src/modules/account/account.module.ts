@@ -11,6 +11,10 @@ import { CatalogProductEntity } from '../catalog/entities/catalog-product.entity
 import { CustomerBrowsingHistoryEntryEntity } from './entities/customer-browsing-history-entry.entity';
 import { CustomerBrowsingHistoryPreferenceEntity } from './entities/customer-browsing-history-preference.entity';
 import { CustomerSavedAddressEntity } from './entities/customer-saved-address.entity';
+import { OrderHistoryController } from './order-history.controller';
+import { OrderEntity } from '../checkout/entities/order.entity';
+import { OrderItemEntity } from '../checkout/entities/order-item.entity';
+import { OrderFulfillmentEntity } from '../checkout/entities/order-fulfillment.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([
@@ -20,8 +24,11 @@ import { CustomerSavedAddressEntity } from './entities/customer-saved-address.en
     CatalogProductEntity,
     CustomerBrowsingHistoryEntryEntity,
     CustomerBrowsingHistoryPreferenceEntity,
+    OrderEntity,
+    OrderItemEntity,
+    OrderFulfillmentEntity,
   ])],
-  controllers: [AccountController, AddressController, BrowsingHistoryController],
+  controllers: [AccountController, AddressController, BrowsingHistoryController, OrderHistoryController],
   providers: [AccountService, BrowsingHistoryService],
 })
 export class AccountModule {}

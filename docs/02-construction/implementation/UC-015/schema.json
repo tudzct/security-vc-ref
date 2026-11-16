@@ -1,0 +1,95 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-015",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-15-view-order-history.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-015-coding-prompt.md",
+  "created_at": "2026-11-16T21:59:55+07:00",
+  "contract": {
+    "scope": "UC-15 account order history plus UC-07 quote and first-placement account association.",
+    "source_evidence": [
+      "Customer.id uses CHAR(36) in customers.",
+      "checkout_quotes and orders use InnoDB; orders.placed_at is DATETIME(3) NOT NULL and orders.id is CHAR(36).",
+      "The UC requires forward-only association and stable placed_at/id ordering."
+    ],
+    "columns": [
+      {
+        "entity": "CheckoutQuote",
+        "property": "customerId",
+        "table": "checkout_quotes",
+        "column": "customer_id",
+        "mysql_type": "CHAR(36)",
+        "nullable": true,
+        "default": null,
+        "unique": false,
+        "foreign_key": {
+          "name": "fk_checkout_quotes_customers",
+          "references": "customers.id",
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        },
+        "rationale": "Matches Customer.id; null represents guest or an existing unassociated record."
+      },
+      {
+        "entity": "Order",
+        "property": "customerId",
+        "table": "orders",
+        "column": "customer_id",
+        "mysql_type": "CHAR(36)",
+        "nullable": true,
+        "default": null,
+        "unique": false,
+        "foreign_key": {
+          "name": "fk_orders_customers",
+          "references": "customers.id",
+          "on_delete": "RESTRICT",
+          "on_update": "RESTRICT"
+        },
+        "rationale": "Matches Customer.id; null represents guest or an existing unassociated record."
+      }
+    ],
+    "relationships": "Each quote or order references zero or one customer. A customer may have multiple quotes and orders. Persist the association at quote creation and copy it atomically on first placement. No reassignment on retry.",
+    "indexes": [
+      {
+        "table": "checkout_quotes",
+        "name": "idx_checkout_quotes_customer_id",
+        "columns": [
+          "customer_id"
+        ],
+        "rationale": "Supports the proposed foreign key."
+      },
+      {
+        "table": "orders",
+        "name": "idx_orders_customer_placed_at_id",
+        "columns": [
+          "customer_id",
+          "placed_at",
+          "id"
+        ],
+        "rationale": "Supports customer-scoped counts and ordered page retrieval."
+      }
+    ],
+    "api_mapping": "customer_id is internal. GET /api/v1/account/orders derives the customer from the session; checkout keeps existing success fields.",
+    "migration": {
+      "logical_name": "add-account-order-association",
+      "up": [
+        "Add nullable customer_id fields with DEFAULT NULL.",
+        "Create the declared indexes and foreign keys. Leave all existing associations null."
+      ],
+      "down": [
+        "Drop the foreign keys, then affected indexes, then the columns."
+      ],
+      "rollback_risk": "Dropping columns removes associations created after deployment. Approve and preserve any associations that must survive before executing a rollback.",
+      "deployment": "Review ALTER TABLE metadata locks and index build on the existing InnoDB tables before deployment. Keep TypeORM synchronize false."
+    }
+  },
+  "assumptions": [
+    "Use the established CHAR(36) representation and ensure the new columns match customers.id charset and collation.",
+    "RESTRICT retains the relationship if customer deletion is attempted. Account deletion semantics are outside UC-15."
+  ],
+  "approval": {
+    "approved_at": "2026-11-16T22:14:24.309+07:00",
+    "approved_by": "TungLamLuu",
+    "approval_source": "Researcher confirmation in the active Codex chat"
+  }
+}

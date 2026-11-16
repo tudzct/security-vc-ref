@@ -7,6 +7,7 @@ import { TrackOrderDto } from './dto/track-order.dto';
 import { TrackingService } from './tracking.service';
 
 const cookieName = 'clicon_cart';
+const sessionCookieName = 'clicon_session';
 
 @ApiTags('Checkout')
 @Controller('v1')
@@ -29,7 +30,7 @@ export class CheckoutController {
   @ApiOperation({ summary: 'Create a checkout quote for the current browser cart' })
   @ApiResponse({ status: 201, description: 'Checkout quote created' })
   createQuote(@Headers('cookie') cookie: string | undefined, @Body() body: CreateCheckoutQuoteDto) {
-    return this.checkoutService.createQuote(readCookie(cookie), body);
+    return this.checkoutService.createQuote(readCookie(cookie, cookieName), readCookie(cookie, sessionCookieName), body);
   }
 
   @Get('checkout/quotes/:quoteId')
@@ -53,7 +54,7 @@ export class CheckoutController {
     @Body() body: PlaceOrderDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.checkoutService.placeOrder(readCookie(cookie), body.quoteId);
+    const result = await this.checkoutService.placeOrder(readCookie(cookie, cookieName), readCookie(cookie, sessionCookieName), body.quoteId);
     response.status(result.created ? HttpStatus.CREATED : HttpStatus.OK);
     return { message: result.message, data: result.data };
   }
@@ -73,11 +74,13 @@ export class CheckoutController {
   }
 }
 
-function readCookie(header: string | undefined): string | null {
+function readCookie(header: string | undefined, expectedName = cookieName): string | null {
   if (!header) return null;
   for (const part of header.split(';')) {
     const [name, ...value] = part.trim().split('=');
-    if (name === cookieName) return decodeURIComponent(value.join('='));
+    if (name === expectedName) {
+      try { return decodeURIComponent(value.join('=')); } catch { return null; }
+    }
   }
   return null;
 }

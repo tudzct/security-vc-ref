@@ -189,7 +189,7 @@ export function AccountSettingsPage() {
 
 function AccountSidebar() {
   const entries: Array<{ label: string; to?: string; active?: boolean }> = [
-    { label: 'Dashboard', to: '/account/dashboard' }, { label: 'Order History' }, { label: 'Track Order', to: '/track-order' },
+    { label: 'Dashboard', to: '/account/dashboard' }, { label: 'Order History', to: '/account/orders' }, { label: 'Track Order', to: '/track-order' },
     { label: 'Shopping Cart', to: '/cart' }, { label: 'Wishlist', to: '/wishlist' }, { label: 'Compare', to: '/compare' },
     { label: 'Cards & Address' }, { label: 'Browsing History' }, { label: 'Setting', to: '/account/settings', active: true }, { label: 'Log-out' },
   ];

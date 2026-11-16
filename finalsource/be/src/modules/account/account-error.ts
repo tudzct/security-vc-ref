@@ -1,7 +1,7 @@
 import { HttpException } from '@nestjs/common';
 
 export class AccountError extends HttpException {
-  constructor(status: number, code: string, message: string) {
-    super({ code, message }, status);
+  constructor(status: number, public readonly code: string, message: string, errors?: Record<string, string[]>) {
+    super({ code, message, ...(errors ? { errors } : {}) }, status);
   }
 }
