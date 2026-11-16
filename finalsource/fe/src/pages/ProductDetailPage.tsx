@@ -11,6 +11,9 @@ import { useCart } from '../context/CartContext';
 import type { CartUiError } from '../api/cart';
 import { useWishlist } from '../context/WishlistContext';
 import { useComparison } from '../hooks/useComparison';
+import { getCurrentSession } from '../api/auth';
+import { isBrowsingHistoryUiError, recordBrowsingHistoryView } from '../api/browsingHistory';
+import { useAuthStore } from '../store/authStore';
 
 type OptionKey = 'color' | 'size' | 'memory' | 'storage';
 type OptionSelection = Record<OptionKey, string | null>;
@@ -37,7 +40,10 @@ export function ProductDetailPage() {
   const [copyMessage, setCopyMessage] = useState<string>();
   const [manualLink, setManualLink] = useState<string>();
   const requestSequence = useRef(0);
+  const recordedProduct = useRef<string>();
   const suppressNextRoute = useRef(false);
+  const setSession = useAuthStore((state) => state.setSession);
+  const clearSession = useAuthStore((state) => state.clearSession);
   const { cart, loading: cartLoading, mutating: cartMutating, error: cartLoadError, addItem, refreshCart, clearError: clearCartError } = useCart();
   const [cartMessage, setCartMessage] = useState<string>();
   const [cartMutationLocked, setCartMutationLocked] = useState(false);
@@ -92,6 +98,27 @@ export function ProductDetailPage() {
       .finally(() => { if (sequence === requestSequence.current && !controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [detail, retry, route, slug]);
+
+  useEffect(() => {
+    if (!detail || recordedProduct.current === detail.product.id) return;
+    const controller = new AbortController();
+    const productId = detail.product.id;
+    recordedProduct.current = productId;
+    void (async () => {
+      try {
+        if (!useAuthStore.getState().user) {
+          const session = await getCurrentSession(controller.signal);
+          if (controller.signal.aborted) return;
+          setSession(session.data);
+        }
+        await recordBrowsingHistoryView(productId, controller.signal);
+      } catch (caught: unknown) {
+        if (axios.isCancel(caught)) return;
+        if (isBrowsingHistoryUiError(caught) && caught.kind === 'unauthenticated') clearSession();
+      }
+    })();
+    return () => controller.abort();
+  }, [clearSession, detail, setSession]);
 
   if (loading && !detail) return <PageState title="Loading product details…" busy />;
   if (error && !detail) return <DetailError error={error} onRetry={() => setRetry((value) => value + 1)} onDefault={() => navigate(`/products/${encodeURIComponent(slug)}`)} />;

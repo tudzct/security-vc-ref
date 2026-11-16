@@ -6,3 +6,4 @@ export * from './catalog';
 export * from './tracking';
 export * from './profile';
 export * from './savedAddresses';
+export * from './browsingHistory';
