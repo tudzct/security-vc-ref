@@ -1,9 +1,11 @@
-import { Controller, Get, Headers, HttpCode, HttpStatus, Param, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { AccountError } from './account-error';
 import { AccountService } from './account.service';
 import { OrderDetailsService } from '../checkout/order-details.service';
+import { CreateOrderReviewDto } from './dto/create-order-review.dto';
+import { OrderReviewService } from './order-review.service';
 
 const sessionCookie = 'clicon_session';
 const pagePattern = /^(?:[1-9]\d{0,5}|1000000)$/;
@@ -11,7 +13,39 @@ const pagePattern = /^(?:[1-9]\d{0,5}|1000000)$/;
 @ApiTags('Account orders')
 @Controller('v1/account/orders')
 export class OrderHistoryController {
-  constructor(private readonly accountService: AccountService, private readonly orderDetails: OrderDetailsService) {}
+  constructor(
+    private readonly accountService: AccountService,
+    private readonly orderDetails: OrderDetailsService,
+    private readonly orderReviews: OrderReviewService,
+  ) {}
+
+  @Get(':orderId/review')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Read order review eligibility and saved review' })
+  getReview(
+    @Headers('cookie') cookieHeader: string | undefined,
+    @Param('orderId') orderId: string,
+    @Query() query: Record<string, unknown>,
+    @Req() request: Request,
+  ) {
+    validateDetailRequest(orderId, query, request);
+    return this.orderReviews.getState(readCookie(cookieHeader, sessionCookie), orderId);
+  }
+
+  @Post(':orderId/review')
+  @ApiOperation({ summary: 'Submit one review for a delivered account order' })
+  async submitReview(
+    @Headers('cookie') cookieHeader: string | undefined,
+    @Param('orderId') orderId: string,
+    @Query() query: Record<string, unknown>,
+    @Body() body: CreateOrderReviewDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    validatePostRequest(orderId, query);
+    const result = await this.orderReviews.submit(readCookie(cookieHeader, sessionCookie), orderId, body);
+    response.status(result.status);
+    return result.body;
+  }
 
   @Get(':orderId')
   @HttpCode(HttpStatus.OK)
@@ -50,9 +84,17 @@ export class OrderHistoryController {
   }
 }
 
+function validatePostRequest(orderId: string, query: Record<string, unknown>): void {
+  if (!uuidPattern.test(orderId) || Object.keys(query).length > 0) {
+    throw new AccountError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Please correct the highlighted fields.', {
+      orderId: ['Order ID must be a UUID and the request must not contain query parameters.'],
+    });
+  }
+}
+
 function validateDetailRequest(orderId: string, query: Record<string, unknown>, request: Request): void {
-  const bodyHasKeys = typeof request.body === 'object' && request.body !== null && Object.keys(request.body).length > 0;
-  if (!uuidPattern.test(orderId) || Object.keys(query).length > 0 || bodyHasKeys) {
+  const bodyWasProvided = request.body !== undefined;
+  if (!uuidPattern.test(orderId) || Object.keys(query).length > 0 || bodyWasProvided) {
     throw new AccountError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Please correct the highlighted fields.', {
       orderId: ['Order ID must be a UUID and the request must not contain a body or query parameters.'],
     });

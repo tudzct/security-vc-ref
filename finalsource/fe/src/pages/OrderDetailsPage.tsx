@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { asOrderDetailsError, fetchOrderDetails, type Address, type FulfillmentStage, type OrderDetails, type OrderDetailsUiError } from '../api/orderDetails';
 import { useAuthStore } from '../store/authStore';
+import { OrderReviewPanel } from '../components/account/OrderReviewPanel';
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const dateTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -21,15 +22,17 @@ export function OrderDetailsPage() {
     finally { if (sequence === request.current) setLoading(false); }
   }, [account, clearSession, navigate, orderId]);
   useEffect(() => { void load(); return () => { request.current += 1; }; }, [load]);
+  useEffect(() => { const unavailable = () => { setOrder(undefined); setError({ kind: 'not-found', message: 'This order is not available.' }); }; window.addEventListener('order-review-unavailable', unavailable); return () => window.removeEventListener('order-review-unavailable', unavailable); }, []);
 
   return <><div className="border-y border-[#e4e7e9] bg-[#f2f4f5]"><div className="mx-auto flex h-[72px] max-w-[1320px] items-center gap-3 px-4 text-sm text-[#5f6c72]"><Link to="/">⌂ Home</Link><span>›</span>{account && <><Link to="/account/dashboard">User Account</Link><span>›</span></>}<span className="text-[#2da5f3]">Order Details</span></div></div><section className={`mx-auto max-w-[1320px] gap-[72px] px-4 py-10 ${account ? 'grid lg:grid-cols-[264px_minmax(0,1fr)]' : ''}`}>{account && <AccountSidebar />}<main className="min-w-0">{loading ? <Panel text="Loading order details…" /> : error ? <ErrorPanel error={error} backTo={backTo} retry={() => void load()} /> : order ? <Receipt order={order} backTo={backTo} /> : null}</main></section></>;
 }
 
 function AccountSidebar() { return <aside className="h-fit overflow-hidden rounded border border-[#e4e7e9] bg-white shadow-sm" aria-label="Account navigation">{sidebar.map(([icon,label,to]) => <NavLink key={label} to={to} className={({isActive}) => `flex items-center gap-3 px-6 py-3 text-sm ${isActive ? 'bg-[#fa8232] font-medium text-white' : 'text-[#5f6c72] hover:bg-[#f2f4f5]'}`}><span className="w-5 text-center" aria-hidden>{icon}</span>{label}</NavLink>)}<span className="flex items-center gap-3 px-6 py-3 text-sm text-[#5f6c72]">⇥ Log-out</span></aside>; }
 function Receipt({ order, backTo }: { order: OrderDetails; backTo: string }) {
+  const account = useLocation().pathname.startsWith('/account/');
   const current = stages.findIndex((stage) => stage.key === order.tracking.fulfillmentStatus);
   const estimate = order.tracking.fulfillmentStatus === 'DELIVERED' && order.tracking.deliveredAt ? `Delivered ${dateTime.format(new Date(order.tracking.deliveredAt))}` : order.tracking.expectedDeliveryDate ? `Expected ${order.tracking.expectedDeliveryDate}` : 'Delivery estimate unavailable';
-  return <div className="space-y-6"><div className="flex flex-wrap items-center justify-between gap-4"><Link to={backTo} className="font-semibold text-[#191c1f]">← Order Details</Link><button disabled title="Reviews are available through the review flow for eligible delivered orders." className="text-sm font-semibold text-[#2da5f3] disabled:opacity-50">Leave a Rating</button></div>
+  return <div className="space-y-6"><div className="flex flex-wrap items-center justify-between gap-4"><Link to={backTo} className="font-semibold text-[#191c1f]">← Order Details</Link><OrderReviewPanel orderId={order.id} account={account} /></div>
     <section className="rounded border border-[#e4e7e9] bg-white p-6"><div className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-xl font-semibold">#{order.orderNumber}</h1><p className="mt-1 text-sm text-[#5f6c72]">{order.itemCount} product{order.itemCount === 1 ? '' : 's'} · Order placed {dateTime.format(new Date(order.placedAt))}</p></div><strong className="text-3xl font-semibold text-[#2da5f3]">{money.format(order.totals.total / 100)}</strong></div><p className="mt-5 text-sm text-[#fa8232]">{estimate}</p><Progress current={current} /></section>
     <section className="rounded border border-[#e4e7e9] bg-white p-6"><h2 className="text-lg font-semibold">Order Activity</h2><ol className="mt-5 space-y-5">{[...order.tracking.events].reverse().map((event) => <li key={event.id} className="flex gap-4"><span className="flex size-10 shrink-0 items-center justify-center rounded bg-[#eaf6fe] text-[#2da5f3]">✓</span><div><p className="text-sm font-medium">{event.message}</p><time className="mt-1 block text-xs text-[#77878f]">{dateTime.format(new Date(event.occurredAt))}</time></div></li>)}</ol></section>
     <Products order={order} />

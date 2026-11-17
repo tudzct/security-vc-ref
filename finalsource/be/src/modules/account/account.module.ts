@@ -16,6 +16,8 @@ import { OrderEntity } from '../checkout/entities/order.entity';
 import { OrderItemEntity } from '../checkout/entities/order-item.entity';
 import { OrderFulfillmentEntity } from '../checkout/entities/order-fulfillment.entity';
 import { CheckoutModule } from '../checkout/checkout.module';
+import { OrderReviewEntity } from './entities/order-review.entity';
+import { OrderReviewService } from './order-review.service';
 
 @Module({
   imports: [CheckoutModule, TypeOrmModule.forFeature([
@@ -28,8 +30,9 @@ import { CheckoutModule } from '../checkout/checkout.module';
     OrderEntity,
     OrderItemEntity,
     OrderFulfillmentEntity,
+    OrderReviewEntity,
   ])],
   controllers: [AccountController, AddressController, BrowsingHistoryController, OrderHistoryController],
-  providers: [AccountService, BrowsingHistoryService],
+  providers: [AccountService, BrowsingHistoryService, OrderReviewService],
 })
 export class AccountModule {}

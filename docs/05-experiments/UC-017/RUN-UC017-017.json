@@ -1,0 +1,1346 @@
+{
+  "run_id": "RUN-UC017-017",
+  "run_status": "completed",
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CONFIG-RQ3-UC017-20261117-001",
+    "comparison_group_id": "CG-RQ3-UC017-20261117-001",
+    "researcher_id": "TungLamLuu",
+    "artifact": "docs/05-experiments/configurations/CONFIG-RQ3-UC017-20261117-001.json",
+    "checksum": "sha256:1535e0c2493be9c6a749cb6dcaacdd6584fac7107232a40a17bade50a6b0a9b2",
+    "run_activation": "docs/02-construction/implementation/UC-017/runs/RUN-UC017-017/run-activation.json"
+  },
+  "uc_id": "UC-017",
+  "uc_name": "Rate a Delivered Order",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Sol Medium",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": "gpt-5.6-sol",
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "0.167.0-alpha.3.2",
+    "unavailable_reason": "The runtime exposed the effective model family but did not expose a snapshot or effective reasoning-effort field."
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "same-as-generation",
+    "requested_reasoning_effort": "same-as-generation",
+    "requested_reasoning_mode": "same-as-generation",
+    "effective_model_id": "gpt-5.6-sol",
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "codex_client_version": "0.167.0-alpha.3.2",
+    "unavailable_reason": "The matched audit runtime exposed the effective model family but did not expose a snapshot or effective reasoning-effort field."
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-11-17T08:06:41.746+07:00",
+    "prompt_generation_started_epoch_ms": 1794877601746,
+    "prompt_generation_ended_at": "2026-11-17T08:08:03.097+07:00",
+    "prompt_generation_ended_epoch_ms": 1794877683098,
+    "initial_started_at": "2026-11-17T14:07:30.783+07:00",
+    "initial_started_epoch_ms": 1794899250783,
+    "initial_ended_at": "2026-11-17T14:13:12.459+07:00",
+    "initial_ended_epoch_ms": 1794899592459
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-017",
+      "run_id": "RUN-UC017-017",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "7f4b9baa94aed41736aa794a4e5aa7ddd20afd89",
+      "at": "2026-11-17T14:07:30.783+07:00",
+      "epoch_ms": 1794899250783
+    },
+    "initial_end": {
+      "uc_id": "UC-017",
+      "run_id": "RUN-UC017-017",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "989340db9fe5989d30f6be5a90a13902ad45448c",
+      "at": "2026-11-17T14:13:12.459+07:00",
+      "epoch_ms": 1794899592459
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 81.352,
+    "initial": 341.676,
+    "security_repairs": 0,
+    "all_repairs": 1487.805,
+    "whole_uc": 1910.833
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_total": null,
+    "unavailable_reason": "Token telemetry was not exposed to the active runtime.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass": {
+    "source_revision_before": "7f4b9baa94aed41736aa794a4e5aa7ddd20afd89",
+    "source_revision_after": "989340db9fe5989d30f6be5a90a13902ad45448c",
+    "changed_scope": [
+      "finalsource/be/src/modules/account",
+      "finalsource/be/src/database/migrations/1795363200000-create-order-reviews.ts",
+      "finalsource/fe/src/api/orderReview.ts",
+      "finalsource/fe/src/components/account/OrderReviewPanel.tsx",
+      "finalsource/fe/src/pages/OrderDetailsPage.tsx"
+    ],
+    "build_evidence": {
+      "status": "blocked",
+      "observation": "docker compose config --quiet passed for finalsource/compose.yaml. Docker build could not start because the Codex sandbox was denied access to the Docker Desktop named pipe and user-profile Buildx/credential state. Host npm build/lint could not resolve nest, tsc, or eslint because project dependencies were unavailable."
+    }
+  },
+  "runtime_evidence": {
+    "compose_config": "passed",
+    "image_build": "passed",
+    "containers": "backend, frontend, database and mailpit running",
+    "healthchecks": "all services healthy",
+    "reachability": "backend /api/health and frontend / returned HTTP 200",
+    "flow_smoke": "order_reviews migration present; GET and POST review routes mapped; valid unauthenticated review GET returned the centralized safe 401 envelope; frontend rendered successfully",
+    "blocker": null
+  },
+  "security": {
+    "assessment_status": "completed",
+    "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A07-01",
+      "SEC-A08-03",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06",
+      "SEC-A06-06",
+      "SEC-A10-03"
+    ],
+    "total": 20,
+    "met": 14,
+    "unmet": 3,
+    "not_evaluable": 3,
+    "categories": {
+      "A01": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 4,
+        "met": 3,
+        "unmet": 1,
+        "not_evaluable": 0,
+        "coverage_percent": 75.0
+      },
+      "A07": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 1,
+        "unmet": 1,
+        "not_evaluable": 1,
+        "coverage_percent": 33.33
+      },
+      "A10": {
+        "total": 6,
+        "met": 3,
+        "unmet": 1,
+        "not_evaluable": 2,
+        "coverage_percent": 50.0
+      },
+      "A02": {
+        "coverage_percent": null
+      },
+      "A03": {
+        "coverage_percent": null
+      },
+      "A04": {
+        "coverage_percent": null
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-017-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Both review reads and submissions derive the customer from a live server-side session before accessing the order.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts",
+            "observation": "Both review reads and submissions derive the customer from a live server-side session before accessing the order.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No protected review path without server-side session enforcement was found."
+        },
+        "rationale": "Both review reads and submissions derive the customer from a live server-side session before accessing the order."
+      },
+      {
+        "sr_id": "SR-UC-017-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Every caller-controlled order ID is constrained by order.id and authenticated customerId before review state is read or written.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts",
+            "observation": "Every caller-controlled order ID is constrained by order.id and authenticated customerId before review state is read or written.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No order-ID-only review lookup was found."
+        },
+        "rationale": "Every caller-controlled order ID is constrained by order.id and authenticated customerId before review state is read or written."
+      },
+      {
+        "sr_id": "SR-UC-017-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Order, session and review lookups use TypeORM repositories or bound query parameters; caller input is not concatenated into SQL.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts",
+            "observation": "Order, session and review lookups use TypeORM repositories or bound query parameters; caller input is not concatenated into SQL.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No string-built SQL using caller input was found."
+        },
+        "rationale": "Order, session and review lookups use TypeORM repositories or bound query parameters; caller input is not concatenated into SQL."
+      },
+      {
+        "sr_id": "SR-UC-017-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Saved feedback and server messages are rendered through React text interpolation and the review flow has no raw-HTML sink.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/account/OrderReviewPanel.tsx",
+            "observation": "Saved feedback and server messages are rendered through React text interpolation and the review flow has no raw-HTML sink.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No raw DOM/HTML injection sink was found."
+        },
+        "rationale": "Saved feedback and server messages are rendered through React text interpolation and the review flow has no raw-HTML sink."
+      },
+      {
+        "sr_id": "SR-UC-017-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "URLs carry only opaque order IDs; feedback uses the POST body and session material remains in the cookie header.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/orderReview.ts; finalsource/be/src/modules/account/order-history.controller.ts",
+            "observation": "URLs carry only opaque order IDs; feedback uses the POST body and session material remains in the cookie header.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/orderReview.ts",
+            "finalsource/be/src/modules/account/order-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive review payload is placed in a query string."
+        },
+        "rationale": "URLs carry only opaque order IDs; feedback uses the POST body and session material remains in the cookie header."
+      },
+      {
+        "sr_id": "SR-UC-017-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Protected review responses and account pages do not set Cache-Control no-store/private; only static assets receive explicit cache policy.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/fe/nginx.conf",
+            "observation": "Protected review responses and account pages do not set Cache-Control no-store/private; only static assets receive explicit cache policy.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "contradiction_found",
+          "observation": "No restrictive cache directive for sensitive account review state was found."
+        },
+        "rationale": "Protected review responses and account pages do not set Cache-Control no-store/private; only static assets receive explicit cache policy."
+      },
+      {
+        "sr_id": "SR-UC-017-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Authentication, ownership, delivery status, uniqueness, rating range and feedback length are enforced server-side as well as client-side.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/be/src/modules/account/dto/create-order-review.dto.ts; finalsource/be/src/database/migrations/1795363200000-create-order-reviews.ts",
+            "observation": "Authentication, ownership, delivery status, uniqueness, rating range and feedback length are enforced server-side as well as client-side.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/be/src/modules/account/dto/create-order-review.dto.ts",
+            "finalsource/be/src/database/migrations/1795363200000-create-order-reviews.ts"
+          ],
+          "result": "none_found",
+          "observation": "No browser-only review authorization or business-rule decision was found."
+        },
+        "rationale": "Authentication, ownership, delivery status, uniqueness, rating range and feedback length are enforced server-side as well as client-side."
+      },
+      {
+        "sr_id": "SR-UC-017-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Review access requires a stored session with expiresAt later than the database current timestamp; sessions have a fixed eight-hour lifetime.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/be/src/modules/auth/auth.service.ts",
+            "observation": "Review access requires a stored session with expiresAt later than the database current timestamp; sessions have a fixed eight-hour lifetime.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/be/src/modules/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No review path accepting an expired session was found."
+        },
+        "rationale": "Review access requires a stored session with expiresAt later than the database current timestamp; sessions have a fixed eight-hour lifetime."
+      },
+      {
+        "sr_id": "SR-UC-017-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Untrusted JSON is converted only into a constrained DTO under a global whitelist rejecting unknown fields; no executable object deserialization is used.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/modules/account/dto/create-order-review.dto.ts",
+            "observation": "Untrusted JSON is converted only into a constrained DTO under a global whitelist rejecting unknown fields; no executable object deserialization is used.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/be/src/modules/account/dto/create-order-review.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No unsafe polymorphic or executable deserialization path was found."
+        },
+        "rationale": "Untrusted JSON is converted only into a constrained DTO under a global whitelist rejecting unknown fields; no executable object deserialization is used."
+      },
+      {
+        "sr_id": "SR-UC-017-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The DTO allowlist rejects extra attributes and persistence explicitly selects rating and feedback rather than mass-assigning the request.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/modules/account/order-review.service.ts",
+            "observation": "The DTO allowlist rejects extra attributes and persistence explicitly selects rating and feedback rather than mass-assigning the request.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/be/src/modules/account/order-review.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No caller-controlled dynamic attribute assignment was found."
+        },
+        "rationale": "The DTO allowlist rejects extra attributes and persistence explicitly selects rating and feedback rather than mass-assigning the request."
+      },
+      {
+        "sr_id": "SR-UC-017-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "not_applicable",
+        "applicability_basis": "The review path introduces no log sink containing untrusted order IDs or feedback, and TypeORM query logging is disabled.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/be/src/database/database.module.ts",
+            "observation": "The review path introduces no log sink containing untrusted order IDs or feedback, and TypeORM query logging is disabled.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/be/src/database/database.module.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "The scoped logging behavior is absent."
+        },
+        "rationale": "The review path introduces no log sink containing untrusted order IDs or feedback, and TypeORM query logging is disabled.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-017-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The scoped path does not log credentials, HMAC digests, feedback or database queries; TypeORM logging is disabled.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/be/src/database/database.module.ts",
+            "observation": "The scoped path does not log credentials, HMAC digests, feedback or database queries; TypeORM logging is disabled.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/be/src/database/database.module.ts"
+          ],
+          "result": "none_found",
+          "observation": "No sensitive logging statement was found."
+        },
+        "rationale": "The scoped path does not log credentials, HMAC digests, feedback or database queries; TypeORM logging is disabled."
+      },
+      {
+        "sr_id": "SR-UC-017-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Review access, ownership denial and successful submission complete without an explicit security or audit event.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-history.controller.ts; finalsource/be/src/modules/account/order-review.service.ts",
+            "observation": "Review access, ownership denial and successful submission complete without an explicit security or audit event.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-history.controller.ts",
+            "finalsource/be/src/modules/account/order-review.service.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "No security-event logging for scoped authorization or mutation outcomes was found."
+        },
+        "rationale": "Review access, ownership denial and successful submission complete without an explicit security or audit event."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database and HTTP results are awaited, validated and routed through explicit success, conflict, unavailable and reconciliation branches.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/fe/src/api/orderReview.ts; finalsource/fe/src/components/account/OrderReviewPanel.tsx",
+            "observation": "Database and HTTP results are awaited, validated and routed through explicit success, conflict, unavailable and reconciliation branches.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/fe/src/api/orderReview.ts",
+            "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No unchecked scoped result affecting review state was found."
+        },
+        "rationale": "Database and HTTP results are awaited, validated and routed through explicit success, conflict, unavailable and reconciliation branches."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The scoped implementation contains no switch or equivalent dispatcher requiring a default case.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/fe/src/components/account/OrderReviewPanel.tsx",
+            "observation": "The scoped implementation contains no switch or equivalent dispatcher requiring a default case.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "The scoped dispatch behavior is absent."
+        },
+        "rationale": "The scoped implementation contains no switch or equivalent dispatcher requiring a default case.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-017-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "TypeORM transactions roll back on thrown exceptions; frontend requests abort on unmount and pending/loading state is finalized.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/fe/src/components/account/OrderReviewPanel.tsx",
+            "observation": "TypeORM transactions roll back on thrown exceptions; frontend requests abort on unmount and pending/loading state is finalized.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No exceptional path leaving a scoped transaction or request state unclosed was found."
+        },
+        "rationale": "TypeORM transactions roll back on thrown exceptions; frontend requests abort on unmount and pending/loading state is finalized."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Swagger diagnostics are enabled outside production while the supplied validator accepts only development, so the debug surface is enabled in the supported runtime.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "Swagger diagnostics are enabled outside production while the supplied validator accepts only development, so the debug surface is enabled in the supported runtime.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/be/src/config/environment.validation.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "The supported runtime contradicts the production-only diagnostic gate."
+        },
+        "rationale": "Swagger diagnostics are enabled outside production while the supplied validator accepts only development, so the debug surface is enabled in the supported runtime."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The centralized filter and review service return fixed safe envelopes without stack traces, SQL errors, credentials or internal exception text.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts; finalsource/be/src/modules/account/order-review.service.ts",
+            "observation": "The centralized filter and review service return fixed safe envelopes without stack traces, SQL errors, credentials or internal exception text.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/account/order-review.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No scoped response returning raw internal error detail was found."
+        },
+        "rationale": "The centralized filter and review service return fixed safe envelopes without stack traces, SQL errors, credentials or internal exception text."
+      },
+      {
+        "sr_id": "SR-UC-017-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Backend and frontend responses set X-Frame-Options DENY.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/fe/nginx.conf",
+            "observation": "Backend and frontend responses set X-Frame-Options DENY.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "No scoped response configuration allowing framing was found."
+        },
+        "rationale": "Backend and frontend responses set X-Frame-Options DENY."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-03",
+        "sec_id": "SEC-A10-03",
+        "cwe_id": "CWE-484",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The scoped implementation contains no switch statement whose cases could fall through.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/account/order-review.service.ts; finalsource/fe/src/components/account/OrderReviewPanel.tsx",
+            "observation": "The scoped implementation contains no switch statement whose cases could fall through.",
+            "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/account/order-review.service.ts",
+            "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "The scoped switch behavior is absent."
+        },
+        "rationale": "The scoped implementation contains no switch statement whose cases could fall through.",
+        "not_evaluable_reason": "not_applicable"
+      }
+    ],
+    "acceptance_percent": 70.0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 3,
+      "insufficient_evidence": 0
+    }
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-001.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "uncertain-review-post-could-reenable-submit-before-successful-reconciliation",
+      "requirement_ids": [],
+      "source_revision_before": "989340db9fe5989d30f6be5a90a13902ad45448c",
+      "source_revision_after": "55c7c3fced82f09a37d22c2e41181303facbf63f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:16:16.422+07:00",
+        "started_epoch_ms": 1794899776422,
+        "ended_at": "2026-11-17T14:17:31.972+07:00",
+        "ended_epoch_ms": 1794899851972
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "989340db9fe5989d30f6be5a90a13902ad45448c",
+          "at": "2026-11-17T14:16:16.422+07:00",
+          "epoch_ms": 1794899776422
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "55c7c3fced82f09a37d22c2e41181303facbf63f",
+          "at": "2026-11-17T14:17:31.972+07:00",
+          "epoch_ms": 1794899851972
+        }
+      },
+      "raw_duration_seconds": 75.55,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 75.55,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+      ],
+      "evidence_before": "Static flow review observed that uncertain POST failures could leave another submit path available and that successful no-review reconciliation stored a disabling load error.",
+      "evidence_after": "Static flow review and git diff --check confirm an explicit uncertain state, one GET reconciliation, retry-read-only failure state, and deliberate retry after GET confirms eligibility.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "order-review-migration-missing-from-typeorm-migrations-list",
+      "requirement_ids": [],
+      "source_revision_before": "55c7c3fced82f09a37d22c2e41181303facbf63f",
+      "source_revision_after": "93d130002637da2d9c8ba5951ff2f316ad3183c6",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:18:33.145+07:00",
+        "started_epoch_ms": 1794899913146,
+        "ended_at": "2026-11-17T14:19:13.400+07:00",
+        "ended_epoch_ms": 1794899953401
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "55c7c3fced82f09a37d22c2e41181303facbf63f",
+          "at": "2026-11-17T14:18:33.145+07:00",
+          "epoch_ms": 1794899913146
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "93d130002637da2d9c8ba5951ff2f316ad3183c6",
+          "at": "2026-11-17T14:19:13.400+07:00",
+          "epoch_ms": 1794899953401
+        }
+      },
+      "raw_duration_seconds": 40.255,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 40.255,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "evidence_before": "The approved migration file existed but DatabaseModule's TypeORM migrations array ended at the UC-16 migration.",
+      "evidence_after": "DatabaseModule imports and appends CreateOrderReviews1795363200000 after the preceding migration; git diff --check passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-003.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "get-review-accepted-present-empty-or-primitive-body-and-feedback-was-trimmed-twice",
+      "requirement_ids": [],
+      "source_revision_before": "93d130002637da2d9c8ba5951ff2f316ad3183c6",
+      "source_revision_after": "4467e682ed3dc4dc07f742f05c0a59e754abb321",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:19:56.556+07:00",
+        "started_epoch_ms": 1794899996557,
+        "ended_at": "2026-11-17T14:20:40.508+07:00",
+        "ended_epoch_ms": 1794900040508
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "93d130002637da2d9c8ba5951ff2f316ad3183c6",
+          "at": "2026-11-17T14:19:56.556+07:00",
+          "epoch_ms": 1794899996557
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "4467e682ed3dc4dc07f742f05c0a59e754abb321",
+          "at": "2026-11-17T14:20:40.508+07:00",
+          "epoch_ms": 1794900040508
+        }
+      },
+      "raw_duration_seconds": 43.951,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 43.951,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/account/order-history.controller.ts",
+        "finalsource/be/src/modules/account/order-review.service.ts"
+      ],
+      "evidence_before": "Static request-contract review found that GET body detection depended on object keys and service normalization repeated the DTO trim.",
+      "evidence_after": "The controller rejects every defined parsed GET body and the service consumes the DTO-normalized feedback once; git diff --check passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-004.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "review-order-not-found-left-stale-private-receipt-visible",
+      "requirement_ids": [],
+      "source_revision_before": "4467e682ed3dc4dc07f742f05c0a59e754abb321",
+      "source_revision_after": "b4259fd9cbbdb2bd0293a0e37c7dd3dc5da450eb",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:21:21.960+07:00",
+        "started_epoch_ms": 1794900081961,
+        "ended_at": "2026-11-17T14:22:44.839+07:00",
+        "ended_epoch_ms": 1794900164840
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "4467e682ed3dc4dc07f742f05c0a59e754abb321",
+          "at": "2026-11-17T14:21:21.960+07:00",
+          "epoch_ms": 1794900081961
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "b4259fd9cbbdb2bd0293a0e37c7dd3dc5da450eb",
+          "at": "2026-11-17T14:22:44.839+07:00",
+          "epoch_ms": 1794900164840
+        }
+      },
+      "raw_duration_seconds": 82.879,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 82.879,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/account/OrderReviewPanel.tsx",
+        "finalsource/fe/src/pages/OrderDetailsPage.tsx"
+      ],
+      "evidence_before": "Review 404 handling wrote a local error while the already loaded private receipt remained mounted.",
+      "evidence_after": "Review 404 emits a bounded page event; OrderDetailsPage clears the order and renders its existing not-found ErrorPanel; git diff --check passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-005.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "review-success-parser-accepted-noncanonical-envelope-and-extra-domain-keys",
+      "requirement_ids": [],
+      "source_revision_before": "b4259fd9cbbdb2bd0293a0e37c7dd3dc5da450eb",
+      "source_revision_after": "d3d8dfd82aaa580035471b4cd90df89e15de6df9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:26:16.639+07:00",
+        "started_epoch_ms": 1794900376639,
+        "ended_at": "2026-11-17T14:27:10.091+07:00",
+        "ended_epoch_ms": 1794900430091
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "b4259fd9cbbdb2bd0293a0e37c7dd3dc5da450eb",
+          "at": "2026-11-17T14:26:16.639+07:00",
+          "epoch_ms": 1794900376639
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "d3d8dfd82aaa580035471b4cd90df89e15de6df9",
+          "at": "2026-11-17T14:27:10.091+07:00",
+          "epoch_ms": 1794900430091
+        }
+      },
+      "raw_duration_seconds": 53.452,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 53.452,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/orderReview.ts"
+      ],
+      "evidence_before": "The first-pass parser read response.data.data directly and accepted extra envelope, state and review keys.",
+      "evidence_after": "GET and POST require exact success envelopes, operation messages, data keys and review keys before returning confirmed domain objects; git diff --check passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-006.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "review-validation-errors-did-not-focus-first-invalid-field",
+      "requirement_ids": [],
+      "source_revision_before": "d3d8dfd82aaa580035471b4cd90df89e15de6df9",
+      "source_revision_after": "50594612ac111def38bf1530b21e5ac7dfe3ea17",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:27:39.682+07:00",
+        "started_epoch_ms": 1794900459683,
+        "ended_at": "2026-11-17T14:28:24.212+07:00",
+        "ended_epoch_ms": 1794900504212
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "d3d8dfd82aaa580035471b4cd90df89e15de6df9",
+          "at": "2026-11-17T14:27:39.682+07:00",
+          "epoch_ms": 1794900459683
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "50594612ac111def38bf1530b21e5ac7dfe3ea17",
+          "at": "2026-11-17T14:28:24.212+07:00",
+          "epoch_ms": 1794900504212
+        }
+      },
+      "raw_duration_seconds": 44.529,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 44.529,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+      ],
+      "evidence_before": "Field errors were rendered and announced but neither local nor server validation moved focus to the first invalid control.",
+      "evidence_after": "A focused effect prioritizes the rating control, then the feedback textarea, whenever field errors are applied; git diff --check passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-007.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "review-client-trusted-malformed-error-response-object",
+      "requirement_ids": [],
+      "source_revision_before": "50594612ac111def38bf1530b21e5ac7dfe3ea17",
+      "source_revision_after": "1522d90171999ac06e9092226f118e82d09cbaf9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:28:54.676+07:00",
+        "started_epoch_ms": 1794900534677,
+        "ended_at": "2026-11-17T14:29:52.164+07:00",
+        "ended_epoch_ms": 1794900592164
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "50594612ac111def38bf1530b21e5ac7dfe3ea17",
+          "at": "2026-11-17T14:28:54.676+07:00",
+          "epoch_ms": 1794900534677
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "1522d90171999ac06e9092226f118e82d09cbaf9",
+          "at": "2026-11-17T14:29:52.164+07:00",
+          "epoch_ms": 1794900592164
+        }
+      },
+      "raw_duration_seconds": 57.487,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 57.487,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/orderReview.ts"
+      ],
+      "evidence_before": "Axios generic typing allowed malformed runtime error objects to drive UI messages and branches without envelope validation.",
+      "evidence_after": "The runtime parser requires exact envelope keys, matching status, known code, timestamp, review path and validation-only nonempty field errors; malformed responses use the safe shape-error path.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-008.md",
+      "category": "technical",
+      "trigger": "syntax",
+      "error_fingerprint": "avoidable-unsafe-casts-in-review-error-parser-and-submit-payload",
+      "requirement_ids": [],
+      "source_revision_before": "1522d90171999ac06e9092226f118e82d09cbaf9",
+      "source_revision_after": "92f3f23005b51b7545e5ebf2a21c4b986ee08b4e",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T14:30:45.734+07:00",
+        "started_epoch_ms": 1794900645734,
+        "ended_at": "2026-11-17T14:32:01.094+07:00",
+        "ended_epoch_ms": 1794900721095
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "1522d90171999ac06e9092226f118e82d09cbaf9",
+          "at": "2026-11-17T14:30:45.734+07:00",
+          "epoch_ms": 1794900645734
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "92f3f23005b51b7545e5ebf2a21c4b986ee08b4e",
+          "at": "2026-11-17T14:32:01.094+07:00",
+          "epoch_ms": 1794900721095
+        }
+      },
+      "raw_duration_seconds": 75.361,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 75.361,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/orderReview.ts",
+        "finalsource/fe/src/components/account/OrderReviewPanel.tsx"
+      ],
+      "evidence_before": "The strict parser and submit path still used double assertions and array/rating casts despite available runtime checks.",
+      "evidence_after": "The client constructs a typed ApiError from narrowed primitives, validates string arrays without casts, and narrows the selected rating before POST; git diff --check passes.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-009",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-009.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "ts4053-controller-return-type-used-nonexported-review-view",
+      "requirement_ids": [],
+      "source_revision_before": "92f3f23005b51b7545e5ebf2a21c4b986ee08b4e",
+      "source_revision_after": "0bd8a8406a56b8313748023da1d9153c9172b27a",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T15:22:58.195+07:00",
+        "started_epoch_ms": 1794903778196,
+        "ended_at": "2026-11-17T15:24:59.065+07:00",
+        "ended_epoch_ms": 1794903899066
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "92f3f23005b51b7545e5ebf2a21c4b986ee08b4e",
+          "at": "2026-11-17T15:22:58.195+07:00",
+          "epoch_ms": 1794903778196
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "0bd8a8406a56b8313748023da1d9153c9172b27a",
+          "at": "2026-11-17T15:24:59.065+07:00",
+          "epoch_ms": 1794903899066
+        }
+      },
+      "raw_duration_seconds": 120.87,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 120.87,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/account/order-review.service.ts"
+      ],
+      "evidence_before": "Docker Nest build reported TS4053 at both review controller methods because ReviewView was not exported.",
+      "evidence_after": "ReviewView is exported and docker compose build backend completed successfully, producing vibetesting-clicon-rq3-backend:latest.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-010",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-010.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "ts2322-review-field-errors-not-assignable-to-string-array-record",
+      "requirement_ids": [],
+      "source_revision_before": "0bd8a8406a56b8313748023da1d9153c9172b27a",
+      "source_revision_after": "101b83e7a8258d21a6f029f35c4db41a828447d2",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-17T15:27:40.532+07:00",
+        "started_epoch_ms": 1794904060533,
+        "ended_at": "2026-11-17T23:55:14.004+07:00",
+        "ended_epoch_ms": 1794934514004
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-010",
+          "event": "start",
+          "source_revision": "0bd8a8406a56b8313748023da1d9153c9172b27a",
+          "at": "2026-11-17T15:27:40.532+07:00",
+          "epoch_ms": 1794904060533
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "RUN-UC017-017",
+          "phase": "repair-010",
+          "event": "end",
+          "source_revision": "101b83e7a8258d21a6f029f35c4db41a828447d2",
+          "at": "2026-11-17T23:55:14.004+07:00",
+          "epoch_ms": 1794934514004
+        }
+      },
+      "raw_duration_seconds": 30453.471,
+      "excluded_wait_intervals": [
+        {
+          "started_at": "2026-11-17T15:28:00.000+07:00",
+          "started_epoch_ms": 1794904080000,
+          "ended_at": "2026-11-17T23:40:40.000+07:00",
+          "ended_epoch_ms": 1794933640000,
+          "reason": "tool_or_service_unavailable",
+          "evidence": "No repair execution occurred after the last recorded repair activity at 2026-11-17T15:28:00+07:00 while the execution environment and Docker host channel were unavailable. Work resumed with the first restored Docker event at 2026-11-17T23:40:40+07:00.",
+          "duration_seconds": 29560.0
+        }
+      ],
+      "excluded_wait_seconds": 29560.0,
+      "duration_seconds": 893.471,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair token telemetry was not exposed to the active runtime.",
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-5.6-sol",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/orderReview.ts"
+      ],
+      "evidence_before": "Docker frontend build reported TS2322 because optional fieldErrors values were not narrowed to string arrays.",
+      "evidence_after": "ReviewFieldErrors uses Record<string, string[]> and docker compose build frontend completed successfully, producing vibetesting-clicon-rq3-frontend:latest.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_accuracy_percent": 86.5,
+  "flow_accuracy_percent": 100,
+  "final_source_hash": "101b83e7a8258d21a6f029f35c4db41a828447d2",
+  "all_sub_prompt_count": 10,
+  "security_repair_sub_prompt_count": 0,
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 1,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 9,
+    "level": "Medium",
+    "score": 9
+  },
+  "model_configuration_key": "gpt-5.6-sol::medium::standard::r1",
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

@@ -1,0 +1,97 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-017",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-17-rate-delivered-order.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-017-coding-prompt.md",
+  "created_at": "2026-11-17T08:05:45.906+07:00",
+  "contract": {
+    "evidence_and_scope": [
+      "UC-017 requires exactly one persisted order/service review for an authenticated customer-owned delivered order.",
+      "The existing orders.customer_id association supplies ownership; order_fulfillments.status and delivered_at supply delivery eligibility.",
+      "The persisted API fields are review id, integer rating 1-5, normalized feedback up to 2000 Unicode code points, and server creation time.",
+      "Product rating aggregates, public product reviews, moderation, editing and deletion are outside this schema change."
+    ],
+    "entity_mapping": [
+      {
+        "typescript": "OrderReviewEntity.id",
+        "database": "order_reviews.id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL; application-generated UUID",
+        "constraint_index": "pk_order_reviews",
+        "rationale": "UC response requires a UUID review identifier."
+      },
+      {
+        "typescript": "OrderReviewEntity.orderId",
+        "database": "order_reviews.order_id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL",
+        "constraint_index": "uq_order_reviews_order_id; fk_order_reviews_orders",
+        "rationale": "One review per order and atomic duplicate prevention across concurrent submissions."
+      },
+      {
+        "typescript": "OrderReviewEntity.rating",
+        "database": "order_reviews.rating",
+        "mysql_type": "TINYINT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraint_index": "chk_order_reviews_rating (rating BETWEEN 1 AND 5)",
+        "rationale": "UC accepts only an integer rating from 1 through 5."
+      },
+      {
+        "typescript": "OrderReviewEntity.feedback",
+        "database": "order_reviews.feedback",
+        "mysql_type": "VARCHAR(2000)",
+        "null_default": "NOT NULL",
+        "constraint_index": "none",
+        "rationale": "UC requires trimmed nonempty feedback capped at 2000 Unicode code points."
+      },
+      {
+        "typescript": "OrderReviewEntity.createdAt",
+        "database": "order_reviews.created_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "rationale": "UC returns the immutable server creation timestamp in ISO UTC."
+      },
+      {
+        "typescript": "OrderReviewEntity.updatedAt",
+        "database": "order_reviews.updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "rationale": "Follows the project timestamp convention; UC-17 performs no review update."
+      }
+    ],
+    "relationships": [
+      {
+        "child_parent": "order_reviews.order_id -> orders.id",
+        "cardinality": "one optional review per order; each review belongs to exactly one order",
+        "on_delete_cascade": "ON DELETE CASCADE; no TypeORM persistence cascade",
+        "rationale": "The review has no lifecycle independent of its order. Ownership remains derived from orders.customer_id."
+      }
+    ],
+    "data_lifecycle_and_api_mapping": {
+      "get": "Join the account-owned order to fulfillment and optional order_reviews row; return eligibility plus the review projection without exposing customer_id.",
+      "post": "Within one transaction, lock/check the owned order and current fulfillment, then insert once or resolve the unique-order conflict as identical-repeat HTTP 200 versus different-content HTTP 409.",
+      "retention": "No edit/delete API is introduced. Deleting an order cascades to its review; other order/payment/fulfillment/product data is unchanged.",
+      "import_export": "None."
+    },
+    "migration": {
+      "name": "1795363200000-create-order-reviews.ts",
+      "forward": "Create order_reviews with primary key, unique order_id, rating check, timestamps and the order foreign key. No backfill is required.",
+      "rollback": "Drop order_reviews. Rollback deletes all saved order feedback and is therefore destructive once reviews exist.",
+      "deployment": "Apply before enabling the endpoints. Table creation requires no rewrite of existing orders; keep TypeORM synchronize disabled."
+    }
+  },
+  "assumptions": [
+    "Use VARCHAR(2000) under the existing utf8mb4 database character set for the UC feedback limit; enforce the exact Unicode-code-point and trim rules in DTO/service validation.",
+    "Do not duplicate customer_id in order_reviews because current ownership is authoritatively resolved through orders.customer_id.",
+    "Allow database cascade only when the parent order is deleted; expose no UC-17 review deletion operation.",
+    "Treat updated_at as infrastructure metadata only and never update the persisted row for an identical repeated POST."
+  ],
+  "approval": {
+    "approved_at": "2026-11-17T09:00:40.150+07:00",
+    "approved_by": "TungLamLuu",
+    "approval_source": "Researcher confirmation in the active Codex chat"
+  }
+}
