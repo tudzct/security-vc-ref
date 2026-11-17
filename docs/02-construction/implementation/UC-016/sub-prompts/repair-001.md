@@ -1,0 +1,5 @@
+# repair-001 — Enforce coherent fulfillment activity
+
+Observed evidence: source inspection of `finalsource/be/src/modules/checkout/order-details.service.ts` shows that the receipt projection accepts any delivery timezone, repeated event IDs, and progress that can skip a milestone. UC-016 requires UC-08 chronology and consistency rules and must return `ORDER_DETAILS_UNAVAILABLE` for inconsistent required fulfillment data.
+
+Update the receipt validation to require `America/Los_Angeles`, unique UUID event IDs and sequence values, contiguous sequences starting at one, nondecreasing event timestamps, and stage progression that never moves backward or skips more than one milestone. Require the first event to match order placement, the final event to match the fulfillment status, and deliveredAt to match the first delivered event exactly. Keep the public endpoints, response shape, schema and UI unchanged. Rebuild the backend through Docker Compose and repeat the bounded 400/404/runtime checks. Do not create or run tests or test cases.

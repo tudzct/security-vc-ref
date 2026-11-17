@@ -23,6 +23,9 @@ export class CheckoutQuoteItemEntity {
   @Column({ name: 'name', type: 'varchar', length: 255 })
   name!: string;
 
+  @Column({ name: 'category_name', type: 'varchar', length: 160, nullable: true, default: null })
+  categoryName!: string | null;
+
   @Column({ name: 'options', type: 'json' })
   options!: { color: string | null; size: string | null; memory: string | null; storage: string | null };
 

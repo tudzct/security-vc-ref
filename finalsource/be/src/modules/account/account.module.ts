@@ -15,9 +15,10 @@ import { OrderHistoryController } from './order-history.controller';
 import { OrderEntity } from '../checkout/entities/order.entity';
 import { OrderItemEntity } from '../checkout/entities/order-item.entity';
 import { OrderFulfillmentEntity } from '../checkout/entities/order-fulfillment.entity';
+import { CheckoutModule } from '../checkout/checkout.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([
+  imports: [CheckoutModule, TypeOrmModule.forFeature([
     CustomerEntity,
     BrowserSessionEntity,
     CustomerSavedAddressEntity,

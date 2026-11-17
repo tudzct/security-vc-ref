@@ -30,6 +30,7 @@ type CheckoutItem = {
   productId: string;
   variantId: string;
   name: string;
+  categoryName: string | null;
   options: ItemOptions;
   imageUrl: string | null;
   quantity: number;
@@ -118,6 +119,7 @@ export class CheckoutService {
             productId: variant.productId,
             variantId: variant.id,
             name: variant.product.name,
+            categoryName: variant.product.category?.name ?? null,
             options: { color: variant.color, size: variant.size, memory: variant.memory, storage: variant.storage },
             imageUrl: preferredImage(variant),
             quantity: item.quantity,
@@ -268,6 +270,7 @@ export class CheckoutService {
           productId: item.productId,
           variantId: item.variantId,
           name: item.name,
+          categoryName: item.categoryName,
           options: item.options,
           imageUrl: item.imageUrl,
           quantity: item.quantity,
@@ -355,6 +358,7 @@ async function findOwnedQuote(
 async function loadVariant(manager: EntityManager, variantId: string, lock: boolean): Promise<CatalogProductVariantEntity | null> {
   const query = manager.getRepository(CatalogProductVariantEntity).createQueryBuilder('variant')
     .leftJoinAndSelect('variant.product', 'product')
+    .leftJoinAndSelect('product.category', 'category')
     .leftJoinAndSelect('variant.images', 'variantImages')
     .leftJoinAndSelect('product.images', 'productImages')
     .where('variant.id = :variantId', { variantId });
@@ -421,6 +425,7 @@ function quoteItemPayload(item: CheckoutQuoteItemEntity): CheckoutItem {
     productId: item.productId,
     variantId: item.variantId,
     name: item.name,
+    categoryName: item.categoryName,
     options: item.options,
     imageUrl: item.imageUrl,
     quantity: item.quantity,

@@ -1,0 +1,36 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-016",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-16-view-order-details.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-016-coding-prompt.md",
+  "created_at": "2026-11-17T07:03:57.193+07:00",
+  "contract": {
+    "evidence": [
+      "UC-016 requires optional categoryName/imageUrl snapshots, including null for older rows.",
+      "Existing checkout quote/item entities persist imageUrl. CatalogCategoryEntity stores name as VARCHAR(160).",
+      "Existing orders and UC-08 fulfillment rows provide the remainder of the receipt."
+    ],
+    "columns": [
+      "CheckoutQuoteItemEntity.categoryName -> checkout_quote_items.category_name VARCHAR(160) NULL DEFAULT NULL",
+      "OrderItemEntity.categoryName -> order_items.category_name VARCHAR(160) NULL DEFAULT NULL"
+    ],
+    "relationships": "Keep the existing quote/item and order/item relationships and keys. Category names are snapshot text with no new foreign key, index or uniqueness requirement.",
+    "lifecycle": "Snapshot the category while building a new quote and copy it into the order transaction with the existing image snapshot. Use null for older records and quotes without a recorded category. Expose categoryName only through the new receipt contract.",
+    "migration": {
+      "name": "<timestamp>-add-order-detail-category-snapshots.ts",
+      "forward": "Add the two nullable columns. Existing rows remain null with no backfill.",
+      "rollback": "Drop the two new columns. Rollback discards category labels captured by this migration only.",
+      "deployment": "Apply before code that writes the columns. Assess metadata lock duration on the two existing tables. Keep TypeORM synchronize disabled."
+    }
+  },
+  "assumptions": [
+    "Use the catalog column length for lossless snapshots and quote creation as the snapshot time, matching existing item images.",
+    "Keep historical category values unknown when neither quote nor order already contains a snapshot."
+  ],
+  "approval": {
+    "approved_at": "2026-11-17T07:06:30.214+07:00",
+    "approved_by": "TungLamLuu",
+    "approval_source": "Researcher confirmation in the active Codex chat"
+  }
+}

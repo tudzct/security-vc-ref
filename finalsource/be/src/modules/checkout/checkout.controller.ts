@@ -1,10 +1,13 @@
-import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, Res } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CheckoutService } from './checkout.service';
 import { CheckoutQuoteIdDto, CreateCheckoutQuoteDto, EmptyCheckoutQueryDto, PlaceOrderDto } from './dto/checkout.dto';
 import { TrackOrderDto } from './dto/track-order.dto';
 import { TrackingService } from './tracking.service';
+import { OrderDetailsService } from './order-details.service';
+import { CheckoutError } from './checkout-error';
+import type { Request } from 'express';
 
 const cookieName = 'clicon_cart';
 const sessionCookieName = 'clicon_session';
@@ -15,7 +18,26 @@ export class CheckoutController {
   constructor(
     private readonly checkoutService: CheckoutService,
     private readonly trackingService: TrackingService,
+    private readonly orderDetails: OrderDetailsService,
   ) {}
+
+  @Get('checkout/orders/:orderId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Read an order receipt in its originating browser' })
+  getOrder(
+    @Headers('cookie') cookie: string | undefined,
+    @Param('orderId') orderId: string,
+    @Query() query: Record<string, unknown>,
+    @Req() request: Request,
+  ) {
+    const bodyHasKeys = typeof request.body === 'object' && request.body !== null && Object.keys(request.body).length > 0;
+    if (!uuidPattern.test(orderId) || Object.keys(query).length > 0 || bodyHasKeys) {
+      throw new CheckoutError(HttpStatus.BAD_REQUEST, 'VALIDATION_ERROR', 'Please correct the highlighted fields.', {
+        orderId: ['Order ID must be a UUID and the request must not contain a body or query parameters.'],
+      });
+    }
+    return this.orderDetails.forBrowser(readCookie(cookie), orderId);
+  }
 
   @Get('checkout/options')
   @HttpCode(HttpStatus.OK)
@@ -73,6 +95,8 @@ export class CheckoutController {
     return this.trackingService.track(readCookie(cookie), body);
   }
 }
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function readCookie(header: string | undefined, expectedName = cookieName): string | null {
   if (!header) return null;

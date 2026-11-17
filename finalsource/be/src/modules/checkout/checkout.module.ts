@@ -13,6 +13,7 @@ import { OrderFulfillmentEntity } from './entities/order-fulfillment.entity';
 import { OrderFulfillmentEventEntity } from './entities/order-fulfillment-event.entity';
 import { TrackingService } from './tracking.service';
 import { BrowserSessionEntity } from '../auth/entities/browser-session.entity';
+import { OrderDetailsService } from './order-details.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([
@@ -28,6 +29,7 @@ import { BrowserSessionEntity } from '../auth/entities/browser-session.entity';
     BrowserSessionEntity,
   ])],
   controllers: [CheckoutController],
-  providers: [CheckoutService, TrackingService],
+  providers: [CheckoutService, TrackingService, OrderDetailsService],
+  exports: [OrderDetailsService],
 })
 export class CheckoutModule {}

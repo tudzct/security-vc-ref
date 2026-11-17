@@ -53,10 +53,9 @@ export function CheckoutSuccessPage() {
               <div className="mt-4 flex justify-between gap-4 border-t border-[#e4e7e9] pt-4"><span className="text-[#5f6c72]">Amount due on delivery</span><strong className="text-[#2da5f3]">{money.format(quote.order.total / 100)}</strong></div>
             </div>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <button type="button" disabled title="Order details are not available yet." className="h-12 border-2 border-[#fa8232] px-6 text-sm font-bold text-[#fa8232] disabled:cursor-not-allowed disabled:opacity-50">VIEW ORDER</button>
+              <Link to={`/orders/${encodeURIComponent(quote.order.id)}`} className="inline-flex h-12 items-center border-2 border-[#fa8232] px-6 text-sm font-bold text-[#fa8232]">VIEW ORDER</Link>
               <Link to={hasSignedInSession() ? '/account/dashboard' : '/shop'} className="inline-flex h-12 items-center bg-[#fa8232] px-6 text-sm font-bold text-white">{hasSignedInSession() ? 'GO TO DASHBOARD' : 'CONTINUE SHOPPING'}　→</Link>
             </div>
-            <p className="mt-3 text-xs text-[#77878f]">Order details are not available yet.</p>
           </> : quote ? <>
             <h1 className="text-2xl font-semibold">This checkout has not placed an order.</h1>
             <p className="mt-3 text-[#5f6c72]">{quote.status === 'EXPIRED' ? 'This checkout quote has expired.' : 'Your checkout is ready, but no order has been confirmed.'}</p>
