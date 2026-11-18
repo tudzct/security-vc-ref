@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "uc_id": "UC-018",
+  "run_id": "RUN-UC018-018",
+  "checked_at": "2026-11-18T09:24:28.7684484+07:00",
+  "status": "PASSED",
+  "compose_v2": {
+    "available": true,
+    "version": "Docker Compose version v5.5.1"
+  },
+  "docker_daemon": {
+    "host_available": true,
+    "host_evidence": "Researcher-provided docker info reports Docker Desktop Server 29.8.2 with 35 running containers.",
+    "execution_context_available": false,
+    "execution_context_evidence": "permission denied while trying to connect to both npipe:////./pipe/dockerDesktopLinuxEngine and npipe:////./pipe/docker_cli"
+  },
+  "recovery_attempts": [
+    "Confirmed that the Docker Desktop Windows application has a running window.",
+    "docker desktop status returned: Could not retrieve status. Is Docker Desktop running?",
+    "docker desktop start remained pending without making the daemon accessible and was stopped after 90 seconds.",
+    "A second execution-context check still returned named-pipe permission denied after the researcher demonstrated a healthy host daemon.",
+    "The UI automation environment blocks launching a PowerShell terminal, so the Docker gate cannot be delegated to a host terminal from this run."
+  ],
+  "source_state": {
+    "first_pass_frozen": true,
+    "first_pass_source_revision": "sha256:48a950bb944a5a457c66775c1301cff6ceb2baaf4d11fc1c5c21756aad49bd4d",
+    "build_started": true,
+    "repair_loop_started": true,
+    "security_audit_started": false
+  },
+  "runtime_verification": {
+    "build": "Docker Compose completed all 31 build steps; frontend and backend images built successfully.",
+    "containers": "Database and backend reported healthy; frontend started successfully.",
+    "browser": "Help and FAQ routes rendered at localhost:8080; normalized help APIs returned expected success and validation envelopes."
+  },
+  "execution_note": "Docker commands were researcher-operated because the Codex execution context remained denied by the Windows named-pipe ACL."
+}

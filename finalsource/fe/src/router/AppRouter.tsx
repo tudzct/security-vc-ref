@@ -21,6 +21,8 @@ import { AccountSettingsPage } from '../pages/AccountSettingsPage';
 import { BrowsingHistoryPage } from '../pages/BrowsingHistoryPage';
 import { OrderHistoryPage } from '../pages/OrderHistoryPage';
 import { OrderDetailsPage } from '../pages/OrderDetailsPage';
+import { HelpCenterPage } from '../pages/HelpCenterPage';
+import { FaqPage } from '../pages/FaqPage';
 
 const router = createBrowserRouter([
   {
@@ -48,6 +50,8 @@ const router = createBrowserRouter([
       { path: 'track-order/details', element: <TrackOrderDetailsPage /> },
       { path: 'wishlist', element: <WishlistPage /> },
       { path: 'compare', element: <ComparePage /> },
+      { path: 'help', element: <HelpCenterPage /> },
+      { path: 'faqs', element: <FaqPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

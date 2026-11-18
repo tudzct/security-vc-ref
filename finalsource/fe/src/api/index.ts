@@ -7,3 +7,4 @@ export * from './tracking';
 export * from './profile';
 export * from './savedAddresses';
 export * from './browsingHistory';
+export * from './help';
