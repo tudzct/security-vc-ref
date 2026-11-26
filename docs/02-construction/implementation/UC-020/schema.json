@@ -1,0 +1,178 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-020",
+  "generated_at": "2026-11-24T22:38:57.210+07:00",
+  "approved_at": "2026-11-24T22:43:07.346+07:00",
+  "approval_source": "Researcher confirmation in Codex chat: xác nhận",
+  "evidence_and_scope": {
+    "uc_api_ids": [
+      "GET /api/v1/blog/metadata",
+      "GET /api/v1/blog/articles",
+      "GET /api/v1/blog/articles/:slug"
+    ],
+    "source_rules": [
+      "Expose published articles only; direct unpublished or removed slugs return ARTICLE_NOT_FOUND.",
+      "Support exact category/tag filters, case-insensitive literal title/excerpt search, declared sort orders, and fixed pageSize 8.",
+      "Persist ordered, typed body blocks without an arbitrary HTML field.",
+      "Return coherent category, tag, gallery, latest-article, author, date, image, and body data.",
+      "Use UC-21 comment counts through an integration boundary; UC-020 does not own comment persistence."
+    ],
+    "existing_source_inspected": [
+      "finalsource/be/src/database/database.module.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-category.entity.ts",
+      "finalsource/be/src/modules/help/entities/support-request.entity.ts",
+      "finalsource/be/src/database/migrations/"
+    ],
+    "new_tables": [
+      "blog_categories",
+      "blog_tags",
+      "blog_articles",
+      "blog_article_tags",
+      "blog_article_blocks",
+      "blog_article_list_items",
+      "blog_gallery_images"
+    ],
+    "out_of_scope": [
+      "Comment persistence and moderation (UC-21)",
+      "Article-authoring CMS",
+      "View counters or hidden popularity analytics",
+      "Advertising, newsletter, or social-posting persistence"
+    ]
+  },
+  "entities": [
+    {
+      "entity": "BlogCategoryEntity",
+      "table": "blog_categories",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "constraint": "pk_blog_categories" },
+        { "property": "slug", "column": "slug", "mysql_type": "VARCHAR(128)", "nullable": false, "constraint": "uq_blog_categories_slug" },
+        { "property": "name", "column": "name", "mysql_type": "VARCHAR(160)", "nullable": false },
+        { "property": "displayOrder", "column": "display_order", "mysql_type": "INT UNSIGNED", "nullable": false, "default": 0, "index": "idx_blog_categories_display_order_id" },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false }
+      ]
+    },
+    {
+      "entity": "BlogTagEntity",
+      "table": "blog_tags",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "constraint": "pk_blog_tags" },
+        { "property": "slug", "column": "slug", "mysql_type": "VARCHAR(128)", "nullable": false, "constraint": "uq_blog_tags_slug" },
+        { "property": "name", "column": "name", "mysql_type": "VARCHAR(160)", "nullable": false },
+        { "property": "displayOrder", "column": "display_order", "mysql_type": "INT UNSIGNED", "nullable": false, "default": 0, "index": "idx_blog_tags_display_order_id" },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false }
+      ]
+    },
+    {
+      "entity": "BlogArticleEntity",
+      "table": "blog_articles",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "nullable": false, "constraint": "pk_blog_articles", "rationale": "UC exposes UUID article IDs." },
+        { "property": "slug", "column": "slug", "mysql_type": "VARCHAR(160)", "nullable": false, "constraint": "uq_blog_articles_slug" },
+        { "property": "title", "column": "title", "mysql_type": "VARCHAR(240)", "nullable": false },
+        { "property": "excerpt", "column": "excerpt", "mysql_type": "VARCHAR(500)", "nullable": false },
+        { "property": "imageUrl", "column": "image_url", "mysql_type": "VARCHAR(512)", "nullable": true },
+        { "property": "imageAlt", "column": "image_alt", "mysql_type": "VARCHAR(240)", "nullable": false },
+        { "property": "authorName", "column": "author_name", "mysql_type": "VARCHAR(160)", "nullable": false },
+        { "property": "categoryId", "column": "category_id", "mysql_type": "BIGINT UNSIGNED", "nullable": false, "index": "idx_blog_articles_category_status_published_id" },
+        { "property": "status", "column": "status", "mysql_type": "VARCHAR(16)", "nullable": false, "default": "DRAFT", "constraint": "chk_blog_articles_status: status IN ('DRAFT','PUBLISHED','REMOVED')" },
+        { "property": "publishedAt", "column": "published_at", "mysql_type": "DATETIME(3)", "nullable": true, "index": "idx_blog_articles_status_published_id" },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false }
+      ],
+      "checks": [
+        "chk_blog_articles_publication: status <> 'PUBLISHED' OR published_at IS NOT NULL"
+      ]
+    },
+    {
+      "entity": "BlogArticleTagEntity",
+      "table": "blog_article_tags",
+      "columns": [
+        { "property": "articleId", "column": "article_id", "mysql_type": "CHAR(36)", "nullable": false, "constraint": "pk_blog_article_tags(article_id, tag_id)" },
+        { "property": "tagId", "column": "tag_id", "mysql_type": "BIGINT UNSIGNED", "nullable": false, "constraint": "pk_blog_article_tags(article_id, tag_id)", "index": "idx_blog_article_tags_tag_article" }
+      ]
+    },
+    {
+      "entity": "BlogArticleBlockEntity",
+      "table": "blog_article_blocks",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "constraint": "pk_blog_article_blocks" },
+        { "property": "articleId", "column": "article_id", "mysql_type": "CHAR(36)", "nullable": false, "constraint": "uq_blog_article_blocks_article_position(article_id, position)" },
+        { "property": "position", "column": "position", "mysql_type": "SMALLINT UNSIGNED", "nullable": false, "constraint": "uq_blog_article_blocks_article_position(article_id, position)" },
+        { "property": "type", "column": "type", "mysql_type": "VARCHAR(16)", "nullable": false, "constraint": "chk_blog_article_blocks_type: type IN ('paragraph','heading','list','quote','image')" },
+        { "property": "text", "column": "text", "mysql_type": "TEXT", "nullable": true },
+        { "property": "attribution", "column": "attribution", "mysql_type": "VARCHAR(240)", "nullable": true },
+        { "property": "imageUrl", "column": "image_url", "mysql_type": "VARCHAR(512)", "nullable": true },
+        { "property": "imageAlt", "column": "image_alt", "mysql_type": "VARCHAR(240)", "nullable": true },
+        { "property": "caption", "column": "caption", "mysql_type": "VARCHAR(500)", "nullable": true }
+      ],
+      "checks": [
+        "chk_blog_article_blocks_shape: paragraph/heading require text only; quote requires text and permits attribution; image requires image_url and image_alt; list-specific text lives in blog_article_list_items"
+      ]
+    },
+    {
+      "entity": "BlogArticleListItemEntity",
+      "table": "blog_article_list_items",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "constraint": "pk_blog_article_list_items" },
+        { "property": "blockId", "column": "block_id", "mysql_type": "BIGINT UNSIGNED", "nullable": false, "constraint": "uq_blog_article_list_items_block_position(block_id, position)" },
+        { "property": "position", "column": "position", "mysql_type": "SMALLINT UNSIGNED", "nullable": false, "constraint": "uq_blog_article_list_items_block_position(block_id, position)" },
+        { "property": "text", "column": "text", "mysql_type": "VARCHAR(500)", "nullable": false }
+      ]
+    },
+    {
+      "entity": "BlogGalleryImageEntity",
+      "table": "blog_gallery_images",
+      "columns": [
+        { "property": "id", "column": "id", "mysql_type": "BIGINT UNSIGNED AUTO_INCREMENT", "nullable": false, "constraint": "pk_blog_gallery_images" },
+        { "property": "url", "column": "url", "mysql_type": "VARCHAR(512)", "nullable": false },
+        { "property": "alt", "column": "alt", "mysql_type": "VARCHAR(240)", "nullable": false },
+        { "property": "displayOrder", "column": "display_order", "mysql_type": "INT UNSIGNED", "nullable": false, "default": 0, "index": "idx_blog_gallery_images_active_display_id" },
+        { "property": "active", "column": "active", "mysql_type": "BOOLEAN", "nullable": false, "default": true, "index": "idx_blog_gallery_images_active_display_id" },
+        { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false },
+        { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false }
+      ]
+    }
+  ],
+  "relationships": [
+    { "child": "blog_articles.category_id", "parent": "blog_categories.id", "cardinality": "many-to-one", "on_delete": "RESTRICT", "cascade": false, "constraint": "fk_blog_articles_category" },
+    { "child": "blog_article_tags.article_id", "parent": "blog_articles.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "cascade": true, "constraint": "fk_blog_article_tags_article" },
+    { "child": "blog_article_tags.tag_id", "parent": "blog_tags.id", "cardinality": "many-to-one", "on_delete": "RESTRICT", "cascade": false, "constraint": "fk_blog_article_tags_tag" },
+    { "child": "blog_article_blocks.article_id", "parent": "blog_articles.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "cascade": true, "constraint": "fk_blog_article_blocks_article" },
+    { "child": "blog_article_list_items.block_id", "parent": "blog_article_blocks.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "cascade": true, "constraint": "fk_blog_article_list_items_block" }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "metadata": "Categories and tags use configured display order; latest returns up to four published article summaries; gallery returns up to eight active images.",
+    "list": "Published articles only; query-derived filters are not persisted; page rows and count are read consistently.",
+    "detail": "Published article plus ordered typed blocks; unpublished and removed records are indistinguishable from missing records to the public API.",
+    "comment_count": "Resolved through a UC-21-facing count reader and never stored as a UC-020 article counter. With no comment records, the derived count is zero.",
+    "fixtures": "The migration seeds coherent editorial categories, tags, gallery entries, and at least eight published articles with ordered text content and local image paths; it does not seed fabricated comments or analytics."
+  },
+  "migration_plan": {
+    "name": "1795536000000-create-blog-content-schema.ts",
+    "forward": [
+      "Create the seven tables, named constraints, checks, foreign keys, unique keys, and query indexes.",
+      "Insert coherent deterministic blog fixtures and body blocks using local asset paths.",
+      "Register the migration and BlogModule entities while keeping TypeORM synchronize disabled."
+    ],
+    "rollback": [
+      "Drop child tables in dependency order, then gallery, articles, tags, and categories.",
+      "Rollback deletes all UC-020 blog fixtures and is destructive to later blog data."
+    ],
+    "deployment": "New tables avoid backfill and long locks on existing tables. Apply through Docker Compose startup migration before serving the new routes.",
+    "synchronize_remains_false": true
+  },
+  "assumptions_requiring_approval": [
+    "Use CHAR(36) UUID article IDs and BIGINT UNSIGNED generated IDs for metadata, block, list-item, and gallery rows.",
+    "Use the stated VARCHAR/TEXT lengths because the UC constrains slugs and search input but does not fully constrain editorial content lengths.",
+    "Model lifecycle as DRAFT, PUBLISHED, and REMOVED; only PUBLISHED with non-null published_at is public.",
+    "Normalize list block items into blog_article_list_items instead of storing article bodies as JSON or HTML.",
+    "Delete article-owned tags/blocks/list items with the article, but restrict deletion of referenced categories and tags.",
+    "Seed coherent deterministic fixtures in the schema migration because no authoring CMS is in scope.",
+    "Do not persist commentCount in UC-020; derive it through the UC-21 integration boundary, yielding zero when no comment records exist."
+  ],
+  "approval_question": "Approve this exact UC-020 database schema proposal for entity and migration implementation?"
+}

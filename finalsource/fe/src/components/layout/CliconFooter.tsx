@@ -7,6 +7,7 @@ const quickLinks = [
   { label: 'Wishlist', to: '/wishlist' }, { label: 'Compare', to: '/compare' },
   { label: 'Track Order', to: '/track-order' }, { label: 'Customer Help', to: '/help' },
   { label: 'FAQs', to: '/faqs' },
+  { label: 'Blog', to: '/blog' },
 ];
 
 export function CliconFooter() {

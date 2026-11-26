@@ -1,0 +1,25 @@
+{
+  "artifact_type": "docker-deployment-incident",
+  "incident_id": "DEP-20261125-001",
+  "observed_at": "2026-11-25T14:14:30.994+07:00",
+  "layer": "host-port",
+  "fingerprint": "compose-start-host-ports-allocated-by-active-uc019-stack",
+  "symptom": "UC-020 Compose startup could not bind the configured Mailpit and backend ports; the default frontend port was also occupied.",
+  "bounded_evidence": [
+    "Bind for loopback Mailpit port failed because the port was already allocated.",
+    "Bind for loopback backend port failed because the port was already allocated.",
+    "Docker port ownership identified a healthy, active UC-019 research stack on the three configured host ports."
+  ],
+  "root_cause": {
+    "status": "confirmed",
+    "summary": "A separate active UC-019 Compose project legitimately owned the default host ports."
+  },
+  "actions": [
+    "Preserved the UC-019 containers and data.",
+    "Applied per-command UC-020 overrides for frontend 8081, backend 3001, and Mailpit 8031 without changing source or the local env file.",
+    "Restarted UC-020 Compose and verified all four services healthy plus UI/API reachability."
+  ],
+  "files_changed": [],
+  "outcome": "resolved",
+  "reusable_resolution": "When another experiment stack owns the defaults, choose unused per-command APP_PORT, BACKEND_PORT, and MAILPIT_UI_PORT values; do not stop unrelated healthy containers."
+}

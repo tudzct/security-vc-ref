@@ -21,6 +21,7 @@ import { AddAccountOrderAssociation1795190400000 } from './migrations/1795190400
 import { AddOrderDetailCategorySnapshots1795276800000 } from './migrations/1795276800000-add-order-detail-category-snapshots';
 import { CreateOrderReviews1795363200000 } from './migrations/1795363200000-create-order-reviews';
 import { CreateSupportRequests1795449600000 } from './migrations/1795449600000-create-support-requests';
+import { CreateBlogContentSchema1795536000000 } from './migrations/1795536000000-create-blog-content-schema';
 
 @Module({
   imports: [
@@ -35,7 +36,7 @@ import { CreateSupportRequests1795449600000 } from './migrations/1795449600000-c
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
         synchronize: false,
-        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000, ExtendCatalogProductDetails1794412800000, CorrectMacBookDetailContent1794412802000, CreateShoppingCartSchema1794499200000, CreateCheckoutAndOrderSchema1794585600000, AddOrderFulfillmentTracking1794672000000, CreateWishlistSchema1794758400000, CreateComparisonSchema1794844800000, AddAccountProfile1794931200000, CreateCustomerSavedAddresses1795017600000, CreateBrowsingHistorySchema1795104000000, AddAccountOrderAssociation1795190400000, AddOrderDetailCategorySnapshots1795276800000, CreateOrderReviews1795363200000, CreateSupportRequests1795449600000],
+        migrations: [CreateRegistrationVerificationSchema1794075000000, AddBrowserSessions1794156000000, CreatePasswordRecoveryRequests1794240000000, CreateCatalogBrowseSchema1794326400000, CorrectCatalogProductImageAssociations1794326500000, ExtendCatalogProductDetails1794412800000, CorrectMacBookDetailContent1794412802000, CreateShoppingCartSchema1794499200000, CreateCheckoutAndOrderSchema1794585600000, AddOrderFulfillmentTracking1794672000000, CreateWishlistSchema1794758400000, CreateComparisonSchema1794844800000, AddAccountProfile1794931200000, CreateCustomerSavedAddresses1795017600000, CreateBrowsingHistorySchema1795104000000, AddAccountOrderAssociation1795190400000, AddOrderDetailCategorySnapshots1795276800000, CreateOrderReviews1795363200000, CreateSupportRequests1795449600000, CreateBlogContentSchema1795536000000],
         migrationsRun: true,
         logging: false,
       }),

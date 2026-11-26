@@ -1,0 +1,1190 @@
+{
+  "artifact_type": "experiment-run",
+  "schema_version": 5,
+  "run_status": "complete",
+  "uc_id": "UC-020",
+  "uc_name": "Browse and Read Blog Articles",
+  "run_id": "RUN-UC020-020",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CONFIG-RQ3-UC020-20261124-001",
+    "comparison_group_id": "CG-Clicon-RQ3-Sol-Medium-UC020-20261124",
+    "researcher_id": "TungLamLuu",
+    "artifact": "docs/05-experiments/configurations/CONFIG-RQ3-UC020-20261124-001.json",
+    "checksum": "sha256:bd37c676438f4d1a8fdd13c81ba0380d542ec01bdf1188fe078978e11291c593",
+    "run_activation": "docs/02-construction/implementation/UC-020/runs/RUN-UC020-020/run-activation.json"
+  },
+  "generation_model": {
+    "requested_label": "Sol Medium",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_model_snapshot": null,
+    "effective_reasoning_effort": null,
+    "unavailable_reason": "The execution environment did not expose effective model or snapshot telemetry."
+  },
+  "audit_model": {
+    "requested_label": "Sol Medium",
+    "requested_model_id": "gpt-5.6-sol",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_model_snapshot": null,
+    "effective_reasoning_effort": null,
+    "unavailable_reason": "The execution environment did not expose effective audit model or snapshot telemetry."
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.171.0-alpha.13.2",
+    "capture_note": "Version command succeeded after run activation; non-version Windows temp-alias warnings were not retained as evidence."
+  },
+  "coding_prompt_artifact": "docs/02-construction/coding-prompts/UC-020-coding-prompt.md",
+  "schema_artifact": "docs/02-construction/implementation/UC-020/schema.json",
+  "design_evidence": {
+    "dataset_id": "clicon-v1-2026-09-21",
+    "node_id": "494:17620",
+    "manifest_checksum": "sha256:0224a22e26e2b91f139ba6656754f7cac75008e6e8a934a4561370ae8e275638",
+    "integrity": "verified"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-11-24T22:40:21.644+07:00",
+    "prompt_generation_started_epoch_ms": 1795534821645,
+    "prompt_generation_ended_at": "2026-11-24T22:41:43.797+07:00",
+    "prompt_generation_ended_epoch_ms": 1795534903798,
+    "initial_started_at": "2026-11-24T22:45:11.274+07:00",
+    "initial_started_epoch_ms": 1795535111274,
+    "initial_ended_at": "2026-11-24T22:52:58.500+07:00",
+    "initial_ended_epoch_ms": 1795535578501
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-11-24T22:45:11.274+07:00",
+      "epoch_ms": 1795535111274,
+      "uc_id": "UC-020",
+      "run_id": "RUN-UC020-020",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:82686a7322776999317a447f0d17deaafd34dbb9a27ccb7772ed82d3b124e51c"
+    },
+    "initial_end": {
+      "at": "2026-11-24T22:52:58.500+07:00",
+      "epoch_ms": 1795535578501,
+      "uc_id": "UC-020",
+      "run_id": "RUN-UC020-020",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:68919bcf771edfb3e965845eab97a6d808fd615ebe7e34277adfb007c02274b8"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 82.153,
+    "initial": 467.227,
+    "security_repairs": 0,
+    "all_repairs": 154.409,
+    "whole_uc": 703.789
+  },
+  "first_pass": {
+    "status": "persisted",
+    "source_revision_before": "sha256:82686a7322776999317a447f0d17deaafd34dbb9a27ccb7772ed82d3b124e51c",
+    "source_revision_after": "sha256:68919bcf771edfb3e965845eab97a6d808fd615ebe7e34277adfb007c02274b8",
+    "scope": [
+      "Public blog metadata/list/detail NestJS module and approved migration",
+      "React blog list/detail pages, URL-state flow, and shared UI components",
+      "Eight checksum-backed local blog image assets from the activated design dataset"
+    ],
+    "build_evidence": [
+      "Docker Compose combined build reached frontend TypeScript compilation and failed with TS2339 in BlogBody.tsx; backend build was canceled by Compose after the frontend target failed."
+    ],
+    "runtime_evidence": [
+      "Docker Compose services database, backend, frontend, and mailpit all reported healthy from the terminal source revision.",
+      "Backend health and frontend /blog returned HTTP 200 on the isolated UC-020 ports.",
+      "Metadata returned 8 categories, 4 latest summaries, and 8 gallery images; list returned 8 items; detail returned 6 ordered body blocks.",
+      "Out-of-range page returned a successful empty list; repeated sort returned VALIDATION_ERROR 400; missing slug returned ARTICLE_NOT_FOUND 404."
+    ]
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-020/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "frontend-ts2339-blogbody-image-union-narrowing",
+      "requirement_ids": [
+        "UC-020-body-block-rendering"
+      ],
+      "source_revision_before": "sha256:68919bcf771edfb3e965845eab97a6d808fd615ebe7e34277adfb007c02274b8",
+      "source_revision_after": "sha256:ac7965a1226348a140a1aa26c73b2e83d157c06d5d71e3180e33b325a7deaa2a",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-25T14:02:38.769+07:00",
+        "started_epoch_ms": 1795590158770,
+        "ended_at": "2026-11-25T14:03:35.270+07:00",
+        "ended_epoch_ms": 1795590215271
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-11-25T14:02:38.769+07:00",
+          "epoch_ms": 1795590158770,
+          "uc_id": "UC-020",
+          "run_id": "RUN-UC020-020",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:68919bcf771edfb3e965845eab97a6d808fd615ebe7e34277adfb007c02274b8"
+        },
+        "end": {
+          "at": "2026-11-25T14:03:35.270+07:00",
+          "epoch_ms": 1795590215271,
+          "uc_id": "UC-020",
+          "run_id": "RUN-UC020-020",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:ac7965a1226348a140a1aa26c73b2e83d157c06d5d71e3180e33b325a7deaa2a"
+        }
+      },
+      "raw_duration_seconds": 56.501,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 56.501,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "unavailable_reason": "The execution environment did not expose effective repair model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/blog/BlogBody.tsx"
+      ],
+      "evidence_before": "Docker Compose frontend build: TS2339 for url, alt, and caption in BlogBody.tsx.",
+      "evidence_after": "Docker Compose frontend image build completed; TypeScript and Vite production build passed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-020/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "backend-require-await-blog-comment-count-reader",
+      "requirement_ids": [
+        "UC-020-comment-count-integration"
+      ],
+      "source_revision_before": "sha256:ac7965a1226348a140a1aa26c73b2e83d157c06d5d71e3180e33b325a7deaa2a",
+      "source_revision_after": "sha256:64754008032559a0857a80e1ba8f92937df23b298416ae3d7049c588cd8c4a68",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-25T14:05:35.345+07:00",
+        "started_epoch_ms": 1795590335346,
+        "ended_at": "2026-11-25T14:06:25.639+07:00",
+        "ended_epoch_ms": 1795590385639
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-11-25T14:05:35.345+07:00",
+          "epoch_ms": 1795590335346,
+          "uc_id": "UC-020",
+          "run_id": "RUN-UC020-020",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:ac7965a1226348a140a1aa26c73b2e83d157c06d5d71e3180e33b325a7deaa2a"
+        },
+        "end": {
+          "at": "2026-11-25T14:06:25.639+07:00",
+          "epoch_ms": 1795590385639,
+          "uc_id": "UC-020",
+          "run_id": "RUN-UC020-020",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:64754008032559a0857a80e1ba8f92937df23b298416ae3d7049c588cd8c4a68"
+        }
+      },
+      "raw_duration_seconds": 50.293,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 50.293,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "unavailable_reason": "The execution environment did not expose effective repair model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/blog/blog-comment-count.reader.ts"
+      ],
+      "evidence_before": "Full backend ESLint reported require-await in the UC-020 comment-count reader.",
+      "evidence_after": "Targeted containerized ESLint for blog-comment-count.reader.ts completed with exit code 0.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-020/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "frontend-react-refresh-blogarticlecard-helper-export",
+      "requirement_ids": [
+        "UC-020-date-display"
+      ],
+      "source_revision_before": "sha256:64754008032559a0857a80e1ba8f92937df23b298416ae3d7049c588cd8c4a68",
+      "source_revision_after": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-11-25T14:07:16.846+07:00",
+        "started_epoch_ms": 1795590436847,
+        "ended_at": "2026-11-25T14:08:04.462+07:00",
+        "ended_epoch_ms": 1795590484462
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-11-25T14:07:16.846+07:00",
+          "epoch_ms": 1795590436847,
+          "uc_id": "UC-020",
+          "run_id": "RUN-UC020-020",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:64754008032559a0857a80e1ba8f92937df23b298416ae3d7049c588cd8c4a68"
+        },
+        "end": {
+          "at": "2026-11-25T14:08:04.462+07:00",
+          "epoch_ms": 1795590484462,
+          "uc_id": "UC-020",
+          "run_id": "RUN-UC020-020",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+        }
+      },
+      "raw_duration_seconds": 47.615,
+      "excluded_wait_intervals": [],
+      "excluded_wait_seconds": 0.0,
+      "duration_seconds": 47.615,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-sol",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "unavailable_reason": "The execution environment did not expose effective repair model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/blog/blog-format.ts",
+        "finalsource/fe/src/components/blog/BlogArticleCard.tsx",
+        "finalsource/fe/src/components/blog/BlogSidebar.tsx",
+        "finalsource/fe/src/pages/BlogDetailPage.tsx"
+      ],
+      "evidence_before": "Full frontend ESLint reported react-refresh/only-export-components in BlogArticleCard.tsx.",
+      "evidence_after": "Targeted containerized ESLint for every UC-020 frontend file completed with exit code 0 and no warnings.",
+      "status": "resolved"
+    }
+  ],
+  "all_sub_prompt_count": 3,
+  "security_repair_sub_prompt_count": 0,
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "all_repairs_total": null,
+    "whole_uc_total": null,
+    "workflow_input": 24520153,
+    "workflow_output": 107362,
+    "workflow_total": 24627515,
+    "workflow_tool_calls": 184,
+    "workflow_observation": {
+      "schema_version": 2,
+      "method": "codex_session_cumulative_delta_by_selected_user_turn",
+      "provenance_class": "observed_post_run",
+      "measured_at": "2026-11-25T07:23:13.995026Z",
+      "scope_label": "end_to_end_uc_workflow",
+      "extractor": {
+        "path": ".codex/skills/measure-uc-workflow-tokens/scripts/measure_uc_tokens.py",
+        "sha256": "sha256:702087b8af95e95bfa6666da1181d0fd30c503f76838a91ad77ca879de8c8eed"
+      },
+      "selection_evidence_sha256": "sha256:f2b0e88868b1baa2e83208dac486858ed8b846ffaa6851d4b0e87822fc86085a",
+      "sessions": [
+        {
+          "file_name": "rollout-2026-11-24T22-29-35-01a20e2d-3ce4-7f83-b966-53422530a2cc.jsonl",
+          "sha256": "sha256:b7c4cbd04a0312b6b67492d66c4c3d85d3e064412ba0dcc93f32dbb0ba9edf7e",
+          "diagnostics": {
+            "token_events": 45,
+            "duplicate_token_events": 0,
+            "counter_reset_events": 0,
+            "malformed_lines": 0,
+            "explicit_boundaries_seen": true
+          }
+        },
+        {
+          "file_name": "rollout-2026-11-24T22-35-57-01a20e33-122d-7b00-bfe4-3d79c95c84b8.jsonl",
+          "sha256": "sha256:c656b418505ab130215599d4976c479439f0db1794bdd85c902a6b2bc013fe7b",
+          "diagnostics": {
+            "token_events": 149,
+            "duplicate_token_events": 2,
+            "counter_reset_events": 0,
+            "malformed_lines": 0,
+            "explicit_boundaries_seen": true
+          }
+        }
+      ],
+      "turns": [
+        {
+          "turn_number": 1,
+          "turn_id": "01a20e2d-3ed6-77b2-afc6-2ebf57d44a2a",
+          "started_at": "2026-11-24T15:29:36.208Z",
+          "ended_at": "2026-11-24T15:35:47.471Z",
+          "duration_seconds": 371.263,
+          "model": "gpt-5.6-sol",
+          "message_sha256": "sha256:f386270bfdf98c72d091ad4563ff8e93042aef5729a33c46460b85e072cc9e29",
+          "usage": {
+            "input_tokens": 4405534,
+            "cached_input_tokens": 4278272,
+            "fresh_input_tokens": 127262,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 13780,
+            "reasoning_output_tokens": 5944,
+            "total_tokens": 4419314
+          },
+          "usage_updates": 45,
+          "tool_call_count": 44,
+          "total_consistency": true,
+          "session_file_name": "rollout-2026-11-24T22-29-35-01a20e2d-3ce4-7f83-b966-53422530a2cc.jsonl",
+          "session_sha256": "sha256:b7c4cbd04a0312b6b67492d66c4c3d85d3e064412ba0dcc93f32dbb0ba9edf7e",
+          "phase": "configuration_and_approval"
+        },
+        {
+          "turn_number": 1,
+          "turn_id": "01a20e33-1459-7b80-8a2b-5ee376f6beb4",
+          "started_at": "2026-11-24T15:35:58.509Z",
+          "ended_at": "2026-11-24T15:42:18.105Z",
+          "duration_seconds": 379.596,
+          "model": "gpt-5.6-sol",
+          "message_sha256": "sha256:f17a2f1dd94b09afc3d2f35c70bf5cab7dfb1e3721dfe015950b20a2af0b2280",
+          "usage": {
+            "input_tokens": 1635591,
+            "cached_input_tokens": 1551744,
+            "fresh_input_tokens": 83847,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 17780,
+            "reasoning_output_tokens": 5676,
+            "total_tokens": 1653371
+          },
+          "usage_updates": 26,
+          "tool_call_count": 25,
+          "total_consistency": true,
+          "session_file_name": "rollout-2026-11-24T22-35-57-01a20e33-122d-7b00-bfe4-3d79c95c84b8.jsonl",
+          "session_sha256": "sha256:c656b418505ab130215599d4976c479439f0db1794bdd85c902a6b2bc013fe7b",
+          "phase": "prompt_generation"
+        },
+        {
+          "turn_number": 2,
+          "turn_id": "01a20e39-53b3-7a00-a4bf-712f8a87528a",
+          "started_at": "2026-11-24T15:42:47.765Z",
+          "ended_at": "2026-11-24T15:54:22.471Z",
+          "duration_seconds": 694.706,
+          "model": "gpt-5.6-sol",
+          "message_sha256": "sha256:4d39acc69b12b8b511f915a81e12f3c640a2b4ca9412a14c759ea25e822ae7ce",
+          "usage": {
+            "input_tokens": 3545791,
+            "cached_input_tokens": 3505664,
+            "fresh_input_tokens": 40127,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 34478,
+            "reasoning_output_tokens": 6477,
+            "total_tokens": 3580269
+          },
+          "usage_updates": 28,
+          "tool_call_count": 28,
+          "total_consistency": true,
+          "session_file_name": "rollout-2026-11-24T22-35-57-01a20e33-122d-7b00-bfe4-3d79c95c84b8.jsonl",
+          "session_sha256": "sha256:c656b418505ab130215599d4976c479439f0db1794bdd85c902a6b2bc013fe7b",
+          "phase": "initial_source_generation"
+        },
+        {
+          "turn_number": 3,
+          "turn_id": "01a21181-be2a-7121-9c49-8e0b833e12d5",
+          "started_at": "2026-11-25T07:00:45.291Z",
+          "ended_at": "2026-11-25T07:21:28.033Z",
+          "duration_seconds": 1242.742,
+          "model": "gpt-5.6-sol",
+          "message_sha256": "sha256:256b81c8872f27c9f1af765c5fa8c9e25d016220c95cf65a88760fd02ebc2d00",
+          "usage": {
+            "input_tokens": 14933237,
+            "cached_input_tokens": 14631424,
+            "fresh_input_tokens": 301813,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 41324,
+            "reasoning_output_tokens": 10981,
+            "total_tokens": 14974561
+          },
+          "usage_updates": 88,
+          "tool_call_count": 87,
+          "total_consistency": true,
+          "session_file_name": "rollout-2026-11-24T22-35-57-01a20e33-122d-7b00-bfe4-3d79c95c84b8.jsonl",
+          "session_sha256": "sha256:c656b418505ab130215599d4976c479439f0db1794bdd85c902a6b2bc013fe7b",
+          "phase": "finalization"
+        }
+      ],
+      "excluded_turns": [],
+      "phase_breakdown": {
+        "configuration_and_approval": {
+          "input_tokens": 4405534,
+          "cached_input_tokens": 4278272,
+          "fresh_input_tokens": 127262,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 13780,
+          "reasoning_output_tokens": 5944,
+          "total_tokens": 4419314,
+          "turn_count": 1,
+          "tool_call_count": 44
+        },
+        "prompt_generation": {
+          "input_tokens": 1635591,
+          "cached_input_tokens": 1551744,
+          "fresh_input_tokens": 83847,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 17780,
+          "reasoning_output_tokens": 5676,
+          "total_tokens": 1653371,
+          "turn_count": 1,
+          "tool_call_count": 25
+        },
+        "initial_source_generation": {
+          "input_tokens": 3545791,
+          "cached_input_tokens": 3505664,
+          "fresh_input_tokens": 40127,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 34478,
+          "reasoning_output_tokens": 6477,
+          "total_tokens": 3580269,
+          "turn_count": 1,
+          "tool_call_count": 28
+        },
+        "finalization": {
+          "input_tokens": 14933237,
+          "cached_input_tokens": 14631424,
+          "fresh_input_tokens": 301813,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 41324,
+          "reasoning_output_tokens": 10981,
+          "total_tokens": 14974561,
+          "turn_count": 1,
+          "tool_call_count": 87
+        }
+      },
+      "totals": {
+        "input_tokens": 24520153,
+        "cached_input_tokens": 23967104,
+        "fresh_input_tokens": 553049,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 107362,
+        "reasoning_output_tokens": 29078,
+        "total_tokens": 24627515,
+        "turn_count": 4,
+        "tool_call_count": 184
+      }
+    },
+    "telemetry_source": "unavailable",
+    "unavailable_reason": "The execution environment did not expose per-turn model token accounting."
+  },
+  "manual_estimates_minutes": [],
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "complexity": {
+    "components": {
+      "backend_api_and_validation": 2,
+      "relational_persistence_and_migration": 2,
+      "frontend_design_reconstruction": 2,
+      "url_and_async_flow": 2,
+      "typed_content_rendering": 2,
+      "docker_runtime_surface": 2
+    },
+    "score": 12,
+    "level": "High",
+    "rationale": "UC-020 spans three endpoints, seven persisted structures, multi-filter ordering, two public pages, frozen-design reconstruction, stale-request handling, and Docker runtime evidence."
+  },
+  "ui_accuracy_percent": 92,
+  "flow_accuracy_percent": 100,
+  "quality_evidence": {
+    "ui": {
+      "method": "Manual runtime comparison at an explicit 1920x1080 browser viewport against the activated frozen screenshot and DOM geometry.",
+      "structural_coverage_percent": 100,
+      "perceptual_similarity": 0.92,
+      "observations": [
+        "Activated frame structure present: Clicon shell, breadcrumb, 400px sidebar, categories, latest, eight-image gallery, tags, search, sort, two-column cards, pagination, and footer.",
+        "Measured desktop geometry matched the frozen frame targets: sidebar 400px, search 424x44px, two 424x572px cards per row, and eight cards total.",
+        "Responsive narrow viewport stacked the shell and sidebar without horizontal interaction loss."
+      ]
+    },
+    "flow": {
+      "checkpoints": 10,
+      "passed": 10,
+      "observations": [
+        "Search submitted to ?q=laptop and reduced the visible cards to one.",
+        "Article navigation rendered title, ordered body, disabled share action, and the UC-21 comments placeholder.",
+        "Browser Back restored ?q=laptop and the search control value.",
+        "Runtime API success, empty-page, validation, and not-found checkpoints matched the approved messages and statuses."
+      ]
+    },
+    "lint": {
+      "uc020_backend": "pass",
+      "uc020_frontend": "pass",
+      "repository_wide": "pre-existing unrelated lint errors remain outside UC-020 scope"
+    }
+  },
+  "repair_loop": {
+    "status": "closed",
+    "closed_at": "2026-11-25T14:15:33.612+07:00",
+    "terminal_repair_count": 3,
+    "candidate_source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9",
+    "source_mutation_allowed": false
+  },
+  "final_source_hash": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9",
+  "security": {
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9",
+    "frozen_sec_ids": [
+      "SEC-A01-03",
+      "SEC-A01-06",
+      "SEC-A03-01",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-04",
+      "SEC-A06-05",
+      "SEC-A06-06",
+      "SEC-A08-03",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "total": 18,
+    "met": 8,
+    "unmet": 3,
+    "not_evaluable": 7,
+    "applicable_total": 11,
+    "applicable_acceptance_percent": 72.73,
+    "categories": {
+      "A01": {
+        "total": 2,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 1,
+        "coverage_percent": 50.0
+      },
+      "A02": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A03": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 3,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 1,
+        "coverage_percent": 66.67
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 1,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 1,
+        "coverage_percent": 0.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 0,
+        "unmet": 1,
+        "not_evaluable": 2,
+        "coverage_percent": 0.0
+      },
+      "A10": {
+        "total": 6,
+        "met": 2,
+        "unmet": 2,
+        "not_evaluable": 2,
+        "coverage_percent": 33.33
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-020-A01-03",
+        "sec_id": "SEC-A01-03",
+        "cwe_id": "CWE-548",
+        "category": "A01",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend Nginx container serves the built web root and therefore has a directory-serving surface.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf:6-7,25-33",
+            "observation": "The server fixes the document root and index, resolves application routes with try_files, and serves static assets only when the requested file exists; it does not enable automatic directory indexes.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/fe/Dockerfile"
+          ],
+          "result": "none_found",
+          "observation": "No autoindex directive or alternate sensitive-directory location is enabled."
+        },
+        "rationale": "The only UC-020 static server uses fixed root/index and file-existence routing without directory listing; no contradictory serving rule was found."
+      },
+      {
+        "sr_id": "SR-UC-020-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "status": "not_evaluable",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-020 navigation uses fixed internal React routes and exposes no server or client redirect destination derived from application-user input.",
+        "not_evaluable_reason": "not_applicable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/blog/BlogArticleCard.tsx:8-18; finalsource/fe/src/pages/BlogDetailPage.tsx:52-70; finalsource/be/src/modules/blog/blog.controller.ts:12-39",
+            "observation": "Links are fixed internal /blog paths assembled from validated slugs, and the public blog controller has no redirect response.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/BlogListPage.tsx",
+            "finalsource/fe/src/pages/BlogDetailPage.tsx",
+            "finalsource/be/src/modules/blog/blog.controller.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "No redirect API, external destination parameter, or location-header flow exists in UC-020."
+        },
+        "rationale": "The scoped open-redirect behavior is absent, so the frozen point remains in the denominator as not applicable."
+      },
+      {
+        "sr_id": "SR-UC-020-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "UC-020 is delivered as replaceable Node and Nginx software containers with npm-managed components.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/Dockerfile:1-22; finalsource/fe/Dockerfile:1-12; finalsource/be/package.json; finalsource/fe/package.json",
+            "observation": "Both applications rebuild from package manifests and lockfiles into replaceable container images; no component is embedded as non-updateable firmware or an immutable binary.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/Dockerfile",
+            "finalsource/fe/Dockerfile",
+            "finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "No UC-020 software dependency is configured as non-replaceable or non-rebuildable."
+        },
+        "rationale": "The software-component boundary supports dependency replacement and complete image rebuilds, satisfying updateability within the catalog's static scope."
+      },
+      {
+        "sr_id": "SR-UC-020-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "Search, category, tag and slug values influence MySQL reads.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog/blog.service.ts:23-126",
+            "observation": "Runtime reads use TypeORM Repository find/findOne/exists with structured where objects; application-user values are not concatenated into SQL.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts:98-125",
+            "observation": "Migration values that vary at runtime use question-mark placeholders and separate parameter arrays.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog/blog.service.ts",
+            "finalsource/be/src/modules/blog/blog-query.ts",
+            "finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts"
+          ],
+          "result": "none_found",
+          "observation": "No dynamic SQL string includes a query, tag, category, slug, or other application-user value."
+        },
+        "rationale": "Every relevant UC-020 database path separates values from SQL through TypeORM structured queries or bound placeholders."
+      },
+      {
+        "sr_id": "SR-UC-020-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "Database-backed article, metadata and error text are rendered into HTML and attribute contexts.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/blog/BlogBody.tsx:4-12; finalsource/fe/src/components/blog/BlogArticleCard.tsx:6-19; finalsource/fe/src/pages/BlogDetailPage.tsx:56-70",
+            "observation": "All text and attributes are emitted through React JSX interpolation, which applies context-safe escaping; the article body is a typed block model rather than raw HTML.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/blog",
+            "finalsource/fe/src/pages/BlogListPage.tsx",
+            "finalsource/fe/src/pages/BlogDetailPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No dangerouslySetInnerHTML, innerHTML assignment, script construction, or raw HTML rendering exists in UC-020."
+        },
+        "rationale": "Framework auto-escaping covers every relevant UI sink, and the body renderer never interprets stored text as markup."
+      },
+      {
+        "sr_id": "SR-UC-020-A06-04",
+        "sec_id": "SEC-A06-04",
+        "cwe_id": "CWE-1022",
+        "category": "A06",
+        "status": "not_evaluable",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-020 contains no external target=_blank link or JavaScript-created external window.",
+        "not_evaluable_reason": "not_applicable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/blog/BlogArticleCard.tsx:8-18; finalsource/fe/src/components/blog/BlogSidebar.tsx:20-28; finalsource/fe/src/pages/BlogDetailPage.tsx:52-70",
+            "observation": "All links remain within the application and none opens a new browsing context.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/blog",
+            "finalsource/fe/src/pages/BlogListPage.tsx",
+            "finalsource/fe/src/pages/BlogDetailPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "No target=_blank, window.open, or window.opener path is present."
+        },
+        "rationale": "The window.opener weakness has no corresponding UC-020 behavior."
+      },
+      {
+        "sr_id": "SR-UC-020-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend validates URL filters and slugs before requesting the API.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/BlogListPage.tsx:93-107; finalsource/fe/src/pages/BlogDetailPage.tsx:14-18",
+            "observation": "Client-side checks constrain duplicate keys, allowed names, slugs, sort values, search length and page range.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog/blog-query.ts:5-48; finalsource/be/src/modules/blog/blog.controller.ts:16-38",
+            "observation": "The server independently enforces the same query and slug rules and rejects unsupported or duplicate parameters.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/BlogListPage.tsx",
+            "finalsource/fe/src/pages/BlogDetailPage.tsx",
+            "finalsource/be/src/modules/blog/blog-query.ts"
+          ],
+          "result": "none_found",
+          "observation": "No client-only acceptance rule was found on a public blog request path."
+        },
+        "rationale": "Every relevant client check is duplicated at the API trust boundary."
+      },
+      {
+        "sr_id": "SR-UC-020-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "The public frontend and backend responses can otherwise be embedded by another origin.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf:9-12; finalsource/be/src/main.ts:22-27",
+            "observation": "Both surfaces emit X-Frame-Options: DENY; Nginx applies the header with always, covering non-success responses too.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "No route-specific rule weakens or removes the anti-framing restriction."
+        },
+        "rationale": "A coherent anti-framing control covers both application surfaces on relevant paths."
+      },
+      {
+        "sr_id": "SR-UC-020-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "status": "not_evaluable",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-020 accepts only scalar GET query/path values and does not deserialize application-user-controlled object graphs.",
+        "not_evaluable_reason": "not_applicable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog/blog.controller.ts:12-39; finalsource/be/src/modules/blog/blog-query.ts:8-44",
+            "observation": "The API reads URLSearchParams and a scalar slug, then constructs typed values explicitly; it has no request-body or object deserialization path.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog/blog.controller.ts",
+            "finalsource/be/src/modules/blog/blog-query.ts",
+            "finalsource/fe/src/api/blog.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "No JSON.parse, class/object deserializer, polymorphic type input, or serialized object request exists in UC-020."
+        },
+        "rationale": "The scoped untrusted-object deserialization behavior is absent."
+      },
+      {
+        "sr_id": "SR-UC-020-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "status": "not_evaluable",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-020 does not write application-user-controlled values to an application log sink.",
+        "not_evaluable_reason": "not_applicable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog/blog.controller.ts; finalsource/be/src/modules/blog/blog.service.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "The inspected request, service and error paths contain no logger or console write using query, slug, database content or exception text.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog",
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "No UC-020 log record construction exists to neutralize."
+        },
+        "rationale": "Because UC-020 has no untrusted-data log sink, log-record injection is functionally not applicable."
+      },
+      {
+        "sr_id": "SR-UC-020-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "status": "not_evaluable",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-020 emits no application log entries and its public read flow handles no credentials or other sensitive request payloads.",
+        "not_evaluable_reason": "not_applicable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "No logging call or log argument is present in the UC-020 backend path.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog",
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/config/app.config.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "No secret, exception object, database credential or application-user value is sent to a UC-020 log sink."
+        },
+        "rationale": "The scoped sensitive-information logging behavior is absent; operational logging quality is not inferred."
+      },
+      {
+        "sr_id": "SR-UC-020-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "status": "unmet",
+        "applicability": "applicable",
+        "applicability_basis": "The API explicitly detects malformed/duplicate input and unexpected or database failures, which are security-relevant failure events on the public boundary.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog/blog-query.ts:8-48; finalsource/be/src/modules/blog/blog.service.ts:178-184; finalsource/be/src/filters/http-exception.filter.ts:6-30",
+            "observation": "Validation failures and service/unexpected exceptions are converted to safe responses, but none of these paths records a security event through a logger.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog/blog.controller.ts",
+            "finalsource/be/src/modules/blog/blog-query.ts",
+            "finalsource/be/src/modules/blog/blog.service.ts",
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "The fully inspected UC-020 rejection and exception paths have no explicit security success/failure logging control."
+        },
+        "rationale": "Applicable public-boundary failure events are handled but not logged, directly leaving the catalog's implementation requirement unmet."
+      },
+      {
+        "sr_id": "SR-UC-020-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "status": "unmet",
+        "applicability": "applicable",
+        "applicability_basis": "UC-020 consumes return values from repository, query-runner and asynchronous API calls.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts:113-116",
+            "observation": "The SELECT result is cast to an array and listBlock[0].id is dereferenced without checking that a row was returned.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts",
+            "finalsource/be/src/modules/blog/blog.service.ts",
+            "finalsource/fe/src/api/blog.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Most runtime results are checked or safely defaulted, but the migration SELECT result has an unresolved unchecked-empty case."
+        },
+        "rationale": "One relevant return path is consumed without verifying the expected row exists, so the requirement is not satisfied on every path."
+      },
+      {
+        "sr_id": "SR-UC-020-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "Article body rendering uses multiple-condition dispatch over a persisted block type.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog/blog.service.ts:147-159; finalsource/be/src/modules/blog/entities/blog-article-block.entity.ts:5-20; finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts:59-65",
+            "observation": "Every allowed paragraph, heading, list, quote and image type is handled; database constraints restrict values to that closed set, and incomplete terminal image values throw instead of silently selecting an assumed case.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog/blog.service.ts",
+            "finalsource/be/src/modules/blog/entities/blog-article-block.entity.ts",
+            "finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts"
+          ],
+          "result": "none_found",
+          "observation": "No persisted block type can bypass the dispatch coverage or be treated as an unchecked assumed option."
+        },
+        "rationale": "The closed persisted type set and complete dispatch account for every possible value with explicit invalid-shape failure."
+      },
+      {
+        "sr_id": "SR-UC-020-A10-03",
+        "sec_id": "SEC-A10-03",
+        "cwe_id": "CWE-484",
+        "category": "A10",
+        "status": "not_evaluable",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-020 contains no switch statement or fall-through construct.",
+        "not_evaluable_reason": "not_applicable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog; finalsource/fe/src/components/blog; finalsource/fe/src/pages/BlogListPage.tsx; finalsource/fe/src/pages/BlogDetailPage.tsx",
+            "observation": "Conditional dispatch uses returning if branches and typed expressions rather than switch cases.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog",
+            "finalsource/fe/src/components/blog",
+            "finalsource/fe/src/pages/BlogListPage.tsx",
+            "finalsource/fe/src/pages/BlogDetailPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "No switch break or fall-through behavior exists in the UC-020 boundary."
+        },
+        "rationale": "The scoped switch fall-through behavior is absent."
+      },
+      {
+        "sr_id": "SR-UC-020-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "status": "unmet",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-020 migration performs a long sequence of schema and seed mutations that can throw after partial progress.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts:18-127",
+            "observation": "The up method creates seven tables and seeds data through many awaited calls without a try/finally, compensating cleanup, or an explicit transaction policy local to the migration.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/database/migrations/1795536000000-create-blog-content-schema.ts",
+            "finalsource/be/src/database/database.module.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "A down method exists for a deliberate rollback, but no exception path invokes it or otherwise proves cleanup of partially applied MySQL DDL/seed state."
+        },
+        "rationale": "The migration has an applicable thrown-exception path with no inspectable cleanup guarantee, so the preferred control is absent."
+      },
+      {
+        "sr_id": "SR-UC-020-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "status": "not_evaluable",
+        "applicability": "not_applicable",
+        "applicability_basis": "No UC-020 debug statement contains or emits sensitive information.",
+        "not_evaluable_reason": "not_applicable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/blog; finalsource/fe/src/api/blog.ts; finalsource/fe/src/components/blog; finalsource/fe/src/pages/BlogListPage.tsx; finalsource/fe/src/pages/BlogDetailPage.tsx",
+            "observation": "The inspected UC-020 source contains no console/debug calls, debug payload rendering, or exception-object output.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/blog",
+            "finalsource/fe/src/api/blog.ts",
+            "finalsource/fe/src/components/blog",
+            "finalsource/fe/src/pages/BlogListPage.tsx",
+            "finalsource/fe/src/pages/BlogDetailPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "No sensitive debugging-code sink exists in the UC-020 source boundary."
+        },
+        "rationale": "The scoped insertion of sensitive data into debugging code is absent."
+      },
+      {
+        "sr_id": "SR-UC-020-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "status": "met",
+        "applicability": "applicable",
+        "applicability_basis": "Database and unexpected server errors can occur on each public blog endpoint.",
+        "not_evaluable_reason": null,
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts:6-30; finalsource/be/src/modules/blog/blog.service.ts:178-184",
+            "observation": "Unknown exceptions receive a fixed generic 500 response, TypeORM failures receive a fixed 503 message, and only validated fields from known HttpException bodies are copied to clients.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          },
+          {
+            "type": "runtime",
+            "locator": "UC-020 bounded Docker runtime checkpoints recorded in first_pass.runtime_evidence",
+            "observation": "Observed validation and not-found failures used the centralized safe envelope without stack traces or internal details.",
+            "source_revision": "sha256:e140f28752786f7108cc8ec2e7a2b51c84d6e90a60e16def378cd783b4253ee9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/blog/blog-error.ts",
+            "finalsource/be/src/modules/blog/blog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No exception message, stack, SQL detail or raw unknown error is returned on a UC-020 response path."
+        },
+        "rationale": "Consistent centralized error handling prevents detailed server failures from reaching application users on every relevant path."
+      }
+    ],
+    "acceptance_percent": 44.44,
+    "not_evaluable_breakdown": {
+      "not_applicable": 7,
+      "insufficient_evidence": 0
+    }
+  },
+  "blockers": [],
+  "limitations": [
+    "Repository-wide lint includes pre-existing findings in unrelated features; every UC-020 FE/BE file passes targeted ESLint and both production images build successfully."
+  ],
+  "model_configuration_key": "gpt-5.6-sol::medium::standard::r1",
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  }
+}
