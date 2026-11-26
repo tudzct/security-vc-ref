@@ -23,5 +23,6 @@ import { PasswordRecoveryRequestEntity } from './entities/password-recovery-requ
     JsonContentTypeGuard,
     { provide: VERIFICATION_EMAIL_SERVICE, useClass: MailpitVerificationEmailService },
   ],
+  exports: [RateLimitService],
 })
 export class AuthModule {}

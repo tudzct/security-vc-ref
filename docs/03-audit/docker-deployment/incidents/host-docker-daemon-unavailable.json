@@ -1,7 +1,7 @@
 {
   "artifact_type": "docker-deployment-incident",
   "id": "DEP-20261108-002",
-  "observed_at": "2026-11-11T21:31:00+07:00",
+  "observed_at": "2026-11-18T15:06:51.369+07:00",
   "layer": "host-docker",
   "fingerprint": "host-docker-daemon-unavailable",
   "symptom": "Docker Compose v2 is installed but the Docker Desktop Linux engine cannot be reached.",
@@ -14,12 +14,12 @@
     "Confirmed Docker Compose v2.5-compatible tooling is installed (reported v5.5.1).",
     "Checked daemon connectivity separately from the CLI.",
     "Confirmed the ignored finalsource/.env file is present without reading its values.",
-    "Started Docker Desktop with researcher authorization and verified Engine 29.8.2.",
-    "Rebuilt the affected images and confirmed all four Compose services healthy."
+    "A prior researcher-authorized startup restored Engine 29.8.2 for an earlier run.",
+    "The same daemon-unavailable fingerprint recurred during RUN-UC019-019; startup is awaiting researcher authorization."
   ],
   "files_changed": [],
   "commands_rerun": [],
   "outcome": "resolved",
-  "resolution": "Researcher-authorized Docker Desktop startup restored the daemon; RUN-UC004-004 completed its build, migration, API, UI, and health gates.",
+  "resolution": "Researcher started Docker Desktop; Engine 29.8.2 became reachable and RUN-UC019-019 passed Compose build, health and reachability gates.",
   "prevention": "Verify Docker Desktop daemon availability before source-generation runtime gates."
 }

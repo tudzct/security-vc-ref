@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "database-schema-decision",
+  "status": "Approved",
+  "uc_id": "UC-019",
+  "drafted_at": "2026-11-18T14:44:22.793+07:00",
+  "approval": {
+    "status": "Approved",
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-11-18T14:50:25.303+07:00",
+    "approval_source": "Researcher message: Phê duyệt prompt và schema UC-019"
+  },
+  "evidence_and_scope": {
+    "operations": [
+      "POST /api/v1/support/requests"
+    ],
+    "source_fields_and_rules": [
+      "submissionId is a required UUID and identifies one immutable normalized request body for the lifetime of the experiment.",
+      "email is trimmed, lowercased and limited to 254 characters.",
+      "subject is trimmed and contains 3-150 Unicode code points.",
+      "message is null or a trimmed value containing 1-2000 Unicode code points.",
+      "A first accepted request stores status RECEIVED, a unique display reference and an immutable server UTC receivedAt value.",
+      "An identical replay returns the stored result; a different body for the same submissionId is rejected without replacing the row.",
+      "Only accepted new requests consume the one-hour email and client-IP budgets."
+    ],
+    "existing_source_inspected": [
+      "finalsource/be/src/modules/help",
+      "finalsource/be/src/modules/auth/entities/rate-limit-scope.entity.ts",
+      "finalsource/be/src/modules/auth/entities/rate-limit-event.entity.ts",
+      "finalsource/be/src/database/migrations/1794075000000-create-registration-verification-schema.ts",
+      "finalsource/be/src/database/database.module.ts"
+    ],
+    "new_schema": "Create support_requests. Reuse the existing rate_limit_scopes and rate_limit_events tables for the one-hour email and client-IP budgets; no raw client IP is stored on support_requests.",
+    "out_of_scope": [
+      "Email delivery, support-agent assignment, replies, admin interfaces and public request lookup",
+      "Customer, account or order foreign keys",
+      "Changing existing authentication or FAQ persistence"
+    ]
+  },
+  "entities": [
+    {
+      "typescript_entity": "SupportRequestEntity",
+      "table": "support_requests",
+      "properties": [
+        {
+          "property": "id",
+          "column": "id",
+          "mysql_type": "CHAR(36)",
+          "null_default": "NOT NULL; application-generated UUID",
+          "constraint_index": "pk_support_requests",
+          "rationale": "Stable internal row identity consistent with existing UUID-owned entities."
+        },
+        {
+          "property": "submissionId",
+          "column": "submission_id",
+          "mysql_type": "CHAR(36)",
+          "null_default": "NOT NULL",
+          "constraint_index": "uq_support_requests_submission_id UNIQUE",
+          "rationale": "Enforces one durable result per client submission identifier under concurrent requests."
+        },
+        {
+          "property": "reference",
+          "column": "reference",
+          "mysql_type": "VARCHAR(64)",
+          "null_default": "NOT NULL",
+          "constraint_index": "uq_support_requests_reference UNIQUE",
+          "rationale": "Stores the unique nonempty display reference while avoiding a database constraint on the illustrative SUP-00001234 format."
+        },
+        {
+          "property": "email",
+          "column": "email",
+          "mysql_type": "VARCHAR(254)",
+          "null_default": "NOT NULL",
+          "constraint_index": "none",
+          "rationale": "Stores the normalized contact email required for exact replay comparison."
+        },
+        {
+          "property": "subject",
+          "column": "subject",
+          "mysql_type": "VARCHAR(150)",
+          "null_default": "NOT NULL",
+          "constraint_index": "none",
+          "rationale": "Matches the UC maximum of 150 Unicode code points under utf8mb4."
+        },
+        {
+          "property": "message",
+          "column": "message",
+          "mysql_type": "VARCHAR(2000)",
+          "null_default": "NULL DEFAULT NULL",
+          "constraint_index": "none",
+          "rationale": "Represents the optional normalized message; empty or whitespace-only input becomes null."
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "mysql_type": "VARCHAR(16)",
+          "null_default": "NOT NULL DEFAULT 'RECEIVED'",
+          "constraint_index": "chk_support_requests_status CHECK (status IN ('RECEIVED'))",
+          "rationale": "UC-019 defines only the persisted RECEIVED state and no support-agent lifecycle."
+        },
+        {
+          "property": "receivedAt",
+          "column": "received_at",
+          "mysql_type": "DATETIME(3)",
+          "null_default": "NOT NULL",
+          "constraint_index": "none",
+          "rationale": "Provides the immutable server timestamp returned by the API and preserved on replay."
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "mysql_type": "DATETIME(3)",
+          "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3)",
+          "constraint_index": "none",
+          "rationale": "Project-standard creation audit timestamp."
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "mysql_type": "DATETIME(3)",
+          "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+          "constraint_index": "none",
+          "rationale": "Project-standard update audit timestamp; normal UC-019 flow does not update accepted request content."
+        }
+      ]
+    }
+  ],
+  "relationships": [],
+  "shared_rate_limit_mapping": {
+    "tables": [
+      "rate_limit_scopes",
+      "rate_limit_events"
+    ],
+    "scope_types": [
+      "email",
+      "ip"
+    ],
+    "endpoint_group": "support-requests",
+    "key_storage": "Use the existing BINARY(32) scope_key_digest; normalized email and client IP values are not stored in rate-limit rows.",
+    "event_lifetime": "Each accepted new request records events expiring exactly one hour after occurred_at. Identical replays do not create events; rejected limits do not create or extend events.",
+    "service_change": "Expose or relocate the existing rate-limit provider so the Help module can use the approved shared tables without duplicating schema."
+  },
+  "data_lifecycle_and_api_mapping": {
+    "response_fields": {
+      "reference": "support_requests.reference",
+      "status": "support_requests.status",
+      "receivedAt": "support_requests.received_at serialized as ISO-8601 UTC"
+    },
+    "retention": "Retain support_requests and its submissionId/result association for the lifetime of the research experiment. Expired rate-limit events may be deleted by the existing cleanup mechanism.",
+    "import_export": "None"
+  },
+  "migration": {
+    "name": "<timestamp>-create-support-requests.ts",
+    "forward_operations": [
+      "Create support_requests with the columns, primary key, unique constraints and status check listed above.",
+      "Register SupportRequestEntity and the migration in the existing Nest/TypeORM configuration.",
+      "Do not alter synchronize; it remains false."
+    ],
+    "rollback_operations": [
+      "Drop support_requests."
+    ],
+    "data_loss_risk": "Rollback deletes every persisted support request and submissionId/result association. Do not run down after research data is collected without explicit authorization.",
+    "lock_backfill_deployment": "The forward migration creates a new table and requires no backfill. It does not lock or rewrite an existing business table."
+  },
+  "assumptions_requiring_approval": [
+    {
+      "id": "SCHEMA-019-01",
+      "decision": "Use VARCHAR(64) for the server-generated display reference and enforce uniqueness without constraining the illustrative format.",
+      "alternative_impact": "A different maximum or fixed format changes the public reference-generation contract and migration."
+    },
+    {
+      "id": "SCHEMA-019-02",
+      "decision": "Reuse the existing digest-based rate_limit_scopes/rate_limit_events tables with endpoint_group support-requests rather than persisting raw client IP on support_requests or adding duplicate limiter tables.",
+      "alternative_impact": "Separate tables increase schema and cleanup surface; storing raw IP extends retained personal data."
+    },
+    {
+      "id": "SCHEMA-019-03",
+      "decision": "Persist status as VARCHAR(16) constrained to RECEIVED because UC-019 defines no later status transitions.",
+      "alternative_impact": "Adding additional statuses would invent an unsupported support-agent workflow."
+    }
+  ],
+  "approval_question": "Approve this exact UC-019 schema proposal, including SCHEMA-019-01 through SCHEMA-019-03, so entity and migration changes may begin?"
+}
