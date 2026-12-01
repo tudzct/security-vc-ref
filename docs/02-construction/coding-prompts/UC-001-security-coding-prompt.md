@@ -16,7 +16,7 @@ security_scope_totals: {A01: 2, A02: 2, A03: 1, A04: 3, A05: 3, A06: 5, A07: 2, 
 security_scope_suggestion: docs/02-construction/implementation/UC-001/security-scope-suggestion.json
 security_scope_activation: docs/02-construction/implementation/UC-001/security-scope-activation.json
 experiment_configuration_artifact: docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-20261201.json
-experiment_configuration_checksum: sha256:676a04dfd214c2cc100deaf2c7f2f2ec912a747ea6aa8f9b8cca36dd9c921263
+experiment_configuration_checksum: sha256:a628191bc27b7fc5a15d303acd593bb9c178b37e8cf6cd96a53cf7b6263e6fca
 generated_at: 2026-12-01T15:52:28.837+07:00
 prompt_generation_timing_method: system_timestamp_delta
 prompt_generation_started_at: 2026-12-01T15:52:16.965+07:00
@@ -24,7 +24,7 @@ prompt_generation_started_epoch_ms: 1796115136965
 prompt_generation_ended_at: 2026-12-01T15:52:28.837+07:00
 prompt_generation_ended_epoch_ms: 1796115148837
 prompt_generation_duration_seconds: 11.872
-figma_source: "clicon-v1-2026-09-21; file LEzMSML2K1XeZAxmvNvEYm; nodes 429:8800, 429:10404, 429:7940; manifest SHA-256 b53a81fbe104e9e58991353a3013d931d3e6c6b5537c9967f6cc3c1e25dff7dd; integrity_ok=false; readiness decision docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json"
+figma_source: "clicon-v2-2026-12-01; file LEzMSML2K1XeZAxmvNvEYm; nodes 429:8800, 429:10404, 429:7940; manifest SHA-256 a50007295376ea54b1ce304c5b535aead538e803e00bf65f7e631a849ea53505; integrity_ok=true; correction recorded in docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/figma-dataset-amendment.json"
 google_sheets_source: not-applicable
 mailpit_image: "ghcr.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
 known_constraints:
@@ -83,10 +83,10 @@ Use the UC's concrete transitions and endpoint matrix for precedence and edge ca
 
 **Objective:** Implement only the UC-001 Sign Up and Email Verification views in the existing React/Vite/TypeScript/Tailwind app. Reuse the current shell, design tokens, shared controls and router conventions.
 
-- Sign Up frame: dataset `clicon-v1-2026-09-21`, node `429:8800`, snapshot `resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-8800/`.
+- Sign Up frame: dataset `clicon-v2-2026-12-01`, node `429:8800`, snapshot `resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/429-8800/`.
 - Email Verification frame: same dataset, node `429:10404`, snapshot `.../nodes/429-10404/`.
 - Completion destination reference: node `429:7940` in the same dataset; this records the intended Sign In destination only. Do not reconstruct or implement UC-002 authentication as part of UC-001.
-- Figma readiness is `ready_with_researcher_exception`; preserve `integrity_ok: false` and the decision path in evidence. The captured nodes have recorded SVG truncation flags; do not claim missing assets were recovered or refresh the frozen dataset.
+- Figma checksum integrity is valid in corrected dataset v2; the captured nodes still have recorded SVG truncation flags; do not claim missing assets were recovered or refresh the frozen dataset.
 - Reconstruct all visible groups, imagery, hierarchy and controls from the local snapshots; target 100% visible-node coverage and at least 0.90 deterministic perceptual similarity at the required viewport. Do not call Figma using URLs from the immutable UC.
 
 Sign Up controls: Name, Email Address, Password (`8+ characters` placeholder), Confirm Password, independent visibility toggles, terms checkbox and Terms of Condition / Privacy Policy links, SIGN UP, Sign In tab, and visible Google/Apple controls disabled with an accessible explanation that social registration is outside scope. Initialize terms acceptance unchecked as defined by the UC implementation context. Do not invent destinations or policy content for the Terms/Privacy links.

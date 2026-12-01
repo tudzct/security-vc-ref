@@ -104,7 +104,37 @@ def validate_ui_flow_assessment(data, run_complete, mode, source_revision):
         evidence_list(ui.get("runtime_captures"), "ui_flow_assessment.ui.runtime_captures")
         coverage = number(ui.get("structural_coverage_percent"), "ui_flow_assessment.ui.structural_coverage_percent")
         if coverage != 100:
-            raise ValueError("scored UI requires 100% structural coverage")
+            receipt_relative = "docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/ui-completion-decision.json"
+            exception = ui.get("completion_exception")
+            receipt_path = REPO_ROOT / receipt_relative
+            if (
+                not run_complete
+                or data.get("run_id") != "UC-001-LUNA-MEDIUM-R1"
+                or data.get("uc_id") != "UC-001"
+                or source_revision != "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+                or reference.get("dataset_id") != "clicon-v2-2026-12-01"
+                or len(data.get("repairs", [])) != REPAIR_UPPER_BOUND
+                or not isinstance(exception, dict)
+                or exception.get("decision_artifact") != receipt_relative
+                or not receipt_path.is_file()
+            ):
+                raise ValueError("scored UI requires 100% structural coverage")
+            decision = json.loads(receipt_path.read_text(encoding="utf-8"))
+            if (
+                decision.get("artifact_type") != "run-scoped-ui-completion-decision"
+                or decision.get("scope") != "this_run_only"
+                or decision.get("run_id") != data.get("run_id")
+                or decision.get("uc_id") != data.get("uc_id")
+                or decision.get("researcher_id") != data.get("experiment_configuration", {}).get("researcher_id")
+                or decision.get("dataset_id") != reference.get("dataset_id")
+                or decision.get("source_revision") != source_revision
+                or decision.get("repair_bound_reached") != REPAIR_UPPER_BOUND
+                or decision.get("structural_coverage_status") != "incomplete"
+                or not isinstance(decision.get("remaining_gaps"), list)
+                or not decision["remaining_gaps"]
+            ):
+                raise ValueError("UC-001 UI completion decision is invalid")
+            required_text(decision.get("approval_source"), "UI completion decision approval_source")
         checkpoints = ui.get("weighted_checkpoints")
         if not isinstance(checkpoints, dict) or set(checkpoints) != set(UI_CHECKPOINT_WEIGHTS):
             raise ValueError("UI weighted_checkpoints must contain exactly the six canonical checkpoint groups")
@@ -131,6 +161,8 @@ def validate_ui_flow_assessment(data, run_complete, mode, source_revision):
         if similarity.get("target") != 0.9:
             raise ValueError("perceptual_similarity.target must be 0.9")
         derived_ui = round(weighted_total, 2)
+        if coverage != 100 and decision.get("accepted_ui_score_percent") != derived_ui:
+            raise ValueError("UC-001 UI completion decision does not match the evidence-derived score")
     elif run_complete or ui_status not in {None, "pending"}:
         raise ValueError("complete v2 runs require UI status scored or not_applicable")
 

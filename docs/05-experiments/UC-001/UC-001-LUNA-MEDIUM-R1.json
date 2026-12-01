@@ -1,6 +1,6 @@
 {
   "run_id": "UC-001-LUNA-MEDIUM-R1",
-  "run_status": "blocked",
+  "run_status": "complete",
   "scoring_rules_version": 2,
   "model_selection_gate_version": 3,
   "experiment_configuration": {
@@ -8,7 +8,7 @@
     "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
     "researcher_id": "NguyenCaoThiem",
     "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-20261201.json",
-    "checksum": "sha256:676a04dfd214c2cc100deaf2c7f2f2ec912a747ea6aa8f9b8cca36dd9c921263",
+    "checksum": "sha256:a628191bc27b7fc5a15d303acd593bb9c178b37e8cf6cd96a53cf7b6263e6fca",
     "run_activation": "docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/run-activation.json",
     "run_projection": "docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/run-activation.json"
   },
@@ -95,7 +95,7 @@
     "workflow_total": null,
     "workflow_tool_calls": null,
     "workflow_observation": null,
-    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "workflow_unavailable_reason": "Researcher directed token metrics to remain null for this completed run; complete per-turn workflow telemetry was not assembled, and no estimate was used.",
     "all_repairs_total": null,
     "whole_uc_total": null
   },
@@ -2292,20 +2292,18 @@
   "ui_flow_assessment": {
     "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
     "ui": {
-      "status": "pending",
+      "status": "scored",
       "reference_design": {
-        "dataset_id": "clicon-v1-2026-09-21",
-        "integrity_status": "failed",
-        "integrity_ok": false,
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "integrity_ok": true,
         "node_ids": [
           "429:8800",
           "429:10404",
           "429:7940"
         ],
-        "readiness": "ready_for_experiment",
-        "readiness_exception_receipt": "docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json"
+        "readiness": "checksum_valid"
       },
-      "pending_reason": "The researcher accepted the provisional manual comparison score, which remains documented below. Canonical v2 UI status remains pending because the frozen dataset integrity result is failed and the calculator requires integrity_status=passed; acceptance does not alter checksum evidence.",
       "runtime_captures": [
         {
           "locator": "browser http://localhost:8080/sign-up (CUA capture during current-source Compose run)",
@@ -2326,29 +2324,32 @@
         {
           "locator": "browser screenshot http://localhost:8080/sign-in; viewport 1920x1708; source sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
           "observation": "Post-verification Sign In destination visually captured and compared with frozen node 429:7940 screenshot."
+        },
+        {
+          "locator": "current-source Compose /verify-email CUA screenshot at 1920x1708 against v2 node 429:10404; current session only",
+          "observation": "Researcher-authorized synthetic local registration displayed the verification form, code field, VERIFY ME action and resend countdown. The captured page lacked the reference breadcrumb, header utility navigation and full footer. No account identifier or code is retained here."
         }
       ],
       "provisional_manual_comparison": {
-        "assessment_status": "provisional_only_canonical_integrity_gate_failed",
+        "assessment_status": "promoted_to_canonical_with_run_scoped_exception",
         "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
-        "dataset_id": "clicon-v1-2026-09-21",
-        "dataset_integrity_status": "failed",
-        "readiness_exception_receipt": "docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json",
+        "dataset_id": "clicon-v2-2026-12-01",
+        "dataset_integrity_status": "passed",
         "reference_node_ids": [
           "429:8800",
           "429:10404",
           "429:7940"
         ],
         "reference_screenshot_paths": [
-          "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-8800/screenshot.png",
-          "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-10404/screenshot.png",
-          "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-7940/screenshot.png"
+          "resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/429-8800/screenshot.png",
+          "resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/429-10404/screenshot.png",
+          "resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/429-7940/screenshot.png"
         ],
         "runtime_viewport": {
           "width": 1920,
           "height": 1708
         },
-        "method": "Manual weighted comparison of visible runtime captures to the three retained screenshots. This score is provisional and does not populate canonical ui_accuracy_percent.",
+        "method": "Manual weighted comparison of current-source runtime captures to the three retained Figma screenshots. The six checkpoint rows are reused as canonical evidence under the UC-001 run-scoped researcher decision.",
         "weighted_checkpoints": {
           "visible_elements": {
             "weight_percent": 20,
@@ -2418,9 +2419,9 @@
           "unavailable_reason": "No retained pixel-diff/perceptual comparison was computed; this is manual visual scoring."
         },
         "limitations": [
-          "Reference dataset checksum remains failed with 26 recorded mismatches and capture truncation flags.",
-          "The verification screen has an accessibility-tree capture from the successful runtime flow, but no retained runtime screenshot at the matched 1920x1708 viewport.",
-          "This provisional value is not the canonical UI metric; ui.status stays pending and ui_accuracy_percent stays null."
+          "Corrected dataset v2 passes checksum validation; inherited capture truncation flags remain.",
+          "A matched 1920x1708 verification screenshot was observed in the current browser session, but no durable local image artifact was retained.",
+          "The accepted score is promoted through a run-scoped completion decision; structural gaps and absent retained perceptual comparison remain visible."
         ],
         "researcher_acceptance": {
           "accepted": true,
@@ -2428,6 +2429,102 @@
           "accepted_at": "2026-12-01 10:41:25 UTC",
           "statement": "Researcher accepted the current provisional UI score at this level."
         }
+      },
+      "rescore_attempt": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+        "status": "researcher_accepted_run_scoped_exception",
+        "observations": [
+          {
+            "locator": "current-source Compose /sign-up browser AX and screenshot; v2 node 429:8800",
+            "observation": "Registration fields and primary controls render. The reference breadcrumb, header utility links and footer columns are absent; category navigation repeats. Full visible-node structural coverage is not evidenced."
+          },
+          {
+            "locator": "current-source Compose /sign-in browser AX and screenshot; v2 node 429:7940",
+            "observation": "The approved completion destination renders as a minimal success card, while the full referenced Sign In screen remains outside UC-001 scope."
+          },
+          {
+            "locator": "current-source Compose /verify-email CUA accessibility and screenshot at browser CSS viewport 1920x1708; v2 node 429:10404",
+            "observation": "A researcher-authorized synthetic local registration reached the verification state. Code input, VERIFY ME, resend countdown and return-to-sign-up control rendered. Header utility links, breadcrumb and the multi-column footer visible in the frozen reference are absent. No email, password or code is retained in the audit."
+          },
+          {
+            "locator": "browser viewport readback on /verify-email",
+            "observation": "window.innerWidth=1920 and window.innerHeight=1708 during the current-source capture."
+          }
+        ],
+        "score_decision": "The researcher accepted completion of this run at the 10-repair bound with the 62.25% manual weighted UI score. Missing structural groups and unavailable perceptual similarity remain explicitly documented; the canonical calculator derives the UI percentage from six evidence-backed rows.",
+        "authorized_action": "Researcher explicitly authorized a synthetic local registration in this conversation after automatic approval review rejected the earlier attempt."
+      },
+      "structural_coverage_percent": null,
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 60,
+          "evidence": [
+            {
+              "locator": "Frozen reference nodes 429:8800, 429:10404, 429:7940 versus runtime captures at /sign-up, /verify-email accessibility tree, and /sign-in",
+              "observation": "Core form fields and actions are present. Breadcrumb, several intended header links, and most footer columns are absent; the Sign In destination omits the reference login form by approved UC scope."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 55,
+          "evidence": [
+            {
+              "locator": "Frozen node screenshots and runtime screenshot at 1920x1708",
+              "observation": "Main card remains centered with clear form hierarchy, but sign-in/sign-up tabs are reversed, the card is wider than the reference, the breadcrumb row is missing, and repeated category navigation disrupts header hierarchy."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 70,
+          "evidence": [
+            {
+              "locator": "Frozen screenshots 429:8800 and 429:7940 versus runtime screenshots at 1920x1708",
+              "observation": "Form fields and primary action keep a consistent vertical rhythm; card width, social-button arrangement, and surrounding header/footer spacing differ from the references."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 60,
+          "evidence": [
+            {
+              "locator": "Frozen node screenshots versus runtime screenshots at /sign-up and /sign-in",
+              "observation": "Blue header, orange primary actions, and general type scale are close. Logo treatment, navigation icons/content, footer artwork, and some text styling differ."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 70,
+          "evidence": [
+            {
+              "locator": "CUA runtime snapshots at /sign-up, /verify-email and /sign-in; finalsource/fe/src/pages/auth",
+              "observation": "Form controls, password visibility, consent, disabled social options, verification input, resend state, and success destination exist; default consent state differs from the checked reference and only the successful verification state was captured dynamically."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 65,
+          "evidence": [
+            {
+              "locator": "Runtime captures at 1920x1708 and earlier 718x900; frozen references at 1920px width",
+              "observation": "The form remained centered and within the narrower viewport, but there is no matched mobile reference and desktop navigation repeats a category label. Responsive behavior is only partially evidenced."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "No retained pixel-diff/perceptual comparison was computed; this is manual visual scoring."
+      },
+      "completion_exception": {
+        "decision_artifact": "docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/ui-completion-decision.json"
       }
     },
     "flow": {
@@ -2690,7 +2787,7 @@
       "non_evaluable_checkpoints": 11
     }
   },
-  "ui_accuracy_percent": null,
+  "ui_accuracy_percent": 62.25,
   "flow_accuracy_percent": 100.0,
   "runtime_verification": {
     "status": "passed",
@@ -2762,5 +2859,7 @@
   "security_repair_sub_prompt_count": 4,
   "all_sub_prompt_count": 10,
   "manual_estimate_median_minutes": null,
-  "manual_estimate_mean_minutes": null
+  "manual_estimate_mean_minutes": null,
+  "final_source_hash": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+  "finalized_at": "2026-12-02T00:05:31.331179+07:00"
 }

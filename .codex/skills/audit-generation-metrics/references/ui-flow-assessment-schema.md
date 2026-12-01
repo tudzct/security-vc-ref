@@ -8,7 +8,7 @@ Use `ui_flow_assessment.ui.status: scored` when a frozen referenced design exist
 
 - `reference_design.dataset_id`, `integrity_status: passed`, and all relevant `node_ids`;
 - non-empty `runtime_captures` with an inspectable locator and observation;
-- `structural_coverage_percent: 100`;
+- `structural_coverage_percent: 100`. The sole run-scoped exception is `UC-001-LUNA-MEDIUM-R1`, recorded in `docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/ui-completion-decision.json`: retain `null` rather than claiming full coverage, name the missing groups, and require the calculator's exact run/source/dataset/score checks. Do not apply this exception to another run;
 - exactly six `weighted_checkpoints`: `visible_elements` (20), `hierarchy_layout` (25), `spacing_dimensions` (15), `typography_colors_assets` (15), `interaction_states` (15), and `responsive_behavior` (10). Each row has the exact `weight_percent`, a `score_percent` from 0–100, and non-empty evidence;
 - `perceptual_similarity` with `target: 0.9` and either a 0–1 `score` or a truthful `unavailable_reason`.
 

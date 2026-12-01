@@ -5,7 +5,7 @@ description: Create, refresh, validate, or resolve the repository's frozen, chec
 
 # Resolve Figma Design Dataset
 
-Use only the dataset version explicitly referenced by the active configuration/prompt under `resource/figma-design-dataset/<version>/manifest.json`. If none is referenced, stop for dataset activation; never auto-select the latest directory. Unreferenced versions are cold evidence. The immutable UC is only research input. The sole researcher-approved readiness exception for `clicon-v1-2026-09-21` is recorded in `docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json`; it accepts only the exact recorded checksum mismatches and capture flags, without changing `integrity_ok: false`.
+Use only the dataset version explicitly referenced by the active configuration/prompt under `resource/figma-design-dataset/<version>/manifest.json`. If none is referenced, stop for dataset activation; never auto-select the latest directory. Unreferenced versions are cold evidence. The immutable UC is only research input. The active corrected version is checksum-valid `clicon-v2-2026-12-01`. The historical researcher-approved readiness exception for `clicon-v1-2026-09-21` remains recorded in `docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json`; it accepts only the exact recorded v1 checksum mismatches and capture flags, without changing v1 `integrity_ok: false`.
 
 ## Create or refresh
 
