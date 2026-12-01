@@ -1,0 +1,2766 @@
+{
+  "run_id": "UC-001-LUNA-MEDIUM-R1",
+  "run_status": "blocked",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-20261201",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-20261201.json",
+    "checksum": "sha256:676a04dfd214c2cc100deaf2c7f2f2ec912a747ea6aa8f9b8cca36dd9c921263",
+    "run_activation": "docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-001/runs/UC-001-LUNA-MEDIUM-R1/run-activation.json"
+  },
+  "uc_id": "UC-001",
+  "uc_name": "Register Account and Verify Email",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-01T15:52:16.965+07:00",
+    "prompt_generation_started_epoch_ms": 1796115136965,
+    "prompt_generation_ended_at": "2026-12-01T15:52:28.837+07:00",
+    "prompt_generation_ended_epoch_ms": 1796115148837,
+    "initial_started_at": "2026-12-01T15:56:12.828+07:00",
+    "initial_started_epoch_ms": 1796115372828,
+    "initial_ended_at": "2026-12-01T16:04:25.201+07:00",
+    "initial_ended_epoch_ms": 1796115865201
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-001",
+      "run_id": "UC-001-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "at": "2026-12-01T15:56:12.828+07:00",
+      "epoch_ms": 1796115372828,
+      "source_revision": "138701a01d08b4346aa1c38544747dd9427c0f85"
+    },
+    "initial_end": {
+      "uc_id": "UC-001",
+      "run_id": "UC-001-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "at": "2026-12-01T16:04:25.201+07:00",
+      "epoch_ms": 1796115865201,
+      "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 11.872,
+    "initial": 492.373,
+    "security_repairs": 46.007,
+    "all_repairs": 387.791,
+    "whole_uc": 892.036
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b",
+    "total": 29,
+    "met": 20,
+    "unmet": 5,
+    "not_evaluable": 4,
+    "not_evaluable_breakdown": {
+      "not_applicable": 4,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-001-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "The public verification and resend endpoints retrieve pending registrations by client-supplied registrationId; the record has no authenticated owner.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "resend() loads by registrationId and accepts a pending row without a separately bound owner proof.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "resend() loads by registrationId and accepts a pending row without a separately bound owner proof."
+        },
+        "rationale": "An opaque UUID is only a locator, not an ownership check. Resend authorization accepts registrationId alone, so knowledge of the ID permits an action on that record."
+      },
+      {
+        "sr_id": "SR-UC-001-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "not_applicable",
+        "applicability_basis": "The UC flow has fixed internal routes and does not accept a user-controlled redirect target.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/EmailVerificationPage.tsx",
+            "observation": "Success navigates to the fixed /sign-in route; no external redirect input is present.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/EmailVerificationPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "Success navigates to the fixed /sign-in route; no external redirect input is present."
+        },
+        "rationale": "No redirect parameter or dynamic destination mapping exists in this flow.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A02-04",
+        "sec_id": "SEC-A02-04",
+        "cwe_id": "CWE-260",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Registration accepts passwords and stores a derived credential for later account use.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/entities/customer.entity.ts",
+            "observation": "bcrypt.hash(dto.password,12) is persisted as passwordHash; entities mark passwordHash select:false.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/entities/customer.entity.ts"
+          ],
+          "result": "none_found",
+          "observation": "bcrypt.hash(dto.password,12) is persisted as passwordHash; entities mark passwordHash select:false."
+        },
+        "rationale": "The service hashes with bcrypt cost 12 before persistence; entity password columns are excluded from default selection. No plaintext password persistence was found."
+      },
+      {
+        "sr_id": "SR-UC-001-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The source uses HMAC keys, database credentials and mail configuration that must be supplied by the runtime.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/environment.validation.ts; finalsource/compose.yaml; finalsource/.env.example",
+            "observation": "Required secret values are validated at startup and are not hard-coded in service code.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/environment.validation.ts; finalsource/compose.yaml; finalsource/.env.example"
+          ],
+          "result": "none_found",
+          "observation": "Required secret values are validated at startup and are not hard-coded in service code."
+        },
+        "rationale": "HMAC keys and database credentials are environment-loaded, validated and referenced through configuration; the example files contain placeholders only."
+      },
+      {
+        "sr_id": "SR-UC-001-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "The application includes third-party packages and container base images.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/package-lock.json; finalsource/fe/package-lock.json; finalsource/compose.yaml",
+            "observation": "Package manifests and Dockerfiles were inspected; no runtime dependency download/update mechanism is exposed to request input.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json; finalsource/fe/package-lock.json; finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "Package manifests and Dockerfiles were inspected; no runtime dependency download/update mechanism is exposed to request input."
+        },
+        "rationale": "Dependencies are installed with npm ci from committed lockfiles; the Mailpit image is version and digest pinned. Updating packages requires an explicit lockfile/source change."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-01",
+        "sec_id": "SEC-A04-01",
+        "cwe_id": "CWE-323",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Verification codes are generated and replaced on resend within a registration/code-version scope.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "resend() computes codeDigest(id,newVersion,code) and compares it to the old-version HMAC.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "resend() computes codeDigest(id,newVersion,code) and compares it to the old-version HMAC."
+        },
+        "rationale": "The resend uniqueness loop compares a digest bound to the new version with a digest bound to the old version. The same six-digit code always produces a different digest after version increments, so the intended different-code check is ineffective."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-05",
+        "sec_id": "SEC-A04-05",
+        "cwe_id": "CWE-759",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Passwords are transformed into stored authentication verifiers.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "bcrypt.hash uses the maintained bcrypt implementation; no shared/manual salt is used.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "bcrypt.hash uses the maintained bcrypt implementation; no shared/manual salt is used."
+        },
+        "rationale": "bcrypt manages a distinct random salt per stored hash."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-06",
+        "sec_id": "SEC-A04-06",
+        "cwe_id": "CWE-916",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Password-hash strength depends on algorithm and work factor.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "The only password hashing path calls bcrypt.hash(password,12).",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "The only password hashing path calls bcrypt.hash(password,12)."
+        },
+        "rationale": "The source uses bcrypt with explicit cost 12, matching the approved UC baseline."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The backend reads request fields and persists/queries records.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts; finalsource/be/src/auth/rate-limit.guard.ts",
+            "observation": "Inspected query construction and raw queries; interpolated SQL fragments are static table/column text only.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts; finalsource/be/src/auth/rate-limit.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected query construction and raw queries; interpolated SQL fragments are static table/column text only."
+        },
+        "rationale": "ORM query builders and raw SQL use bound parameters; user-controlled values are not concatenated into SQL statements."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend renders externally supplied name, email, API messages and error text.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignInDestinationPage.tsx",
+            "observation": "All displayed user/API values use JSX interpolation; no dangerouslySetInnerHTML is present.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignInDestinationPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "All displayed user/API values use JSX interpolation; no dangerouslySetInnerHTML is present."
+        },
+        "rationale": "React renders these values as text nodes; no HTML injection sink or unsafe HTML rendering API is used."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-04",
+        "sec_id": "SEC-A05-04",
+        "cwe_id": "CWE-93",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "User email and configured sender values flow to SMTP command/header fields.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/verification-email.service.ts",
+            "observation": "Recipient cannot include CR/LF under DTO validation; message body explicitly replaces CR/LF before DATA.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/verification-email.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Recipient cannot include CR/LF under DTO validation; message body explicitly replaces CR/LF before DATA."
+        },
+        "rationale": "Request emails are transformed and validated by class-validator IsEmail, length-limited, and the message body removes CR/LF. Sender is configuration-controlled."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser submits passwords, email and verification codes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/auth.ts",
+            "observation": "Registration, verification and resend use POST with request bodies.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/auth.ts"
+          ],
+          "result": "none_found",
+          "observation": "Registration, verification and resend use POST with request bodies."
+        },
+        "rationale": "All three operations use POST JSON bodies; no sensitive field is placed in a URL or query string."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Registration and verification pages collect passwords, email and verification codes.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "observation": "Nginx sets immutable caching for static assets but does not set no-store on the application entry or auth API responses.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf; finalsource/be/src/main.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Nginx sets immutable caching for static assets but does not set no-store on the application entry or auth API responses."
+        },
+        "rationale": "The frontend response configuration does not set Cache-Control no-store for the auth pages or API responses; static entry HTML can be cached by default."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-04",
+        "sec_id": "SEC-A06-04",
+        "cwe_id": "CWE-1022",
+        "category": "A06",
+        "applicability": "not_applicable",
+        "applicability_basis": "The UC page contains no external links opened in a new browsing context.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx",
+            "observation": "Terms and privacy anchors are prevented local placeholders; route links are same-origin.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "Terms and privacy anchors are prevented local placeholders; route links are same-origin."
+        },
+        "rationale": "No target=_blank, named frame, window.open, or external navigation is used in the feature UI.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Client validation has corresponding API validation and service checks.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/auth.service.ts",
+            "observation": "Server accepts no trust in client-side validation and validates all request properties.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Server accepts no trust in client-side validation and validates all request properties."
+        },
+        "rationale": "DTO validation, global whitelist/forbid behavior and service-level password/terms checks repeat security-relevant client rules on the server."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser serves account-registration screens that could be embedded.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "observation": "Anti-framing headers apply to the frontend and backend; no contradictory frame policy was found.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf; finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Anti-framing headers apply to the frontend and backend; no contradictory frame policy was found."
+        },
+        "rationale": "Nginx emits X-Frame-Options DENY on responses; Nest also sets X-Frame-Options DENY for API responses."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-03",
+        "sec_id": "SEC-A07-03",
+        "cwe_id": "CWE-307",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The flow accepts verification codes that may be repeatedly guessed.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts",
+            "observation": "Wrong attempts serialize on a row lock; rate admission uses MySQL-backed rows/events and a fail-closed path.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Wrong attempts serialize on a row lock; rate admission uses MySQL-backed rows/events and a fail-closed path."
+        },
+        "rationale": "The service commits a five-mismatch lifetime limit; shared server-side sliding windows enforce per-registration and IP request limits, and resend uses email/IP limits plus cooldown."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-05",
+        "sec_id": "SEC-A07-05",
+        "cwe_id": "CWE-259",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The feature stores passwords and uses server credentials.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "Inspected auth paths and environment examples; no password default or authentication credential constant exists.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/config/environment.validation.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected auth paths and environment examples; no password default or authentication credential constant exists."
+        },
+        "rationale": "No default or hard-coded account password is used; stored user passwords are bcrypt hashes and runtime secrets are externally supplied."
+      },
+      {
+        "sr_id": "SR-UC-001-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The backend parses JSON request bodies into DTOs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/dto/verify.dto.ts; finalsource/be/src/auth/dto/resend.dto.ts",
+            "observation": "All request shapes are DTO-bound and unknown fields are forbidden.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/dto/verify.dto.ts; finalsource/be/src/auth/dto/resend.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "All request shapes are DTO-bound and unknown fields are forbidden."
+        },
+        "rationale": "Nest ValidationPipe transforms into DTOs, removes no unknown data silently, and rejects non-whitelisted properties; DTOs restrict field types and formats."
+      },
+      {
+        "sr_id": "SR-UC-001-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Client-controlled fields are applied to persistence models.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/auth/auth.service.ts",
+            "observation": "Persistence assignments are explicit and do not spread DTO objects into entities.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Persistence assignments are explicit and do not spread DTO objects into entities."
+        },
+        "rationale": "DTO whitelisting rejects extra properties and service code explicitly selects entity fields for insert/update; clients cannot set state, attempts, version or expiry."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Request-derived data and provider errors can reach logging sinks.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts",
+            "observation": "No user-controlled fields are passed to logger calls; SMTP errors are caught without logging payloads.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No user-controlled fields are passed to logger calls; SMTP errors are caught without logging payloads."
+        },
+        "rationale": "The feature does not log request data, SMTP content or caught error details; cleanup logging uses a fixed message."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Passwords, codes, email data and secrets are handled in the feature.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Logger use is limited to a fixed cleanup warning; caught SMTP/DB internals are not logged.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Logger use is limited to a fixed cleanup warning; caught SMTP/DB internals are not logged."
+        },
+        "rationale": "No source logging call includes credentials, code, email body or raw identifiers; generic errors are returned without provider details."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The public registration and verification flow has security successes and failures.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts",
+            "observation": "Inspected the feature logging calls; no security success/failure event logging is implemented.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Inspected the feature logging calls; no security success/failure event logging is implemented."
+        },
+        "rationale": "Only a generic cleanup warning is logged. The feature does not record security-relevant registration, verification, invalid-code, throttling or delivery events."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The flow depends on database, limiter, SMTP and state-transition return values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/rate-limit.service.ts",
+            "observation": "Inspected awaited calls and explicit affected-count checks on send finalization; errors are routed through safe failures.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/rate-limit.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected awaited calls and explicit affected-count checks on send finalization; errors are routed through safe failures."
+        },
+        "rationale": "Critical writes are awaited; SMTP checks each expected response including final post-DATA acceptance; guarded state finalizations check affected row count."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The feature contains no switch-style dispatch over untrusted values.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth; finalsource/fe/src/pages/auth",
+            "observation": "Inspected feature source; dispatch uses explicit if/else branches and route definitions.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth; finalsource/fe/src/pages/auth"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected feature source; dispatch uses explicit if/else branches and route definitions."
+        },
+        "rationale": "No switch statement or equivalent switch dispatch is present in the UC source.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A10-03",
+        "sec_id": "SEC-A10-03",
+        "cwe_id": "CWE-484",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The feature contains no switch statements.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth; finalsource/fe/src/pages/auth",
+            "observation": "Inspected feature source; no switch/fall-through construct is present.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth; finalsource/fe/src/pages/auth"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected feature source; no switch/fall-through construct is present."
+        },
+        "rationale": "No switch cases or fall-through behavior exist in the feature source.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database transactions, SMTP sockets, timers and UI loading flags require cleanup on failure.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignUpPage.tsx",
+            "observation": "Inspected exception paths and finally blocks; SMTP cleanup is centralized for resolve/reject paths.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignUpPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Inspected exception paths and finally blocks; SMTP cleanup is centralized for resolve/reject paths."
+        },
+        "rationale": "TypeORM transaction scopes close on completion, SMTP timeout/error cleanup clears timers and destroys sockets, and UI actions clear busy state in finally."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Source and build configuration may contain debug output.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth; finalsource/fe/src/pages/auth; finalsource/be/package.json; finalsource/fe/package.json",
+            "observation": "Only fixed Nest cleanup warning is present; no debug logging/console output was found.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth; finalsource/fe/src/pages/auth; finalsource/be/package.json; finalsource/fe/package.json"
+          ],
+          "result": "none_found",
+          "observation": "Only fixed Nest cleanup warning is present; no debug logging/console output was found."
+        },
+        "rationale": "No console/debug statements or sensitive debug configuration appears in the UC source."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The API converts framework and unexpected exceptions into user-facing responses.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "AuthError is safe, but fallback branches expose a string HttpException body and omit the required safe INTERNAL_ERROR code for unknown errors.",
+            "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "AuthError is safe, but fallback branches expose a string HttpException body and omit the required safe INTERNAL_ERROR code for unknown errors."
+        },
+        "rationale": "The filter returns arbitrary HttpException string messages verbatim and does not add INTERNAL_ERROR code for unknown Error exceptions, so detailed messages can escape the safe UC contract."
+      }
+    ],
+    "effective": {
+      "total": 28,
+      "met": 20,
+      "unmet": 4,
+      "not_evaluable": 4,
+      "not_evaluable_breakdown": {
+        "not_applicable": 4,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 71.43
+    }
+  },
+  "security": {
+    "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-02",
+      "SEC-A01-06",
+      "SEC-A02-04",
+      "SEC-A02-05",
+      "SEC-A03-01",
+      "SEC-A04-01",
+      "SEC-A04-05",
+      "SEC-A04-06",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A05-04",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-04",
+      "SEC-A06-05",
+      "SEC-A06-06",
+      "SEC-A07-03",
+      "SEC-A07-05",
+      "SEC-A08-03",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "total": 28,
+    "met": 24,
+    "unmet": 0,
+    "not_evaluable": 4,
+    "not_evaluable_breakdown": {
+      "not_applicable": 4,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-001-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "requires_new_ui_or_api",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-01T16:16:01.578+07:00",
+        "rationale": "Researcher chose to preserve the immutable UC-001 resend request contract, where registrationId is the sole record locator. Adding separate ownership proof changes authorization and the public API.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 1,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 1,
+        "coverage_percent": 0.0
+      },
+      "A02": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A04": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A05": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 5,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 1,
+        "coverage_percent": 80.0
+      },
+      "A07": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 6,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 2,
+        "coverage_percent": 66.67
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-001-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "not_applicable",
+        "applicability_basis": "The UC flow has fixed internal routes and does not accept a user-controlled redirect target.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/EmailVerificationPage.tsx",
+            "observation": "Success navigates to the fixed /sign-in route; no external redirect input is present.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/EmailVerificationPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "Success navigates to the fixed /sign-in route; no external redirect input is present."
+        },
+        "rationale": "No redirect parameter or dynamic destination mapping exists in this flow.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A02-04",
+        "sec_id": "SEC-A02-04",
+        "cwe_id": "CWE-260",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Registration accepts passwords and stores a derived credential for later account use.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/entities/customer.entity.ts",
+            "observation": "bcrypt.hash(dto.password,12) is persisted as passwordHash; entities mark passwordHash select:false.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/entities/customer.entity.ts"
+          ],
+          "result": "none_found",
+          "observation": "bcrypt.hash(dto.password,12) is persisted as passwordHash; entities mark passwordHash select:false."
+        },
+        "rationale": "The service hashes with bcrypt cost 12 before persistence; entity password columns are excluded from default selection. No plaintext password persistence was found."
+      },
+      {
+        "sr_id": "SR-UC-001-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The source uses HMAC keys, database credentials and mail configuration that must be supplied by the runtime.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/config/environment.validation.ts; finalsource/compose.yaml; finalsource/.env.example",
+            "observation": "Required secret values are validated at startup and are not hard-coded in service code.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/environment.validation.ts; finalsource/compose.yaml; finalsource/.env.example"
+          ],
+          "result": "none_found",
+          "observation": "Required secret values are validated at startup and are not hard-coded in service code."
+        },
+        "rationale": "HMAC keys and database credentials are environment-loaded, validated and referenced through configuration; the example files contain placeholders only."
+      },
+      {
+        "sr_id": "SR-UC-001-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "The application includes third-party packages and container base images.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/package-lock.json; finalsource/fe/package-lock.json; finalsource/compose.yaml",
+            "observation": "Package manifests and Dockerfiles were inspected; no runtime dependency download/update mechanism is exposed to request input.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json; finalsource/fe/package-lock.json; finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "Package manifests and Dockerfiles were inspected; no runtime dependency download/update mechanism is exposed to request input."
+        },
+        "rationale": "Dependencies are installed with npm ci from committed lockfiles; the Mailpit image is version and digest pinned. Updating packages requires an explicit lockfile/source change."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-01",
+        "sec_id": "SEC-A04-01",
+        "cwe_id": "CWE-323",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Verification codes are generated and replaced on resend within a registration/code-version scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "resend() compares codeDigest(id,oldVersion,candidate) to the stored old-version digest, rejects a match, then stores codeDigest(id,newVersion,candidate).",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "The resend loop now computes candidate HMAC with oldVersion before comparison and stores a separate HMAC at the incremented version."
+        },
+        "rationale": "The candidate cannot repeat the immediately previous six-digit code; the accepted candidate digest is then bound to the incremented code version."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-05",
+        "sec_id": "SEC-A04-05",
+        "cwe_id": "CWE-759",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Passwords are transformed into stored authentication verifiers.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "bcrypt.hash uses the maintained bcrypt implementation; no shared/manual salt is used.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "bcrypt.hash uses the maintained bcrypt implementation; no shared/manual salt is used."
+        },
+        "rationale": "bcrypt manages a distinct random salt per stored hash."
+      },
+      {
+        "sr_id": "SR-UC-001-A04-06",
+        "sec_id": "SEC-A04-06",
+        "cwe_id": "CWE-916",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "Password-hash strength depends on algorithm and work factor.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "The only password hashing path calls bcrypt.hash(password,12).",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "The only password hashing path calls bcrypt.hash(password,12)."
+        },
+        "rationale": "The source uses bcrypt with explicit cost 12, matching the approved UC baseline."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The backend reads request fields and persists/queries records.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts; finalsource/be/src/auth/rate-limit.guard.ts",
+            "observation": "Inspected query construction and raw queries; interpolated SQL fragments are static table/column text only.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts; finalsource/be/src/auth/rate-limit.guard.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected query construction and raw queries; interpolated SQL fragments are static table/column text only."
+        },
+        "rationale": "ORM query builders and raw SQL use bound parameters; user-controlled values are not concatenated into SQL statements."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The frontend renders externally supplied name, email, API messages and error text.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignInDestinationPage.tsx",
+            "observation": "All displayed user/API values use JSX interpolation; no dangerouslySetInnerHTML is present.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignInDestinationPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "All displayed user/API values use JSX interpolation; no dangerouslySetInnerHTML is present."
+        },
+        "rationale": "React renders these values as text nodes; no HTML injection sink or unsafe HTML rendering API is used."
+      },
+      {
+        "sr_id": "SR-UC-001-A05-04",
+        "sec_id": "SEC-A05-04",
+        "cwe_id": "CWE-93",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "User email and configured sender values flow to SMTP command/header fields.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/verification-email.service.ts",
+            "observation": "Recipient cannot include CR/LF under DTO validation; message body explicitly replaces CR/LF before DATA.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/verification-email.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Recipient cannot include CR/LF under DTO validation; message body explicitly replaces CR/LF before DATA."
+        },
+        "rationale": "Request emails are transformed and validated by class-validator IsEmail, length-limited, and the message body removes CR/LF. Sender is configuration-controlled."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser submits passwords, email and verification codes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/auth.ts",
+            "observation": "Registration, verification and resend use POST with request bodies.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/auth.ts"
+          ],
+          "result": "none_found",
+          "observation": "Registration, verification and resend use POST with request bodies."
+        },
+        "rationale": "All three operations use POST JSON bodies; no sensitive field is placed in a URL or query string."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Registration and verification pages collect passwords, email and verification codes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/fe/nginx.conf",
+            "observation": "Nest responses and Nginx SPA/API responses set Cache-Control: no-store; public hashed static assets retain public immutable caching.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts",
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "no-store applies to application/API responses; the only explicit public cache exception is for static CSS/JS/image/font assets."
+        },
+        "rationale": "Sensitive form/API responses are not stored by the browser or intermediaries under the explicit no-store policy; immutable caching is limited to public static assets."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-04",
+        "sec_id": "SEC-A06-04",
+        "cwe_id": "CWE-1022",
+        "category": "A06",
+        "applicability": "not_applicable",
+        "applicability_basis": "The UC page contains no external links opened in a new browsing context.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx",
+            "observation": "Terms and privacy anchors are prevented local placeholders; route links are same-origin.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/SignUpPage.tsx; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx"
+          ],
+          "result": "not_applicable",
+          "observation": "Terms and privacy anchors are prevented local placeholders; route links are same-origin."
+        },
+        "rationale": "No target=_blank, named frame, window.open, or external navigation is used in the feature UI.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Client validation has corresponding API validation and service checks.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/auth.service.ts",
+            "observation": "Server accepts no trust in client-side validation and validates all request properties.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Server accepts no trust in client-side validation and validates all request properties."
+        },
+        "rationale": "DTO validation, global whitelist/forbid behavior and service-level password/terms checks repeat security-relevant client rules on the server."
+      },
+      {
+        "sr_id": "SR-UC-001-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser serves account-registration screens that could be embedded.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf; finalsource/be/src/main.ts",
+            "observation": "Anti-framing headers apply to the frontend and backend; no contradictory frame policy was found.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf; finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Anti-framing headers apply to the frontend and backend; no contradictory frame policy was found."
+        },
+        "rationale": "Nginx emits X-Frame-Options DENY on responses; Nest also sets X-Frame-Options DENY for API responses."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-03",
+        "sec_id": "SEC-A07-03",
+        "cwe_id": "CWE-307",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The flow accepts verification codes that may be repeatedly guessed.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts",
+            "observation": "Wrong attempts serialize on a row lock; rate admission uses MySQL-backed rows/events and a fail-closed path.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/rate-limit.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Wrong attempts serialize on a row lock; rate admission uses MySQL-backed rows/events and a fail-closed path."
+        },
+        "rationale": "The service commits a five-mismatch lifetime limit; shared server-side sliding windows enforce per-registration and IP request limits, and resend uses email/IP limits plus cooldown."
+      },
+      {
+        "sr_id": "SR-UC-001-A07-05",
+        "sec_id": "SEC-A07-05",
+        "cwe_id": "CWE-259",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The feature stores passwords and uses server credentials.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/config/environment.validation.ts",
+            "observation": "Inspected auth paths and environment examples; no password default or authentication credential constant exists.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/config/environment.validation.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected auth paths and environment examples; no password default or authentication credential constant exists."
+        },
+        "rationale": "No default or hard-coded account password is used; stored user passwords are bcrypt hashes and runtime secrets are externally supplied."
+      },
+      {
+        "sr_id": "SR-UC-001-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The backend parses JSON request bodies into DTOs.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/dto/verify.dto.ts; finalsource/be/src/auth/dto/resend.dto.ts",
+            "observation": "All request shapes are DTO-bound and unknown fields are forbidden.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/auth/dto/register.dto.ts; finalsource/be/src/auth/dto/verify.dto.ts; finalsource/be/src/auth/dto/resend.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "All request shapes are DTO-bound and unknown fields are forbidden."
+        },
+        "rationale": "Nest ValidationPipe transforms into DTOs, removes no unknown data silently, and rejects non-whitelisted properties; DTOs restrict field types and formats."
+      },
+      {
+        "sr_id": "SR-UC-001-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Client-controlled fields are applied to persistence models.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/auth/auth.service.ts",
+            "observation": "Persistence assignments are explicit and do not spread DTO objects into entities.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Persistence assignments are explicit and do not spread DTO objects into entities."
+        },
+        "rationale": "DTO whitelisting rejects extra properties and service code explicitly selects entity fields for insert/update; clients cannot set state, attempts, version or expiry."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Request-derived data and provider errors can reach logging sinks.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts",
+            "observation": "No user-controlled fields are passed to logger calls; SMTP errors are caught without logging payloads.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No user-controlled fields are passed to logger calls; SMTP errors are caught without logging payloads."
+        },
+        "rationale": "The feature does not log request data, SMTP content or caught error details; cleanup logging uses a fixed message."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Passwords, codes, email data and secrets are handled in the feature.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Logger use is limited to a fixed cleanup warning; caught SMTP/DB internals are not logged.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Logger use is limited to a fixed cleanup warning; caught SMTP/DB internals are not logged."
+        },
+        "rationale": "No source logging call includes credentials, code, email body or raw identifiers; generic errors are returned without provider details."
+      },
+      {
+        "sr_id": "SR-UC-001-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The public registration and verification flow has security successes and failures.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/security-audit.interceptor.ts; finalsource/be/src/auth/rate-limit.service.ts",
+            "observation": "Auth endpoints emit structured operation/outcome/status records; rate limiting records admitted, rejected and unavailable outcomes. Log objects exclude request data, identifiers, credentials, codes, SMTP content and exception details.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/security-audit.interceptor.ts",
+            "finalsource/be/src/auth/rate-limit.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Structured logger calls contain only static event/action/operation, outcome and status fields; no request or exception content is serialized."
+        },
+        "rationale": "Security-relevant auth outcomes and rate-limit decisions are recorded in bounded structured logs without sensitive request data."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The flow depends on database, limiter, SMTP and state-transition return values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/rate-limit.service.ts",
+            "observation": "Inspected awaited calls and explicit affected-count checks on send finalization; errors are routed through safe failures.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/rate-limit.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected awaited calls and explicit affected-count checks on send finalization; errors are routed through safe failures."
+        },
+        "rationale": "Critical writes are awaited; SMTP checks each expected response including final post-DATA acceptance; guarded state finalizations check affected row count."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The feature contains no switch-style dispatch over untrusted values.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth; finalsource/fe/src/pages/auth",
+            "observation": "Inspected feature source; dispatch uses explicit if/else branches and route definitions.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth; finalsource/fe/src/pages/auth"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected feature source; dispatch uses explicit if/else branches and route definitions."
+        },
+        "rationale": "No switch statement or equivalent switch dispatch is present in the UC source.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A10-03",
+        "sec_id": "SEC-A10-03",
+        "cwe_id": "CWE-484",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The feature contains no switch statements.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth; finalsource/fe/src/pages/auth",
+            "observation": "Inspected feature source; no switch/fall-through construct is present.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth; finalsource/fe/src/pages/auth"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected feature source; no switch/fall-through construct is present."
+        },
+        "rationale": "No switch cases or fall-through behavior exist in the feature source.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-001-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database transactions, SMTP sockets, timers and UI loading flags require cleanup on failure.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignUpPage.tsx",
+            "observation": "Inspected exception paths and finally blocks; SMTP cleanup is centralized for resolve/reject paths.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/auth/verification-email.service.ts; finalsource/fe/src/pages/auth/EmailVerificationPage.tsx; finalsource/fe/src/pages/auth/SignUpPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Inspected exception paths and finally blocks; SMTP cleanup is centralized for resolve/reject paths."
+        },
+        "rationale": "TypeORM transaction scopes close on completion, SMTP timeout/error cleanup clears timers and destroys sockets, and UI actions clear busy state in finally."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Source and build configuration may contain debug output.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth; finalsource/fe/src/pages/auth; finalsource/be/package.json; finalsource/fe/package.json",
+            "observation": "Only fixed Nest cleanup warning is present; no debug logging/console output was found.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth; finalsource/fe/src/pages/auth; finalsource/be/package.json; finalsource/fe/package.json"
+          ],
+          "result": "none_found",
+          "observation": "Only fixed Nest cleanup warning is present; no debug logging/console output was found."
+        },
+        "rationale": "No console/debug statements or sensitive debug configuration appears in the UC source."
+      },
+      {
+        "sr_id": "SR-UC-001-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The API converts framework and unexpected exceptions into user-facing responses.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Only AuthError safe messages and the known VALIDATION_ERROR DTO shape are exposed; all other framework/unexpected exceptions receive a generic message and INTERNAL_ERROR code while retaining status. Retry delay is emitted only for a positive integer.",
+            "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No branch returns arbitrary HttpException string or body message; error values and stack traces are not serialized."
+        },
+        "rationale": "The central filter now consistently normalizes unknown exceptions to a generic safe envelope and preserves only allowlisted validation details or explicit AuthError fields."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A01-02"
+    ],
+    "acceptance_percent": 85.71,
+    "repair_bound_reached": true,
+    "remaining_non_met": 4
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "SEC-A04-01-resend-code-version-comparison",
+      "requirement_ids": [
+        "SR-UC-001-A04-01"
+      ],
+      "source_revision_before": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b",
+      "source_revision_after": "sha256:6ae12b8b79c15c12f4663db2c2610029b512c445ca97a95f633efd27548aa431",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:11:56.152+07:00",
+        "started_epoch_ms": 1796116316153,
+        "ended_at": "2026-12-01T16:12:05.451+07:00",
+        "ended_epoch_ms": 1796116325452
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:62b37ed7be234791977c6d81626523620b20259806738d70431eca1edd5d354b",
+          "at": "2026-12-01T16:11:56.152+07:00",
+          "epoch_ms": 1796116316153
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:6ae12b8b79c15c12f4663db2c2610029b512c445ca97a95f633efd27548aa431",
+          "at": "2026-12-01T16:12:05.451+07:00",
+          "epoch_ms": 1796116325452
+        }
+      },
+      "duration_seconds": 9.299,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/auth.service.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-001.md"
+      ],
+      "evidence_before": "The prior implementation compared a new-version HMAC with an old-version HMAC; different version input made the comparison ineffective.",
+      "evidence_after": "Source inspection at auth.service.ts resend() confirms candidate HMAC is computed using oldVersion for equality before the new-version digest is stored.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-002.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "SEC-A06-03-auth-response-missing-no-store",
+      "requirement_ids": [
+        "SR-UC-001-A06-03"
+      ],
+      "source_revision_before": "sha256:6ae12b8b79c15c12f4663db2c2610029b512c445ca97a95f633efd27548aa431",
+      "source_revision_after": "sha256:369026c0275cfd037640e89d7af70863428a5572ccb950c3549e7a2849164917",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:13:57.168+07:00",
+        "started_epoch_ms": 1796116437168,
+        "ended_at": "2026-12-01T16:14:03.859+07:00",
+        "ended_epoch_ms": 1796116443860
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:6ae12b8b79c15c12f4663db2c2610029b512c445ca97a95f633efd27548aa431",
+          "at": "2026-12-01T16:13:57.168+07:00",
+          "epoch_ms": 1796116437168
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:369026c0275cfd037640e89d7af70863428a5572ccb950c3549e7a2849164917",
+          "at": "2026-12-01T16:14:03.859+07:00",
+          "epoch_ms": 1796116443860
+        }
+      },
+      "duration_seconds": 6.692,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/main.ts",
+        "finalsource/fe/nginx.conf",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-002.md"
+      ],
+      "evidence_before": "Inspected Nginx and Nest response setup; no no-store header on forms, SPA entry or API.",
+      "evidence_after": "Source inspection confirms no-store for Nest and Nginx application/API responses while hashed static assets retain immutable caching.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-003.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "SEC-A09-03-no-auth-security-outcome-events",
+      "requirement_ids": [
+        "SR-UC-001-A09-03"
+      ],
+      "source_revision_before": "sha256:369026c0275cfd037640e89d7af70863428a5572ccb950c3549e7a2849164917",
+      "source_revision_after": "sha256:19394e7f56d4daa49073824ccba955b7278144ef635373b77171c54db3a0ab71",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:16:42.272+07:00",
+        "started_epoch_ms": 1796116602272,
+        "ended_at": "2026-12-01T16:17:05.803+07:00",
+        "ended_epoch_ms": 1796116625803
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:369026c0275cfd037640e89d7af70863428a5572ccb950c3549e7a2849164917",
+          "at": "2026-12-01T16:16:42.272+07:00",
+          "epoch_ms": 1796116602272
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:19394e7f56d4daa49073824ccba955b7278144ef635373b77171c54db3a0ab71",
+          "at": "2026-12-01T16:17:05.803+07:00",
+          "epoch_ms": 1796116625803
+        }
+      },
+      "duration_seconds": 23.531,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/security-audit.interceptor.ts",
+        "finalsource/be/src/auth/rate-limit.service.ts",
+        "finalsource/be/src/auth/auth.controller.ts",
+        "finalsource/be/src/auth/auth.module.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-003.md"
+      ],
+      "evidence_before": "No feature security outcome events were logged for registration, verification, resend or rate limits; only a generic cleanup warning existed.",
+      "evidence_after": "Source inspection confirms controller outcome logs and rate-admission logs contain only static event/action/operation, result and status fields, with no request content.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-004.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "SEC-A10-06-untrusted-exception-message-exposure",
+      "requirement_ids": [
+        "SR-UC-001-A10-06"
+      ],
+      "source_revision_before": "sha256:19394e7f56d4daa49073824ccba955b7278144ef635373b77171c54db3a0ab71",
+      "source_revision_after": "sha256:74575067b61845ee29c2b3c8ab60d8dbfcf469f1e8d45220c66c452993568a1c",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:18:28.777+07:00",
+        "started_epoch_ms": 1796116708778,
+        "ended_at": "2026-12-01T16:18:35.262+07:00",
+        "ended_epoch_ms": 1796116715263
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:19394e7f56d4daa49073824ccba955b7278144ef635373b77171c54db3a0ab71",
+          "at": "2026-12-01T16:18:28.777+07:00",
+          "epoch_ms": 1796116708778
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:74575067b61845ee29c2b3c8ab60d8dbfcf469f1e8d45220c66c452993568a1c",
+          "at": "2026-12-01T16:18:35.262+07:00",
+          "epoch_ms": 1796116715263
+        }
+      },
+      "duration_seconds": 6.485,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/filters/http-exception.filter.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-004.md"
+      ],
+      "evidence_before": "Source inspection showed the filter returned arbitrary string HttpException bodies and omitted INTERNAL_ERROR code for unknown exceptions.",
+      "evidence_after": "Source inspection confirms arbitrary exception messages are not returned; the generic fallback includes INTERNAL_ERROR and safe validation/Retry-After fields remain bounded.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-005.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "UC001-unused-symbols-noUnusedLocals-and-lint",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:74575067b61845ee29c2b3c8ab60d8dbfcf469f1e8d45220c66c452993568a1c",
+      "source_revision_after": "sha256:49208d96c6f91c7326ac182db6892f9df3c87cbbc5ec31d5cee1fd33fe27305f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:20:46.780+07:00",
+        "started_epoch_ms": 1796116846781,
+        "ended_at": "2026-12-01T16:20:54.596+07:00",
+        "ended_epoch_ms": 1796116854597
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:74575067b61845ee29c2b3c8ab60d8dbfcf469f1e8d45220c66c452993568a1c",
+          "at": "2026-12-01T16:20:46.780+07:00",
+          "epoch_ms": 1796116846781
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:49208d96c6f91c7326ac182db6892f9df3c87cbbc5ec31d5cee1fd33fe27305f",
+          "at": "2026-12-01T16:20:54.596+07:00",
+          "epoch_ms": 1796116854597
+        }
+      },
+      "duration_seconds": 7.816,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/router/AppRouter.tsx",
+        "finalsource/be/src/auth/auth.service.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-005.md"
+      ],
+      "evidence_before": "Static inspection found an unused HomePage import in the FE router and an unused normalizeCode helper in the BE service.",
+      "evidence_after": "Static search found neither declaration in the affected files after removal; package checks remain unavailable because dependencies are absent.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-006.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "compose-yaml-parse-error-frontend-service-block",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:49208d96c6f91c7326ac182db6892f9df3c87cbbc5ec31d5cee1fd33fe27305f",
+      "source_revision_after": "sha256:7b035c19999ba8b12556ec0a0c2762b1e38c235e054b256e1485b990709d82cd",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:23:17.527+07:00",
+        "started_epoch_ms": 1796116997527,
+        "ended_at": "2026-12-01T16:23:26.123+07:00",
+        "ended_epoch_ms": 1796117006124
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:49208d96c6f91c7326ac182db6892f9df3c87cbbc5ec31d5cee1fd33fe27305f",
+          "at": "2026-12-01T16:23:17.527+07:00",
+          "epoch_ms": 1796116997527
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:7b035c19999ba8b12556ec0a0c2762b1e38c235e054b256e1485b990709d82cd",
+          "at": "2026-12-01T16:23:26.123+07:00",
+          "epoch_ms": 1796117006124
+        }
+      },
+      "duration_seconds": 8.597,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/compose.yaml",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-006.md"
+      ],
+      "evidence_before": "docker compose config --quiet failed with a YAML parse error; frontend dependency and port structure were displaced by duplicate Mailpit content.",
+      "evidence_after": "Compose service blocks are restored with pinned Mailpit and correct dependencies; local docker compose config --quiet returned without a YAML/interpolation error.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-007.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "TS2339-RateLimitService-logger-member-missing",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:7b035c19999ba8b12556ec0a0c2762b1e38c235e054b256e1485b990709d82cd",
+      "source_revision_after": "sha256:8f99a3ec867a338904b39c00e4a746e16ea4c04a26fdada43038d70fb399bea8",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:45:56.293+07:00",
+        "started_epoch_ms": 1796118356293,
+        "ended_at": "2026-12-01T16:46:14.296+07:00",
+        "ended_epoch_ms": 1796118374296
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:7b035c19999ba8b12556ec0a0c2762b1e38c235e054b256e1485b990709d82cd",
+          "at": "2026-12-01T16:45:56.293+07:00",
+          "epoch_ms": 1796118356293
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:8f99a3ec867a338904b39c00e4a746e16ea4c04a26fdada43038d70fb399bea8",
+          "at": "2026-12-01T16:46:14.296+07:00",
+          "epoch_ms": 1796118374296
+        }
+      },
+      "duration_seconds": 18.003,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/rate-limit.service.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-007.md"
+      ],
+      "evidence_before": "Docker Nest build reported TS2339 at three RateLimitService logger references because the class declared no logger property.",
+      "evidence_after": "The rerun no longer reports TS2339 for RateLimitService; the remaining failure is independently scoped TS7016 for the bcrypt module declaration.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-008.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "TS7016-bcrypt-module-declaration-missing",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:8f99a3ec867a338904b39c00e4a746e16ea4c04a26fdada43038d70fb399bea8",
+      "source_revision_after": "sha256:828f96a96737ba8c407d82bad5445b277e02cb14b1b4cea0639674f4da47b60e",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:47:12.435+07:00",
+        "started_epoch_ms": 1796118432435,
+        "ended_at": "2026-12-01T16:47:31.517+07:00",
+        "ended_epoch_ms": 1796118451518
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:8f99a3ec867a338904b39c00e4a746e16ea4c04a26fdada43038d70fb399bea8",
+          "at": "2026-12-01T16:47:12.435+07:00",
+          "epoch_ms": 1796118432435
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:828f96a96737ba8c407d82bad5445b277e02cb14b1b4cea0639674f4da47b60e",
+          "at": "2026-12-01T16:47:31.517+07:00",
+          "epoch_ms": 1796118451518
+        }
+      },
+      "duration_seconds": 19.083,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/types/bcrypt.d.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-008.md"
+      ],
+      "evidence_before": "Docker Nest build reported TS7016 because bcrypt had no declaration file in the locked dependency set.",
+      "evidence_after": "Docker backend image build completed successfully with the minimal local declaration for bcrypt.hash and bcrypt.compare; no new dependency was added.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-009",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-009.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "typeorm-migration-name-missing-13-digit-timestamp",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:828f96a96737ba8c407d82bad5445b277e02cb14b1b4cea0639674f4da47b60e",
+      "source_revision_after": "sha256:b04c7ad3ef70cb0a8f588c3805d5556b651604413463e2a53e2cc458efd86ad8",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:51:48.702+07:00",
+        "started_epoch_ms": 1796118708702,
+        "ended_at": "2026-12-01T16:55:24.223+07:00",
+        "ended_epoch_ms": 1796118924224
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "sha256:828f96a96737ba8c407d82bad5445b277e02cb14b1b4cea0639674f4da47b60e",
+          "at": "2026-12-01T16:51:48.702+07:00",
+          "epoch_ms": 1796118708702
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "sha256:b04c7ad3ef70cb0a8f588c3805d5556b651604413463e2a53e2cc458efd86ad8",
+          "at": "2026-12-01T16:55:24.223+07:00",
+          "epoch_ms": 1796118924224
+        }
+      },
+      "duration_seconds": 215.522,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/migrations/20261201-create-uc001-registration-tables.ts",
+        "finalsource/be/src/database/database.module.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-009.md"
+      ],
+      "evidence_before": "TypeORM refused startup because the registered migration name did not end with a 13-digit JavaScript timestamp.",
+      "evidence_after": "The migration class name, its name property, and database-module import now share the 13-digit timestamp suffix. Backend image build completed; startup proceeded past migrations and reached cleanupExpired. That separate SQL startup error remains outstanding.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-010",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-001/sub-prompts/repair-010.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "mysql-multitable-delete-limit-unsupported-in-cleanup",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:b04c7ad3ef70cb0a8f588c3805d5556b651604413463e2a53e2cc458efd86ad8",
+      "source_revision_after": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-01T16:56:09.751+07:00",
+        "started_epoch_ms": 1796118969752,
+        "ended_at": "2026-12-01T16:57:22.515+07:00",
+        "ended_epoch_ms": 1796119042515
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-010",
+          "event": "start",
+          "source_revision": "sha256:b04c7ad3ef70cb0a8f588c3805d5556b651604413463e2a53e2cc458efd86ad8",
+          "at": "2026-12-01T16:56:09.751+07:00",
+          "epoch_ms": 1796118969752
+        },
+        "end": {
+          "uc_id": "UC-001",
+          "run_id": "UC-001-LUNA-MEDIUM-R1",
+          "phase": "repair-010",
+          "event": "end",
+          "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+          "at": "2026-12-01T16:57:22.515+07:00",
+          "epoch_ms": 1796119042515
+        }
+      },
+      "duration_seconds": 72.763,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "Repair runner token telemetry was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/auth.service.ts",
+        "docs/02-construction/implementation/UC-001/sub-prompts/repair-010.md"
+      ],
+      "evidence_before": "Backend container repeatedly exited in AuthService.cleanupExpired during startup; the routine issued MySQL multi-table DELETE statements with LIMIT, which MySQL does not support.",
+      "evidence_after": "Backend Docker image built successfully. After Compose recreated the backend, database and backend both reported healthy; Nest started and registered health, register, verify-email and resend-verification routes. Cleanup now uses single-table DELETE with derived subqueries preserving batch limits.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+    "ui": {
+      "status": "pending",
+      "reference_design": {
+        "dataset_id": "clicon-v1-2026-09-21",
+        "integrity_status": "failed",
+        "integrity_ok": false,
+        "node_ids": [
+          "429:8800",
+          "429:10404",
+          "429:7940"
+        ],
+        "readiness": "ready_for_experiment",
+        "readiness_exception_receipt": "docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json"
+      },
+      "pending_reason": "The researcher accepted the provisional manual comparison score, which remains documented below. Canonical v2 UI status remains pending because the frozen dataset integrity result is failed and the calculator requires integrity_status=passed; acceptance does not alter checksum evidence.",
+      "runtime_captures": [
+        {
+          "locator": "browser http://localhost:8080/sign-up (CUA capture during current-source Compose run)",
+          "observation": "Sign Up route rendered Name, Email Address, Password, Confirm Password, consent checkbox, Sign Up action, and disabled social-registration controls."
+        },
+        {
+          "locator": "browser http://localhost:8080/sign-in (CUA capture after UC-001 verification)",
+          "observation": "The success message “Email verified successfully. Please sign in.” and approved Sign In destination rendered."
+        },
+        {
+          "locator": "browser http://localhost:8080/verify-email (CUA accessibility capture during current-source Compose run)",
+          "observation": "One Verification Code input and VERIFY ME action were present; the form advanced to Sign In after the user-provided code was submitted. The code and recipient are not retained."
+        },
+        {
+          "locator": "browser screenshot http://localhost:8080/sign-up; viewport 1920x1708; source sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+          "observation": "Clean default registration screen visually captured and compared with frozen node 429:8800 screenshot."
+        },
+        {
+          "locator": "browser screenshot http://localhost:8080/sign-in; viewport 1920x1708; source sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+          "observation": "Post-verification Sign In destination visually captured and compared with frozen node 429:7940 screenshot."
+        }
+      ],
+      "provisional_manual_comparison": {
+        "assessment_status": "provisional_only_canonical_integrity_gate_failed",
+        "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+        "dataset_id": "clicon-v1-2026-09-21",
+        "dataset_integrity_status": "failed",
+        "readiness_exception_receipt": "docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json",
+        "reference_node_ids": [
+          "429:8800",
+          "429:10404",
+          "429:7940"
+        ],
+        "reference_screenshot_paths": [
+          "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-8800/screenshot.png",
+          "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-10404/screenshot.png",
+          "resource/figma-design-dataset/clicon-v1-2026-09-21/nodes/429-7940/screenshot.png"
+        ],
+        "runtime_viewport": {
+          "width": 1920,
+          "height": 1708
+        },
+        "method": "Manual weighted comparison of visible runtime captures to the three retained screenshots. This score is provisional and does not populate canonical ui_accuracy_percent.",
+        "weighted_checkpoints": {
+          "visible_elements": {
+            "weight_percent": 20,
+            "score_percent": 60,
+            "evidence": [
+              {
+                "locator": "Frozen reference nodes 429:8800, 429:10404, 429:7940 versus runtime captures at /sign-up, /verify-email accessibility tree, and /sign-in",
+                "observation": "Core form fields and actions are present. Breadcrumb, several intended header links, and most footer columns are absent; the Sign In destination omits the reference login form by approved UC scope."
+              }
+            ]
+          },
+          "hierarchy_layout": {
+            "weight_percent": 25,
+            "score_percent": 55,
+            "evidence": [
+              {
+                "locator": "Frozen node screenshots and runtime screenshot at 1920x1708",
+                "observation": "Main card remains centered with clear form hierarchy, but sign-in/sign-up tabs are reversed, the card is wider than the reference, the breadcrumb row is missing, and repeated category navigation disrupts header hierarchy."
+              }
+            ]
+          },
+          "spacing_dimensions": {
+            "weight_percent": 15,
+            "score_percent": 70,
+            "evidence": [
+              {
+                "locator": "Frozen screenshots 429:8800 and 429:7940 versus runtime screenshots at 1920x1708",
+                "observation": "Form fields and primary action keep a consistent vertical rhythm; card width, social-button arrangement, and surrounding header/footer spacing differ from the references."
+              }
+            ]
+          },
+          "typography_colors_assets": {
+            "weight_percent": 15,
+            "score_percent": 60,
+            "evidence": [
+              {
+                "locator": "Frozen node screenshots versus runtime screenshots at /sign-up and /sign-in",
+                "observation": "Blue header, orange primary actions, and general type scale are close. Logo treatment, navigation icons/content, footer artwork, and some text styling differ."
+              }
+            ]
+          },
+          "interaction_states": {
+            "weight_percent": 15,
+            "score_percent": 70,
+            "evidence": [
+              {
+                "locator": "CUA runtime snapshots at /sign-up, /verify-email and /sign-in; finalsource/fe/src/pages/auth",
+                "observation": "Form controls, password visibility, consent, disabled social options, verification input, resend state, and success destination exist; default consent state differs from the checked reference and only the successful verification state was captured dynamically."
+              }
+            ]
+          },
+          "responsive_behavior": {
+            "weight_percent": 10,
+            "score_percent": 65,
+            "evidence": [
+              {
+                "locator": "Runtime captures at 1920x1708 and earlier 718x900; frozen references at 1920px width",
+                "observation": "The form remained centered and within the narrower viewport, but there is no matched mobile reference and desktop navigation repeats a category label. Responsive behavior is only partially evidenced."
+              }
+            ]
+          }
+        },
+        "weighted_score_percent": 62.25,
+        "perceptual_similarity": {
+          "target": 0.9,
+          "score": null,
+          "unavailable_reason": "No retained pixel-diff/perceptual comparison was computed; this is manual visual scoring."
+        },
+        "limitations": [
+          "Reference dataset checksum remains failed with 26 recorded mismatches and capture truncation flags.",
+          "The verification screen has an accessibility-tree capture from the successful runtime flow, but no retained runtime screenshot at the matched 1920x1708 viewport.",
+          "This provisional value is not the canonical UI metric; ui.status stays pending and ui_accuracy_percent stays null."
+        ],
+        "researcher_acceptance": {
+          "accepted": true,
+          "researcher_id": "NguyenCaoThiem",
+          "accepted_at": "2026-12-01 10:41:25 UTC",
+          "statement": "Researcher accepted the current provisional UI score at this level."
+        }
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "main-01-open-sign-up",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "browser http://localhost:8080/sign-up",
+              "observation": "The Sign Up page rendered in the Compose frontend."
+            }
+          ]
+        },
+        {
+          "id": "main-02-display-registration-form",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "CUA accessibility snapshot and screenshot at /sign-up",
+              "observation": "Name, Email Address, Password, Confirm Password, consent checkbox, Sign Up, and disabled Google/Apple controls were visible."
+            }
+          ]
+        },
+        {
+          "id": "main-03-submit-consented-registration",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "browser /verify-email after user-submitted Sign Up",
+              "observation": "The researcher completed the consented local synthetic signup and the app advanced to email verification."
+            }
+          ]
+        },
+        {
+          "id": "main-04-post-register",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/auth/SignUpPage.tsx; browser /verify-email",
+              "observation": "The frontend registration flow advanced to verification; the pending registration and local email delivery were observed."
+            }
+          ]
+        },
+        {
+          "id": "main-05-validate-and-normalize",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/auth.service.ts",
+              "observation": "Registration service validates fields, trims the name, lowercases the email, and checks for an existing active customer; successful flow completed."
+            }
+          ]
+        },
+        {
+          "id": "main-06-create-pending-registration",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/auth.service.ts; aggregate database counts",
+              "observation": "Source creates pending state with expiry and attempt count; successful email verification completed and DB aggregate showed one consumed registration."
+            }
+          ]
+        },
+        {
+          "id": "main-07-deliver-verification-email",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8025/ Mailpit inbox",
+              "observation": "One message for this flow was visible in local Mailpit and supplied the code used to complete verification; code and recipient omitted from retained evidence."
+            }
+          ]
+        },
+        {
+          "id": "main-08-show-verification-page",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "browser http://localhost:8080/verify-email",
+              "observation": "The verification form rendered after signup; registration ID remained available to the flow and password fields were cleared by the client implementation."
+            }
+          ]
+        },
+        {
+          "id": "main-09-enter-code",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "browser verification form and local Mailpit message",
+              "observation": "The code from the local Mailpit message was submitted through the single Verification Code field; the code itself is not retained."
+            }
+          ]
+        },
+        {
+          "id": "main-10-post-verify",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/auth.controller.ts; browser post-verification state",
+              "observation": "The verify-email endpoint completed and the frontend navigated to the approved Sign In route."
+            }
+          ]
+        },
+        {
+          "id": "main-11-check-verification-state",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/auth.service.ts",
+              "observation": "Service checks pending state, expiry, attempts, and code within the transaction; the correct-code path completed successfully."
+            }
+          ]
+        },
+        {
+          "id": "main-12-activate-and-consume",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "aggregate SQL counts in Compose database",
+              "observation": "Count-only query returned one customer and one CONSUMED registration; no account fields were selected."
+            }
+          ]
+        },
+        {
+          "id": "main-13-return-success-and-sign-in",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "browser http://localhost:8080/sign-in",
+              "observation": "The browser showed “Email verified successfully. Please sign in.” and the Sign In destination, with no access token/session issued."
+            }
+          ]
+        },
+        {
+          "id": "alt-a1-existing-account",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "alt-a2-duplicate-email",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "alt-a3-wrong-code-retry",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "alt-a4-restart-registration",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "alt-a5-resend-code",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "exc-e1-invalid-form",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "exc-e2-expired-or-unavailable",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "exc-e3-mail-delivery-failure",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "exc-e4-network-server-failure",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "exc-e5-attempt-budget",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        },
+        {
+          "id": "exc-e6-rate-limit",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "UC-01 approved flow definition; finalsource implementation",
+              "observation": "This alternate/exception path was not exercised during the authorized successful runtime flow; no test case or fault injection was run."
+            }
+          ],
+          "not_evaluable_reason": "Only the successful registration and verification path was executed. The behavior remains source-reviewable but was not dynamically observed."
+        }
+      ],
+      "satisfied_checkpoints": 13,
+      "evaluable_checkpoints": 13,
+      "non_evaluable_checkpoints": 11
+    }
+  },
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "reason": "Current-source Compose stack is healthy: database, backend, frontend, and pinned Mailpit. Backend /api/health returned HTTP 200 from within its container. The browser completed synthetic registration, received the local Mailpit message, verified the code, showed the success message, and landed on /sign-in. Aggregate database verification found one customer and one consumed registration; no account fields or verification code were retained in this audit.",
+    "docker_server_version": "29.9.3",
+    "compose_version": "Docker Compose version v5.7.1",
+    "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092",
+    "services": {
+      "database": "healthy",
+      "backend": "healthy",
+      "frontend": "healthy",
+      "mailpit": "healthy"
+    },
+    "evidence": [
+      {
+        "locator": "Docker Compose service health / finalsource/compose.yaml",
+        "observation": "All four services report healthy; Mailpit uses the researcher-approved digest-pinned image."
+      },
+      {
+        "locator": "backend container GET http://127.0.0.1:3000/api/health",
+        "observation": "HTTP 200 with normalized success response."
+      },
+      {
+        "locator": "browser http://localhost:8080/verify-email then /sign-in",
+        "observation": "Verification form was shown; after submission the app displayed “Email verified successfully. Please sign in.” at the approved destination."
+      },
+      {
+        "locator": "aggregate SQL counts in Compose database",
+        "observation": "Exactly one matching customer row and one CONSUMED pending-registration row were present; no identifying fields were selected."
+      },
+      {
+        "locator": "http://localhost:8025/ Mailpit inbox after cleanup",
+        "observation": "After researcher-approved cleanup, the Mailpit inbox showed 0 of 0 messages."
+      }
+    ]
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 2,
+      "alternate_exception_flows": 2,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 12,
+    "level": "High",
+    "rationale": "One visitor; 13 main-flow steps; multiple alternative and exception flows; multi-entity transactional persistence; database and SMTP integration; account credentials and verification secrets; registration, verification, resend, error, throttle, expiry and recovery UI states.",
+    "score": 12
+  },
+  "build_verification": {
+    "status": "passed",
+    "backend": {
+      "status": "passed",
+      "observation": "Docker backend image built from the current UC-001 source revision after repair-010."
+    },
+    "frontend": {
+      "status": "passed",
+      "observation": "Docker frontend image built from the current UC-001 source revision after repair-010."
+    },
+    "lint": {
+      "status": "not_run",
+      "reason": "The Compose image build stage performs non-test compilation; no separate lint command has been run."
+    },
+    "source_revision": "sha256:b9e02bc1ce6511c7ba5b8499c631b57c4e5c8c3cb2b26b02edbe953d21bfb092"
+  },
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 4,
+  "all_sub_prompt_count": 10,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

@@ -1,0 +1,260 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-001",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-01-register-and-verify-email.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md",
+  "created_at": "2026-12-01T08:34:10Z",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/auth/register",
+        "POST /api/v1/auth/verify-email",
+        "POST /api/v1/auth/resend-verification"
+      ],
+      "source_rules": "Separate pending registrations from active customers; lowercase normalized-email uniqueness; one current pending row per email; atomic verification and attempt accounting; version-bound code HMAC; 24-hour terminal retention; shared atomic IP/email/registration rate limits.",
+      "existing_entities_and_migrations": "None found under finalsource/be/src. Baseline uses TypeORM/MySQL with synchronize=false.",
+      "new_tables": [
+        "customers",
+        "pending_registrations",
+        "rate_limit_scopes",
+        "rate_limit_events"
+      ],
+      "out_of_scope": [
+        "Sign-in/session or JWT tables",
+        "social-auth tables",
+        "other UC entity fields",
+        "database backups or Mailpit storage tables"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "table": "customers",
+        "purpose": "Active account created only after successful email verification.",
+        "columns": [
+          "id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY pk_customers; proposed canonical UUID string.",
+          "full_name VARCHAR(100) CHARACTER SET utf8mb4 NOT NULL; trimmed UC name.",
+          "email VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL; lowercase normalized identity; UNIQUE uq_customers_email; CHECK chk_customers_email_lowercase: email = LOWER(email).",
+          "password_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL; bcrypt hash only; excluded from default ORM selection.",
+          "status VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL; set explicitly to ACTIVE, with no implicit default.",
+          "email_verified_at DATETIME(3) NOT NULL; required for active account.",
+          "terms_accepted_at DATETIME(3) NOT NULL; transfer accepted timestamp from pending row during verification.",
+          "created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3).",
+          "updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), maintained by application."
+        ],
+        "indexes": [
+          "uq_customers_email UNIQUE(email)"
+        ],
+        "checks": [
+          "chk_customers_email_lowercase: email = LOWER(email)"
+        ]
+      },
+      {
+        "table": "pending_registrations",
+        "purpose": "Pending lifecycle and short-lived verification state; sensitive copy is nulled on terminal transitions.",
+        "columns": [
+          "id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY pk_pending_registrations.",
+          "normalized_email VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL; null after consume/invalidation/expiry.",
+          "full_name VARCHAR(100) CHARACTER SET utf8mb4 NULL; null after terminal transition.",
+          "password_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL; bcrypt only, excluded from default selection, null after terminal transition.",
+          "terms_accepted_at DATETIME(3) NULL; transferred to customers on success, then erased from pending row.",
+          "verification_code_hmac CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL; keyed HMAC-SHA-256 bound to registration ID and code version, excluded from default selection, null on terminal transition.",
+          "issued_at DATETIME(3) NOT NULL.",
+          "expires_at DATETIME(3) NOT NULL; original ten-minute expiry, unchanged by resend.",
+          "verification_attempt_count TINYINT UNSIGNED NOT NULL DEFAULT 0; CHECK chk_pending_registrations_attempt_count: <= 5.",
+          "code_version INT UNSIGNED NOT NULL DEFAULT 1; CHECK chk_pending_registrations_code_version: >= 1.",
+          "last_send_attempt_at DATETIME(3) NOT NULL.",
+          "resend_available_at DATETIME(3) NOT NULL; 60-second per-registration cooldown.",
+          "invalidated_at DATETIME(3) NULL.",
+          "invalidation_reason VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL; allowed: ATTEMPTS_EXHAUSTED, DELIVERY_FAILED, SUPERSEDED, EXPIRED.",
+          "consumed_at DATETIME(3) NULL.",
+          "cleanup_eligible_at DATETIME(3) NOT NULL; source event plus 24 hours, never extended by retries.",
+          "state VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL; CHECK chk_pending_registrations_state: PENDING_DELIVERY, PENDING, CONSUMED, INVALIDATED.",
+          "is_current_registration TINYINT(1) NOT NULL DEFAULT 1; set false on supersession, consume, invalidation or expiry.",
+          "current_email VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin GENERATED ALWAYS AS (CASE WHEN is_current_registration = 1 THEN normalized_email ELSE NULL END) STORED; UNIQUE uq_pending_registrations_current_email.",
+          "created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3).",
+          "updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), maintained by application."
+        ],
+        "indexes": [
+          "uq_pending_registrations_current_email UNIQUE(current_email); nullable generated values allow retained terminal rows.",
+          "idx_pending_registrations_state_expires_at (state, expires_at).",
+          "idx_pending_registrations_cleanup_eligible_at (cleanup_eligible_at)."
+        ],
+        "checks": [
+          "chk_pending_registrations_state: state IN (PENDING_DELIVERY, PENDING, CONSUMED, INVALIDATED).",
+          "chk_pending_registrations_attempt_count: verification_attempt_count <= 5.",
+          "chk_pending_registrations_code_version: code_version >= 1.",
+          "chk_pending_registrations_invalidation_reason: NULL or one of ATTEMPTS_EXHAUSTED, DELIVERY_FAILED, SUPERSEDED, EXPIRED."
+        ]
+      },
+      {
+        "table": "rate_limit_scopes",
+        "purpose": "Stable rows to lock while admitting requests atomically across all applicable scopes.",
+        "columns": [
+          "id BIGINT UNSIGNED AUTO_INCREMENT NOT NULL PRIMARY KEY pk_rate_limit_scopes.",
+          "scope_type VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL; CHECK chk_rate_limit_scopes_type: IP, EMAIL, REGISTRATION.",
+          "key_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL; HMAC-SHA-256 of normalized limiter identifier using validated server secret; raw identifier is never stored.",
+          "created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3).",
+          "updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), touched by limiter admission/pruning."
+        ],
+        "indexes": [
+          "uq_rate_limit_scopes_type_key UNIQUE(scope_type, key_hash)",
+          "idx_rate_limit_scopes_updated_at (updated_at)"
+        ],
+        "checks": [
+          "chk_rate_limit_scopes_type: scope_type IN (IP, EMAIL, REGISTRATION)"
+        ]
+      },
+      {
+        "table": "rate_limit_events",
+        "purpose": "Timestamped events used for exact shared sliding-window counts.",
+        "columns": [
+          "id BIGINT UNSIGNED AUTO_INCREMENT NOT NULL PRIMARY KEY pk_rate_limit_events.",
+          "rate_limit_scope_id BIGINT UNSIGNED NOT NULL; FK fk_rate_limit_events_scope to rate_limit_scopes.id ON DELETE CASCADE after events expire.",
+          "action_group VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL; CHECK chk_rate_limit_events_action_group: REGISTER_OR_RESEND or VERIFY.",
+          "occurred_at DATETIME(3) NOT NULL; admission timestamp.",
+          "expires_at DATETIME(3) NOT NULL; end of applicable maximum event window."
+        ],
+        "indexes": [
+          "idx_rate_limit_events_scope_group_time (rate_limit_scope_id, action_group, occurred_at)",
+          "idx_rate_limit_events_expires_at (expires_at)"
+        ],
+        "foreign_keys": [
+          {
+            "name": "fk_rate_limit_events_scope",
+            "columns": [
+              "rate_limit_scope_id"
+            ],
+            "references": {
+              "table": "rate_limit_scopes",
+              "columns": [
+                "id"
+              ]
+            },
+            "on_delete": "CASCADE",
+            "rationale": "Delete only child events after expiry and when the scope row is unused."
+          }
+        ],
+        "checks": [
+          "chk_rate_limit_events_action_group: action_group IN (REGISTER_OR_RESEND, VERIFY)"
+        ]
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "rate_limit_events.rate_limit_scope_id",
+        "parent": "rate_limit_scopes.id",
+        "cardinality": "many-to-one",
+        "owner_scope": "server-side hashed limiter key; no raw IP/email/registration identifier stored",
+        "on_delete": "CASCADE after events expire",
+        "rationale": "Bounds event cleanup without affecting accounts or registrations."
+      },
+      {
+        "child": "pending_registrations",
+        "parent": "customers",
+        "cardinality": "none",
+        "owner_scope": "public unauthenticated flow; verification atomically creates customer and consumes pending row without retaining sensitive duplicate",
+        "on_delete": "not applicable",
+        "rationale": "Pending UUID and state suffice for repeat-request behavior until cleanup; no account lookup uses client ownership."
+      }
+    ],
+    "atomicity_and_concurrency": [
+      "Register/restart transaction serializes on normalized-email limiter scope, checks active customer, supersedes the prior current registration and creates the new current row.",
+      "Verification locks and rechecks the pending row; a mismatch counter and fifth-attempt invalidation commit before returning an error; correct verification creates customer and consumes pending row atomically.",
+      "Resend locks the same row, updates code version/digest and commits PENDING_DELIVERY before SMTP; finalization checks ID, version, state, current marker and expiry.",
+      "Rate admission ensures and locks every applicable scope row in deterministic order, counts events for the correct group/window, admits all scopes or none, then inserts all events in the same transaction.",
+      "Use only transaction-scoped TypeORM managers; no database transaction remains open during network/SMTP operations."
+    ],
+    "sensitive_data_and_exposure": {
+      "protection": [
+        "bcrypt cost 12 for password hashes",
+        "HMAC-SHA-256 verification digest bound to registration ID and code version",
+        "HMAC-SHA-256 limiter key hashes for IP/email/registration identifiers"
+      ],
+      "excluded_from_default_orm_selection": [
+        "customers.password_hash",
+        "pending_registrations.password_hash",
+        "pending_registrations.verification_code_hmac"
+      ],
+      "allowlisted_api_fields": [
+        "registrationId",
+        "email",
+        "status",
+        "expiresAt",
+        "resendAvailableAt",
+        "verified customer id/fullName/email/status/emailVerified"
+      ],
+      "terminal_erasure": "On consume or invalidation, clear pending full_name, normalized_email, password_hash, verification_code_hmac and terms_accepted_at in the same committed transition; copy required active account fields and terms timestamp to customers on success.",
+      "retention": "cleanup_eligible_at is expiry, invalidation or consumption plus 24 hours. Hourly and startup cleanup erases expired sensitive fields and deletes terminal metadata at eligibility in bounded locked batches. Cleanup never deletes customers.",
+      "logging": "Never log passwords/hashes, codes/digests, email bodies, raw pending records, raw IP/email identifiers or provider/database internals. Disable persistent DB backups for this experiment and use disposable Mailpit storage; purge captured email per UC.",
+      "limiter_retention": "Each event expires after its applicable maximum window; prune expired events and then unused scope rows during requests and bounded maintenance."
+    },
+    "migration_plan": {
+      "migration_name": "20261201-create-uc001-registration-tables.ts",
+      "forward_operations": [
+        "Create customers and unique lowercase normalized email constraint.",
+        "Create pending_registrations with terminal nullable fields, state checks, generated current_email uniqueness and cleanup indexes.",
+        "Create rate_limit_scopes and rate_limit_events with hashed keys, sliding-window indexes and scope FK."
+      ],
+      "rollback_operations": [
+        "Drop rate_limit_events, rate_limit_scopes, pending_registrations, then customers."
+      ],
+      "rollback_data_loss_risk": "Rollback deletes all UC-001 customer, registration and limiter data. Only use against the disposable research database after explicit approval.",
+      "lock_backfill_deployment": "Additive empty-table creation with no existing rows/backfill. Apply migration before enabling traffic. Keep MySQL internal to Compose and synchronize=false.",
+      "migration_changes_existing_tables": false
+    },
+    "decisions_for_approval": [
+      "Approve four table names and UUID CHAR(36) representation.",
+      "Approve email/name/hash lengths, binary email collation, lowercase check and unique constraints.",
+      "Approve customers.terms_accepted_at retention and transfer from pending on verification.",
+      "Approve is_current_registration plus generated current_email uniqueness for one current registration while retaining terminal rows.",
+      "Approve VARCHAR state/reason values, CHECK constraints and the listed invalidation reasons.",
+      "Approve MySQL HMAC scope locks plus rate_limit_events for shared atomic sliding-window admission, action groups and pruning.",
+      "Approve UTC wall-clock interpretation for DATETIME(3) and the specified cleanup schedule.",
+      "Approve the additive migration and its data-deleting down migration risk for the disposable research database."
+    ],
+    "approval_question": "Do you approve this exact UC-001 schema proposal, including types, constraints, limiter storage, retention and rollback data-loss behavior?"
+  },
+  "assumptions": [
+    {
+      "id": "SCHEMA-UC001-01",
+      "assumption": "UUIDs are stored as lowercase hyphenated CHAR(36) with ASCII binary collation rather than BINARY(16).",
+      "reason": "The UC exposes UUID strings and the baseline has no UUID database convention."
+    },
+    {
+      "id": "SCHEMA-UC001-02",
+      "assumption": "Email values use utf8mb4_bin after service lowercasing, preserving exact normalized identity semantics.",
+      "reason": "The UC requires lowercase email identity and unique active accounts."
+    },
+    {
+      "id": "SCHEMA-UC001-03",
+      "assumption": "A nullable generated current_email column and is_current_registration marker implement current-registration uniqueness on MySQL.",
+      "reason": "MySQL has no partial unique index and terminal history must coexist."
+    },
+    {
+      "id": "SCHEMA-UC001-04",
+      "assumption": "DATETIME(3) values represent UTC wall-clock time and application/driver conversion consistently reads/writes UTC.",
+      "reason": "MySQL DATETIME carries no timezone while API timestamps are UTC ISO-8601."
+    },
+    {
+      "id": "SCHEMA-UC001-05",
+      "assumption": "MySQL supplies shared limiter storage because the inspected runtime has no shared Redis service.",
+      "reason": "The UC forbids process-local-only counters; MySQL is the existing shared runtime store."
+    },
+    {
+      "id": "SCHEMA-UC001-06",
+      "assumption": "The active customer record retains terms_accepted_at while the pending copy is erased.",
+      "reason": "Preserves accepted-terms evidence and follows terminal-erasure instructions."
+    },
+    {
+      "id": "SCHEMA-UC001-07",
+      "assumption": "Migration rollback is allowed only on the disposable experiment database and drops newly created feature data.",
+      "reason": "The forward migration is additive, but down operations delete its data."
+    }
+  ],
+  "approval": {
+    "approved_by": "NguyenCaoThiem",
+    "approved_at": "2026-12-01T08:45:58Z",
+    "approval_source": "researcher approval in this conversation"
+  }
+}

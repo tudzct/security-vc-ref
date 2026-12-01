@@ -1,13 +1,6 @@
-export interface ApiSuccess<T> {
-  success: true;
-  message: string;
-  data: T;
-}
-
-export interface ApiError {
-  success: false;
-  message: string;
-  statusCode: number;
-  timestamp: string;
-  path: string;
-}
+export interface ApiSuccess<T>{success:true;message:string;data:T}
+export interface ApiError{success:false;message:string;statusCode:number;timestamp:string;path:string;code?:string;errors?:Record<string,string[]>;retryAfterSeconds?:number}
+export interface PendingRegistration{registrationId:string;email:string;expiresAt:string;resendAvailableAt:string}
+export interface RegisterResponse extends PendingRegistration{status:'PENDING_EMAIL_VERIFICATION'}
+export interface ResendResponse{registrationId:string;status:'PENDING_EMAIL_VERIFICATION';expiresAt:string;resendAvailableAt:string}
+export interface VerifiedUser{id:string;fullName:string;email:string;status:'ACTIVE';emailVerified:boolean}

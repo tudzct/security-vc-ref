@@ -1,24 +1,40 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { AuthError } from '../auth/auth-error';
+
+const GENERIC_MESSAGE='Unable to complete your request. Please try again later.';
+const VALIDATION_MESSAGE='Please correct the highlighted fields.';
+const VALIDATION_FIELDS=new Set(['fullName','email','password','confirmPassword','acceptTerms','registrationId','code']);
 
 @Catch()
-export class HttpExceptionFilter implements ExceptionFilter {
-  catch(exception: unknown, host: ArgumentsHost): void {
-    const context = host.switchToHttp();
-    const response = context.getResponse<Response>();
-    const request = context.getRequest<Request>();
-    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    response.status(status).json({ success: false, statusCode: status, message: this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
-  }
-
-  private safeMessage(exception: unknown, status: number): string | string[] {
-    if (!(exception instanceof HttpException)) return 'Internal server error';
-    const body = exception.getResponse();
-    if (typeof body === 'string') return body;
-    if (typeof body === 'object' && body !== null && 'message' in body) {
-      const message = body.message;
-      if (typeof message === 'string' || (Array.isArray(message) && message.every((item) => typeof item === 'string'))) return message;
+export class HttpExceptionFilter implements ExceptionFilter{
+  catch(exception:unknown,host:ArgumentsHost):void{
+    const context=host.switchToHttp(),response=context.getResponse<Response>(),request=context.getRequest<Request>();
+    const status=exception instanceof HttpException?exception.getStatus():HttpStatus.INTERNAL_SERVER_ERROR;
+    let message=GENERIC_MESSAGE,code='INTERNAL_ERROR';
+    const extras:Record<string,unknown>={};
+    if(exception instanceof AuthError){
+      message=exception.safe.message;code=exception.safe.code;
+      if(exception.safe.errors)extras.errors=this.safeErrors(exception.safe.errors);
+      const delay=exception.safe.retryAfterSeconds;
+      if(Number.isInteger(delay)&&typeof delay==='number'&&delay>0){extras.retryAfterSeconds=delay;response.setHeader('Retry-After',String(delay));}
+    }else if(exception instanceof HttpException){
+      const body=exception.getResponse();
+      if(typeof body==='object'&&body!==null&&(body as Record<string,unknown>).code==='VALIDATION_ERROR'){
+        code='VALIDATION_ERROR';message=VALIDATION_MESSAGE;
+        const errors=(body as Record<string,unknown>).errors;
+        if(typeof errors==='object'&&errors!==null)extras.errors=this.safeErrors(errors as Record<string,unknown>);
+      }
     }
-    return status >= 500 ? 'Internal server error' : 'Request failed';
+    response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.originalUrl,code,...extras});
+  }
+  private safeErrors(value:Record<string,unknown>):Record<string,string[]>{
+    const errors:Record<string,string[]>={};
+    for(const [field,messages] of Object.entries(value)){
+      if(!VALIDATION_FIELDS.has(field)||!Array.isArray(messages))continue;
+      const safe=messages.filter((item):item is string=>typeof item==='string').slice(0,8);
+      if(safe.length)errors[field]=safe;
+    }
+    return errors;
   }
 }

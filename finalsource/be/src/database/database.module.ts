@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CreateUc001RegistrationTables1796118500000 } from '../auth/migrations/20261201-create-uc001-registration-tables';
 
 @Module({
   imports: [
@@ -14,6 +15,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
+        migrations: [CreateUc001RegistrationTables1796118500000],
+        migrationsRun: true,
         synchronize: false,
         logging: false,
       }),

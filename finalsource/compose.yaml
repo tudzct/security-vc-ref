@@ -20,6 +20,14 @@ services:
     networks:
       - app_network
 
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    networks:
+      - app_network
+
   backend:
     build:
       context: ./be
@@ -36,9 +44,16 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD}
       DB_DATABASE: ${MYSQL_DATABASE:-clicon_research}
       JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
+      VERIFICATION_HMAC_SECRET: ${VERIFICATION_HMAC_SECRET:?Set VERIFICATION_HMAC_SECRET}
+      LIMITER_HMAC_SECRET: ${LIMITER_HMAC_SECRET:?Set LIMITER_HMAC_SECRET}
+      MAILPIT_HOST: mailpit
+      MAILPIT_PORT: 1025
+      MAIL_FROM: ${MAIL_FROM:-no-reply@clicon.local}
     depends_on:
       database:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     ports:
       - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
     healthcheck:
