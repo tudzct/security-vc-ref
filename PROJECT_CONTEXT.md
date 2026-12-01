@@ -31,6 +31,12 @@ This is an experimental secure vibe-coding workbench for the Clicon ecommerce ba
 
 The 20 immutable Clicon use cases under `docs/01-inception/use-cases/`, imported from the canonical boundary in `resource/clicon-spec/`, are the functional baseline for Prompts A-D. The source package also preserves UC-21 and UC-22 as provenance-only records outside the normalized experiment boundary. The only added experimental prompt component is Prompt E `SECURITY_REQUIREMENT`, selected from the A01–A10 CWE/MITRE generation catalog (50 CWEs from the OWASP Top 10:2025 official mapped lists with verbatim MITRE Potential Mitigations). The researcher may select exact SEC IDs, use the full catalog, or confirm a Codex suggestion ranked with the repository security-scope baseline; the final scope is always frozen before source generation. Do not generate a separate Business Requirements/Business Rules Compliance prompt or business-correctness metrics. AC/BR IDs may remain only as source traceability anchors.
 
+## Shared Clicon experiment configuration
+
+Use `docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-20261201.json` as the shared configuration for the planned UC-001 through UC-020 AI-DLC runs. It records researcher `NguyenCaoThiem`, AI-suggested security scopes, one `Luna Medium` (`gpt-5.6-luna`, `medium`, `standard`) run per UC, replicate 1, run order following UC number, matched audit, and the explicitly selected `clicon-v1-2026-09-21` Figma dataset. Keep the UC-to-run assignments in this one file; do not create a separate configuration for each UC.
+
+The configuration remains `Draft` until AI has persisted a scored suggestion for every included UC and the researcher has confirmed the final exact SEC IDs and category totals. Only then record `decided_at`, change it to `Confirmed`, run the configuration validator, and activate the selected UC security scope. A Confirmed configuration still does not activate source generation: create the run-specific activation receipt after prompt/schema approval.
+
 ## Simplified AI-DLC
 
 The research uses only four components: (1) use-case input, (2) security coding prompt generation, (3) source-code generation, and (4) audit plus targeted repair sub-prompts. Details are in `docs/00-context/workflow/AI-DLC-ADAPTATION.md`.
