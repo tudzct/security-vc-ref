@@ -35,6 +35,8 @@ The 20 immutable Clicon use cases under `docs/01-inception/use-cases/`, imported
 
 Use `docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-20261201.json` as the shared configuration for the planned UC-001 through UC-020 AI-DLC runs. It records researcher `NguyenCaoThiem`, AI-suggested security scopes, one `Luna Medium` (`gpt-5.6-luna`, `medium`, `standard`) run per UC, replicate 1, run order following UC number, matched audit, and the explicitly selected `clicon-v1-2026-09-21` Figma dataset. Keep the UC-to-run assignments in this one file; do not create a separate configuration for each UC.
 
+When the researcher later invokes AI-DLC for an included UC, reuse these recorded choices without asking for researcher identity, scope-selection mode, model tuple, replicate index, run order, audit protocol, or Figma dataset version again. Ask only for a genuinely missing gate decision, including confirmation of the final exact SEC IDs after the AI suggestion is available, or for an explicit change to this configuration.
+
 The configuration remains `Draft` until AI has persisted a scored suggestion for every included UC and the researcher has confirmed the final exact SEC IDs and category totals. Only then record `decided_at`, change it to `Confirmed`, run the configuration validator, and activate the selected UC security scope. A Confirmed configuration still does not activate source generation: create the run-specific activation receipt after prompt/schema approval.
 
 ## Simplified AI-DLC
