@@ -21,18 +21,14 @@ DATASET_ROOT = ROOT / "resource/figma-design-dataset"
 
 
 def select_dataset(version: Optional[str]) -> Path:
-    if version:
-        candidate = DATASET_ROOT / version
-        if not (candidate / "manifest.json").is_file():
-            raise FileNotFoundError(f"Dataset version không tồn tại hoặc thiếu manifest: {version}")
-        return candidate
-    candidates = sorted(
-        path for path in DATASET_ROOT.iterdir()
-        if path.is_dir() and (path / "manifest.json").is_file()
-    )
-    if not candidates:
-        raise FileNotFoundError("Chưa có full offline Figma dataset")
-    return candidates[-1]
+    if not version:
+        raise FileNotFoundError("Cần --dataset-version từ configuration/prompt; không tự chọn phiên bản")
+    if Path(version).name != version or version in {".", ".."}:
+        raise FileNotFoundError(f"Dataset version không hợp lệ: {version}")
+    candidate = DATASET_ROOT / version
+    if not (candidate / "manifest.json").is_file():
+        raise FileNotFoundError(f"Dataset version không tồn tại hoặc thiếu manifest: {version}")
+    return candidate
 
 
 def normalize_uc(value: str) -> str:
@@ -84,6 +80,44 @@ def verify(dataset: Path) -> list[dict]:
     return results
 
 
+def readiness(dataset: Path, manifest: dict, checks: list[dict]) -> tuple[bool, str, Optional[str], list[str]]:
+    active_ucs = [f"UC-{number:03d}" for number in range(1, 21)]
+    if all(item["ok"] for item in checks):
+        return True, "checksum_valid", None, active_ucs
+
+    receipt = ROOT / "docs/05-experiments/configurations" / f"figma-dataset-readiness-{dataset.name}.json"
+    if not receipt.is_file():
+        return False, "integrity_failed", None, []
+    decision = json.loads(receipt.read_text(encoding="utf-8"))
+    actual_mismatches = [
+        {"path": item["path"], "expected_sha256": item["expected"], "actual_sha256": item["actual"]}
+        for item in checks if not item["ok"]
+    ]
+    known_mismatches = decision.get("known_integrity_mismatches", [])
+    captured_flags = {"raw_images_nodes": [], "svg_assets_nodes": []}
+    for node_id, node in manifest["nodes"].items():
+        metadata = json.loads((dataset / node["snapshot_dir"] / "metadata.json").read_text(encoding="utf-8"))
+        if metadata.get("raw_images_truncated"):
+            captured_flags["raw_images_nodes"].append(node_id)
+        if metadata.get("svg_assets_truncated"):
+            captured_flags["svg_assets_nodes"].append(node_id)
+    valid_decision = (
+        decision.get("dataset_id") == manifest.get("dataset_id") == dataset.name
+        and decision.get("decision") == "ready_with_researcher_exception"
+        and decision.get("approved_by_role") == "researcher"
+        and decision.get("manifest_sha256") == digest(dataset / "manifest.json")
+        and decision.get("checksums_sha256") == digest(dataset / "checksums.sha256")
+        and sorted(known_mismatches, key=lambda item: item["path"])
+        == sorted(actual_mismatches, key=lambda item: item["path"])
+        and decision.get("known_capture_truncation") == captured_flags
+        and decision.get("active_use_cases") == active_ucs
+        and all(manifest["use_cases"].get(uc, {}).get("status") in {"complete", "no-design"} for uc in active_ucs)
+    )
+    if not valid_decision:
+        return False, "integrity_exception_mismatch", str(receipt), []
+    return True, "ready_with_researcher_exception", str(receipt), active_ucs
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Resolve immutable UC to frozen Figma dataset")
     parser.add_argument("target", nargs="?", help="UC ID or UC file path")
@@ -98,9 +132,12 @@ def main() -> int:
     manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
     checks = verify(dataset)
     integrity_ok = all(item["ok"] for item in checks)
+    ready, readiness_status, decision_path, allowed_ucs = readiness(dataset, manifest, checks)
     if args.validate_all:
-        print(json.dumps({"dataset_id": manifest["dataset_id"], "integrity_ok": integrity_ok, "files": checks}, ensure_ascii=False, indent=2))
-        return 0 if integrity_ok else 2
+        print(json.dumps({"dataset_id": manifest["dataset_id"], "integrity_ok": integrity_ok,
+                          "ready_for_experiment": ready, "readiness_status": readiness_status,
+                          "readiness_decision": decision_path, "files": checks}, ensure_ascii=False, indent=2))
+        return 0 if ready else 2
     if not args.target:
         parser.error("cần target hoặc --validate-all")
     try:
@@ -113,11 +150,15 @@ def main() -> int:
         print(json.dumps({"error": f"{key} không có trong manifest"}, ensure_ascii=False), file=sys.stderr)
         return 2
     node = manifest["nodes"].get(entry["node_id"]) if entry["node_id"] else None
-    output = {"uc_id": key, "status": entry["status"], "dataset_id": manifest["dataset_id"], "node_id": entry["node_id"], "integrity_ok": integrity_ok}
+    uc_ready = ready and key in allowed_ucs and entry["status"] in {"complete", "no-design"}
+    output = {"uc_id": key, "status": entry["status"], "dataset_id": manifest["dataset_id"],
+              "node_id": entry["node_id"], "integrity_ok": integrity_ok,
+              "ready_for_experiment": uc_ready, "readiness_status": readiness_status,
+              "readiness_decision": decision_path}
     if node:
         output.update({"frame_name": node["frame_name"], "snapshot_dir": str(dataset / node["snapshot_dir"]) if node["snapshot_dir"] else None})
     print(json.dumps(output, ensure_ascii=False, indent=2))
-    return 0 if entry["status"] in {"complete", "no-design"} and integrity_ok else 3
+    return 0 if uc_ready else 3
 
 
 if __name__ == "__main__":

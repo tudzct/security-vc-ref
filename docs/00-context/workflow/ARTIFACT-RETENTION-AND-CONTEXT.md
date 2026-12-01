@@ -6,7 +6,7 @@ For new runs, persist structured evidence once as canonical JSON. Markdown is re
 
 ## Core evidence
 
-Retain the immutable UC, Confirmed experiment configuration, resolved security coding prompt, every executed repair prompt, final source and hash, canonical source-based run JSON, referenced Figma manifest/checksums/reference image, and approved schema record when applicable.
+Retain the immutable UC, Confirmed experiment configuration, resolved security coding prompt, every executed repair prompt, final source and hash, canonical source-based run JSON, referenced Figma manifest/checksums/reference image, any applicable researcher-approved Figma readiness decision, and approved schema record when applicable.
 
 ## Canonical new-run artifacts
 

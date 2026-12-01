@@ -44,4 +44,4 @@ Every visible/interactive design node or component group must be accounted for. 
 
 ## Non-gating status
 
-This record is optional traceability, not a researcher approval artifact or a source-generation gate. The checksum-valid Figma dataset is the visual contract; the immutable UC is the behavioral contract. Stop only for an invalid/incomplete dataset or a material behavioral, authorization, API or schema conflict.
+This record is optional traceability, not a researcher approval artifact or a source-generation gate. A frozen Figma dataset with valid checksums or an exact researcher-approved readiness exception is the visual contract; the immutable UC is the behavioral contract. Preserve failed integrity and decision provenance when an exception applies. Stop for an invalid/incomplete dataset without an applicable exception or a material behavioral, authorization, API or schema conflict.

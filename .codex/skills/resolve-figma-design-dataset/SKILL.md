@@ -5,7 +5,7 @@ description: Create, refresh, validate, or resolve the repository's frozen, chec
 
 # Resolve Figma Design Dataset
 
-Use only the dataset version explicitly referenced by the active configuration/prompt under `resource/figma-design-dataset/<version>/manifest.json`. If none is referenced, stop for dataset activation; never auto-select the latest directory. Unreferenced versions are cold evidence. The immutable UC is only research input.
+Use only the dataset version explicitly referenced by the active configuration/prompt under `resource/figma-design-dataset/<version>/manifest.json`. If none is referenced, stop for dataset activation; never auto-select the latest directory. Unreferenced versions are cold evidence. The immutable UC is only research input. The sole researcher-approved readiness exception for `clicon-v1-2026-09-21` is recorded in `docs/05-experiments/configurations/figma-dataset-readiness-clicon-v1-2026-09-21.json`; it accepts only the exact recorded checksum mismatches and capture flags, without changing `integrity_ok: false`.
 
 ## Create or refresh
 
@@ -18,12 +18,12 @@ Use only the dataset version explicitly referenced by the active configuration/p
 
 ## Resolve
 
-1. Run `python3 .codex/skills/resolve-figma-design-dataset/scripts/resolve.py <UC-ID-or-path>` from the repository root. Pass `--dataset-version <version>` when an experiment has frozen a specific version.
-2. If status is `complete`, use only the returned local snapshot directory, require valid checksums, and verify `resource/figma-design-dataset/CAPTURE-SPEC.md` before implementation or audit.
+1. Run `python3 .codex/skills/resolve-figma-design-dataset/scripts/resolve.py <UC-ID-or-path> --dataset-version <version>` from the repository root, using the version explicitly referenced by the active configuration/prompt.
+2. If status is `complete`, use only the returned local snapshot directory when `ready_for_experiment` is true. Require valid checksums or the exact researcher-approved readiness exception, and verify `resource/figma-design-dataset/CAPTURE-SPEC.md` and any accepted capture limitations before implementation or audit. Preserve `integrity_ok: false` in downstream evidence when the exception applies.
 3. If status is `no-design`, record that no design is applicable; do not invent a mapping.
 4. If status is `partial-content` or `pending-rate-limit`, stop design-dependent generation and report the exact missing capture state. Refresh through the installed Figma plugin using the approved review mapping; do not fall back to a UC link.
 5. Treat two UCs mapped to one node as deliberate shared evidence. Never duplicate or mutate a snapshot per UC.
 
 ## Integrity and refresh
 
-Run `python3 .codex/skills/resolve-figma-design-dataset/scripts/resolve.py --validate-all` after capture or before a research run. A refresh creates a new dataset version; do not overwrite evidence already used by an experiment. Never commit short-lived Figma asset URLs, credentials, or guessed metadata.
+Run `python3 .codex/skills/resolve-figma-design-dataset/scripts/resolve.py --validate-all --dataset-version <version>` after capture or before a research run. A refresh creates a new dataset version; do not overwrite evidence already used by an experiment. Never commit short-lived Figma asset URLs, credentials, or guessed metadata.
