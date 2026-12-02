@@ -6,3 +6,5 @@ export interface ResendResponse{registrationId:string;status:'PENDING_EMAIL_VERI
 export interface VerifiedUser{id:string;fullName:string;email:string;status:'ACTIVE';emailVerified:boolean}
 export type SessionUser=VerifiedUser;
 export interface CurrentSession{user:SessionUser;session:{expiresAt:string}}
+export interface RecoveryRequestResponse{status:'REQUEST_ACCEPTED'}
+export interface PasswordResetResponse{status:'PASSWORD_RESET'}

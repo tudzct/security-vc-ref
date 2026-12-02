@@ -1,0 +1,1852 @@
+{
+  "run_id": "UC-003-LUNA-MEDIUM-R1",
+  "run_status": "complete",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-UC-003-20261202",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1-UC-003",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-003-20261202.json",
+    "checksum": "sha256:213f7c46e574eab022caf32511bfb7ffe1f833d01bebdf0577134428b8ca65a0",
+    "run_activation": "docs/02-construction/implementation/UC-003/runs/UC-003-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "UC-003-LUNA-MEDIUM-R1: UC-003, gpt-5.6-luna, Luna Medium, medium/standard, replicate 1, order 3"
+  },
+  "uc_id": "UC-003",
+  "uc_name": "Recover Password",
+  "replicate_index": 1,
+  "run_order": 3,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-02T12:11:21.931+07:00",
+    "prompt_generation_started_epoch_ms": 1796188281932,
+    "prompt_generation_ended_at": "2026-12-02T12:14:54.583+07:00",
+    "prompt_generation_ended_epoch_ms": 1796188494583,
+    "initial_started_at": "2026-12-02T12:21:48.451+07:00",
+    "initial_started_epoch_ms": 1796188908452,
+    "initial_ended_at": "2026-12-02T12:36:10.522+07:00",
+    "initial_ended_epoch_ms": 1796189770523
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-02T12:21:48.451+07:00",
+      "epoch_ms": 1796188908452,
+      "uc_id": "UC-003",
+      "run_id": "UC-003-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:320fe9c5e65bccfafa3684b96651edf4a4db132218510a27f32be1c6a0618f78"
+    },
+    "initial_end": {
+      "at": "2026-12-02T12:36:10.522+07:00",
+      "epoch_ms": 1796189770523,
+      "uc_id": "UC-003",
+      "run_id": "UC-003-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 212.651,
+    "initial": 862.071,
+    "security_repairs": 60.132,
+    "all_repairs": 240.436,
+    "whole_uc": 1315.158
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d",
+    "total": 19,
+    "met": 14,
+    "unmet": 4,
+    "not_evaluable": 1,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 1
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-003-A04-05",
+        "sec_id": "SEC-A04-05",
+        "cwe_id": "CWE-759",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Registration password persistence uses bcrypt.hash; login verifies with bcrypt.compare.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Adaptive bcrypt password hashing is used for all password write paths; bcrypt generates and embeds a distinct random salt."
+      },
+      {
+        "sr_id": "SR-UC-003-A04-06",
+        "sec_id": "SEC-A04-06",
+        "cwe_id": "CWE-916",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "The reset path invokes bcrypt.hash(password, 12); the security scope requires an applicable stated baseline to conclude strength.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "The implementation uses bcrypt cost 12, but no approved applicable minimum work-factor baseline is available in the permitted research artifacts.",
+        "not_evaluable_reason": "insufficient_evidence"
+      },
+      {
+        "sr_id": "SR-UC-003-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "Customer lookups and state changes use TypeORM query builders; cleanup uses fixed SQL with a bound timestamp.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "User-influenced persistence values are bound through TypeORM parameters or query-builder conditions; static migration SQL contains no user values."
+      },
+      {
+        "sr_id": "SR-UC-003-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx",
+            "observation": "Dynamic values are rendered as JSX text; no dangerouslySetInnerHTML sink exists in these pages.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "React renders email and API feedback as escaped text; reviewed recovery pages contain no raw HTML sink."
+      },
+      {
+        "sr_id": "SR-UC-003-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx",
+            "observation": "The service adds code to the reset URL query; the page reads `code` from location.search.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; the listed deficiency remains."
+        },
+        "rationale": "The UC-required email link carries the recovery secret in a URL query parameter. The frontend later posts it in JSON, but the initial link still transmits the secret in the URL."
+      },
+      {
+        "sr_id": "SR-UC-003-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "The server applies Cache-Control no-store always; reset page falls through the SPA route and does not match the immutable asset location.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Sensitive recovery UI and API responses receive no-store cache policy; static immutable asset caching excludes the reset HTML route."
+      },
+      {
+        "sr_id": "SR-UC-003-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/dto/forgot-password.dto.ts; finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "Server DTO and service checks enforce the submitted recovery and password constraints without relying on React validation.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/dto/forgot-password.dto.ts; finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Client validation is UX only; DTO validation and service checks independently enforce email, code, password length and matching confirmation on the server."
+      },
+      {
+        "sr_id": "SR-UC-003-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Login signs an exp claim; readSession verifies the token and rejects expired or version-mismatched sessions.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "JWTs include an expiry and current session version; the server checks token expiry and compares the version with the account record."
+      },
+      {
+        "sr_id": "SR-UC-003-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "The reset DTO has recoveryCode/password/confirmPassword; persistence updates explicitly assigned fields.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Request DTOs expose only approved fields and reset assigns only passwordHash/sessionVersion to the loaded customer entity."
+      },
+      {
+        "sr_id": "SR-UC-003-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts",
+            "observation": "Logger payloads contain static event names and enum outcomes; no email, code, password, URL or body is logged.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Recovery log records use fixed event/operation/outcome/status values and do not concatenate request content or secrets."
+      },
+      {
+        "sr_id": "SR-UC-003-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Only /api/ has access_log off. GET /reset-password?code=... falls through location / and default Nginx access logging includes the request target.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "contradiction_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; the listed deficiency remains."
+        },
+        "rationale": "The reset URL is served by the generic Nginx location with default access logging; the supplied config does not disable access logs there, so the request URI may contain the recovery code."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "build",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts:142; npm run build",
+            "observation": "Nest build exits 1 with TS18048: result.error is possibly undefined.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts:142; npm run build"
+          ],
+          "result": "contradiction_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; the listed deficiency remains."
+        },
+        "rationale": "The first permitted backend build reports TS18048 for dereferencing result.error as possibly undefined in the reset error branch; the checked error return path does not compile."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/verification-email.service.ts",
+            "observation": "SMTP helpers centralize socket cleanup in both fail and succeed paths and bound inner waits.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/verification-email.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "SMTP socket paths destroy sockets and clear the outer timer on success or failure; per-response timers clear on response or their own bounded timeout."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx",
+            "observation": "No console/debug statements or full request/response payload logging are present in feature code.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts; finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Reviewed feature source contains no debug output or sensitive diagnostic dumps; logs contain bounded event metadata only."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Unexpected exceptions use a safe generic message and path-only envelope; recovery fields are explicitly allowlisted.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Global exception handling returns a centralized generic error envelope and only allowlisted validation fields; unknown exceptions map to generic 500."
+      },
+      {
+        "sr_id": "SR-UC-003-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/config/environment.validation.ts; finalsource/be/src/config/app.config.ts",
+            "observation": "Required secrets are external env values with minimum-length and placeholder checks.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/environment.validation.ts; finalsource/be/src/config/app.config.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Signing/HMAC secrets load from validated external environment configuration; source constants are domain labels and bounded policy values, not secret material."
+      },
+      {
+        "sr_id": "SR-UC-003-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf; finalsource/compose.yaml",
+            "observation": "Nginx listens on 8080 without TLS directives and Compose publishes the frontend over HTTP.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf; finalsource/compose.yaml"
+          ],
+          "result": "contradiction_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; the listed deficiency remains."
+        },
+        "rationale": "The supplied runtime configuration serves the application and credential endpoints over plain HTTP without TLS configuration."
+      },
+      {
+        "sr_id": "SR-UC-003-A05-04",
+        "sec_id": "SEC-A05-04",
+        "cwe_id": "CWE-93",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/dto/forgot-password.dto.ts",
+            "observation": "SMTP body CR/LF is replaced; recipient is validated as an email and generated code uses base64url.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/dto/forgot-password.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "The CRLF-delimited SMTP body is neutralized and variable headers are constrained to validated email/config values; recovery tokens are base64url encoded."
+      },
+      {
+        "sr_id": "SR-UC-003-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts",
+            "observation": "Both password recovery service and auth interceptor log successful and failed recovery outcomes without request data.",
+            "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Security success/failure events are logged with fixed operation/outcome/status fields; secret values are excluded."
+      }
+    ],
+    "effective": {
+      "total": 17,
+      "met": 14,
+      "unmet": 2,
+      "not_evaluable": 1,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 1
+      },
+      "acceptance_percent": 82.35
+    }
+  },
+  "security": {
+    "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A04-05",
+      "SEC-A04-06",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A07-01",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A10-01",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06",
+      "SEC-A02-05",
+      "SEC-A04-04",
+      "SEC-A05-04",
+      "SEC-A09-03"
+    ],
+    "total": 17,
+    "met": 17,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-003-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "requires_new_ui_or_api",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-02T13:21:18+07:00",
+        "rationale": "The immutable UC-03 recovery contract delivers the recovery code in a query parameter. Avoiding that URL exposure requires changing the approved public recovery-link contract, which is outside this run’s permitted source behavior.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet"
+      },
+      {
+        "sr_id": "SR-UC-003-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "environment_constraint",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-02T13:21:18+07:00",
+        "rationale": "The authorized local Docker Compose experiment serves over HTTP and has no TLS termination or certificate configuration; HTTPS is an environment constraint for this run.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A02": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A05": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-003-A04-05",
+        "sec_id": "SEC-A04-05",
+        "cwe_id": "CWE-759",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Registration password persistence uses bcrypt.hash; login verifies with bcrypt.compare.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Adaptive bcrypt password hashing is used for all password write paths; bcrypt generates and embeds a distinct random salt."
+      },
+      {
+        "sr_id": "SR-UC-003-A04-06",
+        "sec_id": "SEC-A04-06",
+        "cwe_id": "CWE-916",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "The reset path invokes bcrypt.hash(password, 12); the security scope requires an applicable stated baseline to conclude strength.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          },
+          {
+            "type": "configuration",
+            "locator": "docs/02-construction/implementation/UC-003/researcher-decisions.json",
+            "observation": "Researcher approved bcrypt work factor 12 as the applicable baseline for this run; reset persists with bcrypt.hash(password, 12).",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "The researcher-approved run baseline is bcrypt work factor 12, and the reset password write uses bcrypt cost 12; this meets the approved minimum for SEC-A04-06."
+      },
+      {
+        "sr_id": "SR-UC-003-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "Customer lookups and state changes use TypeORM query builders; cleanup uses fixed SQL with a bound timestamp.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "User-influenced persistence values are bound through TypeORM parameters or query-builder conditions; static migration SQL contains no user values."
+      },
+      {
+        "sr_id": "SR-UC-003-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx",
+            "observation": "Dynamic values are rendered as JSX text; no dangerouslySetInnerHTML sink exists in these pages.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "React renders email and API feedback as escaped text; reviewed recovery pages contain no raw HTML sink."
+      },
+      {
+        "sr_id": "SR-UC-003-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "The server applies Cache-Control no-store always; reset page falls through the SPA route and does not match the immutable asset location.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Sensitive recovery UI and API responses receive no-store cache policy; static immutable asset caching excludes the reset HTML route."
+      },
+      {
+        "sr_id": "SR-UC-003-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/dto/forgot-password.dto.ts; finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "Server DTO and service checks enforce the submitted recovery and password constraints without relying on React validation.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/dto/forgot-password.dto.ts; finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Client validation is UX only; DTO validation and service checks independently enforce email, code, password length and matching confirmation on the server."
+      },
+      {
+        "sr_id": "SR-UC-003-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Login signs an exp claim; readSession verifies the token and rejects expired or version-mismatched sessions.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "JWTs include an expiry and current session version; the server checks token expiry and compares the version with the account record."
+      },
+      {
+        "sr_id": "SR-UC-003-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts",
+            "observation": "The reset DTO has recoveryCode/password/confirmPassword; persistence updates explicitly assigned fields.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/dto/reset-password.dto.ts; finalsource/be/src/auth/password-recovery.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Request DTOs expose only approved fields and reset assigns only passwordHash/sessionVersion to the loaded customer entity."
+      },
+      {
+        "sr_id": "SR-UC-003-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts",
+            "observation": "Logger payloads contain static event names and enum outcomes; no email, code, password, URL or body is logged.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Recovery log records use fixed event/operation/outcome/status values and do not concatenate request content or secrets."
+      },
+      {
+        "sr_id": "SR-UC-003-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf: location = /reset-password",
+            "observation": "The exact reset route sets access_log off and retains SPA fallback, so query recovery codes are not written to Nginx access logs.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          },
+          {
+            "type": "build",
+            "locator": "Docker Compose frontend image; nginx -t",
+            "observation": "The frontend image built from this source and Nginx configuration validation succeeded.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts",
+            "observation": "Application recovery/security logs contain fixed event metadata and do not include request URL, code, email, password or payload.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/auth/password-recovery.service.ts",
+            "finalsource/be/src/auth/security-audit.interceptor.ts"
+          ],
+          "result": "none_found",
+          "observation": "The exact reset route and application log sinks were inspected; no remaining log sink records the recovery query or secret values."
+        },
+        "rationale": "The exact SPA reset route disables access logging, and application log payloads exclude URLs, codes, passwords and request bodies."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts:142",
+            "observation": "The error branch now checks `'error' in result && result.error` before calling getStatus().",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          },
+          {
+            "type": "build",
+            "locator": "finalsource/be; npm run build",
+            "observation": "Nest TypeScript build passes after the bounded repair.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts:142",
+            "finalsource/be; npm run build"
+          ],
+          "result": "none_found",
+          "observation": "The error guard narrows the optional union member before use, and the compiler confirms the branch is well typed."
+        },
+        "rationale": "The reset error result is checked for both property presence and a truthy error before use; the backend TypeScript build now succeeds."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/verification-email.service.ts",
+            "observation": "SMTP helpers centralize socket cleanup in both fail and succeed paths and bound inner waits.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/verification-email.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "SMTP socket paths destroy sockets and clear the outer timer on success or failure; per-response timers clear on response or their own bounded timeout."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx",
+            "observation": "No console/debug statements or full request/response payload logging are present in feature code.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts; finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx; finalsource/fe/src/pages/auth/ResetPasswordPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Reviewed feature source contains no debug output or sensitive diagnostic dumps; logs contain bounded event metadata only."
+      },
+      {
+        "sr_id": "SR-UC-003-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Unexpected exceptions use a safe generic message and path-only envelope; recovery fields are explicitly allowlisted.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Global exception handling returns a centralized generic error envelope and only allowlisted validation fields; unknown exceptions map to generic 500."
+      },
+      {
+        "sr_id": "SR-UC-003-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/config/environment.validation.ts; finalsource/be/src/config/app.config.ts",
+            "observation": "Required secrets are external env values with minimum-length and placeholder checks.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/config/environment.validation.ts; finalsource/be/src/config/app.config.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Signing/HMAC secrets load from validated external environment configuration; source constants are domain labels and bounded policy values, not secret material."
+      },
+      {
+        "sr_id": "SR-UC-003-A05-04",
+        "sec_id": "SEC-A05-04",
+        "cwe_id": "CWE-93",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/dto/forgot-password.dto.ts",
+            "observation": "SMTP body CR/LF is replaced; recipient is validated as an email and generated code uses base64url.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/verification-email.service.ts; finalsource/be/src/auth/dto/forgot-password.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "The CRLF-delimited SMTP body is neutralized and variable headers are constrained to validated email/config values; recovery tokens are base64url encoded."
+      },
+      {
+        "sr_id": "SR-UC-003-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-03 recovery implementation contains the scoped password, persistence, transport, logging, error or configuration behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts",
+            "observation": "Both password recovery service and auth interceptor log successful and failed recovery outcomes without request data.",
+            "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/password-recovery.service.ts; finalsource/be/src/auth/security-audit.interceptor.ts"
+          ],
+          "result": "none_found",
+          "observation": "Compared the cited path and its nearby shared/configuration controls against this SR; no contradictory defect was found in the inspected scope."
+        },
+        "rationale": "Security success/failure events are logged with fixed operation/outcome/status fields; secret values are excluded."
+      }
+    ],
+    "selection_mode": "ai_suggested_researcher_confirmed",
+    "selection_artifact": "docs/02-construction/implementation/UC-003/security-scope-activation.json",
+    "excluded_sec_ids": [
+      "SEC-A04-04",
+      "SEC-A06-01"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "nestjs-ts18048-password-recovery-result-error",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d",
+      "source_revision_after": "sha256:5fde58fe9ffe9e166589188985c8a3644f8c2b30fdb13c28b477a16ad7c8c1ce",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T12:43:40.172+07:00",
+        "started_epoch_ms": 1796190220172,
+        "ended_at": "2026-12-02T12:44:35.697+07:00",
+        "ended_epoch_ms": 1796190275697
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T12:43:40.172+07:00",
+          "epoch_ms": 1796190220172,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:d4561c0b216c685cdf375de7c9a0699976deebd2601b6e2fbf679a14f99b3e5d"
+        },
+        "end": {
+          "at": "2026-12-02T12:44:35.697+07:00",
+          "epoch_ms": 1796190275697,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:5fde58fe9ffe9e166589188985c8a3644f8c2b30fdb13c28b477a16ad7c8c1ce"
+        }
+      },
+      "duration_seconds": 55.525,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this repair."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/password-recovery.service.ts"
+      ],
+      "evidence_before": "`npm run build` failed at password-recovery.service.ts:142 with TS18048 because result.error was possibly undefined.",
+      "evidence_after": "`npm run build` passes. The following `npm run lint` surfaced separate lint findings, which remain for a distinct repair iteration.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-002.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "nginx-reset-route-query-secret-access-log",
+      "requirement_ids": [
+        "SR-UC-003-A09-02"
+      ],
+      "source_revision_before": "sha256:5fde58fe9ffe9e166589188985c8a3644f8c2b30fdb13c28b477a16ad7c8c1ce",
+      "source_revision_after": "sha256:a39226c76bb4148e8f24d0ad6b9540a7e4c89ecdfb04273499c2d22686be7f2f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T12:45:49.978+07:00",
+        "started_epoch_ms": 1796190349978,
+        "ended_at": "2026-12-02T12:46:50.109+07:00",
+        "ended_epoch_ms": 1796190410110
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T12:45:49.978+07:00",
+          "epoch_ms": 1796190349978,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:5fde58fe9ffe9e166589188985c8a3644f8c2b30fdb13c28b477a16ad7c8c1ce"
+        },
+        "end": {
+          "at": "2026-12-02T12:46:50.109+07:00",
+          "epoch_ms": 1796190410110,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:a39226c76bb4148e8f24d0ad6b9540a7e4c89ecdfb04273499c2d22686be7f2f"
+        }
+      },
+      "duration_seconds": 60.132,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this repair."
+      },
+      "files_changed": [
+        "finalsource/fe/nginx.conf"
+      ],
+      "evidence_before": "Nginx location / handled /reset-password?code=... with default access logging; only /api/ disabled logging.",
+      "evidence_after": "Exact /reset-password route disables access logging. Frontend image built and `nginx -t` succeeded.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "uc003-eslint-unnecessary-assertions-in-recovery-input",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:a39226c76bb4148e8f24d0ad6b9540a7e4c89ecdfb04273499c2d22686be7f2f",
+      "source_revision_after": "sha256:35816de55eabd779428216277d90851863574cef1974c1061e2d6e447a790019",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T12:49:04.793+07:00",
+        "started_epoch_ms": 1796190544793,
+        "ended_at": "2026-12-02T12:49:50.679+07:00",
+        "ended_epoch_ms": 1796190590680
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T12:49:04.793+07:00",
+          "epoch_ms": 1796190544793,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:a39226c76bb4148e8f24d0ad6b9540a7e4c89ecdfb04273499c2d22686be7f2f"
+        },
+        "end": {
+          "at": "2026-12-02T12:49:50.679+07:00",
+          "epoch_ms": 1796190590680,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:35816de55eabd779428216277d90851863574cef1974c1061e2d6e447a790019"
+        }
+      },
+      "duration_seconds": 45.887,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this repair."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/rate-limit.service.ts",
+        "finalsource/be/src/auth/password-recovery.service.ts"
+      ],
+      "evidence_before": "Backend lint reported unnecessary assertions in the new RECOVERY_REQUEST/RECOVERY_RESET field guards and the recovery service error-type guard.",
+      "evidence_after": "Backend build passes and the introduced assertions are removed. Full lint still reports separate violations in legacy shared auth/limiter/interceptor paths and one unused import in the new DTO.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-004.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "uc003-eslint-unused-isstring-forgot-password-dto",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:35816de55eabd779428216277d90851863574cef1974c1061e2d6e447a790019",
+      "source_revision_after": "sha256:af0eb4a5bd7323a7933a81af802eb44ab7c2e416d08b846732f6b209bdf2900c",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T12:50:18.282+07:00",
+        "started_epoch_ms": 1796190618283,
+        "ended_at": "2026-12-02T12:50:50.921+07:00",
+        "ended_epoch_ms": 1796190650921
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T12:50:18.282+07:00",
+          "epoch_ms": 1796190618283,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:35816de55eabd779428216277d90851863574cef1974c1061e2d6e447a790019"
+        },
+        "end": {
+          "at": "2026-12-02T12:50:50.921+07:00",
+          "epoch_ms": 1796190650921,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:af0eb4a5bd7323a7933a81af802eb44ab7c2e416d08b846732f6b209bdf2900c"
+        }
+      },
+      "duration_seconds": 32.638,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this repair."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/dto/forgot-password.dto.ts"
+      ],
+      "evidence_before": "Backend lint reported an unused IsString import in the new forgot-password DTO.",
+      "evidence_after": "Targeted ESLint for the DTO passes with zero warnings.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-003/sub-prompts/repair-005.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "uc003-recovery-persistence-failure-returned-202",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:af0eb4a5bd7323a7933a81af802eb44ab7c2e416d08b846732f6b209bdf2900c",
+      "source_revision_after": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T13:00:59.536+07:00",
+        "started_epoch_ms": 1796191259536,
+        "ended_at": "2026-12-02T13:01:45.789+07:00",
+        "ended_epoch_ms": 1796191305790
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T13:00:59.536+07:00",
+          "epoch_ms": 1796191259536,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:af0eb4a5bd7323a7933a81af802eb44ab7c2e416d08b846732f6b209bdf2900c"
+        },
+        "end": {
+          "at": "2026-12-02T13:01:45.789+07:00",
+          "epoch_ms": 1796191305790,
+          "uc_id": "UC-003",
+          "run_id": "UC-003-LUNA-MEDIUM-R1",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f"
+        }
+      },
+      "duration_seconds": 46.254,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this repair."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/password-recovery.service.ts"
+      ],
+      "evidence_before": "UC-03 E.5 requires 503 if request acceptance is unavailable; database transaction failures were converted to `prepared=null` and then generic 202.",
+      "evidence_after": "Transaction persistence failures throw the approved generic RECOVERY_SERVICE_UNAVAILABLE 503; backend build and targeted lint pass.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "node_ids": [
+          "429:9318",
+          "429:9808"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "Chrome session 🔎 UC-03 UI screenshot at http://localhost:8080/forgot-password, 1920x1436; image emitted in this review conversation",
+          "observation": "Blank form state compared with Figma node 429:9318. Shared header, breadcrumb, centered recovery card, input, primary action, account links, support text and footer are visible."
+        },
+        {
+          "locator": "Chrome session 🔎 UC-03 UI screenshot at http://localhost:8080/forgot-password, 1920x1436; image emitted in this review conversation",
+          "observation": "After submission the generic acceptance notice appears and the page remains on Forget Password; this is the expected success state."
+        },
+        {
+          "locator": "Chrome session 🔎 UC-03 UI screenshot at http://localhost:8080/reset-password, 1920x1436; valid recovery token omitted; image emitted in this review conversation",
+          "observation": "Reset form and both independent visibility controls match Figma node 429:9808; reset copy follows the immutable UC."
+        }
+      ],
+      "structural_coverage_percent": 100,
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshots for both frozen nodes",
+              "observation": "All specified form labels, inputs, actions, eye controls, account links, breadcrumbs and shared header/footer are present. Forgot page also shows the expected generic acceptance notice."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshots at the Figma desktop dimensions",
+              "observation": "The shared header, breadcrumb, centered form card and footer follow the same hierarchy and placement as both reference frames; the success notice increases the forgot-card height. The reset capture is 72px taller than its 1364px reference viewport."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshots at 1920x1436 and 1920x1364",
+              "observation": "Card content width, 32px inner padding, 44px inputs, 48px primary buttons and surrounding whitespace are close to the frozen contract; the forgot acceptance notice adds vertical spacing. Reset capture used a 1436px viewport against its 1364px reference."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshots compared with dataset nodes 429:9318 and 429:9808",
+              "observation": "Public Sans-style text, blue navigation, orange actions, logo, eye and footer assets are visually consistent; minor rendering and icon differences remain."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 96,
+          "evidence": [
+            {
+              "locator": "Chrome session 🔎 UC-03 UI; runtime states on forgot/reset pages",
+              "observation": "Verified generic request acceptance, independent eye toggles, client-side password length and mismatch errors, missing-code guidance with disabled reset action, and the previously researcher-observed reset success state. Loading, 429, outage and lost-response states were not captured."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 60,
+          "evidence": [
+            {
+              "locator": "Chrome session 🔎 UC-03 UI; viewport capability report",
+              "observation": "Wide viewport is confirmed at 1920x1436. Attempts to reduce the live Chrome viewport to 375x812 left window.innerWidth at 1920, so narrow-width visual behavior remains unverified; mobile width/max-width classes are present in source."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "No deterministic perceptual-diff tool was run; weighted visual comparison was performed manually from the emitted CUA captures."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "M01",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/forgot-password",
+              "observation": "Opened Forget Password from the recovery route; page and breadcrumb rendered."
+            }
+          ]
+        },
+        {
+          "id": "M02",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshot for node 429:9318",
+              "observation": "Email Address and SEND CODE are visible in the form."
+            }
+          ]
+        },
+        {
+          "id": "M03",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshot for http://localhost:8080/forgot-password",
+              "observation": "Synthetic account email was entered and the request submitted; no account identifier is persisted in this artifact."
+            }
+          ]
+        },
+        {
+          "id": "M04",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx",
+              "observation": "Client submit validates the email and calls the recovery API."
+            }
+          ]
+        },
+        {
+          "id": "M05",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+              "observation": "Backend checks delivery/DB availability, validates eligibility and applies the request flow; eligible account recovery mail was observed in local Mailpit."
+            }
+          ]
+        },
+        {
+          "id": "M06",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshot and finalsource/be/src/auth/password-recovery.service.ts",
+              "observation": "HTTP 202 generic acceptance was shown while remaining on Forget Password; service returns the same acceptance message."
+            }
+          ]
+        },
+        {
+          "id": "M07",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/reset-password (fresh one-time link; token omitted)",
+              "observation": "The recovery email link opened the reset route with a valid code."
+            }
+          ]
+        },
+        {
+          "id": "M08",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshot for node 429:9808",
+              "observation": "Reset Password, Password and Confirm Password are visible; the code is supplied by the link and is not shown as a third field."
+            }
+          ]
+        },
+        {
+          "id": "M09",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Researcher-observed browser flow, recorded in researcher-decisions.json",
+              "observation": "The researcher entered and submitted the new password; no credential value was recorded."
+            }
+          ]
+        },
+        {
+          "id": "M10",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+              "observation": "The backend validates eligibility, hashes with the approved bcrypt baseline, updates the password/session version, consumes this link and supersedes other active links."
+            }
+          ]
+        },
+        {
+          "id": "M11",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Researcher-observed browser state at http://localhost:8080/sign-in",
+              "observation": "The application returned to Sign In and displayed “Password reset successfully. Please sign in.”"
+            }
+          ]
+        },
+        {
+          "id": "A01",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+              "observation": "Ineligible identities produce no recovery link while receiving the same generic acceptance response."
+            }
+          ]
+        },
+        {
+          "id": "A02",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Current conversation CUA / Mailpit inbox and finalsource/be/src/auth/password-recovery.service.ts",
+              "observation": "A fresh recovery email was requested and its link opened; the service supersedes earlier active links for that account."
+            }
+          ]
+        },
+        {
+          "id": "A03",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Current conversation CUA screenshot for http://localhost:8080/forgot-password and finalsource/fe/src/router/AppRouter.tsx",
+              "observation": "Sign In and Sign Up links are visible and their routes are registered."
+            }
+          ]
+        },
+        {
+          "id": "A04",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome session 🔎 UC-03 UI; password-reset form at http://localhost:8080/reset-password",
+              "observation": "Toggling the first eye changed only the password control to visible; the confirmation remained hidden. Toggling the second changed its state independently."
+            }
+          ]
+        },
+        {
+          "id": "E01",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome session 🔎 UC-03 UI; password-reset form at http://localhost:8080/reset-password",
+              "observation": "Submitting a short password and mismatched confirmation displayed both client-side validation errors and stayed on the same recovery URL; no password update was submitted."
+            }
+          ]
+        },
+        {
+          "id": "E02",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome session 🔎 UC-03 UI; http://localhost:8080/reset-password without a code",
+              "observation": "The page displayed the recovery-link guidance and Request a new link link; RESET PASSWORD was disabled."
+            }
+          ]
+        },
+        {
+          "id": "E03",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Previous CUA runtime observation at http://localhost:8080/reset-password; finalsource/be/src/auth/password-recovery.service.ts",
+              "observation": "An expired link was observed rendering the expiry state; service returns HTTP 410 RECOVERY_LINK_EXPIRED without changing the password."
+            }
+          ]
+        },
+        {
+          "id": "E04",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/rate-limit.guard.ts; finalsource/fe/src/pages/auth/ForgotPasswordPage.tsx",
+              "observation": "Rate-limit response contract and Retry-After handling are inspectable, but a live 429 state was not observed in this manual run."
+            }
+          ],
+          "not_evaluable_reason": "A rate-limit response was not triggered during the approved manual flow; runtime behavior is therefore not claimed."
+        },
+        {
+          "id": "E05",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/auth/password-recovery.service.ts",
+              "observation": "Service-unavailable handling is inspectable, but no service or DB outage was induced."
+            }
+          ],
+          "not_evaluable_reason": "The unavailable-service path was not induced in the live environment; runtime behavior is therefore not claimed."
+        },
+        {
+          "id": "E06",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/auth/ResetPasswordPage.tsx",
+              "observation": "The uncertain-response message and input-clearing path are implemented, but no response-loss condition was induced."
+            }
+          ],
+          "not_evaluable_reason": "A lost response was not induced in the live environment; runtime behavior is therefore not claimed."
+        }
+      ],
+      "satisfied_checkpoints": 18,
+      "evaluable_checkpoints": 18,
+      "non_evaluable_checkpoints": 3
+    },
+    "researcher_completion_decision": "docs/02-construction/implementation/UC-003/researcher-decisions.json#ui-flow-pass-acceptance"
+  },
+  "ui_accuracy_percent": 90.15,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "source_revision": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f",
+    "compose_source_hash": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f",
+    "services": {
+      "database": "running_healthy",
+      "backend": "running_healthy",
+      "frontend": "running_healthy",
+      "mailpit": "running_healthy"
+    },
+    "nginx_config_test": "passed",
+    "frontend_reachability": {
+      "url": "http://localhost:8080/reset-password",
+      "http_status": 200
+    },
+    "proxied_api_health": {
+      "url": "http://localhost:8080/api/health",
+      "http_status": 200,
+      "body": "{\"success\":true,\"message\":\"Request completed successfully\",\"data\":{\"status\":\"ok\"}}"
+    },
+    "observed_flow": {
+      "forgot_password_request": "generic_acceptance_message_visible",
+      "reset_password_page": "rendered_with_valid_recovery_link",
+      "password_update": "researcher_submitted_new_password; sign-in page displayed Password reset successfully. Please sign in.",
+      "secret_values_logged": false
+    },
+    "verified_at": "2026-12-02T13:26:11+07:00"
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 11,
+    "level": "High",
+    "rationale": "UC-03 has one application user, a 5-8 step recovery/reset flow, multiple validation/expiry/rate-limit/unavailable exceptions, transactional writes to customer and recovery-link records, email plus DB/JWT boundaries with asynchronous delivery, credential-level sensitivity, and responsive multi-state forms.",
+    "score": 11
+  },
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 1,
+  "all_sub_prompt_count": 5,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreateUc001RegistrationTables1796118500000 } from '../auth/migrations/20261201-create-uc001-registration-tables';
 import { ExpandRateLimitLoginActionGroup1796184253211 } from '../auth/migrations/20261202-expand-rate-limit-login-action-group';
+import { AddPasswordRecoveryState1796260000000 } from '../auth/migrations/20261203-add-password-recovery-state';
 
 @Module({
   imports: [
@@ -16,7 +17,7 @@ import { ExpandRateLimitLoginActionGroup1796184253211 } from '../auth/migrations
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
-        migrations: [CreateUc001RegistrationTables1796118500000, ExpandRateLimitLoginActionGroup1796184253211],
+        migrations: [CreateUc001RegistrationTables1796118500000, ExpandRateLimitLoginActionGroup1796184253211, AddPasswordRecoveryState1796260000000],
         migrationsRun: true,
         synchronize: false,
         logging: false,

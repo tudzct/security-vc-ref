@@ -38,7 +38,7 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       if(!eligible||!passwordMatches)throw authError(401,'INVALID_CREDENTIALS','Email or password is incorrect.');
       await this.rateLimit.releaseLoginReservations(reservations);
       const issuedAt=Math.floor(Date.now()/1000),expiresAt=issuedAt+8*60*60;
-      const token=await this.jwt.signAsync({sub:customer.id,iat:issuedAt,exp:expiresAt},{secret:this.jwtSecret,algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'});
+      const token=await this.jwt.signAsync({sub:customer.id,sv:customer.sessionVersion,iat:issuedAt,exp:expiresAt},{secret:this.jwtSecret,algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'});
       response.cookie('clicon_session',token,{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1/auth',expires:new Date(expiresAt*1000)});
       return {message:'Signed in successfully.',data:{user:{id:customer.id,fullName:customer.fullName,email:customer.email,status:'ACTIVE',emailVerified:true},session:{expiresAt:new Date(expiresAt*1000).toISOString()}}};
     } catch(error) {
@@ -53,10 +53,11 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
   async readSession(token:string|null):Promise<{message:string;data:Record<string,unknown>}> {
     if(!token)throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
     try {
-      const claims=await this.jwt.verifyAsync<{sub?:string;exp?:number}>(token,{secret:this.jwtSecret,algorithms:['HS256'],issuer:'clicon-research',audience:'clicon-browser'});
+      const claims=await this.jwt.verifyAsync<{sub?:string;exp?:number;sv?:number}>(token,{secret:this.jwtSecret,algorithms:['HS256'],issuer:'clicon-research',audience:'clicon-browser'});
       if(typeof claims.sub!=='string'||!claims.sub||typeof claims.exp!=='number')throw new Error('invalid session claims');
       const customer=await this.dataSource.getRepository(Customer).findOne({where:{id:claims.sub}});
-      if(!customer||customer.status!=='ACTIVE'||!(customer.emailVerifiedAt instanceof Date))throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
+      const tokenVersion=claims.sv??0;
+      if(!customer||customer.status!=='ACTIVE'||!(customer.emailVerifiedAt instanceof Date)||!Number.isInteger(tokenVersion)||tokenVersion!==customer.sessionVersion)throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
       return {message:'Current session retrieved.',data:{user:{id:customer.id,fullName:customer.fullName,email:customer.email,status:'ACTIVE',emailVerified:true},session:{expiresAt:new Date(claims.exp*1000).toISOString()}}};
     } catch(error) {
       if(typeof error==='object'&&error!==null&&'getStatus'in error&&typeof (error as {getStatus:unknown}).getStatus==='function')throw error;

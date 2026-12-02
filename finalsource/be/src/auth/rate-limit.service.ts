@@ -6,6 +6,7 @@ import { authError } from './auth-error';
 import { RateLimitEvent } from './entities/rate-limit-event.entity';
 
 type Scope = { type: 'IP' | 'EMAIL' | 'REGISTRATION'; value: string; maximum: number; windowSeconds: number };
+type ActionGroup = 'REGISTER_OR_RESEND' | 'VERIFY' | 'RECOVERY_REQUEST' | 'RECOVERY_RESET';
 @Injectable()
 export class RateLimitService {
   private readonly key: string;
@@ -53,7 +54,7 @@ export class RateLimitService {
     try{await this.dataSource.getRepository(RateLimitEvent).delete(ids);}
     catch{this.logger.error(JSON.stringify({event:'auth.rate_limit',action:'LOGIN',outcome:'reservation_release_failed'}));throw authError(503,'AUTH_SERVICE_UNAVAILABLE','Sign-in is temporarily unavailable. Please try again later.');}
   }
-  async admit(action: 'REGISTER_OR_RESEND' | 'VERIFY', scopes: Scope[]): Promise<void> {
+  async admit(action: ActionGroup, scopes: Scope[]): Promise<void> {
     if (!scopes.length) return;
     const now = new Date();
     try {
@@ -72,7 +73,10 @@ export class RateLimitService {
           const events: Array<{ amount: string; oldest: Date }> = await manager.query('SELECT COUNT(*) AS amount, MIN(occurred_at) AS oldest FROM rate_limit_events WHERE rate_limit_scope_id=? AND action_group=? AND occurred_at>?', [row.id,action,since]);
           if (Number(events[0]?.amount ?? 0)>=item.maximum) exceeded.push(Math.max(1, Math.ceil((new Date(events[0].oldest).getTime()+item.windowSeconds*1000-now.getTime())/1000)));
         }
-        if (exceeded.length) throw authError(429,'RATE_LIMIT_EXCEEDED','Too many requests. Please try again later.',{retryAfterSeconds:Math.max(...exceeded)});
+        if (exceeded.length) {
+          const message = action.startsWith('RECOVERY_') ? 'Too many recovery attempts. Please try again later.' : 'Too many requests. Please try again later.';
+          throw authError(429,'RATE_LIMIT_EXCEEDED',message,{retryAfterSeconds:Math.max(...exceeded)});
+        }
         for (let i=0;i<hashes.length;i++) {
           const item=hashes[i],row=rows[i];
           await manager.query('INSERT INTO rate_limit_events (rate_limit_scope_id,action_group,occurred_at,expires_at) VALUES (?,?,?,?)',[row.id,action,now,new Date(now.getTime()+item.windowSeconds*1000)]);
@@ -86,12 +90,22 @@ export class RateLimitService {
         throw error;
       }
       this.logger.error(JSON.stringify({event:'auth.rate_limit',action,outcome:'unavailable'}));
+      if(action.startsWith('RECOVERY_'))throw authError(503,'RECOVERY_SERVICE_UNAVAILABLE','Password recovery is temporarily unavailable. Please try again later.');
       throw authError(500,'INTERNAL_ERROR','Unable to complete your request. Please try again later.');
     }
   }
-  async makeScopes(action: 'REGISTER_OR_RESEND' | 'VERIFY', ip: string, body: unknown, emailForResend?: string | null): Promise<Scope[]> {
+  async makeScopes(action: ActionGroup, ip: string, body: unknown, emailForResend?: string | null): Promise<Scope[]> {
     const items: Scope[]=[];
-    if (action==='REGISTER_OR_RESEND') {
+    if (action==='RECOVERY_REQUEST') {
+      items.push({type:'IP',value:`RECOVERY_REQUEST|${ip}`,maximum:30,windowSeconds:900});
+      const email = typeof body==='object' && body!==null && 'email' in body && typeof body.email==='string' ? body.email.trim().toLowerCase() : null;
+      if (email && email.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) items.push({type:'EMAIL',value:`RECOVERY_REQUEST|${email}|${ip}`,maximum:5,windowSeconds:900});
+    } else if (action==='RECOVERY_RESET') {
+      items.push({type:'IP',value:`RECOVERY_RESET|${ip}`,maximum:30,windowSeconds:900});
+      const code = typeof body==='object' && body!==null && 'recoveryCode' in body && typeof body.recoveryCode==='string' ? body.recoveryCode : null;
+      // The approved schema's REGISTRATION scope is the existing opaque identifier namespace; the prefix separates recovery-code keys.
+      if (code && code.length<=256) items.push({type:'REGISTRATION',value:`RECOVERY_RESET|${code}`,maximum:10,windowSeconds:900});
+    } else if (action==='REGISTER_OR_RESEND') {
       items.push({type:'IP',value:ip,maximum:10,windowSeconds:900});
       const email = typeof body==='object' && body!==null && 'email' in body && typeof (body as {email:unknown}).email==='string' ? (body as {email:string}).email.trim().toLowerCase() : emailForResend;
       if (email && email.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) items.push({type:'EMAIL',value:email,maximum:3,windowSeconds:900});

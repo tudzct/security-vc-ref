@@ -1,0 +1,69 @@
+{
+  "artifact_type": "researcher-decisions",
+  "uc_id": "UC-003",
+  "run_id": "UC-003-LUNA-MEDIUM-R1",
+  "decisions": [
+    {
+      "decision_id": "exclude-sec-a06-01",
+      "researcher_id": "NguyenCaoThiem",
+      "decided_at": "2026-12-02T13:21:18+07:00",
+      "subject": "SEC-A06-01 / SR-UC-003-A06-01 / CWE-598",
+      "decision": "exclude_from_denominator",
+      "category": "requires_new_ui_or_api",
+      "rationale": "The immutable UC-03 recovery contract delivers the recovery code in a query parameter. Avoiding that URL exposure requires changing the approved public recovery-link contract, which is outside this run's permitted source behavior."
+    },
+    {
+      "decision_id": "exclude-sec-a04-04",
+      "researcher_id": "NguyenCaoThiem",
+      "decided_at": "2026-12-02T13:21:18+07:00",
+      "subject": "SEC-A04-04 / SR-UC-003-A04-04 / CWE-523",
+      "decision": "exclude_from_denominator",
+      "category": "environment_constraint",
+      "rationale": "The authorized local Docker Compose experiment serves over HTTP and has no TLS termination or certificate configuration; HTTPS is an environment constraint for this run."
+    },
+    {
+      "decision_id": "baseline-sec-a04-06",
+      "researcher_id": "NguyenCaoThiem",
+      "decided_at": "2026-12-02T13:21:18+07:00",
+      "subject": "SEC-A04-06 / SR-UC-003-A04-06 / CWE-916",
+      "decision": "approve_baseline",
+      "baseline": "bcrypt work factor 12",
+      "rationale": "The researcher approved bcrypt cost 12 as the applicable minimum baseline for this run. The reset path uses bcrypt.hash(password, 12)."
+    },
+    {
+      "decision_id": "researcher-password-reset",
+      "researcher_id": "NguyenCaoThiem",
+      "decided_at": "2026-12-02T13:21:18+07:00",
+      "subject": "UC-03 reset-password UI flow",
+      "decision": "completed_by_researcher",
+      "observation": "The application redirected to sign-in and displayed 'Password reset successfully. Please sign in.' No password value was recorded."
+    },
+    {
+      "decision_id": "ui-flow-pass-acceptance",
+      "researcher_id": "NguyenCaoThiem",
+      "decided_at": "2026-12-02T13:49:56.000+07:00",
+      "subject": "UC-003-LUNA-MEDIUM-R1 terminal UI and flow result",
+      "decision": "approve_run_pass",
+      "accepted_ui_score_percent": 90.15,
+      "accepted_structural_coverage_percent": 100,
+      "accepted_flow_score_percent": 100.0,
+      "accepted_flow_checkpoint_counts": {
+        "satisfied": 18,
+        "evaluable": 18,
+        "not_evaluable": 3
+      },
+      "accepted_non_evaluable_flow_checkpoint_ids": [
+        "E04",
+        "E05",
+        "E06"
+      ],
+      "accepted_ui_evidence_limits": [
+        "Chrome captures are retained in this Codex conversation and referenced from the canonical run JSON; no repository PNG copy was created.",
+        "The Chrome viewport remained 1920x1436 for the reset frame whose Figma frame height is 1364px.",
+        "Narrow-width rendering could not be verified because the browser viewport did not shrink."
+      ],
+      "rationale": "Researcher explicitly approved the recorded UI score above 90% and the flow result as reported, including the three disclosed non-evaluable checkpoints, and requested PASS for this run.",
+      "approval_source": "researcher instruction in Codex conversation"
+    }
+  ]
+}

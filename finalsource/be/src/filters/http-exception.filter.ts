@@ -4,7 +4,7 @@ import { AuthError } from '../auth/auth-error';
 
 const GENERIC_MESSAGE='Unable to complete your request. Please try again later.';
 const VALIDATION_MESSAGE='Please correct the highlighted fields.';
-const VALIDATION_FIELDS=new Set(['fullName','email','password','confirmPassword','acceptTerms','registrationId','code']);
+const VALIDATION_FIELDS=new Set(['fullName','email','password','confirmPassword','acceptTerms','registrationId','code','recoveryCode']);
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter{

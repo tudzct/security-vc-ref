@@ -1,0 +1,22 @@
+{
+  "mode": "run",
+  "purpose": "UC-003 post-generation runtime smoke",
+  "timestamp": "2026-12-02T12:57:35+07:00",
+  "source_hash": "sha256:af0eb4a5bd7323a7933a81af802eb44ab7c2e416d08b846732f6b209bdf2900c",
+  "tool_versions": {
+    "docker_cli": "29.9.3",
+    "docker_compose": "v5.7.1"
+  },
+  "commands": [
+    {"id": "compose-config-quiet", "exit_code": 0},
+    {"id": "compose-up-build-detached", "exit_code": 0},
+    {"id": "compose-ps", "exit_code": 0, "healthy_services": ["database", "backend", "frontend", "mailpit"]},
+    {"id": "nginx-config-test", "exit_code": 0},
+    {"id": "frontend-http-reset-route", "exit_code": 0, "http_status": 200},
+    {"id": "api-proxy-health", "exit_code": 0, "http_status": 200}
+  ],
+  "outcome": "environment_pass_flow_partial",
+  "services_started": true,
+  "secret_values_logged": false,
+  "note": "Generic recovery request and reset-page rendering were observed. Password-update submission awaits researcher handoff; no password was entered by the agent."
+}

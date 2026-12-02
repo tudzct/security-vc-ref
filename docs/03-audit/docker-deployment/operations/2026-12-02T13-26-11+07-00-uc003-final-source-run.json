@@ -1,0 +1,44 @@
+{
+  "mode": "run",
+  "purpose": "UC-003 final-source Docker runtime verification",
+  "timestamp": "2026-12-02T13:26:11+07:00",
+  "source_hash": "sha256:c9947d6489be68d04c284c2ebe0d51a4cc02fbb73d2441f28ba88fa7eaedab7f",
+  "tool_versions": {
+    "docker_cli": "29.9.3",
+    "docker_compose": "v5.7.1"
+  },
+  "commands": [
+    {
+      "id": "compose-config-quiet",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-up-build-force-recreate-detached",
+      "exit_code": 0,
+      "healthy_services": [
+        "database",
+        "backend",
+        "frontend",
+        "mailpit"
+      ]
+    },
+    {
+      "id": "nginx-config-test",
+      "exit_code": 0
+    },
+    {
+      "id": "frontend-http-reset-route",
+      "exit_code": 0,
+      "http_status": 200
+    },
+    {
+      "id": "api-proxy-health",
+      "exit_code": 0,
+      "http_status": 200
+    }
+  ],
+  "outcome": "environment_pass_flow_completed_ui_assessment_pending",
+  "services_started": true,
+  "secret_values_logged": false,
+  "note": "All Compose services are healthy from the final UC-003 source. Researcher-completed password reset showed the approved success message and returned to sign-in. UI score remains pending because no screenshot artifact is retained."
+}

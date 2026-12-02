@@ -5,7 +5,10 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { VerifyDto } from './dto/verify.dto';
 import { ResendDto } from './dto/resend.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { AuthService } from './auth.service';
+import { PasswordRecoveryService } from './password-recovery.service';
 import { UseGuards, UseInterceptors } from '@nestjs/common';
 import { authError } from './auth-error';
 import { SecurityAuditInterceptor } from './security-audit.interceptor';
@@ -26,7 +29,7 @@ class JsonContentTypeGuard implements CanActivate {
 @UseGuards(RateLimitGuard)
 @UseInterceptors(SecurityAuditInterceptor)
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private readonly auth: AuthService,private readonly recovery:PasswordRecoveryService) {}
   @Post('login') @HttpCode(HttpStatus.OK) @UseGuards(JsonContentTypeGuard) @ApiOperation({summary:'Sign in an active verified customer'})
   login(@Body() body:LoginDto,@Req() request:Request,@Res({passthrough:true}) response:Response) {
     return this.auth.login(body,request.ip||request.socket.remoteAddress||'unknown',response);
@@ -43,4 +46,8 @@ export class AuthController {
   verify(@Body() body:VerifyDto) { return this.auth.verify(body); }
   @Post('resend-verification') @HttpCode(HttpStatus.OK) @ApiOperation({summary:'Resend email verification code'})
   resend(@Body() body:ResendDto) { return this.auth.resend(body); }
+  @Post('forgot-password') @HttpCode(HttpStatus.ACCEPTED) @UseGuards(JsonContentTypeGuard) @ApiOperation({summary:'Request a password recovery email'})
+  forgotPassword(@Body() body:ForgotPasswordDto) { return this.recovery.requestRecovery(body); }
+  @Post('reset-password') @HttpCode(HttpStatus.OK) @UseGuards(JsonContentTypeGuard) @ApiOperation({summary:'Set a new password from a recovery link'})
+  resetPassword(@Body() body:ResetPasswordDto) { return this.recovery.resetPassword(body); }
 }

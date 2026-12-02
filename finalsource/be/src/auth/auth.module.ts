@@ -12,10 +12,12 @@ import { Customer } from './entities/customer.entity';
 import { PendingRegistration } from './entities/pending-registration.entity';
 import { RateLimitScope } from './entities/rate-limit-scope.entity';
 import { RateLimitEvent } from './entities/rate-limit-event.entity';
+import { PasswordRecoveryLink } from './entities/password-recovery-link.entity';
+import { PasswordRecoveryService } from './password-recovery.service';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([Customer,PendingRegistration,RateLimitScope,RateLimitEvent]),JwtModule.registerAsync({inject:[ConfigService],useFactory:(config:ConfigService)=>({secret:config.getOrThrow<string>('app.jwtSecret'),signOptions:{algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'}})})],
+  imports:[TypeOrmModule.forFeature([Customer,PendingRegistration,RateLimitScope,RateLimitEvent,PasswordRecoveryLink]),JwtModule.registerAsync({inject:[ConfigService],useFactory:(config:ConfigService)=>({secret:config.getOrThrow<string>('app.jwtSecret'),signOptions:{algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'}})})],
   controllers:[AuthController],
-  providers:[AuthService,RateLimitService,RateLimitGuard,SecurityAuditInterceptor,{provide:VerificationEmailService,useClass:MailpitVerificationEmailService}],
+  providers:[AuthService,PasswordRecoveryService,RateLimitService,RateLimitGuard,SecurityAuditInterceptor,{provide:VerificationEmailService,useClass:MailpitVerificationEmailService}],
 })
 export class AuthModule{}

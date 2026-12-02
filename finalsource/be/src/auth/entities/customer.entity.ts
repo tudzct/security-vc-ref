@@ -10,6 +10,7 @@ export class Customer {
   @Column({ type: 'varchar', length: 24 }) status!: 'ACTIVE';
   @Column({ name: 'email_verified_at', type: 'datetime', precision: 3 }) emailVerifiedAt!: Date;
   @Column({ name: 'terms_accepted_at', type: 'datetime', precision: 3 }) termsAcceptedAt!: Date;
+  @Column({ name: 'session_version', type: 'int', unsigned: true, default: 0 }) sessionVersion!: number;
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 }) createdAt!: Date;
   @UpdateDateColumn({ name: 'updated_at', type: 'datetime', precision: 3 }) updatedAt!: Date;
 }

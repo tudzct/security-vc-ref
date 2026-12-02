@@ -9,7 +9,7 @@ export class RateLimitGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request=context.switchToHttp().getRequest<Request>();
     const path=request.path;
-    const action=path.endsWith('/verify-email')?'VERIFY':path.endsWith('/register')||path.endsWith('/resend-verification')?'REGISTER_OR_RESEND':null;
+    const action=path.endsWith('/verify-email')?'VERIFY':path.endsWith('/register')||path.endsWith('/resend-verification')?'REGISTER_OR_RESEND':path.endsWith('/forgot-password')?'RECOVERY_REQUEST':path.endsWith('/reset-password')?'RECOVERY_RESET':null;
     if (!action) return true;
     let resendEmail: string | null=null;
     if (path.endsWith('/resend-verification') && typeof request.body?.registrationId==='string') {
