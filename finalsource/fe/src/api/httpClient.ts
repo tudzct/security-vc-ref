@@ -5,6 +5,7 @@ const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 export const httpClient = axios.create({
   baseURL: configuredBaseUrl || '/api',
   headers: { Accept: 'application/json' },
+  withCredentials: true,
   timeout: 15_000,
 });
 

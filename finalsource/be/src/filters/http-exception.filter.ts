@@ -26,7 +26,7 @@ export class HttpExceptionFilter implements ExceptionFilter{
         if(typeof errors==='object'&&errors!==null)extras.errors=this.safeErrors(errors as Record<string,unknown>);
       }
     }
-    response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.originalUrl,code,...extras});
+    response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.path,code,...extras});
   }
   private safeErrors(value:Record<string,unknown>):Record<string,string[]>{
     const errors:Record<string,string[]>={};

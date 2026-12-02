@@ -1,12 +1,154 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import appleStore from '../../assets/figma/f78a0.svg';
+import cartIcon from '../../assets/figma/a5f45.svg';
+import caretDown from '../../assets/figma/a45cd.svg';
+import caretSmall from '../../assets/figma/80581.svg';
+import caretRight from '../../assets/figma/85d37.svg';
+import compareIcon from '../../assets/figma/662fe.svg';
+import divider from '../../assets/figma/eb923.svg';
+import facebookIcon from '../../assets/figma/549c2.svg';
+import googlePlay from '../../assets/figma/8443f.svg';
+import heartIcon from '../../assets/figma/bbc7f.svg';
+import helpIcon from '../../assets/figma/cf7f0.svg';
+import headphonesIcon from '../../assets/figma/aacb6.svg';
+import homeIcon from '../../assets/figma/18a24.svg';
+import instagramIcon from '../../assets/figma/17bbd.svg';
+import logoDark from '../../assets/figma/0ebdb.svg';
+import logoWhite from '../../assets/figma/9a958.svg';
+import mapPinIcon from '../../assets/figma/7eb02.svg';
+import phoneIcon from '../../assets/figma/817a9.svg';
+import pinterestIcon from '../../assets/figma/6703a.svg';
+import searchIcon from '../../assets/figma/d10dc.svg';
+import userIcon from '../../assets/figma/a08bf.svg';
+import twitterIcon from '../../assets/figma/6e59f.svg';
+import youtubeIcon from '../../assets/figma/a156c.svg';
 
-const categories=['All Category','Computer & Laptop','Computer & Laptop','Computer & Laptop','Computer & Laptop'];
+const socialIcons=[twitterIcon,facebookIcon,pinterestIcon,youtubeIcon,instagramIcon];
+const topCategories=['Computer & Laptop','SmartPhone','Headphone','Accessories','Camera & Photo','TV & Homes'];
+const quickLinks=['Shop Product','Shoping Cart','Wishlist','Compare','Track Order','Customer Help','About Us'];
+const popularTags=['Game','iPhone','TV','Asus Laptops','Macbook','SSD','Graphics Card','Power Bank','Smart TV','Speaker','Tablet','Microwave','Samsung'];
+
+function StoreLogo({footer=false}:{footer?:boolean}){
+  return <Link to="/" className="inline-flex shrink-0 items-center gap-2" aria-label="Clicon home">
+    <img src={footer?logoDark:logoWhite} alt="" className="h-12 w-12"/>
+    <span className={'text-[32px] font-bold leading-10 tracking-[-0.64px] '+(footer?'text-white':'text-white')}>CLICON</span>
+  </Link>;
+}
+
+function TopBar(){
+  return <div className="h-[52px] border-b border-white/15 bg-[#1b6392] text-white" data-node-id="I429:7941;305:2007">
+    <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between px-5 xl:px-0">
+      <p className="text-sm leading-5">Welcome to Clicon online eCommerce store.</p>
+      <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3">
+          <span className="text-sm">Follow us:</span>
+          <div className="flex items-center gap-3" aria-hidden="true">{socialIcons.map((icon,index)=><img key={index} src={icon} alt="" className="h-4 w-4"/>)}</div>
+        </div>
+        <img src={divider} alt="" aria-hidden="true" className="h-7 w-px"/>
+        <span className="flex items-center gap-1 text-sm">Eng <img src={caretSmall} alt="" className="h-3 w-3"/></span>
+        <span className="flex items-center gap-1 text-sm">USD <img src={caretSmall} alt="" className="h-3 w-3"/></span>
+      </div>
+    </div>
+  </div>;
+}
+
+function MiddleBar(){
+  return <div className="bg-[#1b6392] text-white" data-node-id="I429:7941;305:2036">
+    <div className="mx-auto flex h-[88px] max-w-[1320px] items-center justify-between gap-6 px-5 xl:px-0">
+      <StoreLogo/>
+      <label className="flex h-12 min-w-0 max-w-[646px] flex-1 items-center gap-2 rounded-[2px] bg-white px-5 text-[#77878f] shadow-[0_8px_16px_rgba(0,0,0,0.08)]">
+        <span className="sr-only">Search for anything</span>
+        <input readOnly placeholder="Search for anything..." className="w-full bg-transparent text-sm leading-5 outline-none placeholder:text-[#77878f]"/>
+        <img src={searchIcon} alt="" className="h-5 w-5"/>
+      </label>
+      <div className="flex shrink-0 items-center gap-6" aria-label="Store tools">
+        <span className="relative"><img src={cartIcon} alt="Shopping cart" className="h-8 w-8"/><span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-xs font-semibold text-[#1b6392]">2</span></span>
+        <img src={heartIcon} alt="Wishlist" className="h-8 w-8"/>
+        <Link to="/sign-in" aria-label="Sign in"><img src={userIcon} alt="" className="h-8 w-8"/></Link>
+      </div>
+    </div>
+  </div>;
+}
+
+function BottomBar(){
+  const items=[
+    {label:'Track Order',icon:mapPinIcon},
+    {label:'Compare',icon:compareIcon},
+    {label:'Customer Support',icon:headphonesIcon},
+    {label:'Need Help',icon:helpIcon},
+  ];
+  return <nav className="border-b border-[#e4e7e9] bg-white" data-node-id="I429:7941;305:2045">
+    <div className="mx-auto flex min-h-[80px] max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-3 xl:px-0">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="button" className="flex h-12 items-center gap-2 rounded-[2px] bg-[#f2f4f5] px-6 text-sm text-[#191c1f]">All Category <img src={caretDown} alt="" className="h-4 w-4"/></button>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          {items.map(item=><div key={item.label} className="flex items-center gap-1.5 whitespace-nowrap text-sm text-[#5f6c72]"><img src={item.icon} alt="" className="h-6 w-6"/>{item.label}</div>)}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 whitespace-nowrap text-lg leading-6 text-[#191c1f]"><img src={phoneIcon} alt="" className="h-7 w-7"/>+1-202-555-0104</div>
+    </div>
+  </nav>;
+}
+
+function Breadcrumb(){
+  const {pathname}=useLocation();
+  const title=pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':'Sign In';
+  return <div className="h-[72px] bg-[#f2f4f5]" data-node-id="429:7942">
+    <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-5 text-sm leading-5 xl:px-0">
+      <img src={homeIcon} alt="" className="h-5 w-5"/>
+      <Link to="/" className="text-[#5f6c72]">Home</Link>
+      <img src={caretRight} alt="" className="h-3 w-3"/>
+      <span className="text-[#5f6c72]">User Account</span>
+      <img src={caretRight} alt="" className="h-3 w-3"/>
+      <span className="text-[#2da5f3]">{title}</span>
+    </div>
+  </div>;
+}
+
+function Footer(){
+  return <footer className="bg-[#191c1f] text-white" data-node-id="389:2613">
+    <div className="mx-auto grid min-h-[404px] max-w-[1320px] grid-cols-1 gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[312px_200px_200px_200px_1fr] lg:content-start lg:gap-6 lg:py-[72px] xl:px-0">
+      <section>
+        <StoreLogo footer/>
+        <div className="mt-6 space-y-2 text-sm leading-6 text-[#adb7bc]">
+          <p className="text-[#77878f]">Customer Supports:</p>
+          <p className="text-lg leading-6 text-white">(629) 555-0129</p>
+          <p>4517 Washington Ave.<br/>Manchester, Kentucky 39495</p>
+          <p className="text-white">info@kinbo.com</p>
+        </div>
+      </section>
+      <section>
+        <h2 className="mb-2 text-base font-medium uppercase leading-6">Top Category</h2>
+        <ul className="space-y-1 text-sm leading-6 text-[#929fa5]">{topCategories.map(item=><li key={item} className={item==='Accessories'?'text-white':'text-[#929fa5]'}>{item}</li>)}</ul>
+        <p className="mt-1 flex items-center gap-2 text-sm font-medium text-[#ebc80c]">Browse All Product <span aria-hidden="true">→</span></p>
+      </section>
+      <section>
+        <h2 className="mb-2 text-base font-medium uppercase leading-6">Quick Links</h2>
+        <ul className="space-y-1 text-sm leading-6 text-[#929fa5]">{quickLinks.map(item=><li key={item}>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h2 className="mb-4 text-base font-medium uppercase leading-6">Download App</h2>
+        <div className="space-y-3">
+          <div className="flex h-[69px] items-center gap-4 rounded-[3px] bg-[#303639] px-5"><img src={googlePlay} alt="" className="h-8 w-8"/><p className="text-[11px] leading-[13px]">Get it now<br/><strong className="text-sm leading-5">Google Play</strong></p></div>
+          <div className="flex h-[69px] items-center gap-4 rounded-[3px] bg-[#303639] px-5"><img src={appleStore} alt="" className="h-8 w-8"/><p className="text-[11px] leading-[13px]">Get it now<br/><strong className="text-sm leading-5">App Store</strong></p></div>
+        </div>
+      </section>
+      <section>
+        <h2 className="mb-4 text-base font-medium uppercase leading-6">Popular Tag</h2>
+        <div className="flex flex-wrap gap-2">{popularTags.map(tag=><span key={tag} className="rounded-[2px] border border-[#303639] px-3 py-1.5 text-sm leading-5 text-white">{tag}</span>)}</div>
+      </section>
+    </div>
+    <div className="border-t border-[#303639] px-5 py-6 text-center text-sm leading-5 text-[#adb7bc]">Kinbo - eCommerce Template © 2021. Design by Templatecookie</div>
+  </footer>;
+}
+
 export function AppShell(){
-  return <div className="min-h-screen bg-white text-[#191c1f]">
-    <div className="bg-[#1b6392] text-white"><div className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-2 text-xs"><span>Welcome to Clicon online eCommerce store.</span><span className="hidden sm:inline">Follow us&nbsp;&nbsp; 𝕏&nbsp; f&nbsp; ◎&nbsp; ♡&nbsp; | &nbsp;EN&nbsp;⌄</span></div></div>
-    <header className="bg-[#1b6392] text-white"><div className="mx-auto flex max-w-[1320px] items-center gap-5 px-5 py-5"><Link to="/sign-up" className="flex shrink-0 items-center gap-2 text-3xl font-bold tracking-tight" aria-label="Clicon home"><span className="grid h-9 w-9 place-items-center rounded-full bg-white text-[#1b6392]">◈</span>clicon</Link><label className="mx-auto hidden w-full max-w-[640px] items-center rounded-[3px] bg-white px-4 py-3 text-sm text-[#77808b] md:flex"><span className="sr-only">Search for anything</span><input className="w-full border-0 bg-transparent outline-none" placeholder="Search for anything..."/><span aria-hidden="true">⌕</span></label><div className="flex shrink-0 items-center gap-5 text-2xl" aria-label="Store tools"><span aria-hidden="true">♙</span><span aria-hidden="true">♡</span><span aria-hidden="true">🛒</span></div></div></header>
-    <nav className="border-b border-[#e4e7e9] bg-white"><div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm"><button type="button" className="rounded-sm bg-[#f2f4f5] px-4 py-3 font-medium">☰ &nbsp; All Category &nbsp;⌄</button><div className="hidden items-center gap-7 text-[#5f6c72] lg:flex">{categories.slice(1).map((item,index)=><span key={index}>{item} &nbsp;⌄</span>)}</div><span className="font-medium">☎ &nbsp;+1-202-555-0104</span></div></nav>
-    <main className="mx-auto min-h-[640px] max-w-[1320px] px-5 py-10 sm:py-14"><Outlet/></main>
-    <footer className="bg-[#191c1f] text-white"><div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-5 py-7 text-sm text-[#adb7bc] sm:flex-row sm:items-center sm:justify-between"><span>© Clicon eCommerce. All rights reserved</span><span>Follow us&nbsp;&nbsp; 𝕏&nbsp; f&nbsp; ◎&nbsp; ♡</span></div></footer>
+  return <div className="flex min-h-screen flex-col bg-white text-[#191c1f]">
+    <TopBar/>
+    <MiddleBar/>
+    <BottomBar/>
+    <Breadcrumb/>
+    <main className="flex-1"><Outlet/></main>
+    <Footer/>
   </div>;
 }

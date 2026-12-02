@@ -1,0 +1,35 @@
+{
+  "artifact_type": "run-scoped-researcher-decisions",
+  "uc_id": "UC-002",
+  "run_id": "UC-002-LUNA-MEDIUM-R1",
+  "researcher_id": "NguyenCaoThiem",
+  "decided_at": "2026-12-02T11:28:16+07:00",
+  "decision_authority": "Researcher explicitly delegated selection of the four pending UC-02 decisions to Codex in this conversation.",
+  "delegation_quote": "Cho phép bạn tự chọn quyét định",
+  "decisions": [
+    {
+      "subject": "SR-UC-002-A04-04",
+      "decision": "exclude",
+      "category": "environment_constraint",
+      "rationale": "The authorized Docker Compose research runtime serves HTTP and has no TLS termination. Add a run-scoped environment exclusion; do not claim credential transport is protected by TLS and do not change the UC/public API to force a TLS deployment into this run."
+    },
+    {
+      "subject": "SR-UC-002-A03-01",
+      "decision": "exclude",
+      "category": "scoped_behavior_absent",
+      "rationale": "UC-02 covers sign-in. It has no component/dependency update behavior or updater path. Exclude this scoped behavior instead of adding a new endpoint or feature."
+    },
+    {
+      "subject": "SR-UC-002-A04-06",
+      "decision": "set_run_baseline",
+      "baseline": "bcrypt work factor >= 12",
+      "rationale": "Use a conservative, explicit run-only threshold of 12. Current source hashes normal and dummy passwords with bcrypt cost 12. OWASP Password Storage Cheat Sheet describes bcrypt as legacy-only, sets a minimum work factor of 10, and advises using the largest factor server performance allows; the selected run baseline is above its minimum. This is not a performance benchmark or a global project policy.",
+      "external_basis": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+    },
+    {
+      "subject": "UI assessment",
+      "decision": "score_from_reference_viewport_capture",
+      "rationale": "Use a current-source sign-in screenshot at the frozen 1920x1468 reference viewport and compare it manually with Figma node 429:7940. Do not apply a reduced-viewport completion exception. Keep the unavailable automated perceptual score explicit."
+    }
+  ]
+}

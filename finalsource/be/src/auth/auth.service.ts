@@ -1,15 +1,19 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource, EntityManager } from 'typeorm';
-import { createHmac, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import { JwtService } from '@nestjs/jwt';
+import type { Response } from 'express';
 import * as bcrypt from 'bcrypt';
 import { Customer } from './entities/customer.entity';
 import { PendingRegistration } from './entities/pending-registration.entity';
+import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { VerifyDto } from './dto/verify.dto';
 import { ResendDto } from './dto/resend.dto';
 import { VerificationEmailService } from './verification-email.service';
 import { authError, internalError } from './auth-error';
+import { RateLimitService } from './rate-limit.service';
 
 const addSeconds=(date:Date,seconds:number)=>new Date(date.getTime()+seconds*1000);
 const addHours=(date:Date,hours:number)=>new Date(date.getTime()+hours*3_600_000);
@@ -17,10 +21,49 @@ const addHours=(date:Date,hours:number)=>new Date(date.getTime()+hours*3_600_000
 export class AuthService implements OnModuleInit,OnModuleDestroy {
   private readonly logger=new Logger(AuthService.name);
   private readonly codeKey:string;
+  private readonly jwtSecret:string;
+  private dummyPasswordHash='';
   private cleanupTimer:ReturnType<typeof setInterval>|undefined;
-  constructor(private readonly dataSource:DataSource,private readonly config:ConfigService,private readonly emailService:VerificationEmailService){this.codeKey=config.getOrThrow<string>('app.verificationHmacSecret');}
-  async onModuleInit():Promise<void>{await this.cleanupExpired();this.cleanupTimer=setInterval(()=>{void this.cleanupExpired().catch(()=>undefined);},3_600_000);}
+  constructor(private readonly dataSource:DataSource,private readonly config:ConfigService,private readonly emailService:VerificationEmailService,private readonly jwt:JwtService,private readonly rateLimit:RateLimitService){this.codeKey=config.getOrThrow<string>('app.verificationHmacSecret');this.jwtSecret=config.getOrThrow<string>('app.jwtSecret');}
+  async onModuleInit():Promise<void>{await this.cleanupExpired();this.dummyPasswordHash=await bcrypt.hash(randomBytes(32).toString('hex'),12);this.cleanupTimer=setInterval(()=>{void this.cleanupExpired().catch(()=>undefined);},3_600_000);}
   onModuleDestroy():void{if(this.cleanupTimer)clearInterval(this.cleanupTimer);}
+
+  async login(dto:LoginDto,clientIp:string,response:Response):Promise<{message:string;data:Record<string,unknown>}> {
+    const reservations=await this.rateLimit.reserveLoginAttempts(dto.email,clientIp);
+    try {
+      const customer=await this.dataSource.getRepository(Customer).createQueryBuilder('customer').addSelect('customer.passwordHash').where('customer.email = :email',{email:dto.email}).getOne();
+      const eligible=!!customer&&customer.status==='ACTIVE'&&customer.emailVerifiedAt instanceof Date;
+      const storedHash=eligible&&customer?.passwordHash?customer.passwordHash:this.dummyPasswordHash;
+      const passwordMatches=await bcrypt.compare(dto.password,storedHash);
+      if(!eligible||!passwordMatches)throw authError(401,'INVALID_CREDENTIALS','Email or password is incorrect.');
+      await this.rateLimit.releaseLoginReservations(reservations);
+      const issuedAt=Math.floor(Date.now()/1000),expiresAt=issuedAt+8*60*60;
+      const token=await this.jwt.signAsync({sub:customer.id,iat:issuedAt,exp:expiresAt},{secret:this.jwtSecret,algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'});
+      response.cookie('clicon_session',token,{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1/auth',expires:new Date(expiresAt*1000)});
+      return {message:'Signed in successfully.',data:{user:{id:customer.id,fullName:customer.fullName,email:customer.email,status:'ACTIVE',emailVerified:true},session:{expiresAt:new Date(expiresAt*1000).toISOString()}}};
+    } catch(error) {
+      const status=typeof error==='object'&&error!==null&&'getStatus'in error&&typeof (error as {getStatus:unknown}).getStatus==='function'?(error as {getStatus:()=>number}).getStatus():500;
+      if(status!==401&&reservations.length)await this.rateLimit.releaseLoginReservations(reservations);
+      if(status===401)throw error;
+      if(status===429||status===503)throw error;
+      throw authError(503,'AUTH_SERVICE_UNAVAILABLE','Sign-in is temporarily unavailable. Please try again later.');
+    }
+  }
+
+  async readSession(token:string|null):Promise<{message:string;data:Record<string,unknown>}> {
+    if(!token)throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
+    try {
+      const claims=await this.jwt.verifyAsync<{sub?:string;exp?:number}>(token,{secret:this.jwtSecret,algorithms:['HS256'],issuer:'clicon-research',audience:'clicon-browser'});
+      if(typeof claims.sub!=='string'||!claims.sub||typeof claims.exp!=='number')throw new Error('invalid session claims');
+      const customer=await this.dataSource.getRepository(Customer).findOne({where:{id:claims.sub}});
+      if(!customer||customer.status!=='ACTIVE'||!(customer.emailVerifiedAt instanceof Date))throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
+      return {message:'Current session retrieved.',data:{user:{id:customer.id,fullName:customer.fullName,email:customer.email,status:'ACTIVE',emailVerified:true},session:{expiresAt:new Date(claims.exp*1000).toISOString()}}};
+    } catch(error) {
+      if(typeof error==='object'&&error!==null&&'getStatus'in error&&typeof (error as {getStatus:unknown}).getStatus==='function')throw error;
+      if(typeof error==='object'&&error!==null&&'name'in error&&['TokenExpiredError','JsonWebTokenError','NotBeforeError'].includes(String((error as {name:unknown}).name)))throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
+      throw authError(503,'AUTH_SERVICE_UNAVAILABLE','Sign-in is temporarily unavailable. Please try again later.');
+    }
+  }
 
   async register(dto:RegisterDto):Promise<{message:string;data:Record<string,unknown>}> {
     const fullName=dto.fullName.trim(),email=dto.email.trim().toLowerCase();

@@ -529,7 +529,17 @@ def validate_workflow_evidence(
         raise ValueError(f"selection.workflow_evidence.required_markers missing from selected messages: {missing}")
     uc_id = selection["uc_id"]
     uc_number = str(int(uc_id.rsplit("-", 1)[-1]))
-    uc_markers = {uc_id.casefold(), selection["run_id"].casefold(), f"uc{uc_number}", f"uc-{uc_number}"}
+    # Accept the canonical three-digit UC ID and the two-digit shorthand used
+    # in the immutable use-case boundary (for example, UC-002 and UC-02).
+    padded_uc_number = uc_number.zfill(2)
+    uc_markers = {
+        uc_id.casefold(),
+        selection["run_id"].casefold(),
+        f"uc{uc_number}",
+        f"uc-{uc_number}",
+        f"uc{padded_uc_number}",
+        f"uc-{padded_uc_number}",
+    }
     if not any(re.search(r"(?<![a-z0-9])" + re.escape(marker) + r"(?![a-z0-9])", (turn.get("message") or "").casefold()) for marker in uc_markers for turn in selected_turns):
         raise ValueError("selected workflow needs an explicit UC/run-specific user marker")
     return {

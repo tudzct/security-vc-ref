@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreateUc001RegistrationTables1796118500000 } from '../auth/migrations/20261201-create-uc001-registration-tables';
+import { ExpandRateLimitLoginActionGroup1796184253211 } from '../auth/migrations/20261202-expand-rate-limit-login-action-group';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { CreateUc001RegistrationTables1796118500000 } from '../auth/migrations/2
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
-        migrations: [CreateUc001RegistrationTables1796118500000],
+        migrations: [CreateUc001RegistrationTables1796118500000, ExpandRateLimitLoginActionGroup1796184253211],
         migrationsRun: true,
         synchronize: false,
         logging: false,

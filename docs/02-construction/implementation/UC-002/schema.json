@@ -1,0 +1,69 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-002",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-02-sign-in.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-002-security-coding-prompt.md",
+  "created_at": "2026-12-02T10:56:28+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/auth/login"
+      ],
+      "source_rules": [
+        "UC-02 applies the approved sign-in limit before checking credentials.",
+        "The approved limit records failed login attempts and their expiry using the existing rate-limit storage."
+      ],
+      "existing_schema": "Reuse rate_limit_events.action_group VARCHAR(24) and chk_rate_limit_events_action_group from the UC-01 migration. Existing values are REGISTER_OR_RESEND and VERIFY.",
+      "runtime_evidence": "The current MySQL 8.4 database enforces chk_rate_limit_events_action_group with only REGISTER_OR_RESEND and VERIFY. Inserting LOGIN fails the check; the login API returns the safe HTTP 503 response.",
+      "required_change": "Expand the existing CHECK constraint's allowed action_group values to include LOGIN. No new table, column, entity, index, or API field is proposed.",
+      "out_of_scope": [
+        "Changing the approved attempt limits or their 15-minute window",
+        "Changing rate-limit scope keys, session behavior, or error responses",
+        "Changing existing REGISTER_OR_RESEND or VERIFY behavior"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "RateLimitEvent.actionGroup",
+        "table_column": "rate_limit_events.action_group",
+        "mysql_type": "VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL",
+        "null_default": "NOT NULL; no default",
+        "constraint_index": "Replace chk_rate_limit_events_action_group with an equivalent constraint allowing REGISTER_OR_RESEND, VERIFY, and LOGIN; retain existing indexes unchanged.",
+        "rationale": "The existing column already stores action group names; the database constraint currently rejects the newly approved LOGIN event."
+      }
+    ],
+    "relationships": [],
+    "sensitive_data": {
+      "stored_values": "Existing rate-limit event rows store scope IDs, action group, occurrence time, and expiry. Scope keys remain HMAC-derived; this proposal adds no credential or identity field.",
+      "orm_selection": "No change to ORM selection; the existing RateLimitEvent entity remains unchanged.",
+      "api_exposure": "Rate-limit rows are not returned by public API responses.",
+      "retention": "Keep existing expires_at cleanup behavior unchanged.",
+      "logging": "Keep current identity-free audit logging; do not log scope keys, email, IP, passwords, session tokens, or event payloads."
+    },
+    "migration_plan": {
+      "migration_name": "20261202-expand-rate-limit-login-action-group.ts",
+      "forward_operations": [
+        "On rate_limit_events, atomically replace chk_rate_limit_events_action_group with a CHECK that permits REGISTER_OR_RESEND, VERIFY, and LOGIN.",
+        "Preserve the existing column type, nullability, data, indexes, foreign key, and timestamps."
+      ],
+      "rollback_operations": [
+        "Replace the CHECK with its original REGISTER_OR_RESEND and VERIFY values only after LOGIN rows have expired or been removed by the existing retention process."
+      ],
+      "data_loss_risk": "No forward data rewrite or deletion. Rollback is incompatible with retained LOGIN rows, so rollback must wait until those rows expire; do not delete active limit evidence to force rollback.",
+      "locking_and_deployment": "MySQL 8.4 ALTER TABLE will require a metadata lock and may validate the existing table. Apply the additive constraint migration before deploying the backend version that writes LOGIN rows. Keep synchronize=false.",
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    "LOGIN is a valid action_group alongside the two existing values because UC-02 requires storing login limit events and the application already issues that value.",
+    "The existing VARCHAR(24) accommodates LOGIN and no enum/table redesign is needed.",
+    "Migration rollback may be delayed until LOGIN rows expire; preserving active limiter records takes precedence over immediate rollback."
+  ],
+  "approval": {
+    "approved_at": "2026-12-02T11:03:16+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "Researcher explicitly approved the exact schema and migration proposal in conversation.",
+    "decision": "approved"
+  }
+}

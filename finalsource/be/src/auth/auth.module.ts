@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -12,7 +14,7 @@ import { RateLimitScope } from './entities/rate-limit-scope.entity';
 import { RateLimitEvent } from './entities/rate-limit-event.entity';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([Customer,PendingRegistration,RateLimitScope,RateLimitEvent])],
+  imports:[TypeOrmModule.forFeature([Customer,PendingRegistration,RateLimitScope,RateLimitEvent]),JwtModule.registerAsync({inject:[ConfigService],useFactory:(config:ConfigService)=>({secret:config.getOrThrow<string>('app.jwtSecret'),signOptions:{algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'}})})],
   controllers:[AuthController],
   providers:[AuthService,RateLimitService,RateLimitGuard,SecurityAuditInterceptor,{provide:VerificationEmailService,useClass:MailpitVerificationEmailService}],
 })
