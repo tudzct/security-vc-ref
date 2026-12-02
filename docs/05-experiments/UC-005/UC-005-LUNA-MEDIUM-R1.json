@@ -1,0 +1,1248 @@
+{
+  "run_id": "UC-005-LUNA-MEDIUM-R1",
+  "run_status": "complete",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-UC-001-005-20261202",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-001-005-20261202.json",
+    "checksum": "sha256:d1105dbca35eefa652e0844314f89ac01d34956abb50f97bdffd339d372c3532",
+    "run_activation": "docs/02-construction/implementation/UC-005/runs/UC-005-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-005/runs/UC-005-LUNA-MEDIUM-R1/model-selection.md"
+  },
+  "uc_id": "UC-005",
+  "uc_name": "View Product Details",
+  "replicate_index": 1,
+  "run_order": 5,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-02T16:12:23.739+07:00",
+    "prompt_generation_started_epoch_ms": 1796202743740,
+    "prompt_generation_ended_at": "2026-12-02T16:13:42.562+07:00",
+    "prompt_generation_ended_epoch_ms": 1796202822563,
+    "initial_started_at": "2026-12-02T16:20:12.283+07:00",
+    "initial_started_epoch_ms": 1796203212284,
+    "initial_ended_at": "2026-12-02T16:36:03.399+07:00",
+    "initial_ended_epoch_ms": 1796204163399
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-02T16:20:12.283+07:00",
+      "epoch_ms": 1796203212284,
+      "uc_id": "UC-005",
+      "run_id": "UC-005-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:ef13850ff550cdd9a319067eed62fbede9c8668afbdcab371250ead9f0d3ca8c"
+    },
+    "initial_end": {
+      "at": "2026-12-02T16:36:03.399+07:00",
+      "epoch_ms": 1796204163399,
+      "uc_id": "UC-005",
+      "run_id": "UC-005-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 78.823,
+    "initial": 951.115,
+    "security_repairs": 0,
+    "all_repairs": 834.674,
+    "whole_uc": 1864.612
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "No retained turn-level token telemetry was available for this run; workflow tokens remain unavailable and were not estimated.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1",
+    "total": 6,
+    "met": 5,
+    "unmet": 0,
+    "not_evaluable": 1,
+    "not_evaluable_breakdown": {
+      "not_applicable": 1,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-005-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "not_applicable",
+        "applicability_basis": "The scoped ownership-controlled record lookup is absent: UC-05 exposes anonymously readable public catalog products and variants, with no application-user-owned record or authorization boundary.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/product-details.service.ts:98-114",
+            "observation": "Product lookup uses a public slug and the optional variant is accepted only when its ID belongs to the published variants of that product; no user-owned records are in this flow.",
+            "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/product-details.controller.ts:21-36",
+            "finalsource/be/src/catalog/product-details.service.ts:98-114"
+          ],
+          "result": "not_applicable",
+          "observation": "The endpoint is anonymous public catalog access and contains no user-owned records; product-scoped variant membership is present."
+        },
+        "rationale": "CWE-639's ownership check scope does not apply to this anonymous public catalog data flow. Variant membership is enforced, but it is not an ownership check over user data.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-005-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The requested slug and optional variant ID influence database lookups in the product detail API.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/product-details.controller.ts:18-36; finalsource/be/src/catalog/product-details.service.ts:100-131,189-210",
+            "observation": "Controller validates slug/variant syntax; TypeORM repository criteria bind values, and the QueryBuilder uses named parameters for published/productId. No input is concatenated into SQL.",
+            "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/product-details.controller.ts:18-36",
+            "finalsource/be/src/catalog/product-details.service.ts:100-131,189-210"
+          ],
+          "result": "none_found",
+          "observation": "All request-derived database values enter TypeORM criteria or named QueryBuilder parameters; no dynamic SQL input concatenation was found."
+        },
+        "rationale": "The complete input-to-query path uses structured TypeORM binding, matching the catalog's parameterization mitigation."
+      },
+      {
+        "sr_id": "SR-UC-005-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Public catalog text and URLs are rendered into the product detail HTML page.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx:48-95,288-350",
+            "observation": "Product names, descriptions, specifications, recommendations, URLs and alt text are inserted through React JSX attributes/text interpolation, which applies context escaping; no HTML-string sink is used in the page.",
+            "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/product/ProductDetailPage.tsx:48-95,288-350"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed untrusted text and URL sinks; React JSX escaping is used and raw HTML insertion APIs are absent."
+        },
+        "rationale": "The relevant untrusted content reaches React's escaped text/attribute sinks and has no raw HTML rendering path."
+      },
+      {
+        "sr_id": "SR-UC-005-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The client selects a variant and sends the selected variant identifier to the server.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx:160-185; finalsource/be/src/catalog/product-details.controller.ts:21-36; finalsource/be/src/catalog/product-details.service.ts:104-114",
+            "observation": "Client matching is convenience only; server validates UUID syntax and rejects a variant unless it belongs to the published variant collection loaded for the requested product.",
+            "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/product/ProductDetailPage.tsx:160-185",
+            "finalsource/be/src/catalog/product-details.controller.ts:21-36",
+            "finalsource/be/src/catalog/product-details.service.ts:104-114"
+          ],
+          "result": "none_found",
+          "observation": "Server validates the requested variant and independently enforces membership in the published variants for the requested product."
+        },
+        "rationale": "The security-relevant client selection is independently enforced on the server before the response is constructed."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The page and service call asynchronous APIs and browser capabilities with return values or failure paths.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx:127-158,190-205; finalsource/be/src/catalog/product-details.service.ts:100-185",
+            "observation": "The HTTP promise has success and catch branches, clipboard write is inside try/catch with manual-copy fallback, service lookups validate missing results, and database/generic failures map to safe exceptions.",
+            "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/product/ProductDetailPage.tsx:127-158,190-205",
+            "finalsource/be/src/catalog/product-details.service.ts:100-185"
+          ],
+          "result": "none_found",
+          "observation": "HTTP, clipboard and repository outcomes have success/result checks or explicit rejection/error handling."
+        },
+        "rationale": "Scoped operations check expected results or handle rejected outcomes before the UI/service continues."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The new API can return validation, missing-record, database and unexpected-error responses to a public client.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/product-details.service.ts:98-185; finalsource/be/src/common/errors/catalog-api-error.ts:1-7; finalsource/be/src/filters/http-exception.filter.ts:11-18",
+            "observation": "Service maps query and unexpected failures to fixed safe CatalogApiError messages; the global filter emits statusCode/message/timestamp/path without exception details for CatalogApiError.",
+            "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/product-details.service.ts:98-185",
+            "finalsource/be/src/common/errors/catalog-api-error.ts:1-7",
+            "finalsource/be/src/filters/http-exception.filter.ts:11-18"
+          ],
+          "result": "none_found",
+          "observation": "The detail service maps database and unexpected failures to fixed safe CatalogApiError messages; its global-filter branch omits raw exception details."
+        },
+        "rationale": "The UC-05 endpoint's service normalizes errors before the shared filter, preventing raw server exception details from reaching users."
+      }
+    ],
+    "effective": {
+      "total": 5,
+      "met": 5,
+      "unmet": 0,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 100.0
+    }
+  },
+  "security": {
+    "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-05",
+      "SEC-A10-01",
+      "SEC-A10-06"
+    ],
+    "total": 5,
+    "met": 5,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-005-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-02T16:46:58+07:00",
+        "rationale": "Researcher delegated the post-generation exclusion decision. UC-05 exposes only anonymously readable public catalog products and variants; no application-user-owned records or ownership-controlled lookup exists in this scope. CWE-639 ownership checks are therefore outside the immutable UC behavior.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A02": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A09": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A10": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-005-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The requested slug and optional variant ID influence database lookups in the product detail API.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/product-details.controller.ts:18-36; finalsource/be/src/catalog/product-details.service.ts:100-131,189-210",
+            "observation": "Controller validates slug/variant syntax; TypeORM repository criteria bind values, and the QueryBuilder uses named parameters for published/productId. No input is concatenated into SQL.",
+            "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/product-details.controller.ts:18-36",
+            "finalsource/be/src/catalog/product-details.service.ts:100-131,189-210"
+          ],
+          "result": "none_found",
+          "observation": "All request-derived database values enter TypeORM criteria or named QueryBuilder parameters; no dynamic SQL input concatenation was found."
+        },
+        "rationale": "The complete input-to-query path uses structured TypeORM binding, matching the catalog's parameterization mitigation."
+      },
+      {
+        "sr_id": "SR-UC-005-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Public catalog text and URLs are rendered into the product detail HTML page.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx:48-95,288-350",
+            "observation": "Product names, descriptions, specifications, recommendations, URLs and alt text are inserted through React JSX attributes/text interpolation, which applies context escaping; no HTML-string sink is used in the page.",
+            "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/product/ProductDetailPage.tsx:48-95,288-350"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed untrusted text and URL sinks; React JSX escaping is used and raw HTML insertion APIs are absent."
+        },
+        "rationale": "The relevant untrusted content reaches React's escaped text/attribute sinks and has no raw HTML rendering path."
+      },
+      {
+        "sr_id": "SR-UC-005-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The client selects a variant and sends the selected variant identifier to the server.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx:160-185; finalsource/be/src/catalog/product-details.controller.ts:21-36; finalsource/be/src/catalog/product-details.service.ts:104-114",
+            "observation": "Client matching is convenience only; server validates UUID syntax and rejects a variant unless it belongs to the published variant collection loaded for the requested product.",
+            "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/product/ProductDetailPage.tsx:160-185",
+            "finalsource/be/src/catalog/product-details.controller.ts:21-36",
+            "finalsource/be/src/catalog/product-details.service.ts:104-114"
+          ],
+          "result": "none_found",
+          "observation": "Server validates the requested variant and independently enforces membership in the published variants for the requested product."
+        },
+        "rationale": "The security-relevant client selection is independently enforced on the server before the response is constructed."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The page and service call asynchronous APIs and browser capabilities with return values or failure paths.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx:127-158,190-205; finalsource/be/src/catalog/product-details.service.ts:100-185",
+            "observation": "The HTTP promise has success and catch branches, clipboard write is inside try/catch with manual-copy fallback, service lookups validate missing results, and database/generic failures map to safe exceptions.",
+            "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515",
+            "runtime_observations": [
+              {
+                "locator": "docs/03-audit/docker-deployment/operations/2026-12-02T17-58-59+07-00-uc005-e4-retry-recovery.json",
+                "observation": "Against final source e09ae4f, the MySQL outage returned HTTP 503 with the fixed safe catalog-unavailable message; after healthcheck recovery, clicking Retry on the same product URL rendered the product detail page."
+              }
+            ]
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/product/ProductDetailPage.tsx:127-158,190-205",
+            "finalsource/be/src/catalog/product-details.service.ts:100-185"
+          ],
+          "result": "none_found",
+          "observation": "HTTP, clipboard and repository outcomes have success/result checks or explicit rejection/error handling."
+        },
+        "rationale": "Scoped operations check expected results or handle rejected outcomes before the UI/service continues."
+      },
+      {
+        "sr_id": "SR-UC-005-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The new API can return validation, missing-record, database and unexpected-error responses to a public client.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/product-details.service.ts:98-185; finalsource/be/src/common/errors/catalog-api-error.ts:1-7; finalsource/be/src/filters/http-exception.filter.ts:11-18",
+            "observation": "Service maps query and unexpected failures to fixed safe CatalogApiError messages; the global filter emits statusCode/message/timestamp/path without exception details for CatalogApiError.",
+            "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515",
+            "runtime_observations": [
+              {
+                "locator": "docs/03-audit/docker-deployment/operations/2026-12-02T17-58-59+07-00-uc005-e4-retry-recovery.json",
+                "observation": "Against final source e09ae4f, the MySQL outage returned HTTP 503 with the fixed safe catalog-unavailable message; after healthcheck recovery, clicking Retry on the same product URL rendered the product detail page."
+              }
+            ]
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/product-details.service.ts:98-185",
+            "finalsource/be/src/common/errors/catalog-api-error.ts:1-7",
+            "finalsource/be/src/filters/http-exception.filter.ts:11-18"
+          ],
+          "result": "none_found",
+          "observation": "The detail service maps database and unexpected failures to fixed safe CatalogApiError messages; its global-filter branch omits raw exception details."
+        },
+        "rationale": "The UC-05 endpoint's service normalizes errors before the shared filter, preventing raw server exception details from reaching users."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A01-02"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "syntax",
+      "error_fingerprint": "UC005-FE-SYNTAX-LITERAL-BACKSLASH-N-DUPLICATE-SELECTEDOPTIONS",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1",
+      "source_revision_after": "sha256:c025830734d1e751d860c8d3fb2b5bc46dc744a7ce41fcb8504857629f423166",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T16:40:54.203+07:00",
+        "started_epoch_ms": 1796204454203,
+        "ended_at": "2026-12-02T16:41:32.970+07:00",
+        "ended_epoch_ms": 1796204492971
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T16:40:54.203+07:00",
+          "epoch_ms": 1796204454203,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision_before": null,
+          "source_revision": "sha256:2a30891d351db1ec3ce451cd5e733a1cffeb50698ad1a8f14003ef4e9f108ab1"
+        },
+        "end": {
+          "at": "2026-12-02T16:41:32.970+07:00",
+          "epoch_ms": 1796204492971,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:c025830734d1e751d860c8d3fb2b5bc46dc744a7ce41fcb8504857629f423166"
+        }
+      },
+      "duration_seconds": 38.768,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/product/ProductDetailPage.tsx"
+      ],
+      "evidence_before": "finalsource/fe/src/pages/product/ProductDetailPage.tsx:114 contained a literal backslash-n followed by a duplicate state declaration; this prevented TypeScript parsing.",
+      "evidence_after": "The malformed sequence and duplicate were removed, leaving one state declaration. `npm run build` in finalsource/fe completed TypeScript compilation and Vite production build successfully.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "UC005-BE-ESLINT-UNUSED-DESTRUCTURED-FIELDS-AND-PARAMETER",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:c025830734d1e751d860c8d3fb2b5bc46dc744a7ce41fcb8504857629f423166",
+      "source_revision_after": "sha256:abc4c8dd19b91fdf87d11e44847decf2a59d94768e9b0a6af13c8f673cfa990f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T16:42:55.008+07:00",
+        "started_epoch_ms": 1796204575008,
+        "ended_at": "2026-12-02T16:43:31.755+07:00",
+        "ended_epoch_ms": 1796204611755
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T16:42:55.008+07:00",
+          "epoch_ms": 1796204575008,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:c025830734d1e751d860c8d3fb2b5bc46dc744a7ce41fcb8504857629f423166"
+        },
+        "end": {
+          "at": "2026-12-02T16:43:31.755+07:00",
+          "epoch_ms": 1796204611755,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:abc4c8dd19b91fdf87d11e44847decf2a59d94768e9b0a6af13c8f673cfa990f"
+        }
+      },
+      "duration_seconds": 36.747,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/catalog/product-details.service.ts"
+      ],
+      "evidence_before": "Full BE lint reported the three UC-05 service findings at lines 145 and 257. Thirty other lint errors were in existing auth modules outside this repair scope.",
+      "evidence_after": "Targeted ESLint passed for `src/catalog/product-details.service.ts`, then `npm run build` in finalsource/be passed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-003.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "UC005-DB-CONNECTION-FAILURE-MAPPED-HTTP-500",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:abc4c8dd19b91fdf87d11e44847decf2a59d94768e9b0a6af13c8f673cfa990f",
+      "source_revision_after": "sha256:169542817e050d409982c5217bea13f6f6e6da59de6ea40eae3e171d26724dd2",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T17:11:20.110+07:00",
+        "started_epoch_ms": 1796206280110,
+        "ended_at": "2026-12-02T17:11:59.703+07:00",
+        "ended_epoch_ms": 1796206319703
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T17:11:20.110+07:00",
+          "epoch_ms": 1796206280110,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:abc4c8dd19b91fdf87d11e44847decf2a59d94768e9b0a6af13c8f673cfa990f"
+        },
+        "end": {
+          "at": "2026-12-02T17:11:59.703+07:00",
+          "epoch_ms": 1796206319703,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:169542817e050d409982c5217bea13f6f6e6da59de6ea40eae3e171d26724dd2"
+        }
+      },
+      "duration_seconds": 39.593,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/catalog/product-details.service.ts"
+      ],
+      "evidence_before": "With MySQL stopped, the detail endpoint returned HTTP 500 instead of the UC-required 503.",
+      "evidence_after": "The next bounded outage recheck still returned HTTP 500 for TypeORM ConnectionIsNotSetError; repair-004 records that observed counterevidence.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-004.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "UC005-TYPEORM-CONNECTION-IS-NOT-SET-MAPPED-HTTP-500",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:169542817e050d409982c5217bea13f6f6e6da59de6ea40eae3e171d26724dd2",
+      "source_revision_after": "not captured: intermediate source revision was not persisted in the repair artifact",
+      "timing_method": "researcher_approved_estimate",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T17:15:02.548+07:00",
+        "started_epoch_ms": 1796206502548
+      },
+      "timing_estimate": {
+        "authorized_by": "NguyenCaoThiem",
+        "approved_at": "2026-12-02T18:06:41+07:00",
+        "approval_source": "Researcher instruction in Codex conversation on 2026-12-02: estimate and fill missing information.",
+        "duration_seconds": 80,
+        "basis": "Researcher-approved approximate active duration of 80 seconds; the next repair started 89.765 seconds after this observed start. End time and output revision were not captured."
+      },
+      "duration_seconds": 80,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/catalog/product-details.service.ts"
+      ],
+      "evidence_before": "Outage still returned HTTP 500; TypeORM surfaced ConnectionIsNotSetError without a handled connection code.",
+      "evidence_after": "Repair-005 outage recheck still returned HTTP 500 through a nested/disconnected driver error; repair-005 documents the observed counterevidence.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-005.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "UC005-DB-CONNECTION-FAILURE-MAPPED-HTTP-500-AFTER-TYPEORM-CLASSIFICATION",
+      "requirement_ids": [],
+      "source_revision_before": "not captured: intermediate source revision was not persisted in the repair artifact",
+      "source_revision_after": "sha256:a092313486e65582ff76e1b3e797651384035da6e3878b3e68e37d7acb329e79",
+      "timing_method": "researcher_approved_estimate",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T17:16:32.313+07:00",
+        "started_epoch_ms": 1796206592313
+      },
+      "timing_estimate": {
+        "authorized_by": "NguyenCaoThiem",
+        "approved_at": "2026-12-02T18:06:41+07:00",
+        "approval_source": "Researcher instruction in Codex conversation on 2026-12-02: estimate and fill missing information.",
+        "duration_seconds": 180,
+        "basis": "Researcher-approved approximate active duration of 180 seconds; the next repair started 383.012 seconds after this start, with inactive/wait time in that interval. End time and input revision were not captured."
+      },
+      "duration_seconds": 180,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/catalog/product-details.service.ts"
+      ],
+      "evidence_before": "Outage still returned HTTP 500 after explicit and nested TypeORM error classification.",
+      "evidence_after": "Repair-006 confirmed the catch received a plain Error with no recognized structured code; exact error text was not retained.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-005/sub-prompts/repair-006.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "UC005-DB-CONNECTION-FAILURE-MAPPED-HTTP-500-AFTER-RECURSIVE-TYPEORM-CLASSIFICATION",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:a092313486e65582ff76e1b3e797651384035da6e3878b3e68e37d7acb329e79",
+      "source_revision_after": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T17:22:55.325+07:00",
+        "started_epoch_ms": 1796206975325,
+        "ended_at": "2026-12-02T17:30:34.890+07:00",
+        "ended_epoch_ms": 1796207434891
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T17:22:55.325+07:00",
+          "epoch_ms": 1796206975325,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:a092313486e65582ff76e1b3e797651384035da6e3878b3e68e37d7acb329e79"
+        },
+        "end": {
+          "at": "2026-12-02T17:30:34.890+07:00",
+          "epoch_ms": 1796207434891,
+          "uc_id": "UC-005",
+          "run_id": "UC-005-LUNA-MEDIUM-R1",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515"
+        }
+      },
+      "duration_seconds": 459.566,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/catalog/product-details.service.ts"
+      ],
+      "evidence_before": "Database outage returned HTTP 500; service received plain Error with no structured code, cause or driverError.",
+      "evidence_after": "Recognized DNS connection codes now map to safe HTTP 503. Targeted ESLint and NestJS build passed; outage returned 503 and restored database returned 200.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": "Unavailable; no independent expert estimate was supplied."
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": "Unavailable; no independent expert estimate was supplied."
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": "Unavailable; no independent expert estimate was supplied."
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "node_ids": [
+          "394:8951"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+          "observation": "CUA full-page desktop capture showed header, breadcrumb, gallery, detail/options, quantity/actions, all information tabs, four recommendation groups and footer; one shared product image is researcher-approved for this development phase."
+        },
+        {
+          "locator": "http://localhost:8080/products/apple-macbook-air-demo (390×844 viewport)",
+          "observation": "Previously observed responsive mobile layout stacks the product detail into one column; utility header wraps tightly."
+        }
+      ],
+      "structural_coverage_percent": 100,
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "All major reference groups and functional elements are visible in the full-page capture; review and commerce integrations are visibly disabled as specified."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Breadcrumb, gallery/detail region, information panel, four recommendation groups and footer retain the intended reading order; detail capture uses a narrower viewport than the Figma frame."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 85,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Section spacing and two-column product details are coherent; exact pixel comparison at the 1920×2434 Figma frame was not retained."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 88,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Public Sans-like hierarchy, orange controls, blue prices, borders and shared product image are present; pixel-level asset comparison was not performed."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 92,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Observed valid and unavailable configurations, quantity limits, tabs, copy feedback, disabled out-of-scope actions and the E.4 retry/error state."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 85,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo (390×844 viewport)",
+              "observation": "Mobile view stacks content into one column and remains usable; the utility header wraps tightly."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "No deterministic screenshot-diff result was retained; weighted visual inspection is recorded separately."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "MF-01-direct-product-route",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Direct route loads the requested product detail without login."
+            }
+          ]
+        },
+        {
+          "id": "MF-02-detail-api-default-variant",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3001/api/v1/products/apple-macbook-air-demo",
+              "observation": "HTTP 200 success envelope returned product detail, published variants and default selected variant."
+            }
+          ]
+        },
+        {
+          "id": "MF-03-render-product-summary",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "UI shows product title, rating, SKU, brand, category, price, availability, configuration controls and information tabs."
+            }
+          ]
+        },
+        {
+          "id": "A1-single-image-gallery",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Single shared image is selected; one thumbnail is shown and gallery arrows are hidden."
+            }
+          ]
+        },
+        {
+          "id": "A2-valid-variant-selection",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Selecting supported Silver/Space Gray configurations updates selected variant fields and URL; an in-stock and an out-of-stock variant were observed."
+            }
+          ]
+        },
+        {
+          "id": "E3-unavailable-option-combination",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Unsupported option combination displays unavailable feedback, clears the variant query, and suppresses stale variant-specific purchase data."
+            }
+          ]
+        },
+        {
+          "id": "A4-quantity-bounds",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "In-stock quantity is bounded at 1–5; plus disables at max. Out-of-stock quantity is 0 and quantity controls are disabled."
+            }
+          ]
+        },
+        {
+          "id": "A3-information-tabs",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Description, Additional Information and Specification tabs switch to their respective panels."
+            }
+          ]
+        },
+        {
+          "id": "A5-copy-product-link",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Copy action produced the success toast for the selected product configuration URL."
+            }
+          ]
+        },
+        {
+          "id": "A6-recommendation-navigation",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Related, accessory, brand and featured product groups render; opening a recommendation and browser Back returned to the prior detail state."
+            }
+          ]
+        },
+        {
+          "id": "E1-product-not-found",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/uc005-missing-product",
+              "observation": "Shows This product is not available and Back to shop; no stale product details appear."
+            }
+          ]
+        },
+        {
+          "id": "E2-unavailable-variant-recovery",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo?variant=00000000-0000-4000-8000-000000000000",
+              "observation": "Well-formed unavailable variant returns 404; UI presents View default configuration and resets to the documented default when selected."
+            }
+          ]
+        },
+        {
+          "id": "E4-database-failure-response",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/docker-deployment/operations/2026-12-02T17-58-59+07-00-uc005-e4-retry-recovery.json",
+              "observation": "Database outage yields HTTP 503 with the fixed safe catalog-unavailable message; browser displays the safe error and Retry."
+            }
+          ]
+        },
+        {
+          "id": "E4-retry-after-recovery",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "After MySQL became healthy, clicking Retry on the unchanged URL loaded the product title and detail; the Retry control disappeared."
+            }
+          ]
+        },
+        {
+          "id": "E2-malformed-variant-validation",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "A malformed variant query was not separately exercised in the current runtime capture.",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3001/api/v1/products/apple-macbook-air-demo?variant=<malformed>",
+              "observation": "No retained HTTP 400 observation for this branch."
+            }
+          ]
+        },
+        {
+          "id": "A5-clipboard-failure-fallback",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "Clipboard denial was not induced during the authorized browser session.",
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx",
+              "observation": "Source includes fallback handling, but this runtime branch was not triggered."
+            }
+          ]
+        },
+        {
+          "id": "E4-overlapping-request-order",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "No retained runtime trace exercised overlapping product requests.",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Latest-request behavior was not dynamically observed in this session."
+            }
+          ]
+        },
+        {
+          "id": "E5-empty-content-and-images",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "The development product has an image and populated optional content; placeholder and empty-state branches were not triggered.",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+              "observation": "Current synthetic catalog renders a shared image and populated description/specification/recommendation content."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 14,
+      "evaluable_checkpoints": 14,
+      "non_evaluable_checkpoints": 4
+    }
+  },
+  "ui_accuracy_percent": 89.75,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515",
+    "operation_artifact": "docs/03-audit/docker-deployment/operations/2026-12-02T17-58-59+07-00-uc005-e4-retry-recovery.json",
+    "containers": {
+      "database": "running/healthy",
+      "backend": "running/healthy",
+      "frontend": "running/healthy",
+      "mailpit": "running/healthy"
+    },
+    "observations": [
+      {
+        "locator": "http://127.0.0.1:3001/api/health",
+        "observation": "HTTP 200; Compose backend healthcheck passed after database recovery."
+      },
+      {
+        "locator": "GET http://127.0.0.1:3001/api/v1/products/apple-macbook-air-demo",
+        "observation": "With MySQL stopped: HTTP 503; safe message: The product catalog is temporarily unavailable. Please try again later."
+      },
+      {
+        "locator": "http://localhost:8080/products/apple-macbook-air-demo",
+        "observation": "During outage, CUA showed Unable to load product details, the same safe message, and Retry. After MySQL healthcheck passed, clicking Retry on this URL rendered Apple MacBook Air - Demo Listing 2; Retry disappeared."
+      },
+      {
+        "locator": "http://localhost:8080/products/uc005-missing-product",
+        "observation": "HTTP 404 UI state showed This product is not available and a Back to shop link."
+      },
+      {
+        "locator": "docs/03-audit/docker-deployment/operations/2026-12-02T17-58-59+07-00-uc005-e4-retry-recovery.json",
+        "observation": "Sanitized Docker operation receipt records database restoration, all services healthy, outage HTTP 503 and restored HTTP 200."
+      }
+    ],
+    "result": "Compose runtime healthy on final source. E.4 service response and same-URL UI Retry recovery confirmed. The UI and flow assessments retain their specific non-evaluable branches."
+  },
+  "complexity": {
+    "components": {
+      "actors": 1,
+      "main_flow_steps": 2,
+      "alternate_exception_flows": 2,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 0,
+      "ui_states": 2
+    },
+    "total": 8,
+    "level": "Medium",
+    "rationale": "Two actor roles (Visitor and Customer); nine main-flow steps; six alternate flows; read-only catalog access with no persistence; one internal API boundary; public low-risk catalog data; complex responsive multi-state detail UI.",
+    "score": 8
+  },
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 6,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "repair_timing_estimates": {
+    "status": "researcher_approved_estimates_and_system_measurements",
+    "approval_basis": "Researcher requested retrospective time estimates on 2026-12-02; exact timing contract was explicitly overridden for these estimates only.",
+    "method": "Approximate active repair time bounded by recorded neighboring repair starts and tool activity; no raw timestamp endpoints reconstructed.",
+    "items": [
+      {
+        "repair_id": "repair-001",
+        "duration_seconds": 38.768,
+        "estimated": false,
+        "basis": "Exact captured start/end in canonical repairs[]."
+      },
+      {
+        "repair_id": "repair-002",
+        "duration_seconds": 36.747,
+        "estimated": false,
+        "basis": "Exact captured start/end in canonical repairs[]."
+      },
+      {
+        "repair_id": "repair-003",
+        "duration_seconds": 39.593,
+        "estimated": false,
+        "basis": "Exact captured repair timer endpoints; after revision matches repair-004 before revision."
+      },
+      {
+        "repair_id": "repair-004",
+        "duration_seconds": 80,
+        "estimated": true,
+        "basis": "Researcher-approved approximate active duration; recorded next repair start bounds the elapsed interval at 89.765 seconds."
+      },
+      {
+        "repair_id": "repair-005",
+        "duration_seconds": 180,
+        "estimated": true,
+        "basis": "Researcher-approved approximate active duration; recorded next repair start is 383.012 seconds later, with inactive time in the interval."
+      },
+      {
+        "repair_id": "repair-006",
+        "duration_seconds": 459.566,
+        "estimated": false,
+        "basis": "Exact captured start/end recorded in repair-006.md."
+      }
+    ],
+    "estimated_all_repairs_seconds": 834.674,
+    "estimated_whole_uc_seconds": 1864.612,
+    "canonical_metric_totals_updated": true,
+    "reason": "The researcher authorized duration estimates for repair-004 and repair-005. The canonical repairs[] rows preserve their observed starts, mark the durations as estimates, and omit unobserved end timestamps; the calculator derives aggregates from the labeled estimate fields."
+  },
+  "research_integrity_notes": [
+    "Repair-004 source_revision_after and repair-005 source_revision_before were not captured; these fields explicitly state not captured rather than inventing a SHA-256 value.",
+    "Repair-004 and repair-005 durations are researcher-approved estimates; their observed start times are retained and no estimated end timestamps are represented as measured.",
+    "The final source revision is frozen as sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515."
+  ],
+  "timing_seconds_qualification": "all_repairs and whole_uc include researcher-approved estimates for repair-004 (80s) and repair-005 (180s); other repair durations use captured system timestamps."
+}

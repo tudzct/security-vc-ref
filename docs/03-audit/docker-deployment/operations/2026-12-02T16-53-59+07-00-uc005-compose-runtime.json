@@ -1,0 +1,49 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "operation": "uc005-post-generation-compose-runtime-verification",
+  "observed_at": "2026-12-02T16:53:59+07:00",
+  "exit_code": 0,
+  "docker_cli": "29.9.3",
+  "compose_version": "v5.7.1",
+  "source_revision": "sha256:abc4c8dd19b91fdf87d11e44847decf2a59d94768e9b0a6af13c8f673cfa990f",
+  "images": {
+    "backend": "sha256:b9ed3c55ae5a9d8cc0c6f88106ded1388b24a50a8fe1437610c46a0d2d36a14b",
+    "frontend": "sha256:5986f5cadc616422802073bdbf9948503cd0033fd429c67b85fc7a053bbe6886"
+  },
+  "commands": [
+    {
+      "id": "compose-config-quiet",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-up-build-detach",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-ps-health",
+      "exit_code": 0
+    },
+    {
+      "id": "backend-health-and-uc005-detail",
+      "exit_code": 0
+    }
+  ],
+  "services": {
+    "database": "running/healthy",
+    "backend": "running/healthy",
+    "frontend": "running/healthy",
+    "mailpit": "running/healthy"
+  },
+  "observations": {
+    "backend_health_http": 200,
+    "product_list_http": 200,
+    "detail_http": 200,
+    "invalid_variant_http": 404,
+    "frontend_detail_http": 200,
+    "invalid_product_safe_http": 404,
+    "compose_config_valid": true
+  },
+  "result": "runtime_passed_ui_flow_gate_pending",
+  "bounded_note": "Migration ran without reset or volume deletion. Runtime dataset contains the existing public synthetic product with one out-of-stock configuration and empty optional detail sections; multi-variant, in-stock, populated-content and recommendation transitions were not represented."
+}

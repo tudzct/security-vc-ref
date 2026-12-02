@@ -27,6 +27,12 @@ export class Product {
   @Column({ name: 'image_url', type: 'varchar', length: 512 })
   imageUrl!: string;
 
+  @Column({ name: 'default_variant_id', type: 'char', length: 36, charset: 'ascii', collation: 'ascii_bin' })
+  defaultVariantId!: string;
+
+  @Column({ type: 'char', length: 3, charset: 'ascii', collation: 'ascii_bin', default: 'USD' })
+  currency!: string;
+
   @Column({ name: 'price_cents', type: 'bigint', unsigned: true })
   priceCents!: string;
 

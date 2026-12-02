@@ -24,7 +24,7 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 4. Create `docs/02-construction/implementation/<UC-ID>/sub-prompts/<repair-ID>.md` from the template. Include exact evidence, error fingerprint, affected requirement IDs, current source revision and explicit non-goals.
 5. Identify the root cause. Invoke the affected React and/or NestJS skill and make the smallest coherent source correction under `finalsource/`. Do not add a feature or broaden the parent prompt.
 6. Rerun only the permitted check that exposed the error plus the smallest relevant build/lint/runtime evidence. Do not create or run tests/test cases.
-7. Immediately after the correction and its permitted evidence collection complete, before the repair audit is appended, run the same capture script for the end timestamp bound to the same UC/run/repair and the resulting source revision. Persist `timing_method: system_timestamp_delta`, both raw endpoint pairs, their identity metadata and `duration_seconds = (ended_epoch_ms - started_epoch_ms) / 1000`. Reject negative duration or identity mismatch; never type, estimate, reuse or backfill endpoints. Capture effective model and token telemetry from the repair runner when exposed; otherwise retain `null` with a reason.
+7. Immediately after the correction and its permitted evidence collection complete, before the repair audit is appended, run the same capture script for the end timestamp bound to the same UC/run/repair and the resulting source revision. Persist `timing_method: system_timestamp_delta`, both raw endpoint pairs, their identity metadata and `duration_seconds = (ended_epoch_ms - started_epoch_ms) / 1000`. Reject negative duration or identity mismatch; never type, reuse or backfill measured endpoints. If the researcher explicitly authorizes a retrospective estimate for a lost repair duration, use `timing_method: researcher_approved_estimate` with the observed start only and the complete `timing_estimate` approval/basis record defined by `$audit-generation-metrics`; do not create an estimated end timestamp. Capture effective model and token telemetry from the repair runner when exposed; otherwise retain `null` with a reason.
 8. Invoke `$audit-generation-metrics`. Append repair telemetry and generation-audit evidence, then use its existing calculation step to atomically persist and check the updated aggregate timing fields. Preserve the frozen Prompt E list. Security-tool findings are outside this repair loop and must never trigger or influence this sub-prompt.
 9. Report resolved, unresolved or blocked. A later error requires a new skill invocation, a new repair ID and a new timer.
 
@@ -33,7 +33,7 @@ Read the approved coding prompt, current audit, current source/diff, `templates/
 - Never weaken validation or Prompt E controls to make a check pass.
 - Never combine unrelated errors merely to reduce the measured sub-prompt count.
 - Stop when evidence is insufficient, the same error fingerprint remains after three consecutive repair attempts, the 10-repair UPPER BOUND is reached, or the next change requires a human decision.
-- Preserve all previous sub-prompt artifacts and telemetry. Unknown time/token/model fields remain `null` with a reason; never estimate them.
+- Preserve all previous sub-prompt artifacts and telemetry. Unknown time/token/model fields remain `null` with a reason, except a repair duration may use the explicitly researcher-authorized estimate record described above; never estimate tokens, model identity or source revisions.
 
 ## Metric contract
 

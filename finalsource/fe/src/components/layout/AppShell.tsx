@@ -107,14 +107,15 @@ function BottomBar(){
 
 function Breadcrumb(){
   const {pathname}=useLocation();
-  const title=pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
+  const productPage=pathname.startsWith('/products/');
+  const title=productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
   const recovery=pathname==='/forgot-password'||pathname==='/reset-password';
   return <div className="h-[72px] bg-[#f2f4f5]" data-node-id="429:7942">
     <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-5 text-sm leading-5 xl:px-0">
       <img src={homeIcon} alt="" className="h-5 w-5"/>
       <Link to="/" className="text-[#5f6c72]">Home</Link>
       <img src={caretRight} alt="" className="h-3 w-3"/>
-      {pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
+      {productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {recovery&&<><Link to="/sign-in" className="text-[#5f6c72]">Sign In</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {pathname==='/reset-password'&&<><Link to="/forgot-password" className="text-[#5f6c72]">Forget Password</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       <span className="text-[#2da5f3]">{title}</span>

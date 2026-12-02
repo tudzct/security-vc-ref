@@ -1,0 +1,43 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "operation": "uc005-e4-retry-recovery-verification",
+  "observed_at": "2026-12-02T17:58:59+07:00",
+  "exit_code": 0,
+  "docker_cli": "29.9.3",
+  "compose_version": "v5.7.1",
+  "source_revision": "sha256:e09ae4fd91c02f309cecf6702e6aedbb6e7631f0a1f22730e31e212e14dd3515",
+  "commands": [
+    {
+      "id": "compose-stop-database-for-e4-outage-reproduction",
+      "exit_code": 0
+    },
+    {
+      "id": "request-product-detail-during-outage-and-inspect-retry-ui",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-start-database-and-wait-healthy",
+      "exit_code": 0
+    },
+    {
+      "id": "click-ui-retry-on-same-product-route-and-confirm-recovered-detail",
+      "exit_code": 0
+    }
+  ],
+  "services": {
+    "database": "running/healthy",
+    "backend": "running/healthy",
+    "frontend": "running/healthy",
+    "mailpit": "running/healthy"
+  },
+  "observations": {
+    "database_outage_detail_http": 503,
+    "database_outage_safe_message": "The product catalog is temporarily unavailable. Please try again later.",
+    "database_restored_detail_http": 200,
+    "database_restored_success": true,
+    "retry_ui_after_restore": "Product detail loaded at the same URL; Retry control disappeared."
+  },
+  "result": "uc005_e4_retry_recovery_runtime_passed",
+  "bounded_note": "Database was restored healthy immediately after the authorized outage check. No secrets or raw service logs were retained."
+}

@@ -486,6 +486,8 @@ def reject_reused_timing(current_path, data):
     wall = data.get("timing_wall_clock", {})
     current_pairs = {(wall.get("initial_started_epoch_ms"), wall.get("initial_ended_epoch_ms")): "initial_generation"}
     for repair in data.get("repairs", []):
+        if repair.get("timing_method") == "researcher_approved_estimate":
+            continue
         repair_wall = repair.get("timing_wall_clock", {})
         current_pairs[(repair_wall.get("started_epoch_ms"), repair_wall.get("ended_epoch_ms"))] = repair.get("repair_id")
     repo_root = Path(__file__).resolve().parents[4]
@@ -501,6 +503,8 @@ def reject_reused_timing(current_path, data):
         historical_wall = historical.get("timing_wall_clock", {})
         historical_pairs = {(historical_wall.get("initial_started_epoch_ms"), historical_wall.get("initial_ended_epoch_ms")): "initial_generation"}
         for repair in historical.get("repairs", []):
+            if repair.get("timing_method") == "researcher_approved_estimate":
+                continue
             repair_wall = repair.get("timing_wall_clock", {})
             historical_pairs[(repair_wall.get("started_epoch_ms"), repair_wall.get("ended_epoch_ms"))] = repair.get("repair_id")
         reused = {pair for pair in current_pairs if None not in pair and pair in historical_pairs}
@@ -838,37 +842,65 @@ def main(path_string, mode="preview"):
             raise ValueError(f"repairs[{index}].files_changed must be an array of non-empty strings")
         if repair.get("status") not in {"resolved", "unresolved", "blocked"}:
             raise ValueError(f"repairs[{index}].status is invalid")
-        if repair.get("timing_method") != "system_timestamp_delta":
-            raise ValueError(f"repairs[{index}].timing_method must be system_timestamp_delta")
-        repair_wall_clock = repair.get("timing_wall_clock")
-        if not isinstance(repair_wall_clock, dict):
-            raise ValueError(f"repairs[{index}].timing_wall_clock must be an object")
-        repair_start_ms = timestamp_pair(
-            repair_wall_clock.get("started_at"), repair_wall_clock.get("started_epoch_ms"), f"repairs[{index}].start"
-        )
-        repair_end_ms = timestamp_pair(
-            repair_wall_clock.get("ended_at"), repair_wall_clock.get("ended_epoch_ms"), f"repairs[{index}].end"
-        )
-        if repair_end_ms < repair_start_ms:
-            raise ValueError(f"repairs[{index}] end timestamp must not precede start timestamp")
-        if not legacy_pre_gate:
-            repair_provenance = repair.get("timing_provenance")
-            validate_timing_identity(
-                repair_provenance.get("start") if isinstance(repair_provenance, dict) else None,
-                f"repairs[{index}].timing_provenance.start", data, repair_id, "start",
-                repair_wall_clock.get("started_at"), repair_wall_clock.get("started_epoch_ms"),
-                required_text(repair.get("source_revision_before"), f"repairs[{index}].source_revision_before")
+        repair_timing_method = repair.get("timing_method")
+        if repair_timing_method == "system_timestamp_delta":
+            repair_wall_clock = repair.get("timing_wall_clock")
+            if not isinstance(repair_wall_clock, dict):
+                raise ValueError(f"repairs[{index}].timing_wall_clock must be an object")
+            repair_start_ms = timestamp_pair(
+                repair_wall_clock.get("started_at"), repair_wall_clock.get("started_epoch_ms"), f"repairs[{index}].start"
             )
-            validate_timing_identity(
-                repair_provenance.get("end") if isinstance(repair_provenance, dict) else None,
-                f"repairs[{index}].timing_provenance.end", data, repair_id, "end",
-                repair_wall_clock.get("ended_at"), repair_wall_clock.get("ended_epoch_ms"),
-                required_text(repair.get("source_revision_after"), f"repairs[{index}].source_revision_after")
+            repair_end_ms = timestamp_pair(
+                repair_wall_clock.get("ended_at"), repair_wall_clock.get("ended_epoch_ms"), f"repairs[{index}].end"
             )
-        duration = round((repair_end_ms - repair_start_ms) / 1000, 3)
-        supplied_duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
-        if supplied_duration is not None and abs(supplied_duration - duration) > 0.001:
-            raise ValueError(f"repairs[{index}].duration_seconds must equal the system timestamp delta")
+            if repair_end_ms < repair_start_ms:
+                raise ValueError(f"repairs[{index}] end timestamp must not precede start timestamp")
+            if not legacy_pre_gate:
+                repair_provenance = repair.get("timing_provenance")
+                validate_timing_identity(
+                    repair_provenance.get("start") if isinstance(repair_provenance, dict) else None,
+                    f"repairs[{index}].timing_provenance.start", data, repair_id, "start",
+                    repair_wall_clock.get("started_at"), repair_wall_clock.get("started_epoch_ms"),
+                    required_text(repair.get("source_revision_before"), f"repairs[{index}].source_revision_before")
+                )
+                validate_timing_identity(
+                    repair_provenance.get("end") if isinstance(repair_provenance, dict) else None,
+                    f"repairs[{index}].timing_provenance.end", data, repair_id, "end",
+                    repair_wall_clock.get("ended_at"), repair_wall_clock.get("ended_epoch_ms"),
+                    required_text(repair.get("source_revision_after"), f"repairs[{index}].source_revision_after")
+                )
+            duration = round((repair_end_ms - repair_start_ms) / 1000, 3)
+            supplied_duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
+            if supplied_duration is not None and abs(supplied_duration - duration) > 0.001:
+                raise ValueError(f"repairs[{index}].duration_seconds must equal the system timestamp delta")
+        elif repair_timing_method == "researcher_approved_estimate":
+            estimate = repair.get("timing_estimate")
+            if not isinstance(estimate, dict):
+                raise ValueError(f"repairs[{index}].timing_estimate is required for an approved estimate")
+            expected_researcher = data.get("experiment_configuration", {}).get("researcher_id")
+            if estimate.get("authorized_by") != expected_researcher:
+                raise ValueError(f"repairs[{index}].timing_estimate.authorized_by must match the configured researcher")
+            required_text(estimate.get("approval_source"), f"repairs[{index}].timing_estimate.approval_source")
+            required_text(estimate.get("basis"), f"repairs[{index}].timing_estimate.basis")
+            estimate_date = parse_iso(estimate.get("approved_at"), f"repairs[{index}].timing_estimate.approved_at")
+            if estimate_date.date().isoformat() < "2026-12-02":
+                raise ValueError(f"repairs[{index}].timing_estimate.approved_at predates the current approval")
+            repair_wall_clock = repair.get("timing_wall_clock")
+            if not isinstance(repair_wall_clock, dict):
+                raise ValueError(f"repairs[{index}].timing_wall_clock must retain its observed start")
+            timestamp_pair(
+                repair_wall_clock.get("started_at"), repair_wall_clock.get("started_epoch_ms"), f"repairs[{index}].start"
+            )
+            if any(key in repair_wall_clock for key in ("ended_at", "ended_epoch_ms")):
+                raise ValueError(f"repairs[{index}] must not represent an estimated end as a captured timestamp")
+            duration = number(estimate.get("duration_seconds"), f"repairs[{index}].timing_estimate.duration_seconds")
+            if duration is None:
+                raise ValueError(f"repairs[{index}].timing_estimate.duration_seconds is required")
+            supplied_duration = number(repair.get("duration_seconds"), f"repairs[{index}].duration_seconds")
+            if supplied_duration is not None and abs(supplied_duration - duration) > 0.001:
+                raise ValueError(f"repairs[{index}].duration_seconds must equal its approved estimate")
+        else:
+            raise ValueError(f"repairs[{index}].timing_method must be system_timestamp_delta or researcher_approved_estimate")
         repair["duration_seconds"] = duration
         repair_durations.append(duration)
         repair_model = repair.get("model")

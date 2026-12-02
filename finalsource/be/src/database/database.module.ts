@@ -5,6 +5,7 @@ import { CreateUc001RegistrationTables1796118500000 } from '../auth/migrations/2
 import { ExpandRateLimitLoginActionGroup1796184253211 } from '../auth/migrations/20261202-expand-rate-limit-login-action-group';
 import { AddPasswordRecoveryState1796260000000 } from '../auth/migrations/20261203-add-password-recovery-state';
 import { CreateUc004CatalogTables1796364000000 } from '../catalog/migrations/20261204-create-uc004-catalog-tables';
+import { ExpandUc005ProductDetailCatalog1796448000000 } from '../catalog/migrations/20261205-expand-uc005-product-detail-catalog';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { CreateUc004CatalogTables1796364000000 } from '../catalog/migrations/202
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
-        migrations: [CreateUc001RegistrationTables1796118500000, ExpandRateLimitLoginActionGroup1796184253211, AddPasswordRecoveryState1796260000000, CreateUc004CatalogTables1796364000000],
+        migrations: [CreateUc001RegistrationTables1796118500000, ExpandRateLimitLoginActionGroup1796184253211, AddPasswordRecoveryState1796260000000, CreateUc004CatalogTables1796364000000, ExpandUc005ProductDetailCatalog1796448000000],
         migrationsRun: true,
         synchronize: false,
         logging: false,
