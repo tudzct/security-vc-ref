@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthError } from '../auth/auth-error';
+import { CatalogApiError } from '../common/errors/catalog-api-error';
 
 const GENERIC_MESSAGE='Unable to complete your request. Please try again later.';
 const VALIDATION_MESSAGE='Please correct the highlighted fields.';
@@ -11,6 +12,10 @@ export class HttpExceptionFilter implements ExceptionFilter{
   catch(exception:unknown,host:ArgumentsHost):void{
     const context=host.switchToHttp(),response=context.getResponse<Response>(),request=context.getRequest<Request>();
     const status=exception instanceof HttpException?exception.getStatus():HttpStatus.INTERNAL_SERVER_ERROR;
+    if(exception instanceof CatalogApiError){
+      response.status(status).json({success:false,statusCode:status,message:exception.safeMessage,timestamp:new Date().toISOString(),path:request.path});
+      return;
+    }
     let message=GENERIC_MESSAGE,code='INTERNAL_ERROR';
     const extras:Record<string,unknown>={};
     if(exception instanceof AuthError){

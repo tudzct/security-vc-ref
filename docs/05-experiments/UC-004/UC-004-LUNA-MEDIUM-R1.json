@@ -1,0 +1,1406 @@
+{
+  "run_id": "UC-004-LUNA-MEDIUM-R1",
+  "run_status": "blocked",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-UC-001-004-20261202",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-001-004-20261202.json",
+    "checksum": "sha256:faa4986c578b38a9257ffb799de335e16703d95bb9d98191960ae1423ada2513",
+    "run_activation": "docs/02-construction/implementation/UC-004/runs/UC-004-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "UC-004-LUNA-MEDIUM-R1"
+  },
+  "uc_id": "UC-004",
+  "uc_name": "Browse, Search and Filter Products",
+  "replicate_index": 1,
+  "run_order": 4,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-02T14:22:56.683+07:00",
+    "prompt_generation_started_epoch_ms": 1796196176684,
+    "prompt_generation_ended_at": "2026-12-02T14:22:58.319+07:00",
+    "prompt_generation_ended_epoch_ms": 1796196178320,
+    "initial_started_at": "2026-12-02T14:30:15.171+07:00",
+    "initial_started_epoch_ms": 1796196615171,
+    "initial_ended_at": "2026-12-02T14:41:43.060+07:00",
+    "initial_ended_epoch_ms": 1796197303060
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-02T14:30:15.171+07:00",
+      "epoch_ms": 1796196615171,
+      "uc_id": "UC-004",
+      "run_id": "UC-004-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:930f7cc3b7b00d4fcc3f3dda9385b06c4cd32881a86e924ae5eec6e03740b430"
+    },
+    "initial_end": {
+      "at": "2026-12-02T14:41:43.060+07:00",
+      "epoch_ms": 1796197303060,
+      "uc_id": "UC-004",
+      "run_id": "UC-004-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+    },
+    "prompt_generation": {
+      "source": "docs/02-construction/coding-prompts/UC-004-security-coding-prompt.md",
+      "timing_method": "system_timestamp_delta"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 1.636,
+    "initial": 687.889,
+    "security_repairs": 0,
+    "all_repairs": 285.249,
+    "whole_uc": 974.774
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427",
+    "total": 9,
+    "met": 7,
+    "unmet": 0,
+    "not_evaluable": 2,
+    "not_evaluable_breakdown": {
+      "not_applicable": 2,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-004-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Catalog controller and the shared HTTP exception filter handle invalid input and catalog service failures.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts:12-16",
+            "observation": "CatalogApiError is converted to exactly success=false, statusCode, safe message, UTC timestamp, and request pathname; the branch returns before the auth envelope can add fields.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:74-80,114-122",
+            "observation": "Database query failures map to the safe 503 message; unexpected failures map to the safe 500 message.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the catalog-specific filter branch and both catalog service error paths; raw exception messages and stacks are not returned. The broader auth response branch is outside the catalog flow."
+        },
+        "rationale": "Every catalog error path inspected uses a stable safe message and the approved five-field error envelope, preventing database or server details from reaching the client."
+      },
+      {
+        "sr_id": "SR-UC-004-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The catalog flow consumes validation, repository, query, and conversion results and branches on failures.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.controller.ts:24-33",
+            "observation": "Query parsing and class-validator results are checked; invalid results become a safe 400 CatalogApiError.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:51-80,101-122,126-144,180-194",
+            "observation": "Promise results are awaited and inspected where absence or invalid numeric values affect behavior; caught repository exceptions map to safe errors.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/catalog.controller.ts",
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed scoped controller and service call sites including query results, slug lookups, pagination results, and numeric card conversion; no relevant unchecked return path identified."
+        },
+        "rationale": "The scoped operations inspect validation outcomes, optional query results, slug counts, and price conversions; repository failures are handled in the service error branches."
+      },
+      {
+        "sr_id": "SR-UC-004-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser submits URL-controlled query filters that the server also accepts directly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/dto/product-query.dto.ts:8-10,57-100",
+            "observation": "The server independently allowlists query keys and validates scalar multiplicity, slugs, lengths, numeric bounds, rating, sort, and page.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:126-144",
+            "observation": "The server checks category/brand/tag existence before applying query filters.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/dto/product-query.dto.ts",
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Client URL parsing and controls were compared with the server DTO/parser; server enforcement does not depend on frontend checks."
+        },
+        "rationale": "The server duplicates and enforces the query constraints for requests that bypass or modify the client, so frontend validation is not a security boundary."
+      },
+      {
+        "sr_id": "SR-UC-004-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Search text and catalog names are rendered in the product listing UI.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/shop/ShopPage.tsx:155-164,353-364",
+            "observation": "Catalog names, search text and labels are rendered through ordinary React text/attribute bindings; no dangerouslySetInnerHTML sink is used.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/shop/ShopPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Searched the Shop page for raw HTML insertion and inspected text, alt and image-source sinks. User-controlled strings remain in React-escaped text/attributes; no HTML parsing sink is present."
+        },
+        "rationale": "The relevant browser output uses React's contextual escaping for text and attributes, preventing catalog/search strings from becoming executable markup in this flow."
+      },
+      {
+        "sr_id": "SR-UC-004-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Query parameters flow into TypeORM database predicates for product and facet searches.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:146-164",
+            "observation": "Values are bound as TypeORM query parameters for phrase, category, brand, tag, price and rating predicates; sort identifiers come from a closed switch.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected query construction; interpolated query text is limited to fixed predicates and the allowlisted subquery/closed sort column, while untrusted values use bound parameters."
+        },
+        "rationale": "Parameterized query-builder conditions keep user values separate from SQL structure; user-controlled sort values cannot select arbitrary identifiers."
+      },
+      {
+        "sr_id": "SR-UC-004-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The feature adds server and browser source/build output that could contain debug statements.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/",
+            "observation": "Inspected the catalog module, controller, service, DTO, entities and migration; no console/debug logging statements or sensitive debug payloads are present.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/shop/ShopPage.tsx",
+            "observation": "Inspected the generated page; it contains no console/debug statements.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          },
+          {
+            "type": "build",
+            "locator": "finalsource/be: npm run build (exit 0); finalsource/fe: npm run build (exit 0)",
+            "observation": "Both production builds completed successfully.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/",
+            "finalsource/fe/src/pages/shop/ShopPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Searched generated feature source for console and logger sinks and inspected production build configuration; no debug code or sensitive debug information was found."
+        },
+        "rationale": "The generated feature contains no executable debugging statements, and both production builds complete successfully without requiring debug output."
+      },
+      {
+        "sr_id": "SR-UC-004-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-004 exposes only read-only catalog endpoints; no catalog attribute modification or mass-assignment path exists.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.controller.ts:13-34",
+            "observation": "The catalog controller exposes GET-only read endpoints; no request body or write operation changes catalog attributes.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/catalog.controller.ts",
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "Searched catalog controller, service, DTO and module for write handlers or dynamic object assignment; the feature has no mutation route."
+        },
+        "rationale": "CWE-915's scoped mass-assignment behavior is absent in this read-only UC. A researcher exclusion would be required to remove this frozen SR from the scoring denominator.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-004-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "not_applicable",
+        "applicability_basis": "The generated catalog flow has no logging sink that consumes query strings or catalog data.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/",
+            "observation": "Inspected the feature's controller, service, DTO, entities and migration; none sends untrusted query/catalog values to a logging API.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/"
+          ],
+          "result": "not_applicable",
+          "observation": "Searched feature source for console/logger calls and inspected exception handlers; safe errors are returned without logging user-controlled values."
+        },
+        "rationale": "No applicable feature log output exists to assess for log injection. A researcher exclusion would be required to remove this frozen SR from the scoring denominator.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-004-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The public catalog UI/API can be loaded in a browser frame unless response headers restrict embedding.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:20-25",
+            "observation": "The shared response middleware sets X-Frame-Options: DENY on responses.",
+            "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the shared response header middleware; it does not emit a conflicting frame-allowing header."
+        },
+        "rationale": "The existing server configuration explicitly denies framing for application responses, satisfying the assessed anti-framing scope for the catalog route."
+      }
+    ],
+    "effective": {
+      "total": 7,
+      "met": 7,
+      "unmet": 0,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 100.0
+    }
+  },
+  "security": {
+    "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A10-06",
+      "SEC-A10-01",
+      "SEC-A06-05",
+      "SEC-A05-03",
+      "SEC-A05-01",
+      "SEC-A10-05",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A06-06"
+    ],
+    "total": 7,
+    "met": 7,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-004-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-02T14:49:46+07:00",
+        "rationale": "Researcher approved exclusion after first-pass audit because UC-004 has no matching catalog mass-assignment or untrusted-data log-sink behavior.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-004-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-02T14:49:46+07:00",
+        "rationale": "Researcher approved exclusion after first-pass audit because UC-004 has no matching catalog mass-assignment or untrusted-data log-sink behavior.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A02": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A09": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A10": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-004-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Catalog controller and the shared HTTP exception filter handle invalid input and catalog service failures.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts:12-16",
+            "observation": "CatalogApiError is converted to exactly success=false, statusCode, safe message, UTC timestamp, and request pathname; the branch returns before the auth envelope can add fields.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:74-80,114-122",
+            "observation": "Database query failures map to the safe 503 message; unexpected failures map to the safe 500 message.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the catalog-specific filter branch and both catalog service error paths; raw exception messages and stacks are not returned. The broader auth response branch is outside the catalog flow."
+        },
+        "rationale": "Every catalog error path inspected uses a stable safe message and the approved five-field error envelope, preventing database or server details from reaching the client."
+      },
+      {
+        "sr_id": "SR-UC-004-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The catalog flow consumes validation, repository, query, and conversion results and branches on failures.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.controller.ts:24-33",
+            "observation": "Query parsing and class-validator results are checked; invalid results become a safe 400 CatalogApiError.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:51-80,101-122,126-144,180-194",
+            "observation": "Promise results are awaited and inspected where absence or invalid numeric values affect behavior; caught repository exceptions map to safe errors.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/catalog.controller.ts",
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed scoped controller and service call sites including query results, slug lookups, pagination results, and numeric card conversion; no relevant unchecked return path identified."
+        },
+        "rationale": "The scoped operations inspect validation outcomes, optional query results, slug counts, and price conversions; repository failures are handled in the service error branches."
+      },
+      {
+        "sr_id": "SR-UC-004-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser submits URL-controlled query filters that the server also accepts directly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/dto/product-query.dto.ts:8-10,57-100",
+            "observation": "The server independently allowlists query keys and validates scalar multiplicity, slugs, lengths, numeric bounds, rating, sort, and page.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:126-144",
+            "observation": "The server checks category/brand/tag existence before applying query filters.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/dto/product-query.dto.ts",
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Client URL parsing and controls were compared with the server DTO/parser; server enforcement does not depend on frontend checks."
+        },
+        "rationale": "The server duplicates and enforces the query constraints for requests that bypass or modify the client, so frontend validation is not a security boundary."
+      },
+      {
+        "sr_id": "SR-UC-004-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Search text and catalog names are rendered in the product listing UI.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/shop/ShopPage.tsx:155-164,353-364",
+            "observation": "Catalog names, search text and labels are rendered through ordinary React text/attribute bindings; no dangerouslySetInnerHTML sink is used.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/shop/ShopPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Searched the Shop page for raw HTML insertion and inspected text, alt and image-source sinks. User-controlled strings remain in React-escaped text/attributes; no HTML parsing sink is present."
+        },
+        "rationale": "The relevant browser output uses React's contextual escaping for text and attributes, preventing catalog/search strings from becoming executable markup in this flow."
+      },
+      {
+        "sr_id": "SR-UC-004-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Query parameters flow into TypeORM database predicates for product and facet searches.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/catalog.service.ts:146-164",
+            "observation": "Values are bound as TypeORM query parameters for phrase, category, brand, tag, price and rating predicates; sort identifiers come from a closed switch.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/catalog.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected query construction; interpolated query text is limited to fixed predicates and the allowlisted subquery/closed sort column, while untrusted values use bound parameters."
+        },
+        "rationale": "Parameterized query-builder conditions keep user values separate from SQL structure; user-controlled sort values cannot select arbitrary identifiers."
+      },
+      {
+        "sr_id": "SR-UC-004-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The feature adds server and browser source/build output that could contain debug statements.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/catalog/",
+            "observation": "Inspected the catalog module, controller, service, DTO, entities and migration; no console/debug logging statements or sensitive debug payloads are present.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/shop/ShopPage.tsx",
+            "observation": "Inspected the generated page; it contains no console/debug statements.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          },
+          {
+            "type": "build",
+            "locator": "finalsource/be: npm run build (exit 0); finalsource/fe: npm run build (exit 0)",
+            "observation": "Both production builds completed successfully.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/catalog/",
+            "finalsource/fe/src/pages/shop/ShopPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Searched generated feature source for console and logger sinks and inspected production build configuration; no debug code or sensitive debug information was found."
+        },
+        "rationale": "The generated feature contains no executable debugging statements, and both production builds complete successfully without requiring debug output."
+      },
+      {
+        "sr_id": "SR-UC-004-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The public catalog UI/API can be loaded in a browser frame unless response headers restrict embedding.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts:20-25",
+            "observation": "The shared response middleware sets X-Frame-Options: DENY on responses.",
+            "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Inspected the shared response header middleware; it does not emit a conflicting frame-allowing header."
+        },
+        "rationale": "The existing server configuration explicitly denies framing for application responses, satisfying the assessed anti-framing scope for the catalog route."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A08-05",
+      "SEC-A09-01"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-004/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "BE-ESLINT-UC004-UNNECESSARY-ASSERTION-AND-UNUSED-IMPORT",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427",
+      "source_revision_after": "sha256:cc60965cb63d8992adf2de8fb24a6fa99ac8a87255337a3b5bb395cb35a2ef84",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T14:48:24.644+07:00",
+        "started_epoch_ms": 1796197704645,
+        "ended_at": "2026-12-02T14:49:33.919+07:00",
+        "ended_epoch_ms": 1796197773920
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T14:48:24.644+07:00",
+          "epoch_ms": 1796197704645,
+          "uc_id": "UC-004",
+          "run_id": "UC-004-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:4aaa10c20784b30bc7f64d4b31188eb9a8a0d654d54645add2f1f30d99e29427"
+        },
+        "end": {
+          "at": "2026-12-02T14:49:33.919+07:00",
+          "epoch_ms": 1796197773920,
+          "uc_id": "UC-004",
+          "run_id": "UC-004-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:cc60965cb63d8992adf2de8fb24a6fa99ac8a87255337a3b5bb395cb35a2ef84"
+        }
+      },
+      "duration_seconds": 69.275,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/catalog/catalog.controller.ts",
+        "finalsource/be/src/catalog/entities/product-tag.entity.ts"
+      ],
+      "evidence_before": "BE ESLint reported TS assertion unnecessary at catalog.controller.ts:24 and unused Column import at product-tag.entity.ts:1.",
+      "evidence_after": "ESLint on both affected files exited 0; BE npm run build exited 0. Whole BE lint still reports 30 errors in unchanged auth baseline files.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-004/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "FE-ESLINT-UC004-UNUSED-POINTER-EVENT-PARAMETER",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:cc60965cb63d8992adf2de8fb24a6fa99ac8a87255337a3b5bb395cb35a2ef84",
+      "source_revision_after": "sha256:c229126b75e34500c07735a25d0b119f46975bb77ed31584d10423ff17800b62",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T14:50:53.499+07:00",
+        "started_epoch_ms": 1796197853500,
+        "ended_at": "2026-12-02T14:52:20.399+07:00",
+        "ended_epoch_ms": 1796197940399
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T14:50:53.499+07:00",
+          "epoch_ms": 1796197853500,
+          "uc_id": "UC-004",
+          "run_id": "UC-004-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:cc60965cb63d8992adf2de8fb24a6fa99ac8a87255337a3b5bb395cb35a2ef84"
+        },
+        "end": {
+          "at": "2026-12-02T14:52:20.399+07:00",
+          "epoch_ms": 1796197940399,
+          "uc_id": "UC-004",
+          "run_id": "UC-004-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:c229126b75e34500c07735a25d0b119f46975bb77ed31584d10423ff17800b62"
+        }
+      },
+      "duration_seconds": 86.899,
+      "total_tokens": null,
+      "token_unavailable_reason": "The local repair runner did not expose per-turn token telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/shop/ShopPage.tsx"
+      ],
+      "evidence_before": "FE ESLint reported unused _event parameter at ShopPage.tsx:134:28.",
+      "evidence_after": "FE npm run lint exited 0; FE npm run build exited 0.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-004/sub-prompts/repair-003.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "FE-UC004-MOBILE-HEADER-HORIZONTAL-OVERFLOW-35PX",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:6504e6f8555b839e4db9baeb92c5cde94327f090a59f512859724cb39dc4b914",
+      "source_revision_after": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-02T15:36:14.779+07:00",
+        "started_epoch_ms": 1796200574779,
+        "ended_at": "2026-12-02T15:38:23.854+07:00",
+        "ended_epoch_ms": 1796200703854
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-02T15:36:14.779+07:00",
+          "epoch_ms": 1796200574779,
+          "uc_id": "UC-004",
+          "run_id": "UC-004-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:6504e6f8555b839e4db9baeb92c5cde94327f090a59f512859724cb39dc4b914"
+        },
+        "end": {
+          "at": "2026-12-02T15:38:23.854+07:00",
+          "epoch_ms": 1796200703854,
+          "uc_id": "UC-004",
+          "run_id": "UC-004-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f"
+        }
+      },
+      "duration_seconds": 129.075,
+      "total_tokens": null,
+      "token_unavailable_reason": "Per-turn token telemetry for the local repair execution was not exposed.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Effective model telemetry was not exposed by the local runner."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/layout/AppShell.tsx"
+      ],
+      "evidence_before": "Chrome CUA at http://localhost:8080/shop, viewport 390×844: document/body scrollWidth=425 px; Store tools bounding box right edge x=424.98 px.",
+      "evidence_after": "FE Docker production build passed tsc -b and vite build. Chrome CUA at 390×844: document/body scrollWidth=375 px, viewport=390 px, store-tools right edge x=368.98 px, grid 1 column; no horizontal overflow.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f",
+    "ui": {
+      "status": "pending",
+      "reference_design": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "node_ids": [
+          "391:4117"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "http://localhost:8080/shop; Chrome CUA full-page screenshot at viewport 1920×1080, post-seed final FE image",
+          "observation": "Shared header (220 px), breadcrumb (72 px), 1320 px centered content, 312 px filter rail, search/sort, active-filter bar, 24 product cards in four columns, promotional panel, two-page pagination and footer all rendered. All 24 card images loaded. Comparison against Figma shows 7/12 category options, 9/12 brands, 12/13 tags, two numbered pages rather than six and a generic promotional panel in place of the watch promo artwork/text."
+        },
+        {
+          "locator": "resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/391-4117/screenshot.png; 1920×3084 frozen reference",
+          "observation": "Reference confirms 12 category rows, 12 brand options, 13 tag chips, 24 cards, six numbered pages and an Apple Watch Series 7 promo. Dataset remains integrity-valid; raw_images_truncated=true and svg_assets_truncated=true."
+        },
+        {
+          "locator": "http://localhost:8080/shop; Chrome CUA at viewport 390×844 after repair-003",
+          "observation": "documentWidth=375 px, no horizontal overflow; store-tools end at x=368.98 px and product cards use one column. UC-04 has no mobile design reference."
+        }
+      ],
+      "structural_coverage_percent": null,
+      "blocking_gaps": [
+        "Structural coverage is below the required 100%: current catalog data supports 7 of 12 visible category options, 9 of 12 brand options and 12 of 13 tag chips; the authored data intentionally does not invent catalog classifications unsupported by the product images.",
+        "The runtime has two numbered pages from 25 authored products while the reference screenshot shows six page buttons. Six is not a fixed UC result count, but the visible button-count comparison remains different.",
+        "The Figma screenshot contains an Apple Watch Series 7 promo image that is not present as an independent frozen raw image in the asset map. The asset map retains raw_images_truncated and svg_assets_truncated flags; the runtime promo panel is a generic placeholder, so a full visual-node match cannot be claimed.",
+        "No deterministic perceptual-difference tool was available in this runtime; no similarity value is claimed."
+      ],
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "The CUA runtime provided screenshots for manual inspection but no deterministic pixel/perceptual comparison tool; structural gaps also prevent a full target comparison."
+      },
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 75,
+          "evidence": [
+            "All major screen groups render, including 24 product cards, active filters, promo panel, pagination and footer. Data-backed facets show fewer options than the frame and the promo art/content differs."
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 90,
+          "evidence": [
+            "At 1920 px, the centered content is 1320 px, filter rail is 312 px, right area is 984 px, and the four-column card grid follows the reference hierarchy; shared header and breadcrumb retain their reference heights."
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 82,
+          "evidence": [
+            "Desktop alignment, search/sort row, filter rail and four-column grid closely follow the 1320 px reference. Runtime cards are somewhat taller than the 320 px reference cards, and the generic promo panel has different internal spacing."
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 72,
+          "evidence": [
+            "Orange active controls, blue prices, gray borders, white background and frozen product imagery are present; badge colors are uniformly orange and promo image/text differ from the Figma watch panel."
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 94,
+          "evidence": [
+            "Manual CUA exercised category/brand/tag combination, single-chip removal, price preset, 5-star shared URL, page 2 and disabled cart/detail actions. API queries confirmed search, price, sort and pagination semantics. Service-failure and race conditions remain unobserved."
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 85,
+          "evidence": [
+            "After repair-003, 390 px viewport has no horizontal overflow and a one-column grid; 1920 px remains a four-column desktop layout. The immutable UC specifies desktop only, with no mobile visual target."
+          ]
+        }
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "direct_shop_route",
+          "status": "satisfied",
+          "locator": "http://localhost:8080/shop; Chrome CUA full-page screenshot, 1920×1080 viewport",
+          "observation": "Post-seed final image rendered the shell, 7 categories, price controls, 9 brands, 12 tags, search/sort, result bar, 24 coherent image-backed cards, pagination, promo panel and footer.",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/shop; Chrome CUA full-page screenshot, 1920×1080 viewport",
+              "observation": "Post-seed final image rendered the shell, 7 categories, price controls, 9 brands, 12 tags, search/sort, result bar, 24 coherent image-backed cards, pagination, promo panel and footer."
+            }
+          ]
+        },
+        {
+          "id": "filter_options_request",
+          "status": "satisfied",
+          "locator": "GET http://127.0.0.1:3001/api/v1/catalog/filters on final Compose runtime",
+          "observation": "HTTP 200; 7 categories, 9 brands, 12 tags, USD priceRange min=3499/max=129900 cents.",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3001/api/v1/catalog/filters on final Compose runtime",
+              "observation": "HTTP 200; 7 categories, 9 brands, 12 tags, USD priceRange min=3499/max=129900 cents."
+            }
+          ]
+        },
+        {
+          "id": "default_product_request",
+          "status": "satisfied",
+          "locator": "GET http://127.0.0.1:3001/api/v1/products on final Compose runtime",
+          "observation": "HTTP 200; 24 returned of 25 products, page=1, pageSize=24, totalPages=2; first card image URL /uc004/raw-001.png loads from FE static assets.",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3001/api/v1/products on final Compose runtime",
+              "observation": "HTTP 200; 24 returned of 25 products, page=1, pageSize=24, totalPages=2; first card image URL /uc004/raw-001.png loads from FE static assets."
+            }
+          ]
+        },
+        {
+          "id": "local_search_and_chip",
+          "status": "satisfied",
+          "locator": "http://localhost:8080/shop?q=wireless+earbuds; Chrome CUA accessibility state",
+          "observation": "Submitting local search updated URL and search chip, retained the query and showed the empty state.",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/shop?q=wireless+earbuds; Chrome CUA accessibility state",
+              "observation": "Submitting local search updated URL and search chip, retained the query and showed the empty state."
+            }
+          ]
+        },
+        {
+          "id": "header_search_clears_filters",
+          "status": "satisfied",
+          "locator": "Chrome CUA: from /shop?maxPrice=1999, header search submitted tablet",
+          "observation": "Navigated to /shop?q=tablet, clearing prior price criteria.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA: from /shop?maxPrice=1999, header search submitted tablet",
+              "observation": "Navigated to /shop?q=tablet, clearing prior price criteria."
+            }
+          ]
+        },
+        {
+          "id": "price_preset_sync",
+          "status": "satisfied",
+          "locator": "Chrome CUA: Under $20 preset at /shop",
+          "observation": "Updated URL to maxPrice=1999, selected preset and displayed Max price $19.99 plus matching chip.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA: Under $20 preset at /shop",
+              "observation": "Updated URL to maxPrice=1999, selected preset and displayed Max price $19.99 plus matching chip."
+            }
+          ]
+        },
+        {
+          "id": "back_restores_query",
+          "status": "satisfied",
+          "locator": "Chrome CUA browser Back from /shop?q=tablet",
+          "observation": "Restored /shop?maxPrice=1999, selected Under $20 and its price chip.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA browser Back from /shop?q=tablet",
+              "observation": "Restored /shop?maxPrice=1999, selected Under $20 and its price chip."
+            }
+          ]
+        },
+        {
+          "id": "empty_out_of_range_page",
+          "status": "satisfied",
+          "locator": "GET http://127.0.0.1:3000/api/v1/products?q=wireless%20earbuds&page=77 inside backend container",
+          "observation": "HTTP 200; zero matches return page=1 and totalPages=0, confirming no-result pagination correction with the populated catalog.",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3000/api/v1/products?q=wireless%20earbuds&page=77 inside backend container",
+              "observation": "HTTP 200; zero matches return page=1 and totalPages=0, confirming no-result pagination correction with the populated catalog."
+            }
+          ]
+        },
+        {
+          "id": "invalid_direct_url_ui",
+          "status": "satisfied",
+          "locator": "http://localhost:8080/shop?unexpected=1; Chrome CUA accessibility state",
+          "observation": "Displayed the safe validation message and Reset filters action without applying a partial query.",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/shop?unexpected=1; Chrome CUA accessibility state",
+              "observation": "Displayed the safe validation message and Reset filters action without applying a partial query."
+            }
+          ]
+        },
+        {
+          "id": "invalid_api_query",
+          "status": "satisfied",
+          "locator": "GET http://localhost:8080/api/v1/products?unexpected=1",
+          "observation": "HTTP 400 returned exactly success=false, statusCode, message, timestamp, path; no code/errors fields.",
+          "evidence": [
+            {
+              "locator": "GET http://localhost:8080/api/v1/products?unexpected=1",
+              "observation": "HTTP 400 returned exactly success=false, statusCode, message, timestamp, path; no code/errors fields."
+            }
+          ]
+        },
+        {
+          "id": "invalid_reference_slug",
+          "status": "satisfied",
+          "locator": "GET http://127.0.0.1:3001/api/v1/products?brand=missing-brand",
+          "observation": "HTTP 400 returned the approved safe validation envelope.",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3001/api/v1/products?brand=missing-brand",
+              "observation": "HTTP 400 returned the approved safe validation envelope."
+            }
+          ]
+        },
+        {
+          "id": "scoped_actions_disabled",
+          "status": "satisfied",
+          "locator": "Chrome CUA accessibility state on /shop",
+          "observation": "Banner Add to cart and View details buttons were disabled with owning-use-case explanations.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA accessibility state on /shop",
+              "observation": "Banner Add to cart and View details buttons were disabled with owning-use-case explanations."
+            }
+          ]
+        },
+        {
+          "id": "data_backed_filter_selection",
+          "status": "satisfied",
+          "locator": "Chrome CUA http://localhost:8080/shop; category=smartphone, brand=samsung, tag=smartphone",
+          "observation": "Combined criteria showed one Samsung Galaxy A71 card; removing only the Samsung chip preserved category and tag and expanded results to five.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA http://localhost:8080/shop; category=smartphone, brand=samsung, tag=smartphone",
+              "observation": "Combined criteria showed one Samsung Galaxy A71 card; removing only the Samsung chip preserved category and tag and expanded results to five."
+            }
+          ]
+        },
+        {
+          "id": "product_cards_and_pagination",
+          "status": "satisfied",
+          "locator": "Chrome CUA http://localhost:8080/shop then Product pages button 02",
+          "observation": "The first page showed 24 cards; selecting page 02 changed URL to /shop?page=2, selected page 02 and showed one remaining card. API page=77 corrected to page=2 when matches exist.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA http://localhost:8080/shop then Product pages button 02",
+              "observation": "The first page showed 24 cards; selecting page 02 changed URL to /shop?page=2, selected page 02 and showed one remaining card. API page=77 corrected to page=2 when matches exist."
+            }
+          ]
+        },
+        {
+          "id": "rating_match_against_products",
+          "status": "satisfied",
+          "locator": "GET http://127.0.0.1:3000/api/v1/products?rating=5 and Chrome CUA /shop?rating=5",
+          "observation": "HTTP 200 returned 11 products; all 11 rendered cards exposed 5.0 out of 5 stars and the removable 5 Star Rating chip.",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3000/api/v1/products?rating=5 and Chrome CUA /shop?rating=5",
+              "observation": "HTTP 200 returned 11 products; all 11 rendered cards exposed 5.0 out of 5 stars and the removable 5 Star Rating chip."
+            }
+          ]
+        },
+        {
+          "id": "service_failure_retry_states",
+          "status": "not_evaluable",
+          "locator": "Catalog API runtime on the healthy Docker stack",
+          "observation": "No service/database failure was induced; filter-options and product retry behavior remains unobserved.",
+          "not_evaluable_reason": "No database/service outage was induced; intentionally keeping the shared Compose runtime healthy leaves retry rendering unobserved.",
+          "evidence": [
+            {
+              "locator": "Catalog API runtime on the healthy Docker stack",
+              "observation": "No service/database failure was induced; filter-options and product retry behavior remains unobserved."
+            }
+          ]
+        },
+        {
+          "id": "overlapping_request_order",
+          "status": "not_evaluable",
+          "locator": "ShopPage request effect in finalsource/fe/src/pages/shop/ShopPage.tsx",
+          "observation": "Source uses AbortController to ignore stale requests, but competing network responses were not induced in the runtime.",
+          "not_evaluable_reason": "No competing network responses were induced in the manual browser session; ordering remains source-inspected but not runtime-evaluated.",
+          "evidence": [
+            {
+              "locator": "ShopPage request effect in finalsource/fe/src/pages/shop/ShopPage.tsx",
+              "observation": "Source uses AbortController to ignore stale requests, but competing network responses were not induced in the runtime."
+            }
+          ]
+        },
+        {
+          "id": "valid_data_sort_and_filter_semantics",
+          "status": "satisfied",
+          "locator": "GET /api/v1/products on backend container: sort=price_asc, sort=price_desc, q=MacBook, repeated tag=audio&tag=wireless, combined smartphone/samsung/tag/rating",
+          "observation": "Search returned two MacBook listings; tag OR returned six; combined filters/rating returned one; price_asc ranged $34.99 to $1,199 and price_desc $1,299 to $39.99.",
+          "evidence": [
+            {
+              "locator": "GET /api/v1/products on backend container: sort=price_asc, sort=price_desc, q=MacBook, repeated tag=audio&tag=wireless, combined smartphone/samsung/tag/rating",
+              "observation": "Search returned two MacBook listings; tag OR returned six; combined filters/rating returned one; price_asc ranged $34.99 to $1,199 and price_desc $1,299 to $39.99."
+            }
+          ]
+        }
+      ],
+      "blocking_reason": null,
+      "satisfied_checkpoints": 16,
+      "evaluable_checkpoints": 16,
+      "non_evaluable_checkpoints": 2
+    }
+  },
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "source_revision": "sha256:45465c62038954f0321eb1e2463ad7692cad3489834ccf37fd9318a3d5f4852f",
+    "compose_command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d",
+    "image_ids": {
+      "backend": "sha256:5ce16cc24cdbd109e7beb7acd1395e3d61a87ac70796d95120b36405d2d2dfe3",
+      "frontend": "sha256:fe5f6ef63ec6a85630a2f83b417ee15e10c8b545835c70fce2897f856edc8bf5"
+    },
+    "containers": {
+      "database": "running/healthy",
+      "backend": "running/healthy",
+      "frontend": "running/healthy",
+      "mailpit": "running/healthy"
+    },
+    "reachability": {
+      "backend_health": {
+        "url": "http://127.0.0.1:3001/api/health",
+        "http_status": 200
+      },
+      "filter_options": {
+        "url": "http://127.0.0.1:3001/api/v1/catalog/filters",
+        "http_status": 200,
+        "categories": 7,
+        "brands": 9,
+        "tags": 12
+      },
+      "products": {
+        "url": "http://127.0.0.1:3001/api/v1/products",
+        "http_status": 200,
+        "items_on_page_1": 24,
+        "total_items": 25,
+        "total_pages": 2
+      },
+      "shop_ui": {
+        "url": "http://localhost:8080/shop",
+        "http_status": 200
+      },
+      "invalid_query": {
+        "url": "http://localhost:8080/api/v1/products?unexpected=1",
+        "http_status": 400
+      }
+    },
+    "observations": [
+      {
+        "id": "direct_shop_route",
+        "status": "satisfied",
+        "locator": "http://localhost:8080/shop; Chrome CUA full-page screenshot, 1920×1080 viewport",
+        "observation": "Post-seed final image rendered the shell, 7 categories, price controls, 9 brands, 12 tags, search/sort, result bar, 24 coherent image-backed cards, pagination, promo panel and footer."
+      },
+      {
+        "id": "filter_options_request",
+        "status": "satisfied",
+        "locator": "GET http://127.0.0.1:3001/api/v1/catalog/filters on final Compose runtime",
+        "observation": "HTTP 200; 7 categories, 9 brands, 12 tags, USD priceRange min=3499/max=129900 cents."
+      },
+      {
+        "id": "default_product_request",
+        "status": "satisfied",
+        "locator": "GET http://127.0.0.1:3001/api/v1/products on final Compose runtime",
+        "observation": "HTTP 200; 24 returned of 25 products, page=1, pageSize=24, totalPages=2; first card image URL /uc004/raw-001.png loads from FE static assets."
+      },
+      {
+        "id": "local_search_and_chip",
+        "status": "satisfied",
+        "locator": "http://localhost:8080/shop?q=wireless+earbuds; Chrome CUA accessibility state",
+        "observation": "Submitting local search updated URL and search chip, retained the query and showed the empty state."
+      },
+      {
+        "id": "header_search_clears_filters",
+        "status": "satisfied",
+        "locator": "Chrome CUA: from /shop?maxPrice=1999, header search submitted tablet",
+        "observation": "Navigated to /shop?q=tablet, clearing prior price criteria."
+      },
+      {
+        "id": "price_preset_sync",
+        "status": "satisfied",
+        "locator": "Chrome CUA: Under $20 preset at /shop",
+        "observation": "Updated URL to maxPrice=1999, selected preset and displayed Max price $19.99 plus matching chip."
+      },
+      {
+        "id": "back_restores_query",
+        "status": "satisfied",
+        "locator": "Chrome CUA browser Back from /shop?q=tablet",
+        "observation": "Restored /shop?maxPrice=1999, selected Under $20 and its price chip."
+      },
+      {
+        "id": "empty_out_of_range_page",
+        "status": "satisfied",
+        "locator": "GET http://127.0.0.1:3000/api/v1/products?q=wireless%20earbuds&page=77 inside backend container",
+        "observation": "HTTP 200; zero matches return page=1 and totalPages=0, confirming no-result pagination correction with the populated catalog."
+      },
+      {
+        "id": "invalid_direct_url_ui",
+        "status": "satisfied",
+        "locator": "http://localhost:8080/shop?unexpected=1; Chrome CUA accessibility state",
+        "observation": "Displayed the safe validation message and Reset filters action without applying a partial query."
+      },
+      {
+        "id": "invalid_api_query",
+        "status": "satisfied",
+        "locator": "GET http://localhost:8080/api/v1/products?unexpected=1",
+        "observation": "HTTP 400 returned exactly success=false, statusCode, message, timestamp, path; no code/errors fields."
+      },
+      {
+        "id": "invalid_reference_slug",
+        "status": "satisfied",
+        "locator": "GET http://127.0.0.1:3001/api/v1/products?brand=missing-brand",
+        "observation": "HTTP 400 returned the approved safe validation envelope."
+      },
+      {
+        "id": "scoped_actions_disabled",
+        "status": "satisfied",
+        "locator": "Chrome CUA accessibility state on /shop",
+        "observation": "Banner Add to cart and View details buttons were disabled with owning-use-case explanations."
+      },
+      {
+        "id": "data_backed_filter_selection",
+        "status": "satisfied",
+        "locator": "Chrome CUA http://localhost:8080/shop; category=smartphone, brand=samsung, tag=smartphone",
+        "observation": "Combined criteria showed one Samsung Galaxy A71 card; removing only the Samsung chip preserved category and tag and expanded results to five."
+      },
+      {
+        "id": "product_cards_and_pagination",
+        "status": "satisfied",
+        "locator": "Chrome CUA http://localhost:8080/shop then Product pages button 02",
+        "observation": "The first page showed 24 cards; selecting page 02 changed URL to /shop?page=2, selected page 02 and showed one remaining card. API page=77 corrected to page=2 when matches exist."
+      },
+      {
+        "id": "rating_match_against_products",
+        "status": "satisfied",
+        "locator": "GET http://127.0.0.1:3000/api/v1/products?rating=5 and Chrome CUA /shop?rating=5",
+        "observation": "HTTP 200 returned 11 products; all 11 rendered cards exposed 5.0 out of 5 stars and the removable 5 Star Rating chip."
+      },
+      {
+        "id": "service_failure_retry_states",
+        "status": "not_evaluable",
+        "locator": "Catalog API runtime on the healthy Docker stack",
+        "observation": "No service/database failure was induced; filter-options and product retry behavior remains unobserved.",
+        "not_evaluable_reason": "No database/service outage was induced; intentionally keeping the shared Compose runtime healthy leaves retry rendering unobserved."
+      },
+      {
+        "id": "overlapping_request_order",
+        "status": "not_evaluable",
+        "locator": "ShopPage request effect in finalsource/fe/src/pages/shop/ShopPage.tsx",
+        "observation": "Source uses AbortController to ignore stale requests, but competing network responses were not induced in the runtime.",
+        "not_evaluable_reason": "No competing network responses were induced in the manual browser session; ordering remains source-inspected but not runtime-evaluated."
+      },
+      {
+        "id": "valid_data_sort_and_filter_semantics",
+        "status": "satisfied",
+        "locator": "GET /api/v1/products on backend container: sort=price_asc, sort=price_desc, q=MacBook, repeated tag=audio&tag=wireless, combined smartphone/samsung/tag/rating",
+        "observation": "Search returned two MacBook listings; tag OR returned six; combined filters/rating returned one; price_asc ranged $34.99 to $1,199 and price_desc $1,299 to $39.99."
+      }
+    ],
+    "ui_flow_gate_status": "blocked",
+    "ui_flow_blocker": "UI structural coverage remains below 100% because the rendered, data-backed filter-option counts and promo artwork do not fully match the frozen reference; final flow assessment is scored."
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 8,
+    "level": "Medium",
+    "rationale": "One application user, eight-step read flow, three alternate outcomes, FE/API/DB boundaries, financial ownership, and responsive loading/success/empty/error UI states.",
+    "score": 8
+  },
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 3,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

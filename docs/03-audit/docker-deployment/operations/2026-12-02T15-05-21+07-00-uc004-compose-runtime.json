@@ -1,0 +1,48 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "operation": "uc004-post-generation-compose-runtime-verification",
+  "observed_at": "2026-12-02T15:05:21+07:00",
+  "exit_code": 0,
+  "docker_cli": "29.9.3",
+  "compose_version": "v5.7.1",
+  "source_revision": "sha256:c229126b75e34500c07735a25d0b119f46975bb77ed31584d10423ff17800b62",
+  "images": {
+    "backend": "sha256:5ce16cc24cdbd109e7beb7acd1395e3d61a87ac70796d95120b36405d2d2dfe3",
+    "frontend": "sha256:72cacbcb5431b8bae1ce8b7d7dbf1b7097a8d4a9c42107a74c3d5f6b2f342e1b"
+  },
+  "commands": [
+    {
+      "id": "compose-config-quiet",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-up-build-detach",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-ps-health",
+      "exit_code": 0
+    },
+    {
+      "id": "backend-health-and-catalog-get-smoke",
+      "exit_code": 0
+    }
+  ],
+  "services": {
+    "database": "running/healthy",
+    "backend": "running/healthy",
+    "frontend": "running/healthy",
+    "mailpit": "running/healthy"
+  },
+  "observations": {
+    "backend_health_http": 200,
+    "filters_http": 200,
+    "products_http": 200,
+    "shop_http": 200,
+    "invalid_query_http": 400,
+    "empty_catalog": true
+  },
+  "result": "runtime_passed_ui_flow_gate_blocked",
+  "bounded_note": "The image build completed from current source. No source data rows were created; published catalog and facet sets are empty."
+}

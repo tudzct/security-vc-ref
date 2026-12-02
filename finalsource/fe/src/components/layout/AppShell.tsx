@@ -1,4 +1,5 @@
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
 import appleStore from '../../assets/figma/f78a0.svg';
 import cartIcon from '../../assets/figma/a5f45.svg';
 import caretDown from '../../assets/figma/a45cd.svg';
@@ -18,7 +19,6 @@ import logoWhite from '../../assets/figma/9a958.svg';
 import mapPinIcon from '../../assets/figma/7eb02.svg';
 import phoneIcon from '../../assets/figma/817a9.svg';
 import pinterestIcon from '../../assets/figma/6703a.svg';
-import searchIcon from '../../assets/figma/d10dc.svg';
 import userIcon from '../../assets/figma/a08bf.svg';
 import twitterIcon from '../../assets/figma/6e59f.svg';
 import youtubeIcon from '../../assets/figma/a156c.svg';
@@ -52,19 +52,34 @@ function TopBar(){
   </div>;
 }
 
+
+function HeaderSearch(){
+  const [phrase,setPhrase]=useState('');
+  const navigate=useNavigate();
+  const submit=(event:FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();
+    const query=new URLSearchParams();
+    const trimmed=phrase.trim();
+    if(trimmed)query.set('q',trimmed);
+    const search=query.toString();
+    navigate({pathname:'/shop',search:search?`?${search}`:''});
+  };
+  return <form onSubmit={submit} className="flex h-12 min-w-0 max-w-[646px] flex-1 items-center gap-2 rounded-[2px] bg-white px-5 text-[#77878f] shadow-[0_8px_16px_rgba(0,0,0,0.08)]">
+    <label className="sr-only" htmlFor="header-shop-search">Search for anything</label>
+    <input id="header-shop-search" maxLength={100} value={phrase} onChange={(event)=>setPhrase(event.target.value)} placeholder="Search for anything..." className="w-full bg-transparent text-sm leading-5 outline-none placeholder:text-[#77878f]"/>
+    <button type="submit" aria-label="Search products" className="text-xl text-[#191c1f]">⌕</button>
+  </form>;
+}
+
 function MiddleBar(){
   return <div className="bg-[#1b6392] text-white" data-node-id="I429:7941;305:2036">
     <div className="mx-auto flex h-[88px] max-w-[1320px] items-center justify-between gap-6 px-5 xl:px-0">
       <StoreLogo/>
-      <label className="flex h-12 min-w-0 max-w-[646px] flex-1 items-center gap-2 rounded-[2px] bg-white px-5 text-[#77878f] shadow-[0_8px_16px_rgba(0,0,0,0.08)]">
-        <span className="sr-only">Search for anything</span>
-        <input readOnly placeholder="Search for anything..." className="w-full bg-transparent text-sm leading-5 outline-none placeholder:text-[#77878f]"/>
-        <img src={searchIcon} alt="" className="h-5 w-5"/>
-      </label>
-      <div className="flex shrink-0 items-center gap-6" aria-label="Store tools">
-        <span className="relative"><img src={cartIcon} alt="Shopping cart" className="h-8 w-8"/><span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-xs font-semibold text-[#1b6392]">2</span></span>
-        <img src={heartIcon} alt="Wishlist" className="h-8 w-8"/>
-        <Link to="/sign-in" aria-label="Sign in"><img src={userIcon} alt="" className="h-8 w-8"/></Link>
+      <HeaderSearch/>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-6" aria-label="Store tools">
+        <span className="relative"><img src={cartIcon} alt="Shopping cart" className="h-6 w-6 sm:h-8 sm:w-8"/><span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-xs font-semibold text-[#1b6392]">2</span></span>
+        <img src={heartIcon} alt="Wishlist" className="h-6 w-6 sm:h-8 sm:w-8"/>
+        <Link to="/sign-in" aria-label="Sign in"><img src={userIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/></Link>
       </div>
     </div>
   </div>;
@@ -92,15 +107,14 @@ function BottomBar(){
 
 function Breadcrumb(){
   const {pathname}=useLocation();
-  const title=pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
+  const title=pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
   const recovery=pathname==='/forgot-password'||pathname==='/reset-password';
   return <div className="h-[72px] bg-[#f2f4f5]" data-node-id="429:7942">
     <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-5 text-sm leading-5 xl:px-0">
       <img src={homeIcon} alt="" className="h-5 w-5"/>
       <Link to="/" className="text-[#5f6c72]">Home</Link>
       <img src={caretRight} alt="" className="h-3 w-3"/>
-      <span className="text-[#5f6c72]">User Account</span>
-      <img src={caretRight} alt="" className="h-3 w-3"/>
+      {pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {recovery&&<><Link to="/sign-in" className="text-[#5f6c72]">Sign In</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {pathname==='/reset-password'&&<><Link to="/forgot-password" className="text-[#5f6c72]">Forget Password</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       <span className="text-[#2da5f3]">{title}</span>
