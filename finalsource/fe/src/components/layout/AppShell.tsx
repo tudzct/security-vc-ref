@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { getCart } from '../../api/cart';
 import appleStore from '../../assets/figma/f78a0.svg';
 import cartIcon from '../../assets/figma/a5f45.svg';
 import caretDown from '../../assets/figma/a45cd.svg';
@@ -72,12 +73,20 @@ function HeaderSearch(){
 }
 
 function MiddleBar(){
+  const [cartCount,setCartCount]=useState<number|null>(null);
+  useEffect(()=>{
+    let active=true;
+    const refresh=()=>{void getCart().then((cart)=>{if(active)setCartCount(cart.itemCount);}).catch(()=>{});};
+    refresh();
+    window.addEventListener('cart:updated',refresh);
+    return ()=>{active=false;window.removeEventListener('cart:updated',refresh);};
+  },[]);
   return <div className="bg-[#1b6392] text-white" data-node-id="I429:7941;305:2036">
     <div className="mx-auto flex h-[88px] max-w-[1320px] items-center justify-between gap-6 px-5 xl:px-0">
       <StoreLogo/>
       <HeaderSearch/>
       <div className="flex shrink-0 items-center gap-2 sm:gap-6" aria-label="Store tools">
-        <span className="relative"><img src={cartIcon} alt="Shopping cart" className="h-6 w-6 sm:h-8 sm:w-8"/><span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-xs font-semibold text-[#1b6392]">2</span></span>
+        <Link to="/cart" aria-label={`Shopping cart, ${cartCount ?? 0} items`} className="relative"><img src={cartIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/><span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs font-semibold text-[#1b6392]">{cartCount ?? 0}</span></Link>
         <img src={heartIcon} alt="Wishlist" className="h-6 w-6 sm:h-8 sm:w-8"/>
         <Link to="/sign-in" aria-label="Sign in"><img src={userIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/></Link>
       </div>
@@ -108,14 +117,15 @@ function BottomBar(){
 function Breadcrumb(){
   const {pathname}=useLocation();
   const productPage=pathname.startsWith('/products/');
-  const title=productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
+  const cartPage=pathname==='/cart';
+  const title=cartPage?'Shopping Card':productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
   const recovery=pathname==='/forgot-password'||pathname==='/reset-password';
   return <div className="h-[72px] bg-[#f2f4f5]" data-node-id="429:7942">
     <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-5 text-sm leading-5 xl:px-0">
       <img src={homeIcon} alt="" className="h-5 w-5"/>
       <Link to="/" className="text-[#5f6c72]">Home</Link>
       <img src={caretRight} alt="" className="h-3 w-3"/>
-      {productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
+      {productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:cartPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {recovery&&<><Link to="/sign-in" className="text-[#5f6c72]">Sign In</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {pathname==='/reset-password'&&<><Link to="/forgot-password" className="text-[#5f6c72]">Forget Password</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       <span className="text-[#2da5f3]">{title}</span>

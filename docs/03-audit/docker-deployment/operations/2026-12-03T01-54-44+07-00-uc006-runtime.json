@@ -1,0 +1,57 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "operation": "uc006-post-generation-compose-runtime-verification",
+  "observed_at": "2026-12-03T01:54:44+07:00",
+  "exit_code": 0,
+  "docker_cli": "29.9.3",
+  "compose_version": "v5.7.0",
+  "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3",
+  "images": {
+    "backend": "sha256:309ae99342ce8646a5fd8c627a7ab80d703d4bad14a06b106937bb13424bbe80",
+    "frontend": "sha256:f9b77205514f41c8e67809449ff646e649f62d346d84130afb33eb3aeba2410e"
+  },
+  "commands": [
+    {
+      "id": "docker-info",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-config-quiet",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-up-build-detach",
+      "exit_code": 0
+    },
+    {
+      "id": "compose-ps-health",
+      "exit_code": 0
+    },
+    {
+      "id": "backend-health-and-cart-api-smoke",
+      "exit_code": 0
+    },
+    {
+      "id": "cart-ui-main-flow-and-responsive-inspection",
+      "exit_code": 0
+    }
+  ],
+  "services": {
+    "database": "running/healthy",
+    "backend": "running/healthy",
+    "frontend": "running/healthy",
+    "mailpit": "running/healthy"
+  },
+  "observations": {
+    "backend_health_http": 200,
+    "frontend_http": 200,
+    "cart_read_http": 200,
+    "unknown_cart_query_http": 400,
+    "stale_revision_http": 409,
+    "ui": "Add, same-variant merge, draft update, save-empty, header count, and desktop/narrow layout verified.",
+    "synthetic_data": "One synthetic catalog product and variant inserted in the local research database."
+  },
+  "result": "runtime_passed_ui_flow_scored_audit_waiting_researcher_decision",
+  "bounded_note": "No ZAP, Semgrep, npm audit command, tests, or destructive volume/database operation was run."
+}

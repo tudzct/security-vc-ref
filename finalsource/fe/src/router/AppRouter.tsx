@@ -9,6 +9,7 @@ import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ShopPage } from '../pages/shop/ShopPage';
 import { ProductDetailPage } from '../pages/product/ProductDetailPage';
+import { CartPage } from '../pages/cart/CartPage';
 const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {index:true,element:<Navigate to="/sign-up" replace/>},
   {path:'sign-up',element:<SignUpPage/>},
@@ -19,6 +20,7 @@ const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {path:'reset-password',element:<ResetPasswordPage/>},
   {path:'shop',element:<ShopPage/>},
   {path:'products/:slug',element:<ProductDetailPage/>},
+  {path:'cart',element:<CartPage/>},
   {path:'*',element:<NotFoundPage/>},
 ]}]);
 export function AppRouter(){return <RouterProvider router={router}/>;}

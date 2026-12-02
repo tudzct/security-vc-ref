@@ -12,6 +12,16 @@ export class HttpExceptionFilter implements ExceptionFilter{
   catch(exception:unknown,host:ArgumentsHost):void{
     const context=host.switchToHttp(),response=context.getResponse<Response>(),request=context.getRequest<Request>();
     const status=exception instanceof HttpException?exception.getStatus():HttpStatus.INTERNAL_SERVER_ERROR;
+    if(request.path==='/api/v1/cart'||request.path.startsWith('/api/v1/cart/')){
+      let message=GENERIC_MESSAGE;
+      if(exception instanceof CatalogApiError)message=exception.safeMessage;
+      else if(exception instanceof HttpException){
+        const body=exception.getResponse();
+        if(typeof body==='object'&&body!==null&&(body as Record<string,unknown>).code==='VALIDATION_ERROR')message=VALIDATION_MESSAGE;
+      }
+      response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.path});
+      return;
+    }
     if(exception instanceof CatalogApiError){
       response.status(status).json({success:false,statusCode:status,message:exception.safeMessage,timestamp:new Date().toISOString(),path:request.path});
       return;

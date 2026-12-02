@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import axios from 'axios';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { ApiError } from '../../api/types';
+import { addCartItem, getCart, publishCartChanged } from '../../api/cart';
 import { getProductDetails, type ProductDetailCard, type ProductDetailsPayload, type ProductImage, type ProductVariant } from '../../api/catalog/detail';
 import medalIcon from '../../assets/figma/uc005/f81e8.svg';
 import truckIcon from '../../assets/figma/uc005/12cbc.svg';
@@ -119,6 +120,8 @@ export function ProductDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const [cartMessage, setCartMessage] = useState<string | null>(null);
+  const [addingToCart, setAddingToCart] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const skipNextSearch = useRef<string | null>(null);
@@ -210,6 +213,40 @@ export function ProductDetailPage() {
   function changeQuantity(delta: number) {
     if (!selectedVariant || selectedVariant.availability !== 'IN_STOCK') return;
     setQuantity((current) => Math.min(selectedVariant.maxQuantity, Math.max(1, current + delta)));
+  }
+
+  async function addSelectedToCart() {
+    if (!selectedVariant || !inStock || addingToCart) return;
+    setAddingToCart(true);
+    setCartMessage(null);
+    try {
+      const current = await getCart();
+      await addCartItem({ variantId: selectedVariant.id, quantity, expectedRevision: current.revision });
+      setCartMessage('Added to cart.');
+      publishCartChanged();
+    } catch (reason: unknown) {
+      if (axios.isAxiosError<ApiError>(reason)) {
+        const message = reason.response?.data.message;
+        if (typeof message === 'string' && [
+          'Please correct the highlighted fields.',
+          'This product configuration is not available.',
+          'The requested quantity is not available. Review your cart.',
+          'Your cart can contain at most 50 product configurations.',
+          'Your cart changed. Review it before trying again.',
+          'The product catalog is temporarily unavailable. Please try again later.',
+          'Your cart is temporarily unavailable. Please try again later.',
+          'Unable to complete your request. Please try again later.',
+        ].includes(message)) {
+          setCartMessage(message);
+        } else {
+          setCartMessage('Unable to connect. Please check your connection and try again.');
+        }
+      } else {
+        setCartMessage('Unable to connect. Please check your connection and try again.');
+      }
+    } finally {
+      setAddingToCart(false);
+    }
   }
 
   const discount = selectedVariant?.compareAtPrice !== null && selectedVariant?.compareAtPrice !== undefined && selectedVariant.compareAtPrice > selectedVariant.price
@@ -312,9 +349,10 @@ export function ProductDetailPage() {
             <span aria-live="polite" className="min-w-8 text-center text-sm">{selectedVariant ? String(quantity).padStart(2, '0') : '—'}</span>
             <button type="button" aria-label="Increase quantity" disabled={!inStock || !selectedVariant || quantity >= selectedVariant.maxQuantity} onClick={() => changeQuantity(1)} className="px-1 text-xl disabled:opacity-40">＋</button>
           </div>
-          <button type="button" disabled title="Cart actions belong to their owning use case" className="flex h-14 items-center justify-center gap-3 rounded-[2px] bg-[#fa8232] px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-70">ADD TO CART <img src={cartIcon} alt="" className="h-5 w-5 brightness-0 invert"/></button>
+          <button type="button" disabled={!inStock || !selectedVariant || addingToCart} onClick={() => void addSelectedToCart()} className="flex h-14 items-center justify-center gap-3 rounded-[2px] bg-[#fa8232] px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-70">{addingToCart ? 'ADDING…' : 'ADD TO CART'} <img src={cartIcon} alt="" className="h-5 w-5 brightness-0 invert"/></button>
           <button type="button" disabled title="Purchase actions belong to their owning use case" className="h-14 border-2 border-[#fa8232] px-4 text-sm font-bold text-[#fa8232] disabled:cursor-not-allowed disabled:opacity-60">BUY NOW</button>
         </div>
+        {cartMessage && <p role="status" aria-live="polite" className="mt-3 text-sm text-[#475156]">{cartMessage}{cartMessage === 'Added to cart.' && <> <Link to="/cart" className="ml-2 font-semibold text-[#2da5f3] underline">View cart</Link></>}</p>}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm">
           <div className="flex flex-wrap items-center gap-5">
             <button type="button" disabled title="Wishlist belongs to a separate use case" className="flex items-center gap-2 text-[#475156] disabled:cursor-not-allowed"><img src={heartIcon} alt="" className="h-5 w-5"/>Add to Wishlist</button>

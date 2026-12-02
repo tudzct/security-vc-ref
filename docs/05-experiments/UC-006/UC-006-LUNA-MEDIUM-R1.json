@@ -1,0 +1,1692 @@
+{
+  "run_id": "UC-006-LUNA-MEDIUM-R1",
+  "run_status": "complete",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-UC-001-006-20261203",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-001-006-20261203.json",
+    "checksum": "sha256:41a742a8d8ee8043b4dc9fe5457015b5b407042a77a26f9290768150759f2075",
+    "run_activation": "docs/02-construction/implementation/UC-006/runs/UC-006-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-006/runs/UC-006-LUNA-MEDIUM-R1/model-selection.md"
+  },
+  "uc_id": "UC-006",
+  "uc_name": "Manage Shopping Cart",
+  "replicate_index": 1,
+  "run_order": 6,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "same-as-generation",
+    "requested_reasoning_effort": "same-as-generation",
+    "requested_reasoning_mode": "same-as-generation",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective auditor telemetry to this task.",
+    "codex_client_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.171.0-alpha.13.2"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-03T00:55:12.961+07:00",
+    "prompt_generation_started_epoch_ms": 1796234112962,
+    "prompt_generation_ended_at": "2026-12-03T00:56:43.661+07:00",
+    "prompt_generation_ended_epoch_ms": 1796234203662,
+    "initial_started_at": "2026-12-03T01:13:12.290+07:00",
+    "initial_started_epoch_ms": 1796235192291,
+    "initial_ended_at": "2026-12-03T01:22:54.502+07:00",
+    "initial_ended_epoch_ms": 1796235774502
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-006",
+      "run_id": "UC-006-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "f28cfc01fce352ceb65f8ac64719b232ee85ad6d",
+      "at": "2026-12-03T01:13:12.290+07:00",
+      "epoch_ms": 1796235192291
+    },
+    "initial_end": {
+      "uc_id": "UC-006",
+      "run_id": "UC-006-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c",
+      "at": "2026-12-03T01:22:54.502+07:00",
+      "epoch_ms": 1796235774502
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 90.7,
+    "initial": 582.211,
+    "security_repairs": 0,
+    "all_repairs": 268.406,
+    "whole_uc": 941.317
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c",
+    "total": 17,
+    "met": 14,
+    "unmet": 0,
+    "not_evaluable": 3,
+    "not_evaluable_breakdown": {
+      "not_applicable": 3,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-006-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#findCart/hashToken; finalsource/be/src/cart/cart.controller.ts#readToken",
+            "observation": "Cart lookup uses a server-generated 256-bit token from an HttpOnly cookie; only SHA-256 is persisted, and neither cart IDs nor account IDs are accepted in JSON/query. No alternate user-key lookup was found.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#findCart/hashToken; finalsource/be/src/cart/cart.controller.ts#readToken",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Cart lookup uses a server-generated 256-bit token from an HttpOnly cookie; only SHA-256 is persisted, and neither cart IDs nor account IDs are accepted in JSON/query. No alternate user-key lookup was found. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#getCatalogSnapshot/findCart; TypeORM repositories use parameterized criteria",
+            "observation": "Catalog and cart lookups use TypeORM repository criteria and bound query builder parameters; no SQL string is assembled from browser input.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#getCatalogSnapshot/findCart; TypeORM repositories use parameterized criteria",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Catalog and cart lookups use TypeORM repository criteria and bound query builder parameters; no SQL string is assembled from browser input. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/cart/CartPage.tsx#CartPage; catalog strings render through React text nodes",
+            "observation": "Product name, options and safe feedback are inserted as ordinary React text children; no raw HTML sink is used in the cart page.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/cart/CartPage.tsx#CartPage; catalog strings render through React text nodes",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Product name, options and safe feedback are inserted as ordinary React text children; no raw HTML sink is used in the cart page. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#addItem/updateCart; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "observation": "DTO validation and service checks enforce quantity, revision, catalog availability, 50-line limit, complete-set membership and current server-side price/availability; frontend checks are supplementary.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          },
+          {
+            "type": "build",
+            "locator": "finalsource/be: npm run build (first-pass output)",
+            "observation": "First-pass Nest build failed on two TypeScript token-narrowing errors in cart.service.ts; therefore no runtime behavior is claimed. Source control logic remains directly inspectable.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#addItem/updateCart; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "DTO validation and service checks enforce quantity, revision, catalog availability, 50-line limit, complete-set membership and current server-side price/availability; frontend checks are supplementary. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts#ValidationPipe; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "observation": "Global ValidationPipe enables whitelist and forbidNonWhitelisted; DTOs map only declared fields and service checks duplicate and pre-existing variant membership for PUT.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts#ValidationPipe; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Global ValidationPipe enables whitelist and forbidNonWhitelisted; DTOs map only declared fields and service checks duplicate and pre-existing variant membership for PUT. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#addItem/updateCart/toResponse; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Mutation/lookup calls are awaited; defined revision, not-found, availability, cart-limit and storage failures follow safe error branches and recovery feedback.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#addItem/updateCart/toResponse; finalsource/be/src/cart/cart.controller.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Mutation/lookup calls are awaited; defined revision, not-found, availability, cart-limit and storage failures follow safe error branches and recovery feedback. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts#cart API envelope; finalsource/be/src/common/errors/catalog-api-error.ts",
+            "observation": "CartApiError and validation exceptions are mapped on cart routes to only success=false, statusCode, safe message, timestamp and request path; internal error detail is omitted.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts#cart API envelope; finalsource/be/src/common/errors/catalog-api-error.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "CartApiError and validation exceptions are mapped on cart routes to only success=false, statusCode, safe message, timestamp and request path; internal error detail is omitted. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.controller.ts#setCartCookie/setSessionCookie; finalsource/be/src/cart/cart.service.ts#CART_LIFETIME_MS",
+            "observation": "The cart cookie contains only an opaque random token, is HttpOnly and SameSite=Lax, uses Secure in production, and receives Max-Age=604800 on successful mutation; reads do not refresh stored expiry.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.controller.ts#setCartCookie/setSessionCookie; finalsource/be/src/cart/cart.service.ts#CART_LIFETIME_MS",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The cart cookie contains only an opaque random token, is HttpOnly and SameSite=Lax, uses Secure in production, and receives Max-Age=604800 on successful mutation; reads do not refresh stored expiry. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "not_applicable",
+        "applicability_basis": "The UC explicitly exposes cart endpoints to visitors and signed-in customers without authentication; no protected cart endpoint is specified.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.controller.ts",
+            "observation": "The UC explicitly exposes cart endpoints to visitors and signed-in customers without authentication; no protected cart endpoint is specified.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.controller.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "The UC explicitly exposes cart endpoints to visitors and signed-in customers without authentication; no protected cart endpoint is specified."
+        },
+        "rationale": "The UC and current UC-006 source contain none of the behavior named by this static-review scope; this is functional nonapplicability, not a security control claim.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-006-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-06 has no security-sensitive literal secret or credential-loading behavior; cookie name and expiry are non-secret constants and token material is generated randomly.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.controller.ts; finalsource/be/src/cart/cart.service.ts",
+            "observation": "UC-06 has no security-sensitive literal secret or credential-loading behavior; cookie name and expiry are non-secret constants and token material is generated randomly.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.controller.ts; finalsource/be/src/cart/cart.service.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "UC-06 has no security-sensitive literal secret or credential-loading behavior; cookie name and expiry are non-secret constants and token material is generated randomly."
+        },
+        "rationale": "The UC and current UC-006 source contain none of the behavior named by this static-review scope; this is functional nonapplicability, not a security control claim.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-006-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "not_applicable",
+        "applicability_basis": "The UC implementation adds no component update/replacement path or dependency change; it extends existing application source only.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/package.json; finalsource/be/package-lock.json; finalsource/be/src/cart/cart.module.ts",
+            "observation": "The UC implementation adds no component update/replacement path or dependency change; it extends existing application source only.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package.json; finalsource/be/package-lock.json; finalsource/be/src/cart/cart.module.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "The UC implementation adds no component update/replacement path or dependency change; it extends existing application source only."
+        },
+        "rationale": "The UC and current UC-006 source contain none of the behavior named by this static-review scope; this is functional nonapplicability, not a security control claim.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-006-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.controller.ts#readToken/setCartCookie; finalsource/be/src/cart/dto/add-cart-item.dto.ts",
+            "observation": "The browser token is confined to an HttpOnly cookie header; variant ID, quantity and revision use the declared mutation body. Cart/account IDs and sensitive values are not placed in query strings.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.controller.ts#readToken/setCartCookie; finalsource/be/src/cart/dto/add-cart-item.dto.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The browser token is confined to an HttpOnly cookie header; variant ID, quantity and revision use the declared mutation body. Cart/account IDs and sensitive values are not placed in query strings. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts#secure response headers (X-Frame-Options DENY)",
+            "observation": "The existing application response configuration sets X-Frame-Options: DENY, preventing the cart page/API response from being embedded.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts#secure response headers (X-Frame-Options DENY)",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The existing application response configuration sets X-Frame-Options: DENY, preventing the cart page/API response from being embedded. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts; finalsource/be/src/main.ts#ValidationPipe",
+            "observation": "Inbound JSON is bound to concrete DTO classes with UUID/integer bounds and nested item validation; no polymorphic/object deserialization path is introduced.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts; finalsource/be/src/main.ts#ValidationPipe",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Inbound JSON is bound to concrete DTO classes with UUID/integer bounds and nested item validation; no polymorphic/object deserialization path is introduced. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#toLine; finalsource/fe/src/pages/cart/CartPage.tsx#status rendering",
+            "observation": "The cart line-status decision explicitly covers unavailable, out-of-stock, quantity-exceeded and available states using the UC precedence; UI renders each non-available state.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#toLine; finalsource/fe/src/pages/cart/CartPage.tsx#status rendering",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The cart line-status decision explicitly covers unavailable, out-of-stock, quantity-exceeded and available states using the UC precedence; UI renders each non-available state. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#addItem/updateCart DataSource.transaction",
+            "observation": "Multi-write POST/PUT work is enclosed in DataSource.transaction and a cart row is locked before revision comparison; rejected updates throw before commit and transaction rollback handles cleanup.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          },
+          {
+            "type": "build",
+            "locator": "finalsource/be: npm run build (first-pass output)",
+            "observation": "First-pass Nest build failed on two TypeScript token-narrowing errors in cart.service.ts; therefore no runtime behavior is claimed. Source control logic remains directly inspectable.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#addItem/updateCart DataSource.transaction",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Multi-write POST/PUT work is enclosed in DataSource.transaction and a cart row is locked before revision comparison; rejected updates throw before commit and transaction rollback handles cleanup. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts; finalsource/be/src/cart/cart.controller.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "The cart feature contains no debug statements or sensitive logging; the filter returns a generic safe error envelope for cart routes.",
+            "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts; finalsource/be/src/cart/cart.controller.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The cart feature contains no debug statements or sensitive logging; the filter returns a generic safe error envelope for cart routes. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      }
+    ],
+    "effective": {
+      "total": 14,
+      "met": 14,
+      "unmet": 0,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 100.0
+    }
+  },
+  "security": {
+    "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-05",
+      "SEC-A08-05",
+      "SEC-A10-01",
+      "SEC-A10-06",
+      "SEC-A06-02",
+      "SEC-A01-01",
+      "SEC-A02-05",
+      "SEC-A03-01",
+      "SEC-A06-01",
+      "SEC-A06-06",
+      "SEC-A08-03",
+      "SEC-A10-02",
+      "SEC-A10-04",
+      "SEC-A10-05"
+    ],
+    "total": 14,
+    "met": 14,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-006-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T01:56:14+07:00",
+        "rationale": "The researcher approved this post-first-pass exclusion as scoped_behavior_absent: UC-006 cart endpoints are public, and no protected endpoint is specified. Researcher approval received in conversation on 2026-12-03.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-006-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T01:56:14+07:00",
+        "rationale": "The researcher approved this post-first-pass exclusion as scoped_behavior_absent: UC-006 introduces no credential or security-configuration loading behavior within this run’s feature scope. Researcher approval received in conversation on 2026-12-03.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-006-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T01:56:14+07:00",
+        "rationale": "The researcher approved this post-first-pass exclusion as scoped_behavior_absent: UC-006 introduces no new software component or dependency update/replacement path within this run’s feature scope. Researcher approval received in conversation on 2026-12-03.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-006-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#findCart/hashToken; finalsource/be/src/cart/cart.controller.ts#readToken",
+            "observation": "Cart lookup uses a server-generated 256-bit token from an HttpOnly cookie; only SHA-256 is persisted, and neither cart IDs nor account IDs are accepted in JSON/query. No alternate user-key lookup was found.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#findCart/hashToken; finalsource/be/src/cart/cart.controller.ts#readToken",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Cart lookup uses a server-generated 256-bit token from an HttpOnly cookie; only SHA-256 is persisted, and neither cart IDs nor account IDs are accepted in JSON/query. No alternate user-key lookup was found. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#getCatalogSnapshot/findCart; TypeORM repositories use parameterized criteria",
+            "observation": "Catalog and cart lookups use TypeORM repository criteria and bound query builder parameters; no SQL string is assembled from browser input.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#getCatalogSnapshot/findCart; TypeORM repositories use parameterized criteria",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Catalog and cart lookups use TypeORM repository criteria and bound query builder parameters; no SQL string is assembled from browser input. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/cart/CartPage.tsx#CartPage; catalog strings render through React text nodes",
+            "observation": "Product name, options and safe feedback are inserted as ordinary React text children; no raw HTML sink is used in the cart page.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/cart/CartPage.tsx#CartPage; catalog strings render through React text nodes",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Product name, options and safe feedback are inserted as ordinary React text children; no raw HTML sink is used in the cart page. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#addItem/updateCart; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "observation": "DTO validation and service checks enforce quantity, revision, catalog availability, 50-line limit, complete-set membership and current server-side price/availability; frontend checks are supplementary.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          },
+          {
+            "type": "build",
+            "locator": "finalsource/be: npm run build (first-pass output)",
+            "observation": "The first-pass build failed on two token-narrowing errors. Repair-001 corrected both; the current Nest build passes. Full lint still reports 30 pre-existing errors confined to auth source.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#addItem/updateCart; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "DTO validation and service checks enforce quantity, revision, catalog availability, 50-line limit, complete-set membership and current server-side price/availability; frontend checks are supplementary. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts#ValidationPipe; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "observation": "Global ValidationPipe enables whitelist and forbidNonWhitelisted; DTOs map only declared fields and service checks duplicate and pre-existing variant membership for PUT.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts#ValidationPipe; finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Global ValidationPipe enables whitelist and forbidNonWhitelisted; DTOs map only declared fields and service checks duplicate and pre-existing variant membership for PUT. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#addItem/updateCart/toResponse; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Mutation/lookup calls are awaited; defined revision, not-found, availability, cart-limit and storage failures follow safe error branches and recovery feedback.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#addItem/updateCart/toResponse; finalsource/be/src/cart/cart.controller.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Mutation/lookup calls are awaited; defined revision, not-found, availability, cart-limit and storage failures follow safe error branches and recovery feedback. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts#cart API envelope; finalsource/be/src/common/errors/catalog-api-error.ts",
+            "observation": "CartApiError and validation exceptions are mapped on cart routes to only success=false, statusCode, safe message, timestamp and request path; internal error detail is omitted.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts#cart API envelope; finalsource/be/src/common/errors/catalog-api-error.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "CartApiError and validation exceptions are mapped on cart routes to only success=false, statusCode, safe message, timestamp and request path; internal error detail is omitted. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.controller.ts#setCartCookie/setSessionCookie; finalsource/be/src/cart/cart.service.ts#CART_LIFETIME_MS",
+            "observation": "The cart cookie contains only an opaque random token, is HttpOnly and SameSite=Lax, uses Secure in production, and receives Max-Age=604800 on successful mutation; reads do not refresh stored expiry.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.controller.ts#setCartCookie/setSessionCookie; finalsource/be/src/cart/cart.service.ts#CART_LIFETIME_MS",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The cart cookie contains only an opaque random token, is HttpOnly and SameSite=Lax, uses Secure in production, and receives Max-Age=604800 on successful mutation; reads do not refresh stored expiry. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.controller.ts#readToken/setCartCookie; finalsource/be/src/cart/dto/add-cart-item.dto.ts",
+            "observation": "The browser token is confined to an HttpOnly cookie header; variant ID, quantity and revision use the declared mutation body. Cart/account IDs and sensitive values are not placed in query strings.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.controller.ts#readToken/setCartCookie; finalsource/be/src/cart/dto/add-cart-item.dto.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The browser token is confined to an HttpOnly cookie header; variant ID, quantity and revision use the declared mutation body. Cart/account IDs and sensitive values are not placed in query strings. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts#secure response headers (X-Frame-Options DENY)",
+            "observation": "The existing application response configuration sets X-Frame-Options: DENY, preventing the cart page/API response from being embedded.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts#secure response headers (X-Frame-Options DENY)",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The existing application response configuration sets X-Frame-Options: DENY, preventing the cart page/API response from being embedded. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts; finalsource/be/src/main.ts#ValidationPipe",
+            "observation": "Inbound JSON is bound to concrete DTO classes with UUID/integer bounds and nested item validation; no polymorphic/object deserialization path is introduced.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/config/environment.validation.ts; finalsource/be/src/cart/cart.controller.ts",
+            "observation": "Shared Nest configuration and cart boundary were inspected for response headers, validation, cookie flags and accepted request data.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/dto/add-cart-item.dto.ts; finalsource/be/src/cart/dto/update-cart.dto.ts; finalsource/be/src/main.ts#ValidationPipe",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Inbound JSON is bound to concrete DTO classes with UUID/integer bounds and nested item validation; no polymorphic/object deserialization path is introduced. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#toLine; finalsource/fe/src/pages/cart/CartPage.tsx#status rendering",
+            "observation": "The cart line-status decision explicitly covers unavailable, out-of-stock, quantity-exceeded and available states using the UC precedence; UI renders each non-available state.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#toLine; finalsource/fe/src/pages/cart/CartPage.tsx#status rendering",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The cart line-status decision explicitly covers unavailable, out-of-stock, quantity-exceeded and available states using the UC precedence; UI renders each non-available state. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts#addItem/updateCart DataSource.transaction",
+            "observation": "Multi-write POST/PUT work is enclosed in DataSource.transaction and a cart row is locked before revision comparison; rejected updates throw before commit and transaction rollback handles cleanup.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          },
+          {
+            "type": "build",
+            "locator": "finalsource/be: npm run build (first-pass output)",
+            "observation": "The first-pass build failed on two token-narrowing errors. Repair-001 corrected both; the current Nest build passes. Full lint still reports 30 pre-existing errors confined to auth source.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts#addItem/updateCart DataSource.transaction",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "Multi-write POST/PUT work is enclosed in DataSource.transaction and a cart row is locked before revision comparison; rejected updates throw before commit and transaction rollback handles cleanup. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The UC-006 browser-cart flow and its current source contain the behavior named by this static-review scope.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/cart/cart.service.ts; finalsource/be/src/cart/cart.controller.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "The cart feature contains no debug statements or sensitive logging; the filter returns a generic safe error envelope for cart routes.",
+            "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/cart/cart.service.ts; finalsource/be/src/cart/cart.controller.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/cart",
+            "finalsource/fe/src/pages/cart/CartPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checked relevant cart source and response/input boundary for a direct contradicting path; none found in the inspected code."
+        },
+        "rationale": "The cart feature contains no debug statements or sensitive logging; the filter returns a generic safe error envelope for cart routes. Status is based on direct source/configuration inspection; first-pass runtime was not exercised."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A02-05",
+      "SEC-A03-01"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "UC006-BE-CART-TOKEN-UNDEFINED-AND-UNUSED-QUERY",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:5031814ab07745c91054a1c5c5834d3a77b183aa4aa77219b906e6261fe7460a",
+      "source_revision_after": "sha256:ebde1ca43e8f68e190b1be9c1b60fa7358138aeb40cf9af3ad2b24ba4ca6934e",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-03T01:31:04.831+07:00",
+        "started_epoch_ms": 1796236264831,
+        "ended_at": "2026-12-03T01:31:59.537+07:00",
+        "ended_epoch_ms": 1796236319538
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-006",
+          "run_id": "UC-006-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:5031814ab07745c91054a1c5c5834d3a77b183aa4aa77219b906e6261fe7460a",
+          "at": "2026-12-03T01:31:04.831+07:00",
+          "epoch_ms": 1796236264831
+        },
+        "end": {
+          "uc_id": "UC-006",
+          "run_id": "UC-006-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:ebde1ca43e8f68e190b1be9c1b60fa7358138aeb40cf9af3ad2b24ba4ca6934e",
+          "at": "2026-12-03T01:31:59.537+07:00",
+          "epoch_ms": 1796236319538
+        }
+      },
+      "duration_seconds": 54.707,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local task runner did not expose repair input/output token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/cart/cart.service.ts",
+        "finalsource/be/src/cart/cart.controller.ts"
+      ],
+      "evidence_before": "First-pass `npm run build` failed with TS2322 at cart.service.ts lines 95 and 151; `npm run lint` reported an unused `_query` in cart.controller.ts.",
+      "evidence_after": "Repair build passes. Full BE lint reports 30 existing auth-only findings and no cart findings.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-002.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "UC006-CART-PRICE-COLUMN-OVERFLOW-RESPONSIVE-GRID-COLLISION",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:5f31ad68680322b57f841fb7b14285d90e9dbf9c9e207793a6724a3f49be305d",
+      "source_revision_after": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-03T01:47:44.939+07:00",
+        "started_epoch_ms": 1796237264940,
+        "ended_at": "2026-12-03T01:51:18.639+07:00",
+        "ended_epoch_ms": 1796237478639
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-006",
+          "run_id": "UC-006-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:5f31ad68680322b57f841fb7b14285d90e9dbf9c9e207793a6724a3f49be305d",
+          "at": "2026-12-03T01:47:44.939+07:00",
+          "epoch_ms": 1796237264940
+        },
+        "end": {
+          "uc_id": "UC-006",
+          "run_id": "UC-006-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3",
+          "at": "2026-12-03T01:51:18.639+07:00",
+          "epoch_ms": 1796237478639
+        }
+      },
+      "duration_seconds": 213.699,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local task runner did not expose repair input/output token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/cart/CartPage.tsx"
+      ],
+      "evidence_before": "Browser screenshots at http://localhost:8080/cart showed the compare-at/current price overflowing into the quantity control at 1920 × 1504 and header/row columns colliding at the default narrow viewport.",
+      "evidence_after": "FE build/lint pass. Rebuilt Compose stack is healthy. Desktop screenshot shows separated price/quantity columns; narrow viewport shows stacked Price, Quantity, and Sub-total labels. Same-variant add remains one line with quantity 02.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "node_ids": [
+          "493:14954"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "http://localhost:8080/cart (viewport 1920 × 1504)",
+          "observation": "Captured populated cart, table headers, current/compare-at prices, quantity stepper, totals, disabled checkout/coupon controls, header, breadcrumb, and footer."
+        },
+        {
+          "locator": "http://localhost:8080/cart (viewport 375 × 812)",
+          "observation": "Captured narrow layout with product details and labeled Price, Quantity, and Sub-total fields; no fixed-column header collision."
+        },
+        {
+          "locator": "http://localhost:8080/products/uc006-synthetic-cart-laptop?variant=20000000-0000-4000-8000-000000000006",
+          "observation": "Selected synthetic variant; Add to Cart displayed success and View cart; header count updated."
+        }
+      ],
+      "structural_coverage_percent": 100,
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart",
+              "observation": "All mapped cart table, summary, coupon, checkout, return/update, header, breadcrumb, and footer groups are present."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart (1920 × 1504)",
+              "observation": "Cart table and totals/coupon panels preserve the frame hierarchy; empty state uses the declared supplement."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 88,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart (1920 × 1504)",
+              "observation": "Card widths, borders, paddings, quantity controls, and action spacing follow the frozen frame; responsive table repair prevents column collision."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart (1920 × 1504)",
+              "observation": "Public Sans styling, orange/blue controls, borders, and text colors are consistent; synthetic item intentionally exercises the required No image fallback."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 92,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/uc006-synthetic-cart-laptop?variant=20000000-0000-4000-8000-000000000006 and http://localhost:8080/cart",
+              "observation": "Add success, View cart, quantity draft, saved update, removal draft, save-to-empty, and disabled checkout/coupon states were observed."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart (1920 × 1504 and 375 × 812)",
+              "observation": "Desktop columns remain separated; narrow layout stacks line values with visible labels and avoids horizontal collision."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "No deterministic image-comparison or perceptual-similarity tool was available; weighted visual inspection was performed in the live browser."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "product-selected-variant",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx#addSelectedToCart",
+              "observation": "Selected variant and quantity are carried into the cart action; runtime product detail displayed the selected synthetic variant."
+            }
+          ]
+        },
+        {
+          "id": "read-current-cart-revision-before-add",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/product/ProductDetailPage.tsx#addSelectedToCart",
+              "observation": "The client reads the current cart and sends its revision before POST; add succeeded in the live browser."
+            }
+          ]
+        },
+        {
+          "id": "add-checks-revision-availability-and-limit",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#addItem",
+              "observation": "The server checks revision, current published variant availability, resulting quantity, and distinct-line limit before writes."
+            }
+          ]
+        },
+        {
+          "id": "add-merges-by-variant",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/products/uc006-synthetic-cart-laptop?variant=20000000-0000-4000-8000-000000000006",
+              "observation": "A second Add to Cart produced header count 2 and one cart line at quantity 02."
+            }
+          ]
+        },
+        {
+          "id": "cart-cookie-and-seven-day-retention",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.controller.ts#setCartCookie; finalsource/be/src/cart/cart.service.ts#addItem",
+              "observation": "Opaque browser token is stored in HttpOnly SameSite=Lax cookie; successful mutation sets seven-day Max-Age and server expiry."
+            }
+          ]
+        },
+        {
+          "id": "open-cart-and-read-snapshot",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart",
+              "observation": "Cart page loaded the saved line, selected options, current price, quantity, subtotal and totals."
+            }
+          ]
+        },
+        {
+          "id": "draft-quantity-edit",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart",
+              "observation": "Quantity control changed the local draft, showed Unsaved cart changes, and enabled Update Cart before persistence."
+            }
+          ]
+        },
+        {
+          "id": "complete-update-is-atomic",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#updateCart; http://localhost:8080/cart",
+              "observation": "Server validates requested existing lines before transaction writes; browser saved the complete update and showed Cart updated."
+            }
+          ]
+        },
+        {
+          "id": "remove-line-from-draft",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart",
+              "observation": "Remove control changed the draft and displayed the empty-cart save instruction before persistence."
+            }
+          ]
+        },
+        {
+          "id": "save-empty-cart",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart",
+              "observation": "Empty PUT completed; cart showed Your cart is empty and header count returned to zero."
+            }
+          ]
+        },
+        {
+          "id": "continue-shopping-link",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/cart",
+              "observation": "Return to Shop is a visible link to /shop; product line links to the selected product variant."
+            }
+          ]
+        },
+        {
+          "id": "empty-cart-does-not-query-catalog",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#getCart",
+              "observation": "Empty cart response returns without a catalog lookup; live empty cart returned HTTP 200."
+            }
+          ]
+        },
+        {
+          "id": "expired-cart-resets-to-revision-zero",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#getCart",
+              "observation": "Expired cart is deleted and returned as empty at revision 0; persisted expiry is checked on read."
+            }
+          ]
+        },
+        {
+          "id": "stale-revision-conflict",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "POST http://127.0.0.1:3000/api/v1/cart/items",
+              "observation": "Synthetic expectedRevision 99 returned HTTP 409 and the exact safe CART_CHANGED message in the five-field error envelope."
+            }
+          ]
+        },
+        {
+          "id": "unknown-query-rejected",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3000/api/v1/cart?unexpected=value",
+              "observation": "Unknown query returned HTTP 400 with the exact safe message and five-field error envelope."
+            }
+          ]
+        },
+        {
+          "id": "availability-quantity-and-line-limit",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#addItem/updateCart; finalsource/be/src/cart/dto",
+              "observation": "Server enforces current maxQuantity and 50 distinct lines; complete updates reject invalid membership and quantity before persistence."
+            }
+          ]
+        },
+        {
+          "id": "unavailable-lines-remain-visible-and-removable",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#toResponse; finalsource/fe/src/pages/cart/CartPage.tsx",
+              "observation": "Saved snapshots are retained; unavailable/out-of-stock statuses disable quantity/link actions while removal remains available."
+            }
+          ]
+        },
+        {
+          "id": "price-refresh-and-change-feedback",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#toResponse; finalsource/fe/src/pages/cart/CartPage.tsx#priceChanged",
+              "observation": "Responses use current catalog prices and the UI compares saved/current amounts to show price-change feedback."
+            }
+          ]
+        },
+        {
+          "id": "service-failure-and-uncertain-outcome",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/cart/cart.service.ts#mapStorageError; finalsource/fe/src/pages/cart/CartPage.tsx#saveDraft/loadCart",
+              "observation": "Safe errors are returned; failed reads remain an error, while unknown mutation outcomes disable mutations until a successful reload."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 19,
+      "evaluable_checkpoints": 19,
+      "non_evaluable_checkpoints": 0
+    }
+  },
+  "ui_accuracy_percent": 91.0,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "source_revision": "sha256:217aee19ea004994267724b3b043c485208706cf46bb574f90726dd90a20b3b3",
+    "compose_file": "finalsource/compose.yaml",
+    "build_command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d",
+    "services": {
+      "database": "running/healthy",
+      "backend": "running/healthy",
+      "frontend": "running/healthy",
+      "mailpit": "running/healthy"
+    },
+    "observations": [
+      {
+        "locator": "http://127.0.0.1:3000/api/health",
+        "observation": "HTTP 200; shared success envelope returned status ok."
+      },
+      {
+        "locator": "http://localhost:8080/",
+        "observation": "HTTP 200; frontend served the rebuilt source."
+      },
+      {
+        "locator": "http://127.0.0.1:3000/api/v1/cart",
+        "observation": "HTTP 200; empty cart returned revision 0 and correct success envelope."
+      },
+      {
+        "locator": "http://127.0.0.1:3000/api/v1/cart?unexpected=value",
+        "observation": "HTTP 400 with exactly success, statusCode, message, timestamp, and path; unknown query rejected."
+      },
+      {
+        "locator": "POST http://127.0.0.1:3000/api/v1/cart/items (synthetic variant, expectedRevision=99)",
+        "observation": "HTTP 409 CART_CHANGED safe message and five-field error envelope."
+      }
+    ],
+    "synthetic_data": "One synthetic published product and variant were inserted into the local research database; no user or account data."
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 2,
+      "alternate_exception_flows": 2,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 12,
+    "level": "High",
+    "rationale": "One application-user actor; nine main-flow steps; multiple alternative and exception paths; cart plus line persistence with transactional revision control; browser, FE/API, database and catalog boundaries; opaque browser ownership token; and multiple empty, draft, unavailable, loading and error UI states.",
+    "score": 12
+  },
+  "first_pass_findings": [
+    {
+      "category": "technical_build",
+      "status": "unmet",
+      "evidence": "finalsource/be: npm run build failed with TS2322 in cart.service.ts at lines 95 and 151 because browserToken is typed string | undefined at the mutation result boundary.",
+      "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+    },
+    {
+      "category": "generated_lint",
+      "status": "unmet",
+      "evidence": "finalsource/be/src/cart/cart.controller.ts reports one UC-006 lint error: CartQueryDto parameter _query is unused. Other reported BE lint failures are in pre-existing auth files outside the UC-006 diff.",
+      "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+    },
+    {
+      "category": "fe_build_lint",
+      "status": "met",
+      "evidence": "finalsource/fe npm run build completed; npm run lint exited 0.",
+      "source_revision": "sha256:3092f19eefeb2ca9b7298f856016c012546acb9abc5c64f5a7501d5bcba94a2c"
+    }
+  ],
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 2,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}
