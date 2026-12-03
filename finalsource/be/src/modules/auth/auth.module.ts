@@ -8,6 +8,9 @@ import { RegistrationRateGuard } from './registration-rate.guard';
 import { LoginController } from './login.controller';
 import { LoginService } from './login.service';
 import { LoginInvalidGuard } from './login-invalid.guard';
+import { RecoveryController, RecoveryMediaTypeGuard, RecoveryRateGuard } from './recovery.controller';
+import { RecoveryService } from './recovery.service';
+import { RecoveryEmailService } from './recovery-email.service';
 
-@Module({ controllers: [AuthController, LoginController], providers: [AuthService, RateLimitService, VerificationEmailService, RegistrationCleanupService, RegistrationRateGuard, LoginService, LoginInvalidGuard] })
+@Module({ controllers: [AuthController, LoginController, RecoveryController], providers: [AuthService, RateLimitService, VerificationEmailService, RegistrationCleanupService, RegistrationRateGuard, LoginService, LoginInvalidGuard, RecoveryService, RecoveryEmailService, RecoveryMediaTypeGuard, RecoveryRateGuard] })
 export class AuthModule {}

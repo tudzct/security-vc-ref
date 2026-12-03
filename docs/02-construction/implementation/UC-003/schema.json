@@ -1,0 +1,85 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-003",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-03-recover-password.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-003-security-coding-prompt.md",
+  "contract": {
+    "scope": "Forgot/reset password: store one current recovery request per eligible user and shared 15-minute rate-limit admissions; successful reset updates existing password and deletes existing sessions in one transaction.",
+    "baseline_evidence": "Inspected CreateRegistration1796227621000 and CreateLogin1796300000000: users and auth_sessions already exist; registration and login limiter scope checks exclude recovery. Existing structures remain unchanged.",
+    "common": "MySQL 8.4 InnoDB; UTC DATETIME(3); explicit column names; application supplies timestamps; synchronize false.",
+    "tables": [
+      {
+        "table": "password_recoveries",
+        "entity": "PasswordRecovery",
+        "columns": [
+          "id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY: application-generated UUID",
+          "user_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL: user owning recovery request",
+          "code_digest BINARY(32) NOT NULL: keyed HMAC-SHA-256 of a cryptographically random opaque recovery code, not the raw code",
+          "issued_at DATETIME(3) NOT NULL",
+          "expires_at DATETIME(3) NOT NULL: issued_at plus 15 minutes",
+          "consumed_at DATETIME(3) NULL DEFAULT NULL",
+          "created_at DATETIME(3) NOT NULL",
+          "updated_at DATETIME(3) NOT NULL"
+        ],
+        "constraints_indexes": [
+          "pk_password_recoveries(id)",
+          "uq_password_recoveries_user_id(user_id): one current request per user",
+          "uq_password_recoveries_code_digest(code_digest)",
+          "fk_password_recoveries_users(user_id) REFERENCES users(id) ON DELETE RESTRICT",
+          "idx_password_recoveries_expires_at(expires_at)"
+        ],
+        "semantics": "A newly issued request replaces the existing row under the owning user row lock, invalidating the old digest; reading a link does not write. Reset locates by digest, locks and rechecks the user and recovery row transactionally, marks the request consumed, updates users.password_hash and removes auth_sessions for that user in the same transaction. A still-retained expired record permits 410; unknown, replaced, consumed or ineligible links return 400."
+      },
+      {
+        "table": "recovery_limit_buckets",
+        "entity": "RecoveryLimitBucket",
+        "columns": [
+          "id BINARY(32) NOT NULL PRIMARY KEY: keyed HMAC digest of scoped normalized email or trusted client IP",
+          "scope VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL",
+          "expires_at DATETIME(3) NOT NULL",
+          "created_at DATETIME(3) NOT NULL",
+          "updated_at DATETIME(3) NOT NULL"
+        ],
+        "constraints_indexes": [
+          "pk_recovery_limit_buckets(id)",
+          "chk_recovery_limit_buckets_scope CHECK scope IN ('FORGOT_EMAIL','FORGOT_IP','RESET_IP')",
+          "idx_recovery_limit_buckets_expires_at(expires_at)"
+        ]
+      },
+      {
+        "table": "recovery_limit_events",
+        "entity": "RecoveryLimitEvent",
+        "columns": [
+          "id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY: application-generated UUID",
+          "bucket_id BINARY(32) NOT NULL",
+          "occurred_at DATETIME(3) NOT NULL",
+          "expires_at DATETIME(3) NOT NULL: occurred_at plus 15 minutes"
+        ],
+        "constraints_indexes": [
+          "pk_recovery_limit_events(id)",
+          "fk_recovery_limit_events_recovery_limit_buckets(bucket_id) REFERENCES recovery_limit_buckets(id) ON DELETE CASCADE",
+          "idx_recovery_limit_events_bucket_id_occurred_at(bucket_id, occurred_at)",
+          "idx_recovery_limit_events_expires_at(expires_at)"
+        ],
+        "semantics": "Sliding-window admissions with transactional bucket locking enforce five requests within 15 minutes on each approved scope; no raw email or IP is stored. Stable lock ordering prevents competing email/IP requests from reversing lock order."
+      }
+    ],
+    "relationships_and_ownership": "Each recovery has exactly one existing user and each user has at most one current recovery row. The server resolves the account from the code digest and checks active, verified eligibility; the client cannot choose a user. User deletion is restricted while a recovery row exists; no ORM cascade. Limit events are owned by their bucket and deleted with it; no other cascade.",
+    "sensitive_data": "Store only keyed digests of codes and limiter identifiers; use separate validated environment secrets and cryptographically random codes. Exclude digest and account-sensitive fields from default ORM selection, API responses and logs. Only the documented status and safe messages leave the API. Do not log reset query or request body. Retain expired or consumed recovery rows until seven days after expiry, unless replaced earlier; remove expired limiter events/buckets after their 15-minute window using bounded cleanup. This retention is an explicit proposal, not a UC requirement.",
+    "migration": "Add the three tables, constraints and indexes in one reviewable TypeORM migration. No existing table rewrite, data backfill or destructive forward operation. Down migration is disabled because dropping recovery and rate-limit data would be destructive and requires separate approval. MySQL DDL acquires metadata locks; schedule migration when safe, and rebuild current images. Keep synchronize false."
+  },
+  "assumptions": [
+    "One retained row per user and replacement under lock implement supersession without storing historical recovery records.",
+    "Seven-day post-expiry retention limits persistence while allowing known expired links to return 410 while retained; after cleanup an old link is unknown and returns 400. This is a material retention assumption for researcher approval.",
+    "Fifteen-minute sliding windows count admitted requests; email and IP forgot buckets and the reset IP bucket are independent and shared across application instances.",
+    "The HMAC keys and generated codes are provided through validated configuration; no secret is recorded in the schema or artifacts.",
+    "Deletes of a user with a retained recovery row are restricted; bucket deletion cascades only to its own expired limiter events."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-12-03T10:17:08.1948404+07:00",
+    "approval_source": "Researcher explicitly approved exact schema, seven-day retention and deletion policy in conversation"
+  },
+  "created_at": "2026-12-03T10:17:08.1717713+07:00"
+}

@@ -1,5 +1,4 @@
-import { Body, Controller, HttpCode, Logger, Post, Req, UseGuards } from '@nestjs/common';
-import type { Request } from 'express';
+import { Body, Controller, HttpCode, Logger, Post, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { RegistrationIdDto, VerifyEmailDto } from './dto/verification.dto';
@@ -14,13 +13,13 @@ export class AuthController {
     try { const result = await work; this.logger.log(`auth.${event}.success`); return result; }
     catch (error) { this.logger.warn(`auth.${event}.failure`); throw error; }
   }
-  @Post('register') register(@Body() dto: RegisterDto, @Req() request: Request): Promise<{ message: string; data: object }> {
-    return this.record('register', this.auth.register(dto, request.socket.remoteAddress ?? 'unknown'));
+  @Post('register') register(@Body() dto: RegisterDto): Promise<{ message: string; data: object }> {
+    return this.record('register', this.auth.register(dto));
   }
-  @Post('verify-email') @HttpCode(200) verify(@Body() dto: VerifyEmailDto, @Req() request: Request): Promise<{ message: string; data: object }> {
-    return this.record('verify', this.auth.verify(dto.registrationId, dto.code, request.socket.remoteAddress ?? 'unknown'));
+  @Post('verify-email') @HttpCode(200) verify(@Body() dto: VerifyEmailDto): Promise<{ message: string; data: object }> {
+    return this.record('verify', this.auth.verify(dto.registrationId, dto.code));
   }
-  @Post('resend-verification') @HttpCode(200) resend(@Body() dto: RegistrationIdDto, @Req() request: Request): Promise<{ message: string; data: object }> {
-    return this.record('resend', this.auth.resend(dto.registrationId, request.socket.remoteAddress ?? 'unknown'));
+  @Post('resend-verification') @HttpCode(200) resend(@Body() dto: RegistrationIdDto): Promise<{ message: string; data: object }> {
+    return this.record('resend', this.auth.resend(dto.registrationId));
   }
 }

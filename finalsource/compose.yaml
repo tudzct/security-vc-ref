@@ -40,6 +40,9 @@ services:
       REGISTRATION_HMAC_SECRET: ${REGISTRATION_HMAC_SECRET:?Set REGISTRATION_HMAC_SECRET}
       LOGIN_SESSION_HMAC_SECRET: ${LOGIN_SESSION_HMAC_SECRET:?Set LOGIN_SESSION_HMAC_SECRET}
       LOGIN_LIMIT_HMAC_SECRET: ${LOGIN_LIMIT_HMAC_SECRET:?Set LOGIN_LIMIT_HMAC_SECRET}
+      RECOVERY_CODE_HMAC_SECRET: ${RECOVERY_CODE_HMAC_SECRET:?Set RECOVERY_CODE_HMAC_SECRET}
+      RECOVERY_LIMIT_HMAC_SECRET: ${RECOVERY_LIMIT_HMAC_SECRET:?Set RECOVERY_LIMIT_HMAC_SECRET}
+      RECOVERY_FRONTEND_ORIGIN: http://localhost:${APP_PORT:-8080}
     depends_on:
       database:
         condition: service_healthy
@@ -63,7 +66,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${APP_PORT:-8080}:8080"
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
     networks:
       - app_network
 

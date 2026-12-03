@@ -1,0 +1,54 @@
+{
+  "captured_at": "2026-12-03T13:42:45.849+07:00",
+  "source_revision": "sha256:79776ebd7916d637b6a2859700fe52f0602b59fc795e936167b502278dbbee48",
+  "evidence": [
+    {
+      "checkpoint": "frontend_route",
+      "passed": true,
+      "observation": "Forgot-password route reachable over published loopback port."
+    },
+    {
+      "checkpoint": "backend_health",
+      "passed": true,
+      "observation": "Backend health endpoint returned HTTP 200."
+    },
+    {
+      "checkpoint": "preexisting_session",
+      "passed": true,
+      "observation": "A verified synthetic account signed in before recovery."
+    },
+    {
+      "checkpoint": "generic_acceptance",
+      "passed": true,
+      "observation": "Eligible and unknown identities returned identical HTTP 202 envelopes."
+    },
+    {
+      "checkpoint": "password_reset",
+      "passed": true,
+      "observation": "Valid link returned HTTP 200 and PASSWORD_RESET."
+    },
+    {
+      "checkpoint": "session_invalidation",
+      "passed": true,
+      "observation": "Previously signed-in session was rejected after reset."
+    },
+    {
+      "checkpoint": "single_use",
+      "passed": true,
+      "observation": "Reusing the recovery link returned the documented 400 code."
+    },
+    {
+      "checkpoint": "new_password_login",
+      "passed": true,
+      "observation": "Synthetic account signed in with the new password."
+    },
+    {
+      "checkpoint": "malformed_json_rate_limit",
+      "passed": false,
+      "observation": "Six malformed JSON reset requests from a container-local IP all returned 400; none returned the expected 429."
+    }
+  ],
+  "limitations": [
+    "Bounded smoke only; other required exception and UI states remain pending."
+  ]
+}

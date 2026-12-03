@@ -75,7 +75,7 @@ export class AuthService {
       if (result.affectedRows !== 1) throw problem('VERIFICATION_DELIVERY_FAILED');
     });
   }
-  async register(dto: RegisterDto, _ip: string): Promise<{ message: string; data: object }> {
+  async register(dto: RegisterDto): Promise<{ message: string; data: object }> {
     const email = dto.email.trim().toLowerCase();
     const id = randomUUID(); const code = this.code(); const now = new Date();
     const expires = new Date(now.getTime() + 600_000); const resend = new Date(now.getTime() + 60_000);
@@ -91,7 +91,7 @@ export class AuthService {
     await this.deliver(id, email, 1, code);
     return { message: 'Verification email sent. Please check your inbox.', data: { registrationId: id, email, status: 'PENDING_EMAIL_VERIFICATION', expiresAt: expires.toISOString(), resendAvailableAt: resend.toISOString() } };
   }
-  async verify(id: string, code: string, _ip: string): Promise<{ message: string; data: object }> {
+  async verify(id: string, code: string): Promise<{ message: string; data: object }> {
     const result = await this.db.transaction(async (manager) => {
       const rows: Pending[] = await manager.query('SELECT * FROM pending_registrations WHERE id=? FOR UPDATE', [id]);
       const row = this.check(rows[0]);
@@ -112,7 +112,7 @@ export class AuthService {
     if (result.error) throw problem(result.error);
     return { message: 'Email verified successfully. Please sign in.', data: { user: result.user } };
   }
-  async resend(id: string, _ip: string): Promise<{ message: string; data: object }> {
+  async resend(id: string): Promise<{ message: string; data: object }> {
     const issued = await this.db.transaction(async (manager) => {
       const rows: Pending[] = await manager.query('SELECT * FROM pending_registrations WHERE id=? FOR UPDATE', [id]);
       const row = this.check(rows[0]); const now = new Date();

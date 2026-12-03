@@ -3,7 +3,8 @@ import { AppShell } from '../components/layout/AppShell';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { SignUpPage, VerificationPage } from '../pages/RegistrationPages';
-import { AccountPage, RecoveryShell, SignInPage } from '../pages/SignInPage';
+import { AccountPage, SignInPage } from '../pages/SignInPage';
+import { ForgotPasswordPage, ResetPasswordPage } from '../pages/RecoveryPages';
 
 const router = createBrowserRouter([
   {
@@ -15,7 +16,8 @@ const router = createBrowserRouter([
       { path: 'verify-email', element: <VerificationPage /> },
       { path: 'sign-in', element: <SignInPage /> },
       { path: 'account/dashboard', element: <AccountPage /> },
-      { path: 'forgot-password', element: <RecoveryShell /> },
+      { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

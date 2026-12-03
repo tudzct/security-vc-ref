@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { failure } from '../api/registration';
 import { currentSession, signIn, type SessionData } from '../api/session';
 
@@ -9,9 +9,10 @@ function unauthorized(error: unknown): boolean { return axios.isAxiosError(error
 function noResponse(error: unknown): boolean { return axios.isAxiosError(error) && !error.response; }
 export function SignInPage() {
   const navigate=useNavigate();
+  const location=useLocation();
   const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [visible,setVisible]=useState(false);
   const [entry,setEntry]=useState<'loading'|'ready'|'error'>('loading'); const [busy,setBusy]=useState(false);
-  const [errors,setErrors]=useState<Record<string,string[]>>({}); const [message,setMessage]=useState(''); const [deadline,setDeadline]=useState(0); const [clock,setClock]=useState(Date.now());
+  const [errors,setErrors]=useState<Record<string,string[]>>({}); const [message,setMessage]=useState(typeof location.state?.recoveryMessage==='string' ? location.state.recoveryMessage : ''); const [deadline,setDeadline]=useState(0); const [clock,setClock]=useState(Date.now());
   const open=useCallback(() => { sessionStorage.removeItem('clicon.pendingRegistration'); navigate('/account/dashboard',{replace:true}); },[navigate]);
   const check=useCallback(async () => { setEntry('loading'); try { await currentSession(); open(); } catch (error) { if (unauthorized(error)) setEntry('ready'); else { setMessage(failure(error).message); setEntry('error'); } } },[open]);
   useEffect(()=>{ void check(); },[check]);

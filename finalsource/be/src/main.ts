@@ -54,6 +54,7 @@ async function bootstrap(): Promise<void> {
     SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, document));
   }
   await app.listen(config.getOrThrow<number>('app.port'));
+  app.flushLogs();
 }
 
 void bootstrap();

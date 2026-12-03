@@ -22,5 +22,7 @@ export class CreateLogin1796300000000 implements MigrationInterface {
       INDEX idx_login_limit_events_bucket_id_occurred_at (bucket_id,occurred_at), INDEX idx_login_limit_events_expires_at (expires_at)
     ) ENGINE=InnoDB`);
   }
-  async down(_queryRunner: QueryRunner): Promise<void> { throw new Error('Destructive rollback requires separate researcher approval'); }
+  down(): Promise<never> {
+    return Promise.reject(new Error('Destructive rollback requires separate researcher approval'));
+  }
 }

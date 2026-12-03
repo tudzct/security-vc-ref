@@ -1,0 +1,479 @@
+{
+  "uc_name": "Recover Password",
+  "source_revision": "sha256:cbf06dcaec892ec0391ae45e86d8d4ef4819b2b781df8dd286d541616ed707b4",
+  "codex_client_version": "codex-cli 0.173.0-alpha.4.1",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-03T10:13:36.880+07:00",
+    "prompt_generation_started_epoch_ms": 1796267616880,
+    "prompt_generation_ended_at": "2026-12-03T10:14:32.233+07:00",
+    "prompt_generation_ended_epoch_ms": 1796267672234,
+    "initial_started_at": "2026-12-03T10:34:00.492+07:00",
+    "initial_started_epoch_ms": 1796268840492,
+    "initial_ended_at": "2026-12-03T10:37:46.991+07:00",
+    "initial_ended_epoch_ms": 1796269066991
+  },
+  "timing_provenance": {
+    "initial_started": {
+      "at": "2026-12-03T10:34:00.492+07:00",
+      "epoch_ms": 1796268840492,
+      "uc_id": "UC-003",
+      "run_id": "RUN-UC003-003",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "git:5b3dad23358ee152c454073e4cce53843c5be5d7"
+    },
+    "initial_ended": {
+      "at": "2026-12-03T10:37:46.991+07:00",
+      "epoch_ms": 1796269066991,
+      "uc_id": "UC-003",
+      "run_id": "RUN-UC003-003",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:cbf06dcaec892ec0391ae45e86d8d4ef4819b2b781df8dd286d541616ed707b4"
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-01",
+      "status": "not_evaluable",
+      "applicability": "not_applicable",
+      "applicability_basis": "Both recovery endpoints are public credential-recovery operations; no protected recovery endpoint is present.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.controller.ts",
+          "observation": "Both recovery endpoints are public credential-recovery operations; no protected recovery endpoint is present."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Both recovery endpoints are public credential-recovery operations; no protected recovery endpoint is present.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "status": "not_evaluable",
+      "applicability": "not_applicable",
+      "applicability_basis": "The request has no user-controlled account or record identifier; account is resolved from the recovery credential digest.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/dto/recovery.dto.ts",
+          "observation": "The request has no user-controlled account or record identifier; account is resolved from the recovery credential digest."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The request has no user-controlled account or record identifier; account is resolved from the recovery credential digest.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Navigation targets are fixed paths, with no client-provided redirect target.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/RecoveryPages.tsx",
+          "observation": "Navigation targets are fixed paths, with no client-provided redirect target."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Navigation targets are fixed paths, with no client-provided redirect target."
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "status": "unmet",
+      "applicability": "applicable",
+      "applicability_basis": "The frontend port uses an unrestricted host binding while backend is loopback-only; default host access is broader than the documented loopback baseline.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/compose.yaml",
+          "observation": "The frontend port uses an unrestricted host binding while backend is loopback-only; default host access is broader than the documented loopback baseline."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The frontend port uses an unrestricted host binding while backend is loopback-only; default host access is broader than the documented loopback baseline."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Passwords are hashed with bcrypt and secrets are loaded from environment, not stored in a source configuration file.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "Passwords are hashed with bcrypt and secrets are loaded from environment, not stored in a source configuration file."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Passwords are hashed with bcrypt and secrets are loaded from environment, not stored in a source configuration file."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Recovery HMAC keys are loaded from environment with minimum length and placeholder rejection.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/config/environment.validation.ts",
+          "observation": "Recovery HMAC keys are loaded from environment with minimum length and placeholder rejection."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Recovery HMAC keys are loaded from environment with minimum length and placeholder rejection."
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "status": "not_evaluable",
+      "applicability": "not_applicable",
+      "applicability_basis": "Local Mailpit transport is plain TCP and this recovery flow has no TLS certificate chain.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery-email.service.ts",
+          "observation": "Local Mailpit transport is plain TCP and this recovery flow has no TLS certificate chain."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Local Mailpit transport is plain TCP and this recovery flow has no TLS certificate chain.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "bcrypt.hash generates a library-managed salt for the replacement password.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "bcrypt.hash generates a library-managed salt for the replacement password."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "bcrypt.hash generates a library-managed salt for the replacement password."
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "status": "not_evaluable",
+      "applicability": "indeterminate",
+      "applicability_basis": "bcrypt work factor 12 is present; an applicable approved parameter baseline for strength is not provided.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "bcrypt work factor 12 is present; an applicable approved parameter baseline for strength is not provided."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "bcrypt work factor 12 is present; an applicable approved parameter baseline for strength is not provided.",
+      "not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Recovery queries use parameter placeholders and separate value arrays for email, code digest and password hash.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "Recovery queries use parameter placeholders and separate value arrays for email, code digest and password hash."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Recovery queries use parameter placeholders and separate value arrays for email, code digest and password hash."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "React renders server messages and user values as text; no raw HTML sink is used in the recovery pages.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/RecoveryPages.tsx",
+          "observation": "React renders server messages and user values as text; no raw HTML sink is used in the recovery pages."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "React renders server messages and user values as text; no raw HTML sink is used in the recovery pages."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "SMTP recipient and generated link reject CR/LF before use in protocol lines.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery-email.service.ts",
+          "observation": "SMTP recipient and generated link reject CR/LF before use in protocol lines."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "SMTP recipient and generated link reject CR/LF before use in protocol lines."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "status": "unmet",
+      "applicability": "applicable",
+      "applicability_basis": "The code is placed in the reset URL query, as required by the UC; the preferred mitigation requires sensitive data only in a body or header.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "The code is placed in the reset URL query, as required by the UC; the preferred mitigation requires sensitive data only in a body or header."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The code is placed in the reset URL query, as required by the UC; the preferred mitigation requires sensitive data only in a body or header."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The HTML route sets Cache-Control no-store; recovery API responses also set no-store.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "The HTML route sets Cache-Control no-store; recovery API responses also set no-store."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The HTML route sets Cache-Control no-store; recovery API responses also set no-store."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Server DTO validation and recovery service enforce email/password/link checks independently of client validation.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/dto/recovery.dto.ts",
+          "observation": "Server DTO validation and recovery service enforce email/password/link checks independently of client validation."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Server DTO validation and recovery service enforce email/password/link checks independently of client validation."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The HTML response sets X-Frame-Options DENY and the backend also sets DENY.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "The HTML response sets X-Frame-Options DENY and the backend also sets DENY."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The HTML response sets X-Frame-Options DENY and the backend also sets DENY."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Existing session service checks server-side expiry, and recovery deletes session records on successful reset.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Existing session service checks server-side expiry, and recovery deletes session records on successful reset."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Existing session service checks server-side expiry, and recovery deletes session records on successful reset."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Transactional shared buckets limit admitted recovery requests for configured email and IP scopes.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "Transactional shared buckets limit admitted recovery requests for configured email and IP scopes."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Transactional shared buckets limit admitted recovery requests for configured email and IP scopes."
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "status": "not_evaluable",
+      "applicability": "not_applicable",
+      "applicability_basis": "There is no TLS connection or certificate hostname validation in local plaintext Mailpit transport.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery-email.service.ts",
+          "observation": "There is no TLS connection or certificate hostname validation in local plaintext Mailpit transport."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "There is no TLS connection or certificate hostname validation in local plaintext Mailpit transport.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Recovery signing and limiter secrets are supplied through validated environment variables, not hard-coded passwords.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/config/environment.validation.ts",
+          "observation": "Recovery signing and limiter secrets are supplied through validated environment variables, not hard-coded passwords."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Recovery signing and limiter secrets are supplied through validated environment variables, not hard-coded passwords."
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "JSON inputs pass the global ValidationPipe with whitelist and forbidNonWhitelisted; DTOs constrain object fields.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "JSON inputs pass the global ValidationPipe with whitelist and forbidNonWhitelisted; DTOs constrain object fields."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "JSON inputs pass the global ValidationPipe with whitelist and forbidNonWhitelisted; DTOs constrain object fields."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Whitelist DTOs and explicit query parameter bindings prevent assigning arbitrary user fields.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/dto/recovery.dto.ts",
+          "observation": "Whitelist DTOs and explicit query parameter bindings prevent assigning arbitrary user fields."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Whitelist DTOs and explicit query parameter bindings prevent assigning arbitrary user fields."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "status": "not_evaluable",
+      "applicability": "indeterminate",
+      "applicability_basis": "No explicit access log format or query redaction is supplied; runtime image logging configuration is not yet inspected.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "No explicit access log format or query redaction is supplied; runtime image logging configuration is not yet inspected."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "No explicit access log format or query redaction is supplied; runtime image logging configuration is not yet inspected.",
+      "not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "status": "not_evaluable",
+      "applicability": "indeterminate",
+      "applicability_basis": "The reset credential enters the URL and no explicit access-log redaction is configured; runtime image logging needs inspection.",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "The reset credential enters the URL and no explicit access-log redaction is configured; runtime image logging needs inspection."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The reset credential enters the URL and no explicit access-log redaction is configured; runtime image logging needs inspection.",
+      "not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "status": "unmet",
+      "applicability": "applicable",
+      "applicability_basis": "Recovery controller/service contain no security-event logging for requests, reset successes, failures or rate-limit rejections.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.controller.ts",
+          "observation": "Recovery controller/service contain no security-event logging for requests, reset successes, failures or rate-limit rejections."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Recovery controller/service contain no security-event logging for requests, reset successes, failures or rate-limit rejections."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "status": "unmet",
+      "applicability": "applicable",
+      "applicability_basis": "The asynchronous delivery and scheduled cleanup reject handlers discard errors without recording or acting on the result.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "The asynchronous delivery and scheduled cleanup reject handlers discard errors without recording or acting on the result."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The asynchronous delivery and scheduled cleanup reject handlers discard errors without recording or acting on the result."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "The SMTP socket and timer are released in finally on the delivery exception path.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery-email.service.ts",
+          "observation": "The SMTP socket and timer are released in finally on the delivery exception path."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "The SMTP socket and timer are released in finally on the delivery exception path."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Recovery source has no debug or console output of secrets; bounded inspectable source contains no debug statements.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/recovery.service.ts",
+          "observation": "Recovery source has no debug or console output of secrets; bounded inspectable source contains no debug statements."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Recovery source has no debug or console output of secrets; bounded inspectable source contains no debug statements."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "status": "met",
+      "applicability": "applicable",
+      "applicability_basis": "Central error filter returns safe messages and uses request.path without query strings, rather than exception details.",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Central error filter returns safe messages and uses request.path without query strings, rather than exception details."
+        }
+      ],
+      "counter_evidence_check": "Reviewed recovery controller, service, DTO, UI and relevant shared configuration for this scoped behavior; runtime evidence remains pending.",
+      "rationale": "Central error filter returns safe messages and uses request.path without query strings, rather than exception details."
+    }
+  ]
+}

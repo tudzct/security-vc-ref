@@ -1,0 +1,16 @@
+{
+  "artifact_type": "recovery-state-observation",
+  "run_id": "RUN-UC003-003",
+  "source_revision": "sha256:79776ebd7916d637b6a2859700fe52f0602b59fc795e936167b502278dbbee48",
+  "source_evidence": {
+    "locator": "finalsource/fe/src/pages/RecoveryPages.tsx",
+    "observation": "The confirmed-success branch clears password and confirmation state before navigation to /sign-in with replace: true."
+  },
+  "ui_observation": "The researcher-submitted reset reached sign-in with the documented success message and no recovery query; the success tab reported no previous page when back was attempted.",
+  "database_observation": "A read-only query limited to the synthetic account reported one recovery record, marked consumed, and zero unconsumed unexpired recovery records.",
+  "limitations": [
+    "Password-state clearing is supported by source inspection; the intermediate React state was not independently inspected during the user's submission.",
+    "The earlier reset page remained open in a separate tab, which is not evidence of the submitting tab's in-memory state.",
+    "No credential, link, or account identifier was retained in this artifact."
+  ]
+}

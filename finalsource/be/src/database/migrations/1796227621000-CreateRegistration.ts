@@ -66,7 +66,7 @@ export class CreateRegistration1796227621000 implements MigrationInterface {
     ) ENGINE=InnoDB`);
   }
 
-  async down(_queryRunner: QueryRunner): Promise<void> {
-    throw new Error('Destructive rollback requires separate researcher approval');
+  down(): Promise<never> {
+    return Promise.reject(new Error('Destructive rollback requires separate researcher approval'));
   }
 }

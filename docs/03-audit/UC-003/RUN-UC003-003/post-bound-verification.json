@@ -1,0 +1,50 @@
+{
+  "artifact_type": "post_bound_followup",
+  "run_id": "RUN-UC003-003",
+  "historical_revision": "sha256:79776ebd7916d637b6a2859700fe52f0602b59fc795e936167b502278dbbee48",
+  "followup_revision": "sha256:65ef6ddd1fa558fc1a24fc653e8c9fdd30856f7846d74c3c278956d811b3b930",
+  "source_file_count": 117,
+  "revision_method": "Length-prefixed relative UTF-8 path and binary SHA-256 for each sorted file, as in source-volume-verification.json.",
+  "changes": [
+    "The recovery service maps failures when acquiring a TypeORM connection to a sanitized recovery-service-unavailable exception. The transaction still delegates commit and rollback to TypeORM.",
+    "Frontend JSX encodes ideographic spaces as entities, preserving the rendered characters. The compiled frontend static assets were reused by Docker.",
+    "Backend lint fixes remove redundant assertions and unused arguments. Migration down methods still reject destructive rollback."
+  ],
+  "quality_checks": {
+    "frontend_build_exit": 0,
+    "backend_build_exit": 0,
+    "frontend_lint_exit": 0,
+    "backend_lint_exit": 0,
+    "compose_version": "5.5.1",
+    "frontend_recovery_page_http": 200,
+    "backend_health_http": 200,
+    "database_outage_http_before": 500,
+    "database_outage_http_after": 503,
+    "database_outage_code_after": "RECOVERY_SERVICE_UNAVAILABLE",
+    "forgot_request_http_after_database_restored": 202
+  },
+  "additional_checkpoints": {
+    "ui_invalid_link_error": {
+      "observed": "The rebuilt browser form showed the invalid-link message and Request a new link pointed to /forgot-password after submitting a deliberately invalid, account-independent code.",
+      "code_or_input_retained": false
+    },
+    "ui_expired_link_error": {
+      "observed": "An explicitly expired synthetic record produced the expiry message, two cleared fields, and Request a new link pointing to /forgot-password.",
+      "fixture_cleanup": "The single synthetic recovery record and account were removed after verification."
+    },
+    "lost_response_email": {
+      "observed": "Holding the local backend paused past the browser's 15-second timeout left the browser on Forgot Password and displayed the instruction to check the inbox before requesting again.",
+      "limitation": "This exercises the browser's no-response branch. Whether the backend processed the request was not observed."
+    },
+    "lost_response_reset": {
+      "observed": "The same timed interruption made the browser display the uncertainty message, clear both fields, and show the Sign In and Request a new link actions.",
+      "limitation": "A deliberately invalid link avoided any account change. The browser behavior after a committed password change with a lost response was not observed."
+    }
+  },
+  "completion_limitations": [
+    "The additional changes were requested after the ten-repair limit. These observations belong to a different source revision and do not replace historical run evidence.",
+    "The rebuilt runtime was verified with Compose 5.5.1. The previously installed v2 user plugin was absent from its recorded location.",
+    "Required full-size UI capture evidence was not retained. The follow-up provides browser observations but no terminal weighted UI assessment.",
+    "The historical run remains blocked. The token extractor requires a completed finalization turn and a valid in-scope turn chain."
+  ]
+}

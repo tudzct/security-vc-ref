@@ -1,0 +1,50 @@
+{
+  "artifact_type": "post_bound_runtime_followup",
+  "run_id": "RUN-UC003-003",
+  "source_revision": "sha256:65ef6ddd1fa558fc1a24fc653e8c9fdd30856f7846d74c3c278956d811b3b930",
+  "compose": {
+    "version": "2.30.3",
+    "release": "https://github.com/docker/compose/releases/tag/v2.30.3",
+    "binary_sha256": "30be0d2d5df4d032ffeee3f8c5e6dccc2ef1b2911732055778c3584e9e69bb4b",
+    "checksum_matches_published_asset": true,
+    "build_exit_code": 0,
+    "scope": "Built and recreated frontend and backend through a temporary standalone binary. The configured database volume was retained."
+  },
+  "availability": {
+    "database_stopped": {
+      "http_status": 503,
+      "code": "RECOVERY_SERVICE_UNAVAILABLE"
+    },
+    "restored_forgot_request_http_status": 202,
+    "restored_service_health": {
+      "frontend": "healthy",
+      "backend": "healthy",
+      "database": "healthy"
+    },
+    "restoration_note": "The installed v2 release rejected start --wait. A plain start followed by polling restored and verified the original database container."
+  },
+  "response_loss": {
+    "method": "Temporary loopback-only proxy passed requests to the rebuilt frontend and closed the browser connection after consuming the entire upstream response. The proxy recorded only operation names, timestamps and status codes and was stopped after observation.",
+    "forgot": {
+      "upstream_http_status": 202,
+      "backend_completed_at": "2026-12-03T14:47:29.921Z",
+      "mysql_recovery_issued_at": "2026-12-03T14:47:29.887Z",
+      "mysql_active_recovery_count": 1,
+      "downstream_response_sent": false,
+      "browser_observation": "Stayed on /forgot-password and instructed the user to check the inbox before requesting again."
+    },
+    "reset_invalid_link": {
+      "upstream_http_status": 400,
+      "backend_completed_at": "2026-12-03T14:47:48.870Z",
+      "downstream_response_sent": false,
+      "browser_observation": "Showed the uncertainty notice, cleared both password fields, and offered /forgot-password and /sign-in.",
+      "limitation": "The backend rejected the invalid link before any credential change. Loss of an HTTP 200 response after committing a password change was not observed."
+    },
+    "proxy_observed_request_counts": {
+      "forgot": 1,
+      "reset": 1
+    }
+  },
+  "ui_status": "Required natural-viewport images were not retained. Browser observations cover these states but are insufficient for a terminal visual score.",
+  "historical_run_status": "The post-bound source revision differs from the original run. The original run remains blocked and no canonical workflow token total is available."
+}

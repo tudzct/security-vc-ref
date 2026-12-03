@@ -1,0 +1,32 @@
+{
+  "artifact_type": "post_bound_reset_commit_observation",
+  "run_id": "RUN-UC003-003",
+  "source_revision": "sha256:65ef6ddd1fa558fc1a24fc653e8c9fdd30856f7846d74c3c278956d811b3b930",
+  "environment": {
+    "compose_version": "2.30.3",
+    "delivery": "Researcher entered and submitted a password through the loopback-only staging proxy for a newly created synthetic account.",
+    "fixture_created_at": "2026-12-03T14:52:23.845Z",
+    "recovery_request_http_status": 202
+  },
+  "proxy": {
+    "observed_at": "2026-12-03T14:54:15.968Z",
+    "upstream_http_status": 200,
+    "upstream_response_fully_read": true,
+    "downstream_headers_sent": false,
+    "action": "Closed the browser connection after reading the upstream response."
+  },
+  "mysql": {
+    "password_hash_changed": true,
+    "password_updated_at": "2026-12-03T14:54:15.941Z",
+    "recovery_code_consumed_at": "2026-12-03T14:54:15.943Z",
+    "method": "A watcher compared the newly created fixture hash with the persisted hash in memory and emitted only a Boolean and timestamps."
+  },
+  "browser": {
+    "researcher_observation": "The researcher reported one submission and that the result could not be confirmed.",
+    "agent_observation_after_handoff": "The browser stayed on Reset Password, both password fields were cleared, and the visible alert was Unable to complete your request. Please try again later.",
+    "recovery_action_links_observed_after_handoff": [],
+    "limitation": "The browser inspection did not reproduce the specific uncertainty wording or both recovery links reported for the earlier timeout scenario. The difference was not independently attributed to a particular client-side event.",
+    "new_screenshot_retained": false
+  },
+  "conclusion": "The password change persisted and the recovery code was consumed before the proxy completed reading the HTTP 200 response. The browser did not receive those response headers. This establishes backend commit despite response loss, but does not independently establish all required visual states."
+}
