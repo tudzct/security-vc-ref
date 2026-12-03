@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { HttpException, Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource, EntityManager } from 'typeorm';
 import { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
@@ -12,7 +12,7 @@ import { RegisterDto } from './dto/register.dto';
 import { VerifyDto } from './dto/verify.dto';
 import { ResendDto } from './dto/resend.dto';
 import { VerificationEmailService } from './verification-email.service';
-import { authError, internalError } from './auth-error';
+import { AuthError, authError, internalError } from './auth-error';
 import { RateLimitService } from './rate-limit.service';
 
 const addSeconds=(date:Date,seconds:number)=>new Date(date.getTime()+seconds*1000);
@@ -39,10 +39,11 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       await this.rateLimit.releaseLoginReservations(reservations);
       const issuedAt=Math.floor(Date.now()/1000),expiresAt=issuedAt+8*60*60;
       const token=await this.jwt.signAsync({sub:customer.id,sv:customer.sessionVersion,iat:issuedAt,exp:expiresAt},{secret:this.jwtSecret,algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'});
-      response.cookie('clicon_session',token,{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1/auth',expires:new Date(expiresAt*1000)});
+      response.clearCookie('clicon_session',{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1/auth'});
+      response.cookie('clicon_session',token,{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1',expires:new Date(expiresAt*1000)});
       return {message:'Signed in successfully.',data:{user:{id:customer.id,fullName:customer.fullName,email:customer.email,status:'ACTIVE',emailVerified:true},session:{expiresAt:new Date(expiresAt*1000).toISOString()}}};
     } catch(error) {
-      const status=typeof error==='object'&&error!==null&&'getStatus'in error&&typeof (error as {getStatus:unknown}).getStatus==='function'?(error as {getStatus:()=>number}).getStatus():500;
+      const status=error instanceof HttpException?error.getStatus():500;
       if(status!==401&&reservations.length)await this.rateLimit.releaseLoginReservations(reservations);
       if(status===401)throw error;
       if(status===429||status===503)throw error;
@@ -60,8 +61,8 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       if(!customer||customer.status!=='ACTIVE'||!(customer.emailVerifiedAt instanceof Date)||!Number.isInteger(tokenVersion)||tokenVersion!==customer.sessionVersion)throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
       return {message:'Current session retrieved.',data:{user:{id:customer.id,fullName:customer.fullName,email:customer.email,status:'ACTIVE',emailVerified:true},session:{expiresAt:new Date(claims.exp*1000).toISOString()}}};
     } catch(error) {
-      if(typeof error==='object'&&error!==null&&'getStatus'in error&&typeof (error as {getStatus:unknown}).getStatus==='function')throw error;
-      if(typeof error==='object'&&error!==null&&'name'in error&&['TokenExpiredError','JsonWebTokenError','NotBeforeError'].includes(String((error as {name:unknown}).name)))throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
+      if(error instanceof HttpException)throw error;
+      if(error instanceof Error&&['TokenExpiredError','JsonWebTokenError','NotBeforeError'].includes(error.name))throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
       throw authError(503,'AUTH_SERVICE_UNAVAILABLE','Sign-in is temporarily unavailable. Please try again later.');
     }
   }
@@ -116,7 +117,7 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       await repo.save(row);
       return {data:{user:{id:customerId,fullName:row.fullName,email:row.normalizedEmail,status:'ACTIVE',emailVerified:true}}};
     }).catch(error=>{if(this.isAuthError(error))throw error;throw internalError();});
-    if('error'in result)throw result.error;
+    if('error'in result){if(result.error instanceof Error)throw result.error;throw internalError();}
     const payload=result.data as {user:{id:string;fullName:string|null;email:string|null;status:string;emailVerified:boolean}};
     // The active account values are read from the committed row, never from client input.
     const customer=await this.dataSource.getRepository(Customer).findOne({where:{id:payload.user.id}});
@@ -133,7 +134,7 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       if(row.state!=='PENDING'||!row.normalizedEmail)return {error:authError(409,'VERIFICATION_NOT_READY','Verification email is not ready. Please try again shortly.')};
       if(row.verificationAttemptCount>=5)return {error:authError(409,'VERIFICATION_ATTEMPTS_EXHAUSTED','Too many incorrect verification attempts. Please register again.')};
       if(row.resendAvailableAt>now)return {error:authError(429,'RATE_LIMIT_EXCEEDED','Too many requests. Please try again later.',{retryAfterSeconds:Math.max(1,Math.ceil((row.resendAvailableAt.getTime()-now.getTime())/1000))})};
-      const old=row.verificationCodeHmac;const oldVersion=row.codeVersion;let code='',digest='',version=oldVersion+1;
+      const old=row.verificationCodeHmac;const oldVersion=row.codeVersion;let code='',digest='';const version=oldVersion+1;
       for(let attempt=0;attempt<20;attempt++){
         code=this.newCode();
         if(this.codeDigest(row.id,oldVersion,code)===old)continue;
@@ -145,7 +146,7 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       await repo.save(row);
       return {id:row.id,email:row.normalizedEmail,code,version,expiresAt:row.expiresAt,resendAvailableAt:row.resendAvailableAt};
     }).catch(error=>{if(this.isAuthError(error))throw error;throw internalError();});
-    if('error'in prepared)throw prepared.error;
+    if('error'in prepared){if(prepared.error instanceof Error)throw prepared.error;throw internalError();}
     try {await this.emailService.send({recipient:prepared.email,code:prepared.code,registrationId:prepared.id,codeVersion:prepared.version,expiresAt:prepared.expiresAt});}
     catch {await this.invalidateDelivery(prepared.id,prepared.version);throw authError(503,'VERIFICATION_DELIVERY_FAILED','Unable to send the verification email. Please try again.');}
     const now=new Date();
@@ -175,8 +176,8 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
   private async invalidateDelivery(id:string,version:number):Promise<void>{
     const now=new Date();await this.dataSource.getRepository(PendingRegistration).createQueryBuilder().update().set({state:'INVALIDATED',isCurrentRegistration:false,invalidatedAt:now,invalidationReason:'DELIVERY_FAILED',cleanupEligibleAt:addHours(now,24),normalizedEmail:null,fullName:null,passwordHash:null,termsAcceptedAt:null,verificationCodeHmac:null}).where('id=:id AND code_version=:version AND state=:state',{id,version,state:'PENDING_DELIVERY'}).execute();
   }
-  private isAuthError(error:unknown):boolean{return typeof error==='object'&&error!==null&&'getStatus'in error&&typeof (error as {getStatus:unknown}).getStatus==='function';}
-  private isDuplicate(error:unknown):boolean{return typeof error==='object'&&error!==null&&'code'in error&&(error as {code:unknown}).code==='ER_DUP_ENTRY';}
+  private isAuthError(error:unknown):error is AuthError{return error instanceof AuthError;}
+  private isDuplicate(error:unknown):boolean{return typeof error==='object'&&error!==null&&'code'in error&&error.code==='ER_DUP_ENTRY';}
   private async cleanupExpired():Promise<void>{
     const now=new Date();
     try {

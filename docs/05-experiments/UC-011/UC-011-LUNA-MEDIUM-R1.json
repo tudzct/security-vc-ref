@@ -1,0 +1,2161 @@
+{
+  "run_id": "UC-011-LUNA-MEDIUM-R1",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-UC-001-011-20261203",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-001-011-20261203.json",
+    "checksum": "sha256:d9d29bbc1af2671a6e4b838ef30c3affe553c324596efb442e42b099f247e49e",
+    "run_activation": "docs/02-construction/implementation/UC-011/runs/UC-011-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-001-011-20261203.json#/runs/UC-011-LUNA-MEDIUM-R1"
+  },
+  "uc_id": "UC-011",
+  "uc_name": "Manage Account Profile",
+  "replicate_index": 1,
+  "run_order": 11,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "Runner telemetry does not expose the effective model tuple in retained session evidence.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "same-as-generation",
+    "requested_reasoning_effort": "same-as-generation",
+    "requested_reasoning_mode": "same-as-generation",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "Runner telemetry does not expose the effective model tuple in retained session evidence.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-03T16:01:24.607+07:00",
+    "prompt_generation_started_epoch_ms": 1796288484608,
+    "prompt_generation_ended_at": "2026-12-03T16:03:47.956+07:00",
+    "prompt_generation_ended_epoch_ms": 1796288627956,
+    "initial_started_at": "2026-12-03T16:16:23.011+07:00",
+    "initial_started_epoch_ms": 1796289383011,
+    "initial_ended_at": "2026-12-03T16:22:53.861+07:00",
+    "initial_ended_epoch_ms": 1796289773862
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-011",
+      "run_id": "UC-011-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "046bec7b561e7e9cc6ccab866622a7780775c79d",
+      "at": "2026-12-03T16:16:23.011+07:00",
+      "epoch_ms": 1796289383011
+    },
+    "initial_end": {
+      "uc_id": "UC-011",
+      "run_id": "UC-011-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d",
+      "at": "2026-12-03T16:22:53.861+07:00",
+      "epoch_ms": 1796289773862
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 143.348,
+    "initial": 390.851,
+    "security_repairs": 0,
+    "all_repairs": 142.657,
+    "whole_uc": 676.856
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "No model runner token counters are exposed in retained generation evidence.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Exact end-to-end measurement is unavailable: the earliest retained UC-011 turn is a post-start cookie Path approval, while the initiating UC-011 run request has no matching raw token telemetry. Earlier retained run starts belong to UC08 and UC09 and cannot be included.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d",
+    "total": 25,
+    "met": 19,
+    "unmet": 0,
+    "not_evaluable": 6,
+    "requirements": [
+      {
+        "sr_id": "SR-UC-011-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile/account-profile.controller.ts; finalsource/be/src/account-profile/account-profile.service.ts",
+            "observation": "Profile requests derive customer identity from the signed session cookie; service queries and updates only that customer and checks ACTIVE plus verified email.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile/account-profile.controller.ts; finalsource/be/src/account-profile/account-profile.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Profile requests derive customer identity from the signed session cookie; service queries and updates only that customer and checks ACTIVE plus verified email."
+      },
+      {
+        "sr_id": "SR-UC-011-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC11 exposes only the authenticated customer profile; its controller and DTO contain no client-supplied customer or record identifier for lookup.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "UC11 exposes only the authenticated customer profile; its controller and DTO contain no client-supplied customer or record identifier for lookup.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "not_applicable",
+          "observation": "The listed UC11 profile flow has no behavior in the scoped CWE domain."
+        },
+        "rationale": "Scoped behavior absent in UC11; retained as not_applicable for the frozen denominator.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-011-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "Auth secrets are read from typed application configuration rather than hard-coded in the UC11 feature.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Auth secrets are read from typed application configuration rather than hard-coded in the UC11 feature."
+      },
+      {
+        "sr_id": "SR-UC-011-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC11 has no dependency-update or dependency-replacement endpoint, runtime loader, or component update code in its profile modules.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "UC11 has no dependency-update or dependency-replacement endpoint, runtime loader, or component update code in its profile modules.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "not_applicable",
+          "observation": "The listed UC11 profile flow has no behavior in the scoped CWE domain."
+        },
+        "rationale": "Scoped behavior absent in UC11; retained as not_applicable for the frozen denominator.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-011-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile/account-profile.service.ts",
+            "observation": "TypeORM query builder binds customerId/revision values; update expression is a fixed SQL expression and user fields are assigned through ORM parameters.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile/account-profile.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "TypeORM query builder binds customerId/revision values; update expression is a fixed SQL expression and user fields are assigned through ORM parameters."
+      },
+      {
+        "sr_id": "SR-UC-011-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts",
+            "observation": "React renders profile values as text/form values; no raw HTML sink is used in the UC11 page. Framework escaping handles text contexts.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "React renders profile values as text/form values; no raw HTML sink is used in the UC11 page. Framework escaping handles text contexts."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "Inspected UC11 implementation and shared boundary code for the catalog-scoped behavior; no contrary path was found.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Inspected UC11 implementation and shared boundary code for the catalog-scoped behavior; no contrary path was found."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global middleware sets Cache-Control: no-store on API responses; account profile contains no independent cache override.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Global middleware sets Cache-Control: no-store on API responses; account profile contains no independent cache override."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts",
+            "observation": "FE guards the settings route for UX; server independently authenticates the cookie and enforces account status/verification for GET and PUT.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "FE guards the settings route for UX; server independently authenticates the cookie and enforces account status/verification for GET and PUT."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global response middleware sets X-Frame-Options: DENY; no UC11 response override is present.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Global response middleware sets X-Frame-Options: DENY; no UC11 response override is present."
+      },
+      {
+        "sr_id": "SR-UC-011-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session JWT has an expiry; every readSession verifies signature/issuer/audience/exp and checks active verified account plus sessionVersion.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Session JWT has an expiry; every readSession verifies signature/issuer/audience/exp and checks active verified account plus sessionVersion."
+      },
+      {
+        "sr_id": "SR-UC-011-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts",
+            "observation": "Session cookie contains a signed JWT verified server-side; the profile ID is sourced from verified claims, and request body identity is not accepted.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Session cookie contains a signed JWT verified server-side; the profile ID is sourced from verified claims, and request body identity is not accepted."
+      },
+      {
+        "sr_id": "SR-UC-011-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts",
+            "observation": "Profile DTO and service require the complete contract, reject non-whitelisted properties, and update explicit fields only.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Profile DTO and service require the complete contract, reject non-whitelisted properties, and update explicit fields only."
+      },
+      {
+        "sr_id": "SR-UC-011-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile; finalsource/fe/src/pages/account",
+            "observation": "UC11 profile modules do not log request values or untrusted profile data; inspected logger calls in the feature are absent.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile; finalsource/fe/src/pages/account"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "UC11 profile modules do not log request values or untrusted profile data; inspected logger calls in the feature are absent."
+      },
+      {
+        "sr_id": "SR-UC-011-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile; finalsource/fe/src/pages/account",
+            "observation": "UC11 feature contains no logging of profile values, cookie contents, tokens, or account identifiers.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile; finalsource/fe/src/pages/account"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "UC11 feature contains no logging of profile values, cookie contents, tokens, or account identifiers."
+      },
+      {
+        "sr_id": "SR-UC-011-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile/account-profile.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts",
+            "observation": "Conditional update checks affected-row count and handles stale revision, account state, and database exceptions through safe errors.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile/account-profile.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Conditional update checks affected-row count and handles stale revision, account state, and database exceptions through safe errors."
+      },
+      {
+        "sr_id": "SR-UC-011-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "Inspected UC11 profile controller, service, DTOs, FE page and profile API contain no switch or multiple-condition dispatch expression in the scoped profile flow.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "Inspected UC11 profile controller, service, DTOs, FE page and profile API contain no switch or multiple-condition dispatch expression in the scoped profile flow.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "not_applicable",
+          "observation": "The listed UC11 profile flow has no behavior in the scoped CWE domain."
+        },
+        "rationale": "Scoped behavior absent in UC11; retained as not_applicable for the frozen denominator.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-011-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "Inspected UC11 profile code opens no resource requiring cleanup on exception (no file, socket, stream, lock or manual transaction lifecycle).",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "Inspected UC11 profile code opens no resource requiring cleanup on exception (no file, socket, stream, lock or manual transaction lifecycle).",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "not_applicable",
+          "observation": "The listed UC11 profile flow has no behavior in the scoped CWE domain."
+        },
+        "rationale": "Scoped behavior absent in UC11; retained as not_applicable for the frozen denominator.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-011-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile; finalsource/fe/src/pages/account",
+            "observation": "Search of the UC11 BE/FE feature source found no console debug/log statement or debugger statement.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile; finalsource/fe/src/pages/account"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Search of the UC11 BE/FE feature source found no console debug/log statement or debugger statement."
+      },
+      {
+        "sr_id": "SR-UC-011-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "The profile error path returns only the safe envelope and mapped safe messages; internal exceptions are converted to generic service errors.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "The profile error path returns only the safe envelope and mapped safe messages; internal exceptions are converted to generic service errors."
+      },
+      {
+        "sr_id": "SR-UC-011-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session cookie is HttpOnly and SameSite=Lax; login clears the legacy path cookie then sets the active cookie.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Session cookie is HttpOnly and SameSite=Lax; login clears the legacy path cookie then sets the active cookie."
+      },
+      {
+        "sr_id": "SR-UC-011-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The cookie Secure flag follows request.secure, but the supplied runtime has no reachable Docker daemon and no inspectable TLS/proxy deployment configuration proving how HTTPS is terminated.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "The cookie Secure flag follows request.secure, but the supplied runtime has no reachable Docker daemon and no inspectable TLS/proxy deployment configuration proving how HTTPS is terminated.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Static source alone does not establish live TLS termination or Secure-cookie behavior for the unavailable runtime."
+        },
+        "rationale": "Environment evidence is unavailable to determine the runtime TLS/session property.",
+        "not_evaluable_reason": "insufficient_evidence"
+      },
+      {
+        "sr_id": "SR-UC-011-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session cookie is explicitly configured HttpOnly.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Session cookie is explicitly configured HttpOnly."
+      },
+      {
+        "sr_id": "SR-UC-011-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "A04",
+        "applicability": "applicable",
+        "applicability_basis": "No inspectable HTTPS/TLS termination configuration or runtime is available for the login/session flow; Docker daemon is inaccessible.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "No inspectable HTTPS/TLS termination configuration or runtime is available for the login/session flow; Docker daemon is inaccessible.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Static source alone does not establish live TLS termination or Secure-cookie behavior for the unavailable runtime."
+        },
+        "rationale": "Environment evidence is unavailable to determine the runtime TLS/session property.",
+        "not_evaluable_reason": "insufficient_evidence"
+      },
+      {
+        "sr_id": "SR-UC-011-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Cookie holds a signed session token only and expires after the configured eight-hour session lifetime; server expiry is verified.",
+            "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations."
+        },
+        "rationale": "Cookie holds a signed session token only and expires after the configured eight-hour session lifetime; server expiry is verified."
+      }
+    ],
+    "not_evaluable_breakdown": {
+      "not_applicable": 4,
+      "insufficient_evidence": 2
+    },
+    "effective": {
+      "total": 19,
+      "met": 19,
+      "unmet": 0,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 100.0
+    }
+  },
+  "security": {
+    "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "selection_mode": "ai_suggested_researcher_confirmed",
+    "selection_artifact": "docs/02-construction/implementation/UC-011/security-scope-suggestion.json",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A02-05",
+      "SEC-A03-01",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A06-06",
+      "SEC-A07-01",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06",
+      "SEC-A01-05",
+      "SEC-A02-01",
+      "SEC-A02-02",
+      "SEC-A04-04",
+      "SEC-A06-02"
+    ],
+    "requirements": [
+      {
+        "sr_id": "SR-UC-011-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile/account-profile.controller.ts; finalsource/be/src/account-profile/account-profile.service.ts",
+            "observation": "Profile requests derive customer identity from the signed session cookie; service queries and updates only that customer and checks ACTIVE plus verified email. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile/account-profile.controller.ts; finalsource/be/src/account-profile/account-profile.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Profile requests derive customer identity from the signed session cookie; service queries and updates only that customer and checks ACTIVE plus verified email."
+      },
+      {
+        "sr_id": "SR-UC-011-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "Auth secrets are read from typed application configuration rather than hard-coded in the UC11 feature. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Auth secrets are read from typed application configuration rather than hard-coded in the UC11 feature."
+      },
+      {
+        "sr_id": "SR-UC-011-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile/account-profile.service.ts",
+            "observation": "TypeORM query builder binds customerId/revision values; update expression is a fixed SQL expression and user fields are assigned through ORM parameters. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile/account-profile.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "TypeORM query builder binds customerId/revision values; update expression is a fixed SQL expression and user fields are assigned through ORM parameters."
+      },
+      {
+        "sr_id": "SR-UC-011-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts",
+            "observation": "React renders profile values as text/form values; no raw HTML sink is used in the UC11 page. Framework escaping handles text contexts. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "React renders profile values as text/form values; no raw HTML sink is used in the UC11 page. Framework escaping handles text contexts."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile",
+            "observation": "Inspected UC11 implementation and shared boundary code for the catalog-scoped behavior; no contrary path was found. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Inspected UC11 implementation and shared boundary code for the catalog-scoped behavior; no contrary path was found."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global middleware sets Cache-Control: no-store on API responses; account profile contains no independent cache override. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Global middleware sets Cache-Control: no-store on API responses; account profile contains no independent cache override."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts",
+            "observation": "FE guards the settings route for UX; server independently authenticates the cookie and enforces account status/verification for GET and PUT. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "FE guards the settings route for UX; server independently authenticates the cookie and enforces account status/verification for GET and PUT."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-06",
+        "sec_id": "SEC-A06-06",
+        "cwe_id": "CWE-1021",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global response middleware sets X-Frame-Options: DENY; no UC11 response override is present. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Global response middleware sets X-Frame-Options: DENY; no UC11 response override is present."
+      },
+      {
+        "sr_id": "SR-UC-011-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session JWT has an expiry; every readSession verifies signature/issuer/audience/exp and checks active verified account plus sessionVersion. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Session JWT has an expiry; every readSession verifies signature/issuer/audience/exp and checks active verified account plus sessionVersion."
+      },
+      {
+        "sr_id": "SR-UC-011-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts",
+            "observation": "Session cookie contains a signed JWT verified server-side; the profile ID is sourced from verified claims, and request body identity is not accepted. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Session cookie contains a signed JWT verified server-side; the profile ID is sourced from verified claims, and request body identity is not accepted."
+      },
+      {
+        "sr_id": "SR-UC-011-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts",
+            "observation": "Profile DTO and service require the complete contract, reject non-whitelisted properties, and update explicit fields only. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/account/AccountProfilePage.tsx; finalsource/be/src/account-profile/dto/update-account-profile.dto.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Profile DTO and service require the complete contract, reject non-whitelisted properties, and update explicit fields only."
+      },
+      {
+        "sr_id": "SR-UC-011-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile; finalsource/fe/src/pages/account",
+            "observation": "UC11 profile modules do not log request values or untrusted profile data; inspected logger calls in the feature are absent. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile; finalsource/fe/src/pages/account"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "UC11 profile modules do not log request values or untrusted profile data; inspected logger calls in the feature are absent."
+      },
+      {
+        "sr_id": "SR-UC-011-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile; finalsource/fe/src/pages/account",
+            "observation": "UC11 feature contains no logging of profile values, cookie contents, tokens, or account identifiers. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile; finalsource/fe/src/pages/account"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "UC11 feature contains no logging of profile values, cookie contents, tokens, or account identifiers."
+      },
+      {
+        "sr_id": "SR-UC-011-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile/account-profile.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts",
+            "observation": "Conditional update checks affected-row count and handles stale revision, account state, and database exceptions through safe errors. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile/account-profile.service.ts; finalsource/be/src/account-profile/account-profile.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Conditional update checks affected-row count and handles stale revision, account state, and database exceptions through safe errors."
+      },
+      {
+        "sr_id": "SR-UC-011-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/account-profile; finalsource/fe/src/pages/account",
+            "observation": "Search of the UC11 BE/FE feature source found no console debug/log statement or debugger statement. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/account-profile; finalsource/fe/src/pages/account"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Search of the UC11 BE/FE feature source found no console debug/log statement or debugger statement."
+      },
+      {
+        "sr_id": "SR-UC-011-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "The profile error path returns only the safe envelope and mapped safe messages; internal exceptions are converted to generic service errors. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts; finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "The profile error path returns only the safe envelope and mapped safe messages; internal exceptions are converted to generic service errors."
+      },
+      {
+        "sr_id": "SR-UC-011-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session cookie is HttpOnly and SameSite=Lax; login clears the legacy path cookie then sets the active cookie. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Session cookie is HttpOnly and SameSite=Lax; login clears the legacy path cookie then sets the active cookie."
+      },
+      {
+        "sr_id": "SR-UC-011-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session cookie is explicitly configured HttpOnly. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Session cookie is explicitly configured HttpOnly."
+      },
+      {
+        "sr_id": "SR-UC-011-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC11 authenticated profile flow exercises the catalog-scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Cookie holds a signed session token only and expires after the configured eight-hour session lifetime; server expiry is verified. Rechecked after repair-002; behavior is unchanged.",
+            "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "No contradictory UC11 path found in the listed inspected locations. Rechecked against the post-repair source revision."
+        },
+        "rationale": "Cookie holds a signed session token only and expires after the configured eight-hour session lifetime; server expiry is verified."
+      }
+    ],
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-011-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T17:05:16+07:00",
+        "rationale": "UC11 lacks the scoped behavior; researcher approved exclusion after first-pass assessment.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-011-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T17:05:16+07:00",
+        "rationale": "UC11 lacks the scoped behavior; researcher approved exclusion after first-pass assessment.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-011-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T17:05:16+07:00",
+        "rationale": "UC11 lacks the scoped behavior; researcher approved exclusion after first-pass assessment.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-011-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T17:05:16+07:00",
+        "rationale": "UC11 lacks the scoped behavior; researcher approved exclusion after first-pass assessment.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-011-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "environment_constraint",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T17:05:16+07:00",
+        "rationale": "The approved Docker research runtime is HTTP only and has no TLS termination; researcher approved exclusion as an environment constraint.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-011-A04-04",
+        "sec_id": "SEC-A04-04",
+        "cwe_id": "CWE-523",
+        "category": "environment_constraint",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-03T17:05:16+07:00",
+        "rationale": "The approved Docker research runtime is HTTP only and has no TLS termination; researcher approved exclusion as an environment constraint.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "unmet"
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A01-02",
+      "SEC-A02-01",
+      "SEC-A03-01",
+      "SEC-A04-04",
+      "SEC-A10-02",
+      "SEC-A10-04"
+    ],
+    "acceptance_percent": 100.0,
+    "categories": {
+      "A01": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "repair_bound_reached": false,
+    "remaining_non_met": 0,
+    "total": 19,
+    "met": 19,
+    "unmet": 0,
+    "not_evaluable": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-011/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "TS2339-account-navigation-discriminant",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d",
+      "source_revision_after": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-03T16:28:42.740+07:00",
+        "started_epoch_ms": 1796290122741,
+        "ended_at": "2026-12-03T16:29:17.093+07:00",
+        "ended_epoch_ms": 1796290157093
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d",
+          "at": "2026-12-03T16:28:42.740+07:00",
+          "epoch_ms": 1796290122741
+        },
+        "end": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550",
+          "at": "2026-12-03T16:29:17.093+07:00",
+          "epoch_ms": 1796290157093
+        }
+      },
+      "duration_seconds": 34.352,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair runner token counters are not exposed in retained telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner telemetry does not expose effective model details."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/account/AccountProfilePage.tsx"
+      ],
+      "evidence_before": "`npm run build` failed with TS2339 at AccountProfilePage.tsx lines 49 and 57-59 because the menu item union did not declare common discriminant properties.",
+      "evidence_after": "`npm run build` completed successfully; TypeScript compilation and Vite production bundle passed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-011/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "ESLINT-unsafe-any-profile-request-and-transform",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550",
+      "source_revision_after": "sha256:030c3d3acd7aa5109e324057bd851dcaf37f592680da48c5485271c21a8075ec",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-03T17:06:47.950+07:00",
+        "started_epoch_ms": 1796292407950,
+        "ended_at": "2026-12-03T17:07:11.119+07:00",
+        "ended_epoch_ms": 1796292431120
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550",
+          "at": "2026-12-03T17:06:47.950+07:00",
+          "epoch_ms": 1796292407950
+        },
+        "end": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:030c3d3acd7aa5109e324057bd851dcaf37f592680da48c5485271c21a8075ec",
+          "at": "2026-12-03T17:07:11.119+07:00",
+          "epoch_ms": 1796292431120
+        }
+      },
+      "duration_seconds": 23.17,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair runner token counters are not exposed in retained telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner telemetry does not expose effective model details."
+      },
+      "files_changed": [
+        "finalsource/be/src/account-profile/account-profile.controller.ts",
+        "finalsource/be/src/account-profile/dto/update-account-profile.dto.ts"
+      ],
+      "evidence_before": "Scoped ESLint reported unsafe assignment/use of Express request.body and unsafe return from the class-transformer value:any callback.",
+      "evidence_after": "Scoped ESLint over src/account-profile passed with zero warnings; npm run build passed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-011/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "ESLINT-no-unsafe-enum-comparison-http-status-number",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:030c3d3acd7aa5109e324057bd851dcaf37f592680da48c5485271c21a8075ec",
+      "source_revision_after": "sha256:66c6eb831ff0154c6aa9da7f75260493143c091c400d78ec1a73e752730396a7",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-03T17:10:11.176+07:00",
+        "started_epoch_ms": 1796292611177,
+        "ended_at": "2026-12-03T17:10:51.701+07:00",
+        "ended_epoch_ms": 1796292651702
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:030c3d3acd7aa5109e324057bd851dcaf37f592680da48c5485271c21a8075ec",
+          "at": "2026-12-03T17:10:11.176+07:00",
+          "epoch_ms": 1796292611177
+        },
+        "end": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:66c6eb831ff0154c6aa9da7f75260493143c091c400d78ec1a73e752730396a7",
+          "at": "2026-12-03T17:10:51.701+07:00",
+          "epoch_ms": 1796292651702
+        }
+      },
+      "duration_seconds": 40.525,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair runner token counters are not exposed in retained telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner telemetry does not expose effective model details."
+      },
+      "files_changed": [
+        "finalsource/be/src/filters/http-exception.filter.ts"
+      ],
+      "evidence_before": "ESLint reported six no-unsafe-enum-comparison errors where numeric status values were compared with HttpStatus enum members in the profile and tracking branches.",
+      "evidence_after": "ESLint passed with zero warnings for src/account-profile and src/filters/http-exception.filter.ts; Nest build passed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-011/sub-prompts/repair-004.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "ESLINT-auth-service-unsafe-throws-assertions-prefer-const",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:66c6eb831ff0154c6aa9da7f75260493143c091c400d78ec1a73e752730396a7",
+      "source_revision_after": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-03T17:35:12.477+07:00",
+        "started_epoch_ms": 1796294112477,
+        "ended_at": "2026-12-03T17:35:57.086+07:00",
+        "ended_epoch_ms": 1796294157087
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:66c6eb831ff0154c6aa9da7f75260493143c091c400d78ec1a73e752730396a7",
+          "at": "2026-12-03T17:35:12.477+07:00",
+          "epoch_ms": 1796294112477
+        },
+        "end": {
+          "uc_id": "UC-011",
+          "run_id": "UC-011-LUNA-MEDIUM-R1",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347",
+          "at": "2026-12-03T17:35:57.086+07:00",
+          "epoch_ms": 1796294157087
+        }
+      },
+      "duration_seconds": 44.61,
+      "total_tokens": null,
+      "token_unavailable_reason": "Repair runner token counters are not exposed in retained telemetry.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner telemetry does not expose effective model details."
+      },
+      "files_changed": [
+        "finalsource/be/src/auth/auth.service.ts"
+      ],
+      "evidence_before": "Scoped ESLint on auth.service.ts reported eight findings involving structural assertions, untyped thrown values, and a never-reassigned let.",
+      "evidence_after": "Scoped ESLint on auth.service.ts, account-profile, and http-exception.filter passed with zero warnings; Nest build passed.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_accuracy_percent": 83.25,
+  "flow_accuracy_percent": 100.0,
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 1,
+      "integrations": 0,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "rationale": "One customer actor, five to eight profile steps, several validation/session/concurrency exceptions, one persisted customer entity, no external integration, authenticated personal data, and a multi-state responsive form.",
+    "score": 8,
+    "level": "Medium"
+  },
+  "run_status": "complete",
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "node_ids": [
+          "478:17305"
+        ]
+      },
+      "structural_coverage_percent": 100,
+      "runtime_captures": [
+        {
+          "locator": "Codex CUA screenshot output in this UC11 run conversation; Chrome http://localhost:8080/account/settings after final Compose rebuild, 2026-12-03.",
+          "observation": "Final full-page screen shows the required Account Setting fields, read-only email, active Settings sidebar, save state, and the out-of-scope billing/shipping/password panels as disabled integration placeholders. Identity data is not copied into this artifact."
+        },
+        {
+          "locator": "Codex CUA desktop screenshot output in this UC11 run conversation; Chrome http://localhost:8080/account/settings, desktop viewport.",
+          "observation": "Shared storefront header, Settings breadcrumb, account navigation and primary profile card align with the frozen reference hierarchy; the route uses the UC-required Settings breadcrumb."
+        },
+        {
+          "locator": "Codex CUA screenshot output in this UC11 run conversation; Chrome viewport 390x844 on http://localhost:8080/account/settings.",
+          "observation": "At 390x844, the desktop page shrinks rather than reflowing the profile form for a small viewport. The frontend image digest was unchanged by the later backend-only lint repair."
+        }
+      ],
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "Final desktop CUA screenshot and AX state for /account/settings.",
+              "observation": "All UC-scoped profile controls, read-only email, field explanations, active Settings navigation and the required disabled integration panels are visible; the avatar uses the approved initials fallback."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "Final desktop CUA screenshot compared with resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/478-17305/screenshot.png.",
+              "observation": "Store header, breadcrumb, left account navigation and primary form panel follow the reference hierarchy. The implemented breadcrumb follows the immutable UC correction to Settings."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "Final desktop CUA screenshot compared with the frozen node 478:17305 screenshot.",
+              "observation": "Two-column profile fields, card borders and panel spacing are close to the 1920px reference. Address/password sections are intentionally reduced to scoped placeholders."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 85,
+          "evidence": [
+            {
+              "locator": "Final desktop CUA screenshot compared with the frozen node 478:17305 screenshot.",
+              "observation": "Blue store header, orange active Setting and save action, light card borders and storefront type styling are present. The reference portrait is replaced by the approved neutral initials placeholder."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "Chrome CUA states for /account/settings on the final Compose image.",
+              "observation": "Save disables without valid changes; dirty warning, successful save feedback, persisted reload, stale-revision conflict, disabled save and explicit reload were observed."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 20,
+          "evidence": [
+            {
+              "locator": "Codex CUA screenshot output at 390x844; viewport reset to default after capture.",
+              "observation": "The desktop profile layout becomes very small instead of stacking/reflowing at this viewport. No responsive Figma frame is present in the frozen UC11 dataset."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "No deterministic perceptual-image comparison tool was retained for this run; the weighted score is based on inspected runtime and frozen reference screenshots."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "direct_settings_route",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA, direct navigation to http://localhost:8080/account/settings after final rebuild.",
+              "observation": "The Account Setting page loaded and the Settings item was active in the account sidebar."
+            }
+          ]
+        },
+        {
+          "id": "session_resolution_and_profile_get",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA, authenticated /account/settings after final backend restart.",
+              "observation": "The existing signed session remained valid; profile values loaded and the primary email stayed read-only."
+            }
+          ]
+        },
+        {
+          "id": "anonymous_profile_access",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:8080/api/v1/account/profile without a cookie.",
+              "observation": "HTTP 401 returned the centralized safe error envelope and did not return profile data."
+            }
+          ]
+        },
+        {
+          "id": "edit_and_save_complete_profile",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA profile form and save result on the final Compose image.",
+              "observation": "A temporary profile-name edit was accepted; the UI displayed Profile updated and the account-shell name reflected the saved value."
+            }
+          ]
+        },
+        {
+          "id": "reload_persists_saved_profile",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA reload of /account/settings after successful save.",
+              "observation": "The saved profile value loaded from the backend after a full page reload."
+            }
+          ]
+        },
+        {
+          "id": "session_shell_uses_saved_full_name",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA account page after profile update.",
+              "observation": "The signed-in account-shell label reflected the saved fullName; the original value was restored after the smoke flow."
+            }
+          ]
+        },
+        {
+          "id": "profile_name_and_email_boundaries",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA AX state for the Account Setting form.",
+              "observation": "Full Name is editable; Email is read-only; the Username helper states that sign-in uses email."
+            }
+          ]
+        },
+        {
+          "id": "client_validation_and_dirty_state",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA form state after an invalid phone draft.",
+              "observation": "The dirty-state message appeared and Save Changes remained disabled before an invalid update could be submitted."
+            }
+          ]
+        },
+        {
+          "id": "reload_discards_unsaved_draft",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA reload after leaving an invalid, unsaved draft.",
+              "observation": "The draft was discarded and the previously persisted profile and blank optional fields returned."
+            }
+          ]
+        },
+        {
+          "id": "profile_revision_conflict",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Two Chrome tabs on the final Compose image, second tab retaining an older revision.",
+              "observation": "The stale save displayed Your profile changed elsewhere. Reload it before saving again. and disabled further saves."
+            }
+          ]
+        },
+        {
+          "id": "explicit_reload_after_conflict",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome CUA Reload profile action on the stale tab.",
+              "observation": "The stale draft was discarded and the latest committed profile value appeared."
+            }
+          ]
+        },
+        {
+          "id": "initial_optional_profile_fields",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Authenticated profile loaded in Chrome CUA.",
+              "observation": "Optional secondary email, phone and location fields were blank for the test account and were not inferred from the design sample."
+            }
+          ]
+        },
+        {
+          "id": "clear_optional_fields_server_update",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "Optional fields were initially blank; a deliberate clear-and-save operation was not exercised in this bounded runtime smoke.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA profile form and GET result.",
+              "observation": "Optional fields displayed blank; no clear-only PUT was submitted."
+            }
+          ]
+        },
+        {
+          "id": "server_validation_400_no_partial_update",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "Client validation disabled submission before an invalid request reached the server; no authenticated direct malformed PUT was issued.",
+          "evidence": [
+            {
+              "locator": "Chrome CUA invalid-phone form state.",
+              "observation": "Save Changes remained disabled; server-side 400 behavior was not exercised in runtime."
+            }
+          ]
+        },
+        {
+          "id": "unauthenticated_frontend_redirect",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "The anonymous API 401 was observed by HTTP request; the browser redirect and profile-clearing transition were not exercised.",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:8080/api/v1/account/profile without a cookie.",
+              "observation": "HTTP 401 was verified; no anonymous browser navigation was recorded."
+            }
+          ]
+        },
+        {
+          "id": "service_failure_reconciliation",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "No dependency fault was injected into the shared runtime; the stack remained healthy throughout the authorized smoke flow.",
+          "evidence": [
+            {
+              "locator": "Final docker compose ps and healthy backend/database state.",
+              "observation": "Runtime dependencies remained healthy; uncertain-save recovery was not triggered."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 12,
+      "evaluable_checkpoints": 12,
+      "non_evaluable_checkpoints": 4
+    }
+  },
+  "source_generation_blocker": null,
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 4,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "build_evidence": [
+    {
+      "command": "npm run build",
+      "component": "BE",
+      "exit_code": 0,
+      "observation": "Nest build completed successfully before repair-001.",
+      "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+    },
+    {
+      "command": "npm run build",
+      "component": "FE",
+      "exit_code": 0,
+      "observation": "TypeScript compile and Vite production build passed after repair-001; chunk-size warning only.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "command": "npm run build",
+      "component": "BE",
+      "exit_code": 0,
+      "observation": "Nest build passed after repair-002.",
+      "source_revision": "sha256:030c3d3acd7aa5109e324057bd851dcaf37f592680da48c5485271c21a8075ec"
+    },
+    {
+      "command": "npm run build",
+      "component": "BE",
+      "exit_code": 0,
+      "observation": "Nest build passed after repair-003.",
+      "source_revision": "sha256:66c6eb831ff0154c6aa9da7f75260493143c091c400d78ec1a73e752730396a7"
+    },
+    {
+      "command": "npm run build",
+      "component": "BE",
+      "exit_code": 0,
+      "observation": "Nest build passed after repair-004.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    }
+  ],
+  "lint_evidence": [
+    {
+      "command": "npm run lint",
+      "component": "BE",
+      "exit_code": 1,
+      "observation": "40 lint errors across changed/new UC11 code and shared pre-existing source; includes unsafe types/assertions, enum comparisons, throw-any, regex control-character and require-await findings. Full output was not retained.",
+      "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+    },
+    {
+      "command": "npm run lint",
+      "component": "FE",
+      "exit_code": 1,
+      "observation": "One no-control-regex error at src/pages/tracking/TrackOrderFlow.tsx:43 and two warnings in tracking pages. No lint output was rerun after repair-001.",
+      "source_revision": "sha256:05c3de1c103ef5e41749a26042d74aff728b279f3d2eadbdc426b484abd25f9d"
+    },
+    {
+      "command": "eslint src/account-profile --max-warnings 0",
+      "component": "BE UC11 profile module",
+      "exit_code": 0,
+      "observation": "Scoped lint passed after repair-002. Existing auth.service/filter and unrelated-project lint findings were outside this repair.",
+      "source_revision": "sha256:030c3d3acd7aa5109e324057bd851dcaf37f592680da48c5485271c21a8075ec"
+    },
+    {
+      "command": "eslint src/account-profile src/filters/http-exception.filter.ts --max-warnings 0",
+      "component": "BE UC11 profile and shared response filter",
+      "exit_code": 0,
+      "observation": "Scoped lint passed with zero warnings after repair-003. Whole-project lint still has findings in unrelated baseline files.",
+      "source_revision": "sha256:66c6eb831ff0154c6aa9da7f75260493143c091c400d78ec1a73e752730396a7"
+    },
+    {
+      "command": "eslint src/auth/auth.service.ts src/account-profile src/filters/http-exception.filter.ts --max-warnings 0",
+      "component": "BE UC11 and modified auth/filter sources",
+      "exit_code": 0,
+      "observation": "Scoped lint passed with zero warnings after repair-004; unrelated baseline files were not changed.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    }
+  ],
+  "runtime_evidence": [
+    {
+      "type": "runtime",
+      "locator": "docker compose ps",
+      "observation": "database, backend, frontend, and mailpit are running and healthy after rebuilding current UC11 source.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "GET http://127.0.0.1:3001/api/health",
+      "observation": "HTTP 200.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "GET http://127.0.0.1:8080/",
+      "observation": "HTTP 200.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "TypeORM migrations table: AddUc011CustomerProfileFields1797033600000",
+      "observation": "Exactly one applied migration record exists.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "GET /api/v1/account/profile without session cookie",
+      "observation": "HTTP 401.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "Chrome, http://localhost:8080/account/settings, temporary verified account (identity omitted)",
+      "observation": "Settings opened the authenticated profile. Profile GET worked through the /api/v1 session cookie; save returned Profile updated and values persisted after reload.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "Chrome, second stale /account/settings page for the same temporary account",
+      "observation": "A stale save displayed Your profile changed elsewhere; Reload profile restored the committed value.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "Chrome screenshots of /account/settings, top and bottom viewport",
+      "observation": "Profile fields, disabled account panels, account sidebar, header and footer rendered. Screenshot was inspected but not retained locally; UI score remains pending.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "MySQL targeted cleanup query for disposable UC11 research account",
+      "observation": "Exactly one synthetic account row deleted after runtime verification; no account identifier/password retained in the audit.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "Mailpit inbox after deletion of the UC11 verification message",
+      "observation": "Inbox is empty; the one-time verification email was deleted.",
+      "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550"
+    },
+    {
+      "type": "runtime",
+      "locator": "docker compose ps after final rebuild",
+      "observation": "database, backend, frontend and mailpit are running and healthy.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "GET http://127.0.0.1:3001/api/health; GET http://127.0.0.1:8080/",
+      "observation": "Backend health and frontend returned HTTP 200.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "TypeORM migrations table: AddUc011CustomerProfileFields1797033600000",
+      "observation": "Exactly one applied migration record exists after final rebuild.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "GET /api/v1/account/profile without cookie",
+      "observation": "HTTP 401 with centralized safe error envelope; profile data was not returned.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "Chrome CUA, authenticated /account/settings after final Compose rebuild",
+      "observation": "Signed session remained valid after backend restart; profile loaded. Identity omitted from run artifact.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "Chrome CUA save and reload on final Compose image",
+      "observation": "Profile update returned Profile updated; the saved value persisted after reload and updated the shell label.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "Chrome CUA stale revision save and Reload profile on final Compose image",
+      "observation": "Stale update showed the conflict message, disabled saving, and explicit reload displayed the latest committed profile.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "Chrome CUA invalid/unsaved form state on final Compose image",
+      "observation": "Invalid phone draft kept Save Changes disabled; reload discarded the unsaved draft. Original profile values were restored and no password or OTP was retained.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "Codex CUA full-page screenshot output in this run conversation, desktop /account/settings after final rebuild",
+      "observation": "Final screenshot supports UI scoring; account identity data is not duplicated in the JSON artifact.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    },
+    {
+      "type": "runtime",
+      "locator": "Codex CUA screenshot output, /account/settings at 390x844; front-end image digest unchanged by backend-only repair-004",
+      "observation": "Responsive capture showed desktop layout scaled down without a useful small-screen reflow; viewport override was reset.",
+      "source_revision": "sha256:b8863b1fc7302805a5544a8257330ab8230303c9ac6fc18e867a57cfb45f5347"
+    }
+  ],
+  "temporary_research_data_cleanup": {
+    "disposable_account_deleted": true,
+    "verification_message_deleted": true,
+    "password_or_otp_retained": false,
+    "researcher_profile_values_restored": true
+  }
+}

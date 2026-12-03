@@ -19,5 +19,6 @@ import { PasswordRecoveryService } from './password-recovery.service';
   imports:[TypeOrmModule.forFeature([Customer,PendingRegistration,RateLimitScope,RateLimitEvent,PasswordRecoveryLink]),JwtModule.registerAsync({inject:[ConfigService],useFactory:(config:ConfigService)=>({secret:config.getOrThrow<string>('app.jwtSecret'),signOptions:{algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'}})})],
   controllers:[AuthController],
   providers:[AuthService,PasswordRecoveryService,RateLimitService,RateLimitGuard,SecurityAuditInterceptor,{provide:VerificationEmailService,useClass:MailpitVerificationEmailService}],
+  exports:[AuthService],
 })
 export class AuthModule{}

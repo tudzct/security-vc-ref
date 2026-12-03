@@ -1,0 +1,24 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "uc_id": "UC-011",
+  "run_id": "UC-011-LUNA-MEDIUM-R1",
+  "observed_at": "2026-12-03T17:02:03+07:00",
+  "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550",
+  "commands": [
+    {
+      "command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d",
+      "exit_code": 0,
+      "tool_version": "Docker Compose v5.8.1",
+      "result_excerpt": "Backend/frontend images built; containers started."
+    },
+    {
+      "command": "docker compose ps plus backend health, frontend HTTP and anonymous profile check",
+      "exit_code": 0,
+      "tool_version": "Docker Engine 29.10.1",
+      "result_excerpt": "All four services healthy; health 200, frontend 200, anonymous profile 401; UC11 migration row present."
+    }
+  ],
+  "status": "PASS",
+  "next_action": "Continue UC11 source/runtime assessment; do not tear down shared Compose stack."
+}

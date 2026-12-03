@@ -1,0 +1,37 @@
+{
+  "incident_id": "DEP-20261203-001",
+  "fingerprint": "docker-daemon-docker-info-permission-denied",
+  "first_observed_at": "2026-12-03T16:31:58+07:00",
+  "last_observed_at": "2026-12-03T17:02:03+07:00",
+  "layer": "host-docker",
+  "uc_id": "UC-011",
+  "run_id": "UC-011-LUNA-MEDIUM-R1",
+  "symptom": "Docker CLI and Compose v2 are installed, but docker info cannot access the Docker API socket; Compose config parsing succeeds without contacting the daemon.",
+  "evidence": {
+    "docker_info_exit_code": 1,
+    "compose_config_exit_code": 0,
+    "daemon_error": "permission denied on Docker API socket",
+    "source_revision": "sha256:09791765efd21e46e324cb3351176f08958e3beaa76502ca17e1cd9cf7151550",
+    "compose_ps_exit_code": 1,
+    "compose_ps_error": "permission denied on Docker API socket"
+  },
+  "root_cause": {
+    "status": "confirmed",
+    "description": "Restricted execution context was denied access to the Docker socket; researcher-authorized elevated Docker invocation succeeded."
+  },
+  "actions_attempted": [
+    "Checked docker info; server access was denied.",
+    "Validated the Compose file and .env interpolation with config --quiet; it passed.",
+    "Did not start services because daemon access was denied.",
+    "Researcher reran docker info; recheck still received permission denied. Compose ps also failed with the same socket error.",
+    "Repeated researcher-requested check: docker info and Compose ps both still return permission denied on docker.sock."
+  ],
+  "files_changed": [],
+  "commands_rerun": [
+    "docker info",
+    "docker compose --env-file finalsource/.env -f finalsource/compose.yaml config --quiet"
+  ],
+  "outcome": "resolved",
+  "reusable_resolution": "Use researcher-authorized elevated Docker invocation when restricted context cannot access docker.sock; never use native Node.js/MySQL fallback.",
+  "prevention_note": "Confirm daemon access immediately before the run-time gate."
+}

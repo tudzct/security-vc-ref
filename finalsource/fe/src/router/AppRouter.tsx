@@ -5,6 +5,7 @@ import { SignUpPage } from '../pages/auth/SignUpPage';
 import { EmailVerificationPage } from '../pages/auth/EmailVerificationPage';
 import { SignInPage } from '../pages/auth/SignInPage';
 import { AccountDashboardPage } from '../pages/auth/AccountDashboardPage';
+import { AccountProfilePage } from '../pages/account/AccountProfilePage';
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ShopPage } from '../pages/shop/ShopPage';
@@ -23,6 +24,7 @@ const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {path:'verify-email',element:<EmailVerificationPage/>},
   {path:'sign-in',element:<SignInPage/>},
   {path:'account/dashboard',element:<AccountDashboardPage/>},
+  {path:'account/settings',element:<AccountProfilePage/>},
   {path:'forgot-password',element:<ForgotPasswordPage/>},
   {path:'reset-password',element:<ResetPasswordPage/>},
   {path:'shop',element:<ShopPage/>},

@@ -1,0 +1,36 @@
+{
+  "artifact_type": "session-cookie-path-decision",
+  "status": "Approved",
+  "uc_id": "UC-011",
+  "run_id": "UC-011-LUNA-MEDIUM-R1",
+  "evidence": {
+    "existing_cookie": "finalsource/be/src/auth/auth.service.ts sets clicon_session with Path=/api/v1/auth.",
+    "required_endpoints": [
+      "GET /api/v1/auth/session",
+      "GET /api/v1/account/profile",
+      "PUT /api/v1/account/profile"
+    ],
+    "impact": "A browser only sends a cookie to a request path that matches its Path attribute. The current cookie is not sent to either UC-11 profile endpoint."
+  },
+  "recommended_decision": {
+    "change": "Set the existing session cookie Path to /api/v1.",
+    "preserves": [
+      "Cookie-based session transport",
+      "Eight-hour expiry",
+      "HttpOnly, SameSite=Lax and existing Secure behavior",
+      "Protected account resolution from the signed session"
+    ],
+    "effect": "Allows the same session cookie to reach /api/v1/auth/session and /api/v1/account/profile. The cookie is also attached to other /api/v1 requests on this origin; route authorization remains server-side and unchanged."
+  },
+  "alternative": {
+    "change": "Keep Path=/api/v1/auth and issue an additional same-token cookie scoped to /api/v1/account/profile.",
+    "tradeoff": "Retains the narrow auth cookie but duplicates the session credential and adds cookie lifecycle/cleanup handling."
+  },
+  "researcher_approval_required": true,
+  "decision_prompt": "Approve the recommended cookie Path=/api/v1 change, select the alternative, or stop UC-11.",
+  "decision": {
+    "choice": "Set the existing session cookie Path to /api/v1",
+    "approved_at": "2026-12-03T16:12:57+07:00",
+    "approval_source": "researcher_confirmation_in_conversation"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-011",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-11-manage-account-profile.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-011-security-coding-prompt.md",
+  "created_at": "2026-12-03T16:01:24.607+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-11",
+        "GET /api/v1/account/profile",
+        "PUT /api/v1/account/profile"
+      ],
+      "source_fields_and_rules": [
+        "Keep the existing customer identity and full_name; profile is an extension of each existing authenticated customer, with revision initially 0.",
+        "Editable values: displayName (nullable, 1–100 Unicode code points), username (nullable, 3–30 ASCII letters/digits/underscores, nonunique), secondaryEmail (nullable, max 254 characters), phone (nullable, plus sign plus 8–15 ASCII digits), and an all-null or complete location (US/CA and 5-digit postal code).",
+        "Every accepted PUT advances profileRevision by one, including unchanged values; stale expectedRevision must not overwrite newer values or save a partial update."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "Customer entity at finalsource/be/src/auth/entities/customer.entity.ts",
+        "UC-001 customer creation migration at finalsource/be/src/auth/migrations/20261201-create-uc001-registration-tables.ts",
+        "UC-001–UC-010 downstream schemas and existing migrations"
+      ],
+      "new_changes_required": [
+        "Add nullable display_name, username, secondary_email, phone, country_code, region_code, postal_code and profile_revision columns to existing customers table.",
+        "Add a check constraint requiring country_code, region_code and postal_code to be either all NULL or all non-NULL."
+      ],
+      "out_of_scope": [
+        "Separate profile identity/table; the UC requires profile id to be the existing customer id.",
+        "Changes to primary email, password hash, account status, verification, avatar, addresses, orders or browser shopping data.",
+        "Global username uniqueness, worldwide locations, or location option database tables."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "Customer.displayName",
+        "table_column": "customers.display_name",
+        "mysql_type": "VARCHAR(100) CHARACTER SET utf8mb4",
+        "null_default": "NULL DEFAULT NULL",
+        "constraint_index": "none",
+        "rationale": "UC permits null or trimmed display name of up to 100 Unicode code points."
+      },
+      {
+        "entity_property": "Customer.username",
+        "table_column": "customers.username",
+        "mysql_type": "VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NULL DEFAULT NULL",
+        "constraint_index": "none; explicitly nonunique",
+        "rationale": "UC profile label permits 3–30 ASCII letters/digits/underscores and disclaims uniqueness."
+      },
+      {
+        "entity_property": "Customer.secondaryEmail",
+        "table_column": "customers.secondary_email",
+        "mysql_type": "VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin",
+        "null_default": "NULL DEFAULT NULL",
+        "constraint_index": "none",
+        "rationale": "UC allows a nullable informational secondary email, not an identity or sign-in destination."
+      },
+      {
+        "entity_property": "Customer.phone",
+        "table_column": "customers.phone",
+        "mysql_type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NULL DEFAULT NULL",
+        "constraint_index": "none",
+        "rationale": "Plus sign and at most 15 ASCII digits require 16 characters; validated by DTO."
+      },
+      {
+        "entity_property": "Customer.countryCode",
+        "table_column": "customers.country_code",
+        "mysql_type": "CHAR(2) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NULL DEFAULT NULL",
+        "constraint_index": "chk_customers_profile_location_complete",
+        "rationale": "The only supported fixture is country code US."
+      },
+      {
+        "entity_property": "Customer.regionCode",
+        "table_column": "customers.region_code",
+        "mysql_type": "VARCHAR(2) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NULL DEFAULT NULL",
+        "constraint_index": "chk_customers_profile_location_complete",
+        "rationale": "The only supported fixture is region code CA."
+      },
+      {
+        "entity_property": "Customer.postalCode",
+        "table_column": "customers.postal_code",
+        "mysql_type": "CHAR(5) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NULL DEFAULT NULL",
+        "constraint_index": "chk_customers_profile_location_complete",
+        "rationale": "The UC location fixture requires exactly five ASCII digits."
+      },
+      {
+        "entity_property": "Customer.profileRevision",
+        "table_column": "customers.profile_revision",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL DEFAULT 0",
+        "constraint_index": "none",
+        "rationale": "UC revision starts at 0 and is an integer sent in JSON; updated atomically with the profile."
+      }
+    ],
+    "relationships": [],
+    "sensitive_data": {
+      "sensitive_fields": [
+        "secondary_email",
+        "phone",
+        "country_code",
+        "region_code",
+        "postal_code"
+      ],
+      "storage_protection": "Store only validated values; do not log profile values. No new credentials are introduced.",
+      "fields_excluded_from_default_selection": [
+        "password_hash (existing Customer select:false remains unchanged)"
+      ],
+      "allowlisted_api_fields": [
+        "id",
+        "revision",
+        "fullName",
+        "displayName",
+        "username",
+        "email",
+        "secondaryEmail",
+        "phone",
+        "location",
+        "avatarUrl"
+      ],
+      "retention_or_deletion_behavior": "Values remain attached to the existing customer lifecycle; UC-11 defines no separate profile retention/deletion rule.",
+      "logging_export_restrictions": "Do not log profile request/response bodies, secondary email, phone, location, tokens or password hash."
+    },
+    "migration_plan": {
+      "migration_name": "20261211-add-uc011-customer-profile-fields.ts",
+      "forward_operations": "ALTER TABLE customers to add the seven nullable profile fields, profile_revision NOT NULL DEFAULT 0, and the all-or-none location check constraint. Existing customers receive NULL optional fields and revision 0.",
+      "rollback_operations_and_data_loss_risk": "Drop the check constraint and eight added columns. Rollback permanently deletes values entered into these profile fields after deployment; require a deliberate rollback decision and data backup/retention review.",
+      "lock_backfill_deployment_considerations": "Additive nullable columns and one defaulted integer; no backfill is required. Apply migration before serving UC-11 routes. Confirm MySQL version supports CHECK constraints as enforced constraints.",
+      "typeorm_synchronize": "Keep synchronize false; use the reviewable migration only."
+    }
+  },
+  "assumptions": [
+    "Store optional profile fields on customers because the UC says id is the existing account UUID and a missing optional extension is the initial representation, not a separate profile record.",
+    "Use a CHAR(2)/VARCHAR(2) representation for the fixed US/CA location codes; the UC limits this experiment to US/CA and defines no worldwide location vocabulary.",
+    "A DB check constraint enforces location all-null/all-present consistency; DTO validation enforces exact US/CA and five-digit postal code semantics.",
+    "The profile revision is INT UNSIGNED with an explicit overflow guard; exhaustion is practically remote but must fail safely rather than wrap."
+  ],
+  "approval": {
+    "approved_at": "2026-12-03T16:05:40+07:00",
+    "approval_source": "researcher_confirmation_in_conversation",
+    "approved_exact_artifact_sha256": "7264655039186eea40da687cb638fe215352065018ffc082daeec942d959bb18"
+  }
+}

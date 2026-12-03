@@ -10,6 +10,6 @@ export const registerAccount=async(body:RegisterRequest)=> (await httpClient.pos
 export const verifyAccount=async(body:VerifyRequest)=> (await httpClient.post<ApiSuccess<{user:VerifiedUser}>>('/v1/auth/verify-email',body)).data;
 export const resendVerification=async(body:ResendRequest)=> (await httpClient.post<ApiSuccess<ResendResponse>>('/v1/auth/resend-verification',body)).data;
 export const loginAccount=async(body:LoginRequest)=> (await httpClient.post<ApiSuccess<CurrentSession>>('/v1/auth/login',body)).data;
-export const getCurrentSession=async()=> (await httpClient.get<ApiSuccess<CurrentSession>>('/v1/auth/session')).data;
+export const getCurrentSession=async(signal?:AbortSignal)=> (await httpClient.get<ApiSuccess<CurrentSession>>('/v1/auth/session',{signal})).data;
 export const requestPasswordRecovery=async(body:ForgotPasswordRequest)=> (await httpClient.post<ApiSuccess<RecoveryRequestResponse>>('/v1/auth/forgot-password',body)).data;
 export const resetAccountPassword=async(body:ResetPasswordRequest)=> (await httpClient.post<ApiSuccess<PasswordResetResponse>>('/v1/auth/reset-password',body)).data;

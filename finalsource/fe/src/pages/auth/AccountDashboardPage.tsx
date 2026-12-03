@@ -21,7 +21,7 @@ export function AccountDashboardPage(){
       <h1 className="text-3xl font-semibold text-[#191c1f]">My Account</h1>
       {loading&&<p className="mt-5 text-[#5f6c72]" role="status">Checking your session…</p>}
       {unavailable&&<div className="mt-5" role="alert"><p className="text-[#b44220]">Unable to check your current session.</p><button type="button" onClick={()=>void resolve()} className="mt-3 font-semibold text-[#1b6392] underline">Retry</button></div>}
-      {session&&<div className="mt-6 text-[#5f6c72]"><p>Signed in as</p><p className="mt-2 text-lg font-semibold text-[#191c1f]">{session.user.fullName}</p><p className="mt-1">{session.user.email}</p><Link to="/" className="mt-8 inline-flex rounded-[2px] bg-[#fa8232] px-6 py-3 font-semibold text-white">Back to home</Link></div>}
+      {session&&<div className="mt-6 text-[#5f6c72]"><p>Signed in as</p><p className="mt-2 text-lg font-semibold text-[#191c1f]">{session.user.fullName}</p><p className="mt-1">{session.user.email}</p><Link to="/account/settings" className="mt-8 inline-flex rounded-[2px] bg-[#fa8232] px-6 py-3 font-semibold text-white">Settings</Link><Link to="/" className="ml-3 mt-8 inline-flex rounded-[2px] border border-[#e4e7e9] px-6 py-3 font-semibold text-[#5f6c72]">Back to home</Link></div>}
     </div>
   </section>;
 }
