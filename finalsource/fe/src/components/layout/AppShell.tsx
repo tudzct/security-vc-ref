@@ -1,18 +1,20 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
+const icon = (file: string, alt = '') => <img src={`/design/uc002/${file}`} alt={alt} className="inline-block shrink-0" />;
+const columns = [
+  ['TOP CATEGORY','Computer & Laptop','SmartPhone','Headphone','Accessories','Camera & Photo','TV & Homes','Browse All Product →'],
+  ['QUICK LINKS','Shop Product','Shopping Cart','Wishlist','Compare','Track Order','Customer Help','About Us'],
+];
 export function AppShell() {
-  return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="bg-[#1b6392] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-3 text-xs flex justify-between"><span>Welcome to Clicon online eCommerce store.</span><span>Follow us:　 Eng　 USD</span></div>
-        <div className="mx-auto max-w-7xl px-4 py-5 flex items-center gap-16"><span className="text-3xl font-bold">◉ CLICON</span><input aria-label="Search" placeholder="Search for anything..." className="w-1/2 p-3 text-gray-700" readOnly /><span>♡　♙</span></div>
-      </header>
-      <nav className="mx-auto max-w-7xl px-4 py-5 text-sm text-gray-600">All Category　　Track Order　　Compare　　Customer Support　　Need Help <span className="float-right">+1-202-555-0104</span></nav>
-      <div className="bg-gray-100 py-4"><div className="mx-auto max-w-7xl px-4 text-sm text-gray-500">⌂　Home　›　User Account</div></div>
-      <main className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8 min-h-[440px]">
-        <Outlet />
-      </main>
-      <footer className="bg-[#171b1e] text-white py-16"><div className="mx-auto max-w-7xl px-4 grid gap-8 grid-cols-2 md:grid-cols-5"><div><b className="text-2xl">◉ CLICON</b><p className="mt-5 text-sm text-gray-400">Customer Supports:<br /><span className="text-white">(629) 555-0129</span><br />4517 Washington Ave.<br />Manchester, Kentucky 39495<br />info@kinbo.com</p></div>{[['TOP CATEGORY','Computer & Laptop','SmartPhone','Headphone','Accessories','Camera & Photo','TV & Homes'],['QUICK LINKS','Shop Product','Shopping Cart','Wishlist','Compare','Track Order','Customer Help'],['DOWNLOAD APP','Google Play','App Store'],['POPULAR TAG','Game　 iPhone　 TV','Asus Laptops','Macbook　 SSD','Graphics Card','Power Bank　 Smart TV']].map(([title,...items]) => <div key={title}><h2 className="font-semibold text-sm mb-5">{title}</h2>{items.map((item) => <p key={item} className="text-xs text-gray-400 mb-3">{item}</p>)}</div>)}</div><p className="text-center text-xs text-gray-500 mt-16">Kinbo - eCommerce Template © 2021. Design by Templatecookie</p></footer>
-    </div>
-  );
+  const location = useLocation();
+  return <div className="min-h-screen bg-white text-[#191c1f]">
+    <header className="bg-[#1b6392] text-white">
+      <div className="border-b border-white/10"><div className="mx-auto max-w-[1320px] px-4 h-[52px] flex items-center justify-between text-xs"><span>Welcome to Clicon online eCommerce store.</span><div className="flex items-center gap-3"><span>Follow us:</span>{['6e59f.svg','549c2.svg','6703a.svg','58ef9.svg','a156c.svg','17bbd.svg'].map(x=><span key={x}>{icon(x)}</span>)}<span className="border-l border-white/20 pl-4">Eng　⌄</span><span>USD　⌄</span></div></div></div>
+      <div className="mx-auto max-w-[1320px] px-4 min-h-[88px] flex items-center gap-12"><div className="flex items-center gap-2 text-[32px] font-bold">{icon('9a958.svg')}<span>CLICON</span></div><div className="relative flex-1 max-w-[648px]"><input aria-label="Search" placeholder="Search for anything..." className="w-full px-5 py-3 text-sm text-gray-700 rounded-sm" readOnly /><span className="absolute right-4 top-3">{icon('d10dc.svg')}</span></div><div className="flex items-center gap-6 ml-auto"><span className="relative inline-block w-8 h-8">{icon('5bdf0.svg')}<img src="/design/uc002/04186.svg" alt="" className="absolute left-0 top-1" /><img src="/design/uc002/d5bed.svg" alt="" className="absolute left-2 bottom-1" /><img src="/design/uc002/d5bed.svg" alt="" className="absolute right-1 bottom-1" /><span className="absolute -top-1 -right-1 rounded-full bg-white text-[#1b6392] text-xs w-5 text-center">2</span></span>{icon('bbc7f.svg')}{icon('a08bf.svg')}</div></div>
+    </header>
+    <nav className="mx-auto max-w-[1320px] px-4 h-[80px] flex items-center gap-6 text-sm text-[#5f6c72]"><span className="bg-[#f2f4f5] px-5 py-3">All Category　⌄</span><span>{icon('7eb02.svg')}　Track Order</span><span>{icon('662fe.svg')}　Compare</span><span>{icon('aacb6.svg')}　Customer Support</span><span>{icon('cf7f0.svg')}　Need Help</span><span className="ml-auto text-[#191c1f]">{icon('817a9.svg')}　+1-202-555-0104</span></nav>
+    <div className="bg-[#f2f4f5] py-5"><div className="mx-auto max-w-[1320px] px-4 text-sm text-[#5f6c72]">{icon('18a24.svg')}　Home　›　User Account{location.pathname === '/sign-in' && <>　›　<span className="text-[#2da5f3]">Sign In</span></>}</div></div>
+    <main className="mx-auto max-w-[1320px] px-4 py-[100px] min-h-[600px]"><Outlet /></main>
+    <footer className="bg-[#191c1f] text-white"><div className="mx-auto max-w-[1320px] px-4 grid gap-10 grid-cols-2 md:grid-cols-5 py-[72px]"><div><div className="flex items-center gap-2 text-[32px] font-bold">{icon('0ebdb.svg')} CLICON</div><p className="mt-5 text-sm text-[#77878f]">Customer Supports:<br /><span className="text-white text-lg">(629) 555-0129</span></p><p className="text-sm text-[#adb7bc] mt-3">4517 Washington Ave.<br />Manchester, Kentucky 39495</p><p className="text-sm mt-3">info@kinbo.com</p></div>{columns.map(([title,...items])=><div key={title}><h2 className="font-semibold text-sm mb-5">{title}</h2>{items.map(item=><p key={item} className="text-sm text-[#929fa5] mb-3">{item}</p>)}</div>)}<div><h2 className="font-semibold text-sm mb-5">DOWNLOAD APP</h2><div className="bg-[#303639] p-3 mb-3 flex gap-3 items-center">{icon('fab8c.svg')}<span className="text-xs">Get it now<br /><b>Google Play</b></span></div><div className="bg-[#303639] p-3 flex gap-3 items-center">{icon('8443f.svg')}<span className="text-xs">Get it now<br /><b>App Store</b></span></div></div><div><h2 className="font-semibold text-sm mb-5">POPULAR TAG</h2><div className="flex flex-wrap gap-2">{['Game','iPhone','TV','Asus Laptops','Macbook','SSD','Graphics Card','Power Bank','Smart TV','Speaker','Tablet','Microwave','Samsung'].map(tag=><span key={tag} className="border border-[#303639] rounded-sm px-3 py-1.5 text-xs">{tag}</span>)}</div></div></div><p className="border-t border-[#303639] text-center text-xs text-[#adb7bc] py-6">Kinbo - eCommerce Template © 2021. Design by Templatecookie</p></footer>
+  </div>;
 }

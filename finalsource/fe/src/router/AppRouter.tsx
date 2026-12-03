@@ -2,7 +2,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { SignInPage, SignUpPage, VerificationPage } from '../pages/RegistrationPages';
+import { SignUpPage, VerificationPage } from '../pages/RegistrationPages';
+import { AccountPage, RecoveryShell, SignInPage } from '../pages/SignInPage';
 
 const router = createBrowserRouter([
   {
@@ -13,6 +14,8 @@ const router = createBrowserRouter([
       { path: 'sign-up', element: <SignUpPage /> },
       { path: 'verify-email', element: <VerificationPage /> },
       { path: 'sign-in', element: <SignInPage /> },
+      { path: 'account/dashboard', element: <AccountPage /> },
+      { path: 'forgot-password', element: <RecoveryShell /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

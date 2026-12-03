@@ -1,0 +1,3 @@
+# repair-005 — include invalid login requests in IP throttling
+
+Run RUN-UC002-002; security_review; SR-UC-002-A07-03; fingerprint `login-validation-bypasses-ip-limit`. The global validation pipe currently returns 400 before the controller calls the IP limiter, so invalid JSON objects are not counted. Add a guard that recognizes invalid login bodies or media type before the pipe, counts the IP in the existing approved window, and preserves the UC error envelope/status. Keep valid requests in the existing transactional path and never double-count. Do not alter the approved thresholds, authentication semantics or frozen audit; build backend and record this repair separately.

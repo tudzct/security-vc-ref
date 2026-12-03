@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CreateRegistration1796227621000 } from './migrations/1796227621000-CreateRegistration';
+import { CreateLogin1796300000000 } from './migrations/1796300000000-CreateLogin';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { CreateRegistration1796227621000 } from './migrations/1796227621000-Crea
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
-        migrations: [CreateRegistration1796227621000],
+        migrations: [CreateRegistration1796227621000, CreateLogin1796300000000],
         migrationsRun: true,
         synchronize: false,
         logging: false,

@@ -1,0 +1,461 @@
+{
+  "uc_name": "Sign In",
+  "source_revision": "sha256:ddc735f913e95c1093314b501c644b72d8e02445a0aa318bc52911b198d2fa36",
+  "codex_client_version": "codex-cli 0.173.0-alpha.4.1",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-03T07:41:09.807+07:00",
+    "prompt_generation_started_epoch_ms": 1796258469808,
+    "prompt_generation_ended_at": "2026-12-03T07:42:22.940+07:00",
+    "prompt_generation_ended_epoch_ms": 1796258542941,
+    "initial_started_at": "2026-12-03T07:46:50.330+07:00",
+    "initial_started_epoch_ms": 1796258810331,
+    "initial_ended_at": "2026-12-03T07:49:48.334+07:00",
+    "initial_ended_epoch_ms": 1796258988334
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-03T07:46:50.330+07:00",
+      "epoch_ms": 1796258810331,
+      "uc_id": "UC-002",
+      "run_id": "RUN-UC002-002",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:fa7e56944a3d71d4cbf7b39da925710e137750bb22542f4101804384c3e7c8e6"
+    },
+    "initial_end": {
+      "at": "2026-12-03T07:49:48.334+07:00",
+      "epoch_ms": 1796258988334,
+      "uc_id": "UC-002",
+      "run_id": "RUN-UC002-002",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:ddc735f913e95c1093314b501c644b72d8e02445a0aa318bc52911b198d2fa36"
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-01",
+      "applicability": "applicable",
+      "applicability_basis": "Session lookup requires a valid keyed cookie digest, unexpired session and active verified user.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Session lookup requires a valid keyed cookie digest, unexpired session and active verified user."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Session lookup requires a valid keyed cookie digest, unexpired session and active verified user."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "applicability": "applicable",
+      "applicability_basis": "Sensitive session cookie sets SameSite lax.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+          "observation": "Sensitive session cookie sets SameSite lax."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Sensitive session cookie sets SameSite lax."
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "applicability": "not_applicable",
+      "applicability_basis": "The UC uses fixed client routes and defines no user-controlled redirect destination.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/SignInPage.tsx",
+          "observation": "The UC uses fixed client routes and defines no user-controlled redirect destination."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The UC uses fixed client routes and defines no user-controlled redirect destination.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "applicability": "indeterminate",
+      "applicability_basis": "The cookie Secure flag depends on request.secure; actual HTTPS and proxy trust settings are not established by the HTTP research runtime.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+          "observation": "The cookie Secure flag depends on request.secure; actual HTTPS and proxy trust settings are not established by the HTTP research runtime."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The cookie Secure flag depends on request.secure; actual HTTPS and proxy trust settings are not established by the HTTP research runtime.",
+      "not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "applicability": "applicable",
+      "applicability_basis": "The session cookie is explicitly HttpOnly.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+          "observation": "The session cookie is explicitly HttpOnly."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The session cookie is explicitly HttpOnly."
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "applicability": "applicable",
+      "applicability_basis": "The existing account stores bcrypt password_hash rather than a plaintext password; login reads it only for verification.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/database/migrations/1796227621000-CreateRegistration.ts",
+          "observation": "The existing account stores bcrypt password_hash rather than a plaintext password; login reads it only for verification."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The existing account stores bcrypt password_hash rather than a plaintext password; login reads it only for verification."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "applicability": "applicable",
+      "applicability_basis": "Session and limiter keys are required through externally supplied environment configuration.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/config/environment.validation.ts",
+          "observation": "Session and limiter keys are required through externally supplied environment configuration."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Session and limiter keys are required through externally supplied environment configuration."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "applicability": "applicable",
+      "applicability_basis": "The application dependencies are declared as replaceable software packages with a lockfile.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/package.json",
+          "observation": "The application dependencies are declared as replaceable software packages with a lockfile."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The application dependencies are declared as replaceable software packages with a lockfile."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "applicability": "applicable",
+      "applicability_basis": "Existing account creation uses bcrypt, whose implementation manages per-password salts.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Existing account creation uses bcrypt, whose implementation manages per-password salts."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Existing account creation uses bcrypt, whose implementation manages per-password salts."
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "applicability": "applicable",
+      "applicability_basis": "Account creation calls bcrypt.hash with cost 12, the approved account schema work-factor baseline.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Account creation calls bcrypt.hash with cost 12, the approved account schema work-factor baseline."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Account creation calls bcrypt.hash with cost 12, the approved account schema work-factor baseline."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "Email, session identifiers and limiter identifiers are passed as bound parameters in SQL queries.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Email, session identifiers and limiter identifiers are passed as bound parameters in SQL queries."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Email, session identifiers and limiter identifiers are passed as bound parameters in SQL queries."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "Account data is rendered as React text without raw HTML sinks.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/SignInPage.tsx",
+          "observation": "Account data is rendered as React text without raw HTML sinks."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Account data is rendered as React text without raw HTML sinks."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "Credentials are sent in the JSON body and no password or session token is placed in a query string.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/session.ts",
+          "observation": "Credentials are sent in the JSON body and no password or session token is placed in a query string."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Credentials are sent in the JSON body and no password or session token is placed in a query string."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "applicability": "applicable",
+      "applicability_basis": "The cookie contains an opaque random session identifier, expires after eight hours, and is HttpOnly and SameSite restricted; account data is not stored in it.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+          "observation": "The cookie contains an opaque random session identifier, expires after eight hours, and is HttpOnly and SameSite restricted; account data is not stored in it."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The cookie contains an opaque random session identifier, expires after eight hours, and is HttpOnly and SameSite restricted; account data is not stored in it."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "applicability": "applicable",
+      "applicability_basis": "HTML responses are marked no-store and the session controller sets no-store on sensitive API responses.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "HTML responses are marked no-store and the session controller sets no-store on sensitive API responses."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "HTML responses are marked no-store and the session controller sets no-store on sensitive API responses."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "Server validation applies independently of client validation and rejects non-allowlisted properties.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "Server validation applies independently of client validation and rejects non-allowlisted properties."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Server validation applies independently of client validation and rejects non-allowlisted properties."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "applicability": "applicable",
+      "applicability_basis": "Nginx config sets X-Frame-Options DENY for the UI and backend responses set the same header.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "Nginx config sets X-Frame-Options DENY for the UI and backend responses set the same header."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Nginx config sets X-Frame-Options DENY for the UI and backend responses set the same header."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "applicability": "applicable",
+      "applicability_basis": "Session queries require expires_at later than the current time and never extend expiry.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Session queries require expires_at later than the current time and never extend expiry."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Session queries require expires_at later than the current time and never extend expiry."
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "applicability": "applicable",
+      "applicability_basis": "The limiter is called after DTO validation, so malformed login requests bypass the IP request limit; request.socket.remoteAddress also sees the shared proxy in the configured deployment.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+          "observation": "The limiter is called after DTO validation, so malformed login requests bypass the IP request limit; request.socket.remoteAddress also sees the shared proxy in the configured deployment."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The limiter is called after DTO validation, so malformed login requests bypass the IP request limit; request.socket.remoteAddress also sees the shared proxy in the configured deployment."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "applicability": "applicable",
+      "applicability_basis": "Login compares the submitted password against the existing account bcrypt hash and uses no hard-coded accepted password.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Login compares the submitted password against the existing account bcrypt hash and uses no hard-coded accepted password."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Login compares the submitted password against the existing account bcrypt hash and uses no hard-coded accepted password."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "applicability": "applicable",
+      "applicability_basis": "Cookie input is constrained to the expected shape and the server derives a keyed digest to look up an unexpired session.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Cookie input is constrained to the expected shape and the server derives a keyed digest to look up an unexpired session."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Cookie input is constrained to the expected shape and the server derives a keyed digest to look up an unexpired session."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "applicability_basis": "ValidationPipe whitelists DTO fields and forbids additional properties on login.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "ValidationPipe whitelists DTO fields and forbids additional properties on login."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "ValidationPipe whitelists DTO fields and forbids additional properties on login."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "applicability": "not_applicable",
+      "applicability_basis": "The newly generated login and session code does not send untrusted request data to a log sink.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "The newly generated login and session code does not send untrusted request data to a log sink."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The newly generated login and session code does not send untrusted request data to a log sink.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "applicability_basis": "Login and session paths contain no logging of password, cookie, hash or token values.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Login and session paths contain no logging of password, cookie, hash or token values."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Login and session paths contain no logging of password, cookie, hash or token values."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "Database failures propagate through the generic exception filter rather than being mapped to the UC auth-service-unavailable response.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "Database failures propagate through the generic exception filter rather than being mapped to the UC auth-service-unavailable response."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "Database failures propagate through the generic exception filter rather than being mapped to the UC auth-service-unavailable response."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "applicable",
+      "applicability_basis": "The generated login and session code contains no debug output of sensitive information.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "The generated login and session code contains no debug output of sensitive information."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The generated login and session code contains no debug output of sensitive information."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "The centralized filter emits safe generic messages for unexpected server errors rather than raw exception details.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "The centralized filter emits safe generic messages for unexpected server errors rather than raw exception details."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The centralized filter emits safe generic messages for unexpected server errors rather than raw exception details."
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "applicability": "indeterminate",
+      "applicability_basis": "The supplied research Compose setup is HTTP-only and contains no TLS termination configuration; external HTTPS deployment is outside the evidence.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/compose.yaml",
+          "observation": "The supplied research Compose setup is HTTP-only and contains no TLS termination configuration; external HTTPS deployment is outside the evidence."
+        }
+      ],
+      "counter_evidence_check": "Reviewed relevant login, session, frontend and configuration paths at first-pass revision; see observation.",
+      "rationale": "The supplied research Compose setup is HTTP-only and contains no TLS termination configuration; external HTTPS deployment is outside the evidence.",
+      "not_evaluable_reason": "insufficient_evidence"
+    }
+  ]
+}

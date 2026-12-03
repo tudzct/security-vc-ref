@@ -3,12 +3,30 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NextFunction, Request, Response } from 'express';
+import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './filters/http-exception.filter';
 import { ResponseInterceptor } from './interceptors/response.interceptor';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true, bodyParser: false });
+  app.use('/api/v1/auth/login', (request: Request, _response: Response, next: NextFunction) => {
+    if (!request.is('application/json')) { next(); return; }
+    const chunks: Buffer[] = []; let bytes = 0; let oversized = false;
+    request.on('data', (chunk: Buffer) => {
+      bytes += chunk.length;
+      if (bytes > 102_400) { oversized = true; chunks.length = 0; }
+      else if (!oversized) chunks.push(chunk);
+    });
+    request.on('end', () => {
+      try { request.body = oversized ? {} : JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown; }
+      catch { request.body = {}; }
+      next();
+    });
+    request.on('error', next);
+  });
+  app.use(json());
+  app.use(urlencoded({ extended: true }));
   const config = app.get(ConfigService);
   app.setGlobalPrefix('api');
   app.enableCors({

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "artifact_type": "researcher-behavior-decision",
+  "status": "Approved",
+  "uc_id": "UC-002",
+  "source_use_case": "docs/01-inception/use-cases/uc-02-sign-in.md",
+  "approved_by": "TungLamLuu",
+  "approval_date": "2026-12-03",
+  "decision": {
+    "operation": "POST /api/v1/auth/login",
+    "window": "sliding",
+    "window_seconds": 900,
+    "email": {"normalization": "trim and lowercase", "failed_authentication_attempts": 5, "includes_nonexistent_email": true, "clear_failed_count_on_success": true},
+    "ip": {"login_requests": 30, "count_successful_and_failed_requests": true, "clear_count_on_success": false},
+    "enforcement": "Both limits apply; once either limit is exhausted, subsequent requests receive HTTP 429 until both limits permit another attempt.",
+    "retry_after": "Positive integer seconds until both limits permit another attempt; Retry-After header matches retryAfterSeconds.",
+    "account_status": "Do not change account status due to throttling.",
+    "disclosure": "Do not disclose which limit was reached or whether the email exists."
+  },
+  "provenance": "Researcher confirmed the assistant's proposed login throttling policy in this conversation on 2026-12-03. The immutable UC references a policy missing from PROJECT_CONTEXT.md."
+}

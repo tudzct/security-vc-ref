@@ -1,0 +1,3 @@
+# repair-004 — client IP through the trusted proxy
+
+Run RUN-UC002-002; category security; trigger security_review; SR-UC-002-A07-03. Fingerprint `login-ip-shared-proxy-address`. The login controller currently uses the backend socket address, while Nginx proxies browser requests, causing unrelated clients to share a limiter key. Derive a client IP only from the explicitly trusted Compose frontend peer; sanitize its forwarded header and fall back to the socket address for other peers. Do not trust arbitrary forwarded headers, change the approved limits, change public API or edit frozen first-pass evidence. Build both affected images; no tests.

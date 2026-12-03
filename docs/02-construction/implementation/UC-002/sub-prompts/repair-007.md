@@ -1,0 +1,3 @@
+# repair-007 — malformed login JSON bypasses limiter
+
+Run RUN-UC002-002; category security; trigger security_review; SR-UC-002-A07-03. Fingerprint `login-malformed-json-bypasses-ip-limit`. Nest's default JSON parser rejects malformed login JSON before the invalid-request guard can count the IP. Install an explicitly bounded login-only text parser before the general parsers, convert invalid JSON to an invalid body for the existing guard and validation path, and retain standard JSON/urlencoded parsing for other routes. Preserve limits, error envelope, other endpoint semantics, and first-pass evidence. Build backend without tests.

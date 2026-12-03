@@ -1,0 +1,3 @@
+# repair-010 — oversized JSON bypasses login IP limiter
+
+Run RUN-UC002-002; category security; trigger security_review; SR-UC-002-A07-03; fingerprint `login-oversized-json-bypasses-ip-limit`. The 100 kB login body parser can reject oversized JSON before the limiter guard. Replace the login-only parser with bounded-memory streaming that marks oversized and malformed input invalid and passes it to the guard; preserve the ordinary JSON and URL-encoded parser on other routes. Do not loosen validation, buffer oversized input, change limit policy or mutate first-pass evidence. Build backend; no tests.

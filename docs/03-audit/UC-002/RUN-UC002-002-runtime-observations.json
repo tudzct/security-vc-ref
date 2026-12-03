@@ -1,0 +1,70 @@
+{
+  "artifact_type": "runtime-observations",
+  "uc_id": "UC-002",
+  "run_id": "RUN-UC002-002",
+  "observed_at": "2026-12-03T08:46:01+07:00",
+  "source_revision": "sha256:34f275b15cff73a7adf0a1572867b3a46781ab435cbcee95f8d754036499659a",
+  "environment": "Docker Compose, current-source images; browser Chrome, unauthenticated tab",
+  "observations": [
+    {
+      "id": "password_visibility",
+      "observation": "Clicking Show password changed its accessible label to Hide password and remained on the sign-in page. The field was empty, so value preservation was not established."
+    },
+    {
+      "id": "invalid_form_client",
+      "observation": "Submitting the empty sign-in form displayed email and password validation feedback and stayed on the sign-in page. The absence of a request was not observed directly."
+    },
+    {
+      "id": "recovery_navigation",
+      "observation": "The Forget Password link opened the recovery shell, which displayed a return-to-sign-in link; using it returned to sign-in."
+    },
+    {
+      "id": "sign_up_navigation",
+      "observation": "The Sign Up tab opened the sign-up page."
+    },
+    {
+      "id": "disabled_social",
+      "observation": "The Google and Apple sign-in controls were exposed as disabled in the browser accessibility tree."
+    },
+    {
+      "id": "container_health",
+      "observation": "Compose reported database, backend, frontend and Mailpit healthy; checked source manifest hash matched the current audit source revision."
+    },
+    {
+      "id": "invalid_credentials_unknown_identity",
+      "observed_at": "2026-12-03T08:51:20+07:00",
+      "observation": "An unknown synthetic identity produced HTTP 401, INVALID_CREDENTIALS and the specified generic message; no input values were retained."
+    },
+    {
+      "id": "rate_limit_email_window",
+      "observed_at": "2026-12-03T08:51:20+07:00",
+      "observation": "For a separate synthetic identity, five credential failures returned 401 and the next request returned 429 RATE_LIMIT_EXCEEDED with a positive retry value equal to the Retry-After header. IP-only saturation was not observed."
+    },
+    {
+      "id": "session_duration",
+      "observed_at": "2026-12-03T08:51:20+07:00",
+      "observation": "A database aggregate reported one currently active session with expires_at exactly 28800 seconds after created_at; no identifier, token, or account field was retrieved. Expiry passage and non-renewal were not observed."
+    },
+    {
+      "id": "password_visibility_followup",
+      "observed_at": "2026-12-03T08:51:20+07:00",
+      "observation": "The browser control changed from Show password to Hide password and back. Its value-preservation check could not be established reliably with the available browser automation; no value was retained."
+    },
+    {
+      "id": "screenshot_capture_limitation",
+      "observed_at": "2026-12-03T08:51:20+07:00",
+      "observation": "A screenshot was captured visually in browser memory. Attempting to transfer it to a local image editor through the browser clipboard produced a different pre-existing clipboard image, so no screenshot was retained or attributed to the run."
+    },
+    {
+      "id": "service_outage_and_retry",
+      "observed_at": "2026-12-03T08:53:57+07:00",
+      "observation": "With explicit researcher approval the backend was briefly stopped. An unauthenticated sign-in page showed a generic error and Retry. After backend restart and healthy status, Retry displayed the sign-in form but left the previous error visible. The backend was restored. Lost-login-response behavior was not observed."
+    },
+    {
+      "id": "password_visibility_redacted_followup",
+      "observed_at": "2026-12-03T09:15:30.5204574+07:00",
+      "observation": "The control changed the input type between text and password. The browser automation redacted the input value, so preservation could not be verified. The temporary input was cleared; no credential was retained."
+    }
+  ],
+  "limitations": "No screenshot files were retained by the browser control. The reference-viewport observation found the missing divider line; full visual-state evidence and perceptual similarity remain unavailable."
+}

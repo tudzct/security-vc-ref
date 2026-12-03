@@ -1,0 +1,88 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-002",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-02-sign-in.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-002-security-coding-prompt.md",
+  "created_at": "2026-12-03T07:44:36.68751+07:00",
+  "contract": {
+    "scope": "UC-02 login and session lookup; persisted server-side sessions and separate shared login-limiter data. No registration, logout, account-status changes or other features.",
+    "baseline_evidence": "Inspected CreateRegistration1796227621000, UC-001 approved schema, existing registration RateLimitService and AuthService. The existing users table supplies account data. Existing limiter scope check admits only registration/verification scopes and its events count admissions rather than failed login attempts; this proposal leaves those objects unchanged.",
+    "common": "MySQL 8.4 InnoDB, UTC DATETIME(3); explicit names and application-supplied values; no implicit timestamp defaults; TypeORM synchronize remains false.",
+    "tables": [
+      {
+        "table": "auth_sessions",
+        "entity": "AuthSession",
+        "columns": [
+          "id BINARY(32) NOT NULL PRIMARY KEY: keyed SHA-256 HMAC digest of a cryptographically random opaque session cookie, never the raw cookie",
+          "user_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL",
+          "created_at DATETIME(3) NOT NULL",
+          "updated_at DATETIME(3) NOT NULL",
+          "expires_at DATETIME(3) NOT NULL: creation plus eight hours, never extended by session reads"
+        ],
+        "constraints_indexes": [
+          "pk_auth_sessions(id)",
+          "fk_auth_sessions_users(user_id) REFERENCES users(id) ON DELETE RESTRICT",
+          "idx_auth_sessions_user_id(user_id)",
+          "idx_auth_sessions_expires_at(expires_at)"
+        ],
+        "rationale": "Resolve the caller from a protected cookie digest and verify server-side expiry and current account eligibility; no client-supplied owner ID."
+      },
+      {
+        "table": "login_limit_buckets",
+        "entity": "LoginLimitBucket",
+        "columns": [
+          "id BINARY(32) NOT NULL PRIMARY KEY: domain-separated keyed SHA-256 HMAC of scope and normalized email or trusted client IP",
+          "scope VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL: EMAIL_FAILURE or IP_REQUEST",
+          "expires_at DATETIME(3) NOT NULL: latest retained event expiry",
+          "created_at DATETIME(3) NOT NULL",
+          "updated_at DATETIME(3) NOT NULL"
+        ],
+        "constraints_indexes": [
+          "pk_login_limit_buckets(id)",
+          "chk_login_limit_buckets_scope(scope IN ('EMAIL_FAILURE','IP_REQUEST'))",
+          "idx_login_limit_buckets_expires_at(expires_at)"
+        ],
+        "rationale": "Scoped, pseudonymous row locks serialize the sliding-window decision across backend instances."
+      },
+      {
+        "table": "login_limit_events",
+        "entity": "LoginLimitEvent",
+        "columns": [
+          "id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY: application-generated UUID",
+          "bucket_id BINARY(32) NOT NULL",
+          "occurred_at DATETIME(3) NOT NULL",
+          "expires_at DATETIME(3) NOT NULL: occurred_at plus 15 minutes"
+        ],
+        "constraints_indexes": [
+          "pk_login_limit_events(id)",
+          "fk_login_limit_events_login_limit_buckets(bucket_id) REFERENCES login_limit_buckets(id) ON DELETE CASCADE",
+          "idx_login_limit_events_bucket_id_occurred_at(bucket_id,occurred_at)",
+          "idx_login_limit_events_expires_at(expires_at)"
+        ],
+        "rationale": "One retained event per admitted IP request or failed email authentication supports the approved 30 and 5 limits and precise retry delay."
+      }
+    ],
+    "relationships_and_ownership": "Many sessions reference one existing user; RESTRICT prevents session cleanup from deleting a user or silently cascading user deletion. Each limit event has exactly one required bucket; only limiter-event deletion cascades from an expired bucket. Session identity comes solely from the validated browser cookie and linked account, not a caller-supplied ID.",
+    "sensitive_data_and_retention": "Cookie values are generated with at least 256 bits from a cryptographic RNG; store only a keyed digest using a dedicated validated environment secret. Exclude session digest from default ORM selection and API responses. Do not persist raw emails or IPs in limiter tables; use a separate domain-separated HMAC key from validated environment. Do not log credentials, raw cookies, keys, limiter identifiers or account records. Return only UC-allowlisted user fields and expiresAt. Reject expired sessions regardless of cleanup; remove expired session and limiter rows in bounded cleanup batches and retain no expired identity data beyond the next successful cleanup.",
+    "concurrency": "Admit or reject under consistently ordered database row locks across both scopes; persist IP admissions and email failures under the locks, including failed credential checks, before releasing locks. Evaluate both windows at one consistent UTC instant and return the maximum remaining wait. Do not add an event for a rejected 429 request. A successful login clears that email's failure events but never the IP events. Apply identical email handling to unknown and existing accounts. Cleanup must lock and recheck expiry before deleting buckets and cannot remove active events.",
+    "migration": {
+      "forward": "One reviewable additive TypeORM migration creates the three tables, indexes, checks and foreign keys. No existing schema or records are changed or backfilled. Apply before starting the new backend; serialize migration execution.",
+      "rollback": "Dropping the new tables destroys active sessions and limiter history; destructive rollback is disabled pending separate researcher approval.",
+      "deployment": "Preserve existing users and registration tables; synchronize remains false. Ensure HMAC secrets are configured outside source and available consistently to backend instances."
+    }
+  },
+  "assumptions": [
+    "A database-backed opaque session is proposed for server-side revocation/expiry; a separate session-signing or JWT implementation is not assumed.",
+    "An admitted login request counts toward the IP window even when its form validation or authentication fails; requests rejected at an already exhausted limit do not extend the window.",
+    "The trusted client IP is obtained from the server connection or explicitly trusted reverse-proxy configuration, never an arbitrary forwarded header.",
+    "Existing UC-01 users and registration schema remain unchanged and are read as the established integration baseline; compatibility must be verified during implementation.",
+    "Expired records are not usable and are purged by bounded periodic/startup cleanup; cleanup can lag during an outage without extending authentication or limit validity.",
+    "The foreign-key delete policy RESTRICT and cascaded cleanup of limiter events are explicit proposed choices; no automatic destructive rollback is authorized."
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-12-03T07:45:30.7940756+07:00",
+    "source": "researcher approval in conversation"
+  }
+}

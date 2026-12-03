@@ -11,7 +11,7 @@ interface Environment {
   [key: string]: string | undefined;
 }
 
-const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'REGISTRATION_HMAC_SECRET'] as const;
+const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'REGISTRATION_HMAC_SECRET', 'LOGIN_SESSION_HMAC_SECRET', 'LOGIN_LIMIT_HMAC_SECRET'] as const;
 
 export function validateEnvironment(environment: Environment): Environment {
   const missing = required.filter((key) => !environment[key]?.trim());
@@ -28,6 +28,7 @@ export function validateEnvironment(environment: Environment): Environment {
   }
   const origins = environment.CORS_ORIGINS?.split(',').map((value) => value.trim()) ?? [];
   if (!environment.REGISTRATION_HMAC_SECRET || environment.REGISTRATION_HMAC_SECRET.length < 32) throw new Error('REGISTRATION_HMAC_SECRET must be a strong external secret');
+  for (const key of ['LOGIN_SESSION_HMAC_SECRET','LOGIN_LIMIT_HMAC_SECRET']) if (!environment[key] || environment[key]!.length < 32 || environment[key]!.startsWith('replace-') || environment[key]!.startsWith('change-')) throw new Error(`${key} must be a strong external secret`);
   if (origins.length === 0 || origins.includes('*')) throw new Error('CORS_ORIGINS must contain explicit trusted origins');
   return environment;
 }
