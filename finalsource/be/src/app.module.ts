@@ -10,6 +10,7 @@ import { CatalogModule } from './catalog/catalog.module';
 import { CartModule } from './cart/cart.module';
 import { CheckoutModule } from './checkout/checkout.module';
 import { WishlistModule } from './wishlist/wishlist.module';
+import { ComparisonModule } from './comparison/comparison.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { WishlistModule } from './wishlist/wishlist.module';
     CartModule,
     CheckoutModule,
     WishlistModule,
+    ComparisonModule,
   ],
   controllers: [HealthController],
 })

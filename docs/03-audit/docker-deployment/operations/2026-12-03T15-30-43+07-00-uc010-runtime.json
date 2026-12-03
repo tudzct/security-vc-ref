@@ -1,0 +1,53 @@
+{
+  "artifact_type": "docker-deployment-operation",
+  "observed_at": "2026-12-03T15:30:43+07:00",
+  "mode": "run",
+  "uc_id": "UC-010",
+  "run_id": "UC-010-LUNA-MEDIUM-R1",
+  "source_revision": "sha256:5efdf8fb76905af466b8c44cf3fc3ed65ea15483f2c20fe256d190312d8a1a11",
+  "docker_cli": "29.9.3",
+  "docker_compose": "v5.7.1",
+  "outcome": "passed",
+  "commands": [
+    {
+      "command_id": "docker-compose-config-quiet",
+      "exit_code": 0
+    },
+    {
+      "command_id": "docker-compose-ps-healthchecks",
+      "exit_code": 0
+    },
+    {
+      "command_id": "docker-compose-verify-uc010-migration-and-cleanup",
+      "exit_code": 0,
+      "migration": "CreateUc010ComparisonTables1796947200000 applied",
+      "comparison_rows_after_cleanup": 0
+    },
+    {
+      "command_id": "curl-frontend-compare",
+      "exit_code": 0,
+      "http_status": 200
+    },
+    {
+      "command_id": "curl-frontend-proxy-api-health",
+      "exit_code": 0,
+      "http_status": 200
+    },
+    {
+      "command_id": "curl-backend-api-health",
+      "exit_code": 0,
+      "http_status": 200
+    },
+    {
+      "command_id": "docker-compose-build-frontend-repair-003",
+      "exit_code": 0
+    }
+  ],
+  "services": {
+    "database": "running/healthy",
+    "backend": "running/healthy",
+    "frontend": "running/healthy",
+    "mailpit": "running/healthy"
+  },
+  "note": "UC-10 runtime evidence is in the canonical experiment run. Synthetic comparison rows created during inspection were cleared; inventory was restored before this operation. Secrets and raw payloads omitted."
+}

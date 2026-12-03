@@ -21,6 +21,9 @@ export class Product {
   @Column({ type: 'varchar', length: 200, collation: 'utf8mb4_0900_ai_ci' })
   name!: string;
 
+  @Column({ name: 'comparison_seller_name', type: 'varchar', length: 160, nullable: true, collation: 'utf8mb4_0900_ai_ci' })
+  comparisonSellerName!: string | null;
+
   @Column({ type: 'varchar', length: 100, collation: 'utf8mb4_0900_ai_ci' })
   sku!: string;
 

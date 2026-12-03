@@ -1,0 +1,228 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-010",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-10-compare-products.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-010-security-coding-prompt.md",
+  "created_at": "2026-12-03T14:27:00+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-10",
+        "GET /api/v1/comparison",
+        "PUT /api/v1/comparison/items/:variantId",
+        "DELETE /api/v1/comparison/items/:variantId"
+      ],
+      "source_fields_and_rules": [
+        "Browser-context list; ordered unique variant membership; maximum 3; seven-day expiry refreshed on every successful PUT/DELETE including duplicate PUT and absent DELETE; reads do not extend expiry.",
+        "Unavailable variants retain last-known product ID, slug, name, variant options and image URL so they remain identifiable and removable.",
+        "Product seller display is optional. Variant model and weight use existing structured product_variant_specifications rows; size uses option_size. Current catalog price, stock, rating and brand are read from current catalog records."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "BrowserCart/BrowserCartItem and UC-006 cart migration",
+        "BrowserWishlist/BrowserWishlistItem and UC-009 wishlist migration",
+        "Product, ProductVariant, CatalogBrand, ProductVariantSpecification and catalog migrations"
+      ],
+      "new_changes_required": [
+        "Create browser_comparisons and browser_comparison_items tables.",
+        "Add nullable products.comparison_seller_name for the optional seller display string without creating seller-management entities or changing UC-005 response shape."
+      ],
+      "out_of_scope": [
+        "Account ownership or cross-device synchronization",
+        "Cart/wishlist persistence changes",
+        "New seller subsystem",
+        "Variant foreign key from comparison items, so a stale/unpublished/deleted catalog row can remain removable with its last-known display snapshot."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "BrowserComparison.id",
+        "table_column": "browser_comparisons.id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraint_index": "pk_browser_comparisons PRIMARY KEY",
+        "rationale": "Stable internal identifier for one anonymous browser comparison."
+      },
+      {
+        "entity_property": "BrowserComparison.browserTokenHash",
+        "table_column": "browser_comparisons.browser_token_hash",
+        "mysql_type": "BINARY(32)",
+        "null_default": "NOT NULL; TypeORM select:false",
+        "constraint_index": "uq_browser_comparisons_token_hash UNIQUE",
+        "rationale": "Store only the fixed-size hash of the existing browser-context token; never persist the raw token."
+      },
+      {
+        "entity_property": "BrowserComparison.expiresAt",
+        "table_column": "browser_comparisons.expires_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL",
+        "constraint_index": "idx_browser_comparisons_expires_at",
+        "rationale": "Enforce UC seven-day expiry; successful PUT/DELETE refreshes it, GET does not."
+      },
+      {
+        "entity_property": "BrowserComparison.createdAt / updatedAt",
+        "table_column": "browser_comparisons.created_at / updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3); updated_at auto-updates",
+        "constraint_index": "none",
+        "rationale": "Project timestamp convention and update bookkeeping."
+      },
+      {
+        "entity_property": "BrowserComparisonItem.id",
+        "table_column": "browser_comparison_items.id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraint_index": "pk_browser_comparison_items PRIMARY KEY",
+        "rationale": "Stable row identity consistent with existing browser list items."
+      },
+      {
+        "entity_property": "BrowserComparisonItem.comparisonId",
+        "table_column": "browser_comparison_items.comparison_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraint_index": "fk_browser_comparison_items_comparison_browser_comparisons REFERENCES browser_comparisons(id) ON DELETE CASCADE ON UPDATE RESTRICT",
+        "rationale": "Each item belongs to one browser comparison; expiry cleanup removes its entries."
+      },
+      {
+        "entity_property": "BrowserComparisonItem.variantId",
+        "table_column": "browser_comparison_items.variant_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraint_index": "uq_browser_comparison_items_comparison_variant UNIQUE; idx_browser_comparison_items_variant_id",
+        "rationale": "Exact selected configuration identity; intentionally no catalog FK so unavailable entries remain removable."
+      },
+      {
+        "entity_property": "BrowserComparisonItem.lastKnownProductId / lastKnownSlug / lastKnownName",
+        "table_column": "last_known_product_id / last_known_slug / last_known_name",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin / VARCHAR(160) / VARCHAR(255)",
+        "null_default": "NOT NULL",
+        "constraint_index": "none",
+        "rationale": "Retain recognition identity for a previously selected configuration that becomes unavailable."
+      },
+      {
+        "entity_property": "BrowserComparisonItem.lastKnownOptionColor / Size / Memory / Storage",
+        "table_column": "last_known_option_color / last_known_option_size / last_known_option_memory / last_known_option_storage",
+        "mysql_type": "VARCHAR(120) each",
+        "null_default": "NULL",
+        "constraint_index": "none",
+        "rationale": "Snapshot the last-known variant options; missing options stay null."
+      },
+      {
+        "entity_property": "BrowserComparisonItem.lastKnownImageUrl",
+        "table_column": "last_known_image_url",
+        "mysql_type": "VARCHAR(512)",
+        "null_default": "NULL",
+        "constraint_index": "none",
+        "rationale": "Retain the last-known image path for unavailable-column recognition."
+      },
+      {
+        "entity_property": "BrowserComparisonItem.displayOrder",
+        "table_column": "display_order",
+        "mysql_type": "SMALLINT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraint_index": "uq_browser_comparison_items_comparison_order UNIQUE; idx_browser_comparison_items_comparison_order (comparison_id, display_order, id)",
+        "rationale": "Preserve first-added ordering and support ordered reads; transactionally compact/reassign order on removal if needed."
+      },
+      {
+        "entity_property": "Product.comparisonSellerName",
+        "table_column": "products.comparison_seller_name",
+        "mysql_type": "VARCHAR(160) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci",
+        "null_default": "NULL",
+        "constraint_index": "none",
+        "rationale": "Optional catalog seller display string; no seller account or management subsystem is introduced."
+      },
+      {
+        "entity_property": "ProductVariantSpecification.label/value (existing)",
+        "table_column": "product_variant_specifications.label/value (existing)",
+        "mysql_type": "VARCHAR(120) / VARCHAR(500)",
+        "null_default": "existing NOT NULL contract",
+        "constraint_index": "idx_variant_specifications_variant_order (existing)",
+        "rationale": "Use structured catalog values labelled Model and Weight; return null when absent; do not parse product-name text or convert units."
+      }
+    ],
+    "relationships_and_ownership": [
+      {
+        "child": "browser_comparison_items.comparison_id",
+        "parent": "browser_comparisons.id",
+        "cardinality": "one comparison to zero–three items",
+        "scope": "Resolve comparison only from the server-validated browser context; never accept comparisonId or account ID from a client.",
+        "delete_policy": "ON DELETE CASCADE for comparison expiry/cleanup; no variant FK.",
+        "rationale": "Anonymous browser isolation and stale-catalog removability."
+      }
+    ],
+    "concurrency_and_capacity": "Serialize membership mutations by locking the browser_comparisons header row in a transaction before checking membership/capacity and writing. Enforce uniqueness on (comparison_id, variant_id). Repeating an included variant is idempotent; a distinct fourth item returns the UC 409 contract. Reorder only affected rows while preserving the relative order of remaining entries.",
+    "sensitive_data_and_exposure": {
+      "sensitive_storage": "browser_token_hash is a pseudonymous browser identifier stored as BINARY(32); select:false and never returned/logged. No account credentials or payment data are stored.",
+      "default_orm_selection": "Exclude browserTokenHash from default selection; explicitly select only for browser-context lookup.",
+      "api_allowlist": [
+        "variantId",
+        "productId",
+        "slug",
+        "name",
+        "options",
+        "imageUrl",
+        "currency",
+        "price",
+        "status",
+        "ratingAverage",
+        "reviewCount",
+        "sellerName",
+        "brandName",
+        "model",
+        "size",
+        "weight",
+        "itemCount",
+        "included"
+      ],
+      "retention": "Seven days after each successful membership PUT/DELETE. Reads do not extend expiry. Expired list starts empty; expired rows can be removed lazily on access or by bounded cleanup.",
+      "logging": "Do not log raw browser token/cookie, token hash, full comparison snapshots, or sensitive request payloads; log only bounded operation/result metadata."
+    },
+    "migration_plan": {
+      "migration": "New forward-only-in-effect TypeORM migration for UC-010 comparison tables plus nullable catalog display column; a down migration drops the two new tables and the added nullable column, with no existing data backfill.",
+      "forward_operations": [
+        "ALTER TABLE products ADD comparison_seller_name VARCHAR(160) NULL.",
+        "CREATE browser_comparisons with hashed browser token, expiry and timestamps; unique token hash and expiry index.",
+        "CREATE browser_comparison_items with last-known identity/options/image, variant ID and order; unique comparison/variant and comparison/order indexes; FK only to browser_comparisons."
+      ],
+      "rollback_and_data_loss": "Rollback drops the new comparison tables and nullable catalog column; all UC-010 saved comparison membership and seller-name values would be lost. No existing UC data is transformed.",
+      "lock_backfill_deployment": "No backfill. Additive nullable column and new tables; assess MySQL metadata-lock duration during migration. Rebuild database/backend images and apply the migration through the existing Compose runtime.",
+      "synchronize": "Keep TypeORM synchronize=false."
+    }
+  },
+  "assumptions": [
+    {
+      "id": "A1",
+      "decision": "Reuse the existing anonymous browser-context token pattern and store only its SHA-256/HMAC-compatible 32-byte hash.",
+      "basis": "UC says same browser context, independent browsers, no login required; cart and wishlist already use browser_token_hash.",
+      "approval_required": true
+    },
+    {
+      "id": "A2",
+      "decision": "Use separate browser_comparisons and browser_comparison_items tables; comparison items have no FK to product_variants.",
+      "basis": "UC requires seven-day persistence and retention/removal of an unavailable configuration with last-known identity.",
+      "approval_required": true
+    },
+    {
+      "id": "A3",
+      "decision": "Set comparison_seller_name maximum length to 160 characters on products; use existing variant specifications for Model and Weight.",
+      "basis": "UC requires optional catalog seller/model/weight displays and prohibits creating a seller-management subsystem; structured variant specs already exist.",
+      "approval_required": true
+    },
+    {
+      "id": "A4",
+      "decision": "Use SMALLINT UNSIGNED for display_order; backend transaction/header locking enforces max-three capacity under concurrent additions.",
+      "basis": "UC caps each comparison at three while preserving insertion order.",
+      "approval_required": true
+    },
+    {
+      "id": "A5",
+      "decision": "Cascade comparison items only when their browser_comparisons parent is deleted; no automatic account linkage or cross-device merge.",
+      "basis": "UC explicitly keeps comparison independent from sign-in, cart and wishlist.",
+      "approval_required": true
+    }
+  ],
+  "approval": {
+    "approved_at": "2026-12-03T14:27:42+07:00",
+    "approval_source": "researcher_confirmation_in_conversation"
+  }
+}

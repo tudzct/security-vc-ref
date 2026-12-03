@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { ApiError } from '../../api/types';
 import { addCartItem, getCart, publishCartChanged } from '../../api/cart';
 import { getWishlist, removeWishlistItem, saveWishlistItem } from '../../api/wishlist';
+import { getComparison, includeComparisonItem, removeComparisonItem } from '../../api/comparison';
 import { getProductDetails, type ProductDetailCard, type ProductDetailsPayload, type ProductImage, type ProductVariant } from '../../api/catalog/detail';
 import medalIcon from '../../assets/figma/uc005/f81e8.svg';
 import truckIcon from '../../assets/figma/uc005/12cbc.svg';
@@ -29,6 +30,8 @@ const KNOWN_ERRORS = new Set([
   'This product is not available.',
   'This product configuration is not available.',
   'Please correct the highlighted fields.',
+  'You can compare at most 3 product configurations. Remove one before adding another.',
+  'Product comparison is temporarily unavailable. Please try again later.',
   'The product catalog is temporarily unavailable. Please try again later.',
   'Unable to complete your request. Please try again later.',
 ]);
@@ -128,6 +131,11 @@ export function ProductDetailPage() {
   const [wishlistBusy, setWishlistBusy] = useState(false);
   const [wishlistMessage, setWishlistMessage] = useState<string | null>(null);
   const [wishlistLoadError, setWishlistLoadError] = useState(false);
+  const [comparedVariantIds, setComparedVariantIds] = useState<Set<string>>(() => new Set());
+  const [comparisonReady, setComparisonReady] = useState(false);
+  const [comparisonBusy, setComparisonBusy] = useState(false);
+  const [comparisonMessage, setComparisonMessage] = useState<string | null>(null);
+  const [comparisonLoadError, setComparisonLoadError] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const skipNextSearch = useRef<string | null>(null);
@@ -144,6 +152,21 @@ export function ProductDetailPage() {
       if (controller.signal.aborted) return;
       setWishlistReady(false);
       setWishlistLoadError(true);
+    });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getComparison(controller.signal).then((comparison) => {
+      if (controller.signal.aborted) return;
+      setComparedVariantIds(new Set(comparison.items.map((item) => item.variantId)));
+      setComparisonReady(true);
+      setComparisonLoadError(false);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setComparisonReady(false);
+      setComparisonLoadError(true);
     });
     return () => controller.abort();
   }, []);
@@ -322,6 +345,48 @@ export function ProductDetailPage() {
     }
   }
 
+  async function refreshComparisonMembership(): Promise<void> {
+    const comparison = await getComparison();
+    setComparedVariantIds(new Set(comparison.items.map((item) => item.variantId)));
+    setComparisonReady(true);
+    setComparisonLoadError(false);
+  }
+
+  async function toggleSelectedComparison(): Promise<void> {
+    if (!selectedVariant || !comparisonReady || comparisonBusy) return;
+    const variantId = selectedVariant.id;
+    const included = comparedVariantIds.has(variantId);
+    setComparisonBusy(true);
+    setComparisonMessage(null);
+    try {
+      if (included) await removeComparisonItem(variantId);
+      else await includeComparisonItem(variantId);
+      setComparedVariantIds((current) => {
+        const next = new Set(current);
+        if (included) next.delete(variantId);
+        else next.add(variantId);
+        return next;
+      });
+      try {
+        await refreshComparisonMembership();
+        setComparisonMessage(included ? 'Removed from comparison.' : 'Added to comparison.');
+      } catch {
+        setComparisonMessage(included ? 'Removed from comparison. The list could not be refreshed.' : 'Added to comparison. The list could not be refreshed.');
+      }
+    } catch (reason: unknown) {
+      try {
+        await refreshComparisonMembership();
+        setComparisonMessage(axios.isAxiosError<ApiError>(reason) ? reason.response?.data.message ?? 'Unable to confirm the comparison change.' : 'Unable to confirm the comparison change.');
+      } catch {
+        setComparisonReady(false);
+        setComparisonLoadError(true);
+        setComparisonMessage('Comparison state could not be confirmed. Reload before trying again.');
+      }
+    } finally {
+      setComparisonBusy(false);
+    }
+  }
+
   const discount = selectedVariant?.compareAtPrice !== null && selectedVariant?.compareAtPrice !== undefined && selectedVariant.compareAtPrice > selectedVariant.price
     ? Math.floor(100 * (selectedVariant.compareAtPrice - selectedVariant.price) / selectedVariant.compareAtPrice)
     : 0;
@@ -429,7 +494,7 @@ export function ProductDetailPage() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm">
           <div className="flex flex-wrap items-center gap-5">
             <button type="button" disabled={!selectedVariant || !wishlistReady || wishlistBusy} aria-pressed={selectedVariant ? savedVariantIds.has(selectedVariant.id) : false} onClick={() => void toggleSelectedWishlist()} className="flex items-center gap-2 text-[#475156] disabled:cursor-not-allowed disabled:opacity-50"><img src={heartIcon} alt="" className="h-5 w-5"/>{wishlistBusy ? 'PLEASE WAIT…' : selectedVariant && savedVariantIds.has(selectedVariant.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}</button>
-            <button type="button" disabled title="Comparison belongs to a separate use case" className="flex items-center gap-2 text-[#475156] disabled:cursor-not-allowed"><span aria-hidden="true">↻</span>Add to Compare</button>
+            <button type="button" disabled={!selectedVariant || !comparisonReady || comparisonBusy} aria-pressed={selectedVariant ? comparedVariantIds.has(selectedVariant.id) : false} onClick={() => void toggleSelectedComparison()} className="flex items-center gap-2 text-[#475156] disabled:cursor-not-allowed disabled:opacity-50"><span aria-hidden="true">↻</span>{comparisonBusy ? 'PLEASE WAIT…' : selectedVariant && comparedVariantIds.has(selectedVariant.id) ? 'Remove from Compare' : 'Add to Compare'}</button>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[#5f6c72]">
             <span>Share product:</span>
@@ -442,6 +507,8 @@ export function ProductDetailPage() {
         {copyMessage && <p role="status" className="mt-2 text-sm text-[#5f6c72]">{copyMessage}</p>}
         {wishlistMessage && <p role="status" aria-live="polite" className="mt-2 text-sm text-[#5f6c72]">{wishlistMessage} <Link to="/wishlist" className="font-semibold text-[#2da5f3] underline">View wishlist</Link></p>}
         {wishlistLoadError && <p role="alert" className="mt-2 text-sm text-[#5f6c72]">Wishlist status could not be loaded. <button type="button" onClick={() => void retryWishlistLoad()} className="font-semibold text-[#2da5f3] underline">Retry</button></p>}
+        {comparisonMessage && <p role="status" aria-live="polite" className="mt-2 text-sm text-[#5f6c72]">{comparisonMessage}{comparisonMessage.startsWith('Added to comparison.') && <> <Link to="/compare" className="font-semibold text-[#2da5f3] underline">View comparison</Link></>}</p>}
+        {comparisonLoadError && <p role="alert" className="mt-2 text-sm text-[#5f6c72]">Comparison status could not be loaded. <button type="button" onClick={() => void refreshComparisonMembership().catch(() => setComparisonLoadError(true))} className="font-semibold text-[#2da5f3] underline">Retry</button></p>}
         {manualCopyUrl && <input readOnly aria-label="Product link for manual copying" value={manualCopyUrl} onFocus={(event) => event.currentTarget.select()} className="mt-2 w-full border border-[#e4e7e9] p-2 text-sm" />}
 
         <section className="mt-8 border border-[#e4e7e9] p-4">

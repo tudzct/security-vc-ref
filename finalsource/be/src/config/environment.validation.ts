@@ -10,6 +10,9 @@ interface Environment {
   JWT_SECRET?: string;
   VERIFICATION_HMAC_SECRET?: string;
   LIMITER_HMAC_SECRET?: string;
+  COMPARISON_HMAC_SECRET?: string;
+  COMPARISON_TOKEN_BYTES?: string;
+  COMPARISON_TOKEN_MAX_AGE_SECONDS?: string;
   MAILPIT_HOST?: string;
   MAILPIT_PORT?: string;
   MAIL_FROM?: string;
@@ -26,7 +29,7 @@ interface Environment {
   [key: string]: string | undefined;
 }
 
-const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'VERIFICATION_HMAC_SECRET', 'LIMITER_HMAC_SECRET'] as const;
+const required = ['DB_HOST', 'DB_USERNAME', 'DB_PASSWORD', 'DB_DATABASE', 'JWT_SECRET', 'VERIFICATION_HMAC_SECRET', 'LIMITER_HMAC_SECRET', 'COMPARISON_HMAC_SECRET'] as const;
 
 export function validateEnvironment(environment: Environment): Environment {
   const missing = required.filter((key) => !environment[key]?.trim());
@@ -41,10 +44,14 @@ export function validateEnvironment(environment: Environment): Environment {
   if (!secret || secret.length < 32 || secret.startsWith('replace-') || secret.startsWith('change-')) {
     throw new Error('JWT_SECRET must be a strong external secret');
   }
-  for (const name of ['VERIFICATION_HMAC_SECRET','LIMITER_HMAC_SECRET'] as const) {
+  for (const name of ['VERIFICATION_HMAC_SECRET','LIMITER_HMAC_SECRET','COMPARISON_HMAC_SECRET'] as const) {
     const value=environment[name];
     if (!value || value.length < 32 || value.startsWith('replace-') || value.startsWith('change-')) throw new Error(`${name} must be a strong external secret`);
   }
+  const comparisonTokenBytes = Number(environment.COMPARISON_TOKEN_BYTES ?? '32');
+  if (!Number.isSafeInteger(comparisonTokenBytes) || comparisonTokenBytes < 32 || comparisonTokenBytes > 128) throw new Error('COMPARISON_TOKEN_BYTES must be between 32 and 128');
+  const comparisonTokenMaxAge = Number(environment.COMPARISON_TOKEN_MAX_AGE_SECONDS ?? '604800');
+  if (!Number.isSafeInteger(comparisonTokenMaxAge) || comparisonTokenMaxAge < 1 || comparisonTokenMaxAge > 604800) throw new Error('COMPARISON_TOKEN_MAX_AGE_SECONDS must be between 1 and 604800');
   const mailPort=Number(environment.MAILPIT_PORT ?? '1025');
   if (!Number.isInteger(mailPort)||mailPort<1||mailPort>65535) throw new Error('MAILPIT_PORT must be a valid TCP port');
   const checkoutValues: Array<[string, string | undefined, number]> = [

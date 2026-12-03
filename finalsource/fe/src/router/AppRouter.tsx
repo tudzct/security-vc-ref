@@ -16,6 +16,7 @@ import { TrackOrderFlow } from '../pages/tracking/TrackOrderFlow';
 import { TrackOrderPage } from '../pages/tracking/TrackOrderPage';
 import { TrackOrderDetailsPage } from '../pages/tracking/TrackOrderDetailsPage';
 import { WishlistPage } from '../pages/wishlist/WishlistPage';
+import { ComparePage } from '../pages/comparison/ComparePage';
 const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {index:true,element:<Navigate to="/sign-up" replace/>},
   {path:'sign-up',element:<SignUpPage/>},
@@ -28,6 +29,7 @@ const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {path:'products/:slug',element:<ProductDetailPage/>},
   {path:'cart',element:<CartPage/>},
   {path:'wishlist',element:<WishlistPage/>},
+  {path:'compare',element:<ComparePage/>},
   {path:'checkout',element:<CheckoutPage/>},
   {path:'checkout/success/:quoteId',element:<CheckoutSuccessPage/>},
   {path:'track-order',element:<TrackOrderFlow/>,children:[
