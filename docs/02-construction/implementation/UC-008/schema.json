@@ -1,0 +1,178 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-008",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-08-track-order.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-008-security-coding-prompt.md",
+  "created_at": "2026-12-03T11:13:22+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "POST /api/v1/orders/track (read-only lookup; no persistent mutation)"
+      ],
+      "source_fields_and_rules": [
+        "Read checkout_orders orderNumber, contact email snapshot, placedAt and saved order total; itemCount is the sum of persisted checkout_order_items.quantity.",
+        "Resolve the originating browser through the approved UC-007 checkout-context integration and require normalized checkout email equality.",
+        "Each order has one coherent fulfillment snapshot and a nonempty ordered event list. Initial fulfillment is ORDER_PLACED with an event at checkout_orders.placed_at.",
+        "Existing orders without fulfillment data receive one-time migration initialization from their persisted placed_at value; lookup never fabricates events.",
+        "Fulfillment stages are ORDER_PLACED, PACKAGING, ON_THE_ROAD, DELIVERED; times are UTC DATETIME values, estimates are delivery-local DATE values, and time zone is America/Los_Angeles for the UC-007 California fixture.",
+        "Events have UUID ids, positive unique sequence per order, valid stage, nondecreasing UTC time, and plain-text message of at most 500 Unicode code points. Stage order cannot skip or move backward; highest sequence equals current stage. delivered_at equals the first DELIVERED event time and is null otherwise.",
+        "Lookup is read-only; it does not mutate cart, inventory, fulfillment, payment or order status."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "docs/02-construction/implementation/UC-007/schema.json (Approved order, quote and context model)",
+        "finalsource/be/src/checkout/entities/checkout-order.entity.ts",
+        "finalsource/be/src/checkout/entities/checkout-order-item.entity.ts",
+        "finalsource/be/src/checkout/entities/checkout-quote.entity.ts",
+        "finalsource/be/src/checkout/migrations/20261207-create-uc007-checkout-order-tables.ts",
+        "finalsource/be/src/checkout/checkout.service.ts",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "new_change_required": "Add one order_fulfillments row per checkout order and immutable-sequence order_fulfillment_events rows; initialize/backfill the placement state and event from checkout_orders.placed_at. Extend the order-placement transaction to create the initial fulfillment record/event for future orders. Join through the existing order.quote_id to checkout_quotes and compare checkout_context_hash for originating-browser eligibility; no new cookie/token is proposed.",
+      "out_of_scope": [
+        "Changing checkout order/payment status or payment behavior",
+        "Public/admin fulfillment-update API, carrier integration, scheduled stage advancement, cancellation, returns, full order details/history, email",
+        "New authentication, account ownership, or cross-browser recovery",
+        "Automatic event fabrication during lookup",
+        "Order deletion or a tracking-data purge job",
+        "Any change to immutable UC-007 or UC-008"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "OrderFulfillment.id / orderId",
+        "table_columns": "order_fulfillments.id / order_id",
+        "mysql_types": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin × 2",
+        "null_default": "NOT NULL; id is server-generated UUID; order_id is required",
+        "constraints_indexes": [
+          "PRIMARY KEY pk_order_fulfillments",
+          "UNIQUE uq_order_fulfillments_order_id",
+          "FOREIGN KEY fk_order_fulfillments_order REFERENCES checkout_orders(id) ON DELETE RESTRICT ON UPDATE RESTRICT"
+        ],
+        "rationale": "One fulfillment snapshot per persisted order; order cannot be deleted through this UC."
+      },
+      {
+        "entity_property": "OrderFulfillment.fulfillmentStatus / expectedDeliveryDate / deliveryTimeZone / deliveredAt",
+        "table_columns": "order_fulfillments.fulfillment_status / expected_delivery_date / delivery_time_zone / delivered_at",
+        "mysql_types": "VARCHAR(16) ASCII / DATE NULL / VARCHAR(64) ASCII / DATETIME(3) NULL",
+        "null_default": "fulfillment_status NOT NULL; expected_delivery_date NULL until supplied; delivery_time_zone NOT NULL and set to America/Los_Angeles for this California fixture; delivered_at NULL unless DELIVERED",
+        "constraints_indexes": [
+          "CHECK chk_order_fulfillments_status for the four UC stages",
+          "CHECK chk_order_fulfillments_delivered_time for delivered_at nullability versus DELIVERED"
+        ],
+        "rationale": "Persists the current progress and delivery-local estimate without coupling fulfillment to payment/order state."
+      },
+      {
+        "entity_property": "OrderFulfillment.createdAt / updatedAt",
+        "table_columns": "order_fulfillments.created_at / updated_at",
+        "mysql_types": "DATETIME(3) UTC",
+        "null_default": "NOT NULL; generated by application/system clock",
+        "constraints_indexes": [],
+        "rationale": "Follows the project timestamp policy; reads never update these timestamps."
+      },
+      {
+        "entity_property": "OrderFulfillmentEvent.id / orderId / sequence",
+        "table_columns": "order_fulfillment_events.id / order_id / sequence",
+        "mysql_types": "CHAR(36) ASCII UUID / CHAR(36) ASCII UUID / SMALLINT UNSIGNED",
+        "null_default": "NOT NULL; server-generated UUID; sequence starts at 1",
+        "constraints_indexes": [
+          "PRIMARY KEY pk_order_fulfillment_events",
+          "UNIQUE uq_order_fulfillment_events_order_sequence (order_id, sequence)",
+          "INDEX idx_order_fulfillment_events_order_sequence (order_id, sequence)",
+          "FOREIGN KEY fk_order_fulfillment_events_order REFERENCES checkout_orders(id) ON DELETE RESTRICT ON UPDATE RESTRICT"
+        ],
+        "rationale": "Provides stable event IDs, one increasing sequence per order, efficient descending reads, and prevents duplicate sequence numbers."
+      },
+      {
+        "entity_property": "OrderFulfillmentEvent.stage / occurredAt / message",
+        "table_columns": "order_fulfillment_events.stage / occurred_at / message",
+        "mysql_types": "VARCHAR(16) ASCII / DATETIME(3) UTC / VARCHAR(500)",
+        "null_default": "NOT NULL; message is plain text and nonempty",
+        "constraints_indexes": [
+          "CHECK chk_order_fulfillment_events_stage for the four UC stages"
+        ],
+        "rationale": "Matches required API fields and permits full source-based validation of stage chronology and event content."
+      },
+      {
+        "entity_property": "OrderFulfillmentEvent.createdAt",
+        "table_columns": "order_fulfillment_events.created_at",
+        "mysql_types": "DATETIME(3) UTC",
+        "null_default": "NOT NULL; generated by application/system clock",
+        "constraints_indexes": [],
+        "rationale": "Provides an internal persistence timestamp distinct from the event time and is not exposed in the API."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "order_fulfillments.order_id",
+        "parent": "checkout_orders.id",
+        "cardinality": "one fulfillment snapshot per order",
+        "owner_scope": "An order is readable only after both checkout-context digest and normalized billing email match.",
+        "on_delete": "RESTRICT",
+        "rationale": "Preserves order snapshots and prevents orphaned tracking records."
+      },
+      {
+        "child": "order_fulfillment_events.order_id",
+        "parent": "checkout_orders.id",
+        "cardinality": "one order to one-or-more ordered fulfillment events",
+        "owner_scope": "Same originating browser and saved-email checks as the parent order.",
+        "on_delete": "RESTRICT",
+        "rationale": "Events are retained as the order history and cannot be independently mutated by this UC."
+      }
+    ],
+    "sensitive_data": {
+      "storage_protection": "No new PII or credential is stored. order number/email remain in the approved checkout order snapshot; checkout-context hash remains in checkout_quotes and is compared through the existing UC-007 integration.",
+      "fields_excluded_from_default_selection": [
+        "checkout_quotes.checkout_context_hash",
+        "internal checkout order UUID",
+        "origin cart/quote identifiers",
+        "billing/shipping address and contact fields not explicitly returned"
+      ],
+      "allowlisted_api_response_fields": [
+        "orderNumber",
+        "orderStatus",
+        "placedAt",
+        "itemCount",
+        "currency",
+        "total",
+        "fulfillmentStatus",
+        "expectedDeliveryDate",
+        "deliveryTimeZone",
+        "deliveredAt",
+        "events[{id,sequence,stage,occurredAt,message}]"
+      ],
+      "retention": "Fulfillment snapshot/events remain with the persisted order; no deletion or purge is introduced. Seven-day browser-context access minimum remains governed by the approved UC-007 context design.",
+      "logging": "Do not log billing email, order number, context token/digest, request body, addresses, event payloads, SQL, or exception internals."
+    },
+    "migration_plan": {
+      "migration_name": "20261208-create-uc008-order-tracking-tables.ts",
+      "forward_operations": [
+        "Create order_fulfillments and order_fulfillment_events with the primary, unique, check, index, and restrictive foreign-key constraints above.",
+        "Backfill each existing checkout_orders row lacking a fulfillment snapshot with ORDER_PLACED, null expected_delivery_date, America/Los_Angeles delivery zone, null delivered_at, and one sequence-1 ORDER_PLACED event at the persisted placed_at.",
+        "Keep migration additive; do not alter or delete existing order/cart/catalog data."
+      ],
+      "rollback_operations": [
+        "Disable tracking route and new-order initialization before rollback.",
+        "Drop order_fulfillment_events then order_fulfillments."
+      ],
+      "data_loss_risk": "Rollback removes fulfillment snapshots and all recorded tracking events, including any experiment-supplied progress; order, payment, cart, and item rows remain.",
+      "locking_and_deployment": "Use a bounded transactional backfill after order tables exist; protect one-time initialization with unique order_id. Rebuild current FE/BE images after approval. New order placement creates ORDER_PLACED snapshot/event atomically with order placement. Existing orders are initialized once from placed_at only; reads remain mutation-free.",
+      "synchronize": false
+    },
+    "decisions_requiring_approval": [
+      "Approve the two additive fulfillment tables and restrictive order relationships; no destructive order migration is proposed.",
+      "Approve one-time initialization of existing orders from persisted placed_at and atomic initial event creation for future UC-007 orders.",
+      "Approve retaining fulfillment history with its order and not adding a purge job or public status-update/carrier integration.",
+      "Approve using America/Los_Angeles for the UC-007 California fixture and storing all event timestamps as UTC DATETIME(3)."
+    ]
+  },
+  "assumptions": [
+    "The UC-007 checkout-context cookie resolves to checkout_quotes.checkout_context_hash by the order’s quote_id; quote retention is not shortened below the UC-007 availability window.",
+    "Order and tracking records are not deleted through either UC-007 or UC-008.",
+    "The project’s existing MySQL version enforces CHECK constraints as configured; application validation remains authoritative for cross-row chronology and stage consistency."
+  ],
+  "approval": {
+    "approved_at": "2026-12-03T11:18:44+07:00",
+    "approval_source": "researcher_confirmation_in_conversation"
+  }
+}

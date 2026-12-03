@@ -1,0 +1,996 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-008",
+  "source_use_case": "docs/01-inception/use-cases/uc-08-track-order.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:e65cf9c7eb9e3eb5a6b6aa99f704dc52a7d55889d1addd69fbb27457565d8542",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:1089df552b92a42e597216e6ed7d1619ec26c55aff6c29c049c80836c1b205c5",
+  "generated_at": "2026-12-03T11:08:34+07:00",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "cwe_id": "CWE-862",
+      "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": [
+        "UC-08 Main Flow 5; Exception Flow E.2"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Browser-context eligibility is an authorization decision and must be enforced on the server.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "cwe_id": "CWE-639",
+      "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": [
+        "UC-08 Main Flow 2–5; Exception Flow E.2"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The caller supplies an order number; the lookup must bind that record to the originating browser context and checkout email.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "cwe_id": "CWE-548",
+      "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "cwe_id": "CWE-219",
+      "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "cwe_id": "CWE-1275",
+      "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": [
+        "UC-08 Preconditions; Project-Specific Implementation Context / Backend Implementation Context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "The originating-browser integration may use a sensitive cookie, but the UC does not specify its attributes.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "cwe_id": "CWE-601",
+      "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "cwe_id": "CWE-276",
+      "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "cwe_id": "CWE-614",
+      "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "cwe_id": "CWE-1004",
+      "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "cwe_id": "CWE-611",
+      "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "cwe_id": "CWE-260",
+      "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "cwe_id": "CWE-547",
+      "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-06",
+      "cwe_id": "CWE-776",
+      "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "cwe_id": "CWE-1329",
+      "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "cwe_id": "CWE-323",
+      "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "cwe_id": "CWE-329",
+      "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "cwe_id": "CWE-296",
+      "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "cwe_id": "CWE-523",
+      "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "cwe_id": "CWE-759",
+      "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "cwe_id": "CWE-916",
+      "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "cwe_id": "CWE-89",
+      "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": [
+        "UC-08 API Endpoint; Project-Specific Implementation Context / Backend Implementation Context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The order number and email are used to resolve persisted order data, making query parameter binding directly inspectable.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "cwe_id": "CWE-78",
+      "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "cwe_id": "CWE-79",
+      "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": [
+        "UC-08 Successful Response; Project-Specific Implementation Context / Frontend UI Context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Stored activity messages and order fields are rendered in the browser; the UC explicitly requires plain-text messages.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "cwe_id": "CWE-93",
+      "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "cwe_id": "CWE-95",
+      "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "cwe_id": "CWE-598",
+      "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": [
+        "UC-08 API Endpoint; Alternative Flow A.3"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The UC explicitly requires email and order identifiers in the POST body and forbids putting them in the URL.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "cwe_id": "CWE-539",
+      "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": [
+        "UC-08 Project-Specific Implementation Context / Backend Implementation Context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Browser identification must survive independently of cart/login state for at least seven days; persistence mechanism and lifetime settings require source/configuration evidence.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "cwe_id": "CWE-525",
+      "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": [
+        "UC-08 Successful Flow; Alternative Flow A.3"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Tracking shows order information and the form contains billing email; supplied cache policy can be inspected, though no specific caching behavior is prescribed.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "cwe_id": "CWE-1022",
+      "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "cwe_id": "CWE-602",
+      "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": [
+        "UC-08 API Endpoint; Exception Flow E.1–E.2"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Client-side validation is explicitly paired with backend validation and authoritative lookup eligibility.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "cwe_id": "CWE-1021",
+      "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "cwe_id": "CWE-613",
+      "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "cwe_id": "CWE-620",
+      "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "cwe_id": "CWE-307",
+      "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "cwe_id": "CWE-297",
+      "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "cwe_id": "CWE-259",
+      "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "cwe_id": "CWE-353",
+      "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "cwe_id": "CWE-427",
+      "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "cwe_id": "CWE-502",
+      "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "cwe_id": "CWE-565",
+      "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": [
+        "UC-08 Preconditions; Project-Specific Implementation Context / Backend Implementation Context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Originating-browser data participates in the security decision, but the UC does not identify a cookie or its integrity mechanism.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "cwe_id": "CWE-915",
+      "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": [
+        "UC-08 API Endpoint; Request Body"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Only orderNumber and billingEmail are accepted; unknown fields and query parameters are explicitly rejected.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "cwe_id": "CWE-117",
+      "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": [
+        "UC-08 API Endpoint; Project-Specific Implementation Context / Validation and Error-Handling Context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Untrusted lookup fields and stored activity text could reach logs, but logging is not required by this UC.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "cwe_id": "CWE-532",
+      "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": [
+        "UC-08 API Endpoint; Successful Response"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Billing email and order identifiers are sensitive; their exclusion or redaction in supplied log statements is inspectable.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "cwe_id": "CWE-778",
+      "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": [
+        "UC-08 Exception Flow E.2; Project-Specific Implementation Context / Backend Implementation Context"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "Lookup rejection may be security-relevant, but the UC does not require audit logging and operational completeness is not inferable.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "cwe_id": "CWE-252",
+      "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": [
+        "UC-08 Main Flow 4–7; Alternative Flow A.2; Exception Flow E.1–E.4"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Lookup, refresh, malformed snapshots, and service failures have explicit outcomes that require checked results and error branches.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "cwe_id": "CWE-478",
+      "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": [
+        "UC-08 Successful Response; Alternative Flow A.4; Exception Flow E.4"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "Fulfillment stages and event data are finite and malformed or contradictory values must be rejected; dispatch completeness is inspectable.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "cwe_id": "CWE-484",
+      "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "cwe_id": "CWE-460",
+      "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "cwe_id": "CWE-215",
+      "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": [],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [],
+      "rationale": "UC-08 does not specify the behavior named by this catalog scope; no UC-grounded source/configuration evidence location is expected.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "cwe_id": "CWE-550",
+      "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": [
+        "UC-08 Error Response; Exception Flow E.1–E.4"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "build",
+        "docker_runtime"
+      ],
+      "rationale": "The UC specifies safe validation, lookup, availability, and internal-error messages and requires centralized safe envelopes.",
+      "expected_not_evaluable_reason": "none"
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-01",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A08-05",
+    "SEC-A09-02",
+    "SEC-A10-01",
+    "SEC-A10-02",
+    "SEC-A10-06",
+    "SEC-A01-05",
+    "SEC-A06-02",
+    "SEC-A08-04",
+    "SEC-A09-01",
+    "SEC-A09-03"
+  ],
+  "researcher_action": "Theo ủy quyền rõ ràng của researcher trong yêu cầu chạy UC-08, Codex chọn toàn bộ SEC được đề xuất: các mục recommended và exploratory nêu dưới đây. Không thêm hành vi nghiệp vụ ngoài phạm vi UC; researcher có thể thay đổi scope trước khi duyệt prompt.",
+  "selection_authorization": {
+    "authority": "researcher",
+    "basis": "Researcher explicitly delegated final SEC-scope selection for this run to Codex in the UC-08 run request.",
+    "selected_tier_policy": "all recommended plus all five exploratory candidates; no not_recommended candidates."
+  }
+}

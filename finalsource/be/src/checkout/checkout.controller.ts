@@ -5,6 +5,7 @@ import { CheckoutApiError } from './checkout-api-error';
 import { CheckoutService } from './checkout.service';
 import { CreateCheckoutQuoteDto } from './dto/create-checkout-quote.dto';
 import { PlaceOrderDto } from './dto/place-order.dto';
+import { TrackOrderDto } from './dto/track-order.dto';
 
 const CART_COOKIE_NAME = 'clicon_cart';
 
@@ -42,6 +43,14 @@ export class CheckoutController {
     const result = await this.checkout.placeOrder(this.readContextCookie(request), this.readCookie(request, CART_COOKIE_NAME), body.quoteId);
     response.statusCode = result.statusCode;
     return { message: 'Order placed successfully.', data: { order: result.order } };
+  }
+
+  @Post('orders/track')
+  @HttpCode(200)
+  async trackOrder(@Req() request: Request, @Body() body: TrackOrderDto, @Query() query: Record<string, unknown>) {
+    this.rejectQuery(query);
+    const tracking = await this.checkout.trackOrder(this.readContextCookie(request), body);
+    return { message: 'Order tracking retrieved.', data: { tracking } };
   }
 
   private readContextCookie(request: Request): string | undefined {

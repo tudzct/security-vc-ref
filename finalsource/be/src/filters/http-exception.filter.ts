@@ -1,18 +1,26 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthError } from '../auth/auth-error';
 import { CatalogApiError } from '../common/errors/catalog-api-error';
 import { CheckoutApiError } from '../checkout/checkout-api-error';
+import { TrackingApiError } from '../checkout/tracking-api-error';
 
 const GENERIC_MESSAGE='Unable to complete your request. Please try again later.';
 const VALIDATION_MESSAGE='Please correct the highlighted fields.';
 const VALIDATION_FIELDS=new Set(['fullName','email','password','confirmPassword','acceptTerms','registrationId','code','recoveryCode','expectedCartRevision','contact','contact.email','contact.phone','billingAddress','billingAddress.firstName','billingAddress.lastName','billingAddress.company','billingAddress.addressLine','billingAddress.countryCode','billingAddress.regionCode','billingAddress.cityCode','billingAddress.postalCode','shipToDifferentAddress','shippingAddress','shippingAddress.firstName','shippingAddress.lastName','shippingAddress.company','shippingAddress.addressLine','shippingAddress.countryCode','shippingAddress.regionCode','shippingAddress.cityCode','shippingAddress.postalCode','paymentMethod','orderNotes','quoteId']);
+const trackingLogger=new Logger('OrderTracking');
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter{
   catch(exception:unknown,host:ArgumentsHost):void{
     const context=host.switchToHttp(),response=context.getResponse<Response>(),request=context.getRequest<Request>();
     const status=exception instanceof HttpException?exception.getStatus():HttpStatus.INTERNAL_SERVER_ERROR;
+    if(request.path==='/api/v1/orders/track'){
+      const message=exception instanceof TrackingApiError?exception.safeMessage:status===HttpStatus.BAD_REQUEST?VALIDATION_MESSAGE:GENERIC_MESSAGE;
+      if(status===HttpStatus.BAD_REQUEST)trackingLogger.warn(JSON.stringify({event:'order_tracking_lookup',outcome:'failure',category:'invalid_request',status}));
+      response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.path});
+      return;
+    }
     if(request.path==='/api/v1/cart'||request.path.startsWith('/api/v1/cart/')){
       let message=GENERIC_MESSAGE;
       if(exception instanceof CatalogApiError)message=exception.safeMessage;

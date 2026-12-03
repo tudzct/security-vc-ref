@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { DataSource, EntityManager, In, QueryFailedError } from 'typeorm';
@@ -11,10 +11,15 @@ import { ProductVariant } from '../catalog/entities/product-variant.entity';
 import { CheckoutApiError } from './checkout-api-error';
 import { AddressDto } from './dto/address.dto';
 import { CreateCheckoutQuoteDto } from './dto/create-checkout-quote.dto';
+import { TrackOrderDto } from './dto/track-order.dto';
 import { CheckoutOrder } from './entities/checkout-order.entity';
 import { CheckoutOrderItem } from './entities/checkout-order-item.entity';
 import { CheckoutOptionsSnapshot, CheckoutQuoteItem } from './entities/checkout-quote-item.entity';
 import { CheckoutQuote } from './entities/checkout-quote.entity';
+import { OrderFulfillment } from './entities/order-fulfillment.entity';
+import { OrderFulfillmentEvent } from './entities/order-fulfillment-event.entity';
+import { FULFILLMENT_STAGES, type FulfillmentStage } from './fulfillment-stage';
+import { TrackingApiError } from './tracking-api-error';
 
 const MESSAGES = {
   checkoutNotFound: 'This checkout is not available.',
@@ -30,6 +35,8 @@ const MESSAGES = {
   cartUnavailable: 'Your cart is temporarily unavailable. Please try again later.',
   checkoutUnavailable: 'Checkout is temporarily unavailable. Please try again later.',
   internal: 'Unable to complete your request. Please try again later.',
+  orderNotFound: 'No matching order is available. Check your order number and billing email in the browser used at checkout.',
+  trackingUnavailable: 'Order tracking is temporarily unavailable. Please try again later.',
 } as const;
 
 type SupportedPayment = 'CASH_ON_DELIVERY' | 'VENMO' | 'PAYPAL' | 'AMAZON_PAY' | 'CARD';
@@ -49,6 +56,8 @@ interface PriceTotals { subtotal: number; discount: number; shipping: number; ta
 
 @Injectable()
 export class CheckoutService {
+  private readonly logger = new Logger(CheckoutService.name);
+
   constructor(private readonly dataSource: DataSource, private readonly config: ConfigService) {}
 
   getOptions() {
@@ -182,6 +191,15 @@ export class CheckoutService {
         }));
         await manager.getRepository(CheckoutOrderItem).save(orderItems);
 
+        await manager.getRepository(OrderFulfillment).save(manager.getRepository(OrderFulfillment).create({
+          id: randomUUID(), orderId: order.id, fulfillmentStatus: 'ORDER_PLACED', expectedDeliveryDate: null,
+          deliveryTimeZone: 'America/Los_Angeles', deliveredAt: null,
+        }));
+        await manager.getRepository(OrderFulfillmentEvent).save(manager.getRepository(OrderFulfillmentEvent).create({
+          id: randomUUID(), orderId: order.id, sequence: 1, stage: 'ORDER_PLACED', occurredAt: placedAt,
+          message: 'Your order has been placed.',
+        }));
+
         const variantRepository = manager.getRepository(ProductVariant);
         for (const snapshot of snapshots) {
           const variant = snapshot.variant;
@@ -199,6 +217,42 @@ export class CheckoutService {
       });
     } catch (error) {
       this.rethrow(error, MESSAGES.checkoutUnavailable);
+    }
+  }
+
+  async trackOrder(contextToken: string | undefined, input: TrackOrderDto): Promise<Record<string, unknown>> {
+    if (!this.validToken(contextToken)) {
+      this.logger.warn(JSON.stringify({ event: 'order_tracking_lookup', outcome: 'failure', category: 'context_missing', status: 404 }));
+      throw new TrackingApiError(404, MESSAGES.orderNotFound);
+    }
+    try {
+      const order = await this.dataSource.getRepository(CheckoutOrder).createQueryBuilder('order')
+        .innerJoin(CheckoutQuote, 'quote', 'quote.id = order.quoteId')
+        .where('order.orderNumber = :orderNumber', { orderNumber: input.orderNumber.trim() })
+        .andWhere('LOWER(order.contactEmail) = :billingEmail', { billingEmail: input.billingEmail.trim().toLowerCase() })
+        .andWhere('quote.checkoutContextHash = :contextHash', { contextHash: this.hashToken(contextToken) })
+        .getOne();
+      if (!order) throw new TrackingApiError(404, MESSAGES.orderNotFound);
+
+      const [fulfillment, events, items] = await Promise.all([
+        this.dataSource.getRepository(OrderFulfillment).findOne({ where: { orderId: order.id } }),
+        this.dataSource.getRepository(OrderFulfillmentEvent).find({ where: { orderId: order.id }, order: { sequence: 'DESC' } }),
+        this.dataSource.getRepository(CheckoutOrderItem).find({ where: { orderId: order.id } }),
+      ]);
+      const tracking = this.toTrackingView(order, fulfillment, events, items);
+      this.logger.log(JSON.stringify({ event: 'order_tracking_lookup', outcome: 'success', status: 200 }));
+      return tracking;
+    } catch (error) {
+      if (error instanceof TrackingApiError) {
+        this.logger.warn(JSON.stringify({ event: 'order_tracking_lookup', outcome: 'failure', category: 'lookup_or_data_rejected', status: error.getStatus() }));
+        throw error;
+      }
+      if (error instanceof QueryFailedError) {
+        this.logger.warn(JSON.stringify({ event: 'order_tracking_lookup', outcome: 'failure', category: 'dependency_unavailable', status: 503 }));
+        throw new TrackingApiError(503, MESSAGES.trackingUnavailable);
+      }
+      this.logger.error(JSON.stringify({ event: 'order_tracking_lookup', outcome: 'failure', category: 'internal_error', status: 500 }));
+      throw new TrackingApiError(500, MESSAGES.internal);
     }
   }
 
@@ -316,6 +370,75 @@ export class CheckoutService {
       id: order.id, orderNumber: order.orderNumber, quoteId: order.quoteId, status: order.status,
       paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus, currency: order.currency,
       total: this.decimalToCents(order.totalAmount), placedAt: order.placedAt.toISOString(),
+    };
+  }
+
+  private toTrackingView(order: CheckoutOrder, fulfillment: OrderFulfillment | null, events: OrderFulfillmentEvent[], items: CheckoutOrderItem[]): Record<string, unknown> {
+    const unavailable = (): never => { throw new TrackingApiError(503, MESSAGES.trackingUnavailable); };
+    const placedAt = order.placedAt;
+    if (!fulfillment || order.status !== 'PLACED' || order.currency !== 'USD' || !(placedAt instanceof Date) || !Number.isFinite(placedAt.getTime())) return unavailable();
+    if (!events.length || !items.length) return unavailable();
+
+    const dateValue = fulfillment.expectedDeliveryDate;
+    let expectedDeliveryDate: string | null = null;
+    if (dateValue !== null) {
+      if (dateValue instanceof Date && !Number.isFinite(dateValue.getTime())) return unavailable();
+      expectedDeliveryDate = dateValue instanceof Date ? dateValue.toISOString().slice(0, 10) : dateValue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(expectedDeliveryDate)) return unavailable();
+      const parsedDate = new Date(`${expectedDeliveryDate}T00:00:00.000Z`);
+      if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== expectedDeliveryDate) return unavailable();
+    }
+    try { new Intl.DateTimeFormat('en-US', { timeZone: fulfillment.deliveryTimeZone }).format(placedAt); } catch { return unavailable(); }
+
+    let itemCount = 0;
+    for (const item of items) {
+      if (!Number.isSafeInteger(item.quantity) || item.quantity < 1) return unavailable();
+      itemCount += item.quantity;
+      if (!Number.isSafeInteger(itemCount)) return unavailable();
+    }
+    if (itemCount < 1) return unavailable();
+    const amount = /^(\d+)\.(\d{4})$/.exec(order.totalAmount);
+    if (!amount || amount[2].slice(2) !== '00') return unavailable();
+    const total = Number(amount[1]) * 100 + Number(amount[2].slice(0, 2));
+    if (!Number.isSafeInteger(total) || total < 0) return unavailable();
+
+    const rank = new Map<FulfillmentStage, number>(FULFILLMENT_STAGES.map((stage, index) => [stage, index]));
+    const ascending = [...events].reverse();
+    let priorRank = -1;
+    let priorTime = Number.NEGATIVE_INFINITY;
+    let firstDeliveredAt: number | null = null;
+    for (let index = 0; index < ascending.length; index += 1) {
+      const event = ascending[index];
+      const stageRank = rank.get(event.stage);
+      const eventTime = event.occurredAt instanceof Date ? event.occurredAt.getTime() : Number.NaN;
+      const messageLength = typeof event.message === 'string' ? Array.from(event.message).length : 0;
+      if (stageRank === undefined || !Number.isSafeInteger(event.sequence) || event.sequence < 1 ||
+        (index > 0 && event.sequence <= ascending[index - 1].sequence) || !Number.isFinite(eventTime) || eventTime < priorTime ||
+        stageRank < priorRank || stageRank > priorRank + 1 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(event.id) ||
+        messageLength < 1 || messageLength > 500) return unavailable();
+      if (event.sequence === 1 && (event.stage !== 'ORDER_PLACED' || eventTime !== placedAt.getTime())) return unavailable();
+      if (event.stage === 'DELIVERED' && firstDeliveredAt === null) firstDeliveredAt = eventTime;
+      priorRank = stageRank;
+      priorTime = eventTime;
+    }
+    if (ascending[0].sequence !== 1 || ascending[ascending.length - 1].stage !== fulfillment.fulfillmentStatus) return unavailable();
+    const deliveredAt = fulfillment.deliveredAt;
+    if (fulfillment.fulfillmentStatus === 'DELIVERED') {
+      if (!(deliveredAt instanceof Date) || !Number.isFinite(deliveredAt.getTime()) || firstDeliveredAt === null || deliveredAt.getTime() !== firstDeliveredAt) return unavailable();
+    } else if (deliveredAt !== null || firstDeliveredAt !== null) return unavailable();
+
+    return {
+      orderNumber: order.orderNumber,
+      orderStatus: 'PLACED',
+      placedAt: placedAt.toISOString(),
+      itemCount,
+      currency: 'USD',
+      total,
+      fulfillmentStatus: fulfillment.fulfillmentStatus,
+      expectedDeliveryDate,
+      deliveryTimeZone: fulfillment.deliveryTimeZone,
+      deliveredAt: deliveredAt?.toISOString() ?? null,
+      events: events.map((event) => ({ id: event.id, sequence: event.sequence, stage: event.stage, occurredAt: event.occurredAt.toISOString(), message: event.message })),
     };
   }
 

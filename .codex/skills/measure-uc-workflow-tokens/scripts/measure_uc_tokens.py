@@ -605,9 +605,38 @@ def validate_terminal_binding(run: dict, terminal: dict) -> None:
         # finalized_at or extend the workflow just to manufacture an anchor.
 
 
-def validate_workflow_turn(turn: dict) -> None:
-    if re.search(r"\$measure-uc-workflow-tokens\b", turn.get("message") or "", re.IGNORECASE):
+def validate_workflow_turn(
+    turn: dict,
+    *,
+    allow_initial_measurement_reference: bool = False,
+    uc_id: str | None = None,
+    run_id: str | None = None,
+) -> None:
+    message = turn.get("message") or ""
+    if not re.search(r"\$measure-uc-workflow-tokens\b", message, re.IGNORECASE):
+        return
+    if not allow_initial_measurement_reference:
         raise ValueError("post-run token-measurement requests are outside the UC workflow")
+
+    # Researchers may announce the required later measurement in the initial
+    # run request. Permit that reference only on the selected workflow start,
+    # and only when that same message independently identifies the UC run.
+    if not re.search(r"\$run-secure-aidlc\b", message, re.IGNORECASE):
+        raise ValueError("an initial measurement reference requires a run-secure-aidlc start marker")
+    uc_number_match = re.search(r"(\d+)$", uc_id or "")
+    uc_markers = {uc_id.casefold()} if uc_id else set()
+    if uc_number_match:
+        number = str(int(uc_number_match.group(1)))
+        padded_number = number.zfill(2)
+        uc_markers.update({f"uc{number}", f"uc-{number}", f"uc{padded_number}", f"uc-{padded_number}"})
+    if run_id:
+        uc_markers.add(run_id.casefold())
+    message_lower = message.casefold()
+    if not any(
+        re.search(r"(?<![a-z0-9])" + re.escape(marker) + r"(?![a-z0-9])", message_lower)
+        for marker in uc_markers
+    ):
+        raise ValueError("an initial measurement reference requires a UC/run marker in the start message")
 
 
 def validate_observation(observation: dict, run: dict) -> None:
@@ -751,6 +780,15 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
     resolved_sessions = []
     seen_session_paths = set()
     previous_end = None
+    start_anchor = (selection.get("workflow_evidence") or {}).get("start", {})
+    start_session_index = start_anchor.get("session_index") if isinstance(start_anchor, dict) else None
+    start_turn_id = start_anchor.get("turn_id") if isinstance(start_anchor, dict) else None
+    start_turn_number = start_anchor.get("turn_number") if isinstance(start_anchor, dict) else None
+    start_terms = start_anchor.get("required_terms", []) if isinstance(start_anchor, dict) else []
+    has_run_start_marker = isinstance(start_terms, list) and any(
+        isinstance(term, str) and term.casefold() == "$run-secure-aidlc"
+        for term in start_terms
+    )
 
     for session_index, session_selection in enumerate(sessions):
         path_value = session_selection.get("path")
@@ -854,7 +892,19 @@ def measure_selection(selection: dict, selection_path: Path) -> dict:
         })
 
         for selector, turn, field in resolved_selections:
-            validate_workflow_turn(turn)
+            is_workflow_start = (
+                session_index == start_session_index
+                and (
+                    (start_turn_id is not None and turn.get("turn_id") == start_turn_id)
+                    or (start_turn_number is not None and turn.get("turn_number") == start_turn_number)
+                )
+            )
+            validate_workflow_turn(
+                turn,
+                allow_initial_measurement_reference=is_workflow_start and has_run_start_marker,
+                uc_id=uc_id,
+                run_id=run_id,
+            )
             phase = selector["phase"]
             identity = turn.get("turn_id")
             if not identity or not turn.get("completed") or turn.get("telemetry_errors"):
@@ -1001,7 +1051,24 @@ def verify_run(path: Path, session_root: Path | None) -> dict:
             actual_turns = []
             for stored in selected:
                 actual = find_selected_turn(analyzed["turns"], {"turn_id": stored["turn_id"]}, "retained turn")
-                validate_workflow_turn(actual)
+                start_anchor = observation.get("workflow_evidence", {}).get("start", {})
+                start_terms = start_anchor.get("required_terms", []) if isinstance(start_anchor, dict) else []
+                is_start = (
+                    isinstance(start_anchor, dict)
+                    and start_anchor.get("session_index") == observation["sessions"].index(session)
+                    and start_anchor.get("turn_id") == stored["turn_id"]
+                )
+                allow_initial_measurement_reference = (
+                    is_start
+                    and isinstance(start_terms, list)
+                    and any(isinstance(term, str) and term.casefold() == "$run-secure-aidlc" for term in start_terms)
+                )
+                validate_workflow_turn(
+                    actual,
+                    allow_initial_measurement_reference=allow_initial_measurement_reference,
+                    uc_id=observation.get("uc_id"),
+                    run_id=observation.get("run_id"),
+                )
                 public = public_turn(actual)
                 for key, value in public.items():
                     if key in stored and stored[key] != value:
