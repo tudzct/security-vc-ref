@@ -7,6 +7,7 @@ import { VerifyDto } from './dto/verify.dto';
 import { ResendDto } from './dto/resend.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { AuthService } from './auth.service';
 import { PasswordRecoveryService } from './password-recovery.service';
 import { UseGuards, UseInterceptors } from '@nestjs/common';
@@ -50,4 +51,11 @@ export class AuthController {
   forgotPassword(@Body() body:ForgotPasswordDto) { return this.recovery.requestRecovery(body); }
   @Post('reset-password') @HttpCode(HttpStatus.OK) @UseGuards(JsonContentTypeGuard) @ApiOperation({summary:'Set a new password from a recovery link'})
   resetPassword(@Body() body:ResetPasswordDto) { return this.recovery.resetPassword(body); }
+  @Post('change-password') @HttpCode(HttpStatus.OK) @UseGuards(JsonContentTypeGuard) @ApiOperation({summary:'Change the authenticated customer password'})
+  changePassword(@Body() body:ChangePasswordDto,@Req() request:Request,@Res({passthrough:true}) response:Response) {
+    if (Object.keys(request.query).length > 0) throw authError(400,'VALIDATION_ERROR','Please correct the highlighted fields.');
+    const cookieHeader=request.headers.cookie??'';
+    const cookie=cookieHeader.split(';').map((part)=>part.trim()).find((part)=>part.startsWith('clicon_session='));
+    return this.auth.changePassword(body,cookie?cookie.slice('clicon_session='.length):null,response);
+  }
 }

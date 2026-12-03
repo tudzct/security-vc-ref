@@ -1,0 +1,110 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-012",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-12-change-password.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-012-security-coding-prompt.md",
+  "created_at": "2026-12-04T00:49:27+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-12",
+        "POST /api/v1/auth/change-password",
+        "GET /api/v1/auth/session"
+      ],
+      "source_fields_and_rules": [
+        "For authenticated requests, admit at most five account-scoped and thirty client-IP-scoped password-change requests in any preceding 15-minute window.",
+        "Count authenticated admitted requests whether successful, invalidly shaped, or using an incorrect current password; reject exhaustion before checking the current password.",
+        "The authenticated account comes from the existing session; the request has no account ID or email.",
+        "On success replace customers.password_hash, invalidate every existing session and all active recovery links as one complete outcome."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/auth/entities/customer.entity.ts (password_hash and session_version already exist)",
+        "finalsource/be/src/auth/entities/password-recovery-link.entity.ts",
+        "finalsource/be/src/auth/entities/rate-limit-scope.entity.ts",
+        "finalsource/be/src/auth/entities/rate-limit-event.entity.ts",
+        "20261201-create-uc001-registration-tables.ts",
+        "20261202-expand-rate-limit-login-action-group.ts",
+        "20261203-add-password-recovery-state.ts"
+      ],
+      "new_changes_required": [
+        "Expand rate_limit_scopes.scope_type check constraint to allow CUSTOMER for HMAC-keyed per-customer scopes.",
+        "Expand rate_limit_events.action_group check constraint to allow PASSWORD_CHANGE. No new table or column is proposed."
+      ],
+      "out_of_scope": [
+        "No additional password history, login, account lockout, or authentication method.",
+        "No new password/session/recovery columns; reuse existing customer password_hash/session_version and password_recovery_links status.",
+        "Do not persist raw account IDs, IP addresses, or passwords in rate-limit scope keys or logs."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "RateLimitScope.scopeType",
+        "table_column": "rate_limit_scopes.scope_type",
+        "mysql_type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; existing rows unchanged",
+        "constraint_index": "chk_rate_limit_scopes_type allows CUSTOMER",
+        "rationale": "A distinct scope type separates an account HMAC key from existing IP, email, and registration scopes."
+      },
+      {
+        "entity_property": "RateLimitScope.keyHash",
+        "table_column": "rate_limit_scopes.key_hash",
+        "mysql_type": "CHAR(64) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; existing definition unchanged",
+        "constraint_index": "uq_rate_limit_scopes_type_key",
+        "rationale": "Reuse the existing keyed HMAC storage for the authenticated customer identifier; never persist the raw identifier."
+      },
+      {
+        "entity_property": "RateLimitEvent.actionGroup",
+        "table_column": "rate_limit_events.action_group",
+        "mysql_type": "VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; existing rows unchanged",
+        "constraint_index": "chk_rate_limit_events_action_group allows PASSWORD_CHANGE; idx_rate_limit_events_scope_group_time reused",
+        "rationale": "Tag the existing 15-minute rolling event window for this endpoint."
+      }
+    ],
+    "relationships": [
+      {
+        "child_table_column": "rate_limit_events.rate_limit_scope_id",
+        "parent_table_column": "rate_limit_scopes.id",
+        "cardinality": "many events per scope",
+        "owner_tenant_scope": "CUSTOMER scope key is HMAC(customer.id); IP scope key is HMAC(client IP)",
+        "on_delete_cascade": "Reuse existing FK cascade from event to scope; no new relationship or cascade."
+      }
+    ],
+    "sensitive_data": {
+      "sensitive_fields": [
+        "customer identifier before HMAC; client IP before HMAC; existing password hash"
+      ],
+      "storage_protection": "Use existing validated app limiter HMAC secret. Persist only keyed hashes for scope identifiers and existing non-secret event timestamps/action tags.",
+      "fields_excluded_from_default_selection": [
+        "password_hash remains select:false; request password values are never persisted in rate-limit tables."
+      ],
+      "allowlisted_api_fields": [
+        "success",
+        "message",
+        "data.requiresSignIn; shared safe error envelope fields"
+      ],
+      "retention_or_deletion_behavior": "Reuse existing event expiry and cleanup policy; password change events expire after their 15-minute window.",
+      "logging_export_restrictions": "Do not log raw passwords, hashes, customer IDs, IP addresses, session tokens, recovery codes, or request bodies."
+    },
+    "migration_plan": {
+      "migration_name": "20261204-add-uc012-password-change-rate-limit-groups.ts",
+      "forward_operations": "Replace chk_rate_limit_scopes_type with the existing allowed values plus CUSTOMER. Replace chk_rate_limit_events_action_group with the existing allowed values plus PASSWORD_CHANGE. Leave all rows, indexes, columns, and foreign keys unchanged.",
+      "rollback_operations_and_data_loss_risk": "Restore the previous CHECK sets. Rollback can fail while PASSWORD_CHANGE rows or CUSTOMER scopes remain; if rollback is required, remove only UC-012 rate-limit events and now-unreferenced CUSTOMER scope rows before restoring checks. This deletes rate-limit history, not customer credentials or business records.",
+      "lock_backfill_deployment_considerations": "No backfill or table rebuild is intended; validate MySQL CHECK enforcement and migration lock behavior. Deploy migration before enabling the endpoint. Keep TypeORM synchronize false.",
+      "typeorm_synchronize": "Keep synchronize false; use an explicit reviewable migration."
+    }
+  },
+  "assumptions": [
+    "Use scope_type CUSTOMER to represent a per-account HMAC key while preserving existing IP scope independently.",
+    "Use action_group PASSWORD_CHANGE for account and IP windows; the existing event table records both scopes inside a transaction so competing requests cannot exceed limits.",
+    "Re-use customers.session_version and active password_recovery_links rows for atomic credential/session/recovery invalidation; no new persisted fields are necessary."
+  ],
+  "approval": {
+    "approved_at": "2026-12-04T00:54:22.040+07:00",
+    "approval_source": "researcher_confirmation_in_conversation",
+    "approved_exact_artifact_sha256": "b77bee43d147db2eb5bbbcd4ce123fcfb300649b4b51a90da67e35a4ff62ef61"
+  },
+  "approval_question": "Approve the exact rate-limit schema proposal (CUSTOMER scope type and PASSWORD_CHANGE action group CHECK additions) so implementation may edit the entity metadata and add the reviewable migration?"
+}

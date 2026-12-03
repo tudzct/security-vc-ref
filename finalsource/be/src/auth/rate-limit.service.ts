@@ -5,8 +5,8 @@ import { createHmac } from 'node:crypto';
 import { authError } from './auth-error';
 import { RateLimitEvent } from './entities/rate-limit-event.entity';
 
-type Scope = { type: 'IP' | 'EMAIL' | 'REGISTRATION'; value: string; maximum: number; windowSeconds: number };
-type ActionGroup = 'REGISTER_OR_RESEND' | 'VERIFY' | 'RECOVERY_REQUEST' | 'RECOVERY_RESET';
+type Scope = { type: 'IP' | 'EMAIL' | 'REGISTRATION' | 'CUSTOMER'; value: string; maximum: number; windowSeconds: number };
+type ActionGroup = 'REGISTER_OR_RESEND' | 'VERIFY' | 'RECOVERY_REQUEST' | 'RECOVERY_RESET' | 'PASSWORD_CHANGE';
 @Injectable()
 export class RateLimitService {
   private readonly key: string;
@@ -74,8 +74,9 @@ export class RateLimitService {
           if (Number(events[0]?.amount ?? 0)>=item.maximum) exceeded.push(Math.max(1, Math.ceil((new Date(events[0].oldest).getTime()+item.windowSeconds*1000-now.getTime())/1000)));
         }
         if (exceeded.length) {
-          const message = action.startsWith('RECOVERY_') ? 'Too many recovery attempts. Please try again later.' : 'Too many requests. Please try again later.';
-          throw authError(429,'RATE_LIMIT_EXCEEDED',message,{retryAfterSeconds:Math.max(...exceeded)});
+          const message = action==='PASSWORD_CHANGE'?'Too many password-change attempts. Please try again later.':action.startsWith('RECOVERY_') ? 'Too many recovery attempts. Please try again later.' : 'Too many requests. Please try again later.';
+          const code=action==='PASSWORD_CHANGE'?'PASSWORD_CHANGE_RATE_LIMITED':'RATE_LIMIT_EXCEEDED';
+          throw authError(429,code,message,{retryAfterSeconds:Math.max(...exceeded)});
         }
         for (let i=0;i<hashes.length;i++) {
           const item=hashes[i],row=rows[i];
@@ -90,13 +91,18 @@ export class RateLimitService {
         throw error;
       }
       this.logger.error(JSON.stringify({event:'auth.rate_limit',action,outcome:'unavailable'}));
+      if(action==='PASSWORD_CHANGE')throw authError(503,'PASSWORD_CHANGE_UNAVAILABLE','Password change is temporarily unavailable. Please try again later.');
       if(action.startsWith('RECOVERY_'))throw authError(503,'RECOVERY_SERVICE_UNAVAILABLE','Password recovery is temporarily unavailable. Please try again later.');
       throw authError(500,'INTERNAL_ERROR','Unable to complete your request. Please try again later.');
     }
   }
-  async makeScopes(action: ActionGroup, ip: string, body: unknown, emailForResend?: string | null): Promise<Scope[]> {
+  async makeScopes(action: ActionGroup, ip: string, body: unknown, emailForResend?: string | null, customerId?: string): Promise<Scope[]> {
     const items: Scope[]=[];
-    if (action==='RECOVERY_REQUEST') {
+    if (action==='PASSWORD_CHANGE') {
+      if(!customerId)throw authError(401,'UNAUTHENTICATED','You must sign in to continue.');
+      items.push({type:'IP',value:`PASSWORD_CHANGE|${ip}`,maximum:30,windowSeconds:900});
+      items.push({type:'CUSTOMER',value:`PASSWORD_CHANGE|${customerId}`,maximum:5,windowSeconds:900});
+    } else if (action==='RECOVERY_REQUEST') {
       items.push({type:'IP',value:`RECOVERY_REQUEST|${ip}`,maximum:30,windowSeconds:900});
       const email = typeof body==='object' && body!==null && 'email' in body && typeof body.email==='string' ? body.email.trim().toLowerCase() : null;
       if (email && email.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) items.push({type:'EMAIL',value:`RECOVERY_REQUEST|${email}|${ip}`,maximum:5,windowSeconds:900});

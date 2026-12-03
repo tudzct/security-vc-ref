@@ -1,0 +1,42 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "uc_id": "UC-012",
+  "run_id": "UC-012-LUNA-MEDIUM-R1",
+  "observed_at": "2026-12-04T01:39:45+07:00",
+  "source_revision": "sha256:bec075aa6acd04c7a93a7fadb433f8c69cc8ad8f7606ee4da3b1582f2a2ec170",
+  "commands": [
+    {
+      "command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml config --quiet",
+      "exit_code": 0,
+      "tool_version": "Docker Compose v5.7.0",
+      "result_excerpt": "Compose configuration valid; COMPARISON_HMAC_SECRET generated with researcher authorization and kept in ignored local env."
+    },
+    {
+      "command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d",
+      "exit_code": 0,
+      "tool_version": "Docker Compose v5.7.0",
+      "result_excerpt": "UC12 backend and frontend images built; stack started."
+    },
+    {
+      "command": "docker Compose ps and frontend/proxy/backend health; UC12 migration lookup",
+      "exit_code": 0,
+      "tool_version": "Docker Engine 29.9.3",
+      "result_excerpt": "All four services healthy; frontend and both health endpoints HTTP 200; UC12 migration applied."
+    },
+    {
+      "command": "three ephemeral bcrypt cost-12 hashes in backend container",
+      "exit_code": 0,
+      "tool_version": "Node.js 22 in backend image",
+      "result_excerpt": "Synthetic random inputs only; median 228.777 ms, max 233.999 ms; no hashes or inputs emitted."
+    },
+    {
+      "command": "researcher-performed UC12 password change in browser",
+      "exit_code": 0,
+      "tool_version": "Chrome in-app browser",
+      "result_excerpt": "UI showed successful password-change message and redirected to sign-in."
+    }
+  ],
+  "status": "PASS",
+  "next_action": "Keep Compose stack available while UI and canonical UC12 audit finalization complete."
+}\n

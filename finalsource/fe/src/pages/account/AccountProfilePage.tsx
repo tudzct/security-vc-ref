@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
+import eyeIcon from '../../assets/figma/63793.svg';
 import { getCurrentSession } from '../../api/auth';
+import { changeAccountPassword } from '../../api/auth';
 import { getAccountProfile, updateAccountProfile } from '../../api/accountProfile';
 import type { AccountProfile, CurrentSession } from '../../api/types';
 import { getApiError } from '../auth/shared';
@@ -16,6 +19,9 @@ type ProfileDraft = {
   postalCode: string;
 };
 type ProfileField = keyof ProfileDraft;
+type PasswordField = 'currentPassword' | 'newPassword' | 'confirmPassword';
+type PasswordValues = Record<PasswordField, string>;
+type PasswordErrors = Partial<Record<PasswordField, string>>;
 type AccountNavigationLink =
   | { label: string; disabled: true; to?: never; current?: never }
   | { label: string; disabled?: false; to: string; current?: boolean };
@@ -32,6 +38,17 @@ const fromProfile = (profile: AccountProfile): ProfileDraft => ({
 });
 
 const countCharacters = (value: string) => Array.from(value.trim()).length;
+const emptyPasswordValues = (): PasswordValues => ({ currentPassword: '', newPassword: '', confirmPassword: '' });
+const validatePasswordValues = (value: PasswordValues): PasswordErrors => {
+  const errors: PasswordErrors = {};
+  const byteLength = (text: string) => new TextEncoder().encode(text).length;
+  if (!value.currentPassword || byteLength(value.currentPassword) > 72) errors.currentPassword = 'Enter your current password (up to 72 UTF-8 bytes).';
+  if (Array.from(value.newPassword).length < 8 || byteLength(value.newPassword) > 72) errors.newPassword = 'Use at least 8 characters and no more than 72 UTF-8 bytes.';
+  else if (value.newPassword === value.currentPassword) errors.newPassword = 'Choose a different new password.';
+  if (Array.from(value.confirmPassword).length < 8 || byteLength(value.confirmPassword) > 72) errors.confirmPassword = 'Use at least 8 characters and no more than 72 UTF-8 bytes.';
+  else if (value.confirmPassword !== value.newPassword) errors.confirmPassword = 'Passwords do not match.';
+  return errors;
+};
 
 function AccountNavigation() {
   const links: readonly AccountNavigationLink[] = [
@@ -82,6 +99,16 @@ export function AccountProfilePage() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<ProfileField, string>>>({});
   const [recovery, setRecovery] = useState<'none' | 'conflict' | 'uncertain'>('none');
   const [sessionRefreshNeeded, setSessionRefreshNeeded] = useState(false);
+  const [passwordValues, setPasswordValues] = useState<PasswordValues>(emptyPasswordValues);
+  const [passwordVisible, setPasswordVisible] = useState<Record<PasswordField, boolean>>({ currentPassword: false, newPassword: false, confirmPassword: false });
+  const [passwordErrors, setPasswordErrors] = useState<PasswordErrors>({});
+  const [passwordNotice, setPasswordNotice] = useState('');
+  const [passwordPending, setPasswordPending] = useState(false);
+  const [passwordRetryUntil, setPasswordRetryUntil] = useState(0);
+  const [passwordClock, setPasswordClock] = useState(Date.now());
+  const [passwordUncertain, setPasswordUncertain] = useState(false);
+  const [passwordSessionCheckFailed, setPasswordSessionCheckFailed] = useState(false);
+  const [passwordSessionChecking, setPasswordSessionChecking] = useState(false);
 
   const loadProfile = useCallback(async (mode: 'initial' | 'reload' = 'initial') => {
     const id = ++requestId.current;
@@ -137,6 +164,98 @@ export function AccountProfilePage() {
     () => !!profile && !!draft && JSON.stringify(draft) !== JSON.stringify(fromProfile(profile)),
     [draft, profile],
   );
+  useEffect(() => {
+    const timer = window.setInterval(() => setPasswordClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const clearPasswordValues = () => {
+    setPasswordValues(emptyPasswordValues());
+    setPasswordVisible({ currentPassword: false, newPassword: false, confirmPassword: false });
+  };
+
+  const handlePasswordSessionCheck = async () => {
+    setPasswordSessionChecking(true);
+    try {
+      const result = await getCurrentSession();
+      setSession(result.data);
+      setPasswordSessionCheckFailed(false);
+      setPasswordNotice('We could not confirm whether your password changed. If you retry, enter all three fields again.');
+    } catch (cause) {
+      const api = getApiError(cause);
+      if (api?.statusCode === 401 || api?.code === 'UNAUTHENTICATED') {
+        setProfile(null);
+        setDraft(null);
+        setSession(null);
+        clearPasswordValues();
+        navigate('/sign-in', { replace: true, state: { notice: 'Try your new password. If you cannot sign in, use password recovery.' } });
+      } else {
+        setPasswordSessionCheckFailed(true);
+        setPasswordNotice('We could not check your session. Check session again before trying another password change.');
+      }
+    } finally {
+      setPasswordSessionChecking(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (passwordPending || isDirty || !profile || !session || passwordRetryUntil > Date.now() || passwordSessionCheckFailed) return;
+    const errors = validatePasswordValues(passwordValues);
+    setPasswordErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+    setPasswordPending(true);
+    setPasswordNotice('');
+    try {
+      const result = await changeAccountPassword(passwordValues);
+      if (result.success !== true || result.data?.requiresSignIn !== true || result.message !== 'Password changed successfully. Please sign in.') {
+        throw new Error('unconfirmed password change response');
+      }
+      clearPasswordValues();
+      setPasswordErrors({});
+      setPasswordUncertain(false);
+      setPasswordSessionCheckFailed(false);
+      setProfile(null);
+      setDraft(null);
+      setSession(null);
+      navigate('/sign-in', { replace: true, state: { success: result.message } });
+    } catch (cause) {
+      const api = getApiError(cause);
+      clearPasswordValues();
+      setPasswordErrors({});
+      if (api?.statusCode === 401 || api?.code === 'UNAUTHENTICATED') {
+        setProfile(null);
+        setDraft(null);
+        setSession(null);
+        navigate('/sign-in', { replace: true, state: { notice: api.message || 'You must sign in to continue.' } });
+      } else if (api?.statusCode === 400) {
+        const fieldErrors: PasswordErrors = {};
+        for (const field of ['currentPassword', 'newPassword', 'confirmPassword'] as const) {
+          const message = api.errors?.[field]?.[0];
+          if (message) fieldErrors[field] = message;
+        }
+        if (api.code === 'CURRENT_PASSWORD_INCORRECT') fieldErrors.currentPassword = 'Current password is incorrect.';
+        setPasswordErrors(fieldErrors);
+        setPasswordNotice(api.message || 'Please correct the highlighted fields.');
+      } else if (api?.statusCode === 429 || api?.code === 'PASSWORD_CHANGE_RATE_LIMITED') {
+        const wait = api.retryAfterSeconds && api.retryAfterSeconds > 0 ? api.retryAfterSeconds : 60;
+        setPasswordRetryUntil(Date.now() + wait * 1000);
+        setPasswordNotice(api.message || 'Too many password-change attempts. Please try again later.');
+      } else if (axios.isAxiosError(cause) && !cause.response) {
+        setPasswordUncertain(true);
+        setPasswordNotice('We could not confirm whether your password changed.');
+        await handlePasswordSessionCheck();
+      } else if (api) {
+        setPasswordNotice(api.message || 'Unable to complete your request. Please try again later.');
+      } else {
+        setPasswordUncertain(true);
+        setPasswordNotice('We could not confirm whether your password changed.');
+        await handlePasswordSessionCheck();
+      }
+    } finally {
+      setPasswordPending(false);
+    }
+  };
 
   const validate = (value: ProfileDraft): Partial<Record<ProfileField, string>> => {
     const errors: Partial<Record<ProfileField, string>> = {};
@@ -355,7 +474,39 @@ export function AccountProfilePage() {
           </div>
           <section className="mt-6 rounded-[4px] border border-[#e4e7e9] bg-white">
             <h2 className="border-b border-[#e4e7e9] px-6 py-5 text-base font-medium uppercase">Change Password</h2>
-            <p className="p-6 text-sm text-[#5f6c72]">Available in a separate account feature.</p>
+            <form onSubmit={handlePasswordSubmit} noValidate className="p-6">
+              <div className="grid gap-4">
+                {([
+                  ['currentPassword', 'Current Password', 'current-password'],
+                  ['newPassword', 'New Password', 'new-password'],
+                  ['confirmPassword', 'Confirm Password', 'new-password'],
+                ] as const).map(([field, label, autocomplete]) => (
+                  <div key={field} className="min-w-0">
+                    <label htmlFor={field} className="mb-2 block text-sm text-[#191c1f]">{label}</label>
+                    <div className="relative">
+                      <input id={field} type={passwordVisible[field] ? 'text' : 'password'} autoComplete={autocomplete} value={passwordValues[field]} onChange={(event) => {
+                        setPasswordValues((current) => ({ ...current, [field]: event.target.value }));
+                        setPasswordErrors((current) => ({ ...current, [field]: undefined }));
+                        setPasswordNotice('');
+                      }} aria-invalid={!!passwordErrors[field]} aria-describedby={passwordErrors[field] ? `${field}-error` : field === 'newPassword' ? 'newPassword-help' : undefined} className="h-11 w-full rounded-[2px] border border-[#e4e7e9] bg-white px-4 pr-12 text-sm text-[#191c1f] outline-none focus:border-[#fa8232] focus:ring-1 focus:ring-[#fa8232]" />
+                      <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 focus:outline-none focus:ring-2 focus:ring-[#fa8232]" onClick={() => setPasswordVisible((current) => ({ ...current, [field]: !current[field] }))} aria-label={passwordVisible[field] ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} aria-pressed={passwordVisible[field]}>
+                        <img src={eyeIcon} alt="" className="h-5 w-5" />
+                      </button>
+                    </div>
+                    {field === 'newPassword' && <p id="newPassword-help" className="mt-1 text-xs text-[#77878f]">At least 8 characters, up to 72 UTF-8 bytes.</p>}
+                    {passwordErrors[field] && <p id={`${field}-error`} className="mt-1 text-xs text-[#b44220]" role="alert">{passwordErrors[field]}</p>}
+                  </div>
+                ))}
+              </div>
+              {isDirty && <p className="mt-4 text-sm text-[#8a4f12]" role="status">Save your profile changes first; changing your password will sign you out.</p>}
+              {passwordNotice && <p className="mt-4 rounded-[2px] border border-[#f3c8bd] bg-[#fff6f3] p-3 text-sm text-[#9b3518]" role={passwordUncertain ? 'status' : 'alert'}>{passwordNotice}</p>}
+              {passwordUncertain && !passwordSessionCheckFailed && <p className="mt-2 text-sm text-[#5f6c72]">A successful session check does not confirm which password is stored. You may enter all fields for a deliberate new attempt or use password recovery.</p>}
+              {passwordSessionCheckFailed && <button type="button" onClick={() => void handlePasswordSessionCheck()} disabled={passwordSessionChecking} className="mt-3 text-sm font-semibold text-[#1b6392] underline disabled:opacity-60">{passwordSessionChecking ? 'Checking session…' : 'Check session again'}</button>}
+              <div className="mt-5 flex flex-wrap items-center gap-4">
+                <button type="submit" disabled={!profile || !session || passwordPending || passwordSessionChecking || passwordSessionCheckFailed || passwordRetryUntil > passwordClock || isDirty || Object.keys(validatePasswordValues(passwordValues)).length > 0} className="min-h-12 rounded-[2px] bg-[#fa8232] px-6 text-sm font-bold uppercase tracking-[0.17px] text-white hover:bg-[#ef7629] disabled:cursor-not-allowed disabled:opacity-60">{passwordPending ? 'Changing…' : passwordRetryUntil > passwordClock ? `Try again in ${Math.ceil((passwordRetryUntil-passwordClock)/1000)}s` : 'CHANGE PASSWORD'}</button>
+                <Link to="/forgot-password" onClick={clearPasswordValues} className="text-sm text-[#1b6392] underline">Forgot your password?</Link>
+              </div>
+            </form>
           </section>
           {session && <p className="sr-only" aria-live="polite">Signed in as {session.user.fullName}</p>}
         </div>

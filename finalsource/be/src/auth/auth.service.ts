@@ -11,6 +11,8 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { VerifyDto } from './dto/verify.dto';
 import { ResendDto } from './dto/resend.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { PasswordRecoveryLink } from './entities/password-recovery-link.entity';
 import { VerificationEmailService } from './verification-email.service';
 import { AuthError, authError, internalError } from './auth-error';
 import { RateLimitService } from './rate-limit.service';
@@ -40,7 +42,7 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       const issuedAt=Math.floor(Date.now()/1000),expiresAt=issuedAt+8*60*60;
       const token=await this.jwt.signAsync({sub:customer.id,sv:customer.sessionVersion,iat:issuedAt,exp:expiresAt},{secret:this.jwtSecret,algorithm:'HS256',issuer:'clicon-research',audience:'clicon-browser'});
       response.clearCookie('clicon_session',{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1/auth'});
-      response.cookie('clicon_session',token,{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1',expires:new Date(expiresAt*1000)});
+      response.cookie('clicon_session',token,{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1'});
       return {message:'Signed in successfully.',data:{user:{id:customer.id,fullName:customer.fullName,email:customer.email,status:'ACTIVE',emailVerified:true},session:{expiresAt:new Date(expiresAt*1000).toISOString()}}};
     } catch(error) {
       const status=error instanceof HttpException?error.getStatus():500;
@@ -65,6 +67,52 @@ export class AuthService implements OnModuleInit,OnModuleDestroy {
       if(error instanceof Error&&['TokenExpiredError','JsonWebTokenError','NotBeforeError'].includes(error.name))throw authError(401,'UNAUTHENTICATED','Please sign in to continue.');
       throw authError(503,'AUTH_SERVICE_UNAVAILABLE','Sign-in is temporarily unavailable. Please try again later.');
     }
+  }
+
+  async getPasswordChangeSession(token:string|null):Promise<{customerId:string;sessionVersion:number}> {
+    if(!token)throw authError(401,'UNAUTHENTICATED','You must sign in to continue.');
+    let claims:{sub?:string;exp?:number;sv?:number};
+    try {
+      claims=await this.jwt.verifyAsync<{sub?:string;exp?:number;sv?:number}>(token,{secret:this.jwtSecret,algorithms:['HS256'],issuer:'clicon-research',audience:'clicon-browser'});
+    } catch {
+      throw authError(401,'UNAUTHENTICATED','You must sign in to continue.');
+    }
+    if(typeof claims.sub!=='string'||!claims.sub||typeof claims.exp!=='number')throw authError(401,'UNAUTHENTICATED','You must sign in to continue.');
+    try {
+      const customer=await this.dataSource.getRepository(Customer).findOne({where:{id:claims.sub}});
+      const tokenVersion=claims.sv??0;
+      if(!customer||customer.status!=='ACTIVE'||!(customer.emailVerifiedAt instanceof Date)||!Number.isInteger(tokenVersion)||tokenVersion!==customer.sessionVersion)throw authError(401,'UNAUTHENTICATED','You must sign in to continue.');
+      return {customerId:customer.id,sessionVersion:tokenVersion};
+    } catch(error) {
+      if(error instanceof HttpException)throw error;
+      throw authError(503,'PASSWORD_CHANGE_UNAVAILABLE','Password change is temporarily unavailable. Please try again later.');
+    }
+  }
+
+  async changePassword(dto:ChangePasswordDto,token:string|null,response:Response):Promise<{message:string;data:{requiresSignIn:true}}> {
+    const session=await this.getPasswordChangeSession(token);
+    if(dto.newPassword===dto.currentPassword)throw authError(400,'VALIDATION_ERROR','Please correct the highlighted fields.',{errors:{newPassword:['Choose a different new password.']}});
+    try {
+      await this.dataSource.transaction(async(manager)=>{
+        const customer=await manager.getRepository(Customer).createQueryBuilder('customer').addSelect('customer.passwordHash').setLock('pessimistic_write').where('customer.id=:id',{id:session.customerId}).getOne();
+        if(!customer||customer.status!=='ACTIVE'||!(customer.emailVerifiedAt instanceof Date)||customer.sessionVersion!==session.sessionVersion)throw authError(401,'UNAUTHENTICATED','You must sign in to continue.');
+        if(typeof customer.passwordHash!=='string'||!customer.passwordHash)throw authError(503,'PASSWORD_CHANGE_UNAVAILABLE','Password change is temporarily unavailable. Please try again later.');
+        if(!await bcrypt.compare(dto.currentPassword,customer.passwordHash))throw authError(400,'CURRENT_PASSWORD_INCORRECT','Current password is incorrect.');
+        if(customer.sessionVersion>=0xffffffff)throw authError(503,'PASSWORD_CHANGE_UNAVAILABLE','Password change is temporarily unavailable. Please try again later.');
+        const passwordHash=await bcrypt.hash(dto.newPassword,12);
+        const now=new Date();
+        customer.passwordHash=passwordHash;
+        customer.sessionVersion+=1;
+        await manager.getRepository(Customer).save(customer);
+        await manager.getRepository(PasswordRecoveryLink).createQueryBuilder().update().set({status:'SUPERSEDED',terminalAt:now,cleanupEligibleAt:addHours(now,24)}).where('customer_id=:customerId AND status=:status',{customerId:customer.id,status:'ACTIVE'}).execute();
+      });
+    } catch(error) {
+      if(this.isAuthError(error))throw error;
+      this.logger.error(JSON.stringify({event:'auth.password_change',outcome:'unavailable'}));
+      throw authError(503,'PASSWORD_CHANGE_UNAVAILABLE','Password change is temporarily unavailable. Please try again later.');
+    }
+    response.clearCookie('clicon_session',{httpOnly:true,secure:response.req.secure,sameSite:'lax',path:'/api/v1'});
+    return {message:'Password changed successfully. Please sign in.',data:{requiresSignIn:true}};
   }
 
   async register(dto:RegisterDto):Promise<{message:string;data:Record<string,unknown>}> {

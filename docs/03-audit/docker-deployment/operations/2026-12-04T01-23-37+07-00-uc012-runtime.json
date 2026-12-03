@@ -1,0 +1,30 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "uc_id": "UC-012",
+  "run_id": "UC-012-LUNA-MEDIUM-R1",
+  "observed_at": "2026-12-04T01:23:37+07:00",
+  "source_revision": "sha256:bec075aa6acd04c7a93a7fadb433f8c69cc8ad8f7606ee4da3b1582f2a2ec170",
+  "commands": [
+    {
+      "command": "docker info --format server version; docker ps --format service names and status",
+      "exit_code": 0,
+      "tool_version": "Docker Engine 29.9.3",
+      "result_excerpt": "Docker daemon reachable; existing database, backend, frontend, Mailpit containers running and healthy."
+    },
+    {
+      "command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml config --quiet",
+      "exit_code": 1,
+      "tool_version": "Docker Compose v5.7.0",
+      "result_excerpt": "Compose interpolation blocked: COMPARISON_HMAC_SECRET is missing."
+    },
+    {
+      "command": "COMPARISON_HMAC_SECRET=build-only-placeholder docker compose build backend",
+      "exit_code": 0,
+      "tool_version": "Docker Compose v5.7.0",
+      "result_excerpt": "UC12 backend Docker image rebuilt and Nest compilation passed; placeholder was command-scoped, not persisted."
+    }
+  ],
+  "status": "BLOCKED",
+  "next_action": "Researcher to add COMPARISON_HMAC_SECRET to ignored finalsource/.env; then resume config, deploy, and runtime verification."
+}
