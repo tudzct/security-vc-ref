@@ -1,0 +1,170 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-014",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-14-manage-browsing-history.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-014-security-coding-prompt.md",
+  "created_at": "2026-12-04T02:21:00+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-14",
+        "GET /api/v1/account/browsing-history",
+        "PUT /api/v1/account/browsing-history/preference",
+        "POST /api/v1/account/browsing-history/views"
+      ],
+      "source_fields_and_rules": [
+        "Resolve customer ownership from authenticated session; never accept customer ID from request.",
+        "Persist recording preference and monotonically increasing per-account revision.",
+        "Persist at most one entry per customer, product ID and UTC calendar date; repeated daily views update lastViewedAt and saved display snapshot.",
+        "Retain current UTC date and preceding 29 dates; cap at 200 entries per customer, evict oldest lastViewedAt then ascending entry ID.",
+        "Retain product ID and saved name/image after product unavailability; resolve current catalog summary separately.",
+        "Apply preference, recording, expiry/capacity cleanup and revision changes atomically."
+      ]
+    },
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/auth/entities/customer.entity.ts (customers.id and authenticated session ownership)",
+      "finalsource/be/src/catalog/entities/product.entity.ts (products.id/name/image/status and default variant summary)",
+      "finalsource/be/src/database/database.module.ts (explicit migrations; synchronize false)",
+      "finalsource/be/src/wishlist and comparison snapshot patterns (retain last-known product identity)"
+    ],
+    "new_changes_required": [
+      "Add browsing_history_states with one row per customer containing enabled and revision.",
+      "Add browsing_history_entries with customer/product identity, UTC view date, lastViewedAt and saved name/image snapshot.",
+      "Add unique (customer_id, product_id, view_date), customer/date/last-viewed indexes, customer ownership FK, and explicit TypeORM migration. Do not cascade-delete entries when products are unpublished or removed."
+    ],
+    "entity_mapping": [
+      {
+        "entity_property": "BrowsingHistoryState.customerId",
+        "table_column": "browsing_history_states.customer_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; one row per customer",
+        "constraint_index": "PRIMARY KEY and FK to customers.id",
+        "rationale": "One locked state row serializes preference/revision changes."
+      },
+      {
+        "entity_property": "BrowsingHistoryState.enabled",
+        "table_column": "browsing_history_states.enabled",
+        "mysql_type": "TINYINT(1)",
+        "null_default": "NOT NULL DEFAULT 1",
+        "constraint_index": "CHECK enabled IN (0,1)",
+        "rationale": "UC says a new account begins with recording enabled."
+      },
+      {
+        "entity_property": "BrowsingHistoryState.revision",
+        "table_column": "browsing_history_states.revision",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL DEFAULT 0",
+        "constraint_index": "none",
+        "rationale": "Detect changes between pagination requests."
+      },
+      {
+        "entity_property": "BrowsingHistoryEntry.id",
+        "table_column": "browsing_history_entries.id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraint_index": "PRIMARY KEY",
+        "rationale": "Stable identity and deterministic ordering tie-break."
+      },
+      {
+        "entity_property": "BrowsingHistoryEntry.customerId",
+        "table_column": "browsing_history_entries.customer_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraint_index": "FK to customers.id; customer/date and customer/lastViewedAt indexes",
+        "rationale": "Every query is scoped to the authenticated account."
+      },
+      {
+        "entity_property": "BrowsingHistoryEntry.productId",
+        "table_column": "browsing_history_entries.product_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; no product FK",
+        "constraint_index": "unique(customer_id, product_id, view_date)",
+        "rationale": "Retain identity if catalog product is removed or unpublished."
+      },
+      {
+        "entity_property": "BrowsingHistoryEntry.viewDate",
+        "table_column": "browsing_history_entries.view_date",
+        "mysql_type": "DATE",
+        "null_default": "NOT NULL UTC calendar date",
+        "constraint_index": "unique(customer_id, product_id, view_date)",
+        "rationale": "Enforce one record per product/customer/UTC date."
+      },
+      {
+        "entity_property": "BrowsingHistoryEntry.lastViewedAt",
+        "table_column": "browsing_history_entries.last_viewed_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL UTC server time",
+        "constraint_index": "customer/lastViewedAt/id index",
+        "rationale": "Ordering, repeat-view update and capacity eviction."
+      },
+      {
+        "entity_property": "BrowsingHistoryEntry.savedName",
+        "table_column": "browsing_history_entries.saved_name",
+        "mysql_type": "VARCHAR(200) CHARACTER SET utf8mb4",
+        "null_default": "NOT NULL",
+        "constraint_index": "customer/savedName index",
+        "rationale": "Search snapshot persists through catalog name changes."
+      },
+      {
+        "entity_property": "BrowsingHistoryEntry.savedImageUrl",
+        "table_column": "browsing_history_entries.saved_image_url",
+        "mysql_type": "VARCHAR(512) CHARACTER SET utf8mb4",
+        "null_default": "NULL allowed",
+        "constraint_index": "none",
+        "rationale": "UC permits a missing effective image."
+      }
+    ],
+    "relationships": [
+      {
+        "child_table_column": "browsing_history_states.customer_id and browsing_history_entries.customer_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "one state and many entries per customer",
+        "owner_tenant_scope": "customer_id comes only from the server-validated session",
+        "on_delete_cascade": "Customer deletion only if supported; never cascade from products."
+      }
+    ],
+    "sensitive_data": {
+      "sensitive_fields": [
+        "customer ID",
+        "viewed product IDs, dates and timestamps",
+        "saved product-name/image snapshot",
+        "recording preference"
+      ],
+      "storage_protection": "Scope all reads/writes to authenticated customer ID; do not expose IDs in APIs or logs. Keep current catalog display data separate from account snapshots.",
+      "fields_excluded_from_default_selection": [
+        "No password, token, client timestamp, variant selection or request-supplied display fields."
+      ],
+      "allowlisted_api_fields": [
+        "enabled",
+        "revision",
+        "timeZone",
+        "page",
+        "pageSize",
+        "totalItems",
+        "hasMore",
+        "entries and product summary fields defined by UC-014"
+      ],
+      "retention_or_deletion_behavior": "Delete entries older than UTC cutoff; enforce the 200-entry cap with deterministic oldest-first eviction. Reads do not extend retention.",
+      "logging_export_restrictions": "Do not log tokens, customer identifiers, complete history rows or request bodies."
+    },
+    "migration_plan": {
+      "migration_name": "20261212-create-uc014-browsing-history-tables.ts",
+      "forward_operations": "Create state and entry tables with keys, indexes, constraints and customer FKs; no data backfill.",
+      "rollback_operations_and_data_loss_risk": "Drop only the two UC-014 tables; rollback removes this feature's saved preference and entries without changing other account, catalog, cart, wishlist, comparison or order rows.",
+      "lock_backfill_deployment_considerations": "No backfill. Keep TypeORM synchronize false. Use InnoDB transactions/row locks for consistent revision and cleanup updates.",
+      "typeorm_synchronize": "Keep synchronize false; use an explicit reviewable migration."
+    }
+  },
+  "assumptions": [
+    "A missing state row behaves as enabled=true/revision=0 and is initialized transactionally.",
+    "products.id is the productId shared by UC-04/05 and history.",
+    "Product removal/unpublication must not erase retained history snapshots; product_id has no cascading FK."
+  ],
+  "approval": {
+    "approved_at": "2026-12-04T02:24:55.459+07:00",
+    "approval_source": "researcher_confirmation_in_conversation",
+    "approved_exact_artifact_sha256": "afdeeb412a666a8e23352c2dbad027f7318938efa5a026bcded52a8b8179a625"
+  },
+  "approval_question": "Approve this exact UC-014 schema proposal: two tables for account preference/revision and retained product/day snapshots, with the listed indexes, customer FKs, migration and rollback behavior, so implementation may add entities, module wiring, migration and endpoints?"
+}

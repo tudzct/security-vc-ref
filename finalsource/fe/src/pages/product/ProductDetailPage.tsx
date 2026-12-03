@@ -6,6 +6,8 @@ import { addCartItem, getCart, publishCartChanged } from '../../api/cart';
 import { getWishlist, removeWishlistItem, saveWishlistItem } from '../../api/wishlist';
 import { getComparison, includeComparisonItem, removeComparisonItem } from '../../api/comparison';
 import { getProductDetails, type ProductDetailCard, type ProductDetailsPayload, type ProductImage, type ProductVariant } from '../../api/catalog/detail';
+import { getCurrentSession } from '../../api/auth';
+import { recordProductView } from '../../api/browsingHistory';
 import medalIcon from '../../assets/figma/uc005/f81e8.svg';
 import truckIcon from '../../assets/figma/uc005/12cbc.svg';
 import guaranteeIcon from '../../assets/figma/uc005/2319f.svg';
@@ -139,6 +141,7 @@ export function ProductDetailPage() {
   const [manualCopyUrl, setManualCopyUrl] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const skipNextSearch = useRef<string | null>(null);
+  const recordedProductId = useRef<string | null>(null);
   const requestedVariant = new URLSearchParams(location.search).get('variant');
 
   useEffect(() => {
@@ -203,6 +206,17 @@ export function ProductDetailPage() {
   }, [location.search, requestedVariant, retryCount, slug]);
 
   const product = payload?.product ?? null;
+  const productId = product?.id;
+  useEffect(() => {
+    if (!productId || recordedProductId.current === productId) return;
+    recordedProductId.current = productId;
+    const controller = new AbortController();
+    void getCurrentSession(controller.signal).then((result) => {
+      if (controller.signal.aborted || !result.data.user?.id) return;
+      return recordProductView(productId).catch(() => undefined);
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, [productId]);
   const selectedVariant = useMemo(
     () => product?.variants.find((variant) => variant.id === selectedVariantId) ?? null,
     [product, selectedVariantId],

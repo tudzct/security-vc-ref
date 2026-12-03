@@ -5,6 +5,7 @@ import eyeIcon from '../../assets/figma/63793.svg';
 import { getCurrentSession } from '../../api/auth';
 import { changeAccountPassword } from '../../api/auth';
 import { getAccountProfile, updateAccountProfile } from '../../api/accountProfile';
+import { AccountNavigation } from '../../components/account/AccountNavigation';
 import type { AccountProfile, CurrentSession } from '../../api/types';
 import { getApiError } from '../auth/shared';
 
@@ -22,10 +23,6 @@ type ProfileField = keyof ProfileDraft;
 type PasswordField = 'currentPassword' | 'newPassword' | 'confirmPassword';
 type PasswordValues = Record<PasswordField, string>;
 type PasswordErrors = Partial<Record<PasswordField, string>>;
-type AccountNavigationLink =
-  | { label: string; disabled: true; to?: never; current?: never }
-  | { label: string; disabled?: false; to: string; current?: boolean };
-
 const fromProfile = (profile: AccountProfile): ProfileDraft => ({
   fullName: profile.fullName,
   displayName: profile.displayName ?? '',
@@ -49,41 +46,6 @@ const validatePasswordValues = (value: PasswordValues): PasswordErrors => {
   else if (value.confirmPassword !== value.newPassword) errors.confirmPassword = 'Passwords do not match.';
   return errors;
 };
-
-function AccountNavigation() {
-  const links: readonly AccountNavigationLink[] = [
-    { label: 'Dashboard', to: '/account/dashboard' },
-    { label: 'Order History', disabled: true },
-    { label: 'Track Order', to: '/track-order' },
-    { label: 'Shopping Cart', to: '/cart' },
-    { label: 'Wishlist', to: '/wishlist' },
-    { label: 'Compare', to: '/compare' },
-    { label: 'Cards & Address', disabled: true },
-    { label: 'Browsing History', disabled: true },
-    { label: 'Setting', to: '/account/settings', current: true },
-    { label: 'Log-out', disabled: true },
-  ];
-
-  return (
-    <nav aria-label="Account navigation" className="overflow-hidden rounded-[4px] border border-[#e4e7e9] bg-white p-2">
-      {links.map((item) => item.disabled ? (
-        <span key={item.label} aria-disabled="true" className="flex min-h-10 items-center px-3 text-sm text-[#77878f]">
-          {item.label}
-          <span className="sr-only">, available in a separate account feature</span>
-        </span>
-      ) : (
-        <Link
-          key={item.label}
-          to={item.to}
-          aria-current={item.current ? 'page' : undefined}
-          className={'flex min-h-10 items-center rounded-[2px] px-3 text-sm ' + (item.current ? 'bg-[#fa8232] font-semibold text-white' : 'text-[#5f6c72] hover:bg-[#f2f4f5]')}
-        >
-          {item.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
 
 export function AccountProfilePage() {
   const navigate = useNavigate();
@@ -390,7 +352,7 @@ export function AccountProfilePage() {
   return (
     <section className="mx-auto max-w-[1320px] px-5 pb-16 pt-10 sm:pb-24 sm:pt-10 xl:px-0">
       <div className="grid gap-6 lg:grid-cols-[264px_minmax(0,1fr)]">
-        <AccountNavigation />
+        <AccountNavigation active="settings" />
         <div className="min-w-0">
           {error && <div role="alert" className="mb-4 rounded border border-[#f3c8bd] bg-[#fff6f3] p-4 text-sm text-[#9b3518]">{error}</div>}
           {success && <div role="status" className="mb-4 rounded border border-[#b9dfc7] bg-[#f0fff4] p-4 text-sm text-[#247246]">{success}</div>}

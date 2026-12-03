@@ -5,6 +5,7 @@ import { CatalogApiError } from '../common/errors/catalog-api-error';
 import { CheckoutApiError } from '../checkout/checkout-api-error';
 import { TrackingApiError } from '../checkout/tracking-api-error';
 import { AccountProfileError } from '../account-profile/account-profile-error';
+import { BrowsingHistoryError } from '../browsing-history/browsing-history-error';
 
 const GENERIC_MESSAGE='Unable to complete your request. Please try again later.';
 const VALIDATION_MESSAGE='Please correct the highlighted fields.';
@@ -12,7 +13,7 @@ const BAD_REQUEST_STATUS: number = HttpStatus.BAD_REQUEST;
 const UNAUTHORIZED_STATUS: number = HttpStatus.UNAUTHORIZED;
 const CONFLICT_STATUS: number = HttpStatus.CONFLICT;
 const SERVICE_UNAVAILABLE_STATUS: number = HttpStatus.SERVICE_UNAVAILABLE;
-const VALIDATION_FIELDS=new Set(['fullName','email','password','currentPassword','newPassword','confirmPassword','acceptTerms','registrationId','code','recoveryCode','expectedCartRevision','contact','contact.email','contact.phone','billingAddress','billingAddress.firstName','billingAddress.lastName','billingAddress.company','billingAddress.addressLine','billingAddress.countryCode','billingAddress.regionCode','billingAddress.cityCode','billingAddress.postalCode','shipToDifferentAddress','shippingAddress','shippingAddress.firstName','shippingAddress.lastName','shippingAddress.company','shippingAddress.addressLine','shippingAddress.countryCode','shippingAddress.regionCode','shippingAddress.cityCode','shippingAddress.postalCode','paymentMethod','orderNotes','quoteId']);
+const VALIDATION_FIELDS=new Set(['fullName','email','password','currentPassword','newPassword','confirmPassword','acceptTerms','registrationId','code','recoveryCode','expectedCartRevision','contact','contact.email','contact.phone','billingAddress','billingAddress.firstName','billingAddress.lastName','billingAddress.company','billingAddress.addressLine','billingAddress.countryCode','billingAddress.regionCode','billingAddress.cityCode','billingAddress.postalCode','shipToDifferentAddress','shippingAddress','shippingAddress.firstName','shippingAddress.lastName','shippingAddress.company','shippingAddress.addressLine','shippingAddress.countryCode','shippingAddress.regionCode','shippingAddress.cityCode','shippingAddress.postalCode','paymentMethod','orderNotes','quoteId','q','date','page','revision','enabled','productId']);
 const trackingLogger=new Logger('OrderTracking');
 
 @Catch()
@@ -23,6 +24,16 @@ export class HttpExceptionFilter implements ExceptionFilter{
     if(request.path==='/api/v1/account/profile'){
       const message=exception instanceof AccountProfileError?exception.safeMessage:status===BAD_REQUEST_STATUS?VALIDATION_MESSAGE:status===UNAUTHORIZED_STATUS?'You must sign in to continue.':status===CONFLICT_STATUS?'Your profile changed elsewhere. Reload it before saving again.':status===SERVICE_UNAVAILABLE_STATUS?'Your profile is temporarily unavailable. Please try again later.':GENERIC_MESSAGE;
       response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.path});
+      return;
+    }
+    if(request.path.startsWith('/api/v1/account/browsing-history')){
+      const error=exception instanceof BrowsingHistoryError?exception:null;
+      const message=error?.safeMessage??(status===BAD_REQUEST_STATUS?VALIDATION_MESSAGE:status===UNAUTHORIZED_STATUS?'You must sign in to continue.':GENERIC_MESSAGE);
+      const body=exception instanceof HttpException?exception.getResponse():null;
+      const bodyObject=typeof body==='object'&&body!==null?body as Record<string,unknown>:null;
+      const code=error?.code??(status===BAD_REQUEST_STATUS&&bodyObject?.code==='VALIDATION_ERROR'?'VALIDATION_ERROR':undefined);
+      const rawErrors=error?.errors??(typeof bodyObject?.errors==='object'&&bodyObject.errors!==null?bodyObject.errors as Record<string,unknown>:undefined);
+      response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.path,...(code?{code}:{}),...(rawErrors?{errors:this.safeErrors(rawErrors)}:{})});
       return;
     }
     if(request.path==='/api/v1/orders/track'){

@@ -18,6 +18,7 @@ import { TrackOrderPage } from '../pages/tracking/TrackOrderPage';
 import { TrackOrderDetailsPage } from '../pages/tracking/TrackOrderDetailsPage';
 import { WishlistPage } from '../pages/wishlist/WishlistPage';
 import { ComparePage } from '../pages/comparison/ComparePage';
+import { BrowsingHistoryPage } from '../pages/account/BrowsingHistoryPage';
 const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {index:true,element:<Navigate to="/sign-up" replace/>},
   {path:'sign-up',element:<SignUpPage/>},
@@ -25,6 +26,7 @@ const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {path:'sign-in',element:<SignInPage/>},
   {path:'account/dashboard',element:<AccountDashboardPage/>},
   {path:'account/settings',element:<AccountProfilePage/>},
+  {path:'account/browsing-history',element:<BrowsingHistoryPage/>},
   {path:'forgot-password',element:<ForgotPasswordPage/>},
   {path:'reset-password',element:<ResetPasswordPage/>},
   {path:'shop',element:<ShopPage/>},
