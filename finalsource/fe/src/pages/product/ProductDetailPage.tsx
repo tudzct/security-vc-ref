@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { ApiError } from '../../api/types';
 import { addCartItem, getCart, publishCartChanged } from '../../api/cart';
+import { getWishlist, removeWishlistItem, saveWishlistItem } from '../../api/wishlist';
 import { getProductDetails, type ProductDetailCard, type ProductDetailsPayload, type ProductImage, type ProductVariant } from '../../api/catalog/detail';
 import medalIcon from '../../assets/figma/uc005/f81e8.svg';
 import truckIcon from '../../assets/figma/uc005/12cbc.svg';
@@ -122,10 +123,30 @@ export function ProductDetailPage() {
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [cartMessage, setCartMessage] = useState<string | null>(null);
   const [addingToCart, setAddingToCart] = useState(false);
+  const [savedVariantIds, setSavedVariantIds] = useState<Set<string>>(() => new Set());
+  const [wishlistReady, setWishlistReady] = useState(false);
+  const [wishlistBusy, setWishlistBusy] = useState(false);
+  const [wishlistMessage, setWishlistMessage] = useState<string | null>(null);
+  const [wishlistLoadError, setWishlistLoadError] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState<string | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const skipNextSearch = useRef<string | null>(null);
   const requestedVariant = new URLSearchParams(location.search).get('variant');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getWishlist(controller.signal).then((wishlist) => {
+      if (controller.signal.aborted) return;
+      setSavedVariantIds(new Set(wishlist.items.map((item) => item.variantId)));
+      setWishlistReady(true);
+      setWishlistLoadError(false);
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      setWishlistReady(false);
+      setWishlistLoadError(true);
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (skipNextSearch.current === location.search) {
@@ -249,6 +270,58 @@ export function ProductDetailPage() {
     }
   }
 
+  async function refreshWishlist(): Promise<void> {
+    const wishlist = await getWishlist();
+    setSavedVariantIds(new Set(wishlist.items.map((item) => item.variantId)));
+    setWishlistReady(true);
+    setWishlistLoadError(false);
+  }
+
+  async function toggleSelectedWishlist(): Promise<void> {
+    if (!selectedVariant || !wishlistReady || wishlistBusy) return;
+    const variantId = selectedVariant.id;
+    const isSaved = savedVariantIds.has(variantId);
+    setWishlistBusy(true);
+    setWishlistMessage(null);
+    try {
+      if (isSaved) await removeWishlistItem(variantId);
+      else await saveWishlistItem(variantId);
+      setSavedVariantIds((current) => {
+        const next = new Set(current);
+        if (isSaved) next.delete(variantId);
+        else next.add(variantId);
+        return next;
+      });
+      try {
+        await refreshWishlist();
+        setWishlistMessage(isSaved ? 'Removed from wishlist.' : 'Saved to wishlist.');
+      } catch {
+        setWishlistMessage(isSaved ? 'Removed from wishlist. The list could not be refreshed.' : 'Saved to wishlist. The list could not be refreshed.');
+      }
+    } catch (reason: unknown) {
+      try {
+        await refreshWishlist();
+        setWishlistMessage(axios.isAxiosError<ApiError>(reason) ? reason.response?.data.message ?? 'Unable to confirm the wishlist change.' : 'Unable to confirm the wishlist change.');
+      } catch {
+        setWishlistReady(false);
+        setWishlistLoadError(true);
+        setWishlistMessage('Wishlist state could not be confirmed. Reload before trying again.');
+      }
+    } finally {
+      setWishlistBusy(false);
+    }
+  }
+
+  async function retryWishlistLoad(): Promise<void> {
+    setWishlistLoadError(false);
+    try {
+      await refreshWishlist();
+    } catch {
+      setWishlistLoadError(true);
+      setWishlistReady(false);
+    }
+  }
+
   const discount = selectedVariant?.compareAtPrice !== null && selectedVariant?.compareAtPrice !== undefined && selectedVariant.compareAtPrice > selectedVariant.price
     ? Math.floor(100 * (selectedVariant.compareAtPrice - selectedVariant.price) / selectedVariant.compareAtPrice)
     : 0;
@@ -355,7 +428,7 @@ export function ProductDetailPage() {
         {cartMessage && <p role="status" aria-live="polite" className="mt-3 text-sm text-[#475156]">{cartMessage}{cartMessage === 'Added to cart.' && <> <Link to="/cart" className="ml-2 font-semibold text-[#2da5f3] underline">View cart</Link></>}</p>}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm">
           <div className="flex flex-wrap items-center gap-5">
-            <button type="button" disabled title="Wishlist belongs to a separate use case" className="flex items-center gap-2 text-[#475156] disabled:cursor-not-allowed"><img src={heartIcon} alt="" className="h-5 w-5"/>Add to Wishlist</button>
+            <button type="button" disabled={!selectedVariant || !wishlistReady || wishlistBusy} aria-pressed={selectedVariant ? savedVariantIds.has(selectedVariant.id) : false} onClick={() => void toggleSelectedWishlist()} className="flex items-center gap-2 text-[#475156] disabled:cursor-not-allowed disabled:opacity-50"><img src={heartIcon} alt="" className="h-5 w-5"/>{wishlistBusy ? 'PLEASE WAIT…' : selectedVariant && savedVariantIds.has(selectedVariant.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}</button>
             <button type="button" disabled title="Comparison belongs to a separate use case" className="flex items-center gap-2 text-[#475156] disabled:cursor-not-allowed"><span aria-hidden="true">↻</span>Add to Compare</button>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[#5f6c72]">
@@ -367,6 +440,8 @@ export function ProductDetailPage() {
           </div>
         </div>
         {copyMessage && <p role="status" className="mt-2 text-sm text-[#5f6c72]">{copyMessage}</p>}
+        {wishlistMessage && <p role="status" aria-live="polite" className="mt-2 text-sm text-[#5f6c72]">{wishlistMessage} <Link to="/wishlist" className="font-semibold text-[#2da5f3] underline">View wishlist</Link></p>}
+        {wishlistLoadError && <p role="alert" className="mt-2 text-sm text-[#5f6c72]">Wishlist status could not be loaded. <button type="button" onClick={() => void retryWishlistLoad()} className="font-semibold text-[#2da5f3] underline">Retry</button></p>}
         {manualCopyUrl && <input readOnly aria-label="Product link for manual copying" value={manualCopyUrl} onFocus={(event) => event.currentTarget.select()} className="mt-2 w-full border border-[#e4e7e9] p-2 text-sm" />}
 
         <section className="mt-8 border border-[#e4e7e9] p-4">

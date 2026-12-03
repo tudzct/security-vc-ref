@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { getCatalogFilters, getProducts } from '../../api/catalog';
 import type { FilterOptions, ProductCard, ProductQuery, ProductSort, ProductResults } from '../../api/catalog/types';
@@ -171,7 +171,7 @@ function ProductCardView({ product }: { product: ProductCard }) {
     </div>
     <div className="mt-3 flex gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
       <button type="button" disabled title="Cart belongs to another use case" className="h-9 flex-1 bg-[#fa8232] text-xs font-semibold text-white disabled:cursor-not-allowed">Add to cart</button>
-      <button type="button" disabled title="Product details belong to another use case" className="h-9 flex-1 border border-[#fa8232] text-xs font-semibold text-[#fa8232] disabled:cursor-not-allowed">View details</button>
+      <Link to={'/products/' + encodeURIComponent(product.slug)} aria-label={'View details for ' + product.name} className="h-9 flex flex-1 items-center justify-center border border-[#fa8232] text-xs font-semibold text-[#fa8232] hover:bg-[#fff3eb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fa8232]">View details</Link>
     </div>
   </article>;
 }

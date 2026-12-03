@@ -87,7 +87,7 @@ function MiddleBar(){
       <HeaderSearch/>
       <div className="flex shrink-0 items-center gap-1 sm:gap-6" aria-label="Store tools">
         <Link to="/cart" aria-label={`Shopping cart, ${cartCount ?? 0} items`} className="relative"><img src={cartIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/><span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs font-semibold text-[#1b6392]">{cartCount ?? 0}</span></Link>
-        <img src={heartIcon} alt="Wishlist" className="h-6 w-6 sm:h-8 sm:w-8"/>
+        <Link to="/wishlist" aria-label="Wishlist" className="grid place-items-center"><img src={heartIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/></Link>
         <Link to="/sign-in" aria-label="Sign in"><img src={userIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/></Link>
       </div>
     </div>
@@ -118,17 +118,18 @@ function Breadcrumb(){
   const {pathname}=useLocation();
   const productPage=pathname.startsWith('/products/');
   const cartPage=pathname==='/cart';
+  const wishlistPage=pathname==='/wishlist';
   const checkoutPage=pathname==='/checkout'||pathname.startsWith('/checkout/success/');
   const trackingPage=pathname==='/track-order'||pathname==='/track-order/details';
   const trackingDetails=pathname==='/track-order/details';
-  const title=trackingPage?(trackingDetails?'Details':'Track Order'):checkoutPage?'Checkout':cartPage?'Shopping Card':productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
+  const title=trackingPage?(trackingDetails?'Details':'Track Order'):checkoutPage?'Checkout':cartPage?'Shopping Card':wishlistPage?'Wishlist':productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
   const recovery=pathname==='/forgot-password'||pathname==='/reset-password';
   return <div className="h-[72px] bg-[#f2f4f5]" data-node-id="429:7942">
     <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-5 text-sm leading-5 xl:px-0">
       <img src={homeIcon} alt="" className="h-5 w-5"/>
       <Link to="/" className="text-[#5f6c72]">Home</Link>
       <img src={caretRight} alt="" className="h-3 w-3"/>
-      {trackingPage?<><span className="text-[#5f6c72]">Pages</span><img src={caretRight} alt="" className="h-3 w-3"/><Link to="/track-order" className={trackingDetails?'text-[#5f6c72]':'text-[#2da5f3]'}>Track Order</Link>{trackingDetails&&<><img src={caretRight} alt="" className="h-3 w-3"/><span className="text-[#2da5f3]">Details</span></>}</>:checkoutPage?<><Link to="/cart" className="text-[#5f6c72]">Shopping Card</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:cartPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
+      {trackingPage?<><span className="text-[#5f6c72]">Pages</span><img src={caretRight} alt="" className="h-3 w-3"/><Link to="/track-order" className={trackingDetails?'text-[#5f6c72]':'text-[#2da5f3]'}>Track Order</Link>{trackingDetails&&<><img src={caretRight} alt="" className="h-3 w-3"/><span className="text-[#2da5f3]">Details</span></>}</>:checkoutPage?<><Link to="/cart" className="text-[#5f6c72]">Shopping Card</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:cartPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:wishlistPage?null:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {recovery&&<><Link to="/sign-in" className="text-[#5f6c72]">Sign In</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {pathname==='/reset-password'&&<><Link to="/forgot-password" className="text-[#5f6c72]">Forget Password</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {!trackingPage&&!trackingDetails&&<span className="text-[#2da5f3]">{title}</span>}
@@ -155,7 +156,7 @@ function Footer(){
       </section>
       <section>
         <h2 className="mb-2 text-base font-medium uppercase leading-6">Quick Links</h2>
-        <ul className="space-y-1 text-sm leading-6 text-[#929fa5]">{quickLinks.map(item=><li key={item}>{item==='Track Order'?<Link to="/track-order" className="hover:text-white">{item}</Link>:item}</li>)}</ul>
+        <ul className="space-y-1 text-sm leading-6 text-[#929fa5]">{quickLinks.map(item=><li key={item}>{item==='Track Order'?<Link to="/track-order" className="hover:text-white">{item}</Link>:item==='Wishlist'?<Link to="/wishlist" className="hover:text-white">{item}</Link>:item}</li>)}</ul>
       </section>
       <section>
         <h2 className="mb-4 text-base font-medium uppercase leading-6">Download App</h2>

@@ -1,0 +1,210 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-009",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-09-manage-wishlist.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-009-security-coding-prompt.md",
+  "created_at": "2026-12-03T13:34:49+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "GET /api/v1/wishlist",
+        "PUT /api/v1/wishlist/items/:variantId",
+        "DELETE /api/v1/wishlist/items/:variantId"
+      ],
+      "source_fields_and_rules": [
+        "Persist unique browser-scoped variant membership, first-save order, seven-day expiry, and last-known display identity for unavailable catalog entries.",
+        "At most 50 distinct variants per browser wishlist; per-variant mutations are concurrency-safe.",
+        "Duplicate PUT preserves order and membership; absent DELETE confirms saved=false; successful PUT/DELETE refreshes expiry, reads do not.",
+        "Wishlist lifecycle remains separate from account sign-in/out and cart lifetime."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/cart/entities/browser-cart.entity.ts",
+        "finalsource/be/src/cart/entities/browser-cart-item.entity.ts",
+        "finalsource/be/src/cart/migrations/20261206-create-uc006-browser-cart-tables.ts",
+        "finalsource/be/src/checkout/checkout.controller.ts",
+        "finalsource/be/src/checkout/checkout.service.ts",
+        "finalsource/be/src/catalog/entities/product-variant.entity.ts",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "new_change_required": "Add browser_wishlists and browser_wishlist_items, a dedicated browser-context cookie, and an additive migration. Store a SHA-256 digest of a random browser token, not the raw token. Keep last-known product/variant identity without catalog foreign keys so unavailable entries remain removable. Resolve live price/status from catalog on GET.",
+      "out_of_scope": [
+        "Using account or cart identity as wishlist ownership",
+        "Changing UC-006 cart schema or behavior",
+        "Persisting price, stock, or computed availability in wishlist rows",
+        "Catalog-driven cascade deletion of wishlist items",
+        "Sharing, synchronization across browsers, or a scheduled purge job"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "BrowserWishlist.id",
+        "table_columns": "browser_wishlists.id",
+        "mysql_types": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; server-generated UUID",
+        "constraints_indexes": [
+          "PRIMARY KEY pk_browser_wishlists"
+        ],
+        "rationale": "Stable parent identity for one anonymous browser wishlist context."
+      },
+      {
+        "entity_property": "BrowserWishlist.browserTokenHash",
+        "table_columns": "browser_wishlists.browser_token_hash",
+        "mysql_types": "BINARY(32)",
+        "null_default": "NOT NULL; SHA-256 digest of a random 32-byte token; ORM select:false",
+        "constraints_indexes": [
+          "UNIQUE uq_browser_wishlists_token_hash"
+        ],
+        "rationale": "Resolve the browser context without storing the bearer token."
+      },
+      {
+        "entity_property": "BrowserWishlist.expiresAt",
+        "table_columns": "browser_wishlists.expires_at",
+        "mysql_types": "DATETIME(3) UTC",
+        "null_default": "NOT NULL; reset to successful mutation time + 7 days",
+        "constraints_indexes": [
+          "INDEX idx_browser_wishlists_expires_at"
+        ],
+        "rationale": "Implements the UC lifetime and enables bounded expiry lookup/cleanup."
+      },
+      {
+        "entity_property": "BrowserWishlist.createdAt / updatedAt",
+        "table_columns": "browser_wishlists.created_at / updated_at",
+        "mysql_types": "DATETIME(3) UTC",
+        "null_default": "NOT NULL; system-managed",
+        "constraints_indexes": [],
+        "rationale": "Follows shared timestamp policy; updatedAt changes on successful membership mutation only."
+      },
+      {
+        "entity_property": "BrowserWishlistItem.id / wishlistId",
+        "table_columns": "browser_wishlist_items.id / wishlist_id",
+        "mysql_types": "CHAR(36) ASCII UUID × 2",
+        "null_default": "NOT NULL; UUID and required parent",
+        "constraints_indexes": [
+          "PRIMARY KEY pk_browser_wishlist_items",
+          "FOREIGN KEY fk_browser_wishlist_items_wishlist_browser_wishlists ON DELETE CASCADE ON UPDATE RESTRICT"
+        ],
+        "rationale": "Independent saved row with parent-scoped lifecycle."
+      },
+      {
+        "entity_property": "BrowserWishlistItem.variantId",
+        "table_columns": "browser_wishlist_items.variant_id",
+        "mysql_types": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; catalog variant UUID snapshot",
+        "constraints_indexes": [
+          "UNIQUE uq_browser_wishlist_items_wishlist_variant (wishlist_id, variant_id)",
+          "INDEX idx_browser_wishlist_items_variant_id"
+        ],
+        "rationale": "One row per saved variant; no catalog FK so deleted/unpublished variants retain last-known display identity."
+      },
+      {
+        "entity_property": "BrowserWishlistItem.lastKnownProductId / lastKnownSlug / lastKnownName",
+        "table_columns": "browser_wishlist_items.last_known_product_id / last_known_slug / last_known_name",
+        "mysql_types": "CHAR(36) ASCII / VARCHAR(160) / VARCHAR(255)",
+        "null_default": "NOT NULL; captured from the published catalog variant on first save",
+        "constraints_indexes": [],
+        "rationale": "UC requires retained identity for unavailable entries; lengths match current product/cart schema."
+      },
+      {
+        "entity_property": "BrowserWishlistItem.lastKnownColor / lastKnownSize / lastKnownMemory / lastKnownStorage",
+        "table_columns": "browser_wishlist_items.last_known_option_color / last_known_option_size / last_known_option_memory / last_known_option_storage",
+        "mysql_types": "VARCHAR(120) × 4",
+        "null_default": "NULL when catalog option is absent",
+        "constraints_indexes": [],
+        "rationale": "Preserves UC-05 variant options using the existing ProductVariant/cart limits."
+      },
+      {
+        "entity_property": "BrowserWishlistItem.lastKnownImageUrl",
+        "table_columns": "browser_wishlist_items.last_known_image_url",
+        "mysql_types": "VARCHAR(512)",
+        "null_default": "NULL when no effective image exists",
+        "constraints_indexes": [],
+        "rationale": "Matches existing browser-cart image snapshot capacity and UC fallback semantics."
+      },
+      {
+        "entity_property": "BrowserWishlistItem.displayOrder",
+        "table_columns": "browser_wishlist_items.display_order",
+        "mysql_types": "BIGINT UNSIGNED",
+        "null_default": "NOT NULL; assigned while the parent row is locked",
+        "constraints_indexes": [
+          "UNIQUE uq_browser_wishlist_items_wishlist_order (wishlist_id, display_order)",
+          "INDEX idx_browser_wishlist_items_wishlist_order (wishlist_id, display_order, id)"
+        ],
+        "rationale": "Preserves oldest-first order; removing then re-saving allocates a later order value."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "browser_wishlist_items.wishlist_id",
+        "parent": "browser_wishlists.id",
+        "cardinality": "many items to one wishlist",
+        "owner_tenant_scope": "Current server-resolved browser token digest; never client-provided",
+        "on_delete": "CASCADE; ON UPDATE RESTRICT",
+        "rationale": "Expired parent cleanup removes its items as one browser-scoped unit."
+      },
+      {
+        "child": "browser_wishlist_items.variant_id",
+        "parent": "product_variants.id",
+        "cardinality": "snapshot identifier; no enforced FK",
+        "owner_tenant_scope": "Not an ownership key; browser parent remains authoritative",
+        "on_delete": "No FK/cascade",
+        "rationale": "UC explicitly retains last-known identity after a variant is unavailable or deleted."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "storage_protection": "Store only a SHA-256 digest of a cryptographically random 32-byte browser token in BINARY(32). The raw token is held only in an HttpOnly cookie and is never logged.",
+      "fields_excluded_from_default_selection": [
+        "BrowserWishlist.browserTokenHash"
+      ],
+      "allowlisted_api_response_fields": [
+        "wishlist.itemCount",
+        "wishlist.items[].variantId",
+        "productId",
+        "slug",
+        "name",
+        "options{color,size,memory,storage}",
+        "imageUrl",
+        "currency",
+        "price",
+        "compareAtPrice",
+        "status",
+        "mutation.variantId",
+        "mutation.saved",
+        "mutation.itemCount",
+        "cart response only through existing UC-006 contract"
+      ],
+      "retention": "Cookie and parent expire seven days after successful PUT/DELETE; reads do not extend expiry. Expired parent and child rows are removed lazily when encountered; no purge job. Sign-in/out and cart expiry do not transfer or clear the wishlist.",
+      "logging": "Never log raw browser token, its digest, cookie header, request body, or exception internals. Do not persist price/stock snapshots."
+    },
+    "migration_plan": {
+      "migration_name": "20261209-create-uc009-wishlist-tables.ts",
+      "forward_operations": [
+        "Create browser_wishlists and browser_wishlist_items with declared primary, unique, check/index, and foreign-key constraints.",
+        "No backfill: this is a new UC-009 data store.",
+        "Keep TypeORM synchronize=false and register the migration in DatabaseModule."
+      ],
+      "rollback_operations": [
+        "Disable UC-009 wishlist API/page before rollback.",
+        "Drop browser_wishlist_items then browser_wishlists."
+      ],
+      "data_loss_risk": "Rollback permanently removes all UC-009 wishlist membership and last-known display snapshots; cart, catalog, account, and order data remain unchanged.",
+      "locking_and_deployment": "Create tables additively. Use a parent-row transaction/lock and unique indexes to enforce duplicate-free membership and the 50-entry cap under concurrent mutations. Expiry cleanup is scoped to the addressed browser context.",
+      "synchronize": false
+    },
+    "decisions_requiring_approval": [
+      "Approve a distinct clicon_wishlist browser-context token/cookie, separate from cart and checkout context, with SHA-256 digest storage and HttpOnly; SameSite=Lax; Secure when served over TLS; Path=/; seven-day max-age refreshed only by successful PUT/DELETE.",
+      "Approve the two additive tables, unique browser+variant/order constraints, a 50-item transactional cap, and no foreign key to catalog records so unavailable entries retain identity.",
+      "Approve lazy deletion of expired wishlists during access and CASCADE deletion of child rows when an expired parent is removed; no scheduled purge or backfill.",
+      "Approve the listed column types/lengths based on UC bounds and existing catalog/cart entity conventions, including BIGINT UNSIGNED display order."
+    ]
+  },
+  "assumptions": [
+    "A server-issued random 32-byte token, encoded as 43 base64url characters and hashed with SHA-256, is the recommended browser context; this follows existing project cart/checkout token conventions while remaining independent of them.",
+    "The application host clock is UTC for persisted DATETIME(3) values; the browser Max-Age and stored expires_at represent the same seven-day interval.",
+    "The current catalog entities remain the source of price and stock status. Unavailable display identity is retained only as documented."
+  ],
+  "approval": {
+    "approved_at": "2026-12-03T13:38:01+07:00",
+    "approval_source": "researcher_confirmation_in_conversation"
+  }
+}
