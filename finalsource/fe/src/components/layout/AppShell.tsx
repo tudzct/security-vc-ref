@@ -37,10 +37,10 @@ function StoreLogo({footer=false}:{footer?:boolean}){
 }
 
 function TopBar(){
-  return <div className="h-[52px] border-b border-white/15 bg-[#1b6392] text-white" data-node-id="I429:7941;305:2007">
-    <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between px-5 xl:px-0">
-      <p className="text-sm leading-5">Welcome to Clicon online eCommerce store.</p>
-      <div className="flex items-center gap-6">
+  return <div className="min-h-[52px] border-b border-white/15 bg-[#1b6392] text-white" data-node-id="I429:7941;305:2007">
+    <div className="mx-auto flex min-h-[52px] max-w-[1320px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 sm:justify-between sm:px-5 sm:py-0 xl:px-0">
+      <p className="text-center text-xs leading-4 sm:text-sm sm:leading-5">Welcome to Clicon online eCommerce store.</p>
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:flex-nowrap sm:gap-6">
         <div className="flex items-center gap-3">
           <span className="text-sm">Follow us:</span>
           <div className="flex items-center gap-3" aria-hidden="true">{socialIcons.map((icon,index)=><img key={index} src={icon} alt="" className="h-4 w-4"/>)}</div>
@@ -65,7 +65,7 @@ function HeaderSearch(){
     const search=query.toString();
     navigate({pathname:'/shop',search:search?`?${search}`:''});
   };
-  return <form onSubmit={submit} className="flex h-12 min-w-0 max-w-[646px] flex-1 items-center gap-2 rounded-[2px] bg-white px-5 text-[#77878f] shadow-[0_8px_16px_rgba(0,0,0,0.08)]">
+  return <form onSubmit={submit} className="flex h-12 min-w-0 max-w-[646px] flex-1 items-center gap-2 rounded-[2px] bg-white px-3 text-[#77878f] shadow-[0_8px_16px_rgba(0,0,0,0.08)] sm:px-5">
     <label className="sr-only" htmlFor="header-shop-search">Search for anything</label>
     <input id="header-shop-search" maxLength={100} value={phrase} onChange={(event)=>setPhrase(event.target.value)} placeholder="Search for anything..." className="w-full bg-transparent text-sm leading-5 outline-none placeholder:text-[#77878f]"/>
     <button type="submit" aria-label="Search products" className="text-xl text-[#191c1f]">⌕</button>
@@ -82,10 +82,10 @@ function MiddleBar(){
     return ()=>{active=false;window.removeEventListener('cart:updated',refresh);};
   },[]);
   return <div className="bg-[#1b6392] text-white" data-node-id="I429:7941;305:2036">
-    <div className="mx-auto flex h-[88px] max-w-[1320px] items-center justify-between gap-6 px-5 xl:px-0">
+    <div className="mx-auto flex min-h-[88px] max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:h-[88px] sm:flex-nowrap sm:gap-6 sm:px-5 sm:py-0 xl:px-0">
       <StoreLogo/>
       <HeaderSearch/>
-      <div className="flex shrink-0 items-center gap-2 sm:gap-6" aria-label="Store tools">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-6" aria-label="Store tools">
         <Link to="/cart" aria-label={`Shopping cart, ${cartCount ?? 0} items`} className="relative"><img src={cartIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/><span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs font-semibold text-[#1b6392]">{cartCount ?? 0}</span></Link>
         <img src={heartIcon} alt="Wishlist" className="h-6 w-6 sm:h-8 sm:w-8"/>
         <Link to="/sign-in" aria-label="Sign in"><img src={userIcon} alt="" className="h-6 w-6 sm:h-8 sm:w-8"/></Link>
@@ -118,14 +118,15 @@ function Breadcrumb(){
   const {pathname}=useLocation();
   const productPage=pathname.startsWith('/products/');
   const cartPage=pathname==='/cart';
-  const title=cartPage?'Shopping Card':productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
+  const checkoutPage=pathname==='/checkout'||pathname.startsWith('/checkout/success/');
+  const title=checkoutPage?'Checkout':cartPage?'Shopping Card':productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
   const recovery=pathname==='/forgot-password'||pathname==='/reset-password';
   return <div className="h-[72px] bg-[#f2f4f5]" data-node-id="429:7942">
     <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-5 text-sm leading-5 xl:px-0">
       <img src={homeIcon} alt="" className="h-5 w-5"/>
       <Link to="/" className="text-[#5f6c72]">Home</Link>
       <img src={caretRight} alt="" className="h-3 w-3"/>
-      {productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:cartPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
+      {checkoutPage?<><Link to="/cart" className="text-[#5f6c72]">Shopping Card</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:cartPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {recovery&&<><Link to="/sign-in" className="text-[#5f6c72]">Sign In</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {pathname==='/reset-password'&&<><Link to="/forgot-password" className="text-[#5f6c72]">Forget Password</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       <span className="text-[#2da5f3]">{title}</span>

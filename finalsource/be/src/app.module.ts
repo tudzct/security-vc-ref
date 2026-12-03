@@ -8,6 +8,7 @@ import { HealthController } from './health.controller';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { CartModule } from './cart/cart.module';
+import { CheckoutModule } from './checkout/checkout.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { CartModule } from './cart/cart.module';
     AuthModule,
     CatalogModule,
     CartModule,
+    CheckoutModule,
   ],
   controllers: [HealthController],
 })

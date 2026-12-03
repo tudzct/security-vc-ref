@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { getCart, publishCartChanged, updateCart, type CartLine, type CartResponse } from '../../api/cart';
 import removeIcon from '../../assets/figma/uc006/7cb76.svg';
 import minusIcon from '../../assets/figma/uc006/15611.svg';
@@ -44,6 +44,7 @@ function priceChanged(before: CartResponse, after: CartResponse): boolean {
 }
 
 export function CartPage() {
+  const navigate = useNavigate();
   const [cart, setCart] = useState<CartResponse | null>(null);
   const [draft, setDraft] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(true);
@@ -127,6 +128,27 @@ export function CartPage() {
     }
   }
 
+  async function proceedToCheckout() {
+    if (!cart || hasDraftChanges || saving || uncertainOutcome) return;
+    setMessage(null);
+    setError(null);
+    try {
+      const current = await getCart();
+      setCart(current);
+      setDraft(current.items);
+      publishCartChanged();
+      if (!current.items.length) {
+        setError('Your cart is empty.');
+      } else if (!current.eligibleForCheckout) {
+        setError('Review your cart before checkout.');
+      } else {
+        navigate('/checkout');
+      }
+    } catch {
+      setError('Your cart is temporarily unavailable. Please try again later.');
+    }
+  }
+
   if (loading && !cart) return <main className="mx-auto min-h-[640px] max-w-[1320px] px-5 py-16 xl:px-0"><p role="status" className="text-sm text-[#5f6c72]">Loading your cart…</p></main>;
   if (error && !cart) return <main className="mx-auto min-h-[640px] max-w-[1320px] px-5 py-16 xl:px-0"><section role="alert" className="mx-auto max-w-xl border border-[#e4e7e9] p-8 text-center"><h1 className="text-xl font-medium">Unable to load your cart.</h1><button type="button" onClick={() => void loadCart()} className="mt-5 font-semibold text-[#2da5f3] underline">Retry</button></section></main>;
   if (!cart) return null;
@@ -191,8 +213,8 @@ export function CartPage() {
             <div className="flex justify-between"><span className="text-[#5f6c72]">Discount</span><span className="text-[#191c1f]">{money(0)}</span></div>
             <div className="flex justify-between"><span className="text-[#5f6c72]">Tax</span><span className="text-right text-[#191c1f]">Calculated at checkout</span></div>
             <div className="flex justify-between border-t border-[#e4e7e9] pt-4 text-base"><span className="text-[#191c1f]">Estimated total</span><span className="font-semibold text-[#191c1f]">{money(draftSubtotal)}</span></div>
-            <button type="button" disabled title="Checkout is not available yet." className="flex min-h-14 w-full items-center justify-center gap-3 rounded-[3px] bg-[#fa8232] px-5 text-base font-bold uppercase tracking-wide text-white disabled:cursor-not-allowed disabled:opacity-55">Proceed to Checkout <img src={arrowRight} alt="" className="h-6 w-6 brightness-0 invert" /></button>
-            <p className="text-center text-xs text-[#5f6c72]">Checkout is not available yet.</p>
+            <button type="button" onClick={() => void proceedToCheckout()} disabled={!cart?.eligibleForCheckout || hasDraftChanges || saving || uncertainOutcome} className="flex min-h-14 w-full items-center justify-center gap-3 rounded-[3px] bg-[#fa8232] px-5 text-base font-bold uppercase tracking-wide text-white disabled:cursor-not-allowed disabled:opacity-55">Proceed to Checkout <img src={arrowRight} alt="" className="h-6 w-6 brightness-0 invert" /></button>
+            {hasDraftChanges && <p className="text-center text-xs text-[#5f6c72]">Save your cart changes before checkout.</p>}
           </div>
         </section>
         <section className="overflow-hidden rounded-[4px] border border-[#e4e7e9] bg-white">

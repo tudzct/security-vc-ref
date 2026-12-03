@@ -7,6 +7,7 @@ import { AddPasswordRecoveryState1796260000000 } from '../auth/migrations/202612
 import { CreateUc004CatalogTables1796364000000 } from '../catalog/migrations/20261204-create-uc004-catalog-tables';
 import { ExpandUc005ProductDetailCatalog1796448000000 } from '../catalog/migrations/20261205-expand-uc005-product-detail-catalog';
 import { CreateUc006BrowserCartTables1796515200000 } from '../cart/migrations/20261206-create-uc006-browser-cart-tables';
+import { CreateUc007CheckoutOrderTables1796601600000 } from '../checkout/migrations/20261207-create-uc007-checkout-order-tables';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { CreateUc006BrowserCartTables1796515200000 } from '../cart/migrations/20
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
-        migrations: [CreateUc001RegistrationTables1796118500000, ExpandRateLimitLoginActionGroup1796184253211, AddPasswordRecoveryState1796260000000, CreateUc004CatalogTables1796364000000, ExpandUc005ProductDetailCatalog1796448000000, CreateUc006BrowserCartTables1796515200000],
+        migrations: [CreateUc001RegistrationTables1796118500000, ExpandRateLimitLoginActionGroup1796184253211, AddPasswordRecoveryState1796260000000, CreateUc004CatalogTables1796364000000, ExpandUc005ProductDetailCatalog1796448000000, CreateUc006BrowserCartTables1796515200000, CreateUc007CheckoutOrderTables1796601600000],
         migrationsRun: true,
         synchronize: false,
         logging: false,

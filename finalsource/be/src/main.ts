@@ -1,4 +1,5 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import type { ValidationError } from 'class-validator';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -29,7 +30,15 @@ async function bootstrap(): Promise<void> {
   });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true, exceptionFactory: (errors) => {
     const fields: Record<string,string[]> = {};
-    for (const error of errors) fields[error.property]=Object.values(error.constraints ?? {});
+    const collectErrors = (items: ValidationError[], parent = ''): void => {
+      for (const error of items) {
+        const path = parent ? `${parent}.${error.property}` : error.property;
+        const messages = Object.values(error.constraints ?? {});
+        if (messages.length) fields[path] = messages;
+        if (error.children?.length) collectErrors(error.children, path);
+      }
+    };
+    collectErrors(errors);
     return new BadRequestException({ code:'VALIDATION_ERROR', message:'Please correct the highlighted fields.', errors:fields });
   } }));
   app.useGlobalFilters(new HttpExceptionFilter());

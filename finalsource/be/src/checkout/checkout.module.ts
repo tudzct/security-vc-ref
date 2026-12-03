@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { BrowserCart } from '../cart/entities/browser-cart.entity';
+import { BrowserCartItem } from '../cart/entities/browser-cart-item.entity';
+import { ProductImage } from '../catalog/entities/product-image.entity';
+import { Product } from '../catalog/entities/product.entity';
+import { ProductVariantImage } from '../catalog/entities/product-variant-image.entity';
+import { ProductVariant } from '../catalog/entities/product-variant.entity';
+import { CheckoutController } from './checkout.controller';
+import { CheckoutService } from './checkout.service';
+import { CheckoutOrder } from './entities/checkout-order.entity';
+import { CheckoutOrderItem } from './entities/checkout-order-item.entity';
+import { CheckoutQuoteItem } from './entities/checkout-quote-item.entity';
+import { CheckoutQuote } from './entities/checkout-quote.entity';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([
+    BrowserCart, BrowserCartItem, Product, ProductVariant, ProductImage, ProductVariantImage,
+    CheckoutQuote, CheckoutQuoteItem, CheckoutOrder, CheckoutOrderItem,
+  ])],
+  controllers: [CheckoutController],
+  providers: [CheckoutService],
+})
+export class CheckoutModule {}
