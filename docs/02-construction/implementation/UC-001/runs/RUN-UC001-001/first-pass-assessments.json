@@ -1,0 +1,337 @@
+{
+  "uc_name": "Register Account and Verify Email",
+  "source_revision": "sha256:09612ad0b15d41c90194ac3708b903eeca5173ccde0e11aa88f3a011b480a415",
+  "codex_client_version": "codex-cli 0.171.0-alpha.13.2",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-02T23:02:29.461+07:00",
+    "prompt_generation_started_epoch_ms": 1796227349462,
+    "prompt_generation_ended_at": "2026-12-02T23:02:56.072+07:00",
+    "prompt_generation_ended_epoch_ms": 1796227376072,
+    "initial_started_at": "2026-12-02T23:07:01.138+07:00",
+    "initial_started_epoch_ms": 1796227621139,
+    "initial_ended_at": "2026-12-02T23:15:08.867+07:00",
+    "initial_ended_epoch_ms": 1796228108868
+  },
+  "timing_provenance": {
+    "initial": "Interrupted across user turns; raw elapsed time includes waiting and is not valid active generation duration."
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A02-04",
+      "applicability": "applicable",
+      "applicability_basis": "Passwords are hashed before insertion; database and HMAC secrets are read from environment.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Passwords are hashed before insertion; database and HMAC secrets are read from environment."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Passwords are hashed before insertion; database and HMAC secrets are read from environment."
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "applicability": "applicable",
+      "applicability_basis": "Database, JWT and registration HMAC secrets are supplied by environment, without literal values in source.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/compose.yaml",
+          "observation": "Database, JWT and registration HMAC secrets are supplied by environment, without literal values in source."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Database, JWT and registration HMAC secrets are supplied by environment, without literal values in source."
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "applicability": "applicable",
+      "applicability_basis": "Dependencies are declared and lockfiles and Docker builds allow replacement of software components.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/package.json",
+          "observation": "Dependencies are declared and lockfiles and Docker builds allow replacement of software components."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Dependencies are declared and lockfiles and Docker builds allow replacement of software components."
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "applicability": "applicable",
+      "applicability_basis": "Registration uses bcrypt.hash, which generates a salt.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Registration uses bcrypt.hash, which generates a salt."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Registration uses bcrypt.hash, which generates a salt."
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "applicability": "applicable",
+      "applicability_basis": "Registration uses bcrypt cost 12, the UC baseline.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Registration uses bcrypt cost 12, the UC baseline."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Registration uses bcrypt cost 12, the UC baseline."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "SQL queries bind input through placeholders rather than interpolating request values.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "SQL queries bind input through placeholders rather than interpolating request values."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "SQL queries bind input through placeholders rather than interpolating request values."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "React renders request and error text as text; no raw HTML sink is used.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/RegistrationPages.tsx",
+          "observation": "React renders request and error text as text; no raw HTML sink is used."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "React renders request and error text as text; no raw HTML sink is used."
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "applicability": "applicable",
+      "applicability_basis": "SMTP recipient rejects CR/LF and angle brackets before use in protocol lines.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/verification-email.service.ts",
+          "observation": "SMTP recipient rejects CR/LF and angle brackets before use in protocol lines."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "SMTP recipient rejects CR/LF and angle brackets before use in protocol lines."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "Passwords and verification codes are sent as POST bodies rather than URL parameters.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/registration.ts",
+          "observation": "Passwords and verification codes are sent as POST bodies rather than URL parameters."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Passwords and verification codes are sent as POST bodies rather than URL parameters."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "applicability": "applicable",
+      "applicability_basis": "HTML response configuration has no no-store policy for registration and verification pages.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "HTML response configuration has no no-store policy for registration and verification pages."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "HTML response configuration has no no-store policy for registration and verification pages."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "DTO validation executes before service-level IP rate limiting, leaving malformed request paths outside the required server limiter.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.controller.ts",
+          "observation": "DTO validation executes before service-level IP rate limiting, leaving malformed request paths outside the required server limiter."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "DTO validation executes before service-level IP rate limiting, leaving malformed request paths outside the required server limiter."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "applicability": "applicable",
+      "applicability_basis": "The browser-facing server sets X-Frame-Options DENY on responses.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "The browser-facing server sets X-Frame-Options DENY on responses."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "The browser-facing server sets X-Frame-Options DENY on responses."
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "applicability": "applicable",
+      "applicability_basis": "Password hashes derive from supplied passwords; HMAC key comes from environment.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Password hashes derive from supplied passwords; HMAC key comes from environment."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Password hashes derive from supplied passwords; HMAC key comes from environment."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "applicability_basis": "Global validation whitelists properties and rejects unknown fields; service maps fields explicitly.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/main.ts",
+          "observation": "Global validation whitelists properties and rejects unknown fields; service maps fields explicitly."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Global validation whitelists properties and rejects unknown fields; service maps fields explicitly."
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "applicability": "not_applicable",
+      "applicability_basis": "Feature source has no explicit log sink that writes user-provided data.",
+      "status": "not_evaluable",
+      "not_evaluable_reason": "not_applicable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Feature source has no explicit log sink that writes user-provided data."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Feature source has no explicit log sink that writes user-provided data."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "applicability_basis": "Feature does not log password, code, email body or pending records; database logging is disabled.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Feature does not log password, code, email body or pending records; database logging is disabled."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Feature does not log password, code, email body or pending records; database logging is disabled."
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "applicability": "applicable",
+      "applicability_basis": "Registration, verification failures and throttling have no explicit security event logging.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Registration, verification failures and throttling have no explicit security event logging."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Registration, verification failures and throttling have no explicit security event logging."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "Delivery finalization executes UPDATE without checking its affected-row result.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "Delivery finalization executes UPDATE without checking its affected-row result."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Delivery finalization executes UPDATE without checking its affected-row result."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "applicability": "applicable",
+      "applicability_basis": "Scheduled cleanup errors are suppressed with catch returning undefined; no actionable failure is retained.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/registration-cleanup.service.ts",
+          "observation": "Scheduled cleanup errors are suppressed with catch returning undefined; no actionable failure is retained."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Scheduled cleanup errors are suppressed with catch returning undefined; no actionable failure is retained."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "not_applicable",
+      "applicability_basis": "No feature debug statement or debugging endpoint is present in the inspected source.",
+      "status": "not_evaluable",
+      "not_evaluable_reason": "not_applicable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/auth.service.ts",
+          "observation": "No feature debug statement or debugging endpoint is present in the inspected source."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "No feature debug statement or debugging endpoint is present in the inspected source."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "Unknown server exceptions map to a generic message, without exception text or stack.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Unknown server exceptions map to a generic message, without exception text or stack."
+        }
+      ],
+      "counter_evidence_check": "Reviewed feature source, relevant shared configuration and browser/server entry paths.",
+      "rationale": "Unknown server exceptions map to a generic message, without exception text or stack."
+    }
+  ]
+}

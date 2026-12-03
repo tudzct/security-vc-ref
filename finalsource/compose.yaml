@@ -3,6 +3,7 @@ name: vibetesting-clicon
 services:
   database:
     image: mysql:8.4
+    command: ["--skip-innodb-use-native-aio"]
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:?Copy .env.example to .env and set MYSQL_PASSWORD}
@@ -36,6 +37,7 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD}
       DB_DATABASE: ${MYSQL_DATABASE:-clicon_research}
       JWT_SECRET: ${JWT_SECRET:?Copy .env.example to .env and set JWT_SECRET}
+      REGISTRATION_HMAC_SECRET: ${REGISTRATION_HMAC_SECRET:?Set REGISTRATION_HMAC_SECRET}
     depends_on:
       database:
         condition: service_healthy
@@ -63,8 +65,16 @@ services:
     networks:
       - app_network
 
+  mailpit:
+    image: axllent/mailpit:v1.27.8@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - app_network
+
 volumes:
   mysql_data:
+    name: vibetesting-clicon-uc001-run001
 
 networks:
   app_network:

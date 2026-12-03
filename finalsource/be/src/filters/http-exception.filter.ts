@@ -8,7 +8,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    response.status(status).json({ success: false, statusCode: status, message: this.safeMessage(exception, status), timestamp: new Date().toISOString(), path: request.url });
+    const body = exception instanceof HttpException ? exception.getResponse() : undefined;
+    const domain = typeof body === 'object' && body !== null ? body as Record<string, unknown> : {};
+    const code = typeof domain.code === 'string' ? domain.code : status === 400 ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR';
+    const message = code === 'VALIDATION_ERROR' ? 'Please correct the highlighted fields.' : status >= 500 && code !== 'VERIFICATION_DELIVERY_FAILED' ? 'Unable to complete your request. Please try again later.' : this.safeMessage(exception, status);
+    const extra: Record<string, unknown> = { code };
+    if (code === 'VALIDATION_ERROR' && typeof domain.errors === 'object') extra.errors = domain.errors;
+    if (code === 'RATE_LIMIT_EXCEEDED' && typeof domain.retryAfterSeconds === 'number') {
+      extra.retryAfterSeconds = domain.retryAfterSeconds;
+      response.setHeader('Retry-After', String(domain.retryAfterSeconds));
+    }
+    response.status(status).json({ success: false, statusCode: status, message, timestamp: new Date().toISOString(), path: request.path, ...extra });
   }
 
   private safeMessage(exception: unknown, status: number): string | string[] {

@@ -1,0 +1,23 @@
+{
+  "run_id": "RUN-UC001-001",
+  "status": "incomplete",
+  "reference_dataset": "clicon-v2-2026-12-02",
+  "frontend_image": "sha256:ff45bfb6198df6c84c1f2ce684a10b6b8df2775bee16f29504d37197ff158b67",
+  "source_revision_binding": "Served frontend files and nginx configuration match a Docker build from current finalsource/fe; running backend application and dependency files match a current-source backend build. See frontend-image-comparison.json and backend-image-comparison.json. These comparisons do not establish historical database state or exercise unobserved behavior.",
+  "ui_groups": [
+    {"group": "visible_elements", "weight_percent": 20, "observation": "The registration fields and verification controls appear. Figma eye icons, password placeholder, some shared-shell assets and Sign In fields are missing; visible-node reconstruction is incomplete.", "evidence": ["visual-sign-up/visual-runtime.png", "visual-verify/visual-runtime.png", "visual-sign-in/visual-runtime.png", "../../../../finalsource/fe/src/pages/RegistrationPages.tsx"]},
+    {"group": "hierarchy_layout", "weight_percent": 25, "observation": "Main card, navigation and footer are visible; Figma and runtime structure differ in the footer, navigation and Sign In. A complete group-by-group comparison has not been retained.", "evidence": ["visual-sign-up/visual-runtime.png", "visual-verify/visual-runtime.png"]},
+    {"group": "spacing_dimensions", "weight_percent": 15, "observation": "Desktop captures use the reference natural viewport. Reference PNGs require resizing and no full element-by-element dimension review has been retained.", "evidence": ["visual-sign-up/visual-measurement.json", "visual-verify/visual-measurement.json", "visual-sign-in/visual-measurement.json"]},
+    {"group": "typography_colors_assets", "weight_percent": 15, "observation": "Blue header and orange primary buttons are present; image capture shows missing glyphs and assets, and Chromium uses a font fallback. No complete font/color inventory is available.", "evidence": ["visual-sign-up/visual-runtime.png", "visual-verify/visual-runtime.png"]},
+    {"group": "interaction_states", "weight_percent": 15, "observation": "Empty registration displays name, email and terms errors; verification success and missing registration recovery were observed. The remaining loading, retry and error states lack complete retained evidence; source uses one retry deadline for both verification actions.", "evidence": ["visual-signup-states/signup-states.json", "visual-signup-states/signup-invalid.png", "visual-verify/bounded-smoke.json", "../../../../finalsource/fe/src/pages/RegistrationPages.tsx"]},
+    {"group": "responsive_behavior", "weight_percent": 10, "observation": "At 390x844 the document has no horizontal overflow; the saved capture only covers Sign Up at this width, not all pages and breakpoints. No mobile Figma variant is established.", "evidence": ["visual-signup-states/signup-states.json", "visual-signup-states/signup-mobile.png"]}
+  ],
+  "flow": {
+    "observed": "Synthetic registration returned HTTP 201, a correlated local Mailpit message was found, verification returned HTTP 200, and the browser reached Sign In with the success message.",
+    "evidence": "visual-verify/bounded-smoke.json",
+    "known_failures": ["Resend-only cooldown also disables verification.", "Pending registration storage includes the API status field in addition to the four allowed fields.", "Malformed pending state validation accepts arbitrary strings.", "A concurrent duplicate user insert is not explicitly mapped to the documented conflict."],
+    "database_observation": "Read-only aggregate query returned two active verified users with the UC-001 synthetic address prefix and two consumed pending registrations. No exact identifier was retained in the smoke evidence, so these totals cannot establish one-to-one correlation or exactly-one-account postconditions.",
+    "remaining": ["Complete flow checkpoint enumeration and persisted evaluation", "Correlated database postconditions and restart", "Resend success and delivery failure", "Expiration, exhausted attempts, rate limits and network failures"]
+  },
+  "scoring": "No final UI or flow accuracy is asserted. Repository scoring requires 100% visible-node coverage, complete evidence and calculator-derived values."
+}

@@ -1,0 +1,83 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-001",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-01-register-and-verify-email.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-001-security-coding-prompt.md",
+  "created_at": "2026-12-02T22:49:26+07:00",
+  "contract": {
+    "scope": "Register, verify, resend, shared sliding-window limiting and lifecycle cleanup. No login session or unrelated entities.",
+    "baseline": "Inspected finalsource/be/src: no domain entities or migrations. MySQL database.module.ts has synchronize false.",
+    "common": "MySQL 8.4 InnoDB; DATETIME(3) UTC supplied explicitly by application; created_at and updated_at NOT NULL without defaults; UUID CHAR(36) ascii_bin application-generated; explicit TypeORM column names.",
+    "tables": [
+      {
+        "table": "users", "entity": "User", "columns": [
+          "id CHAR(36) NOT NULL PRIMARY KEY",
+          "full_name VARCHAR(100) NOT NULL; trimmed Unicode name",
+          "email VARCHAR(254) NOT NULL utf8mb4 binary collation; normalized",
+          "password_hash VARCHAR(60) ascii_bin NOT NULL; bcrypt cost 12; excluded from default selection",
+          "status VARCHAR(16) ascii_bin NOT NULL; ACTIVE",
+          "email_verified_at DATETIME(3) NOT NULL", "terms_accepted_at DATETIME(3) NOT NULL",
+          "created_at DATETIME(3) NOT NULL", "updated_at DATETIME(3) NOT NULL"
+        ], "constraints_indexes": ["pk_users(id)", "uq_users_email(email)", "chk_users_status_active(status = 'ACTIVE')"],
+        "rationale": "Create only after successful verification; unique normalized email prevents duplicate accounts."
+      },
+      {
+        "table": "pending_registrations", "entity": "PendingRegistration", "columns": [
+          "id CHAR(36) NOT NULL PRIMARY KEY", "email VARCHAR(254) utf8mb4 binary collation NULL DEFAULT NULL",
+          "full_name VARCHAR(100) NULL DEFAULT NULL", "password_hash VARCHAR(60) ascii_bin NULL DEFAULT NULL; excluded from default selection",
+          "terms_accepted_at DATETIME(3) NULL DEFAULT NULL", "code_digest BINARY(32) NULL DEFAULT NULL; HMAC-SHA-256; excluded from default selection",
+          "state VARCHAR(20) ascii_bin NOT NULL; PENDING_DELIVERY, PENDING, CONSUMED, INVALIDATED",
+          "issued_at DATETIME(3) NOT NULL", "expires_at DATETIME(3) NOT NULL",
+          "verification_attempt_count TINYINT UNSIGNED NOT NULL DEFAULT 0; 0 to 5",
+          "code_version INT UNSIGNED NOT NULL DEFAULT 1; at least 1",
+          "last_send_attempt_at DATETIME(3) NOT NULL", "resend_available_at DATETIME(3) NOT NULL",
+          "invalidated_at DATETIME(3) NULL DEFAULT NULL", "invalidation_reason VARCHAR(32) ascii_bin NULL DEFAULT NULL",
+          "consumed_at DATETIME(3) NULL DEFAULT NULL", "cleanup_eligible_at DATETIME(3) NOT NULL",
+          "created_at DATETIME(3) NOT NULL", "updated_at DATETIME(3) NOT NULL"
+        ],
+        "constraints_indexes": ["pk_pending_registrations(id)", "chk_pending_registrations_state(allowed states)", "chk_pending_registrations_attempts(verification_attempt_count BETWEEN 0 AND 5)", "chk_pending_registrations_code_version(code_version >= 1)", "idx_pending_registrations_email_state(email,state)", "idx_pending_registrations_expires_at(expires_at)", "idx_pending_registrations_cleanup_eligible_at(cleanup_eligible_at)"],
+        "rationale": "Initialize cleanup deadline to expires_at + 24 hours; on invalidation or consumption set to transition time + 24 hours without extension. Current registration is identified while holding the email serialization lock."
+      },
+      {
+        "table": "registration_email_locks", "entity": "RegistrationEmailLock", "columns": [
+          "id BINARY(32) NOT NULL PRIMARY KEY; domain-separated keyed HMAC of normalized email", "expires_at DATETIME(3) NOT NULL; at least latest protected pending expiry",
+          "created_at DATETIME(3) NOT NULL", "updated_at DATETIME(3) NOT NULL"
+        ], "constraints_indexes": ["pk_registration_email_locks(id)", "idx_registration_email_locks_expires_at(expires_at)"],
+        "rationale": "Insert or lock per-email row for register/restart and guarded delivery finalization; remove an expired lock only under row lock after rechecking no protected pending record."
+      },
+      {
+        "table": "rate_limit_buckets", "entity": "RateLimitBucket", "columns": [
+          "id BINARY(32) NOT NULL PRIMARY KEY; domain-separated keyed HMAC of scope and identifier",
+          "scope VARCHAR(24) ascii_bin NOT NULL; REGISTER_EMAIL, REGISTER_IP, VERIFY_ID, VERIFY_IP",
+          "expires_at DATETIME(3) NOT NULL; end of newest admitted event window", "created_at DATETIME(3) NOT NULL", "updated_at DATETIME(3) NOT NULL"
+        ], "constraints_indexes": ["pk_rate_limit_buckets(id)", "chk_rate_limit_buckets_scope(allowed scopes)", "idx_rate_limit_buckets_expires_at(expires_at)"],
+        "rationale": "Lock relevant rows in deterministic order, evaluate all scopes and cooldown, and admit all or none in one transaction."
+      },
+      {
+        "table": "rate_limit_events", "entity": "RateLimitEvent", "columns": [
+          "id CHAR(36) NOT NULL PRIMARY KEY", "bucket_id BINARY(32) NOT NULL", "admitted_at DATETIME(3) NOT NULL", "expires_at DATETIME(3) NOT NULL"
+        ], "constraints_indexes": ["pk_rate_limit_events(id)", "fk_rate_limit_events_rate_limit_buckets(bucket_id) REFERENCES rate_limit_buckets(id) ON DELETE CASCADE", "idx_rate_limit_events_bucket_id_admitted_at(bucket_id,admitted_at)", "idx_rate_limit_events_expires_at(expires_at)"],
+        "rationale": "Persist individual admitted timestamps through registration restarts; expire events at end of their windows."
+      }
+    ],
+    "relationships_and_ownership": "Many rate_limit_events belong to one required bucket; ON DELETE CASCADE applies only to expiring limiter data. No foreign key links pending registrations to users: pending records precede account creation and cleanup cannot delete users. Verification uses an untrusted registration ID plus correct code and locked state checks; never accept a client owner ID.",
+    "sensitive_data_and_retention": "HMAC keys live in validated environment configuration; never store plaintext passwords or codes. Select hashes only for required operations and expose only UC-allowlisted fields. Erase pending email, name, password hash, digest and terms timestamp atomically on consumption/invalidation and during hourly/startup expiry cleanup; delete terminal metadata at the fixed 24-hour deadline in bounded locked batches. Keep active customers. Never log credentials, codes, raw identifiers or records. Expire keyed limiter and serialization identifiers safely.",
+    "concurrency": "Serialize same-email operations with an email lock; lock pending rows for verification/resend. Commit failed comparisons before returning errors. Create user and consume pending atomically. Perform SMTP outside transactions; guarded finalization checks current row, state, version and expiry. Use consistent global lock ordering and safe pre-delivery deadlock handling.",
+    "migration": {
+      "forward": "One reviewed TypeORM migration creates five tables, declared checks, indexes and the single specified foreign key. No existing data is modified or backfilled; synchronize remains false.",
+      "rollback": "Dropping the new tables destroys account, pending and limiter data. Destructive rollback requires separate researcher approval and is never automatic.",
+      "deployment": "Run migration before application traffic and startup cleanup; avoid simultaneous migration processes."
+    }
+  },
+  "assumptions": [
+    "UUID values use canonical 36-character form; normalized email uses binary collation to avoid accent-insensitive collisions.",
+    "The active user retains the required terms-acceptance timestamp from the pending registration.",
+    "This UC creates only ACTIVE users; future statuses require a separate approved migration.",
+    "Application explicitly sets UTC timestamps; unique event UUIDs distinguish admissions occurring within the same millisecond.",
+    "Unsigned 32-bit code version must fail closed before overflow.",
+    "Serialization and limiter keys use distinct HMAC domains and are expired under locks without losing active windows or creating concurrent-registration races.",
+    "No new public API, owner relationship, automatic destructive rollback or external SMTP delivery is introduced."
+  ],
+  "approval": {"researcher_id": "TungLamLuu", "approved_at": "2026-12-02T22:52:04+07:00", "source": "researcher approval in conversation"}
+}
