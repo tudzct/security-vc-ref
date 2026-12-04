@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isAxiosError } from 'axios';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getCurrentSession } from '../../api/auth';
 import { getAccountOrders, type AccountOrderHistory, type AccountOrderSummary } from '../../api/orderHistory';
 import { AccountNavigation } from '../../components/account/AccountNavigation';
@@ -37,7 +37,7 @@ function orderTotal(cents: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
 
-function OrderRow({ order, timeZone }: { order: AccountOrderSummary; timeZone: string }) {
+function OrderRow({ order, timeZone, from }: { order: AccountOrderSummary; timeZone: string; from: string }) {
   const inProgress = order.displayStatus === 'IN_PROGRESS';
   return <tr className="border-t border-[#e4e7e9]">
     <td className="px-5 py-3 text-sm font-medium text-[#191c1f]">{order.orderNumber}</td>
@@ -45,13 +45,14 @@ function OrderRow({ order, timeZone }: { order: AccountOrderSummary; timeZone: s
     <td className="whitespace-nowrap px-5 py-3 text-sm text-[#5f6c72]">{orderDate(order.placedAt, timeZone)}</td>
     <td className="whitespace-nowrap px-5 py-3 text-sm text-[#475156]">{orderTotal(order.total)} ({order.itemCount} items)</td>
     <td className="px-5 py-3 text-sm">
-      <button type="button" disabled aria-describedby="order-details-unavailable" title="Order details are not available yet." className="inline-flex cursor-not-allowed items-center gap-2 whitespace-nowrap font-semibold text-[#2da5f3] opacity-75">View Details <span aria-hidden="true">→</span></button>
+      <Link to={`/account/orders/${encodeURIComponent(order.id)}`} state={{ from }} className="inline-flex items-center gap-2 whitespace-nowrap font-semibold text-[#2da5f3]">View Details <span aria-hidden="true">→</span></Link>
     </td>
   </tr>;
 }
 
 export function OrderHistoryPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.toString();
   const routePage = useMemo(() => parsePage(search), [search]);
@@ -114,10 +115,9 @@ export function OrderHistoryPage() {
             <thead className="border-y border-[#e4e7e9] bg-[#f2f4f5] text-xs font-medium uppercase leading-[18px] text-[#475156]">
               <tr><th scope="col" className="px-5 py-[10px]">Order ID</th><th scope="col" className="px-5 py-[10px]">Status</th><th scope="col" className="px-5 py-[10px]">Date</th><th scope="col" className="px-5 py-[10px]">Total</th><th scope="col" className="px-5 py-[10px]">Action</th></tr>
             </thead>
-            <tbody>{history?.items.map((order) => <OrderRow key={order.id} order={order} timeZone={history.displayTimeZone} />)}</tbody>
+            <tbody>{history?.items.map((order) => <OrderRow key={order.id} order={order} timeZone={history.displayTimeZone} from={location.pathname + location.search} />)}</tbody>
           </table>
         </div>
-        <p id="order-details-unavailable" className="sr-only">Order details are not available yet.</p>
         {loading && <p role="status" className="px-6 py-10 text-center text-sm text-[#5f6c72]">Loading order history…</p>}
         {!loading && errorMessage && <div role="alert" className="px-6 py-8 text-center text-sm text-[#5f6c72]">
           <p>{errorMessage}</p>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getCheckoutQuote, type CheckoutSnapshot } from '../../api/checkout';
 import successIcon from '../../assets/figma/uc007/checkout-success.svg';
 
@@ -16,6 +16,7 @@ function money(cents: number): string {
 
 export function CheckoutSuccessPage() {
   const { quoteId = '' } = useParams();
+  const navigate = useNavigate();
   const [checkout, setCheckout] = useState<CheckoutSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -51,7 +52,7 @@ export function CheckoutSuccessPage() {
       </div>
       <div className="flex flex-wrap justify-center gap-3">
         <Link to="/shop" className="inline-flex min-h-12 items-center justify-center rounded-[2px] border border-[#fa8232] px-6 text-sm font-bold uppercase text-[#fa8232]">Continue shopping</Link>
-        <button type="button" disabled title="Order details are not available yet." className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] bg-[#fa8232] px-6 text-sm font-bold uppercase text-white disabled:cursor-not-allowed disabled:opacity-70">View Order <span aria-hidden="true">→</span></button>
+        <button type="button" onClick={() => checkout.order && navigate(`/orders/${encodeURIComponent(checkout.order.id)}`)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[2px] bg-[#fa8232] px-6 text-sm font-bold uppercase text-white">View Order <span aria-hidden="true">→</span></button>
       </div>
     </div> : <div className="flex max-w-xl flex-col items-center gap-5">
       <h1 className="text-xl font-semibold text-[#191c1f]">This checkout has not placed an order.</h1>
