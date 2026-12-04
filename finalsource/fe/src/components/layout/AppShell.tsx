@@ -1,16 +1,104 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
+import iconLogo from '../../assets/clicon/0ebdb.svg';
+import socialTwitter from '../../assets/clicon/6e59f.svg';
+import socialFacebook from '../../assets/clicon/549c2.svg';
+import socialPinterest from '../../assets/clicon/6703a.svg';
+import socialReddit from '../../assets/clicon/58ef9.svg';
+import socialYoutube from '../../assets/clicon/a156c.svg';
+import socialInstagram from '../../assets/clicon/17bbd.svg';
+import searchIcon from '../../assets/clicon/d10dc.svg';
+import cartIcon from '../../assets/clicon/a5f45.svg';
+import heartIcon from '../../assets/clicon/bbc7f.svg';
+import userIcon from '../../assets/clicon/a08bf.svg';
+import mapIcon from '../../assets/clicon/7eb02.svg';
+import compareIcon from '../../assets/clicon/662fe.svg';
+import helpIcon from '../../assets/clicon/cf7f0.svg';
+import supportIcon from '../../assets/clicon/aacb6.svg';
+import phoneIcon from '../../assets/clicon/817a9.svg';
+import playIcon from '../../assets/clicon/fab8c.svg';
+import appleIcon from '../../assets/clicon/8443f.svg';
+
+function Brand({ footer = false }: { footer?: boolean }) {
+  return (
+    <Link aria-label="Clicon home" className={`brand${footer ? ' brand-footer' : ''}`} to="/">
+      <img alt="" src={iconLogo} />
+      <span>CLICON</span>
+    </Link>
+  );
+}
+
+function Header() {
+  return (
+    <>
+      <div className="top-strip">
+        <div className="site-width top-strip-inner">
+          <span>Welcome to Clicon online eCommerce store.</span>
+          <div className="social-row">
+            <span>Follow us:</span>
+            {[socialTwitter, socialFacebook, socialPinterest, socialReddit, socialYoutube, socialInstagram].map((icon, index) => (
+              <img alt="" key={index} src={icon} />
+            ))}
+            <span className="top-divider" />
+            <span>Eng⌄</span>
+            <span>USD⌄</span>
+          </div>
+        </div>
+      </div>
+      <div className="main-header">
+        <div className="site-width main-header-inner">
+          <Brand />
+          <label className="search-box">
+            <span className="sr-only">Search</span>
+            <input placeholder="Search for anything..." />
+            <img alt="" src={searchIcon} />
+          </label>
+          <div className="header-actions" aria-label="Marketplace shortcuts">
+            <span><img alt="" src={cartIcon} /><b>2</b></span>
+            <img alt="" src={heartIcon} />
+            <img alt="" src={userIcon} />
+          </div>
+        </div>
+      </div>
+      <nav className="bottom-nav site-width" aria-label="Marketplace navigation">
+        <div className="nav-links">
+          <button className="category-button" type="button">All Category <span>⌄</span></button>
+          <span><img alt="" src={mapIcon} />Track Order</span>
+          <span><img alt="" src={compareIcon} />Compare</span>
+          <span><img alt="" src={supportIcon} />Customer Support</span>
+          <span><img alt="" src={helpIcon} />Need Help</span>
+        </div>
+        <div className="phone-link"><img alt="" src={phoneIcon} />+1-202-555-0104</div>
+      </nav>
+    </>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="site-width footer-grid">
+        <section className="footer-contact">
+          <Brand footer />
+          <div><small>Customer Supports:</small><strong>(629) 555-0129</strong></div>
+          <p>4517 Washington Ave.<br />Manchester, Kentucky 39495</p>
+          <strong>info@kinbo.com</strong>
+        </section>
+        <section><h2>Top Category</h2><p>Computer &amp; Laptop</p><p>SmartPhone</p><p>Headphone</p><p className="footer-selected">Accessories</p><p>Camera &amp; Photo</p><p>TV &amp; Homes</p><p className="footer-yellow">Browse All Product　→</p></section>
+        <section><h2>Quick Links</h2><p>Shop Product</p><p>Shopping Cart</p><p>Wishlist</p><p>Compare</p><p>Track Order</p><p>Customer Help</p><p>About Us</p></section>
+        <section><h2>Download App</h2><div className="store-badge"><img alt="" src={playIcon} /><span><small>Get it now</small><b>Google Play</b></span></div><div className="store-badge"><img alt="" src={appleIcon} /><span><small>Get it now</small><b>App Store</b></span></div></section>
+        <section><h2>Popular Tag</h2><div className="tag-cloud">{['Game', 'iPhone', 'TV', 'Asus Laptops', 'Macbook', 'SSD', 'Graphics Card', 'Power Bank', 'Smart TV', 'Speaker', 'Tablet', 'Microwave', 'Samsung'].map((tag) => <span key={tag}>{tag}</span>)}</div></section>
+      </div>
+      <div className="copyright">Kinbo-eCommerce Template © 2021. Design by Templatecookie</div>
+    </footer>
+  );
+}
 
 export function AppShell() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <span className="text-lg font-semibold">Clicon</span>
-        </div>
-      </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <Outlet />
-      </main>
+    <div className="app-shell">
+      <Header />
+      <Outlet />
+      <Footer />
     </div>
   );
 }

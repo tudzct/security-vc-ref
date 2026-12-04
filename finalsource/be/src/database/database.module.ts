@@ -14,6 +14,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
+        migrations: [__dirname + '/migrations/*{.js,.ts}'],
+        migrationsRun: true,
         synchronize: false,
         logging: false,
       }),

@@ -1,0 +1,132 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-001",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-01-register-and-verify-email.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-001-coding-prompt.md",
+  "created_at": "2026-12-04T13:57:00+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "api_operations": [
+        "POST /api/v1/auth/register",
+        "POST /api/v1/auth/verify-email",
+        "POST /api/v1/auth/resend-verification"
+      ],
+      "source_rules": [
+        "A pending registration is separate from an active customer.",
+        "Registration creates no active account until email verification succeeds.",
+        "Normalized email is unique among active customers and has at most one current pending registration.",
+        "Verification consumes the pending record and creates the active customer atomically.",
+        "Terminal pending records erase name, email, password hash, code hash, and terms timestamp; terminal metadata is deleted after its fixed cleanup deadline."
+      ],
+      "existing_entities_or_migrations_inspected": "The FE/BE scaffold has no domain entities or migrations; AppModule currently registers only configuration, the database module, and HealthController.",
+      "new_tables": ["customers", "pending_registrations", "rate_limit_keys", "rate_limit_events"],
+      "out_of_scope": ["cart, address, order, and other marketplace entities", "authentication sessions or tokens"]
+    },
+    "entity_mapping": [
+      {
+        "entity": "Customer",
+        "table": "customers",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "nullable": false, "default": "application-generated UUID", "constraint": "pk_customers", "rationale": "The successful API returns a UUID-style customer ID; application generation avoids a database-specific UUID representation."},
+          {"property": "fullName", "column": "full_name", "mysql_type": "VARCHAR(100)", "nullable": false, "default": null, "constraint": null, "rationale": "UC accepts a trimmed name of 2–100 characters."},
+          {"property": "email", "column": "email", "mysql_type": "VARCHAR(254)", "nullable": false, "default": null, "constraint": "uq_customers_email", "rationale": "UC normalizes email to lowercase and prohibits duplicate active accounts."},
+          {"property": "passwordHash", "column": "password_hash", "mysql_type": "VARCHAR(60)", "nullable": false, "default": null, "constraint": null, "rationale": "Stores bcrypt cost-12 hash, never the supplied password."},
+          {"property": "status", "column": "status", "mysql_type": "VARCHAR(16)", "nullable": false, "default": "ACTIVE", "constraint": "chk_customers_status", "rationale": "The UC exposes ACTIVE after verification; a constrained string avoids a MySQL enum migration trap."},
+          {"property": "emailVerifiedAt", "column": "email_verified_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": null, "constraint": null, "rationale": "Required to record successful email verification."},
+          {"property": "termsAcceptedAt", "column": "terms_accepted_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": null, "constraint": null, "rationale": "Proposed preservation of acceptance evidence when pending-registration copies are erased; requires researcher confirmation."},
+          {"property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint": null, "rationale": "Standard system creation timestamp."},
+          {"property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3), updated by application", "constraint": null, "rationale": "Standard system update timestamp."}
+        ],
+        "indexes": ["uq_customers_email UNIQUE(email)"],
+        "relationships": []
+      },
+      {
+        "entity": "PendingRegistration",
+        "table": "pending_registrations",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "nullable": false, "default": "application-generated UUID", "constraint": "pk_pending_registrations", "rationale": "Registration ID returned by register and used by verify/resend."},
+          {"property": "currentRegistrationEmail", "column": "current_registration_email", "mysql_type": "VARCHAR(254)", "nullable": true, "default": null, "constraint": "uq_pending_registrations_current_email UNIQUE(current_registration_email)", "rationale": "Set to normalized email only for the current registration and cleared on terminal transition; enforces one current registration while permitting multiple null historical rows."},
+          {"property": "email", "column": "email", "mysql_type": "VARCHAR(254)", "nullable": true, "default": null, "constraint": "idx_pending_registrations_email", "rationale": "Normalized email needed for delivery and shared email rate limiting while pending; erased on terminal transition."},
+          {"property": "fullName", "column": "full_name", "mysql_type": "VARCHAR(100)", "nullable": true, "default": null, "constraint": null, "rationale": "Required to create the customer after verification; erased on terminal transition."},
+          {"property": "passwordHash", "column": "password_hash", "mysql_type": "VARCHAR(60)", "nullable": true, "default": null, "constraint": null, "rationale": "Bcrypt hash held only while pending; erased on terminal transition."},
+          {"property": "termsAcceptedAt", "column": "terms_accepted_at", "mysql_type": "DATETIME(3)", "nullable": true, "default": null, "constraint": null, "rationale": "Acceptance timestamp held while pending; copied to the customer on success under the proposed policy, then erased from this row."},
+          {"property": "verificationCodeHash", "column": "verification_code_hash", "mysql_type": "CHAR(64)", "nullable": true, "default": null, "constraint": null, "rationale": "Hex HMAC-SHA-256 digest bound to registration ID and code version; never stores plaintext code."},
+          {"property": "issuedAt", "column": "issued_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": null, "constraint": null, "rationale": "Starts the fixed 10-minute registration lifetime."},
+          {"property": "expiresAt", "column": "expires_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": null, "constraint": "idx_pending_registrations_state_expiry", "rationale": "Original expiry is retained across resend."},
+          {"property": "verificationAttemptCount", "column": "verification_attempt_count", "mysql_type": "TINYINT UNSIGNED", "nullable": false, "default": 0, "constraint": "chk_pending_registrations_attempt_count", "rationale": "UC fixes a lifetime maximum of five mismatches."},
+          {"property": "codeVersion", "column": "code_version", "mysql_type": "INT UNSIGNED", "nullable": false, "default": 1, "constraint": null, "rationale": "Invalidates prior codes when resend replaces the digest."},
+          {"property": "lastSendAttemptAt", "column": "last_send_attempt_at", "mysql_type": "DATETIME(3)", "nullable": true, "default": null, "constraint": null, "rationale": "Initial and subsequent admitted sends start the 60-second resend cooldown."},
+          {"property": "resendAvailableAt", "column": "resend_available_at", "mysql_type": "DATETIME(3)", "nullable": true, "default": null, "constraint": null, "rationale": "Returned to the client and enforced by the server."},
+          {"property": "state", "column": "state", "mysql_type": "VARCHAR(24)", "nullable": false, "default": "PENDING_DELIVERY", "constraint": "chk_pending_registrations_state", "rationale": "Constrained string for PENDING_DELIVERY, PENDING, CONSUMED, or INVALIDATED."},
+          {"property": "invalidatedAt", "column": "invalidated_at", "mysql_type": "DATETIME(3)", "nullable": true, "default": null, "constraint": null, "rationale": "Lifecycle timestamp for invalidation and cleanup eligibility."},
+          {"property": "invalidationReason", "column": "invalidation_reason", "mysql_type": "VARCHAR(32)", "nullable": true, "default": null, "constraint": null, "rationale": "Distinguishes ATTEMPTS_EXHAUSTED from delivery failure, expiry, or supersession."},
+          {"property": "consumedAt", "column": "consumed_at", "mysql_type": "DATETIME(3)", "nullable": true, "default": null, "constraint": null, "rationale": "Lifecycle timestamp after successful verification."},
+          {"property": "cleanupEligibleAt", "column": "cleanup_eligible_at", "mysql_type": "DATETIME(3)", "nullable": true, "default": null, "constraint": "idx_pending_registrations_cleanup", "rationale": "Fixed expiry/terminal time plus 24 hours; retry cannot extend it."},
+          {"property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint": null, "rationale": "Standard system creation timestamp."},
+          {"property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3), updated by application", "constraint": null, "rationale": "Standard system update timestamp."}
+        ],
+        "indexes": ["uq_pending_registrations_current_email UNIQUE(current_registration_email)", "idx_pending_registrations_email(email)", "idx_pending_registrations_state_expiry(state, expires_at)", "idx_pending_registrations_cleanup(cleanup_eligible_at)"],
+        "relationships": []
+      },
+      {
+        "entity": "RateLimitKey",
+        "table": "rate_limit_keys",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "BIGINT UNSIGNED", "nullable": false, "default": "auto-increment", "constraint": "pk_rate_limit_keys", "rationale": "Stable row to lock while atomically admitting requests for a hashed subject and limit scope."},
+          {"property": "scope", "column": "scope", "mysql_type": "VARCHAR(32)", "nullable": false, "default": null, "constraint": null, "rationale": "Identifies registration_id, client_ip, or normalized_email limit."},
+          {"property": "subjectHash", "column": "subject_hash", "mysql_type": "CHAR(64)", "nullable": false, "default": null, "constraint": "uq_rate_limit_keys_scope_subject UNIQUE(scope, subject_hash)", "rationale": "HMAC-SHA-256 identifier; raw IP, email, or registration identifier is not stored."},
+          {"property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3)", "constraint": null, "rationale": "Standard creation timestamp."},
+          {"property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": "CURRENT_TIMESTAMP(3), updated by application", "constraint": null, "rationale": "Maintenance timestamp for key-row cleanup."}
+        ],
+        "indexes": ["uq_rate_limit_keys_scope_subject UNIQUE(scope, subject_hash)"],
+        "relationships": []
+      },
+      {
+        "entity": "RateLimitEvent",
+        "table": "rate_limit_events",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "BIGINT UNSIGNED", "nullable": false, "default": "auto-increment", "constraint": "pk_rate_limit_events", "rationale": "Identifies an admitted request event in a sliding window."},
+          {"property": "rateLimitKeyId", "column": "rate_limit_key_id", "mysql_type": "BIGINT UNSIGNED", "nullable": false, "default": null, "constraint": "fk_rate_limit_events_rate_limit_keys", "rationale": "Associates a timestamp with a hashed scope/subject key."},
+          {"property": "occurredAt", "column": "occurred_at", "mysql_type": "DATETIME(3)", "nullable": false, "default": null, "constraint": null, "rationale": "Enables exact 60-second and 15-minute sliding-window counts."}
+        ],
+        "indexes": ["idx_rate_limit_events_key_time(rate_limit_key_id, occurred_at)"],
+        "relationships": [{"child": "rate_limit_events.rate_limit_key_id", "parent": "rate_limit_keys.id", "cardinality": "many events to one key", "on_delete": "CASCADE", "rationale": "Expired event cleanup may remove an unused key and its old event rows."}]
+      }
+    ],
+    "relationships": [
+      {"child_table_column": "rate_limit_events.rate_limit_key_id", "parent_table_column": "rate_limit_keys.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "rationale": "Events are disposable once their rate-limit windows expire."}
+    ],
+    "data_lifecycle_and_api_mapping": {
+      "api_fields": "Customer success data maps to customers.id, full_name, email, status, and email_verified_at. Pending registration success data maps to id, email, state, expires_at, and resend_available_at. Passwords, hashes, codes, and lifecycle internals are never returned.",
+      "retention": "Erase pending name, email, password hash, code hash, and terms timestamp on consumption/invalidation; erase remaining sensitive fields when expiration cleanup runs; delete terminal metadata at cleanup_eligible_at. Customer account data remains active after verification.",
+      "import_export": "No import/export behavior is defined by UC-001."
+    },
+    "migration": {
+      "name": "<UTC timestamp>-create-customers-and-pending-registrations.ts",
+      "forward_operations": "Create customers, pending_registrations, rate_limit_keys, and rate_limit_events with the listed explicit columns, constraints, and indexes. Keep TypeORM synchronize=false. Configure UUID generation in application code. Use a transaction to lock all applicable rate_limit_keys in deterministic order, count recent events, and insert events for all scopes only when every quota admits the request. Rejections add no events. Remove expired events and empty key rows on a bounded cleanup schedule.",
+      "rollback_operations": "Drop rate_limit_events, rate_limit_keys, pending_registrations, then customers. This destroys all experiment limiter, registration, and customer data; rollback is destructive and must only be used on the disposable local experiment database.",
+      "lock_backfill_deployment": "No backfill is required because no domain tables/entities exist in the scaffold. DDL may lock tables during creation; run only against the disposable Compose MySQL instance. The limiter must lock keys in deterministic order to avoid deadlocks and fail closed if the shared MySQL store is unavailable."
+    }
+  },
+  "assumptions": [
+    "Customer UUIDs use CHAR(36) strings generated by the application; confirm whether binary UUID storage is preferred before migration.",
+    "Persist termsAcceptedAt on customers after successful verification so acceptance evidence survives erasure of the pending copy; the UC does not explicitly define the active-account field.",
+    "Use VARCHAR plus CHECK constraints for status/state values instead of MySQL ENUM; confirm the target MySQL version enforces CHECK constraints.",
+    "Use current_registration_email as a nullable unique key to enforce one current registration per normalized email; clear it on every terminal transition.",
+    "Use VARCHAR(60) for bcrypt hashes and CHAR(64) for lowercase hexadecimal HMAC digests.",
+    "MySQL is proposed as the shared atomic sliding-window store because it is already the required Compose runtime database; HMAC keys and timestamp events replace raw identifiers and allow deterministic atomic multi-scope admission. Confirm this choice before implementation.",
+    "The rate_limit_keys and rate_limit_events schema is proposed for the UC's fixed shared limits; event cleanup is required to keep storage bounded."
+  ],
+  "approval": {
+    "approved_at": "2026-12-04T14:02:10+07:00",
+    "approved_by": "researcher:NguyenCaoThiem",
+    "approval_source": "Researcher approved Prompt A-D and both Draft artifacts in chat; approved optional top-level code/errors/retryAfterSeconds metadata alongside the centralized error envelope.",
+    "decisions": [
+      "Use MySQL as the shared atomic sliding-window rate-limit store.",
+      "Use CHAR(36) application-generated UUIDs.",
+      "Persist termsAcceptedAt on the active customer after verification.",
+      "Use constrained VARCHAR state/status values, nullable unique current_registration_email, bcrypt VARCHAR(60), and hexadecimal HMAC CHAR(64)."
+    ]
+  }
+}

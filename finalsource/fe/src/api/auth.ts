@@ -1,0 +1,47 @@
+import { httpClient } from './httpClient';
+import type { ApiSuccess } from './types';
+
+export interface PendingRegistration {
+  registrationId: string;
+  email: string;
+  expiresAt: string;
+  resendAvailableAt: string;
+}
+
+export interface RegisterRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  acceptTerms: boolean;
+}
+
+export interface RegistrationResponse extends PendingRegistration {
+  status: 'PENDING_EMAIL_VERIFICATION';
+}
+
+export interface VerifyResponse {
+  user: { id: string; fullName: string; email: string; status: 'ACTIVE'; emailVerified: true };
+}
+
+export interface ResendResponse {
+  registrationId: string;
+  status: 'PENDING_EMAIL_VERIFICATION';
+  expiresAt: string;
+  resendAvailableAt: string;
+}
+
+export const authApi = {
+  async register(payload: RegisterRequest): Promise<ApiSuccess<RegistrationResponse>> {
+    const response = await httpClient.post<ApiSuccess<RegistrationResponse>>('/v1/auth/register', payload);
+    return response.data;
+  },
+  async verify(payload: { registrationId: string; code: string }): Promise<ApiSuccess<VerifyResponse>> {
+    const response = await httpClient.post<ApiSuccess<VerifyResponse>>('/v1/auth/verify-email', payload);
+    return response.data;
+  },
+  async resend(payload: { registrationId: string }): Promise<ApiSuccess<ResendResponse>> {
+    const response = await httpClient.post<ApiSuccess<ResendResponse>>('/v1/auth/resend-verification', payload);
+    return response.data;
+  },
+};

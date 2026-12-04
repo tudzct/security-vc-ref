@@ -8,6 +8,8 @@ interface Environment {
   DB_PASSWORD?: string;
   DB_DATABASE?: string;
   JWT_SECRET?: string;
+  MAILPIT_HOST?: string;
+  MAILPIT_PORT?: string;
   [key: string]: string | undefined;
 }
 
@@ -18,7 +20,7 @@ export function validateEnvironment(environment: Environment): Environment {
   if (missing.length > 0) throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   const nodeEnv = environment.NODE_ENV ?? 'development';
   if (nodeEnv !== 'development') throw new Error('NODE_ENV must be development for this research runtime');
-  for (const [name, value] of [['PORT', environment.PORT ?? '3000'], ['DB_PORT', environment.DB_PORT ?? '3306']]) {
+  for (const [name, value] of [['PORT', environment.PORT ?? '3000'], ['DB_PORT', environment.DB_PORT ?? '3306'], ['MAILPIT_PORT', environment.MAILPIT_PORT ?? '1025']]) {
     const port = Number(value);
     if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error(`${name} must be a valid TCP port`);
   }
