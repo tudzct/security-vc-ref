@@ -17,13 +17,14 @@ import { CheckoutQuoteItem } from './entities/checkout-quote-item.entity';
 import { CheckoutQuote } from './entities/checkout-quote.entity';
 import { OrderFulfillment } from './entities/order-fulfillment.entity';
 import { OrderFulfillmentEvent } from './entities/order-fulfillment-event.entity';
+import { OrderReview } from './entities/order-review.entity';
 import { OrderDetailsController } from './order-details.controller';
 import { OrderDetailsService } from './order-details.service';
 
 @Module({
   imports: [AuthModule, TypeOrmModule.forFeature([
     BrowserCart, BrowserCartItem, Product, ProductVariant, ProductImage, ProductVariantImage,
-    CheckoutQuote, CheckoutQuoteItem, CheckoutOrder, CheckoutOrderItem, OrderFulfillment, OrderFulfillmentEvent,
+    CheckoutQuote, CheckoutQuoteItem, CheckoutOrder, CheckoutOrderItem, OrderFulfillment, OrderFulfillmentEvent, OrderReview,
   ])],
   controllers: [CheckoutController, AccountOrdersController, OrderDetailsController],
   providers: [CheckoutService, AccountOrdersService, OrderDetailsService],

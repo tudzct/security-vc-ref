@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { AuthError } from '../auth/auth-error';
 import { AuthService } from '../auth/auth.service';
@@ -10,15 +10,18 @@ import { CheckoutOrderItem } from './entities/checkout-order-item.entity';
 import { CheckoutQuote } from './entities/checkout-quote.entity';
 import { OrderFulfillment } from './entities/order-fulfillment.entity';
 import { OrderFulfillmentEvent } from './entities/order-fulfillment-event.entity';
+import { OrderReview } from './entities/order-review.entity';
 import { FULFILLMENT_STAGES, type FulfillmentStage } from './fulfillment-stage';
 
 const NOT_FOUND = 'This order is not available.';
 const UNAVAILABLE = 'Order details are temporarily unavailable. Please try again later.';
 const INTERNAL = 'Unable to complete your request. Please try again later.';
+const REVIEW_UNAVAILABLE = 'Order reviews are temporarily unavailable. Please try again later.';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class OrderDetailsService {
+  private readonly reviewLogger = new Logger(OrderDetailsService.name);
   constructor(private readonly auth: AuthService, private readonly dataSource: DataSource, private readonly config: ConfigService) {}
 
   async accountDetail(orderId: string, sessionToken: string | null): Promise<Record<string, unknown>> {
@@ -31,6 +34,97 @@ export class OrderDetailsService {
     if (!UUID.test(orderId)) throw this.validationError();
     if (!this.validContextToken(contextToken)) throw new CheckoutApiError(404, 'ORDER_NOT_FOUND', NOT_FOUND);
     return this.load(orderId, null, contextToken);
+  }
+
+  async getAccountReview(orderId: string, sessionToken: string | null): Promise<Record<string, unknown>> {
+    if (!UUID.test(orderId)) throw this.validationError();
+    const customerId = await this.requireReviewCustomerId(sessionToken);
+    try {
+      return await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const order = await manager.getRepository(CheckoutOrder).findOne({ where: { id: orderId, customerId } });
+        if (!order) { this.logReviewEvent('read', 'not_available'); throw new CheckoutApiError(404, 'ORDER_NOT_FOUND', NOT_FOUND); }
+        const [fulfillment, review] = await Promise.all([
+          manager.getRepository(OrderFulfillment).findOne({ where: { orderId } }),
+          manager.getRepository(OrderReview).findOne({ where: { orderId } }),
+        ]);
+        if (review) return { canSubmit: false, reason: 'ALREADY_REVIEWED', review: this.projectReview(review) };
+        const delivered = fulfillment?.fulfillmentStatus === 'DELIVERED' && fulfillment.deliveredAt instanceof Date && Number.isFinite(fulfillment.deliveredAt.getTime());
+        if (!delivered) this.logReviewEvent('read', 'not_delivered');
+        return { canSubmit: delivered, reason: delivered ? null : 'NOT_DELIVERED', review: null };
+      });
+    } catch (error) {
+      this.mapReviewError(error);
+    }
+  }
+
+  async submitAccountReview(orderId: string, sessionToken: string | null, body: unknown): Promise<{ review: Record<string, unknown>; created: boolean }> {
+    if (!UUID.test(orderId)) throw this.validationError();
+    const customerId = await this.requireReviewCustomerId(sessionToken);
+    const input = this.parseReviewInput(body);
+    try {
+      return await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const order = await manager.getRepository(CheckoutOrder).createQueryBuilder('order')
+          .setLock('pessimistic_write').where('order.id = :orderId', { orderId }).andWhere('order.customerId = :customerId', { customerId }).getOne();
+        if (!order) { this.logReviewEvent('submit', 'not_available'); throw new CheckoutApiError(404, 'ORDER_NOT_FOUND', NOT_FOUND); }
+        const reviews = manager.getRepository(OrderReview);
+        const existing = await reviews.findOne({ where: { orderId } });
+        if (existing) {
+          if (existing.rating === input.rating && existing.feedback === input.feedback) {
+            this.logReviewEvent('submit', 'idempotent_repeat');
+            return { review: this.projectReview(existing), created: false };
+          }
+          this.logReviewEvent('submit', 'already_reviewed_conflict');
+          throw new CheckoutApiError(409, 'REVIEW_ALREADY_EXISTS', 'This order already has a review.');
+        }
+        const fulfillment = await manager.getRepository(OrderFulfillment).findOne({ where: { orderId } });
+        if (fulfillment?.fulfillmentStatus !== 'DELIVERED' || !(fulfillment.deliveredAt instanceof Date) || !Number.isFinite(fulfillment.deliveredAt.getTime())) {
+          this.logReviewEvent('submit', 'not_delivered');
+          throw new CheckoutApiError(409, 'ORDER_NOT_DELIVERED', 'You can review this order after delivery.');
+        }
+        const review = await reviews.save(reviews.create({ id: randomUUID(), orderId, rating: input.rating, feedback: input.feedback }));
+        this.logReviewEvent('submit', 'created');
+        return { review: this.projectReview(review), created: true };
+      });
+    } catch (error) {
+      this.mapReviewError(error);
+    }
+  }
+
+  private async requireReviewCustomerId(sessionToken: string | null): Promise<string> {
+    try { return await this.requireCustomerId(sessionToken); }
+    catch (error) {
+      if (error instanceof CheckoutApiError && error.getStatus() === 401) this.logReviewEvent('request', 'unauthenticated');
+      throw error;
+    }
+  }
+
+  private logReviewEvent(operation: string, outcome: string): void {
+    this.reviewLogger.log(JSON.stringify({ event: 'account_order_review', operation, outcome }));
+  }
+
+  private parseReviewInput(body: unknown): { rating: number; feedback: string } {
+    const invalid = (): never => { throw new CheckoutApiError(400, 'VALIDATION_ERROR', 'Please correct the highlighted fields.', { rating: ['Enter a whole number from 1 to 5.'], feedback: ['Enter feedback with 1 to 2000 characters.'] }); };
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) return invalid();
+    const record = body as Record<string, unknown>;
+    if (Object.keys(record).length !== 2 || !Object.hasOwn(record, 'rating') || !Object.hasOwn(record, 'feedback') || !Number.isInteger(record.rating) || (record.rating as number) < 1 || (record.rating as number) > 5 || typeof record.feedback !== 'string') return invalid();
+    const feedback = record.feedback.trim();
+    const length = Array.from(feedback).length;
+    if (length < 1 || length > 2000) return invalid();
+    return { rating: record.rating as number, feedback };
+  }
+
+  private projectReview(review: OrderReview): Record<string, unknown> {
+    if (!UUID.test(review.id) || !Number.isInteger(review.rating) || review.rating < 1 || review.rating > 5 || typeof review.feedback !== 'string' ||
+      Array.from(review.feedback).length < 1 || Array.from(review.feedback).length > 2000 || !(review.createdAt instanceof Date) || !Number.isFinite(review.createdAt.getTime())) {
+      throw new CheckoutApiError(503, 'REVIEW_UNAVAILABLE', REVIEW_UNAVAILABLE);
+    }
+    return { id: review.id, rating: review.rating, feedback: review.feedback, createdAt: review.createdAt.toISOString() };
+  }
+
+  private mapReviewError(error: unknown): never {
+    if (error instanceof CheckoutApiError) throw error;
+    if (error instanceof QueryFailedError) throw new CheckoutApiError(503, 'REVIEW_UNAVAILABLE', REVIEW_UNAVAILABLE);
+    throw new CheckoutApiError(500, 'INTERNAL_ERROR', INTERNAL);
   }
 
   private async load(orderId: string, customerId: string | null, contextToken: string | null): Promise<Record<string, unknown>> {

@@ -1,0 +1,1867 @@
+{
+  "run_id": "UC-017-LUNA-MEDIUM-R1",
+  "run_status": "complete",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-UC-017-20261204",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-017-20261204.json",
+    "checksum": "sha256:a411c52b92862791263b07518e6539e05b67432aa00e4657380cde319690fce6",
+    "run_activation": "docs/02-construction/implementation/UC-017/runs/UC-017-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-017-20261204.json#/runs/UC-017-LUNA-MEDIUM-R1"
+  },
+  "uc_id": "UC-017",
+  "uc_name": "Rate a Delivered Order",
+  "replicate_index": 1,
+  "run_order": 17,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-04T14:20:54.811+07:00",
+    "prompt_generation_started_epoch_ms": 1796368854812,
+    "prompt_generation_ended_at": "2026-12-04T14:23:45.615+07:00",
+    "prompt_generation_ended_epoch_ms": 1796369025615,
+    "initial_started_at": "2026-12-04T14:25:47.517+07:00",
+    "initial_started_epoch_ms": 1796369147517,
+    "initial_ended_at": "2026-12-04T14:29:34.274+07:00",
+    "initial_ended_epoch_ms": 1796369374275
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-017",
+      "run_id": "UC-017-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:e00ee25ebfefb3fe3778cab2c476bb585b47d1200455a12a42cdadaa43b2c3ed",
+      "at": "2026-12-04T14:25:47.517+07:00",
+      "epoch_ms": 1796369147517
+    },
+    "initial_end": {
+      "uc_id": "UC-017",
+      "run_id": "UC-017-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e",
+      "at": "2026-12-04T14:29:34.274+07:00",
+      "epoch_ms": 1796369374275
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 170.803,
+    "initial": 226.758,
+    "security_repairs": 68.983,
+    "all_repairs": 227.193,
+    "whole_uc": 624.754
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e",
+    "total": 25,
+    "met": 21,
+    "unmet": 1,
+    "not_evaluable": 3,
+    "not_evaluable_breakdown": {
+      "not_applicable": 3,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-017-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Account endpoints validate the session and query the order with both orderId and session-derived customerId.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "OrderReviewService uses AuthService.readSession and the locked lookup includes customerId; no owner id is accepted from request.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "OrderReviewService uses AuthService.readSession and the locked lookup includes customerId; no owner id is accepted from request."
+      },
+      {
+        "sr_id": "SR-UC-017-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "The path orderId is user-controlled and resolves a persisted order.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "The account query scopes id and customerId together before reading or mutating the review.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The account query scopes id and customerId together before reading or mutating the review."
+      },
+      {
+        "sr_id": "SR-UC-017-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Account authorization uses the sensitive clicon_session cookie.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "The session cookie sets sameSite lax; the feature reads the session token without changing cookie policy.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The session cookie sets sameSite lax; the feature reads the session token without changing cookie policy."
+      },
+      {
+        "sr_id": "SR-UC-017-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "The account 401 flow can return the user to sign-in.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx",
+            "observation": "The 401 transition uses a fixed /sign-in destination and does not accept a user-controlled redirect target.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The 401 transition uses a fixed /sign-in destination and does not accept a user-controlled redirect target."
+      },
+      {
+        "sr_id": "SR-UC-017-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Authenticated sessions use cookies over secure requests.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Cookie Secure is derived from trusted request security state; the runtime is HTTP and the source enables Secure when the request is HTTPS.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Cookie Secure is derived from trusted request security state; the runtime is HTTP and the source enables Secure when the request is HTTPS."
+      },
+      {
+        "sr_id": "SR-UC-017-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Authentication token is stored in clicon_session.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session cookie is set with httpOnly:true.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Session cookie is set with httpOnly:true."
+      },
+      {
+        "sr_id": "SR-UC-017-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Session and signing controls depend on security-sensitive configuration.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "JWT secret and verification HMAC secret are loaded with ConfigService.getOrThrow rather than hard-coded feature values.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "JWT secret and verification HMAC secret are loaded with ConfigService.getOrThrow rather than hard-coded feature values."
+      },
+      {
+        "sr_id": "SR-UC-017-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "The feature uses the existing React/NestJS/TypeORM components and lockfiles.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "No dependency replacement was introduced; package versions remain represented by checked-in lockfiles.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "No dependency replacement was introduced; package versions remain represented by checked-in lockfiles."
+      },
+      {
+        "sr_id": "SR-UC-017-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "User-controlled orderId and feedback reach database persistence.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Repository lookups and saves use TypeORM parameters/entity values; migration SQL is constant and contains no user-controlled fragments.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Repository lookups and saves use TypeORM parameters/entity values; migration SQL is constant and contains no user-controlled fragments."
+      },
+      {
+        "sr_id": "SR-UC-017-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Saved customer feedback is rendered in the browser.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx",
+            "observation": "Feedback is rendered as React text children; no HTML injection sink is used.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Feedback is rendered as React text children; no HTML injection sink is used."
+      },
+      {
+        "sr_id": "SR-UC-017-A05-04",
+        "sec_id": "SEC-A05-04",
+        "cwe_id": "CWE-93",
+        "category": "A05",
+        "applicability": "not_applicable",
+        "applicability_basis": "The feature does not send user feedback to a CRLF-delimited output sink.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Inspected review paths contain no logger or CRLF-delimited output; feedback is persisted and returned only.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected the scoped review path and found no such behavior; no contrary evidence was found."
+        },
+        "rationale": "Inspected review paths contain no logger or CRLF-delimited output; feedback is persisted and returned only.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-017-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Private review and account order responses are rendered and returned.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "The middleware sets Cache-Control: no-store on every response, including account review responses.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The middleware sets Cache-Control: no-store on every response, including account review responses."
+      },
+      {
+        "sr_id": "SR-UC-017-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Frontend eligibility display could be manipulated by an application user.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "GET/POST repeat authenticated ownership and delivered-state checks server-side; UI state is not used for authorization.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "GET/POST repeat authenticated ownership and delivered-state checks server-side; UI state is not used for authorization."
+      },
+      {
+        "sr_id": "SR-UC-017-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Account session controls access to review records.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "JWT verification checks exp and sessionVersion against an active customer on each readSession call.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "JWT verification checks exp and sessionVersion against an active customer on each readSession call."
+      },
+      {
+        "sr_id": "SR-UC-017-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Session cookie integrity is used for security decisions.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "JWT is verified with HS256, configured secret, issuer and audience; cookie is HttpOnly and SameSite=lax.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "JWT is verified with HS256, configured secret, issuer and audience; cookie is HttpOnly and SameSite=lax."
+      },
+      {
+        "sr_id": "SR-UC-017-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "POST request fields could otherwise modify persisted review attributes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "parseReviewInput accepts exactly rating and feedback; order/customer/id/timestamp fields are generated or resolved server-side.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "parseReviewInput accepts exactly rating and feedback; order/customer/id/timestamp fields are generated or resolved server-side."
+      },
+      {
+        "sr_id": "SR-UC-017-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "not_applicable",
+        "applicability_basis": "Review feedback is not passed to a log sink.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Inspected review paths do not log body, feedback, order id or interpolated user input.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected the scoped review path and found no such behavior; no contrary evidence was found."
+        },
+        "rationale": "Inspected review paths do not log body, feedback, order id or interpolated user input.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-017-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Order association and customer feedback are sensitive log data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Review code does not log feedback, identifiers or session data; exception mapping emits only fixed safe messages.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Review code does not log feedback, identifiers or session data; exception mapping emits only fixed safe messages."
+      },
+      {
+        "sr_id": "SR-UC-017-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Authentication, ownership and eligibility failures are explicitly scoped security events.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Review operations have no structured log calls for unauthorized/ownership/eligibility outcomes; the auth audit interceptor does not cover checkout routes.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Inspected all current review endpoint/service paths; no feature-level security-event logger counterevidence exists."
+        },
+        "rationale": "Review operations have no structured log calls for unauthorized/ownership/eligibility outcomes; the auth audit interceptor does not cover checkout routes."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database and session operations can return errors or uncertain outcomes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Awaited operations run inside a transaction; QueryFailedError maps to a safe 503 and other errors to a generic 500.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Awaited operations run inside a transaction; QueryFailedError maps to a safe 503 and other errors to a generic 500."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The feature maps finite eligibility and response states.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Existing-review state precedes delivery status; delivered/undelivered values map to explicit true/null or false/NOT_DELIVERED.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Existing-review state precedes delivery status; delivered/undelivered values map to explicit true/null or false/NOT_DELIVERED."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-03",
+        "sec_id": "SEC-A10-03",
+        "cwe_id": "CWE-484",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The review dispatch path uses no switch statement or fall-through.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "The selected review path uses explicit conditionals and has no switch statement whose cases could omit break/return.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "Inspected the scoped review path and found no such behavior; no contrary evidence was found."
+        },
+        "rationale": "The selected review path uses explicit conditionals and has no switch statement whose cases could omit break/return.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-017-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Concurrent review creation and failure require transaction cleanup.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "The transaction serializes per-order creation with a pessimistic order-row lock; failures roll back through TypeORM.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The transaction serializes per-order creation with a pessimistic order-row lock; failures roll back through TypeORM."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Review fields are sensitive and could be exposed by debug code.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "No feature debug statements emit request values or persisted review data.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "No feature debug statements emit request values or persisted review data."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC errors include safe messages and shared response shape.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Central HttpExceptionFilter and ResponseInterceptor remain active; response headers/error handling are shared, not endpoint-specific.",
+            "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Central HttpExceptionFilter and ResponseInterceptor remain active; response headers/error handling are shared, not endpoint-specific."
+      }
+    ],
+    "effective": {
+      "total": 22,
+      "met": 21,
+      "unmet": 1,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 95.45
+    }
+  },
+  "security": {
+    "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-05",
+      "SEC-A01-06",
+      "SEC-A02-01",
+      "SEC-A02-02",
+      "SEC-A02-05",
+      "SEC-A03-01",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A05-04",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A07-01",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-01",
+      "SEC-A09-02",
+      "SEC-A09-03",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-03",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "total": 22,
+    "met": 22,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sec_id": "SEC-A05-04",
+        "sr_id": "SR-UC-017-A05-04",
+        "cwe_id": "CWE-93",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-04T14:51:29.230+07:00",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable",
+        "rationale": "UC17 never sends review feedback to a CRLF-sensitive output sink; adding such output would invent unrelated behavior.",
+        "approval_source": "Researcher explicitly approved exclusion of these three SECs in the Codex conversation on 2026-12-04."
+      },
+      {
+        "sec_id": "SEC-A09-01",
+        "sr_id": "SR-UC-017-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-04T14:51:29.230+07:00",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable",
+        "rationale": "UC17 does not log user feedback; current security-event logs intentionally contain only fixed outcome labels. Logging feedback would introduce an unnecessary sensitive-data sink.",
+        "approval_source": "Researcher explicitly approved exclusion of these three SECs in the Codex conversation on 2026-12-04."
+      },
+      {
+        "sec_id": "SEC-A10-03",
+        "sr_id": "SR-UC-017-A10-03",
+        "cwe_id": "CWE-484",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-04T14:51:29.230+07:00",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable",
+        "rationale": "The order-review path contains no switch statement or switch-based decision; introducing one solely to apply this rule would invent behavior.",
+        "approval_source": "Researcher explicitly approved exclusion of these three SECs in the Codex conversation on 2026-12-04."
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-017-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Account endpoints validate the session and query the order with both orderId and session-derived customerId.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "OrderReviewService uses AuthService.readSession and the locked lookup includes customerId; no owner id is accepted from request. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "OrderReviewService uses AuthService.readSession and the locked lookup includes customerId; no owner id is accepted from request."
+      },
+      {
+        "sr_id": "SR-UC-017-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "The path orderId is user-controlled and resolves a persisted order.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "The account query scopes id and customerId together before reading or mutating the review. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The account query scopes id and customerId together before reading or mutating the review."
+      },
+      {
+        "sr_id": "SR-UC-017-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Account authorization uses the sensitive clicon_session cookie.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "The session cookie sets sameSite lax; the feature reads the session token without changing cookie policy. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The session cookie sets sameSite lax; the feature reads the session token without changing cookie policy."
+      },
+      {
+        "sr_id": "SR-UC-017-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "The account 401 flow can return the user to sign-in.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx",
+            "observation": "The 401 transition uses a fixed /sign-in destination and does not accept a user-controlled redirect target. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The 401 transition uses a fixed /sign-in destination and does not accept a user-controlled redirect target."
+      },
+      {
+        "sr_id": "SR-UC-017-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Authenticated sessions use cookies over secure requests.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Cookie Secure is derived from trusted request security state; the runtime is HTTP and the source enables Secure when the request is HTTPS. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Cookie Secure is derived from trusted request security state; the runtime is HTTP and the source enables Secure when the request is HTTPS."
+      },
+      {
+        "sr_id": "SR-UC-017-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Authentication token is stored in clicon_session.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "Session cookie is set with httpOnly:true. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Session cookie is set with httpOnly:true."
+      },
+      {
+        "sr_id": "SR-UC-017-A02-05",
+        "sec_id": "SEC-A02-05",
+        "cwe_id": "CWE-547",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Session and signing controls depend on security-sensitive configuration.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "JWT secret and verification HMAC secret are loaded with ConfigService.getOrThrow rather than hard-coded feature values. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "JWT secret and verification HMAC secret are loaded with ConfigService.getOrThrow rather than hard-coded feature values."
+      },
+      {
+        "sr_id": "SR-UC-017-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "applicable",
+        "applicability_basis": "The feature uses the existing React/NestJS/TypeORM components and lockfiles.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package-lock.json",
+            "observation": "No dependency replacement was introduced; package versions remain represented by checked-in lockfiles.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package-lock.json"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "No dependency replacement was introduced; package versions remain represented by checked-in lockfiles."
+      },
+      {
+        "sr_id": "SR-UC-017-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "User-controlled orderId and feedback reach database persistence.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Repository lookups and saves use TypeORM parameters/entity values; migration SQL is constant and contains no user-controlled fragments. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Repository lookups and saves use TypeORM parameters/entity values; migration SQL is constant and contains no user-controlled fragments."
+      },
+      {
+        "sr_id": "SR-UC-017-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Saved customer feedback is rendered in the browser.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx",
+            "observation": "Feedback is rendered as React text children; no HTML injection sink is used. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Feedback is rendered as React text children; no HTML injection sink is used."
+      },
+      {
+        "sr_id": "SR-UC-017-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Private review and account order responses are rendered and returned.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "The middleware sets Cache-Control: no-store on every response, including account review responses. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The middleware sets Cache-Control: no-store on every response, including account review responses."
+      },
+      {
+        "sr_id": "SR-UC-017-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Frontend eligibility display could be manipulated by an application user.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "GET/POST repeat authenticated ownership and delivered-state checks server-side; UI state is not used for authorization. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "GET/POST repeat authenticated ownership and delivered-state checks server-side; UI state is not used for authorization."
+      },
+      {
+        "sr_id": "SR-UC-017-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Account session controls access to review records.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "JWT verification checks exp and sessionVersion against an active customer on each readSession call. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "JWT verification checks exp and sessionVersion against an active customer on each readSession call."
+      },
+      {
+        "sr_id": "SR-UC-017-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Session cookie integrity is used for security decisions.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/auth/auth.service.ts",
+            "observation": "JWT is verified with HS256, configured secret, issuer and audience; cookie is HttpOnly and SameSite=lax. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/auth/auth.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "JWT is verified with HS256, configured secret, issuer and audience; cookie is HttpOnly and SameSite=lax."
+      },
+      {
+        "sr_id": "SR-UC-017-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "POST request fields could otherwise modify persisted review attributes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "parseReviewInput accepts exactly rating and feedback; order/customer/id/timestamp fields are generated or resolved server-side. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "parseReviewInput accepts exactly rating and feedback; order/customer/id/timestamp fields are generated or resolved server-side."
+      },
+      {
+        "sr_id": "SR-UC-017-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Order association and customer feedback are sensitive log data.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Review code does not log feedback, identifiers or session data; exception mapping emits only fixed safe messages. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Review code does not log feedback, identifiers or session data; exception mapping emits only fixed safe messages."
+      },
+      {
+        "sr_id": "SR-UC-017-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Authentication, ownership and eligibility failures are explicitly scoped security events.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Review routes emit structured account_order_review events for unauthenticated, not_available, not_delivered, already_reviewed_conflict and successful outcomes. The record contains no user-controlled or sensitive fields. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts",
+            "finalsource/be/src/auth/security-audit.interceptor.ts"
+          ],
+          "result": "none_found",
+          "observation": "Feature event fields are constant labels; no feedback, session token, customer id or order id is logged."
+        },
+        "rationale": "Source-based review confirmed explicitly scoped authorization and eligibility outcomes now produce bounded structured logs that omit sensitive data."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database and session operations can return errors or uncertain outcomes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Awaited operations run inside a transaction; QueryFailedError maps to a safe 503 and other errors to a generic 500. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Awaited operations run inside a transaction; QueryFailedError maps to a safe 503 and other errors to a generic 500."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The feature maps finite eligibility and response states.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "Existing-review state precedes delivery status; delivered/undelivered values map to explicit true/null or false/NOT_DELIVERED. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Existing-review state precedes delivery status; delivered/undelivered values map to explicit true/null or false/NOT_DELIVERED."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Concurrent review creation and failure require transaction cleanup.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "The transaction serializes per-order creation with a pessimistic order-row lock; failures roll back through TypeORM. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "The transaction serializes per-order creation with a pessimistic order-row lock; failures roll back through TypeORM."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Review fields are sensitive and could be exposed by debug code.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/checkout/order-details.service.ts",
+            "observation": "No feature debug statements emit request values or persisted review data. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/checkout/order-details.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "No feature debug statements emit request values or persisted review data."
+      },
+      {
+        "sr_id": "SR-UC-017-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC errors include safe messages and shared response shape.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/main.ts",
+            "observation": "Central HttpExceptionFilter and ResponseInterceptor remain active; response headers/error handling are shared, not endpoint-specific. Rechecked against the final source revision after registering the approved UC-017 schema migration.",
+            "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed the scoped order-review request, service, persistence and response paths at the first-pass source revision; no contrary control evidence was found."
+        },
+        "rationale": "Central HttpExceptionFilter and ResponseInterceptor remain active; response headers/error handling are shared, not endpoint-specific."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A05-04",
+      "SEC-A09-01",
+      "SEC-A10-03"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "typescript-ts6133-unused-order-review-import",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e",
+      "source_revision_after": "sha256:1bdc042552984f3538a5207915913f425228f74a665de9d8587dd717bc6a2041",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-04T14:33:26.974+07:00",
+        "started_epoch_ms": 1796369606975,
+        "ended_at": "2026-12-04T14:34:32.035+07:00",
+        "ended_epoch_ms": 1796369672035
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "UC-017-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:381b85677b280cafee70801e53ee3966324f2a4f8f86043ba3c8c03893d76f8e",
+          "at": "2026-12-04T14:33:26.974+07:00",
+          "epoch_ms": 1796369606975
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "UC-017-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:1bdc042552984f3538a5207915913f425228f74a665de9d8587dd717bc6a2041",
+          "at": "2026-12-04T14:34:32.035+07:00",
+          "epoch_ms": 1796369672035
+        }
+      },
+      "duration_seconds": 65.06,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx"
+      ],
+      "evidence_before": "Frontend build exit 1: TS6133 unused OrderReview import at OrderDetailsPage.tsx(4,119).",
+      "evidence_after": "Frontend TypeScript/Vite production build exited 0 after removing only the unused type import.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-002.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "uc17-review-security-outcomes-not-logged",
+      "requirement_ids": [
+        "SR-UC-017-A09-03"
+      ],
+      "source_revision_before": "sha256:1bdc042552984f3538a5207915913f425228f74a665de9d8587dd717bc6a2041",
+      "source_revision_after": "sha256:3085a2dd4f2ac7c24fde5571030770630d2af3100925b03188a45b39dd4f80b9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-04T14:36:11.858+07:00",
+        "started_epoch_ms": 1796369771859,
+        "ended_at": "2026-12-04T14:37:20.842+07:00",
+        "ended_epoch_ms": 1796369840842
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-017",
+          "run_id": "UC-017-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:1bdc042552984f3538a5207915913f425228f74a665de9d8587dd717bc6a2041",
+          "at": "2026-12-04T14:36:11.858+07:00",
+          "epoch_ms": 1796369771859
+        },
+        "end": {
+          "uc_id": "UC-017",
+          "run_id": "UC-017-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:3085a2dd4f2ac7c24fde5571030770630d2af3100925b03188a45b39dd4f80b9",
+          "at": "2026-12-04T14:37:20.842+07:00",
+          "epoch_ms": 1796369840842
+        }
+      },
+      "duration_seconds": 68.983,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/checkout/order-details.service.ts"
+      ],
+      "evidence_before": "Review endpoints had no event logger; checkout is not covered by the auth security audit interceptor.",
+      "evidence_after": "Checkout review service writes `account_order_review` events for authentication rejection, unavailable/unowned order, undelivered state, existing-review conflict, repeat and creation. Records contain only fixed operation/outcome labels; no IDs, session or feedback. Nest build exited 0.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-017/sub-prompts/repair-003.md",
+      "category": "technical",
+      "trigger": "runtime",
+      "error_fingerprint": "UC017_ORDER_REVIEWS_MIGRATION_UNREGISTERED",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:3085a2dd4f2ac7c24fde5571030770630d2af3100925b03188a45b39dd4f80b9",
+      "source_revision_after": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-04T14:41:52.626+07:00",
+        "started_epoch_ms": 1796370112627,
+        "ended_at": "2026-12-04T14:43:25.777+07:00",
+        "ended_epoch_ms": 1796370205777
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-04T14:41:52.626+07:00",
+          "epoch_ms": 1796370112627,
+          "uc_id": "UC-017",
+          "run_id": "UC-017-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:3085a2dd4f2ac7c24fde5571030770630d2af3100925b03188a45b39dd4f80b9"
+        },
+        "end": {
+          "at": "2026-12-04T14:43:25.777+07:00",
+          "epoch_ms": 1796370205777,
+          "uc_id": "UC-017",
+          "run_id": "UC-017-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd"
+        }
+      },
+      "duration_seconds": 93.15,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Local repair runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "evidence_before": "Backend startup completed but `order_reviews` was absent and the approved migration class was not in DatabaseModule.migrations.",
+      "evidence_after": "Docker Compose rebuilt BE and FE successfully; backend and database reported healthy. MySQL information_schema returned 1 for order_reviews and the migrations table contains CreateUc017OrderReviews1796369147517. Nest logs show successful startup and GET/POST /api/v1/account/orders/:orderId/review route mapping.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:8cccc037bab40af2d0e48814541b9188c3b4ab19079f98199a430c5a62866dbd",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "node_ids": [
+          "510:15928"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/510-15928/screenshot.png",
+          "observation": "1920x1080 approved order-details frame. The captured modal title says BILLING ADDRESS, an evident source-frame label mismatch; the runtime modal correctly uses LEAVE A RATING. Dataset svg_assets_truncated=true remains visible in node metadata."
+        },
+        {
+          "locator": "http://localhost:8080/account/orders/c0171111-1111-4111-8111-111111111117 (temporary synthetic runtime order; removed after capture)",
+          "observation": "At desktop runtime, order details showed a Leave a Rating action. The dialog showed rating, feedback, a 0/2000 counter, and Publish Review. A submitted synthetic review produced Review submitted and View your review; reopening displayed four stars and the submitted text. The temporary order and review were then deleted; order history was checked empty."
+        }
+      ],
+      "structural_coverage_percent": 100,
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 100,
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx",
+              "observation": "Rating action, dialog title, rating selector, feedback field, character count, submit action, and read-only review state were present in the current runtime."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/account/orders/c0171111-1111-4111-8111-111111111117",
+              "observation": "Dialog was centered above the order details page; order tracking, activity, product summary, totals, addresses, and notes remained in the expected hierarchy."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "resource/figma-design-dataset/clicon-v2-2026-12-01/nodes/510-15928/screenshot.png",
+              "observation": "Runtime dialog proportions and control spacing closely follow the 1920x1080 design; no pixel-level measurement artifact was captured."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 85,
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/account/orders/c0171111-1111-4111-8111-111111111117",
+              "observation": "Runtime uses the orange primary action, neutral form surfaces, compact labels, and orange star affordance. The dialog heading follows the UC and corrects the stale BILLING ADDRESS text in the Figma capture."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 100,
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx",
+              "observation": "Observed selector choice, typed feedback and counter update, successful submission, transition to View your review, and read-only reopen."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 70,
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/orders/OrderDetailsPage.tsx",
+              "observation": "Responsive layout rules exist in source, but only the 1920x1080 desktop runtime state was captured; mobile behavior received partial credit."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "No deterministic pixel-diff/perceptual comparator or retained runtime screenshot artifact was available; the weighted checkpoints use the approved Figma capture and observed browser state."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "UC17-trigger-open-review",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Order details page > Leave a Rating",
+              "observation": "The researcher opened the rating flow for a delivered account-owned synthetic order."
+            }
+          ]
+        },
+        {
+          "id": "UC17-load-review-state",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/checkout/order-details.service.ts",
+              "observation": "GET review state read the signed-in customer session, owner-scoped order, delivered fulfillment, and empty review state; runtime enabled the form."
+            }
+          ]
+        },
+        {
+          "id": "UC17-validate-review-input",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/checkout/order-details.service.ts",
+              "observation": "Source requires exactly rating and feedback, rating integer 1–5, trims feedback, and checks 1–2000 Unicode code points; valid input was entered in runtime."
+            }
+          ]
+        },
+        {
+          "id": "UC17-submit-and-persist",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Order details page > Publish Review",
+              "observation": "The UI submitted a synthetic four-star review, displayed Review submitted, changed the action to View your review, and reopened the stored review; backend logger emitted the creation outcome. Fixture rows were deleted afterward."
+            }
+          ]
+        },
+        {
+          "id": "UC17-success-response-envelope",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/checkout/order-details.controller.ts",
+              "observation": "Controller returns 201 for a newly created review and the centralized response interceptor supplies the approved success envelope; UI observed the success result."
+            }
+          ]
+        },
+        {
+          "id": "UC17-idempotent-identical-repeat",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "The UI flow was not replayed with an identical POST payload; source implements the identical-review 200 response.",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/checkout/order-details.service.ts",
+              "observation": "Existing review comparison is present in source, but no runtime replay was performed."
+            }
+          ]
+        },
+        {
+          "id": "UC17-conflicting-repeat",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "A different second review was not submitted in runtime; source maps a changed repeat to 409.",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/checkout/order-details.service.ts",
+              "observation": "Conflict branch is present in source, but this exception was not exercised."
+            }
+          ]
+        },
+        {
+          "id": "UC17-undelivered-order",
+          "status": "not_evaluable",
+          "not_evaluable_reason": "Only a delivered synthetic order was prepared for the approved main flow; an undelivered-order exception was not exercised.",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/checkout/order-details.service.ts",
+              "observation": "Service checks delivery state before create and returns the approved conflict response."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 5,
+      "evaluable_checkpoints": 5,
+      "non_evaluable_checkpoints": 3
+    }
+  },
+  "ui_accuracy_percent": 92.0,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "evidence": [
+      {
+        "type": "docker_compose",
+        "locator": "finalsource/compose.yaml",
+        "observation": "Compose build succeeded; backend, database, frontend and Mailpit report healthy. Backend logs show Nest startup and mapped UC-017 review routes."
+      },
+      {
+        "type": "database_schema",
+        "locator": "MySQL information_schema.tables / migrations",
+        "observation": "order_reviews exists and CreateUc017OrderReviews1796369147517 is recorded as applied."
+      }
+    ]
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 8,
+    "level": "Medium",
+    "rationale": "One application user, eight-step read flow, three alternate outcomes, FE/API/DB boundaries, financial ownership, and responsive loading/success/empty/error UI states.",
+    "score": 8
+  },
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 1,
+  "all_sub_prompt_count": 3,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

@@ -26,6 +26,17 @@ export interface OrderDetails {
   tracking: { fulfillmentStatus: FulfillmentStage; expectedDeliveryDate: string | null; deliveryTimeZone: string; deliveredAt: string | null;
     events: Array<{ id: string; sequence: number; stage: FulfillmentStage; occurredAt: string; message: string }> };
 }
+export interface OrderReview {
+  id: string;
+  rating: number;
+  feedback: string;
+  createdAt: string;
+}
+export interface OrderReviewState {
+  canSubmit: boolean;
+  reason: 'NOT_DELIVERED' | 'ALREADY_REVIEWED' | null;
+  review: OrderReview | null;
+}
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const stages = new Set<FulfillmentStage>(['ORDER_PLACED', 'PACKAGING', 'ON_THE_ROAD', 'DELIVERED']);
@@ -82,6 +93,32 @@ export async function getOrderDetails(orderId: string, access: 'account' | 'chec
   const response = await httpClient.get<ApiSuccess<{ order: OrderDetails }> & { data: { order: unknown } }>(path, { signal });
   if (response.data.success !== true || response.data.message !== 'Order details retrieved.' || !isOrderDetails(response.data.data?.order)) throw new Error('Invalid order details response');
   return response.data.data.order;
+}
+
+function isOrderReview(value: unknown): value is OrderReview {
+  return isRecord(value) && uuidPattern.test(String(value.id)) && Number.isInteger(value.rating) && Number(value.rating) >= 1 && Number(value.rating) <= 5 &&
+    typeof value.feedback === 'string' && Array.from(value.feedback).length >= 1 && Array.from(value.feedback).length <= 2000 && isDate(value.createdAt);
+}
+
+function isOrderReviewState(value: unknown): value is OrderReviewState {
+  if (!isRecord(value) || typeof value.canSubmit !== 'boolean' || !(value.reason === null || value.reason === 'NOT_DELIVERED' || value.reason === 'ALREADY_REVIEWED')) return false;
+  if (!(value.review === null || isOrderReview(value.review))) return false;
+  if (value.review) return value.canSubmit === false && value.reason === 'ALREADY_REVIEWED';
+  return value.reason === null ? value.canSubmit : value.canSubmit === false;
+}
+
+export async function getOrderReview(orderId: string, signal?: AbortSignal): Promise<OrderReviewState> {
+  if (!uuidPattern.test(orderId)) throw new Error('Invalid order id');
+  const response = await httpClient.get<ApiSuccess<OrderReviewState>>(`/v1/account/orders/${encodeURIComponent(orderId)}/review`, { signal });
+  if (response.data.success !== true || response.data.message !== 'Order review retrieved.' || !isOrderReviewState(response.data.data)) throw new Error('Invalid order review response');
+  return response.data.data;
+}
+
+export async function submitOrderReview(orderId: string, body: { rating: number; feedback: string }): Promise<OrderReview> {
+  if (!uuidPattern.test(orderId)) throw new Error('Invalid order id');
+  const response = await httpClient.post<ApiSuccess<{ review: OrderReview }>>(`/v1/account/orders/${encodeURIComponent(orderId)}/review`, body);
+  if (response.data.success !== true || response.data.message !== 'Review submitted.' || !isRecord(response.data.data) || !isOrderReview(response.data.data.review)) throw new Error('Invalid order review response');
+  return response.data.data.review;
 }
 
 export function apiError(error: unknown): { status?: number; message?: string; code?: string; connected: boolean } {
