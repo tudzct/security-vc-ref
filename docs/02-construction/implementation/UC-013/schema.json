@@ -1,0 +1,267 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-013",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-13-manage-saved-addresses.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-013-security-coding-prompt.md",
+  "created_at": "2026-12-04T08:45:37+07:00",
+  "approval": {
+    "approved_at": "2026-12-04T08:51:51+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "Researcher approval in Codex conversation after review of the exact UC-013 schema.json Draft."
+  },
+  "contract": {
+    "evidence_and_scope": {
+      "use_case": "UC-013 Manage Saved Billing and Shipping Addresses",
+      "api_ids": [
+        "GET /api/v1/account/addresses",
+        "PUT /api/v1/account/addresses/:type"
+      ],
+      "operations": [
+        "read both slots",
+        "create or replace one billing or shipping slot with optimistic revision"
+      ],
+      "existing_schema_inspected": [
+        "finalsource/be/src/auth/entities/customer.entity.ts",
+        "finalsource/be/src/checkout/entities/checkout-quote.entity.ts",
+        "finalsource/be/src/checkout/entities/checkout-order.entity.ts",
+        "finalsource/be/src/account-profile/migrations/20261211-add-uc011-customer-profile-fields.ts"
+      ],
+      "new_table_required": "customer_saved_addresses",
+      "out_of_scope": [
+        "profile location fields",
+        "checkout quote/order snapshots",
+        "multiple-address books",
+        "delete/default address behavior",
+        "retention/account-deletion workflow",
+        "geocoding/provider verification",
+        "payment cards"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "property": "id",
+        "column": "id",
+        "type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": "pk_customer_saved_addresses",
+        "rationale": "Matches existing customers.id UUID storage."
+      },
+      {
+        "property": "customerId",
+        "column": "customer_id",
+        "type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": "fk_customer_saved_addresses_customers",
+        "rationale": "Owner always derives from authenticated customer session."
+      },
+      {
+        "property": "type",
+        "column": "type",
+        "type": "VARCHAR(8) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": "chk_customer_saved_addresses_type IN ('billing','shipping')",
+        "rationale": "UC permits exactly two independent slots."
+      },
+      {
+        "property": "revision",
+        "column": "revision",
+        "type": "INT UNSIGNED",
+        "nullable": false,
+        "default": 1,
+        "constraint": "chk_customer_saved_addresses_revision >= 1",
+        "rationale": "A row exists only after first accepted save; missing slot is API revision 0/address null."
+      },
+      {
+        "property": "firstName",
+        "column": "first_name",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC request contract: trimmed 1–100 Unicode code points."
+      },
+      {
+        "property": "lastName",
+        "column": "last_name",
+        "type": "VARCHAR(100)",
+        "nullable": false,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC request contract: trimmed 1–100 Unicode code points."
+      },
+      {
+        "property": "company",
+        "column": "company",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC permits null company."
+      },
+      {
+        "property": "addressLine",
+        "column": "address_line",
+        "type": "VARCHAR(200)",
+        "nullable": false,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC request contract: trimmed 1–200 Unicode code points."
+      },
+      {
+        "property": "countryCode",
+        "column": "country_code",
+        "type": "VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC contract supports uppercase ASCII letters/underscores up to 40."
+      },
+      {
+        "property": "regionCode",
+        "column": "region_code",
+        "type": "VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC contract supports uppercase ASCII letters/underscores up to 40."
+      },
+      {
+        "property": "cityCode",
+        "column": "city_code",
+        "type": "VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC contract supports uppercase ASCII letters/underscores up to 40."
+      },
+      {
+        "property": "postalCode",
+        "column": "postal_code",
+        "type": "CHAR(5) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": null,
+        "rationale": "UC requires exactly five ASCII digits."
+      },
+      {
+        "property": "email",
+        "column": "email",
+        "type": "VARCHAR(254) COLLATE utf8mb4_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": "TypeORM select:false proposed",
+        "rationale": "UC email max 254; explicit selection required for allowlisted responses."
+      },
+      {
+        "property": "phone",
+        "column": "phone",
+        "type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+        "nullable": false,
+        "default": null,
+        "constraint": "TypeORM select:false proposed",
+        "rationale": "Plus sign plus 8–15 ASCII digits."
+      },
+      {
+        "property": "createdAt",
+        "column": "created_at",
+        "type": "DATETIME(3)",
+        "nullable": false,
+        "default": "database/TypeORM create timestamp",
+        "constraint": null,
+        "rationale": "Shared schema timestamp policy."
+      },
+      {
+        "property": "updatedAt",
+        "column": "updated_at",
+        "type": "DATETIME(3)",
+        "nullable": false,
+        "default": "database/TypeORM update timestamp",
+        "constraint": null,
+        "rationale": "Shared schema timestamp policy."
+      }
+    ],
+    "constraints_and_indexes": [
+      {
+        "name": "uq_customer_saved_addresses_customer_type",
+        "type": "UNIQUE",
+        "columns": [
+          "customer_id",
+          "type"
+        ],
+        "rationale": "Exactly one independently versioned row per owner and slot; supports owner lookup."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "customer_saved_addresses.customer_id",
+        "parent": "customers.id",
+        "cardinality": "customer 1 to 0..2 saved slot rows",
+        "owner_scope": "customer_id is read from active verified session; no owner ID accepted from request",
+        "on_delete": "RESTRICT",
+        "cascade": "none",
+        "rationale": "Account deletion is outside this UC; avoid unapproved cascade/data deletion."
+      }
+    ],
+    "sensitive_data": {
+      "sensitive_fields": [
+        "first_name",
+        "last_name",
+        "company",
+        "address_line",
+        "postal_code",
+        "email",
+        "phone"
+      ],
+      "storage_protection": "Stored in the local MySQL research runtime like existing checkout address snapshots; no field-level encryption is introduced by this UC.",
+      "default_orm_selection": "Propose select:false for email and phone; services explicitly select and map the allowlisted saved-address response.",
+      "allowlisted_api_fields": [
+        "type",
+        "revision",
+        "firstName",
+        "lastName",
+        "company",
+        "addressLine",
+        "countryCode",
+        "regionCode",
+        "cityCode",
+        "postalCode",
+        "email",
+        "phone"
+      ],
+      "retention": "Persists across sessions; not removed on password change. No address deletion or account-deletion workflow is added.",
+      "logging": "Never log address/contact values, request bodies, or query results."
+    },
+    "migration": {
+      "name": "20261204-create-uc013-saved-addresses.ts",
+      "forward": "Create customer_saved_addresses with primary key, owner FK, slot/revision checks, unique owner+slot constraint and explicit columns. synchronize remains false.",
+      "rollback": "Drop customer_saved_addresses; any rows created after migration would be lost. No rollback is executed as part of generation.",
+      "locks_backfill_deployment": "Additive empty table; no existing rows backfilled; confirm MySQL 8.4 check-constraint support and that parent customers table migration has run first."
+    }
+  },
+  "assumptions": [
+    {
+      "decision": "Store exactly one row per customer and slot in a new table, rather than add duplicated nullable columns to customers.",
+      "basis": "Independent slot revisions and address lifecycle are distinct from profile fields."
+    },
+    {
+      "decision": "Use VARCHAR(40) ASCII binary location codes and validate the UC fixture hierarchy in the service.",
+      "basis": "UC specifies 1–40 uppercase ASCII letters/underscores and fixture membership."
+    },
+    {
+      "decision": "Use ON DELETE RESTRICT and no cascade.",
+      "basis": "Account deletion behavior is outside this UC; prevents implicit deletion."
+    },
+    {
+      "decision": "Persist address PII in local MySQL without field-level encryption.",
+      "basis": "Matches existing checkout snapshot approach; no encryption mechanism is specified in the baseline."
+    },
+    {
+      "decision": "No TTL or cleanup policy.",
+      "basis": "UC says saved addresses persist across sessions and adds no retention workflow."
+    }
+  ]
+}

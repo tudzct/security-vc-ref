@@ -6,6 +6,7 @@ import { getCurrentSession } from '../../api/auth';
 import { changeAccountPassword } from '../../api/auth';
 import { getAccountProfile, updateAccountProfile } from '../../api/accountProfile';
 import { AccountNavigation } from '../../components/account/AccountNavigation';
+import { SavedAddressForms } from './SavedAddressForms';
 import type { AccountProfile, CurrentSession } from '../../api/types';
 import { getApiError } from '../auth/shared';
 
@@ -61,6 +62,7 @@ export function AccountProfilePage() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<ProfileField, string>>>({});
   const [recovery, setRecovery] = useState<'none' | 'conflict' | 'uncertain'>('none');
   const [sessionRefreshNeeded, setSessionRefreshNeeded] = useState(false);
+  const [addressesDirty, setAddressesDirty] = useState(false);
   const [passwordValues, setPasswordValues] = useState<PasswordValues>(emptyPasswordValues);
   const [passwordVisible, setPasswordVisible] = useState<Record<PasswordField, boolean>>({ currentPassword: false, newPassword: false, confirmPassword: false });
   const [passwordErrors, setPasswordErrors] = useState<PasswordErrors>({});
@@ -122,10 +124,11 @@ export function AccountProfilePage() {
     return () => { requestId.current += 1; };
   }, [loadProfile]);
 
-  const isDirty = useMemo(
+  const profileIsDirty = useMemo(
     () => !!profile && !!draft && JSON.stringify(draft) !== JSON.stringify(fromProfile(profile)),
     [draft, profile],
   );
+  const isDirty = profileIsDirty || addressesDirty;
   useEffect(() => {
     const timer = window.setInterval(() => setPasswordClock(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -367,7 +370,7 @@ export function AccountProfilePage() {
               </div>
             ) : (
               <>
-                {isDirty && <p className="px-6 pt-5 text-sm text-[#8a4f12]">Unsaved changes will be lost if you leave this page.</p>}
+                {profileIsDirty && <p className="px-6 pt-5 text-sm text-[#8a4f12]">Unsaved changes will be lost if you leave this page.</p>}
                 <form onSubmit={handleSave} className="p-6 sm:p-8">
                   <div className="grid gap-6 md:grid-cols-[152px_minmax(0,1fr)]">
                     <div className="flex justify-center md:justify-start">
@@ -414,7 +417,7 @@ export function AccountProfilePage() {
                   </div>
 
                   <div className="mt-6 md:ml-[176px]">
-                    <button type="submit" disabled={!isDirty || saving || reconciling || recovery !== 'none' || Object.keys(validate(draft)).length > 0} className="min-h-12 rounded-[2px] bg-[#fa8232] px-6 text-sm font-bold uppercase text-white hover:bg-[#ef7629] disabled:cursor-not-allowed disabled:opacity-60">
+                    <button type="submit" disabled={!profileIsDirty || saving || reconciling || recovery !== 'none' || Object.keys(validate(draft)).length > 0} className="min-h-12 rounded-[2px] bg-[#fa8232] px-6 text-sm font-bold uppercase text-white hover:bg-[#ef7629] disabled:cursor-not-allowed disabled:opacity-60">
                       {saving ? 'Saving…' : 'SAVE CHANGES'}
                     </button>
                     {recovery !== 'none' && <button type="button" onClick={() => void loadProfile('reload')} disabled={reconciling} className="ml-3 min-h-12 rounded-[2px] border border-[#e4e7e9] px-5 text-sm font-semibold text-[#5f6c72] disabled:opacity-60">{reconciling ? 'Reloading…' : 'Reload profile'}</button>}
@@ -424,16 +427,7 @@ export function AccountProfilePage() {
             )}
           </section>
 
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <section className="rounded-[4px] border border-[#e4e7e9] bg-white">
-              <h2 className="border-b border-[#e4e7e9] px-6 py-5 text-base font-medium uppercase">Billing Address</h2>
-              <p className="p-6 text-sm text-[#5f6c72]">Available in a separate account feature.</p>
-            </section>
-            <section className="rounded-[4px] border border-[#e4e7e9] bg-white">
-              <h2 className="border-b border-[#e4e7e9] px-6 py-5 text-base font-medium uppercase">Shipping Address</h2>
-              <p className="p-6 text-sm text-[#5f6c72]">Available in a separate account feature.</p>
-            </section>
-          </div>
+          <SavedAddressForms onDirtyChange={setAddressesDirty} />
           <section className="mt-6 rounded-[4px] border border-[#e4e7e9] bg-white">
             <h2 className="border-b border-[#e4e7e9] px-6 py-5 text-base font-medium uppercase">Change Password</h2>
             <form onSubmit={handlePasswordSubmit} noValidate className="p-6">
@@ -460,7 +454,7 @@ export function AccountProfilePage() {
                   </div>
                 ))}
               </div>
-              {isDirty && <p className="mt-4 text-sm text-[#8a4f12]" role="status">Save your profile changes first; changing your password will sign you out.</p>}
+              {isDirty && <p className="mt-4 text-sm text-[#8a4f12]" role="status">Save or discard your settings changes first; changing your password will sign you out.</p>}
               {passwordNotice && <p className="mt-4 rounded-[2px] border border-[#f3c8bd] bg-[#fff6f3] p-3 text-sm text-[#9b3518]" role={passwordUncertain ? 'status' : 'alert'}>{passwordNotice}</p>}
               {passwordUncertain && !passwordSessionCheckFailed && <p className="mt-2 text-sm text-[#5f6c72]">A successful session check does not confirm which password is stored. You may enter all fields for a deliberate new attempt or use password recovery.</p>}
               {passwordSessionCheckFailed && <button type="button" onClick={() => void handlePasswordSessionCheck()} disabled={passwordSessionChecking} className="mt-3 text-sm font-semibold text-[#1b6392] underline disabled:opacity-60">{passwordSessionChecking ? 'Checking session…' : 'Check session again'}</button>}

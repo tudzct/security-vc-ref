@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createCheckoutQuote, getCheckoutCart, getCheckoutOptions, getCheckoutQuote, placeCheckoutOrder, type CheckoutAddress, type CheckoutForm, type CheckoutOptions, type CheckoutSnapshot } from '../../api/checkout';
 import type { CartResponse } from '../../api/cart';
 import { publishCartChanged } from '../../api/cart';
+import { getSavedAddresses, type SavedAddresses, type SavedAddress } from '../../api/savedAddresses';
 import currencyIcon from '../../assets/figma/uc007/checkout-currency-dollar.svg';
 import venmoIcon from '../../assets/figma/uc007/checkout-venmo.svg';
 import paypalIcon from '../../assets/figma/uc007/checkout-paypal.svg';
@@ -139,6 +140,9 @@ export function CheckoutPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [cart, setCart] = useState<CartResponse | null>(null);
   const [options, setOptions] = useState<CheckoutOptions | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddresses | null>(null);
+  const [savedAddressStatus, setSavedAddressStatus] = useState<'loading' | 'ready' | 'anonymous' | 'unavailable'>('loading');
+  const [savedAddressNotice, setSavedAddressNotice] = useState<string | null>(null);
   const [quote, setQuote] = useState<CheckoutSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [quoting, setQuoting] = useState(false);
@@ -201,6 +205,33 @@ export function CheckoutPage() {
     return () => { active = false; };
   }, [reconcileQuote]);
 
+  const loadSavedAddresses = useCallback(async (signal?: AbortSignal) => {
+    setSavedAddressStatus('loading');
+    try {
+      const result = await getSavedAddresses(signal);
+      if (signal?.aborted) return;
+      setSavedAddresses(result);
+      setSavedAddressStatus('ready');
+      setSavedAddressNotice(null);
+    } catch (error) {
+      if (signal?.aborted) return;
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        setSavedAddresses(null);
+        setSavedAddressStatus('anonymous');
+        setSavedAddressNotice(null);
+      } else {
+        setSavedAddressStatus('unavailable');
+        setSavedAddressNotice('Saved addresses are temporarily unavailable. Please try again later.');
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadSavedAddresses(controller.signal);
+    return () => controller.abort();
+  }, [loadSavedAddresses]);
+
   const complete = useMemo(() => validForm(form), [form]);
   useEffect(() => {
     const firstPath = Object.keys(fieldErrors)[0];
@@ -250,6 +281,35 @@ export function CheckoutPage() {
     setForm((current) => ({ ...current, [name]: value }));
     setQuote(null);
     setFieldErrors({});
+  }
+
+  function useSavedAddress(type: 'billing' | 'shipping', saved: SavedAddress) {
+    if (placing || quoting || reconcileState === 'loading' || reconcileState === 'unknown') return;
+    requestId.current += 1;
+    setQuote(null);
+    setFieldErrors({});
+    if (type === 'billing') {
+      setForm((current) => ({
+        ...current,
+        billingAddress: {
+          firstName: saved.firstName, lastName: saved.lastName, company: saved.company ?? '', addressLine: saved.addressLine,
+          countryCode: saved.countryCode, regionCode: saved.regionCode, cityCode: saved.cityCode, postalCode: saved.postalCode,
+        },
+        email: saved.email,
+        phone: saved.phone,
+      }));
+      setSavedAddressNotice('Saved billing address copied. A fresh quote is being requested.');
+    } else {
+      setForm((current) => ({
+        ...current,
+        shipToDifferentAddress: true,
+        shippingAddress: {
+          firstName: saved.firstName, lastName: saved.lastName, company: saved.company ?? '', addressLine: saved.addressLine,
+          countryCode: saved.countryCode, regionCode: saved.regionCode, cityCode: saved.cityCode, postalCode: saved.postalCode,
+        },
+      }));
+      setSavedAddressNotice('Saved shipping address copied. Checkout contact details stay unchanged. A fresh quote is being requested.');
+    }
   }
 
   function onTextChange(event: ChangeEvent<HTMLInputElement>) {
@@ -325,11 +385,23 @@ export function CheckoutPage() {
           </div>
           <AddressFields idPrefix="billingAddress" value={form.billingAddress} options={options} errors={fieldErrors} showRecipientFields={false}
             onChange={(name, value) => updateAddress('billingAddress', name, value)} />
+          {savedAddressStatus === 'ready' && savedAddresses?.billing.address && <div className="flex flex-wrap items-center gap-3">
+            <button type="button" disabled={placing || quoting || reconcileState === 'loading' || reconcileState === 'unknown'} onClick={() => { const address = savedAddresses.billing.address; if (address) useSavedAddress('billing', address); }} className="min-h-10 rounded-[2px] border border-[#e4e7e9] px-4 text-sm font-semibold text-[#1b6392] disabled:cursor-not-allowed disabled:opacity-60">Use saved billing address</button>
+            <span className="text-xs text-[#5f6c72]">Replaces the current billing and contact fields.</span>
+          </div>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label htmlFor="checkout-email" className="flex flex-col gap-2 text-sm"><span>Email</span><input id="checkout-email" name="email" type="email" autoComplete="email" maxLength={254} value={form.email} onChange={onTextChange} aria-invalid={Boolean(fieldErrors['contact.email'])} className="h-11 rounded-[2px] border border-[#e4e7e9] px-4 text-sm" />{fieldErrors['contact.email'] && <span className="text-xs text-red-700">{fieldErrors['contact.email'][0]}</span>}</label>
             <label htmlFor="checkout-phone" className="flex flex-col gap-2 text-sm"><span>Phone Number</span><input id="checkout-phone" name="phone" type="tel" autoComplete="tel" maxLength={16} value={form.phone} onChange={onTextChange} placeholder="+14155550123" aria-invalid={Boolean(fieldErrors['contact.phone'])} className="h-11 rounded-[2px] border border-[#e4e7e9] px-4 text-sm placeholder:text-[#77878f]" />{fieldErrors['contact.phone'] && <span className="text-xs text-red-700">{fieldErrors['contact.phone'][0]}</span>}</label>
           </div>
           <label className="flex w-fit items-center gap-3 text-sm text-[#5f6c72]"><input type="checkbox" checked={form.shipToDifferentAddress} onChange={(event) => { setForm((current) => ({ ...current, shipToDifferentAddress: event.target.checked })); setQuote(null); }} className="h-5 w-5 accent-[#fa8232]" />Ship into different address</label>
+          {savedAddressStatus === 'ready' && savedAddresses?.shipping.address && <div className="flex flex-wrap items-center gap-3">
+            <button type="button" disabled={placing || quoting || reconcileState === 'loading' || reconcileState === 'unknown'} onClick={() => { const address = savedAddresses.shipping.address; if (address) useSavedAddress('shipping', address); }} className="min-h-10 rounded-[2px] border border-[#e4e7e9] px-4 text-sm font-semibold text-[#1b6392] disabled:cursor-not-allowed disabled:opacity-60">Use saved shipping address</button>
+            <span className="text-xs text-[#5f6c72]">Replaces the current shipping address; checkout contact details stay unchanged.</span>
+          </div>}
+          {savedAddressStatus === 'unavailable' && <div className="flex flex-wrap items-center gap-3 text-sm text-[#5f6c72]" role="status">
+            <span>{savedAddressNotice}</span><button type="button" disabled={placing || reconcileState === 'loading' || reconcileState === 'unknown'} onClick={() => void loadSavedAddresses()} className="font-semibold text-[#1b6392] underline disabled:opacity-60">Retry saved addresses</button>
+          </div>}
+          {savedAddressNotice && savedAddressStatus !== 'unavailable' && <p role="status" className="text-sm text-[#5f6c72]">{savedAddressNotice}</p>}
           {form.shipToDifferentAddress && <div className="space-y-4 rounded border border-[#e4e7e9] p-4"><h2 className="font-medium">Shipping Address</h2><AddressFields idPrefix="shippingAddress" value={form.shippingAddress} options={options} errors={fieldErrors} onChange={(name, value) => updateAddress('shippingAddress', name, value)} /></div>}
         </section>
 

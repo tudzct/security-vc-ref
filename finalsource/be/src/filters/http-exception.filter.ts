@@ -6,6 +6,7 @@ import { CheckoutApiError } from '../checkout/checkout-api-error';
 import { TrackingApiError } from '../checkout/tracking-api-error';
 import { AccountProfileError } from '../account-profile/account-profile-error';
 import { BrowsingHistoryError } from '../browsing-history/browsing-history-error';
+import { SavedAddressError } from '../saved-addresses/saved-address-error';
 
 const GENERIC_MESSAGE='Unable to complete your request. Please try again later.';
 const VALIDATION_MESSAGE='Please correct the highlighted fields.';
@@ -21,6 +22,12 @@ export class HttpExceptionFilter implements ExceptionFilter{
   catch(exception:unknown,host:ArgumentsHost):void{
     const context=host.switchToHttp(),response=context.getResponse<Response>(),request=context.getRequest<Request>();
     const status=exception instanceof HttpException?exception.getStatus():HttpStatus.INTERNAL_SERVER_ERROR;
+    if(request.path.startsWith('/api/v1/account/addresses')){
+      const error=exception instanceof SavedAddressError?exception:null;
+      const message=error?.safeMessage??(status===BAD_REQUEST_STATUS?'Please correct the highlighted fields.':status===UNAUTHORIZED_STATUS?'You must sign in to continue.':status===CONFLICT_STATUS?'This address changed elsewhere. Reload it before saving again.':status===422?'This location is outside the supported address area.':status===SERVICE_UNAVAILABLE_STATUS?'Saved addresses are temporarily unavailable. Please try again later.':GENERIC_MESSAGE);
+      response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.path});
+      return;
+    }
     if(request.path==='/api/v1/account/profile'){
       const message=exception instanceof AccountProfileError?exception.safeMessage:status===BAD_REQUEST_STATUS?VALIDATION_MESSAGE:status===UNAUTHORIZED_STATUS?'You must sign in to continue.':status===CONFLICT_STATUS?'Your profile changed elsewhere. Reload it before saving again.':status===SERVICE_UNAVAILABLE_STATUS?'Your profile is temporarily unavailable. Please try again later.':GENERIC_MESSAGE;
       response.status(status).json({success:false,statusCode:status,message,timestamp:new Date().toISOString(),path:request.path});
