@@ -4,6 +4,7 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryColumn } from 'typeorm'
 @Index('uq_checkout_orders_quote_id', ['quoteId'], { unique: true })
 @Index('uq_checkout_orders_origin_cart_revision', ['originCartId', 'originCartRevision'], { unique: true })
 @Index('uq_checkout_orders_order_number', ['orderNumber'], { unique: true })
+@Index('idx_checkout_orders_customer_placed_id', ['customerId', 'placedAt', 'id'])
 export class CheckoutOrder {
   @PrimaryColumn({ type: 'char', length: 36, charset: 'ascii', collation: 'ascii_bin' })
   id!: string;
@@ -16,6 +17,9 @@ export class CheckoutOrder {
 
   @Column({ name: 'origin_cart_revision', type: 'int', unsigned: true })
   originCartRevision!: number;
+
+  @Column({ name: 'customer_id', type: 'char', length: 36, charset: 'ascii', collation: 'ascii_bin', nullable: true })
+  customerId!: string | null;
 
   @Column({ name: 'order_number', type: 'varchar', length: 32, charset: 'ascii', collation: 'ascii_bin' })
   orderNumber!: string;

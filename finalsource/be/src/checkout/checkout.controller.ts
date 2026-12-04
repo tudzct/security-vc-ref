@@ -8,6 +8,7 @@ import { PlaceOrderDto } from './dto/place-order.dto';
 import { TrackOrderDto } from './dto/track-order.dto';
 
 const CART_COOKIE_NAME = 'clicon_cart';
+const SESSION_COOKIE_NAME = 'clicon_session';
 
 @Controller('v1')
 export class CheckoutController {
@@ -25,7 +26,7 @@ export class CheckoutController {
     @Res({ passthrough: true }) response: Response,
     @Body() body: CreateCheckoutQuoteDto,
   ) {
-    const result = await this.checkout.createQuote(this.readCookie(request, CART_COOKIE_NAME), this.readContextCookie(request), body);
+    const result = await this.checkout.createQuote(this.readCookie(request, CART_COOKIE_NAME), this.readContextCookie(request), this.readCookie(request, SESSION_COOKIE_NAME) ?? null, body);
     this.setContextCookie(response, request, result.contextToken);
     return { message: 'Checkout quote created.', data: { checkout: result.checkout } };
   }
@@ -40,7 +41,7 @@ export class CheckoutController {
   @Post('orders')
   @HttpCode(201)
   async placeOrder(@Req() request: Request, @Res({ passthrough: true }) response: Response, @Body() body: PlaceOrderDto) {
-    const result = await this.checkout.placeOrder(this.readContextCookie(request), this.readCookie(request, CART_COOKIE_NAME), body.quoteId);
+    const result = await this.checkout.placeOrder(this.readContextCookie(request), this.readCookie(request, CART_COOKIE_NAME), this.readCookie(request, SESSION_COOKIE_NAME) ?? null, body.quoteId);
     response.statusCode = result.statusCode;
     return { message: 'Order placed successfully.', data: { order: result.order } };
   }

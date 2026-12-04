@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColum
 @Entity('checkout_quotes')
 @Index('idx_checkout_quotes_origin_cart_revision', ['originCartId', 'originCartRevision'])
 @Index('idx_checkout_quotes_result_available_until', ['resultAvailableUntil'])
+@Index('idx_checkout_quotes_customer_id', ['customerId'])
 export class CheckoutQuote {
   @PrimaryColumn({ type: 'char', length: 36, charset: 'ascii', collation: 'ascii_bin' })
   id!: string;
@@ -12,6 +13,9 @@ export class CheckoutQuote {
 
   @Column({ name: 'origin_cart_revision', type: 'int', unsigned: true })
   originCartRevision!: number;
+
+  @Column({ name: 'customer_id', type: 'char', length: 36, charset: 'ascii', collation: 'ascii_bin', nullable: true })
+  customerId!: string | null;
 
   @Column({ name: 'checkout_context_hash', type: 'binary', length: 32, select: false })
   checkoutContextHash!: Buffer;

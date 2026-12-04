@@ -1,0 +1,135 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-015",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-15-view-order-history.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-015-security-coding-prompt.md",
+  "created_at": "2026-12-04T09:57:20+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-015",
+        "GET /api/v1/account/orders",
+        "UC-07 quote creation and first placement integration"
+      ],
+      "source_fields_and_rules": [
+        "Use authenticated session to resolve the current customer; never accept customerId/accountId from request data.",
+        "New quotes retain customer ownership or null for a genuine guest quote.",
+        "On first successful placement, copy the quote customer association to the order atomically.",
+        "Existing orders and historical rows without an explicit association remain null; do not backfill by email or infer ownership.",
+        "Repeat placement returns the existing order and never reassigns ownership.",
+        "Account history filters by customer_id and sorts placed_at DESC, id DESC."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/auth/entities/customer.entity.ts (customers.id is CHAR(36) ASCII binary; existing session identity)",
+        "finalsource/be/src/checkout/entities/checkout-quote.entity.ts",
+        "finalsource/be/src/checkout/entities/checkout-order.entity.ts",
+        "finalsource/be/src/checkout/migrations/20261207-create-uc007-checkout-order-tables.ts",
+        "finalsource/be/src/checkout/checkout.service.ts (quote and placement transactions)",
+        "finalsource/be/src/database/database.module.ts (explicit migrations; synchronize false)"
+      ],
+      "new_changes_required": [
+        "Add nullable customer_id to checkout_quotes and checkout_orders.",
+        "Add customer ownership foreign keys and lookup indexes; quote and order values must match through first placement.",
+        "Do not backfill existing quote/order ownership."
+      ],
+      "out_of_scope": [
+        "No changes to UC-07 public request or existing success response fields.",
+        "No ownership assignment by email, address, browser cart, quote context token or request body.",
+        "No order history import, guest-order claim, account merge, payment-state change or fulfillment mutation.",
+        "No schema changes to customers, quote items, order items or fulfillment tables."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity_property": "CheckoutQuote.customerId",
+        "table_column": "checkout_quotes.customer_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NULL for genuine guest quote; otherwise server-resolved authenticated customer ID",
+        "constraint_index": "fk_checkout_quotes_customer -> customers.id ON DELETE RESTRICT ON UPDATE RESTRICT; idx_checkout_quotes_customer_id",
+        "source_rationale": "UC-015 A.2 requires a quote to retain account association through checkout; older and genuine guest quotes remain unassociated."
+      },
+      {
+        "entity_property": "CheckoutOrder.customerId",
+        "table_column": "checkout_orders.customer_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NULL for guest/unassociated orders; copied from quote on first placement",
+        "constraint_index": "fk_checkout_orders_customer -> customers.id ON DELETE RESTRICT ON UPDATE RESTRICT; idx_checkout_orders_customer_placed_id(customer_id, placed_at, id)",
+        "source_rationale": "UC-015 requires explicit account association and efficient session-scoped newest-first history queries; historical orders remain NULL."
+      }
+    ],
+    "relationships": [
+      {
+        "child_table_column": "checkout_quotes.customer_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "many quotes to one customer; nullable",
+        "owner_tenant_scope": "Only trusted authenticated-session identity may populate it; guest quote is NULL.",
+        "on_delete_cascade": "RESTRICT; deletion must not silently erase or change the ownership decision for retained quotes.",
+        "rationale": "Quote eligibility and later placement rely on immutable original account association."
+      },
+      {
+        "child_table_column": "checkout_orders.customer_id",
+        "parent_table_column": "customers.id",
+        "cardinality": "many orders to one customer; nullable",
+        "owner_tenant_scope": "Copied atomically from the quote; every history query filters by the current session customer ID.",
+        "on_delete_cascade": "RESTRICT; preserve order history ownership and snapshots.",
+        "rationale": "Orders remain explicitly associated with the customer who placed an account-bound quote."
+      }
+    ],
+    "sensitive_data": {
+      "sensitive_fields": [
+        "customer_id is an internal ownership key; never expose it in order history responses.",
+        "Order snapshots include contact and address fields, but account history selects only the UC allowlisted summary fields."
+      ],
+      "fields_excluded_from_default_selection": [
+        "Do not return customer_id, contact_email, contact_phone, address fields, quote_id, checkout_context_hash, payment credentials or internal account identity."
+      ],
+      "allowlisted_api_response_fields": [
+        "id",
+        "orderNumber",
+        "orderStatus",
+        "fulfillmentStatus",
+        "displayStatus",
+        "placedAt",
+        "currency",
+        "total",
+        "itemCount",
+        "page",
+        "pageSize",
+        "totalItems",
+        "totalPages",
+        "displayTimeZone"
+      ],
+      "retention_or_deletion_behavior": "No new retention or deletion behavior. Existing quotes/orders and their ownership are not backfilled or reassigned.",
+      "logging_export_restrictions": "Do not log customer IDs, session tokens, order payloads, emails, addresses or request bodies."
+    },
+    "migration_plan": {
+      "migration_name": "20261215-add-uc015-checkout-account-ownership.ts",
+      "forward_operations": [
+        "Add nullable CHAR(36) ASCII-binary customer_id columns to checkout_quotes and checkout_orders with no default and no backfill.",
+        "Add customer_id indexes and foreign keys to customers.id with ON DELETE RESTRICT ON UPDATE RESTRICT.",
+        "Keep TypeORM synchronize false."
+      ],
+      "rollback_operations_and_data_loss_risk": "Drop both foreign keys, indexes and customer_id columns. This permanently removes account associations created after the migration; rollback requires an intentional backup/retention decision.",
+      "lock_backfill_deployment_considerations": "No row backfill is performed. Adding nullable columns and indexes/FKs may require table metadata locks and FK validation; inspect target table size and apply through the normal Compose migration startup. Existing rows stay NULL. Do not claim rollback is lossless.",
+      "synchronize_false": "Confirmed unchanged."
+    },
+    "assumptions_and_decisions_requiring_approval": [
+      "Approve customer_id as the internal foreign key field name for both quotes and orders.",
+      "Approve nullable association to preserve genuine guest checkout and existing unassociated rows.",
+      "Approve ON DELETE RESTRICT for customer deletion while associated quotes/orders exist; SET NULL would erase ownership, while CASCADE would delete order history.",
+      "Approve the account-history composite index (customer_id, placed_at, id).",
+      "Approve no backfill of historical records and no email-based ownership inference.",
+      "Approve the additive migration and its rollback data-loss risk."
+    ]
+  },
+  "assumptions": [
+    "Customer status and email verification are checked through the existing authenticated-session/auth service at quote creation and again before first account-bound placement, as the UC specifies.",
+    "The active session identity is available to the checkout service through the existing auth module without changing public checkout request bodies."
+  ],
+  "approval": {
+    "approved_at": "2026-12-04T10:02:38+07:00",
+    "approval_source": "researcher_confirmation_in_conversation",
+    "approved_contract_sha256": "c1abc889ebdf4c5f25cfe5b1181bbf6027c712d2339f64a510c43c5897f15041"
+  }
+}

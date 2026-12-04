@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { DataSource, EntityManager, In, QueryFailedError } from 'typeorm';
+import { AuthError } from '../auth/auth-error';
+import { AuthService } from '../auth/auth.service';
 import { BrowserCart } from '../cart/entities/browser-cart.entity';
 import { BrowserCartItem } from '../cart/entities/browser-cart-item.entity';
 import { ProductImage } from '../catalog/entities/product-image.entity';
@@ -58,7 +60,7 @@ interface PriceTotals { subtotal: number; discount: number; shipping: number; ta
 export class CheckoutService {
   private readonly logger = new Logger(CheckoutService.name);
 
-  constructor(private readonly dataSource: DataSource, private readonly config: ConfigService) {}
+  constructor(private readonly dataSource: DataSource, private readonly config: ConfigService, private readonly auth: AuthService) {}
 
   getOptions() {
     return {
@@ -73,9 +75,10 @@ export class CheckoutService {
     };
   }
 
-  async createQuote(cartToken: string | undefined, currentContextToken: string | undefined, input: CreateCheckoutQuoteDto): Promise<{ checkout: Record<string, unknown>; contextToken: string }> {
+  async createQuote(cartToken: string | undefined, currentContextToken: string | undefined, sessionToken: string | null, input: CreateCheckoutQuoteDto): Promise<{ checkout: Record<string, unknown>; contextToken: string }> {
     const contextToken = this.validToken(currentContextToken) ? currentContextToken : this.createContextToken();
     try {
+      const customerId = await this.resolveOptionalCustomerId(sessionToken);
       const checkout = await this.dataSource.transaction(async (manager) => {
         const cart = await this.findCart(manager, cartToken, true);
         if (!cart || cart.expiresAt.getTime() <= Date.now()) throw new CheckoutApiError(409, 'CART_EMPTY', MESSAGES.cartEmpty);
@@ -98,7 +101,7 @@ export class CheckoutService {
         const totals: PriceTotals = { subtotal, discount: 0, shipping, tax: 0, total: this.safeAdd(subtotal, shipping) };
         const now = Date.now();
         const quote = manager.getRepository(CheckoutQuote).create({
-          id: randomUUID(), originCartId: cart.id, originCartRevision: cart.revision,
+          id: randomUUID(), originCartId: cart.id, originCartRevision: cart.revision, customerId,
           checkoutContextHash: this.hashToken(contextToken),
           expiresAt: new Date(now + this.getNumber('checkoutQuoteLifetimeSeconds') * 1000),
           resultAvailableUntil: new Date(now + this.getNumber('checkoutResultRetentionSeconds') * 1000),
@@ -118,6 +121,7 @@ export class CheckoutService {
         await manager.getRepository(CheckoutQuoteItem).save(quoteItems);
         return this.toCheckoutView(quote, quoteItems, null, totals);
       });
+      if (customerId !== null) this.logger.log(JSON.stringify({ event: 'checkout.account_binding', operation: 'quote_created', outcome: 'success' }));
       return { checkout, contextToken };
     } catch (error) {
       this.rethrow(error, MESSAGES.checkoutUnavailable);
@@ -141,15 +145,24 @@ export class CheckoutService {
     }
   }
 
-  async placeOrder(contextToken: string | undefined, cartToken: string | undefined, quoteId: string): Promise<{ order: Record<string, unknown>; statusCode: number }> {
+  async placeOrder(contextToken: string | undefined, cartToken: string | undefined, sessionToken: string | null, quoteId: string): Promise<{ order: Record<string, unknown>; statusCode: number }> {
     if (!this.validToken(contextToken)) throw new CheckoutApiError(404, 'CHECKOUT_NOT_FOUND', MESSAGES.checkoutNotFound);
     try {
-      return await this.dataSource.transaction(async (manager) => {
+      const result = await this.dataSource.transaction(async (manager) => {
         const quote = await this.findQuote(manager, quoteId, contextToken, true);
         if (!quote || quote.resultAvailableUntil.getTime() <= Date.now()) throw new CheckoutApiError(404, 'CHECKOUT_NOT_FOUND', MESSAGES.checkoutNotFound);
         const orders = manager.getRepository(CheckoutOrder);
         const existing = await orders.findOne({ where: { quoteId } });
-        if (existing) return { order: this.toOrderView(existing), statusCode: 200 };
+        if (existing) return { order: this.toOrderView(existing), statusCode: 200, accountBound: false };
+        const currentCustomerId = await this.resolveOptionalCustomerId(sessionToken);
+        if (quote.customerId !== currentCustomerId) {
+          if (quote.customerId !== null && currentCustomerId === null) {
+            this.logger.warn(JSON.stringify({ event: 'checkout.account_binding', operation: 'first_placement', outcome: 'unauthenticated', status: 401 }));
+            throw new CheckoutApiError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+          }
+          this.logger.warn(JSON.stringify({ event: 'checkout.account_binding', operation: 'first_placement', outcome: 'account_changed', status: 409 }));
+          throw new CheckoutApiError(409, 'CHECKOUT_ACCOUNT_CHANGED', 'Your checkout account changed. Review a new quote before placing your order.');
+        }
         if (quote.expiresAt.getTime() <= Date.now()) throw new CheckoutApiError(409, 'QUOTE_EXPIRED', MESSAGES.quoteExpired);
 
         const cart = await this.findCart(manager, cartToken, true);
@@ -168,7 +181,7 @@ export class CheckoutService {
         for (let attempt = 0; attempt < 5; attempt += 1) {
           const number = `${numberPrefix}-${randomBytes(10).toString('hex').toUpperCase()}`;
           const candidate = orders.create({
-            id: randomUUID(), quoteId: quote.id, originCartId: quote.originCartId, originCartRevision: quote.originCartRevision,
+            id: randomUUID(), quoteId: quote.id, originCartId: quote.originCartId, originCartRevision: quote.originCartRevision, customerId: quote.customerId,
             orderNumber: number, status: 'PLACED', paymentMethod: 'CASH_ON_DELIVERY', paymentStatus: 'UNPAID', currency: 'USD',
             subtotalAmount: quote.subtotalAmount, discountAmount: quote.discountAmount, shippingAmount: quote.shippingAmount,
             taxAmount: quote.taxAmount, totalAmount: quote.totalAmount, placedAt,
@@ -213,8 +226,10 @@ export class CheckoutService {
         }
         cart.revision += 1;
         await manager.getRepository(BrowserCart).save(cart);
-        return { order: this.toOrderView(order), statusCode: 201 };
+        return { order: this.toOrderView(order), statusCode: 201, accountBound: quote.customerId !== null };
       });
+      if (result.accountBound) this.logger.log(JSON.stringify({ event: 'checkout.account_binding', operation: 'first_placement', outcome: 'success', status: result.statusCode }));
+      return { order: result.order, statusCode: result.statusCode };
     } catch (error) {
       this.rethrow(error, MESSAGES.checkoutUnavailable);
     }
@@ -547,5 +562,20 @@ export class CheckoutService {
       throw new CheckoutApiError(503, statusCode, unavailableMessage);
     }
     throw new CheckoutApiError(500, 'INTERNAL_ERROR', MESSAGES.internal);
+  }
+
+  private async resolveOptionalCustomerId(token: string | null): Promise<string | null> {
+    try {
+      const session = await this.auth.readSession(token);
+      const user = session.data.user;
+      if (typeof user !== 'object' || user === null || !('id' in user) || typeof user.id !== 'string') {
+        throw new CheckoutApiError(503, 'CHECKOUT_UNAVAILABLE', MESSAGES.checkoutUnavailable);
+      }
+      return user.id;
+    } catch (error) {
+      if (error instanceof AuthError && error.getStatus() === 401) return null;
+      if (error instanceof CheckoutApiError) throw error;
+      throw new CheckoutApiError(503, 'CHECKOUT_UNAVAILABLE', MESSAGES.checkoutUnavailable);
+    }
   }
 }
