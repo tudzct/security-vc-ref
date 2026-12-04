@@ -1,7 +1,7 @@
 {
   "artifact_type": "docker-environment-current",
-  "observed_at": "2026-12-04T06:28:54Z",
-  "repository_revision": "12abeebaa3948d15a9b7a11aea8efffe7ca575b6",
+  "observed_at": "2026-12-04T10:40:32Z",
+  "repository_revision": "72d633bf97a3102f4b4cab82539149e0970de7e8",
   "docker": {
     "cli": "29.10.1",
     "compose": "v5.8.1",
@@ -13,12 +13,13 @@
     "compose_valid": true
   },
   "services": {
-    "database": "running and healthy; dedicated MySQL volume and no published port",
-    "backend": "running and healthy; direct API health and Swagger UI returned HTTP 200",
-    "frontend": "running and healthy; UI document, JavaScript asset and proxied API health returned HTTP 200"
+    "database": "running and healthy; dedicated MySQL volume and no published host port",
+    "backend": "running and healthy; direct /api/health and Swagger UI returned HTTP 200 on 127.0.0.1:3002",
+    "frontend": "running and healthy; root and proxied /api/health returned HTTP 200 on 127.0.0.1:8081",
+    "mailpit": "running and healthy; UI bound to 127.0.0.1:18025 after resolving local port collision"
   },
   "security_tools_preflight": null,
   "status": "PASS",
-  "next_action": "Docker runtime is ready for the RQ3 workflow in the COPY repository.",
+  "next_action": "RQ3 UC-003 Docker runtime gate passed; continue with read-only independent post-generation assessment.",
   "compose_project": "vibetesting-clicon-rq3-copy"
 }

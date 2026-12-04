@@ -53,6 +53,14 @@ export interface ResendResponse {
   resendAvailableAt: string;
 }
 
+export interface RecoveryAccepted {
+  status: 'REQUEST_ACCEPTED';
+}
+
+export interface PasswordResetResponse {
+  status: 'PASSWORD_RESET';
+}
+
 export const authApi = {
   async login(payload: LoginRequest): Promise<ApiSuccess<SessionResponse>> {
     const response = await httpClient.post<ApiSuccess<SessionResponse>>('/v1/auth/login', payload, { withCredentials: true });
@@ -72,6 +80,14 @@ export const authApi = {
   },
   async resend(payload: { registrationId: string }): Promise<ApiSuccess<ResendResponse>> {
     const response = await httpClient.post<ApiSuccess<ResendResponse>>('/v1/auth/resend-verification', payload);
+    return response.data;
+  },
+  async requestPasswordRecovery(payload: { email: string }): Promise<ApiSuccess<RecoveryAccepted>> {
+    const response = await httpClient.post<ApiSuccess<RecoveryAccepted>>('/v1/auth/forgot-password', payload);
+    return response.data;
+  },
+  async resetPassword(payload: { recoveryCode: string; password: string; confirmPassword: string }): Promise<ApiSuccess<PasswordResetResponse>> {
+    const response = await httpClient.post<ApiSuccess<PasswordResetResponse>>('/v1/auth/reset-password', payload);
     return response.data;
   },
 };

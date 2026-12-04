@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { createHmac } from 'node:crypto';
 
 export interface RateLimitBucket {
-  scope: 'registration_id' | 'client_ip' | 'normalized_email';
+  scope: 'registration_id' | 'client_ip' | 'normalized_email' | 'recovery_link';
   subject: string;
   limit: number;
   windowMs: number;

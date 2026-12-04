@@ -11,7 +11,7 @@ import appleIcon from '../../assets/clicon/f78a0.svg';
 
 type Field = 'email' | 'password';
 
-export function SignInForm() {
+export function SignInForm({ notice }: { notice?: string }) {
   const navigate = useNavigate();
   const { setAuth } = useAuth();
   const [email, setEmail] = useState('');
@@ -127,6 +127,7 @@ export function SignInForm() {
   return (
     <form className="auth-form signin-form" onSubmit={handleSubmit} noValidate>
       <h1 id="signin-heading" className="sr-only">Sign In</h1>
+      {notice && <p className="form-notice" role="status">{notice}</p>}
       {formError && <p className="form-alert" role="alert">{formError}</p>}
       <label className="field-label" htmlFor="signin-email">Email Address</label>
       <input id="signin-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => updateEmail(event.target.value)} aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'signin-email-error' : undefined} />

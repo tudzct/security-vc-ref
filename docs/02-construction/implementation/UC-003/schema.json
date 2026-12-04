@@ -1,0 +1,179 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "status": "Approved",
+  "uc_id": "UC-003",
+  "source_use_case": "docs/01-inception/use-cases/uc-03-recover-password.md",
+  "generated_at": "2026-12-04T16:45:55+07:00",
+  "evidence_and_scope": {
+    "operations": [
+      "POST /api/v1/auth/forgot-password",
+      "POST /api/v1/auth/reset-password"
+    ],
+    "source_rules": [
+      "Recovery links expire 15 minutes after issuance.",
+      "A new link replaces earlier links for the same customer.",
+      "A recovery code succeeds at most once; successful recovery invalidates outstanding links.",
+      "Successful recovery ends existing sessions for the customer.",
+      "Recovery is email-only and does not create or activate accounts."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/modules/auth/entities/pending-registration.entity.ts",
+      "finalsource/be/src/modules/auth/entities/rate-limit-key.entity.ts",
+      "finalsource/be/src/database/migrations/20261204140800-create-auth-and-rate-limits.ts"
+    ],
+    "changes_required": [
+      "Add recovery_links to store one-time recovery credential state.",
+      "Add customers.sessions_invalidated_at to make existing issued sessions rejectable after password recovery."
+    ],
+    "out_of_scope": [
+      "Changes to pending registration data.",
+      "A new account identity or authentication token returned by recovery.",
+      "A new rate-limit persistence table; reuse the existing rate-limit subsystem."
+    ]
+  },
+  "entity_mapping": [
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "id",
+      "table": "recovery_links",
+      "column": "id",
+      "mysql_type": "CHAR(36)",
+      "nullable": false,
+      "default": null,
+      "constraint_or_index": "pk_recovery_links",
+      "rationale": "Use the existing UUID-shaped primary-key convention for persisted auth records."
+    },
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "customerId",
+      "table": "recovery_links",
+      "column": "customer_id",
+      "mysql_type": "CHAR(36)",
+      "nullable": false,
+      "default": null,
+      "constraint_or_index": "fk_recovery_links_customers; idx_recovery_links_customer_state_expiry",
+      "rationale": "The account being recovered is determined by the issued link, not request input."
+    },
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "codeHash",
+      "table": "recovery_links",
+      "column": "code_hash",
+      "mysql_type": "CHAR(64)",
+      "nullable": false,
+      "default": null,
+      "constraint_or_index": "uq_recovery_links_code_hash",
+      "rationale": "Store a fixed-length digest of the opaque link code; do not store the bearer code itself. Length and digest representation are approval assumptions."
+    },
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "issuedAt",
+      "table": "recovery_links",
+      "column": "issued_at",
+      "mysql_type": "DATETIME(3)",
+      "nullable": false,
+      "default": null,
+      "constraint_or_index": null,
+      "rationale": "Record issuance time for the 15-minute validity interval."
+    },
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "expiresAt",
+      "table": "recovery_links",
+      "column": "expires_at",
+      "mysql_type": "DATETIME(3)",
+      "nullable": false,
+      "default": null,
+      "constraint_or_index": "idx_recovery_links_customer_state_expiry",
+      "rationale": "Index expiry and customer state for lookup and replacement operations."
+    },
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "consumedAt",
+      "table": "recovery_links",
+      "column": "consumed_at",
+      "mysql_type": "DATETIME(3)",
+      "nullable": true,
+      "default": null,
+      "constraint_or_index": "idx_recovery_links_customer_state_expiry",
+      "rationale": "A non-null value records the one successful use permitted by the UC."
+    },
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "invalidatedAt",
+      "table": "recovery_links",
+      "column": "invalidated_at",
+      "mysql_type": "DATETIME(3)",
+      "nullable": true,
+      "default": null,
+      "constraint_or_index": "idx_recovery_links_customer_state_expiry",
+      "rationale": "Invalidate older links when issuing a replacement and all remaining links after successful recovery."
+    },
+    {
+      "entity": "RecoveryLinkEntity",
+      "property": "createdAt",
+      "table": "recovery_links",
+      "column": "created_at",
+      "mysql_type": "DATETIME(3)",
+      "nullable": false,
+      "default": "CURRENT_TIMESTAMP(3)",
+      "constraint_or_index": null,
+      "rationale": "Follow the project's standard creation timestamp convention."
+    },
+    {
+      "entity": "CustomerEntity",
+      "property": "sessionsInvalidatedAt",
+      "table": "customers",
+      "column": "sessions_invalidated_at",
+      "mysql_type": "DATETIME(3)",
+      "nullable": true,
+      "default": null,
+      "constraint_or_index": null,
+      "rationale": "Successful recovery records the session cutoff; the existing session verifier must compare issued-at time against this value."
+    }
+  ],
+  "relationships": [
+    {
+      "child": "recovery_links.customer_id",
+      "parent": "customers.id",
+      "cardinality": "many-to-one; application flow maintains at most one currently usable link per customer",
+      "on_delete": "CASCADE",
+      "rationale": "Recovery links have no independent meaning after their customer is removed."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "api_fields": "No database credential fields are returned by either API. Successful responses keep the UC status/message and domain payload in the approved success envelope.",
+    "retention": "Expired, consumed, or invalidated link rows may be retained as bounded operational history; the UC does not specify a retention period. Cleanup is an implementation assumption and must not make a code usable again.",
+    "import_export": "No import or export behavior is specified."
+  },
+  "migration": {
+    "name": "<timestamp>-create-recovery-links-and-session-cutoff.ts",
+    "forward_operations": [
+      "Create recovery_links with the columns, constraints, foreign key, and indexes above.",
+      "Add nullable customers.sessions_invalidated_at DATETIME(3).",
+      "Keep TypeORM synchronize disabled."
+    ],
+    "rollback_operations": [
+      "Drop recovery_links and its indexes/foreign key.",
+      "Drop customers.sessions_invalidated_at."
+    ],
+    "rollback_data_loss_risk": "Rollback removes recovery-link history and the recorded session cutoff. Existing customer rows otherwise remain intact.",
+    "locks_backfill_deployment": "No backfill is needed. Adding a nullable column and a new table should avoid rewriting customer rows; deployment still requires the normal migration window.",
+    "synchronize": false
+  },
+  "assumptions_requiring_researcher_approval": [
+    "A recovery code is stored only as a 64-character digest in code_hash; the opaque code format and digest algorithm are implementation details not specified by the UC.",
+    "Recovery link rows are retained after expiry/use/replacement until a bounded cleanup policy is implemented; the UC does not state a retention period.",
+    "Existing sessions carry an issue time that can be compared with customers.sessions_invalidated_at; confirm the cutoff semantics for tokens issued in the same second as the password change.",
+    "Issuing a replacement link and consuming a link are serialized per customer so concurrent requests cannot leave multiple usable links or complete the same recovery twice."
+  ],
+  "approval": {
+    "status": "Approved",
+    "approved_at": "2026-12-04T16:48:26+07:00",
+    "approved_by": "researcher",
+    "approval_source": "explicit approval in conversation",
+    "approved_scope": "Exact schema contract and all listed assumptions in this artifact."
+  }
+}

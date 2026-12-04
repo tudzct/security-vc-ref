@@ -48,6 +48,37 @@ export class SmtpVerificationEmailService extends VerificationEmailService {
     }
   }
 
+  async sendRecoveryLink(input: { recipient: string; recoveryCode: string; expiresAt: Date }): Promise<void> {
+    const host = this.config.get<string>('mail.host', 'mailpit');
+    const port = this.config.get<number>('mail.port', 1025);
+    const sender = this.config.get<string>('mail.from', 'no-reply@clicon.local');
+    const frontendOrigin = this.config.get<string[]>('app.corsOrigins')?.[0] ?? 'http://localhost:8080';
+    const link = new URL('/reset-password', frontendOrigin);
+    link.searchParams.set('code', input.recoveryCode);
+    const body = [
+      `From: Clicon <${sender}>`,
+      `To: ${input.recipient}`,
+      'Subject: Your Clicon password recovery link',
+      'MIME-Version: 1.0',
+      'Content-Type: text/plain; charset=UTF-8',
+      '',
+      'Use this link to reset your Clicon password:',
+      link.toString(),
+      '',
+      `This link expires at ${input.expiresAt.toISOString()}. Request a new link if it is no longer usable.`,
+      '',
+    ].join('\r\n');
+
+    const socket = connect({ host, port });
+    socket.setEncoding('utf8');
+    const deadline = setTimeout(() => socket.destroy(new Error('SMTP deadline exceeded')), 10_000);
+    try {
+      await this.transact(socket, sender, input.recipient, body);
+    } finally {
+      clearTimeout(deadline);
+    }
+  }
+
   private async transact(socket: Socket, sender: string, recipient: string, body: string): Promise<void> {
     let buffer = '';
     const lines: string[] = [];

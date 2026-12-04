@@ -57,6 +57,26 @@ export class AuthRateLimitGuard implements CanActivate {
         }
         if (pending?.resendAvailableAt) cooldown = pending.resendAvailableAt;
       }
+    } else if (route.endsWith('/forgot-password')) {
+      const contentType = request.headers['content-type'];
+      if (!contentType || !/^application\/json(?:\s*;|$)/i.test(contentType)) {
+        throw new HttpException({ code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Use application/json for this request.' }, 415);
+      }
+      buckets.push({ scope: 'client_ip', subject: ip, limit: 10, windowMs: 15 * 60_000 });
+      if (typeof body.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
+        buckets.push({ scope: 'normalized_email', subject: body.email.trim().toLowerCase(), limit: 3, windowMs: 15 * 60_000 });
+      }
+      throttleMessage = 'Too many recovery attempts. Please try again later.';
+    } else if (route.endsWith('/reset-password')) {
+      const contentType = request.headers['content-type'];
+      if (!contentType || !/^application\/json(?:\s*;|$)/i.test(contentType)) {
+        throw new HttpException({ code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Use application/json for this request.' }, 415);
+      }
+      buckets.push({ scope: 'client_ip', subject: ip, limit: 30, windowMs: 60_000 });
+      if (typeof body.recoveryCode === 'string' && body.recoveryCode.length > 0) {
+        buckets.push({ scope: 'recovery_link', subject: body.recoveryCode, limit: 5, windowMs: 60_000 });
+      }
+      throttleMessage = 'Too many recovery attempts. Please try again later.';
     }
     if (buckets.length > 0) {
       const dependencyFailure = route.endsWith('/login')

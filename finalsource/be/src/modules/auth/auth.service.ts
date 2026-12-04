@@ -1,6 +1,6 @@
 import { HttpException, Injectable, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { randomInt, randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { compare, hash } from 'bcrypt';
 import type { Request, Response } from 'express';
 import { CustomerEntity } from './entities/customer.entity';
@@ -9,10 +9,13 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { VerificationEmailService } from './verification-email.service';
 import { RateLimitService } from './rate-limit.service';
+import { RecoveryLinkEntity } from './entities/recovery-link.entity';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 type ApiFailure = { status: number; code: string; message: string; extra?: Record<string, unknown> };
 type ServiceOutcome<T> = { value: T } | { failure: ApiFailure };
-type SessionClaims = { sub: string; exp: number };
+type SessionClaims = { sub: string; exp: number; iatMs?: number };
 const SESSION_COOKIE = 'clicon_session';
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
 
@@ -78,6 +81,10 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
       this.clearSessionCookie(response);
       throw this.httpError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
     }
+    if (customer.sessionsInvalidatedAt && (claims.iatMs === undefined || claims.iatMs <= customer.sessionsInvalidatedAt.getTime())) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
+    }
     return {
       message: 'Current session retrieved.',
       data: {
@@ -99,6 +106,108 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
 
   onModuleDestroy(): void {
     if (this.cleanupTimer) clearInterval(this.cleanupTimer);
+  }
+
+  async requestPasswordRecovery(input: ForgotPasswordDto): Promise<{ message: string; data: Record<string, unknown> }> {
+    const issuedAt = new Date();
+    const expiresAt = new Date(issuedAt.getTime() + 15 * 60_000);
+    const recoveryCode = randomBytes(32).toString('base64url');
+    let delivery: { email: string } | null;
+
+    try {
+      delivery = await this.dataSource.transaction(async (manager) => {
+        const customer = await manager.createQueryBuilder(CustomerEntity, 'customer')
+          .setLock('pessimistic_write')
+          .where('customer.email = :email', { email: input.email })
+          .getOne();
+        if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) return null;
+
+        await manager.createQueryBuilder()
+          .update(RecoveryLinkEntity)
+          .set({ invalidatedAt: issuedAt })
+          .where('customer_id = :customerId AND consumed_at IS NULL AND invalidated_at IS NULL', { customerId: customer.id })
+          .execute();
+        const recoveryLink = manager.create(RecoveryLinkEntity, {
+          id: randomUUID(),
+          customerId: customer.id,
+          codeHash: this.recoveryCodeDigest(recoveryCode),
+          issuedAt,
+          expiresAt,
+          consumedAt: null,
+          invalidatedAt: null,
+        });
+        await manager.save(recoveryLink);
+        return { email: customer.email };
+      });
+    } catch {
+      throw this.httpError(503, 'RECOVERY_SERVICE_UNAVAILABLE', 'Password recovery is temporarily unavailable. Please try again later.');
+    }
+
+    if (delivery) {
+      try {
+        await this.emailService.sendRecoveryLink({ recipient: delivery.email, recoveryCode, expiresAt });
+      } catch {
+        // Acceptance is intentionally independent of recipient eligibility and SMTP delivery outcome.
+      }
+    }
+    return {
+      message: 'If an eligible account exists, you will receive password recovery instructions by email.',
+      data: { status: 'REQUEST_ACCEPTED' },
+    };
+  }
+
+  async resetPassword(input: ResetPasswordDto, response: Response): Promise<{ message: string; data: Record<string, unknown> }> {
+    let passwordHash: string;
+    try {
+      passwordHash = await hash(input.password, 12);
+    } catch {
+      throw this.httpError(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
+    }
+    const codeHash = this.recoveryCodeDigest(input.recoveryCode);
+    const now = new Date();
+    let outcome: 'success' | 'invalid-link' | 'expired-link';
+    try {
+      outcome = await this.dataSource.transaction(async (manager): Promise<'success' | 'invalid-link' | 'expired-link'> => {
+        const recoveryLink = await manager.createQueryBuilder(RecoveryLinkEntity, 'link')
+          .setLock('pessimistic_write')
+          .where('link.codeHash = :codeHash', { codeHash })
+          .getOne();
+        if (!recoveryLink || recoveryLink.consumedAt || recoveryLink.invalidatedAt) return 'invalid-link';
+
+        const customer = await manager.createQueryBuilder(CustomerEntity, 'customer')
+          .setLock('pessimistic_write')
+          .where('customer.id = :customerId', { customerId: recoveryLink.customerId })
+          .getOne();
+        if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) return 'invalid-link';
+        if (recoveryLink.expiresAt.getTime() <= now.getTime()) return 'expired-link';
+
+        customer.passwordHash = passwordHash;
+        customer.sessionsInvalidatedAt = now;
+        recoveryLink.consumedAt = now;
+        await manager.save(customer);
+        await manager.save(recoveryLink);
+        await manager.createQueryBuilder()
+          .update(RecoveryLinkEntity)
+          .set({ invalidatedAt: now })
+          .where('customer_id = :customerId AND id <> :currentId AND consumed_at IS NULL AND invalidated_at IS NULL', {
+            customerId: customer.id,
+            currentId: recoveryLink.id,
+          })
+          .execute();
+        return 'success';
+      });
+    } catch {
+      throw this.httpError(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
+    }
+
+    if (outcome === 'invalid-link') {
+      throw this.httpError(400, 'INVALID_RECOVERY_LINK', 'This recovery link is invalid or no longer available. Please request a new link.');
+    }
+    if (outcome === 'expired-link') {
+      throw this.httpError(410, 'RECOVERY_LINK_EXPIRED', 'This recovery link has expired. Please request a new link.');
+    }
+    this.clearSessionCookie(response);
+    return { message: 'Password reset successfully. Please sign in.', data: { status: 'PASSWORD_RESET' } };
   }
 
   async register(input: RegisterDto): Promise<{ message: string; data: Record<string, unknown> }> {
@@ -351,7 +460,7 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
   private signSession(customerId: string, expiresAtSeconds: number): string {
     const secret = process.env.JWT_SECRET;
     if (!secret) throw this.httpError(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
-    const payload = Buffer.from(JSON.stringify({ sub: customerId, exp: expiresAtSeconds })).toString('base64url');
+    const payload = Buffer.from(JSON.stringify({ sub: customerId, exp: expiresAtSeconds, iatMs: Date.now() })).toString('base64url');
     const signature = createHmac('sha256', secret).update(payload).digest('base64url');
     return payload + '.' + signature;
   }
@@ -374,7 +483,8 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
       if (typeof decoded !== 'object' || decoded === null || !('sub' in decoded) || !('exp' in decoded)) return null;
       const claims = decoded as Record<string, unknown>;
       if (typeof claims.sub !== 'string' || typeof claims.exp !== 'number' || !Number.isInteger(claims.exp) || claims.exp <= Math.floor(Date.now() / 1000)) return null;
-      return { sub: claims.sub, exp: claims.exp };
+      if ('iatMs' in claims && (typeof claims.iatMs !== 'number' || !Number.isSafeInteger(claims.iatMs) || claims.iatMs < 0)) return null;
+      return { sub: claims.sub, exp: claims.exp, ...(typeof claims.iatMs === 'number' ? { iatMs: claims.iatMs } : {}) };
     } catch {
       return null;
     }
@@ -407,6 +517,12 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
     const secret = process.env.JWT_SECRET;
     if (!secret) throw this.httpError(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
     return createHmac('sha256', secret).update(`verification:${registrationId}:${version}:${code}`).digest('hex');
+  }
+
+  private recoveryCodeDigest(code: string): string {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) throw this.httpError(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
+    return createHmac('sha256', secret).update(`password-recovery:${code}`).digest('hex');
   }
 
   private newCode(): string {

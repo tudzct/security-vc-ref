@@ -24,6 +24,9 @@ export class CustomerEntity {
   @Column('datetime', { name: 'terms_accepted_at', precision: 3 })
   termsAcceptedAt!: Date;
 
+  @Column('datetime', { name: 'sessions_invalidated_at', precision: 3, nullable: true })
+  sessionsInvalidatedAt!: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
   createdAt!: Date;
 

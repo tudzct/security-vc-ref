@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/auth';
 import { useAuth } from '../context/useAuth';
 import { Breadcrumb } from '../components/auth/Breadcrumb';
@@ -8,10 +8,12 @@ import { errorMessage, getApiError, getNetworkErrorMessage } from '../utils/auth
 
 export function SignInPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { setAuth, clearAuth } = useAuth();
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState('');
   const [retryVersion, setRetryVersion] = useState(0);
+  const notice = (location.state as { notice?: string } | null)?.notice;
 
   useEffect(() => {
     let active = true;
@@ -52,7 +54,7 @@ export function SignInPage() {
               <span aria-current="page">Sign In</span>
               <Link to="/sign-up">Sign Up</Link>
             </div>
-            <SignInForm />
+            <SignInForm notice={notice} />
           </section>
         )}
       </main>

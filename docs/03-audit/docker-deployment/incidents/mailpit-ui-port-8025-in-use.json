@@ -1,0 +1,30 @@
+{
+  "artifact_type": "docker-deployment-incident",
+  "id": "DEP-20261204-001",
+  "observed_at": "2026-12-04T10:40:32Z",
+  "layer": "host-port-allocation",
+  "fingerprint": "mailpit-ui-port-8025-in-use",
+  "symptom": "Compose could not publish the UC-003 Mailpit UI on loopback port 8025.",
+  "evidence": "Port 8025 was already allocated by a separate running Mailpit service; ports 18025 was free. No unrelated container was stopped.",
+  "root_cause": {
+    "status": "confirmed",
+    "summary": "The default loopback Mailpit UI port conflicted with an existing local service."
+  },
+  "actions_attempted": [
+    "Attempted authorized Docker Compose startup.",
+    "Confirmed the existing port owner and checked an unused loopback port.",
+    "Changed only MAILPIT_UI_PORT in ignored finalsource/.env to 18025; no secret values were read or modified.",
+    "Validated Compose configuration, rebuilt and started the project, then verified four healthy services and HTTP endpoints."
+  ],
+  "files_changed": [
+    "finalsource/.env (ignored local configuration; only Mailpit UI port changed)"
+  ],
+  "commands_rerun": [
+    "docker compose config --quiet",
+    "docker compose up --build -d",
+    "docker compose ps"
+  ],
+  "outcome": "resolved",
+  "resolution": "Use an available loopback-only MAILPIT_UI_PORT when the default port is occupied. The final UC-003 Compose stack is healthy.",
+  "prevention": "Check local loopback port availability before Compose startup; do not stop unrelated services to reclaim a port."
+}

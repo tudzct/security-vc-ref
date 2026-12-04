@@ -6,6 +6,8 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('v1/auth')
 @UseGuards(AuthRateLimitGuard)
@@ -40,5 +42,17 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   resendVerification(@Body() body: ResendVerificationDto): Promise<{ message: string; data: Record<string, unknown> }> {
     return this.authService.resend(body.registrationId);
+  }
+
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  forgotPassword(@Body() body: ForgotPasswordDto): Promise<{ message: string; data: Record<string, unknown> }> {
+    return this.authService.requestPasswordRecovery(body);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  resetPassword(@Body() body: ResetPasswordDto, @Res({ passthrough: true }) response: Response): Promise<{ message: string; data: Record<string, unknown> }> {
+    return this.authService.resetPassword(body, response);
   }
 }
