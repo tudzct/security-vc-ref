@@ -15,6 +15,7 @@ import { AccountProfileModule } from './account-profile/account-profile.module';
 import { SavedAddressModule } from './saved-addresses/saved-address.module';
 import { BrowsingHistoryModule } from './browsing-history/browsing-history.module';
 import { HelpModule } from './help/help.module';
+import { SupportModule } from './support/support.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { HelpModule } from './help/help.module';
     SavedAddressModule,
     BrowsingHistoryModule,
     HelpModule,
+    SupportModule,
   ],
   controllers: [HealthController],
 })

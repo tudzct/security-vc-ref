@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getFaqs, getHelpTopics, type FaqItem, type HelpTopic, type PopularQuestion } from '../../api/help';
+import { SupportRequestForm } from '../../components/support/SupportRequestForm';
 import heroImage from '../../assets/figma/uc018/help/context/dec4d.png';
 import truckIcon from '../../assets/figma/uc018/help/context/d3fc4.svg';
 import lockIcon from '../../assets/figma/uc018/help/context/27bd6.svg';
@@ -78,7 +79,7 @@ function SupportCta() {
       </div>
       <div className="flex min-h-[190px] items-start gap-5 rounded-[4px] bg-white p-6 shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
         <span className="grid h-24 w-24 shrink-0 place-items-center rounded-[3px] bg-[#eaf8eb]" aria-hidden="true"><img src={chatIcon} alt="" className="h-12 w-12" /></span>
-        <div><h3 className="font-semibold">Send a support request</h3><p className="mt-3 text-sm leading-5 text-[#5f6c72]">Support submission is unavailable in this UC-018-only build.</p><Link to="/faqs#support" className="mt-4 inline-block rounded-[2px] bg-[#2eb224] px-5 py-3 text-sm font-bold text-white">CONTACT US <span aria-hidden="true">→</span></Link></div>
+        <div><h3 className="font-semibold">Send a support request</h3><p className="mt-3 text-sm leading-5 text-[#5f6c72]">Send a question about this project. Your request will be recorded.</p><Link to="/faqs#support" className="mt-4 inline-block rounded-[2px] bg-[#2eb224] px-5 py-3 text-sm font-bold text-white">CONTACT US <span aria-hidden="true">→</span></Link></div>
       </div>
     </div>
   </section>;
@@ -188,16 +189,6 @@ export function FaqPage() {
         })}
       </div>
     </section>
-    <aside id="support" className="h-fit rounded-[4px] bg-[#fbf4ce] p-7">
-      <h2 className="text-lg font-semibold">Don’t find your answer, ask for support.</h2>
-      <p className="mt-3 text-sm leading-5 text-[#5f6c72]">Support submission is unavailable in this UC-018-only build.</p>
-      <fieldset disabled className="mt-6 space-y-3 opacity-65">
-        <legend className="sr-only">UC-19 support request form placeholder</legend>
-        <label className="sr-only" htmlFor="support-email">Email address</label><input id="support-email" placeholder="Email address" className="h-11 w-full border border-[#f3d85e] bg-white px-4 text-sm" />
-        <label className="sr-only" htmlFor="support-subject">Subject</label><input id="support-subject" placeholder="Subject" className="h-11 w-full border border-[#f3d85e] bg-white px-4 text-sm" />
-        <label className="sr-only" htmlFor="support-message">Message (Optional)</label><textarea id="support-message" placeholder="Message (Optional)" className="h-24 w-full resize-y border border-[#f3d85e] bg-white px-4 py-3 text-sm" />
-        <button type="button" className="mt-2 h-12 rounded-[2px] bg-[#fa8232] px-6 text-sm font-bold text-white">SEND MESSAGE <span aria-hidden="true">→</span></button>
-      </fieldset>
-    </aside>
+    <SupportRequestForm />
   </div>;
 }

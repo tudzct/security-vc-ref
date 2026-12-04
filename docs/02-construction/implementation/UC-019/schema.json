@@ -1,0 +1,192 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-019",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-19-submit-support-request.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-019-security-coding-prompt.md",
+  "created_at": "2026-12-04T16:18:36.480+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-019",
+        "POST /api/v1/support/requests"
+      ],
+      "source_fields_and_rules": [
+        "UUID submissionId; normalized email (trim/lowercase, max 254 code points); subject (trimmed, 3–150 code points); message (trimmed, 1–2000 code points) or null; unique reference; RECEIVED status; server UTC receipt time.",
+        "One request per submissionId; same normalized body replays original reference with HTTP 200; changed body returns HTTP 409 and never replaces the first record.",
+        "At most three new requests per normalized email and ten per client IP in the preceding hour; recognized duplicates do not consume allowance; rejected limits do not extend the wait."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "Existing TypeORM rate_limit_scopes and rate_limit_events tables, their EMAIL/IP scope support, LIMITER_HMAC_SECRET usage, transactional row locks, rolling-window counting and action-group CHECK constraint. No support_requests table or UC-019 schema decision exists."
+      ],
+      "new_tables_required": [
+        "support_requests"
+      ],
+      "existing_schema_extension": [
+        "Extend chk_rate_limit_events_action_group to permit SUPPORT_REQUEST; reuse existing rate_limit_scopes/rate_limit_events with feature-prefixed HMAC scope values. This is explicitly proposed for UC-019 and requires approval."
+      ],
+      "out_of_scope": [
+        "Email delivery, support staff assignment, public request lookup, customer/account/order mutation, request deletion, and account ownership."
+      ]
+    },
+    "entities": [
+      {
+        "entity": "SupportRequest",
+        "table": "support_requests",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "mysql_type": "BIGINT UNSIGNED AUTO_INCREMENT",
+            "nullability": "NOT NULL",
+            "default": "generated",
+            "constraints": [
+              "PRIMARY KEY pk_support_requests"
+            ],
+            "rationale": "Internal surrogate key; never returned."
+          },
+          {
+            "property": "submissionId",
+            "column": "submission_id",
+            "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullability": "NOT NULL",
+            "default": null,
+            "constraints": [
+              "UNIQUE uq_support_requests_submission_id"
+            ],
+            "rationale": "UC idempotency identifier; compare normalized body on replay."
+          },
+          {
+            "property": "email",
+            "column": "email",
+            "mysql_type": "VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin",
+            "nullability": "NOT NULL",
+            "default": null,
+            "constraints": [],
+            "rationale": "Normalized trimmed lowercase visitor contact address."
+          },
+          {
+            "property": "subject",
+            "column": "subject",
+            "mysql_type": "VARCHAR(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin",
+            "nullability": "NOT NULL",
+            "default": null,
+            "constraints": [],
+            "rationale": "UC maximum is 150 Unicode code points; binary collation preserves exact normalized-body replay comparisons."
+          },
+          {
+            "property": "message",
+            "column": "message",
+            "mysql_type": "VARCHAR(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin",
+            "nullability": "NULL",
+            "default": "NULL",
+            "constraints": [],
+            "rationale": "Optional; whitespace-only input is persisted as NULL."
+          },
+          {
+            "property": "reference",
+            "column": "reference",
+            "mysql_type": "VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullability": "NOT NULL",
+            "default": null,
+            "constraints": [
+              "UNIQUE uq_support_requests_reference"
+            ],
+            "rationale": "Unique non-empty public receipt reference; example prefix/format is illustrative only."
+          },
+          {
+            "property": "status",
+            "column": "status",
+            "mysql_type": "VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullability": "NOT NULL",
+            "default": "RECEIVED",
+            "constraints": [
+              "CHECK chk_support_requests_status (status = 'RECEIVED')"
+            ],
+            "rationale": "UC currently defines one persisted status."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "mysql_type": "DATETIME(3)",
+            "nullability": "NOT NULL",
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraints": [
+              "INDEX idx_support_requests_created_at (created_at)"
+            ],
+            "rationale": "Server-generated receipt time; returned as receivedAt in UTC and unchanged on replay; assists bounded rolling-window cleanup/queries only if needed."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "mysql_type": "DATETIME(3)",
+            "nullability": "NOT NULL",
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraints": [],
+            "rationale": "Required system timestamp; request content/status is immutable in this UC."
+          }
+        ]
+      }
+    ],
+    "relationships": [],
+    "existing_rate_limit_schema_extension": {
+      "tables": [
+        "rate_limit_scopes",
+        "rate_limit_events"
+      ],
+      "action_group": "SUPPORT_REQUEST",
+      "scope_values": [
+        "EMAIL:SUPPORT_REQUEST|<normalized-email>",
+        "IP:SUPPORT_REQUEST|<resolved-client-ip>"
+      ],
+      "algorithm": [
+        "Reuse the existing validated LIMITER_HMAC_SECRET, HMAC-SHA-256 scope hashing and transaction row locks; sort and lock both scope rows deterministically.",
+        "Check submissionId and normalized body inside the same transaction before charging limits. Identical replay returns the saved response without new events; different body returns 409 without changing the first record.",
+        "For a new request, count SUPPORT_REQUEST events in the preceding 3600 seconds; enforce max 3/email and max 10/IP. Insert both rate events and the request atomically only when allowed.",
+        "On exceeded limits, do not insert a request or event; return positive retryAfterSeconds equal to the maximum remaining wait among exceeded scopes, matching Retry-After."
+      ],
+      "migration_change": "Replace chk_rate_limit_events_action_group with the same existing allowed values plus SUPPORT_REQUEST; do not change existing scope rows, events or other groups."
+    },
+    "sensitive_data": {
+      "storage_protection": "Store normalized email/subject/message as required for durable support receipt. Reuse existing HMAC-derived rate-limit scope keys; never persist raw client IP or log private request content.",
+      "default_orm_selection": "Exclude email, subject, message and submission_id from default selection where supported; explicitly select only fields needed for replay comparison. Never log them.",
+      "allowlisted_api_response_fields": [
+        "request.reference",
+        "request.status",
+        "request.receivedAt"
+      ],
+      "retention_or_deletion": "Retain request and idempotency association for the lifetime of the request in the experiment as UC-019 requires. No automatic expiry/deletion is specified. Existing rate-limit events follow the existing expiry policy.",
+      "logging_export": "Do not log submitted email, subject, message, submissionId, IP, raw/keyed rate-limit identities, or full database errors."
+    },
+    "migration": {
+      "migration_name": "20261219-create-uc019-support-requests.ts",
+      "forward_operations": [
+        "Create support_requests with the fields, check constraint, unique constraints and index above.",
+        "Replace chk_rate_limit_events_action_group to add SUPPORT_REQUEST while preserving every current allowed group."
+      ],
+      "rollback_operations": [
+        "Drop support_requests.",
+        "Restore chk_rate_limit_events_action_group to its prior allowed values; delete only SUPPORT_REQUEST rate_limit_events rows if they exist, preserving every other action group."
+      ],
+      "rollback_data_loss_risk": "Dropping support_requests permanently deletes captured support submissions and breaks lifetime idempotency. Removing SUPPORT_REQUEST events clears UC-019 rate-limit history. No existing support table is altered.",
+      "lock_backfill_deployment": "Additive table creation and a constraint change; no backfill. Verify MySQL 8.4 constraint replacement is online/briefly locked as expected. Existing migration runner is enabled.",
+      "synchronize_remains_false": true
+    },
+    "decisions_requiring_approval": [
+      "Approve the support_requests column types, collations, uniqueness/check/index constraints and the migration rollback behavior.",
+      "Approve extending the shared rate-limit action group and reusing LIMITER_HMAC_SECRET/transactional scope locks for feature-prefixed email/IP keys.",
+      "Approve lifetime request retention with no automatic deletion; existing rate-limit-event expiry remains unchanged."
+    ]
+  },
+  "assumptions": [
+    "MySQL 8.4 enforces the named CHECK constraints; request status is currently only RECEIVED.",
+    "Client IP is derived from the server request connection using only explicitly configured trusted-proxy behavior; untrusted forwarded headers are not authoritative.",
+    "The existing LIMITER_HMAC_SECRET purpose and length validation are suitable for this feature-prefixed rate-limit scope; no new secret is added.",
+    "MySQL VARCHAR character length supports the UC Unicode code-point limits; application validation remains authoritative."
+  ],
+  "approval": {
+    "approved_at": "2026-12-04T16:24:36.351+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "Researcher replied “Duyệt cả hai” in the Codex conversation, approving the exact UC-019 schema.json Draft and security-coding-prompt Draft."
+  }
+}
