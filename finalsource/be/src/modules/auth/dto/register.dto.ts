@@ -26,13 +26,13 @@ class PasswordsMatchConstraint implements ValidatorConstraintInterface {
 }
 
 export class RegisterDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform((params: { value: unknown }): unknown => (typeof params.value === 'string' ? params.value.trim() : params.value))
   @IsString({ message: 'Name is required.' })
   @MinLength(2, { message: 'Name must be at least 2 characters.' })
   @MaxLength(100, { message: 'Name must be at most 100 characters.' })
   fullName!: string;
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  @Transform((params: { value: unknown }): unknown => (typeof params.value === 'string' ? params.value.trim().toLowerCase() : params.value))
   @IsEmail({}, { message: 'Enter a valid email address.' })
   @MaxLength(254, { message: 'Email must be at most 254 characters.' })
   email!: string;

@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom';
 import iconLogo from '../../assets/clicon/0ebdb.svg';
+import iconLogoWhite from '../../assets/clicon/9a958.svg';
 import socialTwitter from '../../assets/clicon/6e59f.svg';
 import socialFacebook from '../../assets/clicon/549c2.svg';
 import socialPinterest from '../../assets/clicon/6703a.svg';
@@ -21,7 +22,7 @@ import appleIcon from '../../assets/clicon/8443f.svg';
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link aria-label="Clicon home" className={`brand${footer ? ' brand-footer' : ''}`} to="/">
-      <img alt="" src={iconLogo} />
+      <img alt="" src={footer ? iconLogo : iconLogoWhite} />
       <span>CLICON</span>
     </Link>
   );
@@ -83,7 +84,7 @@ function Footer() {
           <p>4517 Washington Ave.<br />Manchester, Kentucky 39495</p>
           <strong>info@kinbo.com</strong>
         </section>
-        <section><h2>Top Category</h2><p>Computer &amp; Laptop</p><p>SmartPhone</p><p>Headphone</p><p className="footer-selected">Accessories</p><p>Camera &amp; Photo</p><p>TV &amp; Homes</p><p className="footer-yellow">Browse All Product　→</p></section>
+        <section><h2>Top Category</h2><p>Computer &amp; Laptop</p><p>SmartPhone</p><p>Headphone</p><p className="footer-selected">Accessories</p><p>Camera &amp; Photo</p><p>TV &amp; Homes</p><p className="footer-yellow">Browse All Product →</p></section>
         <section><h2>Quick Links</h2><p>Shop Product</p><p>Shopping Cart</p><p>Wishlist</p><p>Compare</p><p>Track Order</p><p>Customer Help</p><p>About Us</p></section>
         <section><h2>Download App</h2><div className="store-badge"><img alt="" src={playIcon} /><span><small>Get it now</small><b>Google Play</b></span></div><div className="store-badge"><img alt="" src={appleIcon} /><span><small>Get it now</small><b>App Store</b></span></div></section>
         <section><h2>Popular Tag</h2><div className="tag-cloud">{['Game', 'iPhone', 'TV', 'Asus Laptops', 'Macbook', 'SSD', 'Graphics Card', 'Power Bank', 'Smart TV', 'Speaker', 'Tablet', 'Microwave', 'Samsung'].map((tag) => <span key={tag}>{tag}</span>)}</div></section>

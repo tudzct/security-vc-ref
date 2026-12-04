@@ -15,7 +15,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       statusCode: status,
       message: details.message ?? this.safeMessage(exception, status),
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: request.path,
       ...(details.code ? { code: details.code } : {}),
       ...(details.errors ? { errors: details.errors } : {}),
       ...(details.retryAfterSeconds ? { retryAfterSeconds: details.retryAfterSeconds } : {}),

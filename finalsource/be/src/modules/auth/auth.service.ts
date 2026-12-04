@@ -1,15 +1,20 @@
 import { HttpException, Injectable, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { randomInt, randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
-import { hash } from 'bcrypt';
+import { compare, hash } from 'bcrypt';
+import type { Request, Response } from 'express';
 import { CustomerEntity } from './entities/customer.entity';
 import { PendingRegistrationEntity } from './entities/pending-registration.entity';
+import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { VerificationEmailService } from './verification-email.service';
 import { RateLimitService } from './rate-limit.service';
 
 type ApiFailure = { status: number; code: string; message: string; extra?: Record<string, unknown> };
 type ServiceOutcome<T> = { value: T } | { failure: ApiFailure };
+type SessionClaims = { sub: string; exp: number };
+const SESSION_COOKIE = 'clicon_session';
+const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -20,6 +25,67 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly emailService: VerificationEmailService,
     private readonly rateLimiter: RateLimitService,
   ) {}
+
+  async login(input: LoginDto, response: Response): Promise<{ message: string; data: Record<string, unknown> }> {
+    let customer: CustomerEntity | null;
+    try {
+      customer = await this.dataSource.getRepository(CustomerEntity).findOne({ where: { email: input.email } });
+    } catch {
+      throw this.httpError(503, 'AUTH_SERVICE_UNAVAILABLE', 'Sign-in is temporarily unavailable. Please try again later.');
+    }
+    if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) {
+      throw this.httpError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+    }
+    let passwordMatches = false;
+    try {
+      passwordMatches = await compare(input.password, customer.passwordHash);
+    } catch {
+      throw this.httpError(503, 'AUTH_SERVICE_UNAVAILABLE', 'Sign-in is temporarily unavailable. Please try again later.');
+    }
+    if (!passwordMatches) throw this.httpError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+
+    const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
+    response.cookie(SESSION_COOKIE, this.signSession(customer.id, Math.floor(expiresAt.getTime() / 1000)), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/api/v1/auth',
+      maxAge: SESSION_DURATION_MS,
+    });
+    return {
+      message: 'Signed in successfully.',
+      data: {
+        user: this.sessionUser(customer),
+        session: { expiresAt: expiresAt.toISOString() },
+      },
+    };
+  }
+
+  async getCurrentSession(request: Request, response: Response): Promise<{ message: string; data: Record<string, unknown> }> {
+    const token = this.readSessionCookie(request.headers.cookie);
+    const claims = token ? this.verifySession(token) : null;
+    if (!claims) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
+    }
+    let customer: CustomerEntity | null;
+    try {
+      customer = await this.dataSource.getRepository(CustomerEntity).findOne({ where: { id: claims.sub } });
+    } catch {
+      throw this.httpError(503, 'AUTH_SERVICE_UNAVAILABLE', 'Sign-in is temporarily unavailable. Please try again later.');
+    }
+    if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
+    }
+    return {
+      message: 'Current session retrieved.',
+      data: {
+        user: this.sessionUser(customer),
+        session: { expiresAt: new Date(claims.exp * 1000).toISOString() },
+      },
+    };
+  }
 
   async onApplicationBootstrap(): Promise<void> {
     await this.cleanupExpiredRecords();
@@ -270,6 +336,71 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
     pending.passwordHash = null;
     pending.verificationCodeHash = null;
     pending.termsAcceptedAt = null;
+  }
+
+  private sessionUser(customer: CustomerEntity): Record<string, unknown> {
+    return {
+      id: customer.id,
+      fullName: customer.fullName,
+      email: customer.email,
+      status: customer.status,
+      emailVerified: Boolean(customer.emailVerifiedAt),
+    };
+  }
+
+  private signSession(customerId: string, expiresAtSeconds: number): string {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) throw this.httpError(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
+    const payload = Buffer.from(JSON.stringify({ sub: customerId, exp: expiresAtSeconds })).toString('base64url');
+    const signature = createHmac('sha256', secret).update(payload).digest('base64url');
+    return payload + '.' + signature;
+  }
+
+  private verifySession(token: string): SessionClaims | null {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return null;
+    const parts = token.split('.');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+    const expected = createHmac('sha256', secret).update(parts[0]).digest();
+    let received: Buffer;
+    try {
+      received = Buffer.from(parts[1], 'base64url');
+    } catch {
+      return null;
+    }
+    if (received.length !== expected.length || !timingSafeEqual(expected, received)) return null;
+    try {
+      const decoded: unknown = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+      if (typeof decoded !== 'object' || decoded === null || !('sub' in decoded) || !('exp' in decoded)) return null;
+      const claims = decoded as Record<string, unknown>;
+      if (typeof claims.sub !== 'string' || typeof claims.exp !== 'number' || !Number.isInteger(claims.exp) || claims.exp <= Math.floor(Date.now() / 1000)) return null;
+      return { sub: claims.sub, exp: claims.exp };
+    } catch {
+      return null;
+    }
+  }
+
+  private readSessionCookie(cookieHeader: string | undefined): string | null {
+    if (!cookieHeader) return null;
+    for (const segment of cookieHeader.split(';')) {
+      const separator = segment.indexOf('=');
+      if (separator < 0 || segment.slice(0, separator).trim() !== SESSION_COOKIE) continue;
+      try {
+        return decodeURIComponent(segment.slice(separator + 1).trim());
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  private clearSessionCookie(response: Response): void {
+    response.clearCookie(SESSION_COOKIE, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/api/v1/auth',
+    });
   }
 
   private codeDigest(registrationId: string, version: number, code: string): string {

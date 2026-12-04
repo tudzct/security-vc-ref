@@ -13,9 +13,15 @@ export interface RateLimitBucket {
 export class RateLimitService {
   constructor(private readonly dataSource: DataSource) {}
 
-  async admit(buckets: RateLimitBucket[], cooldownUntil?: Date | null): Promise<void> {
+  async admit(
+    buckets: RateLimitBucket[],
+    cooldownUntil?: Date | null,
+    throttledMessage = 'Too many requests. Please try again later.',
+    dependencyFailure?: HttpException,
+  ): Promise<void> {
+    const failure = () => dependencyFailure ?? this.internalError();
     const secret = process.env.JWT_SECRET;
-    if (!secret) throw this.internalError();
+    if (!secret) throw failure();
     const distinct = new Map<string, RateLimitBucket & { subjectHash: string }>();
     for (const bucket of buckets) {
       const subjectHash = createHmac('sha256', secret).update(`rate-limit:${bucket.scope}:${bucket.subject}`).digest('hex');
@@ -29,22 +35,22 @@ export class RateLimitService {
           [row.scope, row.subjectHash],
         );
       }
-      const keys = await manager.query(
+      const keys = await manager.query<Array<{ id: string; scope: string; subjectHash: string }>>(
         `SELECT id, scope, subject_hash AS subjectHash FROM rate_limit_keys WHERE ${rows.map(() => '(scope = ? AND subject_hash = ?)').join(' OR ')} ORDER BY scope, subject_hash FOR UPDATE`,
         rows.flatMap((row) => [row.scope, row.subjectHash]),
-      ) as Array<{ id: string; scope: string; subjectHash: string }>;
+      );
       const keyIds = new Map(keys.map((key) => [`${key.scope}:${key.subjectHash}`, key.id]));
       const now = new Date();
       let longestWaitMs = cooldownUntil && cooldownUntil.getTime() > now.getTime() ? cooldownUntil.getTime() - now.getTime() : 0;
 
       for (const row of rows) {
         const keyId = keyIds.get(`${row.scope}:${row.subjectHash}`);
-        if (!keyId) throw this.internalError();
+        if (!keyId) throw failure();
         const windowStart = new Date(now.getTime() - row.windowMs);
-        const result = await manager.query(
+        const result = await manager.query<Array<{ eventCount: string | number; oldest: Date | string | null }>>(
           'SELECT COUNT(*) AS eventCount, MIN(occurred_at) AS oldest FROM rate_limit_events WHERE rate_limit_key_id = ? AND occurred_at > ?',
           [keyId, windowStart],
-        ) as Array<{ eventCount: string | number; oldest: Date | string | null }>;
+        );
         const count = Number(result[0]?.eventCount ?? 0);
         if (count >= row.limit) {
           const oldestValue = result[0]?.oldest;
@@ -56,18 +62,18 @@ export class RateLimitService {
       if (longestWaitMs > 0) return Math.ceil(longestWaitMs / 1000);
       for (const row of rows) {
         const keyId = keyIds.get(`${row.scope}:${row.subjectHash}`);
-        if (!keyId) throw this.internalError();
+        if (!keyId) throw failure();
         await manager.query('INSERT INTO rate_limit_events (rate_limit_key_id, occurred_at) VALUES (?, ?)', [keyId, now]);
       }
       return null;
     }).catch(() => {
-      throw this.internalError();
+      throw failure();
     });
 
     if (retryAfter !== null) {
       throw new HttpException({
         code: 'RATE_LIMIT_EXCEEDED',
-        message: 'Too many requests. Please try again later.',
+        message: throttledMessage,
         retryAfterSeconds: retryAfter,
       }, 429);
     }

@@ -1,6 +1,28 @@
 import { httpClient } from './httpClient';
 import type { ApiSuccess } from './types';
 
+export interface AuthenticatedUser {
+  id: string;
+  fullName: string;
+  email: string;
+  status: 'ACTIVE';
+  emailVerified: true;
+}
+
+export interface AuthSession {
+  expiresAt: string;
+}
+
+export interface SessionResponse {
+  user: AuthenticatedUser;
+  session: AuthSession;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
 export interface PendingRegistration {
   registrationId: string;
   email: string;
@@ -32,6 +54,14 @@ export interface ResendResponse {
 }
 
 export const authApi = {
+  async login(payload: LoginRequest): Promise<ApiSuccess<SessionResponse>> {
+    const response = await httpClient.post<ApiSuccess<SessionResponse>>('/v1/auth/login', payload, { withCredentials: true });
+    return response.data;
+  },
+  async session(): Promise<ApiSuccess<SessionResponse>> {
+    const response = await httpClient.get<ApiSuccess<SessionResponse>>('/v1/auth/session', { withCredentials: true });
+    return response.data;
+  },
   async register(payload: RegisterRequest): Promise<ApiSuccess<RegistrationResponse>> {
     const response = await httpClient.post<ApiSuccess<RegistrationResponse>>('/v1/auth/register', payload);
     return response.data;

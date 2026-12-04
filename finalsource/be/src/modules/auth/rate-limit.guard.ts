@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, HttpException, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -14,14 +14,28 @@ export class AuthRateLimitGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<Request & { body?: Record<string, unknown> }>();
-    const body = request.body ?? {};
-    const route = request.route?.path ?? request.path;
+    const request = context.switchToHttp().getRequest<Request>();
+    const rawBody: unknown = request.body;
+    const body = this.isRecord(rawBody) ? rawBody : {};
+    const route = request.path;
     const ip = request.ip || request.socket.remoteAddress || 'unknown';
     const buckets: RateLimitBucket[] = [];
     let cooldown: Date | null = null;
 
-    if (route.endsWith('/register')) {
+    let throttleMessage = 'Too many requests. Please try again later.';
+    if (route.endsWith('/login')) {
+      const contentType = request.headers['content-type'];
+      if (!contentType || !/^application\/json(?:\s*;|$)/i.test(contentType)) {
+        throw new HttpException({
+          code: 'UNSUPPORTED_MEDIA_TYPE',
+          message: 'Use application/json for this request.',
+        }, 415);
+      }
+      if (typeof body.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
+        buckets.push({ scope: 'normalized_email', subject: body.email.trim().toLowerCase(), limit: 5, windowMs: 15 * 60_000 });
+      }
+      throttleMessage = 'Too many sign-in attempts. Please try again later.';
+    } else if (route.endsWith('/register')) {
       buckets.push({ scope: 'client_ip', subject: ip, limit: 10, windowMs: 15 * 60_000 });
       if (typeof body.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
         buckets.push({ scope: 'normalized_email', subject: body.email.trim().toLowerCase(), limit: 3, windowMs: 15 * 60_000 });
@@ -44,7 +58,19 @@ export class AuthRateLimitGuard implements CanActivate {
         if (pending?.resendAvailableAt) cooldown = pending.resendAvailableAt;
       }
     }
-    await this.limiter.admit(buckets, cooldown);
+    if (buckets.length > 0) {
+      const dependencyFailure = route.endsWith('/login')
+        ? new HttpException({
+          code: 'AUTH_SERVICE_UNAVAILABLE',
+          message: 'Sign-in is temporarily unavailable. Please try again later.',
+        }, 503)
+        : undefined;
+      await this.limiter.admit(buckets, cooldown, throttleMessage, dependencyFailure);
+    }
     return true;
+  }
+
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
   }
 }

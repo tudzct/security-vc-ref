@@ -1,20 +1,60 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { authApi } from '../api/auth';
+import { useAuth } from '../context/useAuth';
 import { Breadcrumb } from '../components/auth/Breadcrumb';
-import arrowIcon from '../assets/clicon/f5548.svg';
+import { SignInForm } from '../components/auth/SignInForm';
+import { errorMessage, getApiError, getNetworkErrorMessage } from '../utils/auth-errors';
 
 export function SignInPage() {
-  const location = useLocation();
-  const notice = (location.state as { notice?: string } | null)?.notice;
+  const navigate = useNavigate();
+  const { setAuth, clearAuth } = useAuth();
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [sessionError, setSessionError] = useState('');
+  const [retryVersion, setRetryVersion] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setCheckingSession(true);
+    setSessionError('');
+    authApi.session().then((response) => {
+      if (!active) return;
+      setAuth({ user: response.data.user, session: response.data.session });
+      navigate('/account/dashboard', { replace: true });
+    }).catch((error: unknown) => {
+      if (!active) return;
+      if (getApiError(error)?.statusCode === 401) {
+        clearAuth();
+        setCheckingSession(false);
+        return;
+      }
+      const apiError = getApiError(error);
+      setSessionError(apiError ? errorMessage(apiError) : getNetworkErrorMessage(error));
+      setCheckingSession(false);
+    });
+    return () => { active = false; };
+  }, [clearAuth, navigate, retryVersion, setAuth]);
+
   return (
     <>
       <Breadcrumb current="Sign In" previous={{ label: 'User Account', to: '/sign-in' }} />
-      <main className="auth-main">
-        <section className="auth-card signin-card" aria-labelledby="signin-heading">
-          <h1 id="signin-heading">Sign In</h1>
-          {notice && <p className="form-notice" role="status">{notice}</p>}
-          <p>Your account is ready. Continue to the existing sign-in flow.</p>
-          <Link className="primary-button signin-link" to="/sign-up">Create another account<img alt="" src={arrowIcon} /></Link>
-        </section>
+      <main className="auth-main signin-main">
+        {checkingSession ? (
+          <section className="auth-card signin-card signin-loading" aria-live="polite">Checking your session…</section>
+        ) : sessionError ? (
+          <section className="auth-card signin-card signin-loading" role="alert">
+            <p>{sessionError}</p>
+            <button className="text-link" type="button" onClick={() => setRetryVersion((value) => value + 1)}>Retry session check</button>
+          </section>
+        ) : (
+          <section className="auth-card signup-card signin-card-frame" aria-labelledby="signin-heading">
+            <div className="auth-tabs">
+              <span aria-current="page">Sign In</span>
+              <Link to="/sign-up">Sign Up</Link>
+            </div>
+            <SignInForm />
+          </section>
+        )}
       </main>
     </>
   );
