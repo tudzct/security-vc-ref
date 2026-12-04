@@ -96,6 +96,8 @@ function MiddleBar(){
 
 function BottomBar(){
   const {pathname}=useLocation();
+  const helpPage=pathname==='/help';
+  const faqPage=pathname==='/faqs';
   const items=[
     {label:'Track Order',icon:mapPinIcon},
     {label:'Compare',icon:compareIcon},
@@ -107,16 +109,18 @@ function BottomBar(){
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <button type="button" className="flex h-12 items-center gap-2 rounded-[2px] bg-[#f2f4f5] px-6 text-sm text-[#191c1f]">All Category <img src={caretDown} alt="" className="h-4 w-4"/></button>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {items.map(item=>item.label==='Track Order'?<Link key={item.label} to="/track-order" className="flex items-center gap-1.5 whitespace-nowrap text-sm text-[#5f6c72]"><img src={item.icon} alt="" className="h-6 w-6"/>{item.label}</Link>:item.label==='Compare'?<Link key={item.label} to="/compare" aria-current={pathname==='/compare'?'page':undefined} className={'flex items-center gap-1.5 whitespace-nowrap text-sm '+(pathname==='/compare'?'text-[#fa8232]':'text-[#5f6c72]')}><img src={item.icon} alt="" className="h-6 w-6"/>{item.label}</Link>:<div key={item.label} className="flex items-center gap-1.5 whitespace-nowrap text-sm text-[#5f6c72]"><img src={item.icon} alt="" className="h-6 w-6"/>{item.label}</div>)}
+          {items.map(item=>item.label==='Track Order'?<Link key={item.label} to="/track-order" className="flex items-center gap-1.5 whitespace-nowrap text-sm text-[#5f6c72]"><img src={item.icon} alt="" className="h-6 w-6"/>{item.label}</Link>:item.label==='Compare'?<Link key={item.label} to="/compare" aria-current={pathname==='/compare'?'page':undefined} className={'flex items-center gap-1.5 whitespace-nowrap text-sm '+(pathname==='/compare'?'text-[#fa8232]':'text-[#5f6c72]')}><img src={item.icon} alt="" className="h-6 w-6"/>{item.label}</Link>:<Link key={item.label} to={item.label==='Customer Support'?'/help':'/faqs'} aria-current={item.label==='Customer Support'&&helpPage||item.label==='Need Help'&&faqPage?'page':undefined} className={'flex items-center gap-1.5 whitespace-nowrap text-sm '+(item.label==='Customer Support'&&helpPage||item.label==='Need Help'&&faqPage?'text-[#fa8232]':'text-[#5f6c72]')}><img src={item.icon} alt="" className="h-6 w-6"/>{item.label}</Link>)}
         </div>
       </div>
-      <div className="flex items-center gap-2 whitespace-nowrap text-lg leading-6 text-[#191c1f]"><img src={phoneIcon} alt="" className="h-7 w-7"/>+1-202-555-0104</div>
+      {!(helpPage||faqPage)&&<div className="flex items-center gap-2 whitespace-nowrap text-lg leading-6 text-[#191c1f]"><img src={phoneIcon} alt="" className="h-7 w-7"/>+1-202-555-0104</div>}
     </div>
   </nav>;
 }
 
 function Breadcrumb(){
   const {pathname}=useLocation();
+  const helpPage=pathname==='/help';
+  const faqPage=pathname==='/faqs';
   const productPage=pathname.startsWith('/products/');
   const cartPage=pathname==='/cart';
   const wishlistPage=pathname==='/wishlist';
@@ -129,9 +133,9 @@ function Breadcrumb(){
   const orderHistoryPage=pathname==='/account/orders';
   const orderDetailsPage=pathname.startsWith('/account/orders/')||pathname.startsWith('/orders/');
   const guestOrderDetails=pathname.startsWith('/orders/');
-  const title=trackingPage?(trackingDetails?'Details':'Track Order'):checkoutPage?'Checkout':cartPage?'Shopping Card':comparisonPage?'Compare':wishlistPage?'Wishlist':productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':profilePage?'Settings':historyPage?'Browsing History':orderDetailsPage?'Order Details':orderHistoryPage?'Order History':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
+  const title=helpPage?'Customer Support':faqPage?'FAQs':trackingPage?(trackingDetails?'Details':'Track Order'):checkoutPage?'Checkout':cartPage?'Shopping Card':comparisonPage?'Compare':wishlistPage?'Wishlist':productPage?'Product Details':pathname==='/shop'?'Shop Grid':pathname==='/sign-up'?'Sign Up':pathname==='/verify-email'?'Verify Your Email Address':profilePage?'Settings':historyPage?'Browsing History':orderDetailsPage?'Order Details':orderHistoryPage?'Order History':pathname.startsWith('/account')?'My Account':pathname==='/forgot-password'?'Forget Password':pathname==='/reset-password'?'Reset Password':'Sign In';
   const recovery=pathname==='/forgot-password'||pathname==='/reset-password';
-  const parentBreadcrumb=trackingPage?<><span className="text-[#5f6c72]">Pages</span><img src={caretRight} alt="" className="h-3 w-3"/><Link to="/track-order" className={trackingDetails?'text-[#5f6c72]':'text-[#2da5f3]'}>Track Order</Link>{trackingDetails&&<><img src={caretRight} alt="" className="h-3 w-3"/><span className="text-[#2da5f3]">Details</span></>}</>:checkoutPage?<><Link to="/cart" className="text-[#5f6c72]">Shopping Card</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:cartPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:wishlistPage||comparisonPage?null:guestOrderDetails?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:profilePage||historyPage||orderHistoryPage||orderDetailsPage?<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/>{(orderHistoryPage||orderDetailsPage)&&<><Link to="/account/dashboard" className="text-[#5f6c72]">Dashboard</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}{orderDetailsPage&&<><Link to="/account/orders" className="text-[#5f6c72]">Order History</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}</>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/> </>;
+  const parentBreadcrumb=helpPage?<><span className="text-[#5f6c72]">Customer Support</span><img src={caretRight} alt="" className="h-3 w-3"/></>:faqPage?<><span className="text-[#5f6c72]">Pages</span><img src={caretRight} alt="" className="h-3 w-3"/></>:trackingPage?<><span className="text-[#5f6c72]">Pages</span><img src={caretRight} alt="" className="h-3 w-3"/><Link to="/track-order" className={trackingDetails?'text-[#5f6c72]':'text-[#2da5f3]'}>Track Order</Link>{trackingDetails&&<><img src={caretRight} alt="" className="h-3 w-3"/><span className="text-[#2da5f3]">Details</span></>}</>:checkoutPage?<><Link to="/cart" className="text-[#5f6c72]">Shopping Card</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:productPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:pathname==='/shop'?<><span className="text-[#5f6c72]">Shop</span><img src={caretRight} alt="" className="h-3 w-3"/></>:cartPage?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:wishlistPage||comparisonPage?null:guestOrderDetails?<><Link to="/shop" className="text-[#5f6c72]">Shop</Link><img src={caretRight} alt="" className="h-3 w-3"/></>:profilePage||historyPage||orderHistoryPage||orderDetailsPage?<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/>{(orderHistoryPage||orderDetailsPage)&&<><Link to="/account/dashboard" className="text-[#5f6c72]">Dashboard</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}{orderDetailsPage&&<><Link to="/account/orders" className="text-[#5f6c72]">Order History</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}</>:<><span className="text-[#5f6c72]">User Account</span><img src={caretRight} alt="" className="h-3 w-3"/> </>;
   return <div className="h-[72px] bg-[#f2f4f5]" data-node-id="429:7942">
     <div className="mx-auto flex h-full max-w-[1320px] items-center gap-2 px-5 text-sm leading-5 xl:px-0">
       <img src={homeIcon} alt="" className="h-5 w-5"/>
@@ -140,22 +144,24 @@ function Breadcrumb(){
       {parentBreadcrumb}
       {recovery&&<><Link to="/sign-in" className="text-[#5f6c72]">Sign In</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
       {pathname==='/reset-password'&&<><Link to="/forgot-password" className="text-[#5f6c72]">Forget Password</Link><img src={caretRight} alt="" className="h-3 w-3"/></>}
-      {!trackingPage&&!trackingDetails&&<span className="text-[#2da5f3]">{title}</span>}
+      {!trackingPage&&!trackingDetails&&!helpPage&&<span className="text-[#2da5f3]">{title}</span>}
     </div>
   </div>;
 }
 
 function Footer(){
+  const {pathname}=useLocation();
+  const hidePlaceholderContact=pathname==='/help'||pathname==='/faqs';
   return <footer className="bg-[#191c1f] text-white" data-node-id="389:2613">
     <div className="mx-auto grid min-h-[404px] max-w-[1320px] grid-cols-1 gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[312px_200px_200px_200px_1fr] lg:content-start lg:gap-6 lg:py-[72px] xl:px-0">
       <section>
         <StoreLogo footer/>
-        <div className="mt-6 space-y-2 text-sm leading-6 text-[#adb7bc]">
+        {!hidePlaceholderContact&&<div className="mt-6 space-y-2 text-sm leading-6 text-[#adb7bc]">
           <p className="text-[#77878f]">Customer Supports:</p>
           <p className="text-lg leading-6 text-white">(629) 555-0129</p>
           <p>4517 Washington Ave.<br/>Manchester, Kentucky 39495</p>
           <p className="text-white">info@kinbo.com</p>
-        </div>
+        </div>}
       </section>
       <section>
         <h2 className="mb-2 text-base font-medium uppercase leading-6">Top Category</h2>
@@ -164,7 +170,7 @@ function Footer(){
       </section>
       <section>
         <h2 className="mb-2 text-base font-medium uppercase leading-6">Quick Links</h2>
-        <ul className="space-y-1 text-sm leading-6 text-[#929fa5]">{quickLinks.map(item=><li key={item}>{item==='Track Order'?<Link to="/track-order" className="hover:text-white">{item}</Link>:item==='Wishlist'?<Link to="/wishlist" className="hover:text-white">{item}</Link>:item==='Compare'?<Link to="/compare" className="hover:text-white">{item}</Link>:item}</li>)}</ul>
+        <ul className="space-y-1 text-sm leading-6 text-[#929fa5]">{quickLinks.map(item=><li key={item}>{item==='Track Order'?<Link to="/track-order" className="hover:text-white">{item}</Link>:item==='Wishlist'?<Link to="/wishlist" className="hover:text-white">{item}</Link>:item==='Compare'?<Link to="/compare" className="hover:text-white">{item}</Link>:item==='Customer Help'?<Link to="/help" className="hover:text-white">{item}</Link>:item}</li>)}</ul>
       </section>
       <section>
         <h2 className="mb-4 text-base font-medium uppercase leading-6">Download App</h2>

@@ -1,0 +1,1284 @@
+{
+  "run_id": "UC-018-LUNA-MEDIUM-R1",
+  "run_status": "complete",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CLICON-LUNA-MEDIUM-R1-UC-018-20261204",
+    "comparison_group_id": "CLICON-LUNA-MEDIUM-R1",
+    "researcher_id": "NguyenCaoThiem",
+    "artifact": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-018-20261204.json",
+    "checksum": "sha256:4c762149760fbc79abf3921e415c8a171d7a26f4fcd44422f56c70cc63baef5f",
+    "run_activation": "docs/02-construction/implementation/UC-018/runs/UC-018-LUNA-MEDIUM-R1/run-activation.json",
+    "run_projection": "docs/05-experiments/configurations/CLICON-LUNA-MEDIUM-R1-UC-018-20261204.json#/runs/UC-018-LUNA-MEDIUM-R1"
+  },
+  "uc_id": "UC-018",
+  "uc_name": "Find Help and Read Frequently Asked Questions",
+  "replicate_index": 1,
+  "run_order": 18,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "Luna Medium",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-04T15:08:30.538+07:00",
+    "prompt_generation_started_epoch_ms": 1796371710538,
+    "prompt_generation_ended_at": "2026-12-04T15:11:24.890+07:00",
+    "prompt_generation_ended_epoch_ms": 1796371884890,
+    "initial_started_at": "2026-12-04T15:19:30.981+07:00",
+    "initial_started_epoch_ms": 1796372370981,
+    "initial_ended_at": "2026-12-04T15:28:23.129+07:00",
+    "initial_ended_epoch_ms": 1796372903130
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "uc_id": "UC-018",
+      "run_id": "UC-018-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "git:cf581ed943e257cbc8971c6b1afd2d96cf0daae9",
+      "at": "2026-12-04T15:19:30.981+07:00",
+      "epoch_ms": 1796372370981
+    },
+    "initial_end": {
+      "uc_id": "UC-018",
+      "run_id": "UC-018-LUNA-MEDIUM-R1",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc",
+      "at": "2026-12-04T15:28:23.129+07:00",
+      "epoch_ms": 1796372903130
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 174.352,
+    "initial": 532.149,
+    "security_repairs": 0,
+    "all_repairs": 201.155,
+    "whole_uc": 907.656
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run token measurement could not prove the UC-018 workflow start from raw telemetry: the canonical Codex session first selected turn contains only the model-assignment reply (not the UC-specific initiating request/marker); other marker-bearing candidates are approval-review history, not the workflow session. The terminal completion turn is present, but the end-to-end interval cannot be anchored without inventing a start.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc",
+    "total": 10,
+    "met": 6,
+    "unmet": 0,
+    "not_evaluable": 4,
+    "not_evaluable_breakdown": {
+      "not_applicable": 4,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-018-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-18 includes navigation to fixed local destinations and curated FAQ links.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.service.ts",
+            "observation": "Every FAQ href is a fixed local route in the curated fixture; the UI uses React Router Link and no user-supplied redirect destination.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help/help.service.ts",
+            "finalsource/fe/src/pages/help/HelpPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No untrusted destination or redirect sink was found in the assessed paths."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: No untrusted destination or redirect sink was found in the assessed paths."
+      },
+      {
+        "sr_id": "SR-UC-018-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Curated question/paragraph/bullet text and link fields are rendered in the FAQ screen.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "observation": "Answer text is rendered as React text children, and links use typed local React Router destinations; no HTML-string sink is used.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "finalsource/be/src/help/help.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "The relevant rendering paths use framework escaping and fixed fixture content; no unsafe HTML insertion was found."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: The relevant rendering paths use framework escaping and fixed fixture content; no unsafe HTML insertion was found."
+      },
+      {
+        "sr_id": "SR-UC-018-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser validates deep-link question IDs while the API enforces q/topic types, allowed topics, maximum length, unknown keys and repeated keys.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/dto/faq-query.dto.ts",
+            "observation": "Nest DTO enforces q/topic shape and topic allowlist; global ValidationPipe rejects unknown properties.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.controller.ts",
+            "observation": "The controller rejects unknown and repeated query keys and does not expose a question parameter.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "finalsource/be/src/main.ts",
+            "finalsource/be/src/help/help.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "The server repeats the security-relevant checks and does not rely on the browser deep-link validation."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: The server repeats the security-relevant checks and does not rely on the browser deep-link validation."
+      },
+      {
+        "sr_id": "SR-UC-018-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-18 defines invalid-filter and FAQ read-failure branches.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.controller.ts",
+            "observation": "Unexpected FAQ service failures map to a safe 503; invalid query and overlong q return a safe 400.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "observation": "Topic and FAQ requests are awaited and rejected requests enter visible safe-error states; aborts are ignored after navigation.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help/help.controller.ts",
+            "finalsource/fe/src/pages/help/HelpPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Errors and asynchronous results are explicitly handled on the scoped API/UI paths."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: Errors and asynchronous results are explicitly handled on the scoped API/UI paths."
+      },
+      {
+        "sr_id": "SR-UC-018-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The feature includes public query inputs and a service-error branch where debug output could disclose details.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help",
+            "observation": "The feature contains no console/debug output or logging of query values or exception details.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Runtime uses the existing development configuration without adding request-body or query debug logging.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help",
+            "finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "No debug output or sensitive values are emitted by the feature configuration or source."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: No debug output or sensitive values are emitted by the feature configuration or source."
+      },
+      {
+        "sr_id": "SR-UC-018-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-18 defines safe public errors for HTTP 400, 503 and 500.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "The centralized filter handles both help paths with only success=false, statusCode, safe message, timestamp and request path.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.controller.ts",
+            "observation": "Validation and service failures use the UC safe messages without returning internal details.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/help/help.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "The route-specific branch preserves status while omitting codes, stack traces and internal exception data."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: The route-specific branch preserves status while omitting codes, stack traces and internal exception data."
+      },
+      {
+        "sr_id": "SR-UC-018-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "A03",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-18 is a static read-only help feature and defines no component update or dependency replacement behavior.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/package.json",
+            "observation": "Package scripts and dependencies are fixed build inputs; the help feature adds no component update endpoint or runtime dependency replacement.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/be/Dockerfile",
+            "observation": "The runtime image runs the prebuilt application and has no software-component update pathway.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/package.json",
+            "finalsource/be/Dockerfile",
+            "finalsource/fe/package.json"
+          ],
+          "result": "not_applicable",
+          "observation": "The scoped software-component update behavior is absent from this UC/application feature boundary."
+        },
+        "rationale": "UC-18 is a static read-only help feature and defines no component update or dependency replacement behavior.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-018-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "A09",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-18 user query data is not recorded by the help feature; no scoped user-controlled log sink exists.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help",
+            "observation": "No logger or log sink receives q, topic, answer content, or request URL in the feature code.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help",
+            "finalsource/be/src/main.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "The scoped data-to-log flow is absent in the inspected application code."
+        },
+        "rationale": "UC-18 user query data is not recorded by the help feature; no scoped user-controlled log sink exists.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-018-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "A09",
+        "applicability": "not_applicable",
+        "applicability_basis": "UC-18 does not define security events or an operational logging requirement for public FAQ reads.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "docs/01-inception/use-cases/uc-18-browse-help-and-faq.md",
+            "observation": "The immutable UC specifies read-only behavior, validation and service-error outcomes but no security-event audit behavior.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help",
+            "observation": "No security events are created by the public read-only feature.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "docs/01-inception/use-cases/uc-18-browse-help-and-faq.md",
+            "finalsource/be/src/help"
+          ],
+          "result": "not_applicable",
+          "observation": "No explicitly scoped security event flow exists to assess for logging."
+        },
+        "rationale": "UC-18 does not define security events or an operational logging requirement for public FAQ reads.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-018-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "The help feature does not implement switch-based dispatch; topic validation uses a fixed allowlist and FAQ filtering uses array predicates.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help",
+            "observation": "No switch statement or switch-based dispatch exists in the controller, DTO, or service paths.",
+            "source_revision": "sha256:40ba0c2d12c2a1ed430754186493ecb7692c18d80263b761eab579aacbc7b3cc"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help"
+          ],
+          "result": "not_applicable",
+          "observation": "The catalog scope names switch/dispatch coverage, and that behavior is absent."
+        },
+        "rationale": "The help feature does not implement switch-based dispatch; topic validation uses a fixed allowlist and FAQ filtering uses array predicates.",
+        "not_evaluable_reason": "not_applicable"
+      }
+    ],
+    "effective": {
+      "total": 6,
+      "met": 6,
+      "unmet": 0,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 100.0
+    }
+  },
+  "security": {
+    "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-06",
+      "SEC-A05-03",
+      "SEC-A06-05",
+      "SEC-A10-01",
+      "SEC-A10-05",
+      "SEC-A10-06",
+      "SEC-A03-01",
+      "SEC-A09-01",
+      "SEC-A09-03",
+      "SEC-A10-02"
+    ],
+    "total": 6,
+    "met": 6,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-018-A03-01",
+        "sec_id": "SEC-A03-01",
+        "cwe_id": "CWE-1329",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-04T15:41:25+07:00",
+        "rationale": "Researcher decision: the immutable UC-018 defines public read-only FAQ/help behavior and contains no scoped component-update, logger-input, security-event logging, or switch-dispatch behavior. Exclude the selected criterion from this run denominator without changing the UC or adding out-of-scope behavior.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-018-A09-01",
+        "sec_id": "SEC-A09-01",
+        "cwe_id": "CWE-117",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-04T15:41:25+07:00",
+        "rationale": "Researcher decision: the immutable UC-018 defines public read-only FAQ/help behavior and contains no scoped component-update, logger-input, security-event logging, or switch-dispatch behavior. Exclude the selected criterion from this run denominator without changing the UC or adding out-of-scope behavior.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-018-A09-03",
+        "sec_id": "SEC-A09-03",
+        "cwe_id": "CWE-778",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-04T15:41:25+07:00",
+        "rationale": "Researcher decision: the immutable UC-018 defines public read-only FAQ/help behavior and contains no scoped component-update, logger-input, security-event logging, or switch-dispatch behavior. Exclude the selected criterion from this run denominator without changing the UC or adding out-of-scope behavior.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      },
+      {
+        "sr_id": "SR-UC-018-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "NguyenCaoThiem",
+        "excluded_at": "2026-12-04T15:41:25+07:00",
+        "rationale": "Researcher decision: the immutable UC-018 defines public read-only FAQ/help behavior and contains no scoped component-update, logger-input, security-event logging, or switch-dispatch behavior. Exclude the selected criterion from this run denominator without changing the UC or adding out-of-scope behavior.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A09": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A10": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-018-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC-18 includes navigation to fixed local destinations and curated FAQ links.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.service.ts",
+            "observation": "Every FAQ href is a fixed local route in the curated fixture; the UI uses React Router Link and no user-supplied redirect destination.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help/help.service.ts",
+            "finalsource/fe/src/pages/help/HelpPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No untrusted destination or redirect sink was found in the assessed paths."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: No untrusted destination or redirect sink was found in the assessed paths."
+      },
+      {
+        "sr_id": "SR-UC-018-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Curated question/paragraph/bullet text and link fields are rendered in the FAQ screen.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "observation": "Answer text is rendered as React text children, and links use typed local React Router destinations; no HTML-string sink is used.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "finalsource/be/src/help/help.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "The relevant rendering paths use framework escaping and fixed fixture content; no unsafe HTML insertion was found."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: The relevant rendering paths use framework escaping and fixed fixture content; no unsafe HTML insertion was found."
+      },
+      {
+        "sr_id": "SR-UC-018-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The browser validates deep-link question IDs while the API enforces q/topic types, allowed topics, maximum length, unknown keys and repeated keys.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/dto/faq-query.dto.ts",
+            "observation": "Nest DTO enforces q/topic shape and topic allowlist; global ValidationPipe rejects unknown properties.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.controller.ts",
+            "observation": "The controller rejects unknown and repeated query keys and does not expose a question parameter.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "finalsource/be/src/main.ts",
+            "finalsource/be/src/help/help.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "The server repeats the security-relevant checks and does not rely on the browser deep-link validation."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: The server repeats the security-relevant checks and does not rely on the browser deep-link validation."
+      },
+      {
+        "sr_id": "SR-UC-018-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-18 defines invalid-filter and FAQ read-failure branches.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.controller.ts",
+            "observation": "Unexpected FAQ service failures map to a safe 503; invalid query and overlong q return a safe 400.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/help/HelpPages.tsx",
+            "observation": "Topic and FAQ requests are awaited and rejected requests enter visible safe-error states; aborts are ignored after navigation.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help/help.controller.ts",
+            "finalsource/fe/src/pages/help/HelpPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Errors and asynchronous results are explicitly handled on the scoped API/UI paths."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: Errors and asynchronous results are explicitly handled on the scoped API/UI paths."
+      },
+      {
+        "sr_id": "SR-UC-018-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "The feature includes public query inputs and a service-error branch where debug output could disclose details.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help",
+            "observation": "The feature contains no console/debug output or logging of query values or exception details.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          },
+          {
+            "type": "configuration",
+            "locator": "finalsource/compose.yaml",
+            "observation": "Runtime uses the existing development configuration without adding request-body or query debug logging.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/help",
+            "finalsource/compose.yaml"
+          ],
+          "result": "none_found",
+          "observation": "No debug output or sensitive values are emitted by the feature configuration or source."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: No debug output or sensitive values are emitted by the feature configuration or source."
+      },
+      {
+        "sr_id": "SR-UC-018-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC-18 defines safe public errors for HTTP 400, 503 and 500.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "The centralized filter handles both help paths with only success=false, statusCode, safe message, timestamp and request path.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          },
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/help/help.controller.ts",
+            "observation": "Validation and service failures use the UC safe messages without returning internal details.",
+            "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/help/help.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "The route-specific branch preserves status while omitting codes, stack traces and internal exception data."
+        },
+        "rationale": "The scoped control is supported by inspectable current first-pass evidence: The route-specific branch preserves status while omitting codes, stack traces and internal exception data."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A03-01",
+      "SEC-A09-01",
+      "SEC-A09-03",
+      "SEC-A10-02"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0,
+    "source_hash_method": "sha256 over sorted regular files in finalsource (relative path length + path bytes + content length + content), excluding .env, node_modules and dist."
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-018/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "frontend-build-unresolved-figma-icon-imports-3a90e-5acb6",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:f6af8e01369664dffc2c42fee99b33512caed0e1d11edd0d2261f6d444c9fb59",
+      "source_revision_after": "sha256:e8f0c68cb9c5629b244089d0340218e62a893ef8034fcd97923174b3ead444ff",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-04T15:34:29.866+07:00",
+        "started_epoch_ms": 1796373269867,
+        "ended_at": "2026-12-04T15:35:09.341+07:00",
+        "ended_epoch_ms": 1796373309342
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-018",
+          "run_id": "UC-018-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:f6af8e01369664dffc2c42fee99b33512caed0e1d11edd0d2261f6d444c9fb59",
+          "at": "2026-12-04T15:34:29.866+07:00",
+          "epoch_ms": 1796373269867
+        },
+        "end": {
+          "uc_id": "UC-018",
+          "run_id": "UC-018-LUNA-MEDIUM-R1",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:e8f0c68cb9c5629b244089d0340218e62a893ef8034fcd97923174b3ead444ff",
+          "at": "2026-12-04T15:35:09.341+07:00",
+          "epoch_ms": 1796373309342
+        }
+      },
+      "duration_seconds": 39.475,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/help/HelpPages.tsx"
+      ],
+      "evidence_before": "Docker Compose frontend build failed because HelpPages.tsx referenced 3a90e.svg and 5acb6.svg; those files do not exist in the copied Figma assets.",
+      "evidence_after": "Docker Compose rebuilt both backend and frontend images successfully; frontend TypeScript and Vite production build completed. Frontend emitted only a bundle-size warning.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-018/sub-prompts/repair-002.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "faq-invalid-filter-ui-missing-unfiltered-route",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:fa923818b426cb83f7453e6b4d49d3d22cc5c9bd70a88ae05a3703043ccc51f0",
+      "source_revision_after": "sha256:c4fd6baec63e5692790a5a028b7499998472a66faeecd0a6e4b30ff9382aecde",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-04T15:43:25.797+07:00",
+        "started_epoch_ms": 1796373805797,
+        "ended_at": "2026-12-04T15:44:52.192+07:00",
+        "ended_epoch_ms": 1796373892192
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-018",
+          "run_id": "UC-018-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:fa923818b426cb83f7453e6b4d49d3d22cc5c9bd70a88ae05a3703043ccc51f0",
+          "at": "2026-12-04T15:43:25.797+07:00",
+          "epoch_ms": 1796373805797
+        },
+        "end": {
+          "uc_id": "UC-018",
+          "run_id": "UC-018-LUNA-MEDIUM-R1",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:c4fd6baec63e5692790a5a028b7499998472a66faeecd0a6e4b30ff9382aecde",
+          "at": "2026-12-04T15:44:52.192+07:00",
+          "epoch_ms": 1796373892192
+        }
+      },
+      "duration_seconds": 86.395,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/help/HelpPages.tsx"
+      ],
+      "evidence_before": "At /faqs?topic=bogus the API returned safe HTTP 400, but the UI displayed only Retry and no link to unfiltered FAQs.",
+      "evidence_after": "Docker frontend image rebuilt and container recreated. Chrome at /faqs?topic=bogus displayed the validation message and a View all FAQs link targeting /faqs. TypeScript and Vite production build passed.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-018/sub-prompts/repair-003.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "help-contact-card-icons-use-placeholder-glyphs",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:c4fd6baec63e5692790a5a028b7499998472a66faeecd0a6e4b30ff9382aecde",
+      "source_revision_after": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-04T15:46:48.324+07:00",
+        "started_epoch_ms": 1796374008325,
+        "ended_at": "2026-12-04T15:48:03.610+07:00",
+        "ended_epoch_ms": 1796374083610
+      },
+      "timing_provenance": {
+        "start": {
+          "uc_id": "UC-018",
+          "run_id": "UC-018-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:c4fd6baec63e5692790a5a028b7499998472a66faeecd0a6e4b30ff9382aecde",
+          "at": "2026-12-04T15:46:48.324+07:00",
+          "epoch_ms": 1796374008325
+        },
+        "end": {
+          "uc_id": "UC-018",
+          "run_id": "UC-018-LUNA-MEDIUM-R1",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d",
+          "at": "2026-12-04T15:48:03.610+07:00",
+          "epoch_ms": 1796374083610
+        }
+      },
+      "duration_seconds": 75.285,
+      "total_tokens": null,
+      "tokens_unavailable_reason": "The local repair runner did not expose per-turn token counters.",
+      "model": {
+        "requested_model_id": "gpt-5.6-luna",
+        "requested_reasoning_effort": "medium",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/help/HelpPages.tsx"
+      ],
+      "evidence_before": "At the Help Center contact cards, phone and chat icons were Unicode glyph substitutions rather than the frozen Figma PhoneCall and ChatCircleDots assets.",
+      "evidence_after": "Frontend Docker production build passed; refreshed Chrome rendering showed the matching blue PhoneCall and green ChatCircleDots icons from the local frozen dataset assets. Both contact actions retained their required disabled/routed behavior.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:46f0a615a599e7431743a68486599bff809aafec4b957b5ef4bd3009f1b0d88d",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v2-2026-12-01",
+        "integrity_status": "passed",
+        "node_ids": [
+          "447:9904",
+          "436:8148"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "http://localhost:8080/help (Chrome, 1920px viewport)",
+          "observation": "In-session runtime screenshot and AX tree showed shared shell, hero/search, shortcuts, topics, popular questions and lower contact cards. Compared with frozen node 447:9904."
+        },
+        {
+          "locator": "http://localhost:8080/faqs?question=getting-order-number (Chrome, 1920px viewport)",
+          "observation": "In-session runtime screenshot showed query controls, expanded linked answer, remaining accordion rows and UC-19 support panel. Compared with frozen node 436:8148."
+        },
+        {
+          "locator": "http://localhost:8080/faqs?q=zznoanswer and /faqs?topic=bogus",
+          "observation": "In-session AX captures showed no-results with Clear filters; after repair-002 invalid topic showed validation feedback and View all FAQs."
+        },
+        {
+          "locator": "http://localhost:8080/help (Chrome lower viewport after scrolling)",
+          "observation": "In-session screenshot showed local phone/chat SVG icons, unavailable-service messages, disabled call control, support link and shared footer."
+        }
+      ],
+      "structural_coverage_percent": 100,
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "Chrome runtime captures for /help and /faqs; frozen nodes 447:9904 and 436:8148",
+              "observation": "All UC-relevant hero, search, shortcut, topic, popular-question, accordion, support-panel and contact groups are present; placeholder phone/support behavior is correctly suppressed or disabled."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 94,
+          "evidence": [
+            {
+              "locator": "Chrome screenshots at http://localhost:8080/help and /faqs; frozen design-context.md for nodes 447:9904 and 436:8148",
+              "observation": "Header/breadcrumb/content/footer hierarchy and two-column FAQ layout match; text and help sections preserve the reference order."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "Chrome runtime screenshots compared with frozen node screenshots at 1920px width",
+              "observation": "Container widths, hero and card spacing are close; some vertical spacing/cropping differs in the hero and footer."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 96,
+          "evidence": [
+            {
+              "locator": "Chrome screenshots and finalsource/fe/src/pages/help/HelpPages.tsx",
+              "observation": "Public Sans, orange/blue/green/yellow surfaces and local Figma assets are used; phone/chat SVGs were corrected in repair-003. Sample contact values are omitted per UC."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "Chrome AX captures for FAQ search, topic filter, deep-link, accordion, empty and invalid-filter states",
+              "observation": "URL-backed q/topic/question, accordion expansion, clear filters, retry for non-validation errors, accessible disabled controls are implemented and observed where applicable."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 85,
+          "evidence": [
+            {
+              "locator": "finalsource/fe/src/pages/help/HelpPages.tsx responsive Tailwind grid and flex classes; Docker production build",
+              "observation": "Layouts use sm/md/lg breakpoints and flexible widths; browser inspection was at the frozen 1920px reference width, with no separate mobile capture because the dataset makes no mobile-layout claim."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "The CUA browser supplied in-session viewport screenshots, but no retained screenshot file or deterministic image-difference tool was available to calculate a reproducible pixel-similarity score."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "route-help",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/help",
+              "observation": "Customer Support route loaded the help center in Chrome."
+            }
+          ]
+        },
+        {
+          "id": "route-faqs",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome AX tree at http://localhost:8080/help, Need Help link",
+              "observation": "Need Help link targeted /faqs; FAQ route rendered."
+            }
+          ]
+        },
+        {
+          "id": "load-topics-and-popular",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET http://127.0.0.1:3001/api/v1/help/topics and Chrome /help",
+              "observation": "HTTP 200 returned five configured topics and three published popular questions; UI displayed the returned lists."
+            }
+          ]
+        },
+        {
+          "id": "help-search-submit",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome interaction at /faqs?q=track",
+              "observation": "Submitting the help search navigated to /faqs with q in the browser URL."
+            }
+          ]
+        },
+        {
+          "id": "topic-selection",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome interaction at /faqs?q=track&topic=orders",
+              "observation": "Selecting Orders preserved q and added topic=orders to the URL and selected control."
+            }
+          ]
+        },
+        {
+          "id": "filter-request-and-and-match",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET /api/v1/faqs?q=track&topic=orders",
+              "observation": "Backend applied q/topic together and returned exactly the matching order tracking item in a 200 success envelope."
+            }
+          ]
+        },
+        {
+          "id": "unfiltered-faq-list",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET /api/v1/faqs and Chrome /faqs",
+              "observation": "Backend returned eight ordered items; direct FAQ route rendered them initially collapsed."
+            }
+          ]
+        },
+        {
+          "id": "popular-question-deep-link",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/faqs?question=getting-order-number",
+              "observation": "Question remained browser-only and the returned matching answer opened automatically."
+            }
+          ]
+        },
+        {
+          "id": "accordion-expansion",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome AX tree at /faqs",
+              "observation": "Clicking the first answer expanded it, rendered curated text and a local Track Order link."
+            }
+          ]
+        },
+        {
+          "id": "no-match-separate-from-error",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/faqs?q=zznoanswer",
+              "observation": "No match rendered a distinct empty state and Clear filters while preserving the support panel."
+            }
+          ]
+        },
+        {
+          "id": "invalid-topic-response",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET /api/v1/faqs?topic=unknown",
+              "observation": "Unknown topic returned HTTP 400 with the normalized safe error envelope."
+            }
+          ]
+        },
+        {
+          "id": "invalid-filter-recovery",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://localhost:8080/faqs?topic=bogus after repair-002",
+              "observation": "UI showed validation feedback and View all FAQs linking to unfiltered /faqs."
+            }
+          ]
+        },
+        {
+          "id": "unknown-query-rejection",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "GET /api/v1/faqs?unexpected=1",
+              "observation": "Unknown query key returned HTTP 400 safe validation response."
+            }
+          ]
+        },
+        {
+          "id": "support-form-integration-slot",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "Chrome AX tree at /faqs#support and Help contact cards",
+              "observation": "UC-19 form slot is visible and disabled with an explanation; CONTACT US routes to the slot. Phone action is disabled with no sample number."
+            }
+          ]
+        },
+        {
+          "id": "read-only-postcondition",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/help/help.controller.ts and help.service.ts; GET runtime observations",
+              "observation": "The UC-018 module exposes public reads over a fixed curated fixture and adds no write or support-submission endpoint; viewing help changes no order/account/support state."
+            }
+          ]
+        },
+        {
+          "id": "service-failure-separate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/help/help.controller.ts and finalsource/fe/src/pages/help/HelpPages.tsx; frontend Docker build",
+              "observation": "Backend maps unexpected help failures to safe 503; frontend distinguishes request error from empty results and shows Retry. Fault injection was not performed."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 16,
+      "evaluable_checkpoints": 16,
+      "non_evaluable_checkpoints": 0
+    }
+  },
+  "ui_accuracy_percent": 93.15,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "verified_at": "2026-12-04T15:48:03+07:00",
+    "compose": "Docker Engine 29.10.1 and Compose 5.8.1; database, backend and frontend containers healthy.",
+    "images": {
+      "backend": "sha256:a54401d6362aace71f716ba1ee3accea734075ed5fbc93bdfc5bc466f1e167f3",
+      "frontend": "sha256:d841015e1062d74abe2d08adc736744e89d60ffd7c9c09ddf98f0cf09dab7c88"
+    },
+    "build": "Backend and frontend Docker production builds passed from UC-018 source; no functional tests were run.",
+    "api_observations": [
+      {
+        "locator": "http://127.0.0.1:3001/api/health",
+        "http_status": 200,
+        "observation": "Health endpoint returned success=true with status ok."
+      },
+      {
+        "locator": "http://127.0.0.1:3001/api/v1/help/topics",
+        "http_status": 200,
+        "observation": "Returned five configured topics and three published popular question references."
+      },
+      {
+        "locator": "http://127.0.0.1:3001/api/v1/faqs",
+        "http_status": 200,
+        "observation": "Returned eight curated FAQ items in the standard success envelope."
+      },
+      {
+        "locator": "http://127.0.0.1:3001/api/v1/faqs?q=track&topic=orders",
+        "http_status": 200,
+        "observation": "AND filters returned one matching order-tracking answer."
+      },
+      {
+        "locator": "http://127.0.0.1:3001/api/v1/faqs?topic=unknown",
+        "http_status": 400,
+        "observation": "Unknown topic returned centralized safe validation response."
+      },
+      {
+        "locator": "http://127.0.0.1:3001/api/v1/faqs?unexpected=1",
+        "http_status": 400,
+        "observation": "Unknown query key returned centralized safe validation response."
+      }
+    ],
+    "ui_observation": "Chrome at http://localhost:8080/help and /faqs displayed the matched local Figma layout; inspected top and contact/footer areas, all FAQ rows, topic selection, search, deep link expansion, no-result clear action, invalid-filter recovery link, and disabled UC-19 support form."
+  },
+  "complexity": {
+    "components": {
+      "actors": 1,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 0,
+      "ui_states": 2
+    },
+    "total": 7,
+    "level": "Medium",
+    "rationale": "Visitor and signed-in Customer are the two actor variants; six main-flow steps; three alternate and two exception flows; read-only fixtures; one internal FE/API boundary; public low-sensitivity information; responsive help and FAQ list/accordion/loading/empty/error states.",
+    "score": 7
+  },
+  "model_configuration_key": "gpt-5.6-luna::medium::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 3,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

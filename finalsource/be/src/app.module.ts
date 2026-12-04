@@ -14,6 +14,7 @@ import { ComparisonModule } from './comparison/comparison.module';
 import { AccountProfileModule } from './account-profile/account-profile.module';
 import { SavedAddressModule } from './saved-addresses/saved-address.module';
 import { BrowsingHistoryModule } from './browsing-history/browsing-history.module';
+import { HelpModule } from './help/help.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { BrowsingHistoryModule } from './browsing-history/browsing-history.modul
     AccountProfileModule,
     SavedAddressModule,
     BrowsingHistoryModule,
+    HelpModule,
   ],
   controllers: [HealthController],
 })
