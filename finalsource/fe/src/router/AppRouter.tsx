@@ -5,6 +5,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { SignUpPage, VerificationPage } from '../pages/RegistrationPages';
 import { AccountPage, SignInPage } from '../pages/SignInPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '../pages/RecoveryPages';
+import { ShopPage } from '../pages/ShopPage';
 
 const router = createBrowserRouter([
   {
@@ -12,6 +13,7 @@ const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'shop', element: <ShopPage /> },
       { path: 'sign-up', element: <SignUpPage /> },
       { path: 'verify-email', element: <VerificationPage /> },
       { path: 'sign-in', element: <SignInPage /> },

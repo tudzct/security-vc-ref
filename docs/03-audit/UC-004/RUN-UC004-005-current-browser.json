@@ -1,0 +1,59 @@
+{
+  "artifact_type": "bounded-browser-observations",
+  "uc_id": "UC-004",
+  "run_id": "RUN-UC004-005",
+  "source_revision": "sha256:eca83e8fd7892907bfc9f073e10da1fa9dd2daf715f98cfcf81d655a1b13b2f4",
+  "recorded_at": "2026-12-04T01:32:01.077361+07:00",
+  "observations": [
+    {
+      "id": "desktop-captures",
+      "observation": "Native Chrome screenshots cropped to task page regions show sidebar, grid, pagination, 5-star chip and hover. These are partial captures, not a full 1920x3084 visual comparison.",
+      "locators": [
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/shop-top.jpg",
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/shop-middle.jpg",
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/shop-grid.jpg",
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/shop-pagination.jpg",
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/shop-rating.jpg",
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/product-hover.jpg"
+      ]
+    },
+    {
+      "id": "rating-history",
+      "observation": "Direct /shop?rating=5 showed a removable 5 Star Rating chip and one result. Browser Back returned to /shop and 27 results; Forward restored rating=5 and one result.",
+      "locator": "docs/03-audit/UC-004/RUN-UC004-005-captures/shop-rating.jpg"
+    },
+    {
+      "id": "http",
+      "observation": "Current-source FE /shop and filters returned 200; invalid page 0 returned 400; rating=5 returned one matching item; page=999 returned page 2.",
+      "locator": "docs/03-audit/UC-004/RUN-UC004-005-current-http.json"
+    },
+    {
+      "id": "overlap-static-review",
+      "observation": "The current ShopPage creates an AbortController for each product request, aborts it during effect cleanup, and checks its aborted state before updating results, errors, or loading. This is source evidence; an actual overlapping-response runtime observation is still missing.",
+      "locator": "finalsource/fe/src/pages/ShopPage.tsx"
+    },
+    {
+      "id": "unexpected-500-static-review",
+      "observation": "CatalogService rethrows errors outside its known availability-code list. The centralized filter selects INTERNAL_ERROR and a fixed safe message for unexpected server errors. This is source evidence; a real unexpected HTTP 500 runtime observation is still missing.",
+      "locator": "finalsource/be/src/modules/catalog/catalog.service.ts; finalsource/be/src/filters/http-exception.filter.ts"
+    },
+    {
+      "id": "overlapping-requests-runtime",
+      "observation": "A temporary Docker proxy delayed the wireless product response by 12 seconds. During the delay the browser submitted demo; the log shows demo delivered first, then the wireless response encountered a closed client. After the delay the browser remained at q=demo, with the demo filter and 27 results.",
+      "locator": "docs/03-audit/UC-004/RUN-UC004-005-proxy-runtime.log"
+    },
+    {
+      "id": "synthetic-500-ui",
+      "observation": "The temporary Docker proxy, not the backend, returned a synthetic HTTP 500 for a diagnostic query. Chrome retained the query, showed Unable to load products. Please try again. and Retry, and did not show a result count. This verifies the frontend response to an HTTP 500, not an actual backend unexpected failure.",
+      "locator": "docs/03-audit/UC-004/RUN-UC004-005-captures/synthetic-500.jpg; docs/03-audit/UC-004/RUN-UC004-005-proxy-runtime.log"
+    },
+    {
+      "id": "backend-500-isolated",
+      "observation": "A separately built backend from the current source used an isolated disposable MySQL volume. After temporarily renaming catalog_tags, both filters and products returned HTTP 500 INTERNAL_ERROR with the exact safe UC message. The table was restored; both isolated and original filter endpoints then returned 200. The isolated project and volume were removed.",
+      "locator": "docs/03-audit/UC-004/RUN-UC004-005-backend-fault.json"
+    }
+  ],
+  "limitations": [
+    "Complete Figma visual assessment and complete flow checkpoint inventory remain pending. The backend 500 was induced in an isolated environment; frontend 500 was supplied by a separate diagnostic proxy."
+  ]
+}
