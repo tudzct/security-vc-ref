@@ -1,0 +1,42 @@
+{
+  "artifact_type": "bounded-runtime-observations",
+  "uc_id": "UC-004",
+  "run_id": "RUN-UC004-005",
+  "source_revision": "sha256:e06c1f1965d2cddd1e88eb318e175cd073d1636935935d3dc7b2834d34425ea6",
+  "recorded_at": "2026-12-04T01:12:07.724178+07:00",
+  "runtime": "Docker Compose FE/BE/MySQL; 25 labeled demo products plus 2 prior demo products",
+  "observations": [
+    {
+      "id": "health",
+      "observation": "Docker Compose reported frontend, backend and database healthy; /shop and catalog API reachable."
+    },
+    {
+      "id": "filtering",
+      "observation": "Product API returned the matching demo item for combined search, category, brand, tag and price; browser category/tag changes updated URL and result count."
+    },
+    {
+      "id": "pagination",
+      "observation": "With 27 labeled demo products, Next page preserved q=demo; page=999 normalized to page=2. A temporary reverse proxy counted one product request for the normalization navigation."
+    },
+    {
+      "id": "validation",
+      "observation": "page=0 returned HTTP 400 VALIDATION_ERROR; browser showed correction and Reset filters. An entered price with more than two decimals displayed feedback."
+    },
+    {
+      "id": "empty",
+      "observation": "A search with no matches showed zero results, the UC empty message and Reset filters."
+    },
+    {
+      "id": "availability",
+      "observation": "Stopping backend displayed an error and Retry; after restart Retry restored catalog. Stopping database produced HTTP 503 CATALOG_UNAVAILABLE; database was restarted."
+    },
+    {
+      "id": "ui",
+      "observation": "Browser inspection showed an orange range track and orange selected controls; the category chip displayed the catalog name; an unavailable image displayed its accessible placeholder."
+    }
+  ],
+  "limitations": [
+    "The observed UI screenshots were displayed during browser inspection but could not be retained through the available screenshot interface. Full reference-viewport capture and measured visual similarity are not available.",
+    "The unexpected 500 branch, overlapping-response timing, and complete UI/flow checkpoint inventory remain without retained runtime evidence."
+  ]
+}

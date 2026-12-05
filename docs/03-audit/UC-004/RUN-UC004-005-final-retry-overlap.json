@@ -1,0 +1,29 @@
+{
+  "artifact_type": "bounded-runtime-observations",
+  "run_id": "RUN-UC004-005",
+  "source_revision": "sha256:9f78ecd7fb069755261584a6dabddc4d4a51711d2cfa0e77fe74080ddf1ffeac",
+  "recorded_at": "2026-12-04T10:48:12.522288+07:00",
+  "observations": [
+    {
+      "id": "product-retry",
+      "observation": "A temporary proxy injected a 503 on the first product request for wireless. Chrome retained q=wireless, displayed an error and Retry. Retry forwarded to the backend and displayed one matching product.",
+      "locators": [
+        "docs/03-audit/UC-004/RUN-UC004-005-final-retry-proxy.log"
+      ]
+    },
+    {
+      "id": "database-outage",
+      "observation": "With the real Compose database temporarily stopped, the product endpoint returned HTTP 503 CATALOG_UNAVAILABLE and the required safe message. The database restarted and filters returned HTTP 200.",
+      "locators": [
+        "docs/03-audit/UC-004/RUN-UC004-005-final-db-outage.json"
+      ]
+    },
+    {
+      "id": "overlap",
+      "observation": "The wireless product response was delayed by 12 seconds; the demo query was then submitted and displayed 27 results with q=demo. The proxy logged the newer response delivered first and the older response aborted.",
+      "locators": [
+        "docs/03-audit/UC-004/RUN-UC004-005-final-overlap.log"
+      ]
+    }
+  ]
+}

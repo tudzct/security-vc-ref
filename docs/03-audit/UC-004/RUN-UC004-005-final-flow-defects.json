@@ -1,0 +1,38 @@
+{
+  "artifact_type": "bounded-runtime-and-source-observations",
+  "run_id": "RUN-UC004-005",
+  "source_revision": "sha256:9f78ecd7fb069755261584a6dabddc4d4a51711d2cfa0e77fe74080ddf1ffeac",
+  "recorded_at": "2026-12-04T11:01:52.813560+07:00",
+  "observations": [
+    {
+      "id": "direct-invalid-price",
+      "observation": "Direct /shop?minPrice=10000&maxPrice=100 displayed inputs 100 and 1, a generic Please correct the highlighted fields message and Reset filters. No price-specific inline error or field highlight appeared.",
+      "evidence": [
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/final-invalid-price-url.png",
+        "finalsource/fe/src/pages/ShopPage.tsx"
+      ]
+    },
+    {
+      "id": "search-length-client-validation",
+      "observation": "Submitting a 101-character search applied it to the URL and then displayed the generic server-validation error; ShopPage submits the trimmed draft without checking the 100-code-point limit before changing URL and requesting the API.",
+      "evidence": [
+        "finalsource/fe/src/pages/ShopPage.tsx",
+        "finalsource/be/src/modules/catalog/catalog.service.ts"
+      ]
+    },
+    {
+      "id": "mobile-overflow",
+      "observation": "At 390x844 the shared navigation extends beyond the viewport; the immutable UC specifies a desktop frame and does not claim a mobile Figma layout.",
+      "evidence": [
+        "docs/03-audit/UC-004/RUN-UC004-005-captures/final-mobile.png"
+      ]
+    },
+    {
+      "id": "header-search-other-page",
+      "observation": "From /sign-in, entering wireless in the shared header navigated to /shop?q=wireless and displayed 1 result.",
+      "evidence": [
+        "finalsource/fe/src/components/layout/AppShell.tsx"
+      ]
+    }
+  ]
+}

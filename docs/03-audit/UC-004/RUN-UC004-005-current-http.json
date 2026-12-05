@@ -1,0 +1,147 @@
+{
+  "artifact_type": "bounded-runtime-observations",
+  "run_id": "RUN-UC004-005",
+  "source_revision": "sha256:eca83e8fd7892907bfc9f073e10da1fa9dd2daf715f98cfcf81d655a1b13b2f4",
+  "recorded_at": "2026-12-04T01:31:06.8999526+07:00",
+  "observations": [
+    {
+      "url": "http://127.0.0.1:63492/shop",
+      "status": 200,
+      "body": null
+    },
+    {
+      "url": "http://127.0.0.1:63493/api/v1/catalog/filters",
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Catalog filters retrieved.",
+        "data": {
+          "currency": "USD",
+          "categories": [
+            {
+              "slug": "headphones",
+              "name": "Headphones"
+            }
+          ],
+          "brands": [
+            {
+              "slug": "demo-brand",
+              "name": "Demo Brand"
+            }
+          ],
+          "tags": [
+            {
+              "slug": "wireless",
+              "name": "Wireless"
+            }
+          ],
+          "priceRange": {
+            "min": 100,
+            "max": 12000
+          }
+        }
+      }
+    },
+    {
+      "url": "http://127.0.0.1:63493/api/v1/products?page=0",
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "message": "Please correct the highlighted fields.",
+        "timestamp": "2026-12-03T18:31:06.857Z",
+        "path": "/api/v1/products",
+        "code": "VALIDATION_ERROR",
+        "errors": {
+          "page": [
+            "Value is outside the allowed range."
+          ]
+        }
+      }
+    },
+    {
+      "url": "http://127.0.0.1:63493/api/v1/products?rating=5",
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Products retrieved.",
+        "data": {
+          "items": [
+            {
+              "id": "20000000-0000-4000-8000-000000000004",
+              "slug": "demo-wireless-headphones",
+              "name": "Demo Wireless Headphones",
+              "imageUrl": "/images/products/demo-missing.png",
+              "price": 7000,
+              "compareAtPrice": 9000,
+              "currency": "USD",
+              "ratingAverage": 5,
+              "reviewCount": 1,
+              "badge": null
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "pageSize": 24,
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        }
+      }
+    },
+    {
+      "url": "http://127.0.0.1:63493/api/v1/products?page=999",
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Products retrieved.",
+        "data": {
+          "items": [
+            {
+              "id": "30000000-0000-4000-8000-000000000003",
+              "slug": "demo-page-03",
+              "name": "Demo product 03",
+              "imageUrl": "",
+              "price": 300,
+              "compareAtPrice": null,
+              "currency": "USD",
+              "ratingAverage": null,
+              "reviewCount": 0,
+              "badge": null
+            },
+            {
+              "id": "30000000-0000-4000-8000-000000000002",
+              "slug": "demo-page-02",
+              "name": "Demo product 02",
+              "imageUrl": "",
+              "price": 200,
+              "compareAtPrice": null,
+              "currency": "USD",
+              "ratingAverage": null,
+              "reviewCount": 0,
+              "badge": null
+            },
+            {
+              "id": "30000000-0000-4000-8000-000000000001",
+              "slug": "demo-page-01",
+              "name": "Demo product 01",
+              "imageUrl": "",
+              "price": 100,
+              "compareAtPrice": null,
+              "currency": "USD",
+              "ratingAverage": null,
+              "reviewCount": 0,
+              "badge": null
+            }
+          ],
+          "pagination": {
+            "page": 2,
+            "pageSize": 24,
+            "totalItems": 27,
+            "totalPages": 2
+          }
+        }
+      }
+    }
+  ]
+}
