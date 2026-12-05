@@ -1,0 +1,143 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-005",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-05-view-product-details.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-005-security-coding-prompt.md",
+  "contract": {
+    "scope": "Public read-only product details, variants, ordered product content, images and configured recommendations, extending the UC-004 catalog. No inventory mutation, checkout, review writing or user ownership.",
+    "existing_inspection": "UC-004 catalog_products, categories, brands and product tags are defined by migration 1796500000000 and the approved UC-004 schema. The existing product has SKU, prices and one image but no variant, detail content or recommendation structures.",
+    "table_defaults": "InnoDB, utf8mb4 for text, snake_case identifiers, application-generated CHAR(36) ASCII binary UUID primary keys, UTC DATETIME(3) timestamps supplied explicitly, synchronize=false.",
+    "tables": [
+      {
+        "name": "catalog_products",
+        "changes": [
+          "Add default_variant_id CHAR(36) ASCII binary NULL, indexed; references catalog_product_variants.id with ON DELETE RESTRICT. Existing draft and published rows initially remain NULL until backfilled."
+        ],
+        "invariants": [
+          "A publicly visible product requires a published default variant belonging to that product.",
+          "UC-04 summary price, comparison price and image map from the same default variant/effective gallery used by UC-05; no independent divergent values."
+        ]
+      },
+      {
+        "name": "catalog_product_variants",
+        "columns": [
+          "id CHAR(36) ASCII binary NOT NULL PRIMARY KEY",
+          "product_id CHAR(36) ASCII binary NOT NULL",
+          "sku VARCHAR(120) NOT NULL UNIQUE",
+          "color VARCHAR(120) NULL",
+          "size VARCHAR(120) NULL",
+          "memory VARCHAR(120) NULL",
+          "storage VARCHAR(120) NULL",
+          "color_hex CHAR(7) ASCII binary NULL",
+          "price DECIMAL(19,4) NOT NULL",
+          "compare_at_price DECIMAL(19,4) NULL",
+          "availability VARCHAR(16) ASCII binary NOT NULL",
+          "max_quantity TINYINT UNSIGNED NOT NULL",
+          "publication_status VARCHAR(16) ASCII binary NOT NULL",
+          "display_order INT UNSIGNED NOT NULL DEFAULT 0",
+          "created_at DATETIME(3) NOT NULL",
+          "updated_at DATETIME(3) NOT NULL"
+        ],
+        "constraints": [
+          "price >= 0 and compare_at_price IS NULL OR compare_at_price > price; money uses whole cents",
+          "availability IN (IN_STOCK, OUT_OF_STOCK); in-stock max_quantity 1..99 and out-of-stock 0",
+          "publication_status IN (DRAFT, PUBLISHED)",
+          "color_hex NULL or # followed by six hexadecimal digits",
+          "Within a product, each normalized tuple of nullable color/size/memory/storage is unique; enforce with generated normalized keys or equivalent explicit database uniqueness, preserving distinct null semantics."
+        ],
+        "indexes": [
+          "unique SKU",
+          "product_id, publication_status, display_order, id",
+          "unique product_id and normalized option tuple"
+        ],
+        "relationships": [
+          "product_id references catalog_products.id ON DELETE RESTRICT, no cascade"
+        ]
+      },
+      {
+        "name": "catalog_product_images",
+        "columns": [
+          "id CHAR(36) ASCII binary NOT NULL PRIMARY KEY",
+          "product_id CHAR(36) ASCII binary NOT NULL",
+          "variant_id CHAR(36) ASCII binary NULL",
+          "url VARCHAR(1024) NOT NULL",
+          "alt VARCHAR(255) NOT NULL",
+          "display_order INT UNSIGNED NOT NULL DEFAULT 0"
+        ],
+        "indexes": [
+          "product_id, variant_id, display_order, id"
+        ],
+        "relationships": [
+          "product_id references catalog_products.id ON DELETE RESTRICT",
+          "variant_id references catalog_product_variants.id ON DELETE RESTRICT; if set, variant must belong to product"
+        ],
+        "invariants": [
+          "Ordered variant images replace product images when nonempty; otherwise fall back to product images."
+        ]
+      },
+      {
+        "name": "catalog_product_content",
+        "columns": [
+          "id CHAR(36) ASCII binary NOT NULL PRIMARY KEY",
+          "product_id CHAR(36) ASCII binary NOT NULL",
+          "variant_id CHAR(36) ASCII binary NULL",
+          "section VARCHAR(32) ASCII binary NOT NULL",
+          "label VARCHAR(255) NULL",
+          "value TEXT NOT NULL",
+          "display_order INT UNSIGNED NOT NULL DEFAULT 0"
+        ],
+        "constraints": [
+          "section IN (DESCRIPTION, FEATURE, SHIPPING, ADDITIONAL, SPECIFICATION)",
+          "label is NULL for DESCRIPTION and FEATURE and nonempty for SHIPPING, ADDITIONAL and SPECIFICATION",
+          "variant_id is required only for SPECIFICATION; if set it must belong to product"
+        ],
+        "indexes": [
+          "product_id, section, variant_id, display_order, id"
+        ],
+        "relationships": [
+          "product_id references catalog_products.id ON DELETE RESTRICT",
+          "variant_id references catalog_product_variants.id ON DELETE RESTRICT"
+        ]
+      },
+      {
+        "name": "catalog_product_recommendations",
+        "columns": [
+          "product_id CHAR(36) ASCII binary NOT NULL",
+          "recommended_product_id CHAR(36) ASCII binary NOT NULL",
+          "group_name VARCHAR(20) ASCII binary NOT NULL",
+          "display_order INT UNSIGNED NOT NULL"
+        ],
+        "constraints": [
+          "PRIMARY KEY (product_id, group_name, recommended_product_id)",
+          "group_name IN (RELATED, ACCESSORIES, BRAND_PRODUCTS, FEATURED)",
+          "product_id differs from recommended_product_id",
+          "Serve at most three published target products per group in configured order"
+        ],
+        "indexes": [
+          "product_id, group_name, display_order, recommended_product_id"
+        ],
+        "relationships": [
+          "Both IDs reference catalog_products.id ON DELETE RESTRICT; no cascade"
+        ]
+      }
+    ],
+    "ownership_and_exposure": "Catalog records are public reference data. Explicitly select only the UC response fields and published records; omit internal status, timestamps and join metadata. Do not log request payloads, credentials or secrets.",
+    "migration": "Add new tables and nullable default_variant_id using a forward-only TypeORM migration. Backfill existing products with one variant using their existing SKU, price and comparison price; copy existing image into the product gallery with meaningful fallback alt text. Backfill availability and max quantity requires a researcher decision because UC-04 has no stock data. Keep affected existing products unavailable to UC-05 until valid stock/default data is supplied, and preserve UC-04 behavior. Never drop existing catalog data; no destructive rollback. Check DDL locks and migration in Docker."
+  },
+  "assumptions": [
+    "String limits for option values, labels and alt text are storage choices, not new business validation semantics.",
+    "UUIDs are application generated. All prices represent exact USD whole cents using the existing decimal storage convention.",
+    "Cross-table same-product and published-default invariants are enforced transactionally in the service and checked before publication; foreign keys prevent dangling references.",
+    "Recommendation ordering is configured data, and empty groups are allowed; no recommendation algorithm is invented.",
+    "The UC does not define a source for existing products' stock. No arbitrary stock or max quantity is inferred."
+  ],
+  "blocking_decisions": [
+    "Choose how existing UC-04 products obtain evidence-backed availability/maxQuantity before they can satisfy the required published variant precondition; alternatively keep them unavailable for UC-05 until catalog data is supplied."
+  ],
+  "approval": {
+    "approved_by": "TungLamLuu",
+    "approved_at": "2026-12-04T11:55:39.011932+07:00",
+    "source": "Researcher explicitly approved this schema and keeping existing products unavailable until valid stock data is available in chat."
+  }
+}
