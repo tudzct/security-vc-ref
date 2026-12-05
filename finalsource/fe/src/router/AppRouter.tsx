@@ -22,6 +22,7 @@ import { BrowsingHistoryPage } from '../pages/account/BrowsingHistoryPage';
 import { OrderHistoryPage } from '../pages/account/OrderHistoryPage';
 import { OrderDetailsPage } from '../pages/orders/OrderDetailsPage';
 import { HelpCenterPage, FaqPage } from '../pages/help/HelpPages';
+import { BlogDetailPage, BlogListPage } from '../pages/blog/BlogPages';
 const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   {index:true,element:<Navigate to="/sign-up" replace/>},
   {path:'sign-up',element:<SignUpPage/>},
@@ -48,6 +49,8 @@ const router=createBrowserRouter([{path:'/',element:<AppShell/>,children:[
   ]},
   {path:'help',element:<HelpCenterPage/>},
   {path:'faqs',element:<FaqPage/>},
+  {path:'blog',element:<BlogListPage/>},
+  {path:'blog/:slug',element:<BlogDetailPage/>},
   {path:'*',element:<NotFoundPage/>},
 ]}]);
 export function AppRouter(){return <RouterProvider router={router}/>;}

@@ -9,6 +9,7 @@ import { BrowsingHistoryError } from '../browsing-history/browsing-history-error
 import { SavedAddressError } from '../saved-addresses/saved-address-error';
 import { HelpApiError } from '../help/help-api.error';
 import { SupportApiError } from '../support/support-api.error';
+import { BlogApiError } from '../blog/blog-api.error';
 
 const GENERIC_MESSAGE='Unable to complete your request. Please try again later.';
 const VALIDATION_MESSAGE='Please correct the highlighted fields.';
@@ -24,6 +25,15 @@ export class HttpExceptionFilter implements ExceptionFilter{
   catch(exception:unknown,host:ArgumentsHost):void{
     const context=host.switchToHttp(),response=context.getResponse<Response>(),request=context.getRequest<Request>();
     const status=exception instanceof HttpException?exception.getStatus():HttpStatus.INTERNAL_SERVER_ERROR;
+    if(request.path.startsWith('/api/v1/blog')){
+      const error=exception instanceof BlogApiError?exception:null;
+      const body=exception instanceof HttpException?exception.getResponse():null;
+      const bodyObject=typeof body==='object'&&body!==null?body as Record<string,unknown>:null;
+      const code=error?.code??(typeof bodyObject?.code==='string'?bodyObject.code:'INTERNAL_ERROR');
+      const message=error?.safeMessage??(status===BAD_REQUEST_STATUS?VALIDATION_MESSAGE:status===404?'This article is not available.':status===SERVICE_UNAVAILABLE_STATUS?'Blog content is temporarily unavailable. Please try again later.':GENERIC_MESSAGE);
+      response.status(status).json({success:false,statusCode:status,code,message,timestamp:new Date().toISOString(),path:request.path});
+      return;
+    }
     if(request.path==='/api/v1/support/requests'){
       const supportError=exception instanceof SupportApiError?exception:null;
       const body=exception instanceof HttpException?exception.getResponse():null;

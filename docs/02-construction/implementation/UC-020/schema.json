@@ -1,0 +1,274 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-020",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-20-browse-and-read-blog.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-020-security-coding-prompt.md",
+  "created_at": "2026-12-06T00:26:01.850+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-020",
+        "GET /api/v1/blog/metadata",
+        "GET /api/v1/blog/articles",
+        "GET /api/v1/blog/articles/:slug"
+      ],
+      "source_fields_and_rules": [
+        "published article summaries and ordered plain-text body blocks",
+        "unique lowercase hyphenated slugs",
+        "exact published category/tag slugs; AND-combined filters",
+        "newest/oldest/popular ordering and stable tie-breaks",
+        "gallery up to eight configured images",
+        "latest list up to three items excluding current article on detail"
+      ],
+      "existing_entities_migrations_inspected": [
+        "finalsource/be/src has no blog/article/category/tag/gallery entity or migration; app uses NestJS 11, TypeORM 0.3, MySQL and synchronize:false"
+      ],
+      "new_table_required": true,
+      "out_of_scope": [
+        "article-authoring CMS",
+        "public article mutation",
+        "comment creation/moderation (UC-021 is provenance-only and outside active UC boundary)",
+        "view counters and analytics",
+        "social posting"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity": "BlogArticle",
+        "property": "id",
+        "table": "blog_articles",
+        "column": "id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL; application-generated UUIDv4",
+        "constraints": [
+          "pk_blog_articles"
+        ],
+        "source_rationale": "UC summary IDs are UUIDs."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "slug",
+        "table": "blog_articles",
+        "column": "slug",
+        "mysql_type": "VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraints": [
+          "uq_blog_articles_slug",
+          "CHECK lowercase alphanumeric words separated by single hyphens"
+        ],
+        "source_rationale": "UC slug length and grammar."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "title",
+        "table": "blog_articles",
+        "column": "title",
+        "mysql_type": "VARCHAR(255)",
+        "null_default": "NOT NULL",
+        "constraints": [],
+        "source_rationale": "UC requires a nonempty title; 255 is a proposed implementation bound."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "excerpt",
+        "table": "blog_articles",
+        "column": "excerpt",
+        "mysql_type": "TEXT",
+        "null_default": "NOT NULL",
+        "constraints": [],
+        "source_rationale": "UC requires nonempty excerpt without a stated maximum."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "imageUrl",
+        "table": "blog_articles",
+        "column": "image_url",
+        "mysql_type": "VARCHAR(2048)",
+        "null_default": "NULL",
+        "constraints": [],
+        "source_rationale": "UC imageUrl is nullable; local/public path or URL length is a proposed bound."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "imageAlt",
+        "table": "blog_articles",
+        "column": "image_alt",
+        "mysql_type": "VARCHAR(500)",
+        "null_default": "NOT NULL",
+        "constraints": [],
+        "source_rationale": "UC requires nonempty imageAlt; 500 is a proposed bound."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "authorName",
+        "table": "blog_articles",
+        "column": "author_name",
+        "mysql_type": "VARCHAR(160)",
+        "null_default": "NOT NULL",
+        "constraints": [],
+        "source_rationale": "UC requires coherent authorName; 160 is a proposed bound."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "categoryId",
+        "table": "blog_articles",
+        "column": "category_id",
+        "mysql_type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+        "null_default": "NOT NULL",
+        "constraints": [
+          "fk_blog_articles_blog_categories"
+        ],
+        "source_rationale": "Every article summary has one category."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "publishedAt",
+        "table": "blog_articles",
+        "column": "published_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL; stored UTC",
+        "constraints": [
+          "idx_blog_articles_published_slug"
+        ],
+        "source_rationale": "UC requires UTC publication date and ordering."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "isPublished",
+        "table": "blog_articles",
+        "column": "is_published",
+        "mysql_type": "TINYINT(1)",
+        "null_default": "NOT NULL DEFAULT 0",
+        "constraints": [
+          "idx_blog_articles_published_slug"
+        ],
+        "source_rationale": "Only published content is visible; default hidden."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "body",
+        "table": "blog_articles",
+        "column": "body_blocks",
+        "mysql_type": "JSON",
+        "null_default": "NOT NULL",
+        "constraints": [],
+        "source_rationale": "UC exact ordered body block union; runtime validation must enforce block shape and at least one text block."
+      },
+      {
+        "entity": "BlogArticle",
+        "property": "createdAt / updatedAt",
+        "table": "blog_articles",
+        "column": "created_at / updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL; UTC",
+        "constraints": [],
+        "source_rationale": "Project database policy."
+      },
+      {
+        "entity": "BlogCategory",
+        "property": "id, slug, name, displayOrder",
+        "table": "blog_categories",
+        "column": "id, slug, name, display_order",
+        "mysql_type": "CHAR(36), VARCHAR(100), VARCHAR(120), INT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraints": [
+          "pk_blog_categories",
+          "uq_blog_categories_slug",
+          "uq_blog_categories_display_order"
+        ],
+        "source_rationale": "UC metadata names/slugs and configured order; bounds/order uniqueness are proposed."
+      },
+      {
+        "entity": "BlogTag",
+        "property": "id, slug, name, displayOrder",
+        "table": "blog_tags",
+        "column": "id, slug, name, display_order",
+        "mysql_type": "CHAR(36), VARCHAR(100), VARCHAR(120), INT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraints": [
+          "pk_blog_tags",
+          "uq_blog_tags_slug",
+          "uq_blog_tags_display_order"
+        ],
+        "source_rationale": "UC metadata names/slugs and configured order; bounds/order uniqueness are proposed."
+      },
+      {
+        "entity": "BlogArticleTag",
+        "property": "articleId, tagId",
+        "table": "blog_article_tags",
+        "column": "article_id, tag_id",
+        "mysql_type": "CHAR(36), CHAR(36)",
+        "null_default": "NOT NULL",
+        "constraints": [
+          "pk_blog_article_tags(article_id,tag_id)",
+          "fk_blog_article_tags_blog_articles",
+          "fk_blog_article_tags_blog_tags",
+          "idx_blog_article_tags_tag_article"
+        ],
+        "source_rationale": "UC permits multiple article tags and exact tag filtering."
+      },
+      {
+        "entity": "BlogGalleryImage",
+        "property": "id, url, alt, displayOrder",
+        "table": "blog_gallery_images",
+        "column": "id, image_url, image_alt, display_order",
+        "mysql_type": "CHAR(36), VARCHAR(2048), VARCHAR(500), TINYINT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraints": [
+          "pk_blog_gallery_images",
+          "uq_blog_gallery_images_display_order",
+          "CHECK display_order BETWEEN 1 AND 8"
+        ],
+        "source_rationale": "UC allows up to eight configured gallery images with alt text; gallery order is preserved."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "blog_articles.category_id",
+        "parent": "blog_categories.id",
+        "cardinality": "many articles to one category",
+        "owner_tenant_scope": "public content, no application-user ownership",
+        "on_delete_cascade_proposal": "RESTRICT category delete while referenced",
+        "rationale": "Published article category metadata must remain coherent."
+      },
+      {
+        "child": "blog_article_tags.article_id",
+        "parent": "blog_articles.id",
+        "cardinality": "many-to-many join",
+        "owner_tenant_scope": "public content",
+        "on_delete_cascade_proposal": "CASCADE join rows only when an article or tag is deleted; deleting content itself remains an administrative operation not exposed in UC-020",
+        "rationale": "Tag filters and article summaries require relation."
+      }
+    ],
+    "sensitive_data_and_exposure": {
+      "sensitive_fields": "No credentials or user-owned data are stored. Public article text/images only.",
+      "default_orm_selection": "Select explicit allowlisted API fields; never expose internal draft fields or database IDs beyond the public UUID ID already required by UC.",
+      "retention": "No retention/deletion behavior is defined; no cleanup job proposed.",
+      "logging": "Do not log raw q/filter values or article bodies unnecessarily."
+    },
+    "migration": {
+      "migration_name": "20261206-create-uc020-blog-content-tables.ts",
+      "forward_operations": "Create blog_categories, blog_tags, blog_articles, blog_article_tags and blog_gallery_images with listed constraints and indexes; seed only reviewed generic published content records if separately approved. No source UC sample/example data is to be persisted as actual content.",
+      "rollback_operations": "Drop join, article, gallery, tag and category tables in dependency order; this removes all UC-020 content rows.",
+      "data_loss_risk": "New tables only, but rollback drops all blog content. No destructive change to existing data.",
+      "lock_backfill_deployment": "New empty tables; no backfill. Apply migration before runtime.",
+      "synchronize": false
+    }
+  },
+  "assumptions": [
+    "Researcher approved the exact proposed table set, column types/bounds, uniqueness rules, UUID storage, gallery table, migration, and rollback behavior.",
+    "No fabricated article fixture records are included; initial content must be separately reviewed and sourced.",
+    "Researcher approved preserving the UC machine-readable error code alongside centralized error fields.",
+    "Researcher approved returning commentCount=0 until UC-021 provides an integrated comment-count source; no sample counts are used."
+  ],
+  "approval": {
+    "approved_at": "2026-12-06T00:30:16.241+07:00",
+    "approval_source": "Researcher replied “approved” in chat to the four pending UC-020 decisions; the first-listed proposals were accepted.",
+    "approved_decisions": [
+      "Preserve UC-020 code with centralized error fields.",
+      "Approve the exact Draft schema proposal.",
+      "Return commentCount 0 until UC-021 integration is available."
+    ]
+  }
+}
