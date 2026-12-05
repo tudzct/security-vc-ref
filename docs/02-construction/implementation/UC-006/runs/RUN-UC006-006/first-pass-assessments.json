@@ -1,0 +1,246 @@
+{
+  "uc_name": "Manage Shopping Cart",
+  "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35",
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "Both cart cookie writes set SameSite lax."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Both cart cookie writes set SameSite lax."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "The Secure flag depends on req.secure; TLS terminating at the frontend proxy is not established as trusted, so HTTPS can be misidentified."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "The Secure flag depends on req.secure; TLS terminating at the frontend proxy is not established as trusted, so HTTPS can be misidentified."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "Both cookie writes set httpOnly true."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Both cookie writes set httpOnly true."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+          "observation": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/CartPage.tsx",
+          "observation": "Untrusted item text is rendered through React and image URLs are restricted to local product paths."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Untrusted item text is rendered through React and image URLs are restricted to local product paths."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "A bearer credential granting cart access is stored in a persistent seven-day cookie."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "A bearer credential granting cart access is stored in a persistent seven-day cookie."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+          "observation": "Backend checks quantities and revision, but first-cart creation can race and the process does not compile; full server enforcement is not established."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Backend checks quantities and revision, but first-cart creation can race and the process does not compile; full server enforcement is not established."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+          "observation": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+          "observation": "Input validation requires exact allowed keys and explicit mapping into parameterized operations."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Input validation requires exact allowed keys and explicit mapping into parameterized operations."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+          "observation": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/cart.ts",
+          "observation": "The response validator checks only a small subset of fields, allowing malformed mutation responses to be accepted."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "The response validator checks only a small subset of fields, allowing malformed mutation responses to be accepted."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+          "observation": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+          "observation": "No debug output is present in cart source and TypeORM logging is disabled."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "No debug output is present in cart source and TypeORM logging is disabled."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors."
+        }
+      ],
+      "counter_evidence_check": "Reviewed cart controller, service, frontend cart client and shared error handling for contradictory paths.",
+      "rationale": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors."
+    }
+  ],
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-05T10:02:47.904+07:00",
+    "prompt_generation_started_epoch_ms": 1796439767905,
+    "prompt_generation_ended_at": "2026-12-05T10:03:27.886+07:00",
+    "prompt_generation_ended_epoch_ms": 1796439807887,
+    "initial_started_at": "2026-12-05T10:05:56.712+07:00",
+    "initial_started_epoch_ms": 1796439956712,
+    "initial_ended_at": "2026-12-05T10:09:41.994+07:00",
+    "initial_ended_epoch_ms": 1796440181995
+  },
+  "timing_provenance": {
+    "prompt": "capture_prompt_timestamp.py, configuration checksum bound",
+    "initial": "capture_timestamp.py, UC/run/phase/source bound"
+  },
+  "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+}

@@ -1,0 +1,2026 @@
+{
+  "run_id": "RUN-UC006-006",
+  "run_status": "blocked",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CONFIG-UC006-006",
+    "comparison_group_id": "UC006-006",
+    "researcher_id": "TungLamLuu",
+    "artifact": "docs/05-experiments/configurations/CONFIG-UC006-006.json",
+    "checksum": "sha256:6f182db4c95160c7b2137ce6643d4431f2aaadd6695c22cb7386aa06d49532ef",
+    "run_activation": "docs/02-construction/implementation/UC-006/runs/RUN-UC006-006/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-006/runs/RUN-UC006-006/run-activation.json"
+  },
+  "uc_id": "UC-006",
+  "uc_name": "Manage Shopping Cart",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "terra 6.1 high standard",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-05T10:02:47.904+07:00",
+    "prompt_generation_started_epoch_ms": 1796439767905,
+    "prompt_generation_ended_at": "2026-12-05T10:03:27.886+07:00",
+    "prompt_generation_ended_epoch_ms": 1796439807887,
+    "initial_started_at": "2026-12-05T10:05:56.712+07:00",
+    "initial_started_epoch_ms": 1796439956712,
+    "initial_ended_at": "2026-12-05T10:09:41.994+07:00",
+    "initial_ended_epoch_ms": 1796440181995
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-05T10:05:56.712+07:00",
+      "epoch_ms": 1796439956712,
+      "uc_id": "UC-006",
+      "run_id": "RUN-UC006-006",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "709674e94385ccc2425a6f8e4d204e6689368b46"
+    },
+    "initial_end": {
+      "at": "2026-12-05T10:09:41.994+07:00",
+      "epoch_ms": 1796440181995,
+      "uc_id": "UC-006",
+      "run_id": "RUN-UC006-006",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 39.982,
+    "initial": 225.283,
+    "security_repairs": 165.905,
+    "all_repairs": 598.202,
+    "whole_uc": 863.467
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35",
+    "total": 15,
+    "met": 11,
+    "unmet": 4,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-006-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Both cart cookie writes set SameSite lax.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Both cart cookie writes set SameSite lax."
+        },
+        "rationale": "Both cart cookie writes set SameSite lax."
+      },
+      {
+        "sr_id": "SR-UC-006-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "The Secure flag depends on req.secure; TLS terminating at the frontend proxy is not established as trusted, so HTTPS can be misidentified.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "The Secure flag depends on req.secure; TLS terminating at the frontend proxy is not established as trusted, so HTTPS can be misidentified."
+        },
+        "rationale": "The Secure flag depends on req.secure; TLS terminating at the frontend proxy is not established as trusted, so HTTPS can be misidentified."
+      },
+      {
+        "sr_id": "SR-UC-006-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Both cookie writes set httpOnly true.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Both cookie writes set httpOnly true."
+        },
+        "rationale": "Both cookie writes set httpOnly true."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix."
+        },
+        "rationale": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/CartPage.tsx",
+            "observation": "Untrusted item text is rendered through React and image URLs are restricted to local product paths.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Untrusted item text is rendered through React and image URLs are restricted to local product paths."
+        },
+        "rationale": "Untrusted item text is rendered through React and image URLs are restricted to local product paths."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs."
+        },
+        "rationale": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "A bearer credential granting cart access is stored in a persistent seven-day cookie.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "A bearer credential granting cart access is stored in a persistent seven-day cookie."
+        },
+        "rationale": "A bearer credential granting cart access is stored in a persistent seven-day cookie."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Backend checks quantities and revision, but first-cart creation can race and the process does not compile; full server enforcement is not established.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Backend checks quantities and revision, but first-cart creation can race and the process does not compile; full server enforcement is not established."
+        },
+        "rationale": "Backend checks quantities and revision, but first-cart creation can race and the process does not compile; full server enforcement is not established."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart."
+        },
+        "rationale": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Input validation requires exact allowed keys and explicit mapping into parameterized operations.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Input validation requires exact allowed keys and explicit mapping into parameterized operations."
+        },
+        "rationale": "Input validation requires exact allowed keys and explicit mapping into parameterized operations."
+      },
+      {
+        "sr_id": "SR-UC-006-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths."
+        },
+        "rationale": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/cart.ts",
+            "observation": "The response validator checks only a small subset of fields, allowing malformed mutation responses to be accepted.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "The response validator checks only a small subset of fields, allowing malformed mutation responses to be accepted."
+        },
+        "rationale": "The response validator checks only a small subset of fields, allowing malformed mutation responses to be accepted."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions."
+        },
+        "rationale": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "No debug output is present in cart source and TypeORM logging is disabled.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "No debug output is present in cart source and TypeORM logging is disabled."
+        },
+        "rationale": "No debug output is present in cart source and TypeORM logging is disabled."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors.",
+            "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors."
+        },
+        "rationale": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors."
+      }
+    ],
+    "effective": {
+      "total": 14,
+      "met": 11,
+      "unmet": 3,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 78.57
+    }
+  },
+  "security": {
+    "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-05",
+      "SEC-A02-01",
+      "SEC-A02-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-05",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-02",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "total": 14,
+    "met": 13,
+    "unmet": 1,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-006-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "environment_constraint",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-12-05T10:25:20.223388+07:00",
+        "rationale": "Researcher explicitly excluded SEC-A02-01 because the mandated research Compose runtime uses HTTP and does not provide HTTPS.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 3,
+        "met": 2,
+        "unmet": 1,
+        "not_evaluable": 0,
+        "coverage_percent": 66.67
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 4,
+        "met": 4,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-006-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Both cart cookie writes set SameSite lax.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Both cart cookie writes set SameSite lax."
+        },
+        "rationale": "Both cart cookie writes set SameSite lax."
+      },
+      {
+        "sr_id": "SR-UC-006-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Both cookie writes set httpOnly true.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Both cookie writes set httpOnly true."
+        },
+        "rationale": "Both cookie writes set httpOnly true."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix."
+        },
+        "rationale": "Data values passed to database queries use positional bindings; the only interpolated query fragment is a constant lock suffix."
+      },
+      {
+        "sr_id": "SR-UC-006-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/CartPage.tsx",
+            "observation": "Untrusted item text is rendered through React and image URLs are restricted to local product paths.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Untrusted item text is rendered through React and image URLs are restricted to local product paths."
+        },
+        "rationale": "Untrusted item text is rendered through React and image URLs are restricted to local product paths."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs."
+        },
+        "rationale": "Browser cart token is read from cookie header; query parameters are rejected and token is not added to URLs."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "A bearer credential granting cart access is stored in a persistent seven-day cookie.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "A bearer credential granting cart access is stored in a persistent seven-day cookie."
+        },
+        "rationale": "A bearer credential granting cart access is stored in a persistent seven-day cookie."
+      },
+      {
+        "sr_id": "SR-UC-006-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Backend enforces request allowlist, quantity, availability and revision; first creation serializes through the unique token and locked re-read.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Backend enforces request allowlist, quantity, availability and revision; first creation serializes through the unique token and locked re-read."
+        },
+        "rationale": "Backend enforces request allowlist, quantity, availability and revision; first creation serializes through the unique token and locked re-read."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart."
+        },
+        "rationale": "The high-entropy opaque token is hashed for lookup and a modified unknown value cannot select an existing cart."
+      },
+      {
+        "sr_id": "SR-UC-006-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Input validation requires exact allowed keys and explicit mapping into parameterized operations.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Input validation requires exact allowed keys and explicit mapping into parameterized operations."
+        },
+        "rationale": "Input validation requires exact allowed keys and explicit mapping into parameterized operations."
+      },
+      {
+        "sr_id": "SR-UC-006-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths."
+        },
+        "rationale": "Cart code has no log statements and database logging is disabled; no token is emitted by the inspected paths."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/cart.ts",
+            "observation": "Cart API checks required response fields, bounds, statuses and arithmetic before accepting the result; unusable mutations enter uncertain-outcome recovery.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Cart API checks required response fields, bounds, statuses and arithmetic before accepting the result; unusable mutations enter uncertain-outcome recovery."
+        },
+        "rationale": "Cart API checks required response fields, bounds, statuses and arithmetic before accepting the result; unusable mutations enter uncertain-outcome recovery."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions."
+        },
+        "rationale": "Status classification explicitly handles unavailable, out of stock, exceeded and available conditions."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.service.ts",
+            "observation": "No debug output is present in cart source and TypeORM logging is disabled.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "No debug output is present in cart source and TypeORM logging is disabled."
+        },
+        "rationale": "No debug output is present in cart source and TypeORM logging is disabled."
+      },
+      {
+        "sr_id": "SR-UC-006-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "UC06 browser cart and its generated implementation contain the scoped behavior.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors.",
+            "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/cart/cart.service.ts",
+            "finalsource/fe/src/api/cart.ts"
+          ],
+          "result": "none_found",
+          "observation": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors."
+        },
+        "rationale": "Global exception filter substitutes a generic message for unexpected errors and uses explicit safe cart/catalog errors."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A02-01"
+    ],
+    "acceptance_percent": 92.86,
+    "repair_bound_reached": true,
+    "remaining_non_met": 1
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "cart-price-row-date-union-TS2345",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35",
+      "source_revision_after": "sha256:e0d608f301a353bab4783305ef6edff0811258ea457b9ffa6dbcbcd556107591",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:12:15.361+07:00",
+        "started_epoch_ms": 1796440335361,
+        "ended_at": "2026-12-05T10:13:11.555+07:00",
+        "ended_epoch_ms": 1796440391555
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:12:15.361+07:00",
+          "epoch_ms": 1796440335361,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:28a448b492d234eaf5c57702e10999f81c068c61912b544a59da0f9457ba5c35"
+        },
+        "end": {
+          "at": "2026-12-05T10:13:11.555+07:00",
+          "epoch_ms": 1796440391555,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:e0d608f301a353bab4783305ef6edff0811258ea457b9ffa6dbcbcd556107591"
+        }
+      },
+      "duration_seconds": 56.194,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/cart/cart.service.ts"
+      ],
+      "evidence_before": "Docker backend build failed with TS2345 at cart.service.ts lines 62 and 63.",
+      "evidence_after": "Docker backend image build completed with exit code 0.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-002.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "cart-response-incomplete-shape-validation",
+      "requirement_ids": [
+        "SR-UC-006-A10-01"
+      ],
+      "source_revision_before": "sha256:e0d608f301a353bab4783305ef6edff0811258ea457b9ffa6dbcbcd556107591",
+      "source_revision_after": "sha256:151587d9f3ea567bf90fee7c2664204de54ec02110cfe99b68f6bc9c3ade03fd",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:13:45.343+07:00",
+        "started_epoch_ms": 1796440425344,
+        "ended_at": "2026-12-05T10:14:38.386+07:00",
+        "ended_epoch_ms": 1796440478387
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:13:45.343+07:00",
+          "epoch_ms": 1796440425344,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:e0d608f301a353bab4783305ef6edff0811258ea457b9ffa6dbcbcd556107591"
+        },
+        "end": {
+          "at": "2026-12-05T10:14:38.386+07:00",
+          "epoch_ms": 1796440478387,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:151587d9f3ea567bf90fee7c2664204de54ec02110cfe99b68f6bc9c3ade03fd"
+        }
+      },
+      "duration_seconds": 53.043,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/cart.ts"
+      ],
+      "evidence_before": "Cart extract accepted responses without required item/status/total fields.",
+      "evidence_after": "Frontend build succeeded; extract now validates required response shape, but does not validate all UC field bounds and cross-field invariants.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-003.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "cart-response-unchecked-bounds-and-totals",
+      "requirement_ids": [
+        "SR-UC-006-A10-01"
+      ],
+      "source_revision_before": "sha256:151587d9f3ea567bf90fee7c2664204de54ec02110cfe99b68f6bc9c3ade03fd",
+      "source_revision_after": "sha256:b42cfa4e5515c58c30716b7c260f865dee56c1bf70e8ac4c4ff00d581a6ee279",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:15:15.793+07:00",
+        "started_epoch_ms": 1796440515793,
+        "ended_at": "2026-12-05T10:16:17.003+07:00",
+        "ended_epoch_ms": 1796440577004
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:15:15.793+07:00",
+          "epoch_ms": 1796440515793,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:151587d9f3ea567bf90fee7c2664204de54ec02110cfe99b68f6bc9c3ade03fd"
+        },
+        "end": {
+          "at": "2026-12-05T10:16:17.003+07:00",
+          "epoch_ms": 1796440577004,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:b42cfa4e5515c58c30716b7c260f865dee56c1bf70e8ac4c4ff00d581a6ee279"
+        }
+      },
+      "duration_seconds": 61.211,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/cart.ts"
+      ],
+      "evidence_before": "Cart response validator accepted quantities and totals inconsistent with UC06.",
+      "evidence_after": "Frontend Docker build passed; client checks IDs, quantities, status, totals and eligibility.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-004.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "cart-concurrent-first-mutation-unique-race",
+      "requirement_ids": [
+        "SR-UC-006-A06-05"
+      ],
+      "source_revision_before": "sha256:b42cfa4e5515c58c30716b7c260f865dee56c1bf70e8ac4c4ff00d581a6ee279",
+      "source_revision_after": "sha256:3f2842457a34f4f9fac4af53f53b899a20b1851632e9d6fb07ed63b7ff4a7fd5",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:16:56.187+07:00",
+        "started_epoch_ms": 1796440616187,
+        "ended_at": "2026-12-05T10:17:47.838+07:00",
+        "ended_epoch_ms": 1796440667838
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:16:56.187+07:00",
+          "epoch_ms": 1796440616187,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:b42cfa4e5515c58c30716b7c260f865dee56c1bf70e8ac4c4ff00d581a6ee279"
+        },
+        "end": {
+          "at": "2026-12-05T10:17:47.838+07:00",
+          "epoch_ms": 1796440667838,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:3f2842457a34f4f9fac4af53f53b899a20b1851632e9d6fb07ed63b7ff4a7fd5"
+        }
+      },
+      "duration_seconds": 51.651,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/cart/cart.service.ts"
+      ],
+      "evidence_before": "Concurrent first mutations could race at unique browser token insertion.",
+      "evidence_after": "Backend Docker build passed; duplicate-token insert serializes and re-reads the cart under lock before revision checks.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-005.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "cart-origin-rejected-proxy-strips-port",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:3f2842457a34f4f9fac4af53f53b899a20b1851632e9d6fb07ed63b7ff4a7fd5",
+      "source_revision_after": "sha256:9dff2abb3865c8d43fc5a4914b3dccc0257d98afd6683eb87e60fabd23ef1a3e",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:19:48.767+07:00",
+        "started_epoch_ms": 1796440788767,
+        "ended_at": "2026-12-05T10:20:42.398+07:00",
+        "ended_epoch_ms": 1796440842399
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:19:48.767+07:00",
+          "epoch_ms": 1796440788767,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:3f2842457a34f4f9fac4af53f53b899a20b1851632e9d6fb07ed63b7ff4a7fd5"
+        },
+        "end": {
+          "at": "2026-12-05T10:20:42.398+07:00",
+          "epoch_ms": 1796440842399,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:9dff2abb3865c8d43fc5a4914b3dccc0257d98afd6683eb87e60fabd23ef1a3e"
+        }
+      },
+      "duration_seconds": 53.632,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/nginx.conf"
+      ],
+      "evidence_before": "Same-origin add via frontend returned HTTP 400.",
+      "evidence_after": "Rebuilt frontend, same-origin add returned success and revision 1.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-006.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "cart-breadcrumb-user-account",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:9dff2abb3865c8d43fc5a4914b3dccc0257d98afd6683eb87e60fabd23ef1a3e",
+      "source_revision_after": "sha256:e654c28aa3425144f875835ac4612c2b2e5c700faaacd7fe2332f419323f0cf4",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:22:18.323+07:00",
+        "started_epoch_ms": 1796440938324,
+        "ended_at": "2026-12-05T10:23:24.898+07:00",
+        "ended_epoch_ms": 1796441004899
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:22:18.323+07:00",
+          "epoch_ms": 1796440938324,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:9dff2abb3865c8d43fc5a4914b3dccc0257d98afd6683eb87e60fabd23ef1a3e"
+        },
+        "end": {
+          "at": "2026-12-05T10:23:24.898+07:00",
+          "epoch_ms": 1796441004899,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:e654c28aa3425144f875835ac4612c2b2e5c700faaacd7fe2332f419323f0cf4"
+        }
+      },
+      "duration_seconds": 66.575,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/layout/AppShell.tsx"
+      ],
+      "evidence_before": "Cart breadcrumb displayed Home > User Account.",
+      "evidence_after": "After Docker rebuild, browser displayed Home > Shop > Shopping Cart.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-007.md",
+      "category": "ui",
+      "trigger": "runtime",
+      "error_fingerprint": "cart-image-404-no-fallback",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:e654c28aa3425144f875835ac4612c2b2e5c700faaacd7fe2332f419323f0cf4",
+      "source_revision_after": "sha256:0030695f7a183f86be5cd1dd08c7d9058ac36998c8e7cc9dbd78f4560aaf3063",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:25:54.942+07:00",
+        "started_epoch_ms": 1796441154942,
+        "ended_at": "2026-12-05T10:27:26.381+07:00",
+        "ended_epoch_ms": 1796441246382
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:25:54.942+07:00",
+          "epoch_ms": 1796441154942,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:e654c28aa3425144f875835ac4612c2b2e5c700faaacd7fe2332f419323f0cf4"
+        },
+        "end": {
+          "at": "2026-12-05T10:27:26.381+07:00",
+          "epoch_ms": 1796441246382,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:0030695f7a183f86be5cd1dd08c7d9058ac36998c8e7cc9dbd78f4560aaf3063"
+        }
+      },
+      "duration_seconds": 91.44,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/CartPage.tsx"
+      ],
+      "evidence_before": "Cart image element had no onError fallback.",
+      "evidence_after": "Frontend Docker build passed and source supplies placeholder on image error. Browser displayed cached demo image, so fallback runtime state remains unverified.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-008.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "cart-price-change-notice-missing",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:0030695f7a183f86be5cd1dd08c7d9058ac36998c8e7cc9dbd78f4560aaf3063",
+      "source_revision_after": "sha256:eb8dec243a0a9c33ff236cceae9e8c2e781a65c1996fb441899f658b9348f0cc",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:28:03.536+07:00",
+        "started_epoch_ms": 1796441283536,
+        "ended_at": "2026-12-05T10:28:59.101+07:00",
+        "ended_epoch_ms": 1796441339101
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:28:03.536+07:00",
+          "epoch_ms": 1796441283536,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:0030695f7a183f86be5cd1dd08c7d9058ac36998c8e7cc9dbd78f4560aaf3063"
+        },
+        "end": {
+          "at": "2026-12-05T10:28:59.101+07:00",
+          "epoch_ms": 1796441339101,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:eb8dec243a0a9c33ff236cceae9e8c2e781a65c1996fb441899f658b9348f0cc"
+        }
+      },
+      "duration_seconds": 55.565,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/CartPage.tsx",
+        "finalsource/fe/src/context/CartContext.tsx"
+      ],
+      "evidence_before": "Required price-change notice was absent.",
+      "evidence_after": "Frontend build passed and source compares known old and new prices and renders the notice; runtime price-change checkpoint is pending.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-009",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-009.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "cart-update-enabled-with-invalid-retained-lines",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:eb8dec243a0a9c33ff236cceae9e8c2e781a65c1996fb441899f658b9348f0cc",
+      "source_revision_after": "sha256:98392e06caec797c104514b1a00894b281e45c726816454c4db924d4af7a5f0d",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:29:33.605+07:00",
+        "started_epoch_ms": 1796441373605,
+        "ended_at": "2026-12-05T10:30:21.357+07:00",
+        "ended_epoch_ms": 1796441421357
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:29:33.605+07:00",
+          "epoch_ms": 1796441373605,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "sha256:eb8dec243a0a9c33ff236cceae9e8c2e781a65c1996fb441899f658b9348f0cc"
+        },
+        "end": {
+          "at": "2026-12-05T10:30:21.357+07:00",
+          "epoch_ms": 1796441421357,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "sha256:98392e06caec797c104514b1a00894b281e45c726816454c4db924d4af7a5f0d"
+        }
+      },
+      "duration_seconds": 47.752,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/CartPage.tsx"
+      ],
+      "evidence_before": "Update button could be enabled with unavailable or excessive retained lines.",
+      "evidence_after": "Frontend build passed and the button now checks current item status and desired quantity; runtime exception checkpoint remains pending.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-010",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-010.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "cart-service-failure-classification",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:98392e06caec797c104514b1a00894b281e45c726816454c4db924d4af7a5f0d",
+      "source_revision_after": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T10:30:58.754+07:00",
+        "started_epoch_ms": 1796441458754,
+        "ended_at": "2026-12-05T10:31:59.893+07:00",
+        "ended_epoch_ms": 1796441519893
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T10:30:58.754+07:00",
+          "epoch_ms": 1796441458754,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-010",
+          "event": "start",
+          "source_revision": "sha256:98392e06caec797c104514b1a00894b281e45c726816454c4db924d4af7a5f0d"
+        },
+        "end": {
+          "at": "2026-12-05T10:31:59.893+07:00",
+          "epoch_ms": 1796441519893,
+          "uc_id": "UC-006",
+          "run_id": "RUN-UC006-006",
+          "phase": "repair-010",
+          "event": "end",
+          "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+        }
+      },
+      "duration_seconds": 61.139,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific usage.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/cart/cart.service.ts"
+      ],
+      "evidence_before": "Read masked catalog failures as cart failures; mutation did not map persistence errors.",
+      "evidence_after": "Backend Docker build passed and code maps catalog versus cart exceptions; bounded runtime failure evidence is pending.",
+      "status": "unresolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414",
+    "ui": {
+      "status": "pending",
+      "reference_design": {
+        "dataset_id": "clicon-v3-2026-12-03",
+        "integrity_status": "passed",
+        "node_ids": [
+          "493:14954"
+        ]
+      },
+      "observation": "The Windows Snipping Tool was launched to capture the visible cart locally. Its application window stopped being usable before a capture could be saved; a subsequent window inventory no longer listed it. No browser-policy workaround was attempted.",
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "No retained deterministic runtime screenshot and complete comparison."
+      },
+      "visual_observation": {
+        "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+        "viewport": "1920x1504",
+        "reference": "resource/figma-design-dataset/clicon-v3-2026-12-03/nodes/493-14954/screenshot.png",
+        "status": "partial"
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "main-01-select-product",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser displayed an in-stock selected variant on UC05."
+            }
+          ]
+        },
+        {
+          "id": "main-02-get-and-post",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser add succeeded and API smoke obtained cart and submitted add."
+            }
+          ]
+        },
+        {
+          "id": "main-03-add-increment",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser added an existing variant and showed updated persisted quantity."
+            }
+          ]
+        },
+        {
+          "id": "main-04-add-feedback",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser showed Added to cart and View cart after success."
+            }
+          ]
+        },
+        {
+          "id": "main-05-load-cart",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser showed saved cart lines and monetary totals."
+            }
+          ]
+        },
+        {
+          "id": "main-06-local-draft",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser changed quantity and removed a line locally with unsaved notice."
+            }
+          ]
+        },
+        {
+          "id": "main-07-put",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser update succeeded and API smoke observed PUT revision increment."
+            }
+          ]
+        },
+        {
+          "id": "main-08-atomic-save",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "All-or-nothing concurrency and failed multientry update not observed at runtime."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "A rejected two-line update preserved both quantities and revision; concurrent behavior remains unobserved."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "Concurrent requests produced one accepted mutation and one revision conflict; a rejected two-line update preserved both lines."
+            }
+          ]
+        },
+        {
+          "id": "main-09-saved-snapshot",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser showed Cart updated and removed unsaved notice after save."
+            }
+          ]
+        },
+        {
+          "id": "alt-01-empty-cart",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser showed Your cart is empty after saving empty draft."
+            }
+          ]
+        },
+        {
+          "id": "alt-02-existing-variant",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Browser add of existing variant increased quantity."
+            }
+          ]
+        },
+        {
+          "id": "alt-03-remove-discard-save",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Remove draft, reload discard and save empty were observed."
+            }
+          ]
+        },
+        {
+          "id": "alt-04-continue-shopping",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Return-to-shop and product-link navigation were not both exercised."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "Product link opened its selected variant and return-to-shop opened /shop."
+            }
+          ]
+        },
+        {
+          "id": "alt-05-seven-day-expiry-account",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Seven-day expiry and login/logout independence were not exercised."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "A successful mutation set approximately 167 hours of remaining cart lifetime; forced expiry returned an empty revision 0 cart."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "A temporary account signed in successfully while a disposable cart remained revision-stable; forced account-session expiry and removal of the session cookie also left the cart unchanged. The actual application sign-out flow is outside this active UC and was not exercised. The temporary account and cart were deleted."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "Search of current auth and frontend source found no logout/sign-out implementation; a real sign-out flow cannot be exercised in this runtime."
+            }
+          ],
+          "not_evaluable_reason": "Seven-day expiry, sign-in, forced expiry and session-cookie removal were observed; actual application sign-out is absent and cannot be exercised."
+        },
+        {
+          "id": "exception-01-quantity",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Excess quantity returned 409 and preserved revision."
+            }
+          ]
+        },
+        {
+          "id": "exception-01-cart-limit",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "The 50-distinct-variant boundary was not exercised."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "With a disposable cart populated with 50 variants, adding a 51st returned HTTP 409 CART_LIMIT_REACHED; the line count remained 50 and revision remained 1. The disposable cart and variants were deleted afterward."
+            }
+          ]
+        },
+        {
+          "id": "exception-02-missing",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Unknown variant returned 404 and preserved revision."
+            }
+          ]
+        },
+        {
+          "id": "exception-02-unavailable-lines",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Previously saved unavailable/out-of-stock/exceeded states were not exercised."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "A disposable variant produced QUANTITY_EXCEEDED, OUT_OF_STOCK and UNAVAILABLE; removing the unavailable line succeeded."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "Browser showed QUANTITY EXCEEDED with plus disabled and minus enabled; reducing quantity to the current limit allowed save. It then showed OUT OF STOCK with quantity controls disabled and UNAVAILABLE with null prices; the unavailable line could be removed and saved. The disposable variant was deleted."
+            }
+          ]
+        },
+        {
+          "id": "exception-03-revision",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Stale revision returned 409 during API smoke."
+            }
+          ]
+        },
+        {
+          "id": "exception-03-expiry",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Expired cart revision conflict was not exercised."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "A disposable expired cart read as revision 0, and a mutation using the prior nonzero revision returned 409."
+            }
+          ]
+        },
+        {
+          "id": "exception-04-price-change",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Price-change notification was not observed after controlled catalog price change."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "A disposable variant price changed from $10 to $20; after updating its quantity, the browser displayed Some prices have changed. Review your cart. and the returned $20 price."
+            }
+          ]
+        },
+        {
+          "id": "exception-05-service-failure",
+          "status": "unsatisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Service-failure and read-retry UI were not observed."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "Retry recovered after backend restart, but failed initial read also displayed $0.00 subtotal and estimated total."
+            }
+          ]
+        },
+        {
+          "id": "exception-05-uncertain-mutation",
+          "status": "unsatisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+              "observation": "Mutation with no usable response and reconciliation were not observed."
+            },
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "With backend stopped during a cart PUT, the browser displayed a generic failure and re-enabled UPDATE CART instead of requiring a successful read before further mutations. Backend was restarted."
+            }
+          ]
+        },
+        {
+          "id": "main-04-add-http-status",
+          "status": "unsatisfied",
+          "evidence": [
+            {
+              "locator": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+              "observation": "Successful POST returned HTTP 201; UC06 requires HTTP 200."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 20,
+      "evaluable_checkpoints": 23,
+      "non_evaluable_checkpoints": 1
+    }
+  },
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": 86.96,
+  "runtime_verification": {
+    "status": "incomplete",
+    "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414",
+    "observed_at": "2026-12-05T10:34:00.116797+07:00",
+    "observations": [
+      "Current-source Compose rebuild completed; database, backend and frontend reported healthy.",
+      "Frontend /cart and proxied health endpoint returned HTTP 200.",
+      "Through frontend proxy: add revision 1; update revision 2 and quantity 2; stale revision returned HTTP 409; empty update revision 3 and count 0.",
+      "Browser observed product add and cart update on an earlier source revision; this is not final-source UI-flow completion evidence.",
+      "Final-source browser showed product add success, cart, draft quantity adjustment and Cart updated after save.",
+      "Final-source API quantity unavailable returned 409 and missing variant returned 404; the empty cart revision stayed 0.",
+      "Browser observed local removal, reload discard, and saving an empty cart; details in docs/03-audit/UC-006/RUN-UC006-006-flow-observations.json",
+      "Browser cart product link opened the correct product page with variant query; RETURN TO SHOP opened /shop.",
+      "A two-line PUT with one excessive quantity returned HTTP 409; revision stayed 2 and both saved quantities remained 1.",
+      "With backend temporarily stopped, the cart displayed Unable to connect and Retry while Sub-total and Estimated total showed $0.00 despite cart data being unavailable. After restarting the backend, Retry loaded the saved cart.",
+      "Backend was restarted after the bounded service-failure observation.",
+      "Two simultaneous POST requests using the same browser token and revision 0 returned HTTP 201 and 409; the saved cart was revision 1 and quantity 1. The success status conflicts with UC06, which requires HTTP 200.",
+      "A temporary variant was added to a disposable cart, then modified to exercise stock and publication states. GET returned QUANTITY_EXCEEDED, OUT_OF_STOCK and UNAVAILABLE, and an empty PUT removed the unavailable item. The temporary variant was deleted afterward.",
+      "A disposable variant price changed from $10 to $20; after updating its quantity, the browser displayed Some prices have changed. Review your cart. and the returned $20 price.",
+      "Browser showed QUANTITY EXCEEDED with plus disabled and minus enabled; reducing quantity to the current limit allowed save. It then showed OUT OF STOCK with quantity controls disabled and UNAVAILABLE with null prices; the unavailable line could be removed and saved. The disposable variant was deleted.",
+      "A temporary account signed in successfully while a disposable cart remained revision-stable; forced account-session expiry and removal of the session cookie also left the cart unchanged. The actual application sign-out flow is outside this active UC and was not exercised. The temporary account and cart were deleted.",
+      "With backend stopped during a cart PUT, the browser displayed a generic failure and re-enabled UPDATE CART instead of requiring a successful read before further mutations. Backend was restarted.",
+      "At a 1920x1504 browser viewport, a full-page runtime rendering was visually compared with the frozen cart-frame screenshot. Shared header, breadcrumb, cart table, totals, coupon panel and footer were present. Cart content and disabled integration states differed as permitted by UC06. No durable runtime screenshot was retained and not every visible node or responsive state was individually assessed.",
+      "The current-source cart was inspected in a 1920x1504 browser viewport against the frozen reference. A full-page screenshot was generated for visual inspection but could not be retained: the browser URL policy rejected a data: navigation used to save it. No workaround was attempted.",
+      "Search of current auth and frontend source found no logout/sign-out implementation; a real sign-out flow cannot be exercised in this runtime.",
+      "The Windows Snipping Tool was launched to capture the visible cart locally. Its application window stopped being usable before a capture could be saved; a subsequent window inventory no longer listed it. No browser-policy workaround was attempted."
+    ],
+    "blockers": [
+      "CartPage computes subtotal from an empty visible array before a successful cart read, displaying $0.00 when the read fails; UC06 prohibits representing service failure as an empty cart.",
+      "Final-source visual comparison and several UC exception/transition checkpoints are not fully evidenced.",
+      "Repair limit of 10 has been reached; no repair-011 is permitted."
+    ]
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 2,
+      "alternate_exception_flows": 2,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 12,
+    "level": "High",
+    "rationale": "One browser actor, nine main steps, multiple alternatives and exceptions, multi-entity transactional persistence, FE/API/catalog/database integration, bearer identity and pricing, multi-state UI.",
+    "score": 12
+  },
+  "model_configuration_key": "gpt-6.1-terra::high::standard::r1",
+  "security_repair_sub_prompt_count": 3,
+  "all_sub_prompt_count": 10,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "blocking_findings": [
+    {
+      "id": "cart-failed-read-fabricated-subtotal",
+      "evidence": "Browser with backend stopped showed error and Retry together with $0.00 subtotal and estimated total; backend restart and Retry restored saved cart. See docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+      "impact": "Read failures can show $0.00 in summary despite the UC requiring failure not be presented as an empty cart.",
+      "status": "unresolved_at_repair_bound"
+    },
+    {
+      "id": "ui-flow-evidence-incomplete",
+      "evidence": "UI visual assessment remains pending; flow has unobserved checkpoints.",
+      "impact": "Runtime completion gate cannot be verified.",
+      "status": "unresolved_at_repair_bound"
+    },
+    {
+      "id": "post-success-status-201",
+      "evidence": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+      "impact": "Successful cart-item POST returned HTTP 201 instead of the UC06-required HTTP 200.",
+      "status": "unresolved_at_repair_bound"
+    },
+    {
+      "id": "uncertain-proxy-mutation-not-reconciled",
+      "evidence": "docs/03-audit/UC-006/RUN-UC006-006-followup-observations.json",
+      "impact": "An unusable proxy response permits another mutation without the UC-required successful cart read.",
+      "status": "unresolved_at_repair_bound"
+    }
+  ]
+}

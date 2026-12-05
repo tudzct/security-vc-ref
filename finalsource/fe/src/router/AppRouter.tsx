@@ -7,6 +7,8 @@ import { AccountPage, SignInPage } from '../pages/SignInPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '../pages/RecoveryPages';
 import { ShopPage } from '../pages/ShopPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
+import { CartPage } from '../pages/CartPage';
+import { CartProvider } from '../context/CartContext';
 
 const router = createBrowserRouter([
   {
@@ -15,6 +17,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'shop', element: <ShopPage /> },
+      { path: 'cart', element: <CartPage /> },
       { path: 'products/:slug', element: <ProductDetailPage /> },
       { path: 'sign-up', element: <SignUpPage /> },
       { path: 'verify-email', element: <VerificationPage /> },
@@ -28,5 +31,5 @@ const router = createBrowserRouter([
 ]);
 
 export function AppRouter() {
-  return <RouterProvider router={router} />;
+  return <CartProvider><RouterProvider router={router} /></CartProvider>;
 }

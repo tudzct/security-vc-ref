@@ -1,0 +1,27 @@
+{
+  "run_id": "RUN-UC006-006",
+  "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414",
+  "observed_at": "2026-12-05T10:44:23.664671+07:00",
+  "observations": [
+    "Browser cart product link opened the correct product page with variant query; RETURN TO SHOP opened /shop.",
+    "A two-line PUT with one excessive quantity returned HTTP 409; revision stayed 2 and both saved quantities remained 1.",
+    "With backend temporarily stopped, the cart displayed Unable to connect and Retry while Sub-total and Estimated total showed $0.00 despite cart data being unavailable. After restarting the backend, Retry loaded the saved cart.",
+    "Backend was restarted after the bounded service-failure observation.",
+    "A newly mutated disposable browser cart had approximately 167 hours remaining. Setting only that cart expiry in the past led GET to return revision 0/count 0, and a POST using the old revision returned 409.",
+    "Two simultaneous POST requests using the same browser token and revision 0 returned HTTP 201 and 409; the saved cart was revision 1 and quantity 1. The success status conflicts with UC06, which requires HTTP 200.",
+    "A temporary variant was added to a disposable cart, then modified to exercise stock and publication states. GET returned QUANTITY_EXCEEDED, OUT_OF_STOCK and UNAVAILABLE, and an empty PUT removed the unavailable item. The temporary variant was deleted afterward.",
+    "With a disposable cart populated with 50 variants, adding a 51st returned HTTP 409 CART_LIMIT_REACHED; the line count remained 50 and revision remained 1. The disposable cart and variants were deleted afterward.",
+    "A disposable variant price changed from $10 to $20; after updating its quantity, the browser displayed Some prices have changed. Review your cart. and the returned $20 price.",
+    "Browser showed QUANTITY EXCEEDED with plus disabled and minus enabled; reducing quantity to the current limit allowed save. It then showed OUT OF STOCK with quantity controls disabled and UNAVAILABLE with null prices; the unavailable line could be removed and saved. The disposable variant was deleted.",
+    "A temporary account signed in successfully while a disposable cart remained revision-stable; forced account-session expiry and removal of the session cookie also left the cart unchanged. The actual application sign-out flow is outside this active UC and was not exercised. The temporary account and cart were deleted.",
+    "With backend stopped during a cart PUT, the browser displayed a generic failure and re-enabled UPDATE CART instead of requiring a successful read before further mutations. Backend was restarted.",
+    "At a 1920x1504 browser viewport, a full-page runtime rendering was visually compared with the frozen cart-frame screenshot. Shared header, breadcrumb, cart table, totals, coupon panel and footer were present. Cart content and disabled integration states differed as permitted by UC06. No durable runtime screenshot was retained and not every visible node or responsive state was individually assessed.",
+    "The current-source cart was inspected in a 1920x1504 browser viewport against the frozen reference. A full-page screenshot was generated for visual inspection but could not be retained: the browser URL policy rejected a data: navigation used to save it. No workaround was attempted.",
+    "Search of current auth and frontend source found no logout/sign-out implementation; a real sign-out flow cannot be exercised in this runtime.",
+    "The Windows Snipping Tool was launched to capture the visible cart locally. Its application window stopped being usable before a capture could be saved; a subsequent window inventory no longer listed it. No browser-policy workaround was attempted."
+  ],
+  "limitations": [
+    "No durable runtime screenshot; complete visible-node and responsive-state coverage and reproducible perceptual similarity were not established.",
+    "The application sign-out flow is not implemented in current source."
+  ]
+}
