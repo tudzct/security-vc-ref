@@ -24,7 +24,7 @@ export class ProductDetailService {
           FROM catalog_products p JOIN catalog_brands b ON b.id=p.brand_id JOIN catalog_categories c ON c.id=p.category_id
           WHERE p.slug=? AND p.publication_status='PUBLISHED'`, [slug]);
         const p = products[0]; if (!p || !p.default_variant_id) return missing();
-        const variants = await m.query<Row[]>(`SELECT id,sku,color,size,memory,storage,color_hex,price,compare_at_price,availability,max_quantity
+        const variants = await m.query<Row[]>(`SELECT id,sku,color,size,memory,storage,color_hex,price,compare_at_price,availability,LEAST(max_quantity,available_inventory) AS max_quantity
           FROM catalog_product_variants WHERE product_id=? AND publication_status='PUBLISHED' ORDER BY display_order,id`, [p.id]);
         if (!variants.some((v) => v.id === p.default_variant_id)) return missing();
         const selected = requested[0] ?? String(p.default_variant_id);

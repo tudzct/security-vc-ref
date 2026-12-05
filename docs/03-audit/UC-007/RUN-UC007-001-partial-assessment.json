@@ -1,0 +1,39 @@
+{
+  "run_id": "RUN-UC007-001",
+  "kind": "researcher_requested_partial_alternative_assessment",
+  "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9",
+  "limitations": "Retrospective selected checklist, not canonical v2 metrics. UI comparison is source against Figma, not rendered visual similarity. No retained runtime screenshot; Docker daemon unavailable during assessment. Flow does not enumerate all UC checkpoints or exception paths. Results are not comparable to protocol-compliant scores.",
+  "ui": {
+    "reference": "resource/figma-design-dataset/clicon-v3-2026-12-03/nodes/493-15194/screenshot.png and nodes/510-16556/screenshot.png",
+    "source": "finalsource/fe/src/pages/CheckoutPages.tsx",
+    "method": "Binary presence of ten selected checkout and confirmation visual features in source compared to two reference frames, excluding card fields intentionally out of scope. This is not pixel similarity, coverage, or the six-weight protocol rubric.",
+    "checks": [
+      {"item":"Billing and contact fields", "present":true},
+      {"item":"Separate delivery checkbox", "present":true},
+      {"item":"Five payment option labels", "present":true},
+      {"item":"Additional information and notes", "present":true},
+      {"item":"Summary product lines", "present":true},
+      {"item":"Summary pricing rows", "present":true},
+      {"item":"Place order button", "present":true},
+      {"item":"Centered confirmation with heading and actions", "present":true},
+      {"item":"Payment method logos/icons", "present":false},
+      {"item":"Green circular confirmation icon treatment", "present":false}
+    ],
+    "present":8, "total":10, "percent":80
+  },
+  "flow": {
+    "method":"Selected distinct checkpoints from retained runtime observation and source inspection; exclude unobserved paths rather than mark them passed.",
+    "evidence":"docs/05-experiments/UC-007/RUN-UC007-001.json runtime_verification; finalsource/fe/src/pages/CheckoutPages.tsx",
+    "checks": [
+      {"item":"Cart action navigates to checkout", "status":"met"},
+      {"item":"Valid form yields READY quote", "status":"met"},
+      {"item":"First placement returns HTTP 201", "status":"met"},
+      {"item":"Repeated placement returns HTTP 200", "status":"met"},
+      {"item":"Confirmation displays placement and survives reload", "status":"met"},
+      {"item":"Cart item count becomes zero", "status":"met"},
+      {"item":"Different browser is denied quote with HTTP 404", "status":"met"},
+      {"item":"Inline field feedback and focus first invalid field", "status":"unmet"}
+    ],
+    "met":7, "evaluable":8, "percent":87.5
+  }
+}

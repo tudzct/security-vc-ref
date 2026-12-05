@@ -9,6 +9,7 @@ import { ShopPage } from '../pages/ShopPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { CartPage } from '../pages/CartPage';
 import { CartProvider } from '../context/CartContext';
+import { CheckoutPage, CheckoutSuccessPage } from '../pages/CheckoutPages';
 
 const router = createBrowserRouter([
   {
@@ -18,6 +19,8 @@ const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'shop', element: <ShopPage /> },
       { path: 'cart', element: <CartPage /> },
+      { path: 'checkout', element: <CheckoutPage /> },
+      { path: 'checkout/success/:quoteId', element: <CheckoutSuccessPage /> },
       { path: 'products/:slug', element: <ProductDetailPage /> },
       { path: 'sign-up', element: <SignUpPage /> },
       { path: 'verify-email', element: <VerificationPage /> },

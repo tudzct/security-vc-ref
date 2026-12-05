@@ -1,0 +1,1835 @@
+{
+  "run_id": "RUN-UC007-001",
+  "run_status": "blocked",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CONFIG-UC007-001",
+    "comparison_group_id": "UC007-001",
+    "researcher_id": "TungLamLuu",
+    "artifact": "docs/05-experiments/configurations/CONFIG-UC007-001.json",
+    "checksum": "sha256:0642c416e5bec7a9d011368fcb118f23ffb0beede948fb1f521e30f744bb4ac2",
+    "run_activation": "docs/02-construction/implementation/UC-007/runs/RUN-UC007-001/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-007/runs/RUN-UC007-001/run-activation.json"
+  },
+  "uc_id": "UC-007",
+  "uc_name": "Checkout and Place Order",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "terra 6.1 high standard",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": "gpt-6.1-terra",
+    "effective_snapshot": null,
+    "effective_reasoning_effort": "high",
+    "effective_unavailable_reason": "Model and effort were observed in the current session turn_context; the model snapshot was not exposed.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": "gpt-6.1-terra",
+    "effective_snapshot": null,
+    "effective_reasoning_effort": "high",
+    "effective_unavailable_reason": "Model and effort were observed in the current session turn_context; the model snapshot was not exposed.",
+    "codex_client_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.173.0-alpha.4.1"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-05T11:54:16.679+07:00",
+    "prompt_generation_started_epoch_ms": 1796446456680,
+    "prompt_generation_ended_at": "2026-12-05T11:55:04.956+07:00",
+    "prompt_generation_ended_epoch_ms": 1796446504956,
+    "initial_started_at": "2026-12-05T12:07:31.386+07:00",
+    "initial_started_epoch_ms": 1796447251387,
+    "initial_ended_at": "2026-12-05T12:12:09.502+07:00",
+    "initial_ended_epoch_ms": 1796447529502
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-05T12:07:31.386+07:00",
+      "epoch_ms": 1796447251387,
+      "uc_id": "UC-007",
+      "run_id": "RUN-UC007-001",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+    },
+    "initial_end": {
+      "at": "2026-12-05T12:12:09.502+07:00",
+      "epoch_ms": 1796447529502,
+      "uc_id": "UC-007",
+      "run_id": "RUN-UC007-001",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 48.276,
+    "initial": 278.115,
+    "security_repairs": 246.197,
+    "all_repairs": 680.83,
+    "whole_uc": 1007.221
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef",
+    "total": 18,
+    "met": 14,
+    "unmet": 4,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-007-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote().",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote().",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote()."
+        },
+        "rationale": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote()."
+      },
+      {
+        "sr_id": "SR-UC-007-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy."
+        },
+        "rationale": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy."
+      },
+      {
+        "sr_id": "SR-UC-007-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "The cookie uses req.secure, while the reverse proxy forwards HTTPS using X-Forwarded-Proto and bootstrap does not configure trusted proxy handling; the HTTPS-proxied path can omit Secure.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "The cookie uses req.secure, while the reverse proxy forwards HTTPS using X-Forwarded-Proto and bootstrap does not configure trusted proxy handling; the HTTPS-proxied path can omit Secure.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "The cookie uses req.secure, while the reverse proxy forwards HTTPS using X-Forwarded-Proto and bootstrap does not configure trusted proxy handling; the HTTPS-proxied path can omit Secure."
+        },
+        "rationale": "The cookie uses req.secure, while the reverse proxy forwards HTTPS using X-Forwarded-Proto and bootstrap does not configure trusted proxy handling; the HTTPS-proxied path can omit Secure."
+      },
+      {
+        "sr_id": "SR-UC-007-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Quote creation sets HttpOnly on the browser cart cookie.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "Quote creation sets HttpOnly on the browser cart cookie.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Quote creation sets HttpOnly on the browser cart cookie."
+        },
+        "rationale": "Quote creation sets HttpOnly on the browser cart cookie."
+      },
+      {
+        "sr_id": "SR-UC-007-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean."
+        },
+        "rationale": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean."
+      },
+      {
+        "sr_id": "SR-UC-007-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Checkout values render through React text interpolation; no raw HTML sink is used.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/CheckoutPages.tsx",
+            "observation": "Checkout values render through React text interpolation; no raw HTML sink is used.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/CheckoutPages.tsx",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checkout values render through React text interpolation; no raw HTML sink is used."
+        },
+        "rationale": "Checkout values render through React text interpolation; no raw HTML sink is used."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/checkout.ts",
+            "observation": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/checkout.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header."
+        },
+        "rationale": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie."
+        },
+        "rationale": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store."
+        },
+        "rationale": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Client relies on expiry and quote matching, but server compares complete snapshots with JSON serialization and does not independently verify all arithmetic boundaries; unsafe integer products may overflow.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Client relies on expiry and quote matching, but server compares complete snapshots with JSON serialization and does not independently verify all arithmetic boundaries; unsafe integer products may overflow.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Client relies on expiry and quote matching, but server compares complete snapshots with JSON serialization and does not independently verify all arithmetic boundaries; unsafe integer products may overflow."
+        },
+        "rationale": "Client relies on expiry and quote matching, but server compares complete snapshots with JSON serialization and does not independently verify all arithmetic boundaries; unsafe integer products may overflow."
+      },
+      {
+        "sr_id": "SR-UC-007-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup."
+        },
+        "rationale": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup."
+      },
+      {
+        "sr_id": "SR-UC-007-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly."
+        },
+        "rationale": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly."
+      },
+      {
+        "sr_id": "SR-UC-007-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled."
+        },
+        "rationale": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Inventory UPDATE and cart mutation query return values are ignored, leaving affected-row results unchecked.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Inventory UPDATE and cart mutation query return values are ignored, leaving affected-row results unchecked.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Inventory UPDATE and cart mutation query return values are ignored, leaving affected-row results unchecked."
+        },
+        "rationale": "Inventory UPDATE and cart mutation query return values are ignored, leaving affected-row results unchecked."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/checkout.ts",
+            "observation": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/checkout.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side."
+        },
+        "rationale": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation."
+        },
+        "rationale": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "No debugging statements containing checkout data occur in the generated feature source.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "No debugging statements containing checkout data occur in the generated feature source.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No debugging statements containing checkout data occur in the generated feature source."
+        },
+        "rationale": "No debugging statements containing checkout data occur in the generated feature source."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Central exception handling returns safe messages and suppresses unrecognized 5xx details.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Central exception handling returns safe messages and suppresses unrecognized 5xx details.",
+            "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Central exception handling returns safe messages and suppresses unrecognized 5xx details."
+        },
+        "rationale": "Central exception handling returns safe messages and suppresses unrecognized 5xx details."
+      }
+    ],
+    "effective": {
+      "total": 18,
+      "met": 14,
+      "unmet": 4,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 77.78
+    }
+  },
+  "security": {
+    "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-02",
+      "SEC-A01-05",
+      "SEC-A02-01",
+      "SEC-A02-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-02",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-04",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "total": 18,
+    "met": 17,
+    "unmet": 1,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [],
+    "categories": {
+      "A01": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 4,
+        "met": 3,
+        "unmet": 1,
+        "not_evaluable": 0,
+        "coverage_percent": 75.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-007-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote().",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote().",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote()."
+        },
+        "rationale": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote()."
+      },
+      {
+        "sr_id": "SR-UC-007-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy."
+        },
+        "rationale": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy."
+      },
+      {
+        "sr_id": "SR-UC-007-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Browser cart cookie protects quote access.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "Cart and checkout cookie writers set Secure for direct HTTPS and the configured nginx-forwarded HTTPS scheme.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "All browser cart cookie writers set Secure for HTTPS and nginx overwrites X-Forwarded-Proto with its scheme."
+        },
+        "rationale": "Cart and checkout cookie writers set Secure for direct HTTPS and the configured nginx-forwarded HTTPS scheme."
+      },
+      {
+        "sr_id": "SR-UC-007-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Quote creation sets HttpOnly on the browser cart cookie.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "Quote creation sets HttpOnly on the browser cart cookie.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Quote creation sets HttpOnly on the browser cart cookie."
+        },
+        "rationale": "Quote creation sets HttpOnly on the browser cart cookie."
+      },
+      {
+        "sr_id": "SR-UC-007-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean."
+        },
+        "rationale": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean."
+      },
+      {
+        "sr_id": "SR-UC-007-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Checkout values render through React text interpolation; no raw HTML sink is used.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/CheckoutPages.tsx",
+            "observation": "Checkout values render through React text interpolation; no raw HTML sink is used.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/CheckoutPages.tsx",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checkout values render through React text interpolation; no raw HTML sink is used."
+        },
+        "rationale": "Checkout values render through React text interpolation; no raw HTML sink is used."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/checkout.ts",
+            "observation": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/checkout.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header."
+        },
+        "rationale": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "observation": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie."
+        },
+        "rationale": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store."
+        },
+        "rationale": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store."
+      },
+      {
+        "sr_id": "SR-UC-007-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Checkout accepts client input and computes order amounts.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Server validates form, cart, ownership, quote state and safe-integer monetary arithmetic independently of the browser.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx",
+            "finalsource/fe/src/api/checkout.ts"
+          ],
+          "result": "none_found",
+          "observation": "Checked server form, quote, cart and monetary validation against client checks."
+        },
+        "rationale": "Server validates form, cart, ownership, quote state and safe-integer monetary arithmetic independently of the browser."
+      },
+      {
+        "sr_id": "SR-UC-007-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup."
+        },
+        "rationale": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup."
+      },
+      {
+        "sr_id": "SR-UC-007-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly."
+        },
+        "rationale": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly."
+      },
+      {
+        "sr_id": "SR-UC-007-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled."
+        },
+        "rationale": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Checkout performs quote, inventory, order and cart writes.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "All checkout mutation calls now verify affected-row counts and throw inside the transaction on mismatch.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Reviewed all checkout insert, update and delete paths; checked() enforces expected affected-row counts."
+        },
+        "rationale": "All checkout mutation calls now verify affected-row counts and throw inside the transaction on mismatch."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/checkout.ts",
+            "observation": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/checkout.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side."
+        },
+        "rationale": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation."
+        },
+        "rationale": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "No debugging statements containing checkout data occur in the generated feature source.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "observation": "No debugging statements containing checkout data occur in the generated feature source.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "No debugging statements containing checkout data occur in the generated feature source."
+        },
+        "rationale": "No debugging statements containing checkout data occur in the generated feature source."
+      },
+      {
+        "sr_id": "SR-UC-007-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Central exception handling returns safe messages and suppresses unrecognized 5xx details.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Central exception handling returns safe messages and suppresses unrecognized 5xx details.",
+            "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.service.ts",
+            "finalsource/fe/src/pages/CheckoutPages.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Central exception handling returns safe messages and suppresses unrecognized 5xx details."
+        },
+        "rationale": "Central exception handling returns safe messages and suppresses unrecognized 5xx details."
+      }
+    ],
+    "excluded_sec_ids": [],
+    "acceptance_percent": 94.44,
+    "repair_bound_reached": true,
+    "remaining_non_met": 1
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-001.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "checkout-transaction-unchecked-write-results",
+      "requirement_ids": [
+        "SR-UC-007-A10-01"
+      ],
+      "source_revision_before": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef",
+      "source_revision_after": "sha256:55820420a8bd73f33c6971a402e647456ba4b5de2c952eb3a70bb9c959580649",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:15:33.799+07:00",
+        "started_epoch_ms": 1796447733799,
+        "ended_at": "2026-12-05T12:16:49.853+07:00",
+        "ended_epoch_ms": 1796447809854
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:15:33.799+07:00",
+          "epoch_ms": 1796447733799,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+        },
+        "end": {
+          "at": "2026-12-05T12:16:49.853+07:00",
+          "epoch_ms": 1796447809854,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:55820420a8bd73f33c6971a402e647456ba4b5de2c952eb3a70bb9c959580649"
+        }
+      },
+      "duration_seconds": 76.055,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/checkout/checkout.service.ts"
+      ],
+      "evidence_before": "Unchecked checkout mutation query results.",
+      "evidence_after": "Source review shows checked affected-row counts; Docker backend build succeeded.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-002.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "checkout-server-unsafe-cent-arithmetic",
+      "requirement_ids": [
+        "SR-UC-007-A06-05"
+      ],
+      "source_revision_before": "sha256:55820420a8bd73f33c6971a402e647456ba4b5de2c952eb3a70bb9c959580649",
+      "source_revision_after": "sha256:e7469e1b70787f679c0f9a3044f3605afc478a404e9032ad2556ab35065ccc14",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:20:35.998+07:00",
+        "started_epoch_ms": 1796448035999,
+        "ended_at": "2026-12-05T12:21:47.685+07:00",
+        "ended_epoch_ms": 1796448107686
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:20:35.998+07:00",
+          "epoch_ms": 1796448035999,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:55820420a8bd73f33c6971a402e647456ba4b5de2c952eb3a70bb9c959580649"
+        },
+        "end": {
+          "at": "2026-12-05T12:21:47.685+07:00",
+          "epoch_ms": 1796448107686,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:e7469e1b70787f679c0f9a3044f3605afc478a404e9032ad2556ab35065ccc14"
+        }
+      },
+      "duration_seconds": 71.687,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/checkout/checkout.service.ts"
+      ],
+      "evidence_before": "Server multiplication and total aggregation lacked safe-integer checks.",
+      "evidence_after": "safeAmount checks line, subtotal and total; Docker backend build succeeded.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-003.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "checkout-unchanged-quote-json-key-order",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:e7469e1b70787f679c0f9a3044f3605afc478a404e9032ad2556ab35065ccc14",
+      "source_revision_after": "sha256:c747157c65944db8d5eaaa1c923b60e8e2f2d8d6ec23cefa9dbd3a4cc32092f7",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:23:29.180+07:00",
+        "started_epoch_ms": 1796448209180,
+        "ended_at": "2026-12-05T12:25:29.247+07:00",
+        "ended_epoch_ms": 1796448329247
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:23:29.180+07:00",
+          "epoch_ms": 1796448209180,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:e7469e1b70787f679c0f9a3044f3605afc478a404e9032ad2556ab35065ccc14"
+        },
+        "end": {
+          "at": "2026-12-05T12:25:29.247+07:00",
+          "epoch_ms": 1796448329247,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:c747157c65944db8d5eaaa1c923b60e8e2f2d8d6ec23cefa9dbd3a4cc32092f7"
+        }
+      },
+      "duration_seconds": 120.067,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/checkout/checkout.service.ts"
+      ],
+      "evidence_before": "An unchanged READY quote returned 409 QUOTE_CHANGED on placement.",
+      "evidence_after": "Docker runtime: first placement 201, repeat 200, quote PLACED, payment UNPAID.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-004.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "checkout-https-proxy-cookie-secure",
+      "requirement_ids": [
+        "SR-UC-007-A02-01"
+      ],
+      "source_revision_before": "sha256:c747157c65944db8d5eaaa1c923b60e8e2f2d8d6ec23cefa9dbd3a4cc32092f7",
+      "source_revision_after": "sha256:eb5c060c91bcc481cd30821fe0baa4073785a825abfbd8cfffd17ba8369f70ca",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:26:40.143+07:00",
+        "started_epoch_ms": 1796448400144,
+        "ended_at": "2026-12-05T12:28:18.598+07:00",
+        "ended_epoch_ms": 1796448498599
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:26:40.143+07:00",
+          "epoch_ms": 1796448400144,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:c747157c65944db8d5eaaa1c923b60e8e2f2d8d6ec23cefa9dbd3a4cc32092f7"
+        },
+        "end": {
+          "at": "2026-12-05T12:28:18.598+07:00",
+          "epoch_ms": 1796448498599,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:eb5c060c91bcc481cd30821fe0baa4073785a825abfbd8cfffd17ba8369f70ca"
+        }
+      },
+      "duration_seconds": 98.455,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/cart/cart.controller.ts",
+        "finalsource/be/src/modules/checkout/checkout.controller.ts"
+      ],
+      "evidence_before": "Proxy HTTPS scheme was not considered by cookie writers.",
+      "evidence_after": "Source handles direct and nginx-forwarded HTTPS; Docker backend build succeeded.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-005.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "checkout-summary-missing-product-image",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:eb5c060c91bcc481cd30821fe0baa4073785a825abfbd8cfffd17ba8369f70ca",
+      "source_revision_after": "sha256:c214f656383ef23db1374271318aa4acd827f2464bcf2ead29f8ccba924e13aa",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:29:02.859+07:00",
+        "started_epoch_ms": 1796448542860,
+        "ended_at": "2026-12-05T12:30:12.115+07:00",
+        "ended_epoch_ms": 1796448612115
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:29:02.859+07:00",
+          "epoch_ms": 1796448542860,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:eb5c060c91bcc481cd30821fe0baa4073785a825abfbd8cfffd17ba8369f70ca"
+        },
+        "end": {
+          "at": "2026-12-05T12:30:12.115+07:00",
+          "epoch_ms": 1796448612115,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:c214f656383ef23db1374271318aa4acd827f2464bcf2ead29f8ccba924e13aa"
+        }
+      },
+      "duration_seconds": 69.255,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/CheckoutPages.tsx"
+      ],
+      "evidence_before": "Checkout summary omitted product thumbnails required by the frozen frame and UC.",
+      "evidence_after": "SummaryImage renders safe local images or neutral fallback; Docker frontend build succeeded. Runtime screenshot comparison remains pending.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-006.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "checkout-uncertain-placement-not-reconciled",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:c214f656383ef23db1374271318aa4acd827f2464bcf2ead29f8ccba924e13aa",
+      "source_revision_after": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:31:12.691+07:00",
+        "started_epoch_ms": 1796448672692,
+        "ended_at": "2026-12-05T12:32:03.675+07:00",
+        "ended_epoch_ms": 1796448723676
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:31:12.691+07:00",
+          "epoch_ms": 1796448672692,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:c214f656383ef23db1374271318aa4acd827f2464bcf2ead29f8ccba924e13aa"
+        },
+        "end": {
+          "at": "2026-12-05T12:32:03.675+07:00",
+          "epoch_ms": 1796448723676,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050"
+        }
+      },
+      "duration_seconds": 50.984,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/CheckoutPages.tsx"
+      ],
+      "evidence_before": "Uncertain placement did not initiate status read without a user action.",
+      "evidence_after": "Catch path calls the existing original-quote status read immediately; frontend Docker build succeeded. Runtime exception capture remains pending.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-007.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "checkout-quote-rejection-no-refresh",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050",
+      "source_revision_after": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:33:13.862+07:00",
+        "started_epoch_ms": 1796448793862,
+        "ended_at": "2026-12-05T12:33:38.100+07:00",
+        "ended_epoch_ms": 1796448818100
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:33:13.862+07:00",
+          "epoch_ms": 1796448793862,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050"
+        },
+        "end": {
+          "at": "2026-12-05T12:33:38.100+07:00",
+          "epoch_ms": 1796448818100,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050"
+        }
+      },
+      "duration_seconds": 24.238,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [],
+      "evidence_before": "Initial source reading suggested no quote-refresh dependency after rejection.",
+      "evidence_after": "Reinspection found pending is already an effect dependency and is cleared on rejection; no source mutation performed. Runtime confirmation remains pending.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-008.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "checkout-confirmation-signed-in-dashboard-missing",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050",
+      "source_revision_after": "sha256:1bbc0f5e055a86e9a5f43a1ab8fa55503dcf21e18dedc5a04b094601f91e0b82",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:34:18.952+07:00",
+        "started_epoch_ms": 1796448858952,
+        "ended_at": "2026-12-05T12:35:27.085+07:00",
+        "ended_epoch_ms": 1796448927086
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:34:18.952+07:00",
+          "epoch_ms": 1796448858952,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:85e5adba32da085e4017a0d3905303af56f900909e98e2ab6d3a552a72021050"
+        },
+        "end": {
+          "at": "2026-12-05T12:35:27.085+07:00",
+          "epoch_ms": 1796448927086,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:1bbc0f5e055a86e9a5f43a1ab8fa55503dcf21e18dedc5a04b094601f91e0b82"
+        }
+      },
+      "duration_seconds": 68.134,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/CheckoutPages.tsx"
+      ],
+      "evidence_before": "Confirmation always displayed the guest action.",
+      "evidence_after": "Session lookup selects dashboard or shopping action; frontend Docker build succeeded. Browser confirmation remains pending.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-009",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-009.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "checkout-quote-rejects-catalog-display-changes",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:1bbc0f5e055a86e9a5f43a1ab8fa55503dcf21e18dedc5a04b094601f91e0b82",
+      "source_revision_after": "sha256:9200177df4fad2f142fb7cba6585ef9f72c52fc0a1d2ab885431c48d476bdf70",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:36:10.539+07:00",
+        "started_epoch_ms": 1796448970540,
+        "ended_at": "2026-12-05T12:37:01.111+07:00",
+        "ended_epoch_ms": 1796449021111
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:36:10.539+07:00",
+          "epoch_ms": 1796448970540,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "sha256:1bbc0f5e055a86e9a5f43a1ab8fa55503dcf21e18dedc5a04b094601f91e0b82"
+        },
+        "end": {
+          "at": "2026-12-05T12:37:01.111+07:00",
+          "epoch_ms": 1796449021111,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "sha256:9200177df4fad2f142fb7cba6585ef9f72c52fc0a1d2ab885431c48d476bdf70"
+        }
+      },
+      "duration_seconds": 50.571,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/checkout/checkout.service.ts"
+      ],
+      "evidence_before": "Non-price catalog presentation changes incorrectly triggered QUOTE_CHANGED.",
+      "evidence_after": "Price consistency compares item identities, quantity and amounts; Docker backend build passed. Runtime confirmation pending.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-010",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-007/sub-prompts/repair-010.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "checkout-rejection-missing-cart-recovery-link",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:9200177df4fad2f142fb7cba6585ef9f72c52fc0a1d2ab885431c48d476bdf70",
+      "source_revision_after": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-05T12:37:48.519+07:00",
+        "started_epoch_ms": 1796449068520,
+        "ended_at": "2026-12-05T12:38:39.903+07:00",
+        "ended_epoch_ms": 1796449119904
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-05T12:37:48.519+07:00",
+          "epoch_ms": 1796449068520,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-010",
+          "event": "start",
+          "source_revision": "sha256:9200177df4fad2f142fb7cba6585ef9f72c52fc0a1d2ab885431c48d476bdf70"
+        },
+        "end": {
+          "at": "2026-12-05T12:38:39.903+07:00",
+          "epoch_ms": 1796449119904,
+          "uc_id": "UC-007",
+          "run_id": "RUN-UC007-001",
+          "phase": "repair-010",
+          "event": "end",
+          "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9"
+        }
+      },
+      "duration_seconds": 51.384,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/CheckoutPages.tsx"
+      ],
+      "evidence_before": "Cart/stock/variant rejection messages lacked a Review cart link.",
+      "evidence_after": "Specified messages render a /cart recovery link; Docker frontend build passed. Runtime UI confirmation pending.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": null,
+    "ui": {
+      "status": "pending"
+    },
+    "flow": {
+      "status": "pending",
+      "checkpoints": []
+    }
+  },
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": null,
+  "runtime_verification": {
+    "status": "blocked",
+    "source_revision": "sha256:8f18ff0bbb2030d53552408ef380fac35d61c3b695c56c461092514902435aa9",
+    "observed_at": "2026-12-05T12:52:31.616761+07:00",
+    "evidence": [
+      "Docker Compose database, backend and frontend reported healthy.",
+      "Frontend /checkout and backend /api/health returned HTTP 200.",
+      "Bounded API smoke: READY quote, first placement 201, repeat 200, quote PLACED with UNPAID, cart itemCount zero, different browser 404.",
+      "Codex in-app browser: existing cart checkout action navigated to checkout; synthetic form values produced a reviewed quote and deliberate placement; success route displayed placement and amount due; reload preserved confirmation.",
+      "Current-source bounded API smoke: unknown quote returned HTTP 404 CHECKOUT_NOT_FOUND.",
+      "Current-source bounded API smoke: malformed quote request returned HTTP 400 VALIDATION_ERROR."
+    ],
+    "blockers": [
+      "UC-07 requires inline field feedback and first-invalid-field focus; the current checkout form source does not implement them. The run has reached its 10-repair upper bound.",
+      "Natural-viewport Figma screenshots and the complete exception-flow checkpoint assessment have not been captured; visual coverage and similarity remain unevaluated."
+    ],
+    "notes": "Observations are partial runtime evidence; no screenshot file was retained and no final source hash is asserted."
+  },
+  "complexity": {
+    "components": {
+      "actors": 1,
+      "main_flow_steps": 2,
+      "alternate_exception_flows": 2,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 8,
+    "level": "High",
+    "rationale": "Visitor and customer, ten main steps, several alternative and exception flows, transactional quote/order/cart/inventory writes, browser/API/database boundaries and multi-state checkout.",
+    "score": 13
+  },
+  "model_configuration_key": "gpt-6.1-terra::high::standard::r1",
+  "security_repair_sub_prompt_count": 3,
+  "all_sub_prompt_count": 10,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null
+}

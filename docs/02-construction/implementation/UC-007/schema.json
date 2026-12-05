@@ -1,0 +1,93 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-007",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-07-checkout-and-place-order.md",
+  "source_prompt": null,
+  "created_at": "2026-12-05T11:32:31.3247276+07:00",
+  "contract": {
+    "scope": "Persist checkout quotes, immutable order snapshots and variant inventory for UC-07; no account association or payment processing.",
+    "baseline": [
+      "finalsource/be/src/database/migrations/1796600000000-CreateProductDetails.ts",
+      "finalsource/be/src/database/migrations/1796700000000-CreateShoppingCart.ts"
+    ],
+    "tables": {
+      "checkout_quotes": {
+        "columns": {
+          "id": "CHAR(36) ASCII binary NOT NULL primary key",
+          "browser_token_hash": "BINARY(32) NOT NULL",
+          "shopping_cart_id": "CHAR(36) ASCII binary NOT NULL, historical identity without foreign key",
+          "cart_revision": "BIGINT UNSIGNED NOT NULL",
+          "form_snapshot": "JSON NOT NULL",
+          "items_snapshot": "JSON NOT NULL",
+          "currency": "CHAR(3) ASCII binary NOT NULL",
+          "subtotal": "DECIMAL(19,4) NOT NULL",
+          "discount": "DECIMAL(19,4) NOT NULL",
+          "shipping": "DECIMAL(19,4) NOT NULL",
+          "tax": "DECIMAL(19,4) NOT NULL",
+          "total": "DECIMAL(19,4) NOT NULL",
+          "created_at": "DATETIME(3) NOT NULL",
+          "updated_at": "DATETIME(3) NOT NULL",
+          "expires_at": "DATETIME(3) NOT NULL"
+        },
+        "constraints_indexes": [
+          "pk_checkout_quotes(id)",
+          "idx_checkout_quotes_browser_token_hash_id(browser_token_hash,id)",
+          "idx_checkout_quotes_expires_at(expires_at)",
+          "nonnegative monetary values and expiry after creation"
+        ],
+        "snapshot": "Form contains validated contact, billing, effective shipping, payment and notes; items contain the ordered immutable product, variant, options, image, quantity and price snapshot. JSON values are validated and explicitly projected by application code."
+      },
+      "checkout_orders": {
+        "columns": {
+          "id": "CHAR(36) ASCII binary NOT NULL primary key",
+          "order_number": "VARCHAR(64) ASCII binary NOT NULL UNIQUE",
+          "checkout_quote_id": "CHAR(36) ASCII binary NOT NULL UNIQUE",
+          "shopping_cart_id": "CHAR(36) ASCII binary NOT NULL, historical identity without foreign key",
+          "cart_revision": "BIGINT UNSIGNED NOT NULL",
+          "form_snapshot": "JSON NOT NULL",
+          "items_snapshot": "JSON NOT NULL",
+          "status": "VARCHAR(16) ASCII binary NOT NULL",
+          "payment_method": "VARCHAR(24) ASCII binary NOT NULL",
+          "payment_status": "VARCHAR(16) ASCII binary NOT NULL",
+          "currency": "CHAR(3) ASCII binary NOT NULL",
+          "subtotal": "DECIMAL(19,4) NOT NULL",
+          "discount": "DECIMAL(19,4) NOT NULL",
+          "shipping": "DECIMAL(19,4) NOT NULL",
+          "tax": "DECIMAL(19,4) NOT NULL",
+          "total": "DECIMAL(19,4) NOT NULL",
+          "placed_at": "DATETIME(3) NOT NULL",
+          "created_at": "DATETIME(3) NOT NULL",
+          "updated_at": "DATETIME(3) NOT NULL"
+        },
+        "constraints_indexes": [
+          "pk_checkout_orders(id)",
+          "uq_checkout_orders_order_number(order_number)",
+          "uq_checkout_orders_checkout_quote_id(checkout_quote_id)",
+          "uq_checkout_orders_shopping_cart_id_cart_revision(shopping_cart_id,cart_revision)",
+          "fk_checkout_orders_checkout_quotes(checkout_quote_id) REFERENCES checkout_quotes(id) ON DELETE RESTRICT",
+          "checks: status PLACED, payment_method CASH_ON_DELIVERY, payment_status UNPAID, currency USD, nonnegative monetary values"
+        ]
+      },
+      "catalog_product_variants": {
+        "change": "Add available_inventory INT UNSIGNED NULL initially; backfill existing variants from max_quantity, then make NOT NULL with CHECK available_inventory >= 0. Retain max_quantity as independent per-order limit. Update availability on depletion consistently with existing stock constraint, including max_quantity=0 when depleted.",
+        "constraint": "A single transaction locks cart and all affected variants in deterministic ID order, checks stock, deducts inventory, inserts order, deletes purchased cart lines and increments revision exactly once. No unsafe decrement or partial commit."
+      }
+    },
+    "relationships_and_ownership": "Orders reference quotes with RESTRICT and no ORM cascade; quotes and orders retain historical cart identity without FK so expired/replaced carts do not delete confirmations. Quote reads and placement require the original browser-token hash as well as quote ID; never use quote ID alone as authorization. Same cart revision may produce at most one order. No account foreign key.",
+    "sensitive_data": "Contact, addresses and notes are excluded from default selection and never logged or echoed in confirmation responses. Browser token is stored only as SHA-256 digest; raw token is not persisted. Minimize query selection and allowlist responses. Retain quote lookup for at least seven days; no automatic deletion is introduced. Protect database with existing access controls and environment configuration.",
+    "migration": "Add tables and inventory column in a forward-only TypeORM migration with synchronize=false. Backfill existing variant inventory from current max_quantity; this is an experimental initialization, not historical stock recovery. Assess locks before deployment. Refuse destructive down migration; deleting created order data requires separate explicit approval."
+  },
+  "assumptions": [
+    "Available stock is not currently stored separately; initialize it from existing max_quantity as an experiment fixture. The current max_quantity is limited to 0–99 and is not by itself a total inventory field.",
+    "A random unique order-number string is sufficient; the sample formatting is not required.",
+    "JSON snapshots preserve bounded validated UC form and item fields, while money is stored as decimal dollars and converted exactly to integer USD cents at API boundaries.",
+    "When inventory reaches zero, max_quantity is set to zero to satisfy the existing availability constraint; replenishment is outside this UC.",
+    "Existing carts may expire or be replaced, so no cart foreign key is retained on durable checkout records."
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-12-05T11:51:44.4561642+07:00",
+    "source": "Researcher approval of UC-007 schema in current conversation"
+  }
+}

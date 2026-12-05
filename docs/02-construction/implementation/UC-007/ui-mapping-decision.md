@@ -1,0 +1,9 @@
+# UC-007 autonomous visual reconstruction
+
+Source: `resource/figma-design-dataset/clicon-v3-2026-12-03/manifest.json`, nodes `493:15194` (1920 × 2136) and `510:16556` (1920 × 1288). The immutable UC defines behavior. The referenced dataset defines visible structure and artwork.
+
+- Shared shell: top navigation with social/language/currency items; Clicon logo, search and account/cart actions; category and help navigation; breadcrumb; footer with customer-support information, categories, links, app badges, tags and copyright. Reuse the existing shared components where their complete visible structure matches.
+- Checkout: two-column content. The left column contains Billing Information with first/last name, optional company, address, country/region/city selectors, postal code, email, phone and the different-shipping-address checkbox; Payment Option contains five visible choices; Additional Information contains notes. The right column contains Order Summary, product thumbnails/options/quantities, pricing rows and the primary action.
+- Confirmation: centered success icon, heading, supporting content and two actions between the shared breadcrumb and footer.
+- UC-required visual inferences: expand a delivery-address group using billing field arrangement when requested; add loading, field validation, stale/expired quote and unresolved-placement feedback. Replace sample prices with actual cart/quote values, enable COD and disable the four online options, hide card-entry fields, correct the specified headings, show order number and amount due only after confirmed placement, and disable the future order-details action. These are prescribed by the UC rather than new business behavior.
+- Assets, spacing, typography and colors must be reconstructed from both frozen `design-context.md` and `asset-map.json` files. This checklist does not assert implemented node coverage; coverage and similarity must be measured against current-source runtime captures.

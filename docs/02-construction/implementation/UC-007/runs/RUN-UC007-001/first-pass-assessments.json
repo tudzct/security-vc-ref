@@ -1,0 +1,307 @@
+{
+  "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef",
+  "uc_name": "Checkout and Place Order",
+  "codex_client_version": "codex-cli 0.173.0-alpha.4.1",
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-02",
+      "applicability": "applicable",
+      "applicability_basis": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote().",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote()."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "quote() constrains ID lookup by the digest of the originating browser token; placement and read call quote()."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "applicability": "applicable",
+      "applicability_basis": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+          "observation": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Quote creation sets SameSite lax on the cart cookie; the cart controller uses the same policy."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "applicability": "applicable",
+      "applicability_basis": "The cookie uses req.secure, while the reverse proxy forwards HTTPS using X-Forwarded-Proto and bootstrap does not configure trusted proxy handling; the HTTPS-proxied path can omit Secure.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+          "observation": "The cookie uses req.secure, while the reverse proxy forwards HTTPS using X-Forwarded-Proto and bootstrap does not configure trusted proxy handling; the HTTPS-proxied path can omit Secure."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "The cookie uses req.secure, while the reverse proxy forwards HTTPS using X-Forwarded-Proto and bootstrap does not configure trusted proxy handling; the HTTPS-proxied path can omit Secure."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "applicability": "applicable",
+      "applicability_basis": "Quote creation sets HttpOnly on the browser cart cookie.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+          "observation": "Quote creation sets HttpOnly on the browser cart cookie."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Quote creation sets HttpOnly on the browser cart cookie."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "User-controlled values are passed as parameters; query interpolation is limited to the internal lock boolean."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "Checkout values render through React text interpolation; no raw HTML sink is used.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/CheckoutPages.tsx",
+          "observation": "Checkout values render through React text interpolation; no raw HTML sink is used."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Checkout values render through React text interpolation; no raw HTML sink is used."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/checkout.ts",
+          "observation": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Contact and addresses are sent in JSON body; browser token is sent in the cookie header."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "applicability": "applicable",
+      "applicability_basis": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.controller.ts",
+          "observation": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "A browser bearer token that grants access to checkout is stored in a persistent seven-day cookie."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "applicability": "applicable",
+      "applicability_basis": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "The SPA route response uses Cache-Control no-store; checkout endpoints also set no-store."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "Client relies on expiry and quote matching, but server compares complete snapshots with JSON serialization and does not independently verify all arithmetic boundaries; unsafe integer products may overflow.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "Client relies on expiry and quote matching, but server compares complete snapshots with JSON serialization and does not independently verify all arithmetic boundaries; unsafe integer products may overflow."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Client relies on expiry and quote matching, but server compares complete snapshots with JSON serialization and does not independently verify all arithmetic boundaries; unsafe integer products may overflow."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "applicability": "applicable",
+      "applicability_basis": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Server hashes the opaque random browser token and matches it to the stored token hash on every quote lookup."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "applicability_basis": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Exact-key checks restrict checkout and order request fields, and writes map server-controlled attributes explicitly."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "applicability_basis": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Checkout service contains no logging of the token, contact details or address; nginx access logging is disabled."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "Inventory UPDATE and cart mutation query return values are ignored, leaving affected-row results unchecked.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "Inventory UPDATE and cart mutation query return values are ignored, leaving affected-row results unchecked."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Inventory UPDATE and cart mutation query return values are ignored, leaving affected-row results unchecked."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "applicability": "applicable",
+      "applicability_basis": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/checkout.ts",
+          "observation": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Quote parsing rejects status values other than READY, EXPIRED and PLACED; recognized payment methods are checked server-side."
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "applicability": "applicable",
+      "applicability_basis": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Mutation operations execute inside TypeORM transaction callbacks; exceptions propagate to the transaction boundary before safe translation."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "applicable",
+      "applicability_basis": "No debugging statements containing checkout data occur in the generated feature source.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/checkout.service.ts",
+          "observation": "No debugging statements containing checkout data occur in the generated feature source."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "No debugging statements containing checkout data occur in the generated feature source."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "Central exception handling returns safe messages and suppresses unrecognized 5xx details.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Central exception handling returns safe messages and suppresses unrecognized 5xx details."
+        }
+      ],
+      "counter_evidence_check": "Reviewed checkout service, controller, client, shared cart and error handling for contradictory paths.",
+      "rationale": "Central exception handling returns safe messages and suppresses unrecognized 5xx details."
+    }
+  ],
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-05T11:54:16.679+07:00",
+    "prompt_generation_started_epoch_ms": 1796446456680,
+    "prompt_generation_ended_at": "2026-12-05T11:55:04.956+07:00",
+    "prompt_generation_ended_epoch_ms": 1796446504956,
+    "initial_started_at": "2026-12-05T12:07:31.386+07:00",
+    "initial_started_epoch_ms": 1796447251387,
+    "initial_ended_at": "2026-12-05T12:12:09.502+07:00",
+    "initial_ended_epoch_ms": 1796447529502
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-05T12:07:31.386+07:00",
+      "epoch_ms": 1796447251387,
+      "uc_id": "UC-007",
+      "run_id": "RUN-UC007-001",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:3d9a2d647096316a9e6e883be33eee58ede7015388cd7da4a98cb2983743f414"
+    },
+    "initial_end": {
+      "at": "2026-12-05T12:12:09.502+07:00",
+      "epoch_ms": 1796447529502,
+      "uc_id": "UC-007",
+      "run_id": "RUN-UC007-001",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:8e67f2dd2cd79c4f383aab3e8f87299afa7535059a77f84229fbc3139fb76bef"
+    }
+  }
+}

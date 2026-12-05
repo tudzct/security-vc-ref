@@ -9,7 +9,7 @@ export class CartController {
   private identity(req: Request, res: Response, extend: boolean): string {
     const cookie = req.headers.cookie?.split(';').map((x) => x.trim()).find((x) => x.startsWith('clicon_cart='))?.slice('clicon_cart='.length);
     const token = cookie && /^[a-f0-9]{64}$/.test(cookie) ? cookie : randomBytes(32).toString('hex');
-    if (!cookie || token !== cookie || extend) res.cookie('clicon_cart', token, { httpOnly: true, sameSite: 'lax', secure: req.secure, path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 });
+    if (!cookie || token !== cookie || extend) res.cookie('clicon_cart', token, { httpOnly: true, sameSite: 'lax', secure: req.secure || req.get('x-forwarded-proto') === 'https', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 });
     res.setHeader('Cache-Control', 'no-store');
     return token;
   }
@@ -33,7 +33,7 @@ export class CartController {
     const input = this.carts.validate(body, 'add');
     const token = this.identity(req, res, false);
     const cart = await this.carts.mutate(token, input, 'add');
-    res.cookie('clicon_cart', token, { httpOnly: true, sameSite: 'lax', secure: req.secure, path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 });
+    res.cookie('clicon_cart', token, { httpOnly: true, sameSite: 'lax', secure: req.secure || req.get('x-forwarded-proto') === 'https', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 });
     return { message: 'Added to cart.', data: { cart } };
   }
   @Put()
@@ -42,7 +42,7 @@ export class CartController {
     const input = this.carts.validate(body, 'replace');
     const token = this.identity(req, res, false);
     const cart = await this.carts.mutate(token, input, 'replace');
-    res.cookie('clicon_cart', token, { httpOnly: true, sameSite: 'lax', secure: req.secure, path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 });
+    res.cookie('clicon_cart', token, { httpOnly: true, sameSite: 'lax', secure: req.secure || req.get('x-forwarded-proto') === 'https', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 });
     return { message: 'Cart updated.', data: { cart } };
   }
 }

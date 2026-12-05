@@ -7,6 +7,7 @@ import { CreatePasswordRecovery1796400000000 } from './migrations/1796400000000-
 import { CreateCatalog1796500000000 } from './migrations/1796500000000-CreateCatalog';
 import { CreateProductDetails1796600000000 } from './migrations/1796600000000-CreateProductDetails';
 import { CreateShoppingCart1796700000000 } from './migrations/1796700000000-CreateShoppingCart';
+import { CreateCheckout1796800000000 } from './migrations/1796800000000-CreateCheckout';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { CreateShoppingCart1796700000000 } from './migrations/1796700000000-Crea
         password: config.getOrThrow<string>('database.password'),
         database: config.getOrThrow<string>('database.database'),
         autoLoadEntities: true,
-        migrations: [CreateRegistration1796227621000, CreateLogin1796300000000, CreatePasswordRecovery1796400000000, CreateCatalog1796500000000, CreateProductDetails1796600000000, CreateShoppingCart1796700000000],
+        migrations: [CreateRegistration1796227621000, CreateLogin1796300000000, CreatePasswordRecovery1796400000000, CreateCatalog1796500000000, CreateProductDetails1796600000000, CreateShoppingCart1796700000000, CreateCheckout1796800000000],
         migrationsRun: true,
         synchronize: false,
         logging: false,

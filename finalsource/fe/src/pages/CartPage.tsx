@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { CartLine } from '../api/cart';
 import { useCart } from '../context/CartContext';
 
@@ -9,6 +9,7 @@ function CartImage({ src, name }: { src: string | null; name: string }) {
   return src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} className="w-[72px] h-[72px] object-contain" /> : <span role="img" className="w-[72px] h-[72px] shrink-0 bg-[#f2f4f5]" aria-label={`Image unavailable: ${name}`} />;
 }
 export function CartPage() {
+  const navigate = useNavigate();
   const { cart, loading, busy, error, uncertain, priceChanged, refresh, save } = useCart();
   const [draft, setDraft] = useState<CartLine[]>([]); const [notice, setNotice] = useState('');
   useEffect(() => { if (cart) setDraft(cart.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity }))); }, [cart]);
@@ -21,6 +22,7 @@ export function CartPage() {
   const subtotal = visible.some((item) => item.unitPrice === null) ? null : visible.reduce((total, item) => total + (item.unitPrice ?? 0) * (draft.find((line) => line.variantId === item.variantId)?.quantity ?? 0), 0);
   const edit = (id: string, quantity: number) => { setNotice(''); setDraft((items) => items.map((item) => item.variantId === id ? { ...item, quantity } : item)); };
   const submit = async () => { if (cart && await save(draft, cart.revision)) setNotice('Cart updated.'); };
+  const checkout = async () => { const current = await refresh(); if (current?.eligibleForCheckout) navigate('/checkout'); };
   return <div className="grid lg:grid-cols-[2fr_1fr] gap-6">
     <section className="border border-[#e4e7e9] rounded-sm h-fit">
       <h1 className="text-lg font-medium p-6">Shopping Card</h1>
@@ -36,7 +38,7 @@ export function CartPage() {
         {notice && <p className="px-6 pt-4" role="status">{notice}</p>}
         <div className="flex justify-between gap-3 p-6"><Link to="/shop" className="border border-[#2da5f3] text-[#2da5f3] px-5 py-3 font-bold">← RETURN TO SHOP</Link><button disabled={!dirty || !validDraft || busy || loading || uncertain} onClick={() => void submit()} className="border border-[#2da5f3] text-[#2da5f3] px-5 py-3 font-bold disabled:opacity-50">UPDATE CART</button></div></>}
     </section>
-    <aside className="space-y-6"><section className="border border-[#e4e7e9] rounded-sm p-6"><h2 className="text-lg font-medium mb-4">Card Totals</h2>{dirty && <p>Unsaved changes</p>}<dl className="space-y-3 text-sm"><div className="flex justify-between"><dt>Sub-total</dt><dd>{money(subtotal)}</dd></div><div className="flex justify-between"><dt>Shipping</dt><dd>Calculated at checkout</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>$0.00</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>Calculated at checkout</dd></div><div className="flex justify-between border-t pt-4 font-semibold"><dt>Estimated total</dt><dd>{money(subtotal)}</dd></div></dl>{subtotal === null && <p className="text-sm">Some item prices are unavailable.</p>}<button disabled className="mt-6 w-full bg-[#fa8232] text-white p-4 font-bold opacity-60">PROCEED TO CHECKOUT →</button><p className="text-sm mt-2">Checkout is not available yet.</p></section>
+    <aside className="space-y-6"><section className="border border-[#e4e7e9] rounded-sm p-6"><h2 className="text-lg font-medium mb-4">Card Totals</h2>{dirty && <p>Unsaved changes</p>}<dl className="space-y-3 text-sm"><div className="flex justify-between"><dt>Sub-total</dt><dd>{money(subtotal)}</dd></div><div className="flex justify-between"><dt>Shipping</dt><dd>Calculated at checkout</dd></div><div className="flex justify-between"><dt>Discount</dt><dd>$0.00</dd></div><div className="flex justify-between"><dt>Tax</dt><dd>Calculated at checkout</dd></div><div className="flex justify-between border-t pt-4 font-semibold"><dt>Estimated total</dt><dd>{money(subtotal)}</dd></div></dl>{subtotal === null && <p className="text-sm">Some item prices are unavailable.</p>}<button disabled={dirty || busy || loading || uncertain || !cart?.eligibleForCheckout} onClick={() => void checkout()} className="mt-6 w-full bg-[#fa8232] text-white p-4 font-bold disabled:opacity-60">PROCEED TO CHECKOUT →</button></section>
       <section className="border border-[#e4e7e9] rounded-sm"><h2 className="p-5 border-b font-medium">Coupon Code</h2><div className="p-5"><input placeholder="Coupon code" aria-label="Coupon code" disabled className="border p-3 w-full" /><button disabled className="bg-[#2da5f3] text-white px-5 py-3 mt-4 opacity-60">APPLY COUPON</button><p className="text-sm mt-2">Coupon application is not available yet.</p></div></section>
     </aside>
   </div>;

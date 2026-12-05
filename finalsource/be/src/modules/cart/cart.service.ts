@@ -43,7 +43,7 @@ export class CartService {
   private expired(row: Row | undefined): boolean { return !row || new Date(String(row.expires_at)).getTime() <= Date.now(); }
   private async catalog(m: EntityManager, id: string): Promise<Row | undefined> {
     try {
-      const rows = await m.query<Row[]>(`SELECT v.id,v.product_id,v.color,v.size,v.memory,v.storage,v.price,v.compare_at_price,v.max_quantity,
+      const rows = await m.query<Row[]>(`SELECT v.id,v.product_id,v.color,v.size,v.memory,v.storage,v.price,v.compare_at_price,LEAST(v.max_quantity,v.available_inventory) AS max_quantity,
       v.publication_status AS variant_status,p.publication_status AS product_status,p.slug,p.name,
       COALESCE((SELECT i.url FROM catalog_product_images i WHERE i.variant_id=v.id ORDER BY i.display_order,i.id LIMIT 1),
       (SELECT i.url FROM catalog_product_images i WHERE i.product_id=p.id AND i.variant_id IS NULL ORDER BY i.display_order,i.id LIMIT 1),p.image_url) AS image_url
