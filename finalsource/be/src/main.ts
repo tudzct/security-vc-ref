@@ -33,7 +33,7 @@ async function bootstrap(): Promise<void> {
     origin: config.getOrThrow<string[]>('app.corsOrigins'),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Wishlist-Credential'],
     exposedHeaders: ['Retry-After'],
   });
   app.use((_request: Request, response: Response, next: NextFunction) => {

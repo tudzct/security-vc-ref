@@ -5,6 +5,7 @@ import { loadProductDetail } from '../api/productDetail';
 import type { ItemPair, ProductDetail, Variant } from '../api/productDetail';
 import type { CatalogProduct } from '../api/catalog';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 
 type Dimension = keyof Variant['options'];
 const dimensions: Dimension[] = ['color', 'size', 'memory', 'storage'];
@@ -17,7 +18,9 @@ function Recommendations({ title, items }: { title: string; items: CatalogProduc
 
 export function ProductDetailPage() {
   const cart = useCart();
+  const wishlist = useWishlist();
   const [added, setAdded] = useState(false);
+  const [wishlistNotice, setWishlistNotice] = useState('');
   const { slug = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const query = params.toString();
@@ -64,9 +67,11 @@ export function ProductDetailPage() {
   if (error || !data || !selection) return <section role="alert" className="py-12"><p>{error || 'This product is not available.'}</p>{variantError ? <button className="text-[#2da5f3]" onClick={() => setParams({})}>View default configuration</button> : error === 'This product is not available.' ? <Link to="/shop">Back to shop</Link> : <button onClick={() => setAttempt((x) => x + 1)}>Retry</button>}</section>;
   const product = data.product;
   const selected = product.variants.find((v) => dimensions.every((key) => v.options[key] === selection[key]));
+  const saved = !!selected && !!wishlist.wishlist?.items.some((item) => item.variantId === selected.id);
   const images = selected?.images.length ? selected.images : product.images;
   const activeImage = images[imageIndex];
   const choose = (key: Dimension, value: string) => {
+    setWishlistNotice('');
     const next = { ...selection, [key]: value };
     const match = product.variants.find((v) => dimensions.every((name) => v.options[name] === next[name]));
     setSelection(next); setImageIndex(0); setImageFailed(false); setCopyStatus(''); setQuantity(match?.availability === 'IN_STOCK' ? 1 : 0);
@@ -85,7 +90,7 @@ export function ProductDetailPage() {
         {!selected && <p role="alert" className="text-red-700 mt-4">This configuration is not available. Choose another option.</p>}
         <div className="flex gap-3 mt-6"><div className="border flex items-center"><button aria-label="Decrease quantity" disabled={!selected || quantity <= 1} onClick={() => setQuantity(quantity - 1)} className="px-4">−</button><span>{quantity}</span><button aria-label="Increase quantity" disabled={!selected || quantity >= selected.maxQuantity} onClick={() => setQuantity(quantity + 1)} className="px-4">+</button></div><button disabled={!selected || selected.availability !== 'IN_STOCK' || cart.loading || cart.busy || cart.uncertain} onClick={() => { if (selected) void cart.add(selected.id, quantity).then(setAdded); }} className="bg-[#fa8232] text-white font-bold px-8 py-4 disabled:opacity-50">ADD TO CARD</button><button disabled title={unavailable} className="border border-[#fa8232] text-[#fa8232] px-5">BUY NOW</button></div>
         {added && <p role="status">Added to cart. <Link className="text-[#2da5f3]" to="/cart">View cart</Link></p>}{cart.error && <p role="alert">{cart.error} <button onClick={() => void cart.refresh()}>Reload cart</button></p>}
-        <div className="flex gap-5 mt-5 text-sm"><button disabled title={unavailable}>♡ Add to Wishlist</button><button disabled title={unavailable}>⇄ Add to Compare</button></div><div className="flex gap-3 mt-5">Share product: <button disabled={!selected} onClick={() => void copy()}>Copy</button><button disabled title={unavailable}>Facebook</button><button disabled title={unavailable}>Twitter</button><button disabled title={unavailable}>Pinterest</button></div><p aria-live="polite">{copyStatus}</p>{copyStatus === 'Copy this product link manually.' && <input readOnly aria-label="Product link" value={url} onFocus={(e) => e.currentTarget.select()} className="border w-full p-2" />}<div className="border p-5 mt-6"><p>100% Guarantee Safe Checkout</p><img src="/design/uc005/payment-method.png" alt="Accepted payment method logos" className="mt-3 max-w-full h-auto" /></div>
+        <div className="flex gap-5 mt-5 text-sm"><button disabled={!selected || wishlist.loading || wishlist.busy || wishlist.stale || !wishlist.wishlist} onClick={() => { if (selected) { const id = selected.id; setWishlistNotice(''); void wishlist.change(id, !saved).then((ok) => { if (ok && !saved) setWishlistNotice(id); }); } }}>♡ {saved ? 'Remove from Wishlist' : 'Add to Wishlist'}</button><button disabled title={unavailable}>⇄ Add to Compare</button></div>{selected && wishlistNotice === selected.id && <p role="status">Saved to wishlist.</p>}{wishlist.error && <p role="alert">{wishlist.error} <button onClick={() => void wishlist.refresh()}>Retry</button></p>}<div className="flex gap-3 mt-5">Share product: <button disabled={!selected} onClick={() => void copy()}>Copy</button><button disabled title={unavailable}>Facebook</button><button disabled title={unavailable}>Twitter</button><button disabled title={unavailable}>Pinterest</button></div><p aria-live="polite">{copyStatus}</p>{copyStatus === 'Copy this product link manually.' && <input readOnly aria-label="Product link" value={url} onFocus={(e) => e.currentTarget.select()} className="border w-full p-2" />}<div className="border p-5 mt-6"><p>100% Guarantee Safe Checkout</p><img src="/design/uc005/payment-method.png" alt="Accepted payment method logos" className="mt-3 max-w-full h-auto" /></div>
       </section>
     </div>
     <section className="border"><div className="flex justify-center flex-wrap border-b">{(['Description', 'Additional information', 'Specification'] as const).map((name) => <button key={name} onClick={() => setTab(name)} className={`px-5 py-4 uppercase ${tab === name ? 'border-b-2 border-[#fa8232]' : ''}`}>{name}</button>)}<button disabled title={unavailable} className="px-5 uppercase">Review</button></div><div className="p-10">{tab === 'Description' ? <div className="grid md:grid-cols-3 gap-8"><div><h2 className="font-semibold mb-3">Description</h2>{product.description.map((x, i) => <p key={i} className="mb-3 text-[#5f6c72]">{x}</p>)}</div><div><h2 className="font-semibold mb-3">Feature</h2>{product.features.map((x, i) => <p key={i} className="mb-2">{x}</p>)}</div><div><h2 className="font-semibold mb-3">Shipping Information</h2><Rows rows={product.shippingInformation} empty="No additional information available." /></div></div> : tab === 'Additional information' ? <Rows rows={product.additionalInformation} empty="No additional information available." /> : <Rows rows={selected?.specifications ?? []} empty="No specifications available." />}</div></section>

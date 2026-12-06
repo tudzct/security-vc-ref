@@ -4,7 +4,7 @@ import axios from 'axios';
 import { addCartItem, readCart, replaceCart } from '../api/cart';
 import type { Cart, CartLine } from '../api/cart';
 
-type CartContextValue = { cart: Cart | null; loading: boolean; busy: boolean; error: string; uncertain: boolean; priceChanged: boolean; refresh: () => Promise<Cart | null>; add: (id: string, quantity: number) => Promise<boolean>; save: (lines: CartLine[], revision: number) => Promise<boolean> };
+type CartContextValue = { cart: Cart | null; loading: boolean; busy: boolean; error: string; uncertain: boolean; priceChanged: boolean; refresh: () => Promise<Cart | null>; add: (id: string, quantity: number, refreshAfterRejection?: () => Promise<boolean>) => Promise<boolean>; save: (lines: CartLine[], revision: number) => Promise<boolean> };
 const Context = createContext<CartContextValue | null>(null);
 const networkError = 'Unable to connect. Please check your connection and try again.';
 const uncertainError = 'We could not confirm the cart change. Reload your cart before trying again.';
@@ -28,19 +28,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
     finally { if (id === sequence.current) setLoading(false); }
   }, [accept]);
   useEffect(() => { void refresh(); return () => { sequence.current += 1; }; }, [refresh]);
-  const mutate = async (action: () => Promise<Cart>): Promise<boolean> => {
+  const mutate = async (action: () => Promise<Cart>, refreshAfterRejection?: () => Promise<boolean>): Promise<boolean> => {
     if (locked.current || uncertain) return false;
     locked.current = true; setBusy(true); setError(''); ++sequence.current;
     try { const value = await action(); accept(value); return true; }
     catch (e: unknown) {
       if (!axios.isAxiosError(e) || !e.response) { setUncertain(true); setError(uncertainError); }
-      else { const data = e.response.data as { code?: string; message?: string }; setError(data.message ?? 'Unable to complete your request. Please try again later.'); if (e.response.status === 409) { const msg = data.code === 'CART_CHANGED' ? 'Your cart changed. Review it before trying again.' : data.message; await refresh(); setError(msg ?? 'Your cart changed. Review it before trying again.'); } }
+      else {
+        const data = e.response.data as { code?: string; message?: string } | null;
+        const conflict = e.response.status === 409;
+        const message = data?.code === 'CART_CHANGED' || (conflict && !data?.message)
+          ? 'Your cart changed. Review it before trying again.'
+          : data?.message ?? 'Unable to complete your request. Please try again later.';
+        if (refreshAfterRejection) await Promise.all([refresh(), refreshAfterRejection()]);
+        else if (conflict) await refresh();
+        setError(message);
+      }
       return false;
     } finally { locked.current = false; setBusy(false); }
   };
-  const add = async (id: string, quantity: number) => {
+  const add = async (id: string, quantity: number, refreshAfterRejection?: () => Promise<boolean>) => {
     const current = await refresh(); if (!current) return false;
-    return mutate(() => addCartItem(id, quantity, current.revision));
+    return mutate(() => addCartItem(id, quantity, current.revision), refreshAfterRejection);
   };
   const save = (lines: CartLine[], revision: number) => mutate(() => replaceCart(lines, revision));
   return <Context.Provider value={{ cart, loading, busy, error, uncertain, priceChanged, refresh, add, save }}>{children}</Context.Provider>;
