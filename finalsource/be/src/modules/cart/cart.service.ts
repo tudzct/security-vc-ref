@@ -139,8 +139,8 @@ export class CartService {
         const variantData = await this.currentVariant(manager, dto.variantId);
         if (!variantData) throw new NotFoundException('This product configuration is not available.');
         const nextQuantity = (existing?.quantity ?? 0) + dto.quantity;
-        if (variantData.variant.availability !== 'IN_STOCK' || variantData.variant.maxQuantity < 1 ||
-          nextQuantity > variantData.variant.maxQuantity) {
+        const purchasableLimit = Math.min(variantData.variant.maxQuantity, variantData.variant.inventoryQuantity);
+        if (variantData.variant.availability !== 'IN_STOCK' || purchasableLimit < 1 || nextQuantity > purchasableLimit) {
           throw new ConflictException('The requested quantity is not available. Review your cart.');
         }
         const line = existing ?? items.create({
@@ -200,8 +200,8 @@ export class CartService {
           if (!line) throw new BadRequestException('Please correct the highlighted fields.');
           const variantData = await this.currentVariant(manager, requested.variantId);
           if (!variantData) throw new NotFoundException('This product configuration is not available.');
-          if (variantData.variant.availability !== 'IN_STOCK' || variantData.variant.maxQuantity < 1 ||
-            requested.quantity > variantData.variant.maxQuantity) {
+          const purchasableLimit = Math.min(variantData.variant.maxQuantity, variantData.variant.inventoryQuantity);
+          if (variantData.variant.availability !== 'IN_STOCK' || purchasableLimit < 1 || requested.quantity > purchasableLimit) {
             throw new ConflictException('The requested quantity is not available. Review your cart.');
           }
           this.applyCurrentIdentity(line, variantData);
@@ -289,8 +289,8 @@ export class CartService {
             options: this.normalizeOptions(line.options), imageUrl: line.imageUrl, quantity: line.quantity,
             maxQuantity: 0, status: 'UNAVAILABLE', unitPrice: null, compareAtPrice: null, lineTotal: null };
         }
-        const maxQuantity = variant.maxQuantity;
-        const status: CartItemStatus = variant.availability !== 'IN_STOCK' || maxQuantity === 0
+        const maxQuantity = Math.min(variant.maxQuantity, variant.inventoryQuantity);
+        const status: CartItemStatus = variant.availability !== 'IN_STOCK' || variant.inventoryQuantity === 0 || maxQuantity === 0
           ? 'OUT_OF_STOCK'
           : line.quantity > maxQuantity ? 'QUANTITY_EXCEEDED' : 'AVAILABLE';
         const unitPrice = this.toApiCents(variant.price);
@@ -362,7 +362,7 @@ export class CartService {
       httpOnly: true,
       sameSite: 'lax',
       secure: request.secure,
-      path: '/api/v1/cart',
+      path: '/api/v1',
       maxAge: CART_LIFETIME_MS,
     });
   }

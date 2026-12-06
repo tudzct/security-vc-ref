@@ -52,6 +52,9 @@ export class CatalogProductVariantEntity {
   @Column('int', { name: 'max_quantity', unsigned: true })
   maxQuantity!: number;
 
+  @Column('int', { name: 'inventory_quantity', unsigned: true, default: 0 })
+  inventoryQuantity!: number;
+
   @Column('json', { name: 'specifications' })
   specifications!: CatalogLabelValue[];
 

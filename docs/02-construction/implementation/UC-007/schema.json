@@ -1,0 +1,186 @@
+{
+  "artifact_type": "schema-proposal",
+  "schema_version": "1.0",
+  "uc_id": "UC-007",
+  "status": "Approved",
+  "created_at": "2026-12-07T00:23:01+07:00",
+  "evidence_and_scope": {
+    "uc_api_ids": [
+      "GET /api/v1/checkout/options",
+      "POST /api/v1/checkout/quotes",
+      "GET /api/v1/checkout/quotes/:quoteId",
+      "POST /api/v1/orders"
+    ],
+    "source_fields_and_rules": [
+      "Quote belongs to the originating browser cart identity and exact cart revision.",
+      "Quote snapshots contact, billing/delivery address, notes, item identity/options/image, prices, totals, creation and expiry.",
+      "A quote expires 15 minutes after creation, does not reserve stock, and can create at most one order.",
+      "Order, stock deduction and cart clearing are one transaction; a cart revision can be consumed once.",
+      "Confirmation lookup remains available to the originating browser context for at least seven days after quote creation, independent of cart/account lifecycle.",
+      "An order retains independent item, price, contact and address snapshots after catalog/cart changes.",
+      "Cash on Delivery orders are PLACED and UNPAID; all API money values are nonnegative integer USD cents."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/cart/entities/browser-cart.entity.ts",
+      "finalsource/be/src/modules/cart/entities/browser-cart-item.entity.ts",
+      "finalsource/be/src/modules/cart/cart.service.ts",
+      "finalsource/be/src/database/migrations/20261206215700-create-browser-carts-and-items.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-product-variant.entity.ts",
+      "finalsource/be/src/database/migrations/20261206192737-create-catalog-tables.ts"
+    ],
+    "observed_gaps": [
+      "Current browser-cart cookie is scoped to Path=/api/v1/cart, so it is not sent to the UC-007 quote/order routes.",
+      "Current catalog variants expose availability and max_quantity but no on-hand inventory quantity that can be atomically decremented."
+    ],
+    "in_scope": [
+      "Persist checkout quote and line snapshots, order and line snapshots, and per-variant on-hand inventory.",
+      "Preserve quote/order lookup when the browser cart is cleared, expires or is replaced."
+    ],
+    "out_of_scope": [
+      "Online payment, account order history, order details, tracking, cancellation, email notifications, address book and external location services.",
+      "Any inventory backfill value not supplied by an approved source."
+    ]
+  },
+  "recommendation": {
+    "entities": [
+      {
+        "name": "CheckoutQuoteEntity",
+        "table": "checkout_quotes",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "key": "pk_checkout_quotes" },
+          { "property": "browserContextTokenHash", "column": "browser_context_token_hash", "mysql_type": "CHAR(64)", "null": false, "index": "idx_checkout_quotes_context_created" },
+          { "property": "cartIdSnapshot", "column": "cart_id_snapshot", "mysql_type": "CHAR(36)", "null": false, "foreign_key": "none; cart may expire or be replaced" },
+          { "property": "cartRevision", "column": "cart_revision", "mysql_type": "INT UNSIGNED", "null": false },
+          { "property": "contactSnapshot", "column": "contact_snapshot", "mysql_type": "JSON", "null": false },
+          { "property": "billingAddressSnapshot", "column": "billing_address_snapshot", "mysql_type": "JSON", "null": false },
+          { "property": "shippingAddressSnapshot", "column": "shipping_address_snapshot", "mysql_type": "JSON", "null": true },
+          { "property": "paymentMethod", "column": "payment_method", "mysql_type": "VARCHAR(32)", "null": false, "check": "CASH_ON_DELIVERY only for quote creation" },
+          { "property": "orderNotes", "column": "order_notes", "mysql_type": "VARCHAR(500)", "null": true },
+          { "property": "currency", "column": "currency", "mysql_type": "CHAR(3)", "null": false, "default": "USD" },
+          { "property": "subtotalCents", "column": "subtotal_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "discountCents", "column": "discount_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "shippingCents", "column": "shipping_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "taxCents", "column": "tax_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "totalCents", "column": "total_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false },
+          { "property": "expiresAt", "column": "expires_at", "mysql_type": "DATETIME(3)", "null": false, "index": "idx_checkout_quotes_expires_at" },
+          { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "null": false }
+        ],
+        "status_mapping": "Derive READY/EXPIRED from expires_at and PLACED from the unique associated order; avoid a separately mutable status column.",
+        "indexes": ["idx_checkout_quotes_context_created (browser_context_token_hash, created_at)", "idx_checkout_quotes_expires_at (expires_at)"]
+      },
+      {
+        "name": "CheckoutQuoteItemEntity",
+        "table": "checkout_quote_items",
+        "columns": [
+          { "property": "quoteId", "column": "quote_id", "mysql_type": "CHAR(36)", "null": false, "key": "pk_checkout_quote_items (quote_id, position)", "foreign_key": "fk_checkout_quote_items_checkout_quotes, ON DELETE CASCADE" },
+          { "property": "position", "column": "position", "mysql_type": "INT UNSIGNED", "null": false },
+          { "property": "productIdSnapshot", "column": "product_id_snapshot", "mysql_type": "CHAR(36)", "null": false, "foreign_key": "none; retain snapshot if catalog row is removed" },
+          { "property": "variantIdSnapshot", "column": "variant_id_snapshot", "mysql_type": "CHAR(36)", "null": false, "foreign_key": "none; retain snapshot if catalog row is removed" },
+          { "property": "nameSnapshot", "column": "name_snapshot", "mysql_type": "VARCHAR(255)", "null": false },
+          { "property": "optionsSnapshot", "column": "options_snapshot", "mysql_type": "JSON", "null": false },
+          { "property": "imageUrlSnapshot", "column": "image_url_snapshot", "mysql_type": "VARCHAR(2048)", "null": true },
+          { "property": "quantity", "column": "quantity", "mysql_type": "TINYINT UNSIGNED", "null": false, "check": "1 through 99" },
+          { "property": "unitPriceCents", "column": "unit_price_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "lineTotalCents", "column": "line_total_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" }
+        ]
+      },
+      {
+        "name": "OrderEntity",
+        "table": "orders",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "key": "pk_orders" },
+          { "property": "quoteId", "column": "quote_id", "mysql_type": "CHAR(36)", "null": false, "unique": "uq_orders_quote_id", "foreign_key": "fk_orders_checkout_quotes, ON DELETE RESTRICT" },
+          { "property": "browserContextTokenHash", "column": "browser_context_token_hash", "mysql_type": "CHAR(64)", "null": false, "index": "idx_orders_context_created" },
+          { "property": "cartIdSnapshot", "column": "cart_id_snapshot", "mysql_type": "CHAR(36)", "null": false, "unique": "uq_orders_cart_id_revision (cart_id_snapshot, cart_revision)", "foreign_key": "none; cart may expire or be replaced" },
+          { "property": "cartRevision", "column": "cart_revision", "mysql_type": "INT UNSIGNED", "null": false, "unique": "uq_orders_cart_id_revision (cart_id_snapshot, cart_revision)" },
+          { "property": "orderNumber", "column": "order_number", "mysql_type": "VARCHAR(32)", "null": false, "unique": "uq_orders_order_number" },
+          { "property": "status", "column": "status", "mysql_type": "VARCHAR(16)", "null": false, "check": "PLACED" },
+          { "property": "paymentMethod", "column": "payment_method", "mysql_type": "VARCHAR(32)", "null": false, "check": "CASH_ON_DELIVERY" },
+          { "property": "paymentStatus", "column": "payment_status", "mysql_type": "VARCHAR(16)", "null": false, "check": "UNPAID" },
+          { "property": "currency", "column": "currency", "mysql_type": "CHAR(3)", "null": false, "check": "USD" },
+          { "property": "totalCents", "column": "total_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "contactSnapshot", "column": "contact_snapshot", "mysql_type": "JSON", "null": false },
+          { "property": "billingAddressSnapshot", "column": "billing_address_snapshot", "mysql_type": "JSON", "null": false },
+          { "property": "shippingAddressSnapshot", "column": "shipping_address_snapshot", "mysql_type": "JSON", "null": false },
+          { "property": "orderNotes", "column": "order_notes", "mysql_type": "VARCHAR(500)", "null": true },
+          { "property": "placedAt", "column": "placed_at", "mysql_type": "DATETIME(3)", "null": false },
+          { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false },
+          { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "null": false }
+        ],
+        "indexes": ["idx_orders_context_created (browser_context_token_hash, created_at)"]
+      },
+      {
+        "name": "OrderItemEntity",
+        "table": "order_items",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "key": "pk_order_items" },
+          { "property": "orderId", "column": "order_id", "mysql_type": "CHAR(36)", "null": false, "foreign_key": "fk_order_items_orders, ON DELETE CASCADE", "index": "idx_order_items_order_position" },
+          { "property": "position", "column": "position", "mysql_type": "INT UNSIGNED", "null": false },
+          { "property": "productIdSnapshot", "column": "product_id_snapshot", "mysql_type": "CHAR(36)", "null": false, "foreign_key": "none; immutable snapshot" },
+          { "property": "variantIdSnapshot", "column": "variant_id_snapshot", "mysql_type": "CHAR(36)", "null": false, "foreign_key": "none; immutable snapshot" },
+          { "property": "nameSnapshot", "column": "name_snapshot", "mysql_type": "VARCHAR(255)", "null": false },
+          { "property": "optionsSnapshot", "column": "options_snapshot", "mysql_type": "JSON", "null": false },
+          { "property": "imageUrlSnapshot", "column": "image_url_snapshot", "mysql_type": "VARCHAR(2048)", "null": true },
+          { "property": "quantity", "column": "quantity", "mysql_type": "TINYINT UNSIGNED", "null": false, "check": "1 through 99" },
+          { "property": "unitPriceCents", "column": "unit_price_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" },
+          { "property": "lineTotalCents", "column": "line_total_cents", "mysql_type": "DECIMAL(19,4) UNSIGNED", "null": false, "unit": "USD cents; values must be whole cents" }
+        ],
+        "indexes": ["uq_order_items_order_position (order_id, position)"]
+      }
+    ],
+    "catalog_change": {
+      "entity": "CatalogProductVariantEntity",
+      "table": "catalog_product_variants",
+      "property": "inventoryQuantity",
+      "column": "inventory_quantity",
+      "mysql_type": "INT UNSIGNED NOT NULL DEFAULT 0",
+      "default": 0,
+      "indexes": [],
+      "behavior": "Initialize each existing row only from researcher-approved inventory input. Placement locks/checks the row and atomically decrements quantity; sufficient quantity is a hard precondition. Keep max_quantity as the existing per-cart-line cap, not as a substitute for stock."
+    },
+    "relationships": [
+      { "child": "checkout_quote_items.quote_id", "parent": "checkout_quotes.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "reason": "Quote-line snapshots have no independent lifecycle." },
+      { "child": "orders.quote_id", "parent": "checkout_quotes.id", "cardinality": "one-to-one", "on_delete": "RESTRICT", "reason": "One order per quote; keep quote provenance for an order." },
+      { "child": "order_items.order_id", "parent": "orders.id", "cardinality": "many-to-one", "on_delete": "CASCADE", "reason": "Order-line snapshots have no independent lifecycle." },
+      { "child": "checkout_quotes.cart_id_snapshot", "parent": "browser_carts.id", "cardinality": "snapshot reference only", "on_delete": "no foreign key", "reason": "Quote and confirmation must survive cart expiration, clearing or replacement." },
+      { "child": "*_items.product_id_snapshot and variant_id_snapshot", "parent": "catalog_products/catalog_product_variants", "cardinality": "snapshot reference only", "on_delete": "no foreign key", "reason": "Historical quote/order snapshots survive catalog changes." }
+    ],
+    "cookie_and_context_decision": {
+      "current_behavior": "clicon_cart cookie is HttpOnly, SameSite=Lax and Path=/api/v1/cart; it is not included on /api/v1/checkout/* or /api/v1/orders.",
+      "recommended_change": "Widen the same cookie Path to /api/v1 so checkout and order routes can prove the originating browser context; continue storing only SHA-256 token hashes in MySQL and use the hash to constrain quote/order reads.",
+      "approval_required": true
+    },
+    "migration_plan": {
+      "name": "<timestamp>-create-checkout-quotes-and-orders",
+      "forward_operations": [
+        "Add inventory_quantity to catalog_product_variants and populate it only from a researcher-approved source or explicit approved initial-count decision.",
+        "Create checkout_quotes, checkout_quote_items, orders and order_items with the primary, unique, foreign-key, check and lookup indexes described above.",
+        "Preserve synchronize=false."
+      ],
+      "rollback_operations": [
+        "Drop order_items, orders, checkout_quote_items, checkout_quotes in dependency order, then remove inventory_quantity.",
+        "Rollback permanently removes captured quotes, placed-order snapshots and any inventory adjustments recorded after deployment; take no automatic destructive rollback."
+      ],
+      "lock_backfill_deployment_concerns": [
+        "The catalog has no current on-hand quantity field or source. Existing variants are initialized with zero stock and remain unavailable until explicit counts are loaded; availability and max_quantity are not used as inferred counts.",
+        "Enforce one consumed cart revision with uq_orders_cart_id_revision (cart_id_snapshot, cart_revision), alongside the transaction's cart-row lock.",
+        "Adding a required inventory column to a populated catalog needs researcher-approved backfill values before migration; defaulting every row to zero would make every existing variant unavailable until restocked.",
+        "The cookie path change affects which API routes receive the browser-context credential and must be reviewed as an ownership/authorization change.",
+        "Order placement must lock cart and inventory rows in a consistent order and commit order creation, stock changes and cart clearing in one transaction."
+      ]
+    },
+    "assumptions_and_decisions_requiring_approval": [
+      "Approve adding per-variant inventory_quantity; max_quantity remains a distinct per-line limit.",
+      "Approved: initialize existing variants at zero stock and keep them unavailable until explicit counts are loaded. Do not infer counts from max_quantity or availability.",
+      "Approve widening clicon_cart cookie Path from /api/v1/cart to /api/v1 so quote/order APIs receive the same browser identity.",
+      "Approve the four quote/order tables and their snapshot retention/lifecycle described above.",
+      "Approve DECIMAL(19,4) USD-cent snapshots with API serialization restricted to whole nonnegative cents, consistent with the project database policy."
+    ]
+  },
+  "approval": {
+    "approved_at": "2026-12-07T00:29:31+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "researcher explicit approval in conversation: approved schema Draft as written"
+  }
+}

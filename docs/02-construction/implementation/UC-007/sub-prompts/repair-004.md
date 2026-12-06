@@ -1,0 +1,3 @@
+# repair-004 — blank optional notes
+
+Static flow review found the backend `normalizeNotes` rejects a whitespace-only `orderNotes` string with `VALIDATION_ERROR`. The approved UC and Prompt D require blank optional notes to normalize to `null`, matching blank optional company. Correct this single flow defect in `CheckoutService` while retaining the 500 Unicode code-point limit for nonblank notes and all other validation, API, schema, and response behavior. Rebuild the backend through Docker Compose; do not create or run tests. Source revision before repair: `sha256:b2cf1f05983c3f5accd38a203bf56553c2188d8ca31eda8e46925a150a9f7638`.

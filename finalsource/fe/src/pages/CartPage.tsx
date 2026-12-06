@@ -234,8 +234,12 @@ export function CartPage() {
               <div><dt>Tax</dt><dd>Calculated at checkout</dd></div>
             </dl>
             <div className="cart-summary-total"><span>Estimated total</span><strong>{formatPrice(dirty ? provisionalSubtotal : snapshot.totals.estimatedTotal)} USD</strong></div>
-            <button className="cart-checkout-button" type="button" disabled title="Checkout is not available yet.">PROCEED TO CHECKOUT <img src={cartArrowIcon} alt="" /></button>
-            <p className="cart-checkout-note">Checkout is not available yet.</p>
+            {snapshot.eligibleForCheckout && !dirty && !mutationBlocked ? (
+              <Link className="cart-checkout-button" to="/checkout">PROCEED TO CHECKOUT <img src={cartArrowIcon} alt="" /></Link>
+            ) : (
+              <button className="cart-checkout-button" type="button" disabled title="Save an eligible cart before checkout.">PROCEED TO CHECKOUT <img src={cartArrowIcon} alt="" /></button>
+            )}
+            {!snapshot.eligibleForCheckout && <p className="cart-checkout-note">Review unavailable items and save your cart before checkout.</p>}
           </section>
           <section className="cart-coupon-card" aria-labelledby="coupon-heading">
             <h2 id="coupon-heading">Coupon Code</h2>

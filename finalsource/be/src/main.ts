@@ -30,7 +30,16 @@ async function bootstrap(): Promise<void> {
     forbidNonWhitelisted: true,
     transform: true,
     exceptionFactory: (errors: ValidationError[]) => {
-      const fields = Object.fromEntries(errors.map((error) => [error.property, Object.values(error.constraints ?? {})]));
+      const fields: Record<string, string[]> = {};
+      const collect = (items: ValidationError[], prefix = ''): void => {
+        for (const error of items) {
+          const field = prefix ? `${prefix}.${error.property}` : error.property;
+          const constraints = Object.values(error.constraints ?? {});
+          if (constraints.length > 0) fields[field] = constraints;
+          if (error.children?.length) collect(error.children, field);
+        }
+      };
+      collect(errors);
       return new BadRequestException({
         code: 'VALIDATION_ERROR',
         message: 'Please correct the highlighted fields.',

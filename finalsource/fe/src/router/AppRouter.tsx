@@ -11,6 +11,8 @@ import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { ShopPage } from '../pages/ShopPage';
 import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { CartPage } from '../pages/CartPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
+import { CheckoutSuccessPage } from '../pages/CheckoutSuccessPage';
 
 const router = createBrowserRouter([
   {
@@ -27,6 +29,8 @@ const router = createBrowserRouter([
       { path: 'shop', element: <ShopPage /> },
       { path: 'products/:slug', element: <ProductDetailPage /> },
       { path: 'cart', element: <CartPage /> },
+      { path: 'checkout', element: <CheckoutPage /> },
+      { path: 'checkout/success/:quoteId', element: <CheckoutSuccessPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

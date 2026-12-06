@@ -8,13 +8,29 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    const body = exception instanceof HttpException ? exception.getResponse() : null;
+    const extras = this.safeExtras(body);
     response.status(status).json({
       success: false,
       statusCode: status,
       message: this.safeMessage(exception, status),
       timestamp: new Date().toISOString(),
       path: request.path,
+      ...extras,
     });
+  }
+
+  private safeExtras(body: unknown): { code?: string; errors?: Record<string, string[]> } {
+    if (typeof body !== 'object' || body === null) return {};
+    const record = body as Record<string, unknown>;
+    const extras: { code?: string; errors?: Record<string, string[]> } = {};
+    if (typeof record.code === 'string') extras.code = record.code;
+    if (typeof record.errors === 'object' && record.errors !== null && !Array.isArray(record.errors)) {
+      const errors = Object.fromEntries(Object.entries(record.errors as Record<string, unknown>)
+        .filter((entry): entry is [string, string[]] => Array.isArray(entry[1]) && entry[1].every((item) => typeof item === 'string')));
+      if (Object.keys(errors).length > 0) extras.errors = errors;
+    }
+    return extras;
   }
 
   private safeMessage(exception: unknown, status: number): string {

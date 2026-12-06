@@ -1,0 +1,3 @@
+# repair-001 — frontend TypeScript build
+
+The first-pass Docker Compose build fails at `frontend build 6/6` (`npm run build`) with TS7053 in `src/api/checkout.ts` and TS6133, TS18047, TS2345 in `src/pages/CheckoutPage.tsx`. Repair this one technical compile failure. Narrow the quote totals record before indexing it, remove the unused auth binding, make the cart null guard explicit before rendering, and type the shared option label for both cart and quote items. Keep checkout behavior, public API, schema, and UI unchanged. Rebuild through Docker Compose; do not create or run tests. Source revision before repair: `sha256:d2ba0afef9a26f905f9615774287f5ae8b9c661f8ad0cadd7f6508eba8069419`.

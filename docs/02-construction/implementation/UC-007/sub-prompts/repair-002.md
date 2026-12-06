@@ -1,0 +1,3 @@
+# repair-002 — checkout field hierarchy
+
+The 1920-pixel runtime checkout screenshot shows Email and Phone Number above Address and location selectors. The frozen `493:15194` checkout frame places Address and location selectors before Email and Phone Number. Correct this UI hierarchy mismatch in `CheckoutPage.tsx` by moving only the contact-field grid below the billing address fields. Preserve all field state, labels, handlers, validation, API behavior, and other layout. Rebuild the frontend through Docker Compose and inspect the checkout layout again. Do not create or run tests. Source revision before repair: `sha256:913c50840f34643045a7908897414398fb4edeb5a88ab053b3e2b0e5182241b6`.

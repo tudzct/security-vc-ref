@@ -1,0 +1,3 @@
+# repair-003 — normalized checkout field limits
+
+Static flow review found `CreateQuoteDto` applies `@MaxLength` to untrimmed address fields and order notes. A value that becomes valid after the UC-required trim is rejected, and a note of at most 500 Unicode code points can exceed the decorator's UTF-16 length check. Fix this validation-order defect in the DTO: trim address text before its length decorators and let the existing service enforce the trimmed, code-point based notes limit. Preserve mandatory fields, supported address/payment rules, public API, schema, and error messages. Rebuild the backend in Docker Compose; do not create or run tests. Source revision before repair: `sha256:4dff11013bc4c7bc5300de7e0d8f8b58e105e6bcc983e39b723925efe607541b`.
