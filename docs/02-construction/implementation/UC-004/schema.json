@@ -1,0 +1,506 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-004",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-04-browse-search-filter-products.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-004-coding-prompt.md",
+  "created_at": "2026-12-06T19:14:34.304681+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids": [
+        "UC-004",
+        "GET /api/v1/catalog/filters",
+        "GET /api/v1/products"
+      ],
+      "source_fields_and_rules": [
+        "Published products have UUID identity, slug, name, SKU, image URL, integer-cent prices, category, brand, tags, rating summary, optional badge, publication time and numeric popularity score.",
+        "Filter option records expose category, brand and tag slugs/names in display order.",
+        "Product search and filtering must operate on coherent catalog records; only published products are returned.",
+        "Out-of-stock published products may remain visible; this UC does not define inventory or purchasing behavior.",
+        "The catalog may be empty. Product cards, categories, brands, tags and price range must therefore support an empty state without fabricated options."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+        "finalsource/be/src/database/migrations/20261204140800-create-auth-and-rate-limits.ts",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "new_tables_required": [
+        "catalog_categories",
+        "catalog_brands",
+        "catalog_tags",
+        "catalog_products",
+        "catalog_product_tags"
+      ],
+      "out_of_scope": [
+        "Catalog administration APIs or UI",
+        "Inventory and stock management",
+        "Cart, wishlist, checkout, product detail and product mutation behavior",
+        "Ratings/reviews authoring or review-level records",
+        "Currency conversion and currencies other than the UC's USD output",
+        "Preloaded product/brand/category/tag fixtures; an empty catalog is explicitly valid"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity": "CatalogCategoryEntity",
+        "table": "catalog_categories",
+        "properties": [
+          {
+            "property": "id",
+            "column": "id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": "application-generated UUID",
+            "constraint": "pk_catalog_categories",
+            "rationale": "The UC uses UUID string identities; this matches the existing TypeORM/MySQL baseline."
+          },
+          {
+            "property": "slug",
+            "column": "slug",
+            "type": "VARCHAR(100)",
+            "null": false,
+            "default": null,
+            "constraint": "uq_catalog_categories_slug",
+            "rationale": "Category URL/API slugs are unique reference values; 100 characters is an explicit implementation bound."
+          },
+          {
+            "property": "name",
+            "column": "name",
+            "type": "VARCHAR(120)",
+            "null": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Displayed option label; 120 characters is an explicit implementation bound."
+          },
+          {
+            "property": "sortOrder",
+            "column": "sort_order",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0,
+            "constraint": "idx_catalog_categories_sort_order_id",
+            "rationale": "The API returns available filter options in stable display order."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          }
+        ]
+      },
+      {
+        "entity": "CatalogBrandEntity",
+        "table": "catalog_brands",
+        "properties": [
+          {
+            "property": "id",
+            "column": "id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": "application-generated UUID",
+            "constraint": "pk_catalog_brands",
+            "rationale": "UUID reference identity consistent with the existing baseline."
+          },
+          {
+            "property": "slug",
+            "column": "slug",
+            "type": "VARCHAR(100)",
+            "null": false,
+            "default": null,
+            "constraint": "uq_catalog_brands_slug",
+            "rationale": "Brand query slugs must resolve unambiguously."
+          },
+          {
+            "property": "name",
+            "column": "name",
+            "type": "VARCHAR(120)",
+            "null": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Displayed option label; 120 characters is an explicit implementation bound."
+          },
+          {
+            "property": "sortOrder",
+            "column": "sort_order",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0,
+            "constraint": "idx_catalog_brands_sort_order_id",
+            "rationale": "Stable display order for filter options."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          }
+        ]
+      },
+      {
+        "entity": "CatalogTagEntity",
+        "table": "catalog_tags",
+        "properties": [
+          {
+            "property": "id",
+            "column": "id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": "application-generated UUID",
+            "constraint": "pk_catalog_tags",
+            "rationale": "UUID reference identity consistent with the existing baseline."
+          },
+          {
+            "property": "slug",
+            "column": "slug",
+            "type": "VARCHAR(100)",
+            "null": false,
+            "default": null,
+            "constraint": "uq_catalog_tags_slug",
+            "rationale": "Tag query slugs must resolve unambiguously."
+          },
+          {
+            "property": "name",
+            "column": "name",
+            "type": "VARCHAR(120)",
+            "null": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Displayed option label; 120 characters is an explicit implementation bound."
+          },
+          {
+            "property": "sortOrder",
+            "column": "sort_order",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0,
+            "constraint": "idx_catalog_tags_sort_order_id",
+            "rationale": "Stable display order for filter options."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          }
+        ]
+      },
+      {
+        "entity": "CatalogProductEntity",
+        "table": "catalog_products",
+        "properties": [
+          {
+            "property": "id",
+            "column": "id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": "application-generated UUID",
+            "constraint": "pk_catalog_products",
+            "rationale": "The UC requires UUID string IDs; existing TypeORM entities use CHAR(36)."
+          },
+          {
+            "property": "slug",
+            "column": "slug",
+            "type": "VARCHAR(160)",
+            "null": false,
+            "default": null,
+            "constraint": "uq_catalog_products_slug",
+            "rationale": "Stable product URL identity; 160 characters is an explicit implementation bound."
+          },
+          {
+            "property": "name",
+            "column": "name",
+            "type": "VARCHAR(255)",
+            "null": false,
+            "default": null,
+            "constraint": "idx_catalog_products_name",
+            "rationale": "Searchable product name; length chosen to fit a standard catalog label."
+          },
+          {
+            "property": "sku",
+            "column": "sku",
+            "type": "VARCHAR(100)",
+            "null": false,
+            "default": null,
+            "constraint": "uq_catalog_products_sku, idx_catalog_products_sku",
+            "rationale": "The UC searches by SKU; proposed uniqueness avoids ambiguous product identifiers."
+          },
+          {
+            "property": "imageUrl",
+            "column": "image_url",
+            "type": "VARCHAR(2048)",
+            "null": false,
+            "default": null,
+            "constraint": null,
+            "rationale": "Card image path/URL; 2048 characters is an explicit maximum assumption."
+          },
+          {
+            "property": "price",
+            "column": "price",
+            "type": "DECIMAL(19,0) UNSIGNED",
+            "null": false,
+            "default": null,
+            "constraint": "chk_catalog_products_price, idx_catalog_products_is_published_price_id",
+            "rationale": "Stores exact integer cents without floating point and supports the UC's USD-cent API mapping."
+          },
+          {
+            "property": "compareAtPrice",
+            "column": "compare_at_price",
+            "type": "DECIMAL(19,0) UNSIGNED",
+            "null": true,
+            "default": null,
+            "constraint": "chk_catalog_products_compare_at_price",
+            "rationale": "The UC requires null unless the comparison amount exceeds the current price; exact cents are preserved."
+          },
+          {
+            "property": "categoryId",
+            "column": "category_id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": null,
+            "constraint": "fk_catalog_products_categories, idx_catalog_products_category_id",
+            "rationale": "Each listed product uses one directly selected category; hierarchical descendant matching is excluded."
+          },
+          {
+            "property": "brandId",
+            "column": "brand_id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": null,
+            "constraint": "fk_catalog_products_brands, idx_catalog_products_brand_id",
+            "rationale": "Products expose one brand slug and multiple selected brands are OR-matched."
+          },
+          {
+            "property": "ratingAverage",
+            "column": "rating_average",
+            "type": "DECIMAL(19,10) UNSIGNED",
+            "null": true,
+            "default": null,
+            "constraint": "chk_catalog_products_rating_summary, idx_catalog_products_is_published_rating_average_id",
+            "rationale": "Stores a bounded unrounded rating summary using exact decimal arithmetic; rating=5 also requires review_count > 0."
+          },
+          {
+            "property": "reviewCount",
+            "column": "review_count",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0,
+            "constraint": "chk_catalog_products_rating_summary",
+            "rationale": "The UC requires a nonnegative count and null average when there are no reviews."
+          },
+          {
+            "property": "badge",
+            "column": "badge",
+            "type": "VARCHAR(40)",
+            "null": true,
+            "default": null,
+            "constraint": null,
+            "rationale": "Optional catalog-provided display string; 40 characters is an explicit bound."
+          },
+          {
+            "property": "isPublished",
+            "column": "is_published",
+            "type": "BOOLEAN",
+            "null": false,
+            "default": false,
+            "constraint": "chk_catalog_products_publication_time, idx_catalog_products_is_published_popularity_id, idx_catalog_products_is_published_price_id, idx_catalog_products_is_published_published_at_id",
+            "rationale": "Separates publication eligibility from optional publication time; only published rows are returned."
+          },
+          {
+            "property": "publishedAt",
+            "column": "published_at",
+            "type": "DATETIME(3)",
+            "null": true,
+            "default": null,
+            "constraint": "chk_catalog_products_publication_time, idx_catalog_products_is_published_published_at_id",
+            "rationale": "Required for published records and the Newest ordering; UTC semantics follow the UC."
+          },
+          {
+            "property": "popularityScore",
+            "column": "popularity_score",
+            "type": "DECIMAL(19,6) UNSIGNED",
+            "null": false,
+            "default": 0,
+            "constraint": "idx_catalog_products_is_published_popularity_id",
+            "rationale": "The UC orders by a numeric score descending; six decimal places provide deterministic stored precision without random scoring."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          }
+        ],
+        "table_constraints": [
+          "chk_catalog_products_price: price >= 0",
+          "chk_catalog_products_compare_at_price: compare_at_price IS NULL OR compare_at_price > price",
+          "chk_catalog_products_rating_summary: (review_count = 0 AND rating_average IS NULL) OR (review_count > 0 AND rating_average IS NOT NULL AND rating_average BETWEEN 0 AND 5)",
+          "chk_catalog_products_publication_time: is_published = FALSE OR published_at IS NOT NULL"
+        ]
+      },
+      {
+        "entity": "CatalogProductTagEntity",
+        "table": "catalog_product_tags",
+        "properties": [
+          {
+            "property": "productId",
+            "column": "product_id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": null,
+            "constraint": "pk_catalog_product_tags, fk_catalog_product_tags_products, idx_catalog_product_tags_tag_product",
+            "rationale": "Join row for a product-tag many-to-many relationship."
+          },
+          {
+            "property": "tagId",
+            "column": "tag_id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": null,
+            "constraint": "pk_catalog_product_tags, fk_catalog_product_tags_tags, idx_catalog_product_tags_tag_product",
+            "rationale": "Join row for a product-tag many-to-many relationship."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "type": "DATETIME(3)",
+            "null": false,
+            "default": "CURRENT_TIMESTAMP(3)",
+            "constraint": null,
+            "rationale": "Project timestamp convention."
+          }
+        ],
+        "table_constraints": [
+          "pk_catalog_product_tags: PRIMARY KEY (product_id, tag_id)",
+          "idx_catalog_product_tags_tag_product: INDEX (tag_id, product_id)"
+        ]
+      }
+    ],
+    "indexes_and_constraints": [
+      "Unique slugs for categories, brands, tags and products; unique SKU for products.",
+      "Index option display order by (sort_order, id).",
+      "Index product category/brand joins and product-tag reverse lookup.",
+      "Index published product ordering by (is_published, popularity_score, id), (is_published, price, id), (is_published, published_at, id), and rating summary where practical.",
+      "Do not use full-text search because the UC requires case-insensitive substring matching of the complete phrase, which full-text tokenization would change."
+    ],
+    "relationships": [
+      {
+        "child": "catalog_products.category_id",
+        "parent": "catalog_categories.id",
+        "cardinality": "many products to one category; every product has one category",
+        "on_delete": "RESTRICT",
+        "cascade": "none",
+        "rationale": "Keep catalog products from referencing a removed filter option."
+      },
+      {
+        "child": "catalog_products.brand_id",
+        "parent": "catalog_brands.id",
+        "cardinality": "many products to one brand; every product has one brand",
+        "on_delete": "RESTRICT",
+        "cascade": "none",
+        "rationale": "Keep catalog products from referencing a removed filter option."
+      },
+      {
+        "child": "catalog_product_tags.product_id",
+        "parent": "catalog_products.id",
+        "cardinality": "many-to-many join; one product may have zero or more tags",
+        "on_delete": "CASCADE",
+        "cascade": "delete join rows only",
+        "rationale": "Join rows have no independent meaning after the product is deleted."
+      },
+      {
+        "child": "catalog_product_tags.tag_id",
+        "parent": "catalog_tags.id",
+        "cardinality": "many-to-many join; one tag may apply to zero or more products",
+        "on_delete": "RESTRICT",
+        "cascade": "none",
+        "rationale": "Preserve referenced tag options until product associations are explicitly removed."
+      }
+    ],
+    "api_mapping": {
+      "GET /api/v1/catalog/filters": "Read categories, brands and tags ordered by sort_order then id. Derive priceRange from published products; return null when none exist. Currency is the UC-defined USD.",
+      "GET /api/v1/products": "Read published products only. Apply query matching to product fields and category/brand/tag relations; serialize DECIMAL integer-cent prices as JSON integers, rating_average as a JSON number, and preserve nulls. Return only the UC card fields; internal SKU and publication/ordering fields are not returned.",
+      "empty_catalog": "Return empty option arrays, priceRange null and a successful empty product result with page 1, pageSize 24, totalItems 0 and totalPages 0. No product/reference fixtures are inserted by this migration."
+    },
+    "migration": {
+      "name": "<timestamp>-create-catalog-tables.ts",
+      "forward_operations": [
+        "Create catalog_categories, catalog_brands and catalog_tags reference tables.",
+        "Create catalog_products with exact price/rating columns, checks, unique keys and query indexes.",
+        "Create catalog_product_tags with composite primary key, foreign keys and reverse lookup index.",
+        "Use InnoDB and keep TypeORM synchronize false. Do not insert sample catalog records."
+      ],
+      "rollback_operations": [
+        "Drop catalog_product_tags first, then catalog_products, catalog_tags, catalog_brands and catalog_categories."
+      ],
+      "data_loss_risk": "The migration introduces new empty tables. Down migration permanently drops any catalog records created after migration and must only be used in a controlled rollback; no existing table or row is altered.",
+      "locks_backfill_deployment": "No backfill is required. Creating new tables may take short metadata locks; deploy as a normal additive MySQL 8.4 migration. Keep migrationsRun behavior and synchronize=false unchanged."
+    }
+  },
+  "assumptions": [
+    "Catalog category, brand and tag slugs are unique within their own lookup table, use at most 100 characters and option names use at most 120 characters.",
+    "Product slugs are unique and use at most 160 characters; SKU values are unique and use at most 100 characters.",
+    "Every catalog product has exactly one category and one brand; a product may have zero or more tags.",
+    "Products use application-generated UUID strings stored as CHAR(36), consistent with existing entities.",
+    "Image URL/path maximum length is 2048 characters; optional badge maximum length is 40 characters.",
+    "Monetary product columns store integer USD cents using DECIMAL(19,0) UNSIGNED; JSON serialization returns integer cents.",
+    "Rating average is stored as DECIMAL(19,10) without display rounding for rating=5 filtering; review_count is the source count and zero count requires null average.",
+    "Popularity score uses DECIMAL(19,6) UNSIGNED and stable product-ID tie breaking; score generation/administration remains outside UC-004.",
+    "Publication uses is_published plus nullable UTC published_at; every published product requires published_at.",
+    "Referenced category/brand/tag rows cannot be physically deleted while associated products remain; product deletion cascades only to product-tag join rows.",
+    "A new empty catalog is valid; this migration does not seed products or filter options."
+  ],
+  "approval": {
+    "approved_at": "2026-12-06T19:16:52.173285+07:00",
+    "approved_by": "researcher",
+    "decision": "Approved"
+  }
+}

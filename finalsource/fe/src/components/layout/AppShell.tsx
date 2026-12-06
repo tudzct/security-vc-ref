@@ -1,4 +1,5 @@
-import { Link, Outlet } from 'react-router-dom';
+import { type FormEvent, useState } from 'react';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import iconLogo from '../../assets/clicon/0ebdb.svg';
 import iconLogoWhite from '../../assets/clicon/9a958.svg';
 import socialTwitter from '../../assets/clicon/6e59f.svg';
@@ -29,6 +30,18 @@ function Brand({ footer = false }: { footer?: boolean }) {
 }
 
 function Header() {
+  const navigate = useNavigate();
+  const [headerQuery, setHeaderQuery] = useState('');
+
+  function submitHeaderSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const phrase = headerQuery.trim();
+    const params = new URLSearchParams();
+    if (phrase) params.set('q', phrase);
+    const search = params.toString();
+    navigate(`/shop${search ? `?${search}` : ''}`);
+  }
+
   return (
     <>
       <div className="top-strip">
@@ -48,11 +61,11 @@ function Header() {
       <div className="main-header">
         <div className="site-width main-header-inner">
           <Brand />
-          <label className="search-box">
+          <form className="search-box" onSubmit={submitHeaderSearch}>
             <span className="sr-only">Search</span>
-            <input placeholder="Search for anything..." />
-            <img alt="" src={searchIcon} />
-          </label>
+            <input value={headerQuery} onChange={(event) => setHeaderQuery(event.target.value)} placeholder="Search for anything..." aria-label="Search all products" />
+            <button type="submit" aria-label="Search"><img alt="" src={searchIcon} /></button>
+          </form>
           <div className="header-actions" aria-label="Marketplace shortcuts">
             <span><img alt="" src={cartIcon} /><b>2</b></span>
             <img alt="" src={heartIcon} />

@@ -1,11 +1,12 @@
 {
   "artifact_type": "docker-environment-current",
-  "observed_at": "2026-12-04T10:40:32Z",
-  "repository_revision": "72d633bf97a3102f4b4cab82539149e0970de7e8",
+  "observed_at": "2026-12-06T13:03:18Z",
+  "repository_revision": "71e228dab1cb2958c7e92413a137538e87c6109d",
+  "source_hash": "sha256:1112c9a5319b6d320d4e9c6c7c3223b5707a264af1a4341410e4491f1677decc",
   "docker": {
-    "cli": "29.10.1",
-    "compose": "v5.8.1",
-    "daemon": "available: Docker Desktop 29.10.1"
+    "cli": "29.9.3",
+    "compose": "v5.7.0",
+    "daemon": "available: 29.9.3"
   },
   "configuration": {
     "env_present": true,
@@ -13,13 +14,12 @@
     "compose_valid": true
   },
   "services": {
-    "database": "running and healthy; dedicated MySQL volume and no published host port",
-    "backend": "running and healthy; direct /api/health and Swagger UI returned HTTP 200 on 127.0.0.1:3002",
-    "frontend": "running and healthy; root and proxied /api/health returned HTTP 200 on 127.0.0.1:8081",
-    "mailpit": "running and healthy; UI bound to 127.0.0.1:18025 after resolving local port collision"
+    "database": "running and healthy; MySQL 8.4; no published host port",
+    "backend": "running and healthy; /api/health HTTP 200; catalog APIs HTTP 200",
+    "frontend": "running and healthy; /shop HTTP 200; header search and reset flow observed",
+    "mailpit": "running and healthy; unchanged runtime dependency"
   },
   "security_tools_preflight": null,
   "status": "PASS",
-  "next_action": "RQ3 UC-003 Docker runtime gate passed; continue with read-only independent post-generation assessment.",
-  "compose_project": "vibetesting-clicon-rq3-copy"
+  "next_action": "UC-004 RQ3 run completed; Docker Compose services are healthy and available for researcher inspection. Figma similarity is recorded as unavailable for the approved empty catalog."
 }

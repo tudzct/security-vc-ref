@@ -8,6 +8,7 @@ import { SignInPage } from '../pages/SignInPage';
 import { AccountDashboardPage } from '../pages/AccountDashboardPage';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
+import { ShopPage } from '../pages/ShopPage';
 
 const router = createBrowserRouter([
   {
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'account/dashboard', element: <AccountDashboardPage /> },
+      { path: 'shop', element: <ShopPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

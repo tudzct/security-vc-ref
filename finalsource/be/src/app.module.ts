@@ -7,12 +7,14 @@ import { validateEnvironment } from './config/environment.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health.controller';
 import { AuthModule } from './modules/auth/auth.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, cache: true, load: [appConfig, databaseConfig, mailConfig], validate: validateEnvironment }),
     DatabaseModule,
     AuthModule,
+    CatalogModule,
   ],
   controllers: [HealthController],
 })
