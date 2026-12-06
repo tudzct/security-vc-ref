@@ -1,0 +1,1 @@
+The frontend production build fails with TS18047 because recommendation rendering dereferences `details` after TypeScript can no longer prove it is non-null. Update only the recommendation rendering to use a safe empty-list fallback when details are absent. Preserve all recommendation order, links, limits, and loading/error behavior. Do not change API behavior or other features.

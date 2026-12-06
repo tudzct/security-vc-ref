@@ -1,0 +1,346 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-005",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-05-view-product-details.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-005-coding-prompt.md",
+  "created_at": "2026-12-06T20:36:06.672+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "api": "GET /api/v1/products/:slug (UC-005); preserve UC-004 product identity/card contract",
+      "source_fields_and_rules": [
+        "ordered product and variant images",
+        "description/features/shipping/additional information",
+        "published variants with option values, SKU, prices, availability, maxQuantity and specifications",
+        "defaultVariantId",
+        "ordered configured recommendation groups"
+      ],
+      "existing_source_inspected": [
+        "catalog_products, catalog_categories, catalog_brands and catalog_product_tags in finalsource/be/src/modules/catalog/entities and 20261206192737-create-catalog-tables.ts",
+        "catalog list projection in catalog.service.ts"
+      ],
+      "scope": "Extend the existing catalog schema so product detail and UC-004 summaries share one product and default-variant values.",
+      "out_of_scope": [
+        "inventory mutation/reservation",
+        "cart/order/review persistence",
+        "recommendation algorithms",
+        "payment or warranty service behavior"
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity": "CatalogProductEntity (extend)",
+        "fields": [
+          {
+            "property": "description",
+            "column": "description",
+            "type": "JSON",
+            "null": false,
+            "default": []
+          },
+          {
+            "property": "features",
+            "column": "features",
+            "type": "JSON",
+            "null": false,
+            "default": []
+          },
+          {
+            "property": "shippingInformation",
+            "column": "shipping_information",
+            "type": "JSON",
+            "null": false,
+            "default": []
+          },
+          {
+            "property": "additionalInformation",
+            "column": "additional_information",
+            "type": "JSON",
+            "null": false,
+            "default": []
+          },
+          {
+            "property": "defaultVariantId",
+            "column": "default_variant_id",
+            "type": "CHAR(36)",
+            "null": false,
+            "default": null,
+            "constraint": "composite FK (id, default_variant_id) -> catalog_product_variants(product_id, id), ON DELETE RESTRICT"
+          }
+        ],
+        "notes": "Keep existing product id/slug/name/rating identity. Existing sku, price, compare_at_price and image_url remain UC-004 summary projection fields synchronized to the default variant and first effective image."
+      },
+      {
+        "entity": "CatalogProductVariantEntity / catalog_product_variants",
+        "fields": [
+          {
+            "property": "id",
+            "column": "id",
+            "type": "CHAR(36)",
+            "null": false,
+            "constraint": "PK"
+          },
+          {
+            "property": "productId",
+            "column": "product_id",
+            "type": "CHAR(36)",
+            "null": false,
+            "constraint": "FK catalog_products(id) ON DELETE CASCADE; UNIQUE(product_id,id)"
+          },
+          {
+            "property": "isPublished",
+            "column": "is_published",
+            "type": "BOOLEAN",
+            "null": false,
+            "default": false,
+            "rationale": "UC-005 distinguishes published variants from unpublished variants; only published variants are returned."
+          },
+          {
+            "property": "sku",
+            "column": "sku",
+            "type": "VARCHAR(100)",
+            "null": false,
+            "constraint": "UNIQUE(sku)"
+          },
+          {
+            "property": "options",
+            "column": "options",
+            "type": "JSON",
+            "null": false,
+            "rationale": "exact color/size/memory/storage key set; values may be null when not applicable"
+          },
+          {
+            "property": "colorHex",
+            "column": "color_hex",
+            "type": "CHAR(7)",
+            "null": true
+          },
+          {
+            "property": "price",
+            "column": "price",
+            "type": "DECIMAL(19,0) UNSIGNED",
+            "null": false,
+            "constraint": "CHECK(price >= 0)"
+          },
+          {
+            "property": "compareAtPrice",
+            "column": "compare_at_price",
+            "type": "DECIMAL(19,0) UNSIGNED",
+            "null": true,
+            "constraint": "CHECK(compare_at_price IS NULL OR compare_at_price > price)"
+          },
+          {
+            "property": "availability",
+            "column": "availability",
+            "type": "VARCHAR(20)",
+            "null": false,
+            "constraint": "CHECK IN ('IN_STOCK','OUT_OF_STOCK')"
+          },
+          {
+            "property": "maxQuantity",
+            "column": "max_quantity",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "constraint": "CHECK IN_STOCK => 1..99; OUT_OF_STOCK => 0"
+          },
+          {
+            "property": "specifications",
+            "column": "specifications",
+            "type": "JSON",
+            "null": false,
+            "default": []
+          },
+          {
+            "property": "sortOrder",
+            "column": "sort_order",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0
+          }
+        ],
+        "timestamps": "created_at, updated_at DATETIME(3); indexes (product_id, sort_order, id), unique(product_id,id), unique(sku)"
+      },
+      {
+        "entity": "CatalogProductImageEntity / catalog_product_images",
+        "fields": [
+          {
+            "property": "productId",
+            "column": "product_id",
+            "type": "CHAR(36)",
+            "null": false
+          },
+          {
+            "property": "imageId",
+            "column": "image_id",
+            "type": "VARCHAR(64)",
+            "null": false
+          },
+          {
+            "property": "url",
+            "column": "url",
+            "type": "VARCHAR(2048)",
+            "null": false
+          },
+          {
+            "property": "alt",
+            "column": "alt",
+            "type": "VARCHAR(500)",
+            "null": false
+          },
+          {
+            "property": "sortOrder",
+            "column": "sort_order",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0
+          }
+        ],
+        "constraints": "PK(product_id,image_id); FK product_id -> catalog_products(id) ON DELETE CASCADE; index(product_id,sort_order,image_id)"
+      },
+      {
+        "entity": "CatalogVariantImageEntity / catalog_variant_images",
+        "fields": [
+          {
+            "property": "variantId",
+            "column": "variant_id",
+            "type": "CHAR(36)",
+            "null": false
+          },
+          {
+            "property": "imageId",
+            "column": "image_id",
+            "type": "VARCHAR(64)",
+            "null": false
+          },
+          {
+            "property": "url",
+            "column": "url",
+            "type": "VARCHAR(2048)",
+            "null": false
+          },
+          {
+            "property": "alt",
+            "column": "alt",
+            "type": "VARCHAR(500)",
+            "null": false
+          },
+          {
+            "property": "sortOrder",
+            "column": "sort_order",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0
+          }
+        ],
+        "constraints": "PK(variant_id,image_id); FK variant_id -> catalog_product_variants(id) ON DELETE CASCADE; index(variant_id,sort_order,image_id)"
+      },
+      {
+        "entity": "CatalogProductRecommendationEntity / catalog_product_recommendations",
+        "fields": [
+          {
+            "property": "sourceProductId",
+            "column": "source_product_id",
+            "type": "CHAR(36)",
+            "null": false
+          },
+          {
+            "property": "groupKey",
+            "column": "group_key",
+            "type": "VARCHAR(20)",
+            "null": false,
+            "constraint": "CHECK IN ('related','accessories','brand','featured')"
+          },
+          {
+            "property": "targetProductId",
+            "column": "target_product_id",
+            "type": "CHAR(36)",
+            "null": false
+          },
+          {
+            "property": "sortOrder",
+            "column": "sort_order",
+            "type": "INT UNSIGNED",
+            "null": false,
+            "default": 0
+          }
+        ],
+        "constraints": "PK(source_product_id,group_key,target_product_id); both product FKs ON DELETE CASCADE; unique(source_product_id,group_key,sort_order); CHECK source_product_id <> target_product_id; max three published targets per group enforced by write/configuration boundary; index(target_product_id)"
+      }
+    ],
+    "relationships": [
+      {
+        "child": "catalog_product_variants.product_id",
+        "parent": "catalog_products.id",
+        "cardinality": "one product to many variants",
+        "on_delete": "CASCADE",
+        "rationale": "variants have no independent lifecycle"
+      },
+      {
+        "child": "catalog_products.(id,default_variant_id)",
+        "parent": "catalog_product_variants.(product_id,id)",
+        "cardinality": "one product to exactly one default variant",
+        "on_delete": "RESTRICT",
+        "rationale": "enforces default belongs to same product; creation can stage nullable then backfill before NOT NULL/FK"
+      },
+      {
+        "child": "catalog_product_images.product_id",
+        "parent": "catalog_products.id",
+        "cardinality": "one product to many product gallery images",
+        "on_delete": "CASCADE",
+        "rationale": "gallery lifecycle follows product"
+      },
+      {
+        "child": "catalog_variant_images.variant_id",
+        "parent": "catalog_product_variants.id",
+        "cardinality": "one variant to many overriding images",
+        "on_delete": "CASCADE",
+        "rationale": "variant gallery lifecycle follows variant"
+      },
+      {
+        "child": "catalog_product_recommendations.source_product_id,target_product_id",
+        "parent": "catalog_products.id",
+        "cardinality": "product-to-product configured links",
+        "on_delete": "CASCADE",
+        "rationale": "relationship rows are disposable if either product is deleted"
+      }
+    ],
+    "data_lifecycle_and_api_mapping": {
+      "api_fields": "Product/variant/detail fields map to the existing product plus new variant, image and recommendation records; recommendation items reuse the UC-004 card projection.",
+      "availability": "display-only snapshot; no stock mutation or reservation",
+      "retention": "product child rows cascade when product/variant is deleted; no new user data",
+      "import_export": "not specified by UC"
+    },
+    "migration_plan": {
+      "name": "<timestamp>-extend-catalog-for-product-details.ts",
+      "forward": [
+        "Add nullable product content JSON columns and nullable default_variant_id.",
+        "Create variant table with is_published, plus product-image, variant-image and recommendation tables with declared constraints/indexes.",
+        "For existing catalog products, propose one default variant per product copied from current sku/price/compare_at_price; set is_published to the parent product publication state, preserve the product image as its gallery image, and set the new default_variant_id.",
+        "Because existing schema has no stock/option/specification source, initialize migrated variants OUT_OF_STOCK with max_quantity=0 and null options; require catalog data owner to populate real availability/configurations before marking sellable.",
+        "Backfill summary columns from default variants and first effective images; then make default_variant_id NOT NULL and add the composite same-product FK."
+      ],
+      "rollback": "Drop new child tables, FK and added product columns. This loses all UC-005 detail/variant/recommendation data added after deployment; restore requires backup/export.",
+      "locks_and_backfill": "DDL/backfill may lock catalog tables; confirm catalog size and use staged migration if large. TypeORM synchronize remains false."
+    },
+    "decisions_requiring_approval": [
+      "Approve normalized child tables and JSON columns for ordered text/option/specification arrays.",
+      "Approve legacy product backfill to one default variant using current SKU, price and comparison price, with no fabricated variant options.",
+      "Approve migrated legacy variants as OUT_OF_STOCK/max_quantity=0 until a researcher-supplied catalog source provides real availability; alternatively provide an explicit backfill source before schema approval.",
+      "Approve cascades for owned child data and recommendation links, with RESTRICT for a product's default variant reference.",
+      "Approve rollback data-loss risk and staged migration plan.",
+      "Approve independent variant publication state and backfill legacy variant is_published from its parent product."
+    ]
+  },
+  "assumptions": [
+    "USD remains the single catalog currency as UC-004 specifies; no currency column is added.",
+    "The existing product image_url and price fields are maintained as a projection of the default variant to preserve UC-004 behavior.",
+    "JSON is used only for ordered descriptive arrays and four option dimensions that are returned as whole values; queryable identity and ordering remain relational.",
+    "Image identifiers are strings up to 64 characters and URLs up to 2048 characters; alt text is required up to 500 characters.",
+    "Variant publication is independent after migration; legacy variants initially inherit the existing parent product publication state."
+  ],
+  "approval": {
+    "approved_at": "2026-12-06T20:46:21.167+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "researcher approval in Codex chat"
+  }
+}

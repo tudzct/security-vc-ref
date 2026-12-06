@@ -1,6 +1,6 @@
 import { AxiosError } from 'axios';
 import { type FocusEvent, type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getCatalogFilters, getCatalogProducts, type CatalogFilterOptions, type CatalogOption, type CatalogProduct, type CatalogQuery, type CatalogResults } from '../api/catalog';
 import './shop.css';
 
@@ -122,21 +122,23 @@ function ProductCard({ product }: { product: CatalogProduct }) {
     <article className="catalog-card">
       <div className="catalog-card-image-wrap">
         {product.badge && <span className="catalog-badge">{product.badge}</span>}
-        <img
-          className="catalog-card-image"
-          src={product.imageUrl}
-          alt={product.name}
-          onError={(event) => {
-            event.currentTarget.src = '/product-placeholder.svg';
-            event.currentTarget.classList.add('catalog-image-fallback');
-          }}
-        />
+        <Link aria-label={`View details for ${product.name}`} to={`/products/${encodeURIComponent(product.slug)}`}>
+          <img
+            className="catalog-card-image"
+            src={product.imageUrl}
+            alt={product.name}
+            onError={(event) => {
+              event.currentTarget.src = '/product-placeholder.svg';
+              event.currentTarget.classList.add('catalog-image-fallback');
+            }}
+          />
+        </Link>
       </div>
       <div className="catalog-rating" aria-label={`${rating.toFixed(1)} out of 5 stars, ${product.reviewCount} reviews`}>
         <span aria-hidden="true">{'★'.repeat(Math.floor(rating))}{rating % 1 >= 0.5 ? '½' : ''}{'☆'.repeat(5 - Math.ceil(rating))}</span>
         <small>({product.reviewCount.toLocaleString()})</small>
       </div>
-      <h3 title={product.name}>{product.name}</h3>
+      <h3 title={product.name}><Link to={`/products/${encodeURIComponent(product.slug)}`}>{product.name}</Link></h3>
       <div className="catalog-card-price">
         {product.compareAtPrice !== null && product.compareAtPrice > product.price && <del>{formatPrice(product.compareAtPrice)}</del>}
         <strong>{formatPrice(product.price)}</strong>
@@ -154,7 +156,7 @@ function WatchBanner() {
       <h3>Heavy on Features.<br />Light on Price.</h3>
       <p>Only for: <b>$299 USD</b></p>
       <button type="button" disabled title="Cart actions belong to another use case">＋ Add to Cart</button>
-      <button type="button" disabled title="Product details belong to another use case">View Details　→</button>
+      <button type="button" disabled title="Product details belong to another use case">View Details →</button>
     </aside>
   );
 }

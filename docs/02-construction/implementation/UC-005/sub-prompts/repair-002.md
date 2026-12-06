@@ -1,0 +1,1 @@
+ESLint reports irregular full-width whitespace in the product detail action labels and the existing Shop promotional link label. Replace those characters with ordinary spacing while preserving the displayed words, symbols, disabled behavior, and link behavior. Keep the change limited to the affected UI labels.

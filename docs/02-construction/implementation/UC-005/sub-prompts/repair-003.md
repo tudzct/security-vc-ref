@@ -1,0 +1,1 @@
+Backend ESLint reports an unnecessary string type assertion in the new product detail option mapper. Remove only the redundant assertion while preserving the existing runtime narrowing and nullable option behavior. Do not change API response shape or validation.

@@ -48,6 +48,33 @@ export interface CatalogResults {
   };
 }
 
+export interface ProductDetailImage { id: string; url: string; alt: string }
+export interface ProductDetailLabelValue { label: string; value: string }
+export interface ProductDetailVariant {
+  id: string;
+  sku: string;
+  options: { color: string | null; size: string | null; memory: string | null; storage: string | null };
+  colorHex: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  availability: 'IN_STOCK' | 'OUT_OF_STOCK';
+  maxQuantity: number;
+  images: ProductDetailImage[];
+  specifications: ProductDetailLabelValue[];
+}
+export interface ProductDetails {
+  product: {
+    id: string; slug: string; name: string; brand: CatalogOption; category: CatalogOption;
+    currency: 'USD'; ratingAverage: number | null; reviewCount: number; images: ProductDetailImage[];
+    description: string[]; features: string[]; shippingInformation: ProductDetailLabelValue[];
+    additionalInformation: ProductDetailLabelValue[]; defaultVariantId: string; variants: ProductDetailVariant[];
+  };
+  selectedVariantId: string;
+  recommendations: {
+    related: CatalogProduct[]; accessories: CatalogProduct[]; brandProducts: CatalogProduct[]; featured: CatalogProduct[];
+  };
+}
+
 interface ApiSuccess<T> {
   success: true;
   message: string;
@@ -71,5 +98,12 @@ export async function getCatalogProducts(query: CatalogQuery, signal: AbortSigna
   params.set('sort', query.sort);
   params.set('page', String(query.page));
   const response = await httpClient.get<ApiSuccess<CatalogResults>>('/v1/products', { params, signal });
+  return response.data.data;
+}
+
+export async function getProductDetails(slug: string, variantId: string | null, signal: AbortSignal): Promise<ProductDetails> {
+  const params = new URLSearchParams();
+  if (variantId) params.set('variant', variantId);
+  const response = await httpClient.get<ApiSuccess<ProductDetails>>(`/v1/products/${encodeURIComponent(slug)}`, { params, signal });
   return response.data.data;
 }

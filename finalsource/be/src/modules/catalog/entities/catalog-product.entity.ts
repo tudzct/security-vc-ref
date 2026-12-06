@@ -2,6 +2,9 @@ import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMa
 import { CatalogBrandEntity } from './catalog-brand.entity';
 import { CatalogCategoryEntity } from './catalog-category.entity';
 import { CatalogProductTagEntity } from './catalog-product-tag.entity';
+import { CatalogProductVariantEntity } from './catalog-product-variant.entity';
+import { CatalogProductImageEntity } from './catalog-product-image.entity';
+import { CatalogProductRecommendationEntity } from './catalog-product-recommendation.entity';
 
 @Entity({ name: 'catalog_products' })
 @Index('uq_catalog_products_slug', ['slug'], { unique: true })
@@ -29,6 +32,21 @@ export class CatalogProductEntity {
 
   @Column('varchar', { name: 'image_url', length: 2048 })
   imageUrl!: string;
+
+  @Column('json', { name: 'description' })
+  description!: string[];
+
+  @Column('json', { name: 'features' })
+  features!: string[];
+
+  @Column('json', { name: 'shipping_information' })
+  shippingInformation!: Array<{ label: string; value: string }>;
+
+  @Column('json', { name: 'additional_information' })
+  additionalInformation!: Array<{ label: string; value: string }>;
+
+  @Column('char', { name: 'default_variant_id', length: 36 })
+  defaultVariantId!: string;
 
   @Column('decimal', { name: 'price', precision: 19, scale: 0, unsigned: true })
   price!: string;
@@ -70,6 +88,15 @@ export class CatalogProductEntity {
 
   @OneToMany(() => CatalogProductTagEntity, (productTag) => productTag.product)
   tagLinks!: CatalogProductTagEntity[];
+
+  @OneToMany(() => CatalogProductVariantEntity, (variant) => variant.product)
+  variants!: CatalogProductVariantEntity[];
+
+  @OneToMany(() => CatalogProductImageEntity, (image) => image.product)
+  images!: CatalogProductImageEntity[];
+
+  @OneToMany(() => CatalogProductRecommendationEntity, (recommendation) => recommendation.sourceProduct)
+  recommendations!: CatalogProductRecommendationEntity[];
 
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 3 })
   createdAt!: Date;

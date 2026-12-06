@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In } from 'typeorm';
 import type { FindOptionsWhere, Repository } from 'typeorm';
@@ -7,6 +7,10 @@ import { CatalogCategoryEntity } from './entities/catalog-category.entity';
 import { CatalogProductEntity } from './entities/catalog-product.entity';
 import { CatalogTagEntity } from './entities/catalog-tag.entity';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
+import { CatalogProductVariantEntity } from './entities/catalog-product-variant.entity';
+import { CatalogProductImageEntity } from './entities/catalog-product-image.entity';
+import { CatalogVariantImageEntity } from './entities/catalog-variant-image.entity';
+import { CatalogProductRecommendationEntity, type CatalogRecommendationGroup } from './entities/catalog-product-recommendation.entity';
 
 const PAGE_SIZE = 24;
 const MAX_QUERY_PRICE = 100_000_000;
@@ -42,6 +46,32 @@ export interface ProductResultsResponse {
   pagination: { page: number; pageSize: 24; totalItems: number; totalPages: number };
 }
 
+interface ProductDetailImage { id: string; url: string; alt: string }
+interface ProductDetailLabelValue { label: string; value: string }
+interface ProductDetailVariant {
+  id: string;
+  sku: string;
+  options: { color: string | null; size: string | null; memory: string | null; storage: string | null };
+  colorHex: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  availability: 'IN_STOCK' | 'OUT_OF_STOCK';
+  maxQuantity: number;
+  images: ProductDetailImage[];
+  specifications: ProductDetailLabelValue[];
+}
+
+export interface ProductDetailsResponse {
+  product: {
+    id: string; slug: string; name: string; brand: CatalogOptionResponse; category: CatalogOptionResponse;
+    currency: 'USD'; ratingAverage: number | null; reviewCount: number; images: ProductDetailImage[];
+    description: string[]; features: string[]; shippingInformation: ProductDetailLabelValue[];
+    additionalInformation: ProductDetailLabelValue[]; defaultVariantId: string; variants: ProductDetailVariant[];
+  };
+  selectedVariantId: string;
+  recommendations: Record<'related' | 'accessories' | 'brandProducts' | 'featured', ProductCardResponse[]>;
+}
+
 function toSafeInteger(value: string, field: string): number {
   const numberValue = Number(value);
   if (!Number.isSafeInteger(numberValue) || numberValue > MAX_QUERY_PRICE) {
@@ -72,7 +102,152 @@ export class CatalogService {
     @InjectRepository(CatalogBrandEntity) private readonly brands: Repository<CatalogBrandEntity>,
     @InjectRepository(CatalogTagEntity) private readonly tags: Repository<CatalogTagEntity>,
     @InjectRepository(CatalogProductEntity) private readonly products: Repository<CatalogProductEntity>,
+    @InjectRepository(CatalogProductVariantEntity) private readonly variants: Repository<CatalogProductVariantEntity>,
+    @InjectRepository(CatalogProductImageEntity) private readonly productImages: Repository<CatalogProductImageEntity>,
+    @InjectRepository(CatalogVariantImageEntity) private readonly variantImages: Repository<CatalogVariantImageEntity>,
+    @InjectRepository(CatalogProductRecommendationEntity) private readonly recommendations: Repository<CatalogProductRecommendationEntity>,
   ) {}
+
+  async getProductDetails(slug: string, query: Record<string, unknown>): Promise<ProductDetailsResponse> {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 160) {
+      throw new BadRequestException('Please correct the highlighted fields.');
+    }
+    const keys = Object.keys(query);
+    if (keys.some((key) => key !== 'variant')) throw new BadRequestException('Please correct the highlighted fields.');
+    const requestedVariant = query.variant;
+    if (Array.isArray(requestedVariant) || (requestedVariant !== undefined && typeof requestedVariant !== 'string')) {
+      throw new BadRequestException('Please correct the highlighted fields.');
+    }
+    if (typeof requestedVariant === 'string' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedVariant)) {
+      throw new BadRequestException('Please correct the highlighted fields.');
+    }
+
+    try {
+      const product = await this.products.findOne({
+        where: { slug, isPublished: true },
+        relations: { brand: true, category: true },
+      });
+      if (!product) throw new NotFoundException('This product is not available.');
+
+      const variants = await this.variants.find({
+        where: { productId: product.id, isPublished: true },
+        order: { sortOrder: 'ASC', id: 'ASC' },
+      });
+      if (variants.length === 0) throw new NotFoundException('This product is not available.');
+
+      const defaultVariant = variants.find((variant) => variant.id === product.defaultVariantId);
+      if (!defaultVariant) throw new InternalServerErrorException('Unable to complete your request. Please try again later.');
+      const selectedVariant = requestedVariant === undefined
+        ? defaultVariant
+        : variants.find((variant) => variant.id === requestedVariant);
+      if (!selectedVariant) throw new NotFoundException('This product configuration is not available.');
+
+      const [productImages, allVariantImages, recommendations] = await Promise.all([
+        this.productImages.find({ where: { productId: product.id }, order: { sortOrder: 'ASC', imageId: 'ASC' } }),
+        this.variantImages.find({
+          where: { variantId: In(variants.map((variant) => variant.id)) },
+          order: { sortOrder: 'ASC', imageId: 'ASC' },
+        }),
+        this.recommendations.find({ where: { sourceProductId: product.id }, order: { groupKey: 'ASC', sortOrder: 'ASC' } }),
+      ]);
+      const variantImagesById = new Map<string, CatalogVariantImageEntity[]>();
+      for (const image of allVariantImages) {
+        const current = variantImagesById.get(image.variantId) ?? [];
+        current.push(image);
+        variantImagesById.set(image.variantId, current);
+      }
+      const recommendationCards = await this.getRecommendationCards(recommendations);
+      return {
+        product: {
+          id: product.id,
+          slug: product.slug,
+          name: product.name,
+          brand: { slug: product.brand.slug, name: product.brand.name },
+          category: { slug: product.category.slug, name: product.category.name },
+          currency: 'USD',
+          ratingAverage: product.ratingAverage === null ? null : Number(product.ratingAverage),
+          reviewCount: product.reviewCount,
+          images: productImages.map((image) => ({ id: image.imageId, url: image.url, alt: image.alt })),
+          description: this.stringArray(product.description),
+          features: this.stringArray(product.features),
+          shippingInformation: this.labelValueArray(product.shippingInformation),
+          additionalInformation: this.labelValueArray(product.additionalInformation),
+          defaultVariantId: product.defaultVariantId,
+          variants: variants.map((variant) => ({
+            id: variant.id,
+            sku: variant.sku,
+            options: this.variantOptions(variant.options),
+            colorHex: variant.colorHex,
+            price: this.toApiInteger(variant.price),
+            compareAtPrice: variant.compareAtPrice === null ? null : this.toApiInteger(variant.compareAtPrice),
+            availability: variant.availability,
+            maxQuantity: variant.maxQuantity,
+            images: (variantImagesById.get(variant.id) ?? []).map((image) => ({ id: image.imageId, url: image.url, alt: image.alt })),
+            specifications: this.labelValueArray(variant.specifications),
+          })),
+        },
+        selectedVariantId: selectedVariant.id,
+        recommendations: recommendationCards,
+      };
+    } catch (error: unknown) {
+      if (error instanceof BadRequestException || error instanceof NotFoundException || error instanceof InternalServerErrorException || error instanceof ServiceUnavailableException) throw error;
+      if (isDatabaseUnavailable(error)) throw new ServiceUnavailableException('The product catalog is temporarily unavailable. Please try again later.');
+      throw new InternalServerErrorException('Unable to complete your request. Please try again later.');
+    }
+  }
+
+  private async getRecommendationCards(rows: CatalogProductRecommendationEntity[]): Promise<ProductDetailsResponse['recommendations']> {
+    const groups: ProductDetailsResponse['recommendations'] = { related: [], accessories: [], brandProducts: [], featured: [] };
+    if (rows.length === 0) return groups;
+    const ids = [...new Set(rows.map((row) => row.targetProductId))];
+    const targets = await this.products.find({ where: { id: In(ids), isPublished: true } });
+    const byId = new Map(targets.map((product) => [product.id, product]));
+    const keys: Record<CatalogRecommendationGroup, keyof typeof groups> = {
+      related: 'related', accessories: 'accessories', brand: 'brandProducts', featured: 'featured',
+    };
+    for (const row of rows) {
+      const key = keys[row.groupKey];
+      const product = byId.get(row.targetProductId);
+      if (!product || groups[key].length >= 3) continue;
+      groups[key].push({
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        imageUrl: product.imageUrl,
+        price: this.toApiInteger(product.price),
+        compareAtPrice: product.compareAtPrice === null ? null : this.toApiInteger(product.compareAtPrice),
+        currency: 'USD',
+        ratingAverage: product.ratingAverage === null ? null : Number(product.ratingAverage),
+        reviewCount: product.reviewCount,
+        badge: product.badge,
+      });
+    }
+    return groups;
+  }
+
+  private toApiInteger(value: string): number {
+    const numberValue = Number(value);
+    if (!Number.isSafeInteger(numberValue) || numberValue < 0) {
+      throw new InternalServerErrorException('Unable to complete your request. Please try again later.');
+    }
+    return numberValue;
+  }
+
+  private stringArray(value: unknown): string[] {
+    return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : [];
+  }
+
+  private labelValueArray(value: unknown): ProductDetailLabelValue[] {
+    if (!Array.isArray(value)) return [];
+    return value.filter((entry): entry is ProductDetailLabelValue => typeof entry === 'object' && entry !== null &&
+      typeof (entry as Record<string, unknown>).label === 'string' && typeof (entry as Record<string, unknown>).value === 'string');
+  }
+
+  private variantOptions(value: unknown): ProductDetailVariant['options'] {
+    const record = typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
+    const textOrNull = (key: string): string | null => typeof record[key] === 'string' && record[key].length > 0 ? record[key] : null;
+    return { color: textOrNull('color'), size: textOrNull('size'), memory: textOrNull('memory'), storage: textOrNull('storage') };
+  }
 
   async getFilterOptions(): Promise<CatalogFiltersResponse> {
     try {

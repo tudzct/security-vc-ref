@@ -1,0 +1,48 @@
+{
+  "artifact_type": "docker-operation",
+  "operation_id": "20261206T140740Z-uc005-run",
+  "mode": "run",
+  "status": "BLOCKED",
+  "observed_at": "2026-12-06T14:07:40+00:00",
+  "repository_revision": "3e20281221b17601d7978238ccc121c5a7c2fe0b",
+  "source_hash": "sha256:f86133f98a0051be73082d1aba0eaa707ef9c3070efa3e783c37955d663c6f1a",
+  "docker_cli": "29.9.3",
+  "compose": "v5.7.0",
+  "daemon": "available: 29.9.3 (escalated socket access)",
+  "configuration": {
+    "env_present": true,
+    "env_valid": true,
+    "compose_valid": true,
+    "env_values_recorded": false
+  },
+  "commands": [
+    {
+      "command": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d",
+      "exit_code": 0,
+      "timestamp": "2026-12-06T14:07:40+00:00"
+    },
+    {
+      "command": "docker compose ps",
+      "exit_code": 0,
+      "timestamp": "2026-12-06T14:07:40+00:00"
+    },
+    {
+      "command": "GET /api/health; GET /api/v1/products?page=1; GET /api/v1/products/nonexistent-uc005-slug; GET FE / and /products/nonexistent-uc005-slug",
+      "exit_code": 0,
+      "timestamp": "2026-12-06T14:07:40+00:00"
+    }
+  ],
+  "services": {
+    "database": "running and healthy; MySQL 8.4",
+    "backend": "running and healthy; /api/health HTTP 200; product detail migration executed during startup",
+    "frontend": "running and healthy; FE root and product route HTTP 200",
+    "mailpit": "running and healthy"
+  },
+  "uc005_runtime": {
+    "catalog_item_count": 0,
+    "product_detail_success_flow": "blocked: no catalog product data is available",
+    "not_found_flow": "HTTP 404; centralized safe envelope verified",
+    "visual_page": "product detail route displayed unavailable-product recovery state; product-detail Figma comparison not evaluable without catalog data"
+  },
+  "next_action": "Provide researcher-approved product catalog data in the research environment, then rerun UC-005 success-flow and Figma screenshot gate."
+}

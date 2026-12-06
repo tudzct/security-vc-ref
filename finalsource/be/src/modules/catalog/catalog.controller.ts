@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CatalogService } from './catalog.service';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
@@ -19,5 +19,11 @@ export class CatalogController {
   @ApiOperation({ summary: 'Browse, search and filter published products' })
   getProducts(@Query() query: CatalogQueryDto) {
     return this.catalogService.getProducts(query);
+  }
+
+  @Get('products/:slug')
+  @ApiOperation({ summary: 'Get published product details and variants' })
+  getProductDetails(@Param('slug') slug: string, @Query() query: Record<string, unknown>) {
+    return this.catalogService.getProductDetails(slug, query);
   }
 }
