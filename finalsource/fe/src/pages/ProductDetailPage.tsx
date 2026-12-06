@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
+import { addCartItem } from '../api/cart';
 import { getProductDetails, type CatalogProduct, type ProductDetailImage, type ProductDetailVariant, type ProductDetails } from '../api/catalog';
+import { useCart } from '../context/useCart';
 import paymentMethods from '../assets/clicon/payment-method.png';
 import './product-detail.css';
 
@@ -42,6 +44,7 @@ function InfoRows({ rows, empty }: { rows: Array<{ label: string; value: string 
 }
 
 export function ProductDetailPage() {
+  const { cart, status: cartStatus, errorMessage: cartLoadError, mutationBlocked, refreshCart, setCart, setMutationBlocked } = useCart();
   const { slug = '' } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,6 +60,8 @@ export function ProductDetailPage() {
   const [error, setError] = useState<{ status: number | null; message: string } | null>(null);
   const [manualCopyUrl, setManualCopyUrl] = useState<string | null>(null);
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const [cartActionState, setCartActionState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [cartMessage, setCartMessage] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   const search = location.search;
   const locationKey = location.key;
@@ -67,6 +72,8 @@ export function ProductDetailPage() {
     setSelectedOptions(variant?.options ?? { color: null, size: null, memory: null, storage: null });
     setActiveImageId(null);
     setQuantity(variant?.availability === 'IN_STOCK' ? 1 : 0);
+    setCartActionState('idle');
+    setCartMessage(null);
   }, []);
 
   useEffect(() => {
@@ -173,6 +180,38 @@ export function ProductDetailPage() {
     setActiveImageId(gallery[next]?.id ?? null);
   }
 
+  async function addSelectedVariantToCart() {
+    if (!selectedVariant || !cart || cartStatus !== 'ready' || mutationBlocked || cartActionState === 'submitting') return;
+    setCartActionState('submitting');
+    setCartMessage(null);
+    try {
+      const nextCart = await addCartItem({
+        variantId: selectedVariant.id,
+        quantity: effectiveQuantity,
+        expectedRevision: cart.revision,
+      });
+      setCart(nextCart);
+      setCartActionState('success');
+      setCartMessage('Added to cart.');
+    } catch (cause: unknown) {
+      const details = errorDetails(cause);
+      if (!(cause instanceof AxiosError) || !cause.response) {
+        setMutationBlocked(true);
+        setCartMessage('We could not confirm the cart change. Reload your cart before trying again.');
+      } else if (cause.response.status === 409 && details.message === 'Your cart changed. Review it before trying again.') {
+        try {
+          await refreshCart();
+        } catch {
+          setMutationBlocked(true);
+        }
+        setCartMessage(details.message);
+      } else {
+        setCartMessage(details.message);
+      }
+      setCartActionState('error');
+    }
+  }
+
   function retry() {
     const query = requestedVariantId ? `?variant=${encodeURIComponent(requestedVariantId)}` : '';
     navigate({ pathname: `/products/${encodeURIComponent(slug)}`, search: query }, { replace: true, state: { retry: Date.now() } });
@@ -247,9 +286,13 @@ export function ProductDetailPage() {
 
             <div className="detail-purchase-row">
               <div className="detail-quantity" aria-label="Quantity selector"><button type="button" aria-label="Decrease quantity" disabled={!selectedVariant || selectedVariant.availability !== 'IN_STOCK' || quantity <= 1} onClick={() => setQuantity((current) => Math.max(1, current - 1))}>−</button><output aria-live="polite">{String(effectiveQuantity).padStart(2, '0')}</output><button type="button" aria-label="Increase quantity" disabled={!selectedVariant || selectedVariant.availability !== 'IN_STOCK' || quantity >= selectedVariant.maxQuantity} onClick={() => setQuantity((current) => Math.min(selectedVariant?.maxQuantity ?? 0, current + 1))}>＋</button></div>
-              <button className="detail-add-cart" type="button" disabled title="Cart actions belong to another use case">ADD TO CARD 🛒</button>
+              <button className="detail-add-cart" type="button" disabled={!selectedVariant || selectedVariant.availability !== 'IN_STOCK' || effectiveQuantity < 1 || cartStatus !== 'ready' || mutationBlocked || cartActionState === 'submitting'} onClick={() => void addSelectedVariantToCart()}>{cartActionState === 'submitting' ? 'ADDING…' : 'ADD TO CARD 🛒'}</button>
               <button className="detail-buy-now" type="button" disabled title="Purchase actions belong to another use case">BUY NOW</button>
             </div>
+            {cartStatus === 'error' && <div className="detail-cart-feedback" role="alert"><p>{cartLoadError}</p><button type="button" onClick={() => { void refreshCart().catch(() => undefined); }}>Reload cart</button></div>}
+            {cartStatus === 'loading' && <p className="detail-cart-feedback" role="status">Loading cart…</p>}
+            {cartMessage && <p className={'detail-cart-feedback' + (cartActionState === 'success' ? ' is-success' : '')} role="status">{cartMessage}</p>}
+            {mutationBlocked && <button className="detail-cart-reload" type="button" onClick={() => { void refreshCart().then(() => setCartMessage(null)).catch(() => undefined); }}>Reload cart before trying again</button>}
             <div className="detail-action-row">
               <button type="button" disabled title="Wishlist behavior belongs to another use case">♡ Add to Wishlist</button>
               <button type="button" disabled title="Product comparison belongs to another use case">↻ Add to Compare</button>

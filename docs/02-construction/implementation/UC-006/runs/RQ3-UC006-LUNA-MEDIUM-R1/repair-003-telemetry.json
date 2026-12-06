@@ -1,0 +1,58 @@
+{
+  "repair_id": "repair-003",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-003.md",
+  "category": "flow",
+  "trigger": "runtime",
+  "error_fingerprint": "cart-price-cents-scaled-100x",
+  "requirement_ids": [],
+  "source_revision_before": "sha256:2364ee35a932a729e36b110fa04311f268e44b5af0380831e564ee2605770cba",
+  "source_revision_after": "sha256:bf7f785dc9e44273ad88f5c0cde02416302dd9ee133af7e9e651121c6a98b468",
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "started_at": "2026-12-06T22:41:06.469+07:00",
+    "started_epoch_ms": 1796571666470,
+    "ended_at": "2026-12-06T22:44:26.696+07:00",
+    "ended_epoch_ms": 1796571866697
+  },
+  "timing_provenance": {
+    "start": {
+      "at": "2026-12-06T22:41:06.469+07:00",
+      "epoch_ms": 1796571666470,
+      "uc_id": "UC-006",
+      "run_id": "RQ3-UC006-LUNA-MEDIUM-R1",
+      "phase": "repair-003",
+      "event": "start",
+      "source_revision": "sha256:2364ee35a932a729e36b110fa04311f268e44b5af0380831e564ee2605770cba"
+    },
+    "end": {
+      "at": "2026-12-06T22:44:26.696+07:00",
+      "epoch_ms": 1796571866697,
+      "uc_id": "UC-006",
+      "run_id": "RQ3-UC006-LUNA-MEDIUM-R1",
+      "phase": "repair-003",
+      "event": "end",
+      "source_revision": "sha256:bf7f785dc9e44273ad88f5c0cde02416302dd9ee133af7e9e651121c6a98b468"
+    }
+  },
+  "duration_seconds": 200.227,
+  "total_tokens": null,
+  "token_observation": {
+    "status": "pending_post_run_measurement",
+    "reason": "Observed session telemetry will be measured after terminal run finalization."
+  },
+  "model": {
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_unavailable_reason": "The local workflow exposes requested assignment only; execution model telemetry is unavailable."
+  },
+  "codex_client_version": "codex-cli 0.174.0-alpha.17",
+  "files_changed": [
+    "finalsource/be/src/modules/cart/cart.service.ts"
+  ],
+  "evidence_before": "Product detail displayed $49.00 while cart row and subtotal displayed $4,900.00; runtime-flow-evidence-before-repair.json.",
+  "evidence_after": "After backend rebuild/restart, cart displayed $49.00 unit price and $196.00 subtotal at quantity 4; stale revision returned the approved cart-changed message and reloaded persisted state.",
+  "status": "resolved"
+}

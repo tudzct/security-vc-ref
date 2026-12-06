@@ -19,6 +19,8 @@ import supportIcon from '../../assets/clicon/aacb6.svg';
 import phoneIcon from '../../assets/clicon/817a9.svg';
 import playIcon from '../../assets/clicon/fab8c.svg';
 import appleIcon from '../../assets/clicon/8443f.svg';
+import { CartProvider } from '../../context/CartProvider';
+import { useCart } from '../../context/useCart';
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
@@ -31,6 +33,7 @@ function Brand({ footer = false }: { footer?: boolean }) {
 
 function Header() {
   const navigate = useNavigate();
+  const { cart } = useCart();
   const [headerQuery, setHeaderQuery] = useState('');
 
   function submitHeaderSearch(event: FormEvent<HTMLFormElement>) {
@@ -67,7 +70,7 @@ function Header() {
             <button type="submit" aria-label="Search"><img alt="" src={searchIcon} /></button>
           </form>
           <div className="header-actions" aria-label="Marketplace shortcuts">
-            <span><img alt="" src={cartIcon} /><b>2</b></span>
+            <Link className="header-cart-link" aria-label={'Shopping cart, ' + String(cart?.itemCount ?? 0) + ' items'} to="/cart"><img alt="" src={cartIcon} /><b>{cart?.itemCount ?? 0}</b></Link>
             <img alt="" src={heartIcon} />
             <img alt="" src={userIcon} />
           </div>
@@ -109,10 +112,12 @@ function Footer() {
 
 export function AppShell() {
   return (
-    <div className="app-shell">
-      <Header />
-      <Outlet />
-      <Footer />
-    </div>
+    <CartProvider>
+      <div className="app-shell">
+        <Header />
+        <Outlet />
+        <Footer />
+      </div>
+    </CartProvider>
   );
 }

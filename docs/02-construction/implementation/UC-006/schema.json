@@ -1,0 +1,211 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-006",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-06-manage-shopping-cart.md",
+  "source_prompt": null,
+  "created_at": "2026-12-06T21:49:40+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "UC-006 POST /api/v1/cart/items",
+        "UC-006 GET /api/v1/cart",
+        "UC-006 PUT /api/v1/cart"
+      ],
+      "source_fields_and_rules": [
+        "browser-owned cart independent of account login",
+        "one line per variantId, first-added ordering",
+        "revision and expectedRevision concurrency",
+        "seven-day availability renewed only by successful mutations",
+        "persist quantities and last-known identity/options/image for unavailable lines",
+        "integer USD cents are derived from current catalog and are not stored in cart",
+        "cart identity is not accepted in request body or query"
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/catalog/entities/catalog-product-variant.entity.ts",
+        "finalsource/be/src/database/migrations/20261206192737-create-catalog-tables.ts",
+        "finalsource/be/src/config/database.config.ts"
+      ],
+      "new_tables_required": [
+        "browser_carts",
+        "browser_cart_items"
+      ],
+      "out_of_scope": [
+        "account cart synchronization or merge",
+        "coupon, tax, shipping, checkout, reservation, order or payment persistence",
+        "stored prices, discounts or totals",
+        "functional tests/test cases"
+      ]
+    },
+    "naming_and_entity_mapping": [
+      {
+        "property": "id",
+        "table_column": "browser_carts.id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL; application-generated UUID",
+        "constraint_index": "pk_browser_carts",
+        "rationale": "Internal stable cart row identifier; follows existing catalog UUID identifiers."
+      },
+      {
+        "property": "contextTokenHash",
+        "table_column": "browser_carts.context_token_hash",
+        "mysql_type": "CHAR(64)",
+        "null_default": "NOT NULL",
+        "constraint_index": "uq_browser_carts_context_token_hash UNIQUE",
+        "rationale": "SHA-256 digest of a random browser cart token; raw token is never persisted in MySQL."
+      },
+      {
+        "property": "revision",
+        "table_column": "browser_carts.revision",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL DEFAULT 0",
+        "constraint_index": "chk_browser_carts_revision CHECK (revision >= 0)",
+        "rationale": "UC revision starts at zero and advances on every successful POST/PUT."
+      },
+      {
+        "property": "expiresAt",
+        "table_column": "browser_carts.expires_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL",
+        "constraint_index": "idx_browser_carts_expires_at",
+        "rationale": "Seven-day cart availability window, extended only after successful mutations."
+      },
+      {
+        "property": "createdAt / updatedAt",
+        "table_column": "browser_carts.created_at / updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3); updated_at ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "rationale": "Standard system timestamps; updated_at alone does not define the UC expiry rule."
+      },
+      {
+        "property": "cartId",
+        "table_column": "browser_cart_items.cart_id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL",
+        "constraint_index": "fk_browser_cart_items_browser_carts FOREIGN KEY; idx_browser_cart_items_cart_position",
+        "rationale": "Each persisted line belongs to one browser cart; position preserves first-added order."
+      },
+      {
+        "property": "variantId",
+        "table_column": "browser_cart_items.variant_id",
+        "mysql_type": "CHAR(36)",
+        "null_default": "NOT NULL",
+        "constraint_index": "uq_browser_cart_items_cart_variant UNIQUE (cart_id, variant_id)",
+        "rationale": "One line per variant; retained without a catalog FK so removed variants remain displayable as unavailable."
+      },
+      {
+        "property": "productId / slug / name / options / imageUrl",
+        "table_column": "browser_cart_items.product_id / slug / name / options / image_url",
+        "mysql_type": "CHAR(36) / VARCHAR(160) / VARCHAR(255) / JSON / VARCHAR(2048)",
+        "null_default": "product_id, slug, name, options NOT NULL; image_url NULL",
+        "constraint_index": "none",
+        "rationale": "Last-known display identity for lines whose product or variant is later unavailable; lengths align with inspected catalog source."
+      },
+      {
+        "property": "quantity",
+        "table_column": "browser_cart_items.quantity",
+        "mysql_type": "TINYINT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraint_index": "chk_browser_cart_items_quantity CHECK (quantity BETWEEN 1 AND 99)",
+        "rationale": "UC retains quantities 1–99 even when current maxQuantity later falls below the saved amount."
+      },
+      {
+        "property": "position",
+        "table_column": "browser_cart_items.position",
+        "mysql_type": "INT UNSIGNED",
+        "null_default": "NOT NULL",
+        "constraint_index": "idx_browser_cart_items_cart_position (cart_id, position)",
+        "rationale": "Stable first-added item ordering; quantity edits do not reorder lines."
+      },
+      {
+        "property": "createdAt / updatedAt",
+        "table_column": "browser_cart_items.created_at / updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null_default": "NOT NULL DEFAULT CURRENT_TIMESTAMP(3); updated_at ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_index": "none",
+        "rationale": "Standard system timestamps."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "browser_cart_items.cart_id",
+        "parent": "browser_carts.id",
+        "cardinality": "many-to-one; each cart has zero to fifty distinct variant rows",
+        "on_delete": "ON DELETE CASCADE",
+        "rationale": "Removing an expired cart must remove its dependent lines atomically."
+      },
+      {
+        "child": "browser_cart_items.variant_id",
+        "parent": "catalog_product_variants.id (logical reference; no database FK)",
+        "cardinality": "zero-to-one current catalog variant; may become absent",
+        "on_delete": "not applicable",
+        "rationale": "A hard catalog removal must not erase the cart line or its last-known display identity."
+      }
+    ],
+    "data_lifecycle_and_api_mapping": {
+      "api_fields": [
+        "revision",
+        "items.variantId/productId/slug/name/options/imageUrl/quantity",
+        "itemCount computed as sum(quantity)",
+        "totals computed from current catalog, never persisted",
+        "status and maxQuantity resolved at read/mutation time"
+      ],
+      "expiry": "Set expires_at to successful mutation time + 7 days only after transaction commits. Reads do not extend expiry. An expired cart resolves as a fresh empty cart with revision 0.",
+      "deletion_policy": "Proposal: delete an expired cart and its lines transactionally when the expired record is encountered. Periodic cleanup of never-revisited expired carts requires a separate operational decision and is not in this schema.",
+      "import_export": "None required."
+    },
+    "migration_plan": {
+      "migration_name": "<timestamp>-create-browser-carts-and-items.ts",
+      "forward_operations": [
+        "Create browser_carts with UUID PK, unique context token hash, revision, expiry and timestamps.",
+        "Create browser_cart_items with cart FK, variant and display snapshot, quantity, position and timestamps.",
+        "Add named checks and indexes listed above."
+      ],
+      "rollback_operations": [
+        "Drop browser_cart_items, then browser_carts."
+      ],
+      "rollback_data_loss_risk": "Drops all cart data created by this UC; no production data migration is present in the research environment.",
+      "locks_backfill_deployment": "Additive create-only migration; no backfill. Build/app startup must keep TypeORM synchronize disabled.",
+      "synchronize_false": "confirmed"
+    },
+    "decisions_requiring_approval": [
+      {
+        "decision": "Browser cart identity transport and ownership",
+        "proposal": "Issue a cryptographically random, unguessable browser token in an HttpOnly cookie; persist only its SHA-256 hash in browser_carts.context_token_hash; resolve cart from that cookie, never from request body/query. Set SameSite=Lax. Set Secure in HTTPS runtime.",
+        "material_effect": "Adds an implicit cookie to the public API contract and defines browser-level ownership; login remains unrelated.",
+        "alternatives": "A researcher-approved browser storage/token mechanism with equivalent unguessability and API constraints."
+      },
+      {
+        "decision": "Catalog variant deletion behavior",
+        "proposal": "Keep variantId as a snapshot with no database foreign key; retain the line and last-known display fields when the catalog row is removed.",
+        "material_effect": "Allows the UC-required unavailable-line behavior while accepting logical references that may be stale."
+      },
+      {
+        "decision": "Expired data cleanup",
+        "proposal": "Delete cart and lines when an expired identified cart is encountered; no scheduled cleanup in this run.",
+        "material_effect": "Expired rows that are never revisited may remain in the database."
+      },
+      {
+        "decision": "UUID and field lengths",
+        "proposal": "CHAR(36) UUIDs; product slug 160, name 255, image URL 2048; match inspected UC-04/05 catalog schema.",
+        "material_effect": "Sets persisted column widths and indexing/compatibility constraints."
+      }
+    ],
+    "assumptions": [
+      "Random browser token generation and hash behavior will be implemented in source after approval.",
+      "The existing catalog variant ID uses CHAR(36).",
+      "MySQL supports the declared CHECK constraints in the selected runtime version."
+    ]
+  },
+  "assumptions": [
+    "Random browser token generation and hash behavior will be implemented in source after approval.",
+    "The existing catalog variant ID uses CHAR(36).",
+    "MySQL supports the declared CHECK constraints in the selected runtime version."
+  ],
+  "approval": {
+    "approved_at": "2026-12-06T21:52:04+07:00",
+    "approval_source": "Researcher approval in chat",
+    "approved_artifact": "docs/02-construction/implementation/UC-006/schema.json"
+  }
+}

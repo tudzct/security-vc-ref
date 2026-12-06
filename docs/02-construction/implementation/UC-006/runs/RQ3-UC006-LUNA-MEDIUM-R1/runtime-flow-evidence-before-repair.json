@@ -1,0 +1,26 @@
+{
+  "artifact_type": "runtime-flow-evidence",
+  "uc_id": "UC-006",
+  "run_id": "RQ3-UC006-LUNA-MEDIUM-R1",
+  "source_revision": "sha256:2364ee35a932a729e36b110fa04311f268e44b5af0380831e564ee2605770cba",
+  "observations": [
+    {
+      "checkpoint": "empty_cart_read",
+      "result": "GET /cart rendered Your cart is empty; persisted itemCount was 0."
+    },
+    {
+      "checkpoint": "add_item_success",
+      "result": "Product detail for Novera Compact Charger 65W showed $49.00; add action returned Added to cart and header count became 1."
+    },
+    {
+      "checkpoint": "cart_read_after_add",
+      "result": "Cart row and subtotal showed $4,900.00 for the same item, a 100x price scaling mismatch."
+    },
+    {
+      "checkpoint": "source_contract",
+      "result": "catalog.service.ts maps variant.price through toApiInteger without scaling; both catalog and cart APIs use integer cents."
+    }
+  ],
+  "classification": "flow",
+  "repair_trigger": "runtime"
+}

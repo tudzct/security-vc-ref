@@ -1,0 +1,61 @@
+{
+  "repair_id": "repair-006",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-006/sub-prompts/repair-006.md",
+  "category": "ui",
+  "trigger": "ui_review",
+  "error_fingerprint": "unavailable-product-link-remains-active",
+  "requirement_ids": [
+    "UC-006 E.2",
+    "493:14954"
+  ],
+  "source_revision_before": "sha256:10eb9ed5a5c8954c9feec32a8ec696a943f15304560c598424ffbac98d908d4a",
+  "source_revision_after": "sha256:a60aba54f4bcb81d173163df0d706c4d00d090d99bbab2c5cadde34c553f0271",
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "started_at": "2026-12-06T22:53:12.351+07:00",
+    "started_epoch_ms": 1796572392351,
+    "ended_at": "2026-12-06T22:56:05.506+07:00",
+    "ended_epoch_ms": 1796572565506
+  },
+  "timing_provenance": {
+    "start": {
+      "at": "2026-12-06T22:53:12.351+07:00",
+      "epoch_ms": 1796572392351,
+      "uc_id": "UC-006",
+      "run_id": "RQ3-UC006-LUNA-MEDIUM-R1",
+      "phase": "repair-006",
+      "event": "start",
+      "source_revision": "sha256:10eb9ed5a5c8954c9feec32a8ec696a943f15304560c598424ffbac98d908d4a"
+    },
+    "end": {
+      "at": "2026-12-06T22:56:05.506+07:00",
+      "epoch_ms": 1796572565506,
+      "uc_id": "UC-006",
+      "run_id": "RQ3-UC006-LUNA-MEDIUM-R1",
+      "phase": "repair-006",
+      "event": "end",
+      "source_revision": "sha256:a60aba54f4bcb81d173163df0d706c4d00d090d99bbab2c5cadde34c553f0271"
+    }
+  },
+  "duration_seconds": 173.155,
+  "total_tokens": null,
+  "token_observation": {
+    "status": "pending_post_run_measurement",
+    "reason": "Observed session telemetry will be measured after terminal run finalization."
+  },
+  "model": {
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "medium",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_unavailable_reason": "The local workflow exposes requested assignment only; execution model telemetry is unavailable."
+  },
+  "codex_client_version": "codex-cli 0.174.0-alpha.17",
+  "files_changed": [
+    "finalsource/fe/src/pages/CartPage.tsx"
+  ],
+  "evidence_before": "CartPage rendered product image and name as active Link elements for every cart status; UC-006 E.2 requires disabled product navigation for unavailable products while retaining removal.",
+  "evidence_after": "Docker Compose frontend image build exited 0. UNAVAILABLE rows now render image and name as noninteractive span content; other rows retain product links, and remove action remains available.",
+  "status": "resolved"
+}
