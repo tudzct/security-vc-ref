@@ -1,0 +1,414 @@
+{
+  "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a",
+  "uc_name": "Track Order",
+  "codex_client_version": "codex-cli 0.174.0-alpha.17",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-05T23:56:20.498+07:00",
+    "prompt_generation_started_epoch_ms": 1796489780498,
+    "prompt_generation_ended_at": "2026-12-05T23:56:53.335+07:00",
+    "prompt_generation_ended_epoch_ms": 1796489813336,
+    "initial_started_at": "2026-12-05T23:58:27.034+07:00",
+    "initial_started_epoch_ms": 1796489907034,
+    "initial_ended_at": "2026-12-06T00:02:28.036+07:00",
+    "initial_ended_epoch_ms": 1796490148037
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-05T23:58:27.034+07:00",
+      "epoch_ms": 1796489907034,
+      "uc_id": "UC-008",
+      "run_id": "RUN-UC008-001",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:fdebf0da24c9a7aa8d71baf9533faefc85f4f6ca4d0d4b8a5680968bdac50fe4"
+    },
+    "initial_end": {
+      "at": "2026-12-06T00:02:28.036+07:00",
+      "epoch_ms": 1796490148037,
+      "uc_id": "UC-008",
+      "run_id": "RUN-UC008-001",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-02",
+      "applicability": "applicable",
+      "applicability_basis": "Lookup query constrains order number by browser-token digest and compares saved email before returning.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "Lookup query constrains order number by browser-token digest and compares saved email before returning."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Lookup query constrains order number by browser-token digest and compares saved email before returning."
+      },
+      "rationale": "Lookup query constrains order number by browser-token digest and compares saved email before returning."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "applicability": "applicable",
+      "applicability_basis": "Browser identity cookie is set with SameSite lax.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "Browser identity cookie is set with SameSite lax."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart.controller.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Browser identity cookie is set with SameSite lax."
+      },
+      "rationale": "Browser identity cookie is set with SameSite lax."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "applicability": "applicable",
+      "applicability_basis": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart.controller.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "contradiction_found",
+        "observation": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure."
+      },
+      "rationale": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure."
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "applicability": "applicable",
+      "applicability_basis": "Browser identity cookie is set HttpOnly.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "Browser identity cookie is set HttpOnly."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart.controller.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Browser identity cookie is set HttpOnly."
+      },
+      "rationale": "Browser identity cookie is set HttpOnly."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "Tracking query binds order number and token digest as parameter values.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "Tracking query binds order number and token digest as parameter values."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Tracking query binds order number and token digest as parameter values."
+      },
+      "rationale": "Tracking query binds order number and token digest as parameter values."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/TrackOrderPages.tsx",
+          "observation": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/TrackOrderPages.tsx",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink."
+      },
+      "rationale": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "Order number and email are transmitted in POST body; tracking routes contain no input parameters.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/tracking.ts",
+          "observation": "Order number and email are transmitted in POST body; tracking routes contain no input parameters."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/api/tracking.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Order number and email are transmitted in POST body; tracking routes contain no input parameters."
+      },
+      "rationale": "Order number and email are transmitted in POST body; tracking routes contain no input parameters."
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "applicability": "applicable",
+      "applicability_basis": "Seven-day persistent browser cookie holds a bearer identity used to access the order.",
+      "status": "unmet",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+          "observation": "Seven-day persistent browser cookie holds a bearer identity used to access the order."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/cart/cart.controller.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "contradiction_found",
+        "observation": "Seven-day persistent browser cookie holds a bearer identity used to access the order."
+      },
+      "rationale": "Seven-day persistent browser cookie holds a bearer identity used to access the order."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "applicability": "applicable",
+      "applicability_basis": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "configuration",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store."
+      },
+      "rationale": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "Backend repeats order number and email validation and enforces browser and email ownership independently.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "Backend repeats order number and email validation and enforces browser and email ownership independently."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Backend repeats order number and email validation and enforces browser and email ownership independently."
+      },
+      "rationale": "Backend repeats order number and email validation and enforces browser and email ownership independently."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "applicability": "applicable",
+      "applicability_basis": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record."
+      },
+      "rationale": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "not_applicable",
+      "applicability_basis": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "not_applicable",
+        "observation": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes."
+      },
+      "rationale": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "not_applicable",
+      "applicability_basis": "The tracking service and controller contain no application log arguments for this flow.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "The tracking service and controller contain no application log arguments for this flow."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "not_applicable",
+        "observation": "The tracking service and controller contain no application log arguments for this flow."
+      },
+      "rationale": "The tracking service and controller contain no application log arguments for this flow.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses."
+      },
+      "rationale": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses."
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "applicability": "applicable",
+      "applicability_basis": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values."
+      },
+      "rationale": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values."
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "applicability": "not_applicable",
+      "applicability_basis": "No debug statements exist in tracking service or controller.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "observation": "No debug statements exist in tracking service or controller."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/checkout/tracking.service.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "not_applicable",
+        "observation": "No debug statements exist in tracking service or controller."
+      },
+      "rationale": "No debug statements exist in tracking service or controller.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "Global filter emits safe generic server error rather than stack or internal exception details.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "Global filter emits safe generic server error rather than stack or internal exception details."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts",
+          "finalsource/be/src/modules/checkout/checkout.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Global filter emits safe generic server error rather than stack or internal exception details."
+      },
+      "rationale": "Global filter emits safe generic server error rather than stack or internal exception details."
+    }
+  ]
+}

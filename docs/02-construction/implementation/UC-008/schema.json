@@ -1,0 +1,67 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-008",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-08-track-order.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-008-security-coding-prompt.md",
+  "created_at": "2026-12-05T23:53:27.868934+07:00",
+  "contract": {
+    "evidence_and_scope": "UC-08 POST tracking; existing checkout_orders and checkout_quotes in 1796800000000-CreateCheckout.ts retain snapshots, placement, browser token digest. No public mutation of fulfillment.",
+    "tables": {
+      "order_fulfillments": {
+        "columns": {
+          "id": "CHAR(36) ASCII binary NOT NULL primary key",
+          "checkout_order_id": "CHAR(36) ASCII binary NOT NULL unique foreign key",
+          "fulfillment_status": "VARCHAR(20) ASCII binary NOT NULL default ORDER_PLACED, constrained to ORDER_PLACED, PACKAGING, ON_THE_ROAD, DELIVERED",
+          "expected_delivery_date": "DATE NULL default NULL, delivery-local date",
+          "delivery_time_zone": "VARCHAR(64) ASCII binary NOT NULL default America/Los_Angeles",
+          "delivered_at": "DATETIME(3) NULL default NULL, UTC",
+          "created_at": "DATETIME(3) NOT NULL UTC",
+          "updated_at": "DATETIME(3) NOT NULL UTC"
+        },
+        "constraints_indexes": [
+          "pk_order_fulfillments(id)",
+          "uq_order_fulfillments_checkout_order_id(checkout_order_id)",
+          "fk_order_fulfillments_checkout_orders checkout_order_id references checkout_orders(id) ON DELETE RESTRICT",
+          "chk_order_fulfillments_status: allowed stage values",
+          "chk_order_fulfillments_delivery: delivered_at is non-null exactly when DELIVERED"
+        ]
+      },
+      "order_fulfillment_events": {
+        "columns": {
+          "id": "CHAR(36) ASCII binary NOT NULL primary key",
+          "order_fulfillment_id": "CHAR(36) ASCII binary NOT NULL foreign key",
+          "sequence": "INT UNSIGNED NOT NULL positive",
+          "stage": "VARCHAR(20) ASCII binary NOT NULL, allowed fulfillment stages",
+          "occurred_at": "DATETIME(3) NOT NULL UTC",
+          "message": "VARCHAR(500) utf8mb4 NOT NULL nonempty",
+          "created_at": "DATETIME(3) NOT NULL UTC",
+          "updated_at": "DATETIME(3) NOT NULL UTC"
+        },
+        "constraints_indexes": [
+          "pk_order_fulfillment_events(id)",
+          "uq_order_fulfillment_events_fulfillment_sequence(order_fulfillment_id,sequence)",
+          "fk_order_fulfillment_events_order_fulfillments references order_fulfillments(id) ON DELETE RESTRICT",
+          "chk_order_fulfillment_events_sequence positive",
+          "chk_order_fulfillment_events_stage allowed values"
+        ]
+      }
+    },
+    "relationships_and_ownership": "One order has one fulfillment and one or more events; no ORM cascades, ON DELETE RESTRICT. Authorize matching order_number plus original browser cookie SHA-256 against checkout_quotes.browser_token_hash joined by checkout_quote_id, and normalized email against checkout_orders.form_snapshot.contact.email. Never use account or current cart ownership.",
+    "sensitive_data": "Reuse existing snapshots and token digest, no new email copy or raw cookie storage. Select minimum snapshot fields; do not log email, cookie or order identifier. Tracking response allowlists only UC tracking fields. No new automatic deletion or retention policy.",
+    "migration": "Add tables with synchronize=false; initialize each existing order exactly once with ORDER_PLACED and one sequence-1 event at placed_at, only from stored placement record; fail transaction or migration on inconsistency. New checkout order placement creates fulfillment and placement event in the same transaction. Reconcile migration lock and batch strategy before execution. Forward-only; rollback rejects destructive removal; no data deletion.",
+    "invariants": "Validate complete event chronology, no skipped/backward stages, highest sequence = status, first placement time = order placed_at, delivered_at = first delivered event, and nonempty bounded text at service boundary. Keep read lookup nonmutating."
+  },
+  "assumptions": [
+    "An existing immutable quote row remains available as browser-ownership evidence; checkout_orders FK uses RESTRICT.",
+    "Use UUID identifiers and INT UNSIGNED sequence; application rejects overflow and malformed stored records.",
+    "America/Los_Angeles is the explicit UC-07 California fixture.",
+    "One initial event message is Your order has been placed.; future events are only coherent experiment seed data or future integration.",
+    "Existing order numbers use VARCHAR(64) ASCII binary; input accepts 1–100 Unicode code points but values not present in stored format simply do not match."
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "approved_at": "2026-12-05T23:56:13.147064+07:00",
+    "source": "Researcher approved the presented UC-008 schema in this chat."
+  }
+}

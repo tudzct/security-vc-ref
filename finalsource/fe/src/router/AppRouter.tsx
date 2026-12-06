@@ -10,6 +10,7 @@ import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { CartPage } from '../pages/CartPage';
 import { CartProvider } from '../context/CartContext';
 import { CheckoutPage, CheckoutSuccessPage } from '../pages/CheckoutPages';
+import { TrackOrderPage, TrackOrderDetailsPage, TrackingProvider } from '../pages/TrackOrderPages';
 
 const router = createBrowserRouter([
   {
@@ -21,6 +22,8 @@ const router = createBrowserRouter([
       { path: 'cart', element: <CartPage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'checkout/success/:quoteId', element: <CheckoutSuccessPage /> },
+      { path: 'track-order', element: <TrackOrderPage /> },
+      { path: 'track-order/details', element: <TrackOrderDetailsPage /> },
       { path: 'products/:slug', element: <ProductDetailPage /> },
       { path: 'sign-up', element: <SignUpPage /> },
       { path: 'verify-email', element: <VerificationPage /> },
@@ -34,5 +37,5 @@ const router = createBrowserRouter([
 ]);
 
 export function AppRouter() {
-  return <CartProvider><RouterProvider router={router} /></CartProvider>;
+  return <CartProvider><TrackingProvider><RouterProvider router={router} /></TrackingProvider></CartProvider>;
 }

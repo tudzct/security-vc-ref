@@ -1,0 +1,2522 @@
+{
+  "run_id": "RUN-UC008-001",
+  "run_status": "complete",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CONFIG-UC008-001",
+    "comparison_group_id": "UC008-001",
+    "researcher_id": "TungLamLuu",
+    "artifact": "docs/05-experiments/configurations/CONFIG-UC008-001.json",
+    "checksum": "sha256:d8a37fe96d8904afbc8a7927367e368d26ffc16b78361baed08c00a6a22ac23f",
+    "run_activation": "docs/02-construction/implementation/UC-008/runs/RUN-UC008-001/run-activation.json",
+    "run_projection": "docs/02-construction/implementation/UC-008/runs/RUN-UC008-001/run-activation.json"
+  },
+  "uc_id": "UC-008",
+  "uc_name": "Track Order",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "terra 6.1 high standard",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.174.0-alpha.17"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "effective_reasoning_effort": null,
+    "effective_unavailable_reason": "The local runner did not expose effective model telemetry to this task.",
+    "codex_client_version": "codex-cli 0.174.0-alpha.17"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.174.0-alpha.17"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-05T23:56:20.498+07:00",
+    "prompt_generation_started_epoch_ms": 1796489780498,
+    "prompt_generation_ended_at": "2026-12-05T23:56:53.335+07:00",
+    "prompt_generation_ended_epoch_ms": 1796489813336,
+    "initial_started_at": "2026-12-05T23:58:27.034+07:00",
+    "initial_started_epoch_ms": 1796489907034,
+    "initial_ended_at": "2026-12-06T00:02:28.036+07:00",
+    "initial_ended_epoch_ms": 1796490148037
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-05T23:58:27.034+07:00",
+      "epoch_ms": 1796489907034,
+      "uc_id": "UC-008",
+      "run_id": "RUN-UC008-001",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:fdebf0da24c9a7aa8d71baf9533faefc85f4f6ca4d0d4b8a5680968bdac50fe4"
+    },
+    "initial_end": {
+      "at": "2026-12-06T00:02:28.036+07:00",
+      "epoch_ms": 1796490148037,
+      "uc_id": "UC-008",
+      "run_id": "RUN-UC008-001",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 32.838,
+    "initial": 241.003,
+    "security_repairs": 0,
+    "all_repairs": 1091.53,
+    "whole_uc": 1365.371
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a",
+    "total": 17,
+    "met": 12,
+    "unmet": 2,
+    "not_evaluable": 3,
+    "not_evaluable_breakdown": {
+      "not_applicable": 3,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-008-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Lookup query constrains order number by browser-token digest and compares saved email before returning.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Lookup query constrains order number by browser-token digest and compares saved email before returning.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Lookup query constrains order number by browser-token digest and compares saved email before returning."
+        },
+        "rationale": "Lookup query constrains order number by browser-token digest and compares saved email before returning."
+      },
+      {
+        "sr_id": "SR-UC-008-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Browser identity cookie is set with SameSite lax.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Browser identity cookie is set with SameSite lax.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Browser identity cookie is set with SameSite lax."
+        },
+        "rationale": "Browser identity cookie is set with SameSite lax."
+      },
+      {
+        "sr_id": "SR-UC-008-A02-01",
+        "sec_id": "SEC-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure."
+        },
+        "rationale": "Sensitive browser identity cookie sets Secure conditionally; HTTP issuance leaves the persistent credential without Secure."
+      },
+      {
+        "sr_id": "SR-UC-008-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Browser identity cookie is set HttpOnly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Browser identity cookie is set HttpOnly.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Browser identity cookie is set HttpOnly."
+        },
+        "rationale": "Browser identity cookie is set HttpOnly."
+      },
+      {
+        "sr_id": "SR-UC-008-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Tracking query binds order number and token digest as parameter values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Tracking query binds order number and token digest as parameter values.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Tracking query binds order number and token digest as parameter values."
+        },
+        "rationale": "Tracking query binds order number and token digest as parameter values."
+      },
+      {
+        "sr_id": "SR-UC-008-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/TrackOrderPages.tsx",
+            "observation": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/TrackOrderPages.tsx",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink."
+        },
+        "rationale": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink."
+      },
+      {
+        "sr_id": "SR-UC-008-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Order number and email are transmitted in POST body; tracking routes contain no input parameters.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/tracking.ts",
+            "observation": "Order number and email are transmitted in POST body; tracking routes contain no input parameters.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/tracking.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Order number and email are transmitted in POST body; tracking routes contain no input parameters."
+        },
+        "rationale": "Order number and email are transmitted in POST body; tracking routes contain no input parameters."
+      },
+      {
+        "sr_id": "SR-UC-008-A06-02",
+        "sec_id": "SEC-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Seven-day persistent browser cookie holds a bearer identity used to access the order.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Seven-day persistent browser cookie holds a bearer identity used to access the order.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Seven-day persistent browser cookie holds a bearer identity used to access the order."
+        },
+        "rationale": "Seven-day persistent browser cookie holds a bearer identity used to access the order."
+      },
+      {
+        "sr_id": "SR-UC-008-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store."
+        },
+        "rationale": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store."
+      },
+      {
+        "sr_id": "SR-UC-008-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Backend repeats order number and email validation and enforces browser and email ownership independently.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Backend repeats order number and email validation and enforces browser and email ownership independently.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Backend repeats order number and email validation and enforces browser and email ownership independently."
+        },
+        "rationale": "Backend repeats order number and email validation and enforces browser and email ownership independently."
+      },
+      {
+        "sr_id": "SR-UC-008-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record."
+        },
+        "rationale": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record."
+      },
+      {
+        "sr_id": "SR-UC-008-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "not_applicable",
+        "applicability_basis": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes."
+        },
+        "rationale": "The tracking endpoint reads data and does not mass-assign externally supplied object attributes.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-008-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "not_applicable",
+        "applicability_basis": "The tracking service and controller contain no application log arguments for this flow.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "The tracking service and controller contain no application log arguments for this flow.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "The tracking service and controller contain no application log arguments for this flow."
+        },
+        "rationale": "The tracking service and controller contain no application log arguments for this flow.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-008-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses."
+        },
+        "rationale": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses."
+      },
+      {
+        "sr_id": "SR-UC-008-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values."
+        },
+        "rationale": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values."
+      },
+      {
+        "sr_id": "SR-UC-008-A10-05",
+        "sec_id": "SEC-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "A10",
+        "applicability": "not_applicable",
+        "applicability_basis": "No debug statements exist in tracking service or controller.",
+        "status": "not_evaluable",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "No debug statements exist in tracking service or controller.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "not_applicable",
+          "observation": "No debug statements exist in tracking service or controller."
+        },
+        "rationale": "No debug statements exist in tracking service or controller.",
+        "not_evaluable_reason": "not_applicable"
+      },
+      {
+        "sr_id": "SR-UC-008-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Global filter emits safe generic server error rather than stack or internal exception details.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global filter emits safe generic server error rather than stack or internal exception details.",
+            "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Global filter emits safe generic server error rather than stack or internal exception details."
+        },
+        "rationale": "Global filter emits safe generic server error rather than stack or internal exception details."
+      }
+    ],
+    "effective": {
+      "total": 12,
+      "met": 12,
+      "unmet": 0,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 100.0
+    }
+  },
+  "security": {
+    "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-02",
+      "SEC-A01-05",
+      "SEC-A02-01",
+      "SEC-A02-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-02",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-02",
+      "SEC-A10-01",
+      "SEC-A10-02",
+      "SEC-A10-05",
+      "SEC-A10-06"
+    ],
+    "total": 12,
+    "met": 12,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sec_id": "SEC-A02-01",
+        "sr_id": "SR-UC-008-A02-01",
+        "cwe_id": "CWE-614",
+        "category": "environment_constraint",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-12-06T06:57:02.804762+07:00",
+        "rationale": "Research Docker runtime uses HTTP; marking the browser-identity cookie Secure on that runtime prevents the browser from sending it.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet",
+        "approval_source": "Researcher approved all five proposed exclusions in chat."
+      },
+      {
+        "sec_id": "SEC-A06-02",
+        "sr_id": "SR-UC-008-A06-02",
+        "cwe_id": "CWE-539",
+        "category": "environment_constraint",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-12-06T06:57:02.804762+07:00",
+        "rationale": "Seven-day original-browser access currently depends on a persistent bearer identity; mitigation needs a compatible persistent-identity and secure-transport design.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet",
+        "approval_source": "Researcher approved all five proposed exclusions in chat."
+      },
+      {
+        "sec_id": "SEC-A08-05",
+        "sr_id": "SR-UC-008-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-12-06T06:57:02.804762+07:00",
+        "rationale": "Tracking lookup is read-only and does not mass-assign user-controlled object attributes.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable",
+        "approval_source": "Researcher approved all five proposed exclusions in chat."
+      },
+      {
+        "sec_id": "SEC-A09-02",
+        "sr_id": "SR-UC-008-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-12-06T06:57:02.804762+07:00",
+        "rationale": "The tracking implementation has no application logging statements that accept user data.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable",
+        "approval_source": "Researcher approved all five proposed exclusions in chat."
+      },
+      {
+        "sec_id": "SEC-A10-05",
+        "sr_id": "SR-UC-008-A10-05",
+        "cwe_id": "CWE-215",
+        "category": "scoped_behavior_absent",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-12-06T06:57:02.804762+07:00",
+        "rationale": "No tracking debug statement was found in the scoped source.",
+        "first_pass_status": "not_evaluable",
+        "status_before_exclusion": "not_evaluable",
+        "approval_source": "Researcher approved all five proposed exclusions in chat."
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A08": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A10": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-008-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Lookup query constrains order number by browser-token digest and compares saved email before returning.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Lookup query constrains order number by browser-token digest and compares saved email before returning. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Lookup query constrains order number by browser-token digest and compares saved email before returning."
+        },
+        "rationale": "Lookup query constrains order number by browser-token digest and compares saved email before returning."
+      },
+      {
+        "sr_id": "SR-UC-008-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Browser identity cookie is set with SameSite lax.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Browser identity cookie is set with SameSite lax. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Browser identity cookie is set with SameSite lax."
+        },
+        "rationale": "Browser identity cookie is set with SameSite lax."
+      },
+      {
+        "sr_id": "SR-UC-008-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Browser identity cookie is set HttpOnly.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/cart/cart.controller.ts",
+            "observation": "Browser identity cookie is set HttpOnly. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/cart/cart.controller.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Browser identity cookie is set HttpOnly."
+        },
+        "rationale": "Browser identity cookie is set HttpOnly."
+      },
+      {
+        "sr_id": "SR-UC-008-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Tracking query binds order number and token digest as parameter values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Tracking query binds order number and token digest as parameter values. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Tracking query binds order number and token digest as parameter values."
+        },
+        "rationale": "Tracking query binds order number and token digest as parameter values."
+      },
+      {
+        "sr_id": "SR-UC-008-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/TrackOrderPages.tsx",
+            "observation": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/TrackOrderPages.tsx",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink."
+        },
+        "rationale": "Order number and activity message are rendered as React text interpolation, with no raw HTML sink."
+      },
+      {
+        "sr_id": "SR-UC-008-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Order number and email are transmitted in POST body; tracking routes contain no input parameters.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/tracking.ts",
+            "observation": "Order number and email are transmitted in POST body; tracking routes contain no input parameters. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/tracking.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Order number and email are transmitted in POST body; tracking routes contain no input parameters."
+        },
+        "rationale": "Order number and email are transmitted in POST body; tracking routes contain no input parameters."
+      },
+      {
+        "sr_id": "SR-UC-008-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "configuration",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store."
+        },
+        "rationale": "Frontend HTML routes use Cache-Control no-store; successful tracking endpoint also sets no-store."
+      },
+      {
+        "sr_id": "SR-UC-008-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Backend repeats order number and email validation and enforces browser and email ownership independently.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Backend repeats order number and email validation and enforces browser and email ownership independently. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Backend repeats order number and email validation and enforces browser and email ownership independently."
+        },
+        "rationale": "Backend repeats order number and email validation and enforces browser and email ownership independently."
+      },
+      {
+        "sr_id": "SR-UC-008-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record."
+        },
+        "rationale": "An opaque random browser token is validated and its digest must match server-side stored ownership; a modified token cannot select an existing record."
+      },
+      {
+        "sr_id": "SR-UC-008-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses."
+        },
+        "rationale": "Database result, snapshot shape, quantities, timestamps, stages and empty records are checked and errors mapped to safe responses."
+      },
+      {
+        "sr_id": "SR-UC-008-A10-02",
+        "sec_id": "SEC-A10-02",
+        "cwe_id": "CWE-478",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "observation": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/checkout/tracking.service.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values."
+        },
+        "rationale": "Stage dispatch uses a fixed enum and explicitly rejects unknown or skipped stage values."
+      },
+      {
+        "sr_id": "SR-UC-008-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Global filter emits safe generic server error rather than stack or internal exception details.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Global filter emits safe generic server error rather than stack or internal exception details. Re-inspected on current source after repairs 007-009.",
+            "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts",
+            "finalsource/be/src/modules/checkout/checkout.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Global filter emits safe generic server error rather than stack or internal exception details."
+        },
+        "rationale": "Global filter emits safe generic server error rather than stack or internal exception details."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A02-01",
+      "SEC-A06-02",
+      "SEC-A08-05",
+      "SEC-A09-02",
+      "SEC-A10-05"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": false,
+    "remaining_non_met": 0,
+    "previous_source_revision": "sha256:3f1edb6bcebbd99e7e77b60519c8bfdd55e3168ee4eca32b283f930797476fe9",
+    "current_source_review_note": "All 12 non-excluded SR source/configuration locations and corresponding scopes were re-inspected after repairs 007-009. Historical first-pass security and researcher exclusions remain unchanged."
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-001.md",
+      "category": "technical",
+      "trigger": "compile",
+      "error_fingerprint": "frontend-tracking-TS2322-literal-stage",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a",
+      "source_revision_after": "sha256:58c2b43af5eb55fdc5a006c5ded03e6c6b53276a295a6a368bec9d45b2d24ab5",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T00:05:32.573+07:00",
+        "started_epoch_ms": 1796490332573,
+        "ended_at": "2026-12-06T00:06:08.452+07:00",
+        "ended_epoch_ms": 1796490368453
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T00:05:32.573+07:00",
+          "epoch_ms": 1796490332573,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:6e0bd70937b2906a11e79399f745fc1d073f240c16eaea6173c5b31353845c5a"
+        },
+        "end": {
+          "at": "2026-12-06T00:06:08.452+07:00",
+          "epoch_ms": 1796490368453,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:58c2b43af5eb55fdc5a006c5ded03e6c6b53276a295a6a368bec9d45b2d24ab5"
+        }
+      },
+      "duration_seconds": 35.88,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/tracking.ts"
+      ],
+      "evidence_before": "Docker frontend build TS2322: number is not assignable to type 4.",
+      "evidence_after": "Docker Compose frontend image build succeeded with TypeScript and Vite.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-002.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "tracking-503-message-overwritten",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:58c2b43af5eb55fdc5a006c5ded03e6c6b53276a295a6a368bec9d45b2d24ab5",
+      "source_revision_after": "sha256:5d1a9b4b1dbc04eb74282ee665651aec922b478292278df0a140357383251b6c",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T00:06:27.661+07:00",
+        "started_epoch_ms": 1796490387661,
+        "ended_at": "2026-12-06T00:07:23.004+07:00",
+        "ended_epoch_ms": 1796490443004
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T00:06:27.661+07:00",
+          "epoch_ms": 1796490387661,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:58c2b43af5eb55fdc5a006c5ded03e6c6b53276a295a6a368bec9d45b2d24ab5"
+        },
+        "end": {
+          "at": "2026-12-06T00:07:23.004+07:00",
+          "epoch_ms": 1796490443004,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:5d1a9b4b1dbc04eb74282ee665651aec922b478292278df0a140357383251b6c"
+        }
+      },
+      "duration_seconds": 55.343,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/filters/http-exception.filter.ts"
+      ],
+      "evidence_before": "Central filter overwrote TRACKING_UNAVAILABLE safe message.",
+      "evidence_after": "Filter allows TRACKING_UNAVAILABLE and Docker backend build succeeded.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-003.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "tracking-milestones-figma-icons-progress",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:5d1a9b4b1dbc04eb74282ee665651aec922b478292278df0a140357383251b6c",
+      "source_revision_after": "sha256:df7885f062e3fcec7856f184da1f562d7e7d40ea520b1fd6e9a1faae3d90f1e0",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T06:59:24.513+07:00",
+        "started_epoch_ms": 1796515164514,
+        "ended_at": "2026-12-06T07:00:27.553+07:00",
+        "ended_epoch_ms": 1796515227553
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T06:59:24.513+07:00",
+          "epoch_ms": 1796515164514,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:5d1a9b4b1dbc04eb74282ee665651aec922b478292278df0a140357383251b6c"
+        },
+        "end": {
+          "at": "2026-12-06T07:00:27.553+07:00",
+          "epoch_ms": 1796515227553,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:df7885f062e3fcec7856f184da1f562d7e7d40ea520b1fd6e9a1faae3d90f1e0"
+        }
+      },
+      "duration_seconds": 63.039,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/TrackOrderPages.tsx",
+        "finalsource/fe/public/design/uc008/notebook.svg",
+        "finalsource/fe/public/design/uc008/package.svg",
+        "finalsource/fe/public/design/uc008/truck.svg",
+        "finalsource/fe/public/design/uc008/handshake.svg"
+      ],
+      "evidence_before": "Runtime screenshot shows glyphs and disconnected bars instead of captured icons and progress line.",
+      "evidence_after": "Source uses frozen Figma SVGs and connected stage-driven indicator; frontend Docker build succeeded. Visual runtime check pending.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-004.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "tracking-activity-icons-generic",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:df7885f062e3fcec7856f184da1f562d7e7d40ea520b1fd6e9a1faae3d90f1e0",
+      "source_revision_after": "sha256:1cbbdf7e03b60fdadbe80d603888a08377a93074de3830eb6197ee360255c43f",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T07:14:32.659+07:00",
+        "started_epoch_ms": 1796516072659,
+        "ended_at": "2026-12-06T07:15:31.281+07:00",
+        "ended_epoch_ms": 1796516131281
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T07:14:32.659+07:00",
+          "epoch_ms": 1796516072659,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:df7885f062e3fcec7856f184da1f562d7e7d40ea520b1fd6e9a1faae3d90f1e0"
+        },
+        "end": {
+          "at": "2026-12-06T07:15:31.281+07:00",
+          "epoch_ms": 1796516131281,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:1cbbdf7e03b60fdadbe80d603888a08377a93074de3830eb6197ee360255c43f"
+        }
+      },
+      "duration_seconds": 58.622,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/TrackOrderPages.tsx",
+        "finalsource/fe/public/design/uc008/activity-placed.svg",
+        "finalsource/fe/public/design/uc008/activity-road.svg",
+        "finalsource/fe/public/design/uc008/activity-delivered.svg"
+      ],
+      "evidence_before": "All activity rows showed the same generic glyph despite differing stages.",
+      "evidence_after": "Source selects Figma assets by event stage; frontend Docker build succeeded. Runtime verification pending.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-005.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "tracking-nav-active-color",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:1cbbdf7e03b60fdadbe80d603888a08377a93074de3830eb6197ee360255c43f",
+      "source_revision_after": "sha256:edd345d7ba3461151958db37dacc879be320cc144b0386470c98bd803504fa70",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T07:15:45.736+07:00",
+        "started_epoch_ms": 1796516145736,
+        "ended_at": "2026-12-06T07:17:36.206+07:00",
+        "ended_epoch_ms": 1796516256207
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T07:15:45.736+07:00",
+          "epoch_ms": 1796516145736,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:1cbbdf7e03b60fdadbe80d603888a08377a93074de3830eb6197ee360255c43f"
+        },
+        "end": {
+          "at": "2026-12-06T07:17:36.206+07:00",
+          "epoch_ms": 1796516256207,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:edd345d7ba3461151958db37dacc879be320cc144b0386470c98bd803504fa70"
+        }
+      },
+      "duration_seconds": 110.471,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/layout/AppShell.tsx"
+      ],
+      "evidence_before": "Tracking nav was gray on the tracking routes, unlike the active orange reference.",
+      "evidence_after": "Route-dependent orange text is present in source and frontend Docker build succeeded; visual verification pending.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-006.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "invalid-utc-calendar-normalization",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:edd345d7ba3461151958db37dacc879be320cc144b0386470c98bd803504fa70",
+      "source_revision_after": "sha256:3f1edb6bcebbd99e7e77b60519c8bfdd55e3168ee4eca32b283f930797476fe9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T08:01:00.941+07:00",
+        "started_epoch_ms": 1796518860942,
+        "ended_at": "2026-12-06T08:08:59.858+07:00",
+        "ended_epoch_ms": 1796519339858
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T08:01:00.941+07:00",
+          "epoch_ms": 1796518860942,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:edd345d7ba3461151958db37dacc879be320cc144b0386470c98bd803504fa70"
+        },
+        "end": {
+          "at": "2026-12-06T08:08:59.858+07:00",
+          "epoch_ms": 1796519339858,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:3f1edb6bcebbd99e7e77b60519c8bfdd55e3168ee4eca32b283f930797476fe9"
+        }
+      },
+      "duration_seconds": 478.916,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/api/tracking.ts"
+      ],
+      "evidence_before": "UTC timestamp parser accepted an impossible calendar date by normalization.",
+      "evidence_after": "Timestamp validation checks the normalized UTC calendar fields; frontend Docker build succeeded.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-007.md",
+      "category": "flow",
+      "trigger": "flow_review",
+      "error_fingerprint": "unexpected-exception-mapped-to-503",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:3f1edb6bcebbd99e7e77b60519c8bfdd55e3168ee4eca32b283f930797476fe9",
+      "source_revision_after": "sha256:44b7bc645c8c5c469219759ebad51d0986ce89660ea47151b07695a375a8268b",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T15:38:31.044+07:00",
+        "started_epoch_ms": 1796546311044,
+        "ended_at": "2026-12-06T15:39:45.418+07:00",
+        "ended_epoch_ms": 1796546385419
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T15:38:31.044+07:00",
+          "epoch_ms": 1796546311044,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:3f1edb6bcebbd99e7e77b60519c8bfdd55e3168ee4eca32b283f930797476fe9"
+        },
+        "end": {
+          "at": "2026-12-06T15:39:45.418+07:00",
+          "epoch_ms": 1796546385419,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:44b7bc645c8c5c469219759ebad51d0986ce89660ea47151b07695a375a8268b"
+        }
+      },
+      "duration_seconds": 74.375,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/checkout/tracking.service.ts"
+      ],
+      "evidence_before": "Unexpected errors inside lookup were converted to HTTP 503.",
+      "evidence_after": "Backend rebuilt and normal lookup succeeded. A deliberately injected unexpected Error in the temporary compiled container was observed returning HTTP 500 INTERNAL_ERROR with the safe message; container was recreated from original current-source image. A subsequent 503 regression was independently corrected in repair-009.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-008.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "shared-header-narrow-overflow",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:44b7bc645c8c5c469219759ebad51d0986ce89660ea47151b07695a375a8268b",
+      "source_revision_after": "sha256:1f9fb66b6551aa3578f3708681fde77de9f7449eaa80506ec31a05a8501ec8b2",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T15:40:38.639+07:00",
+        "started_epoch_ms": 1796546438640,
+        "ended_at": "2026-12-06T15:42:37.784+07:00",
+        "ended_epoch_ms": 1796546557784
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T15:40:38.639+07:00",
+          "epoch_ms": 1796546438640,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:44b7bc645c8c5c469219759ebad51d0986ce89660ea47151b07695a375a8268b"
+        },
+        "end": {
+          "at": "2026-12-06T15:42:37.784+07:00",
+          "epoch_ms": 1796546557784,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:1f9fb66b6551aa3578f3708681fde77de9f7449eaa80506ec31a05a8501ec8b2"
+        }
+      },
+      "duration_seconds": 119.144,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/layout/AppShell.tsx"
+      ],
+      "evidence_before": "520 CSS pixel runtime capture showed header and navigation clipped at the right edge.",
+      "evidence_after": "Frontend build passed. At 520 CSS pixels, client and document scroll widths were 500px, all navigation children ended at or before 484px, and the captured header shows all controls and phone number without clipping: docs/05-experiments/UC-008/RUN-UC008-001-repair-008-header.jpg.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-009",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-008/sub-prompts/repair-009.md",
+      "category": "flow",
+      "trigger": "runtime",
+      "error_fingerprint": "database-temporary-dns-unavailable-returns-500",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:1f9fb66b6551aa3578f3708681fde77de9f7449eaa80506ec31a05a8501ec8b2",
+      "source_revision_after": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-06T15:54:14.056+07:00",
+        "started_epoch_ms": 1796547254057,
+        "ended_at": "2026-12-06T15:55:49.796+07:00",
+        "ended_epoch_ms": 1796547349797
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-06T15:54:14.056+07:00",
+          "epoch_ms": 1796547254057,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "sha256:1f9fb66b6551aa3578f3708681fde77de9f7449eaa80506ec31a05a8501ec8b2"
+        },
+        "end": {
+          "at": "2026-12-06T15:55:49.796+07:00",
+          "epoch_ms": 1796547349797,
+          "uc_id": "UC-008",
+          "run_id": "RUN-UC008-001",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9"
+        }
+      },
+      "duration_seconds": 95.74,
+      "total_tokens": null,
+      "token_unavailable_reason": "Runner did not expose repair-specific token telemetry.",
+      "model": {
+        "requested_label": "terra 6.1 high standard",
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": null,
+        "effective_snapshot": null,
+        "effective_reasoning_effort": null,
+        "effective_unavailable_reason": "Runner did not expose effective model telemetry."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/checkout/tracking.service.ts"
+      ],
+      "evidence_before": "Stopping the database yielded HTTP 500; temporary sanitized runtime instrumentation identified Error EAI_AGAIN. Original image restored before repair.",
+      "evidence_after": "Backend image built; stopping database yielded HTTP 503 TRACKING_UNAVAILABLE with the expected safe message; database was restarted.",
+      "status": "resolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9",
+    "ui": {
+      "status": "scored",
+      "reference_design": {
+        "dataset_id": "clicon-v3-2026-12-03",
+        "integrity_status": "passed",
+        "node_ids": [
+          "418:10475",
+          "418:11361"
+        ]
+      },
+      "runtime_captures": [
+        {
+          "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-form.jpg",
+          "observation": "Full current-source form at desktop reference viewport."
+        },
+        {
+          "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-delivered.jpg",
+          "observation": "Full current-source result with coherent delivered development data."
+        },
+        {
+          "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-mobile-form.jpg",
+          "observation": "Current-source narrow form header and first field at 520 CSS pixels."
+        },
+        {
+          "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-mobile-result-bottom.jpg",
+          "observation": "Current-source narrow result milestones, activity and actions at 520 CSS pixels."
+        }
+      ],
+      "structural_coverage_percent": 100,
+      "structural_coverage_basis": "Inspected all reference groups in both frames: shared header, navigation, breadcrumbs, form labels/fields/hint/action, order summary, estimate, milestone indicator, activity rows, footer and copyright; supplements were reviewed separately. Coverage indicates groups inspected, not visual equality.",
+      "scoring_method": "Manual visual judgment on a 0-100 scale; values are auditor estimates, not a pixel-similarity measurement. Assessments use the frozen references and current-source runtime captures.",
+      "weighted_checkpoints": {
+        "visible_elements": {
+          "weight_percent": 20,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-form.jpg",
+              "observation": "Required shared shell and form groups are present; result contains all milestone and activity groups. Header and footer use some simplified visual assets."
+            },
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-delivered.jpg",
+              "observation": "Coherent delivered activity has four rows rather than Figma sample rows, as required by the data contract."
+            }
+          ]
+        },
+        "hierarchy_layout": {
+          "weight_percent": 25,
+          "score_percent": 85,
+          "evidence": [
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-form.jpg",
+              "observation": "Two-column fields and centered content follow reference hierarchy; content starts lower and main white region is taller than the reference."
+            },
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-delivered.jpg",
+              "observation": "Centered summary, milestones and activity preserve the reference order; added refresh and return controls are approved UC supplements."
+            }
+          ]
+        },
+        "spacing_dimensions": {
+          "weight_percent": 15,
+          "score_percent": 75,
+          "evidence": [
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-form.jpg",
+              "observation": "The runtime page has larger vertical whitespace and a lower footer than the 1920x1264 reference; desktop field and action dimensions also differ."
+            },
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-delivered.jpg",
+              "observation": "Runtime card height varies with actual activity data and supplemental controls, so it differs from the fixed sample."
+            }
+          ]
+        },
+        "typography_colors_assets": {
+          "weight_percent": 15,
+          "score_percent": 85,
+          "evidence": [
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-form.jpg",
+              "observation": "Blue shell, orange action, gray borders and footer colors are consistent; text sizing, some icons and typography differ visually from reference."
+            },
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-delivered.jpg",
+              "observation": "Yellow summary, blue price, orange timeline and milestone assets are present; data-driven labels differ from reference sample."
+            }
+          ]
+        },
+        "interaction_states": {
+          "weight_percent": 15,
+          "score_percent": 95,
+          "evidence": [
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-malformed.jpg",
+              "observation": "Current-source validation and controlled malformed-response feedback were observed; refresh, stale, 500 and no-connection states were also exercised in the flow audit."
+            },
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-delivered.jpg",
+              "observation": "Delivered milestones and the refresh/track-another controls were rendered on real development data."
+            }
+          ]
+        },
+        "responsive_behavior": {
+          "weight_percent": 10,
+          "score_percent": 90,
+          "evidence": [
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-mobile-form.jpg",
+              "observation": "At verified width 520, shared header and navigation wrap without horizontal document overflow; fields form one column."
+            },
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-mobile-result-bottom.jpg",
+              "observation": "At width 520, summary, four milestones, activity and actions remain readable; long order identifiers wrap."
+            }
+          ]
+        }
+      },
+      "perceptual_similarity": {
+        "target": 0.9,
+        "score": null,
+        "unavailable_reason": "A defensible direct perceptual score is unavailable: frozen result frame contains an inconsistent sample with six events and a different stage, while the UC requires coherent actual development data; the form screenshot also has a different natural full-page height and intentionally corrected copy. No pixel score was invented. Visual groups were inspected manually."
+      }
+    },
+    "flow": {
+      "status": "scored",
+      "checkpoints": [
+        {
+          "id": "trigger_header",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The header Track Order control was visible on the current-source tracking page."
+            }
+          ]
+        },
+        {
+          "id": "trigger_footer",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The visible footer Track Order link on Shop opened the tracking form."
+            }
+          ]
+        },
+        {
+          "id": "form_fields",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The current-source form displayed Order ID, Billing Email, instructions and the submit action."
+            }
+          ]
+        },
+        {
+          "id": "invalid_fields",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Submitting empty fields on the current source displayed both field-level errors; API invalid data returned 400 VALIDATION_ERROR."
+            }
+          ]
+        },
+        {
+          "id": "lookup_no_match",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A mismatched email displayed the no-match feedback; a separate synthetic identity received HTTP 404 ORDER_NOT_FOUND."
+            }
+          ]
+        },
+        {
+          "id": "cross_browser",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+              "observation": "A real development order and its synthetic billing email were queried using a different synthetic browser identity; the current runtime returned 404 ORDER_NOT_FOUND and the standard no-match message."
+            }
+          ]
+        },
+        {
+          "id": "submit_success",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A valid development lookup opened the details page on the current source."
+            }
+          ]
+        },
+        {
+          "id": "snapshot",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The result showed the saved amount, one item, placement time, stage and placement activity."
+            }
+          ]
+        },
+        {
+          "id": "refresh_success",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Refresh on the current-source result retained the valid result and completed without a visible error."
+            }
+          ]
+        },
+        {
+          "id": "refresh_stale",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Inconsistent synthetic chronology caused refresh to retain the previous result and display the stale-result warning."
+            }
+          ]
+        },
+        {
+          "id": "track_another",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Track another returned to the form and removed the prior result."
+            }
+          ]
+        },
+        {
+          "id": "back_form",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Browser Back returned from result to form with in-memory input retained."
+            }
+          ]
+        },
+        {
+          "id": "reload_recovery",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Direct access to the details route without page state returned to the form and showed the required instruction."
+            }
+          ]
+        },
+        {
+          "id": "new_order",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "docs/05-experiments/UC-008/RUN-UC008-001-final-new-order.jpg",
+              "observation": "A freshly placed synthetic checkout order showed ORDER_PLACED, one placement event, and the missing estimate on the current source."
+            }
+          ]
+        },
+        {
+          "id": "missing_estimate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The current-source result displayed the missing-estimate message."
+            }
+          ]
+        },
+        {
+          "id": "passed_estimate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A past synthetic estimate displayed the UC past-estimate warning."
+            }
+          ]
+        },
+        {
+          "id": "future_estimate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A future synthetic estimate displayed its date."
+            }
+          ]
+        },
+        {
+          "id": "delivered",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A coherent synthetic delivered order displayed four completed milestones, delivery time and newest-first events. Screenshot docs/05-experiments/UC-008/RUN-UC008-001-final-delivered.jpg."
+            }
+          ]
+        },
+        {
+          "id": "invalid_chronology",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A placement event with mismatched timestamp caused the safe tracking-unavailable message. The modified event and estimate were restored."
+            }
+          ]
+        },
+        {
+          "id": "unexpected_500",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Temporary fault in current backend image produced HTTP 500 INTERNAL_ERROR and safe message; a controlled HTTP 500 response in current UI displayed the same safe message. The runtime was restored."
+            }
+          ]
+        },
+        {
+          "id": "no_http_response",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "With the form open the frontend was temporarily stopped; submitting displayed the required no-connection message. Frontend was restarted."
+            }
+          ]
+        },
+        {
+          "id": "malformed_response",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Temporary frontend proxy returned HTTP 200 with an invalid empty JSON body; current UI rejected it and showed the required unable-to-load message. Frontend configuration was restored."
+            }
+          ]
+        },
+        {
+          "id": "no_mutation",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "finalsource/be/src/modules/checkout/tracking.service.ts",
+              "observation": "SHA-256 digests and row counts for checkout orders, fulfillment, events, carts, cart items and inventory variants matched before and after the browser lookup and refresh on the current source."
+            }
+          ]
+        },
+        {
+          "id": "async_race",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order/details",
+              "observation": "A temporary local forwarding proxy delayed the first successful refresh while a second lookup for another development order succeeded. Its sanitized timing log recorded HTTP 200 for request 2 at 1796567349373 and request 1 at 1796567357508; the browser retained the second order after both responses. Original nginx configuration was restored and the temporary proxy stopped."
+            }
+          ]
+        }
+      ],
+      "satisfied_checkpoints": 24,
+      "evaluable_checkpoints": 24,
+      "non_evaluable_checkpoints": 0
+    },
+    "flow_accuracy_percent": null
+  },
+  "ui_accuracy_percent": 87.5,
+  "flow_accuracy_percent": 100.0,
+  "runtime_verification": {
+    "status": "passed",
+    "source_revision": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9",
+    "evidence": [
+      "Backend Docker image rebuilt and a real development order lookup succeeded.",
+      "At 520 CSS pixels, verified clipped-region screenshot and DOM bounds show the repaired header and navigation fully visible.",
+      "A database outage produced HTTP 500 INTERNAL_ERROR; database was restored and lookup succeeded. A separate mysql2 connection attempt reported ETIMEDOUT; this does not establish the TypeORM exception shape.",
+      "Repair-009: actual database outage returned HTTP 503 TRACKING_UNAVAILABLE and its safe message; database was restarted.",
+      "A temporary compiled-runtime fault inserted inside the tracking try block returned HTTP 500 INTERNAL_ERROR and the safe message; this was fault injection and the container was recreated from its unmodified current-source image.",
+      "Current-source direct API request with a different synthetic browser identity for a known development order returned 404 ORDER_NOT_FOUND.",
+      "Current-source Docker images rebuilt; three containers healthy, 24 flow checkpoints observed, frontend configuration restored byte-for-byte, and the temporary delay proxy was stopped and removed."
+    ],
+    "blockers": [],
+    "source_hash_method": "sha256 of sorted finalsource relative UTF-8 paths followed by NUL and each file binary SHA-256 digest; excludes .env, node_modules, dist and .git; method adopted at repair-007."
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 0,
+      "integrations": 1,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "total": 8,
+    "level": "Medium",
+    "rationale": "One application user, eight-step read flow, three alternate outcomes, FE/API/DB boundaries, financial ownership, and responsive loading/success/empty/error UI states.",
+    "score": 8
+  },
+  "model_configuration_key": "gpt-6.1-terra::high::standard::r1",
+  "security_repair_sub_prompt_count": 0,
+  "all_sub_prompt_count": 9,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "historical_flow_observations": [
+    {
+      "source_revision": "sha256:edd345d7ba3461151958db37dacc879be320cc144b0386470c98bd803504fa70",
+      "checkpoints": [
+        {
+          "id": "trigger_header",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Track Order header link was visible and opened the tracking form."
+            }
+          ]
+        },
+        {
+          "id": "trigger_footer",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Footer Track Order opened the form from the shop."
+            }
+          ]
+        },
+        {
+          "id": "form_fields",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The form displayed order number and billing email fields and checkout guidance."
+            }
+          ]
+        },
+        {
+          "id": "invalid_fields",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Empty order number and malformed email showed field feedback."
+            }
+          ]
+        },
+        {
+          "id": "lookup_no_match",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A valid-looking request with mismatched email returned identical no-match feedback."
+            }
+          ]
+        },
+        {
+          "id": "cross_browser",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A separate HTTP client without the originating browser cookie received 404 ORDER_NOT_FOUND."
+            }
+          ]
+        },
+        {
+          "id": "submit_success",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Correct development lookup opened the result route and showed a summary."
+            }
+          ]
+        },
+        {
+          "id": "snapshot",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order/details",
+              "observation": "Saved quantity, amount, placement time, stage and newest-first activity were visible."
+            }
+          ]
+        },
+        {
+          "id": "refresh_success",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order/details",
+              "observation": "Refresh replaced a prior snapshot with the current stored delivery estimate and stage."
+            }
+          ]
+        },
+        {
+          "id": "refresh_stale",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order/details",
+              "observation": "Stopping the backend caused refresh to retain the previous result and label it stale; backend was restarted healthy."
+            }
+          ]
+        },
+        {
+          "id": "track_another",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Track another navigated to the form and removed the prior result."
+            }
+          ]
+        },
+        {
+          "id": "back_form",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Browser Back returned to the form with values while state was available."
+            }
+          ]
+        },
+        {
+          "id": "reload_recovery",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Direct navigation to the details URL without in-memory state redirected to the form and displayed the exact guidance."
+            }
+          ]
+        },
+        {
+          "id": "new_order",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A new development checkout placed an order; lookup on current source displayed ORDER_PLACED and one placement event."
+            }
+          ]
+        },
+        {
+          "id": "missing_estimate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The new development order displayed Estimated arrival is not available yet."
+            }
+          ]
+        },
+        {
+          "id": "passed_estimate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order/details",
+              "observation": "A development order with a past estimate displayed the specified warning."
+            }
+          ]
+        },
+        {
+          "id": "future_estimate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order/details",
+              "observation": "A development order with a future estimate displayed an estimate."
+            }
+          ]
+        },
+        {
+          "id": "delivered",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order/details",
+              "observation": "Delivered state displayed four completed milestones, delivered date and ordered activity."
+            }
+          ]
+        },
+        {
+          "id": "invalid_chronology",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A bounded synthetic chronology error yielded TRACKING_UNAVAILABLE; refresh retained and labeled the prior result. Data was restored to coherent chronology."
+            }
+          ]
+        },
+        {
+          "id": "unexpected_500",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "An unexpected backend failure has not been observed in this runtime."
+            }
+          ],
+          "not_evaluable_reason": "An unexpected backend failure has not been observed in this runtime."
+        },
+        {
+          "id": "no_http_response",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Temporarily stopping frontend while the form was open produced the exact no-connection message; frontend was restarted."
+            }
+          ]
+        },
+        {
+          "id": "malformed_response",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A malformed tracking response has not been induced in this runtime."
+            }
+          ],
+          "not_evaluable_reason": "A malformed tracking response has not been induced in this runtime."
+        },
+        {
+          "id": "no_mutation",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The target order and fulfillment summary SHA-256 matched before and after lookup/refresh; aggregate cart revision and variant-inventory checks also matched across refresh."
+            }
+          ]
+        },
+        {
+          "id": "async_race",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "An obsolete response has not been induced in the current runtime."
+            }
+          ],
+          "not_evaluable_reason": "An obsolete response has not been induced in the current runtime."
+        }
+      ]
+    },
+    {
+      "source_revision": "sha256:3f1edb6bcebbd99e7e77b60519c8bfdd55e3168ee4eca32b283f930797476fe9",
+      "checkpoints": [
+        {
+          "id": "trigger_header",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The header Track Order control was visible on the current-source tracking page."
+            }
+          ]
+        },
+        {
+          "id": "trigger_footer",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "form_fields",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The current-source form displayed Order ID, Billing Email, instructions and the submit action."
+            }
+          ]
+        },
+        {
+          "id": "invalid_fields",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Submitting empty fields on the current source displayed both field-level errors; API invalid data returned 400 VALIDATION_ERROR."
+            }
+          ]
+        },
+        {
+          "id": "lookup_no_match",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A mismatched email displayed the no-match feedback; a separate synthetic identity received HTTP 404 ORDER_NOT_FOUND."
+            }
+          ]
+        },
+        {
+          "id": "cross_browser",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "submit_success",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "A valid development lookup opened the details page on the current source."
+            }
+          ]
+        },
+        {
+          "id": "snapshot",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The result showed the saved amount, one item, placement time, stage and placement activity."
+            }
+          ]
+        },
+        {
+          "id": "refresh_success",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Refresh on the current-source result retained the valid result and completed without a visible error."
+            }
+          ]
+        },
+        {
+          "id": "refresh_stale",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "track_another",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Track another returned to the form and removed the prior result."
+            }
+          ]
+        },
+        {
+          "id": "back_form",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "reload_recovery",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "new_order",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "missing_estimate",
+          "status": "satisfied",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "The current-source result displayed the missing-estimate message."
+            }
+          ]
+        },
+        {
+          "id": "passed_estimate",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "future_estimate",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "delivered",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "invalid_chronology",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "unexpected_500",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "no_http_response",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "malformed_response",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "no_mutation",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        },
+        {
+          "id": "async_race",
+          "status": "not_evaluable",
+          "evidence": [
+            {
+              "locator": "http://127.0.0.1:63492/track-order",
+              "observation": "Prior observations were retained against the preceding source revision; current-source checkpoint evidence remains incomplete."
+            }
+          ],
+          "not_evaluable_reason": "Current-source runtime evidence is incomplete."
+        }
+      ]
+    }
+  ],
+  "final_source_hash": "sha256:ac4720f6dbc6d111003cc1e0f8f647592dd91fdff40c7f2242fa645f164d0bd9",
+  "finalized_at": "2026-12-06T21:35:11.309162+07:00"
+}
