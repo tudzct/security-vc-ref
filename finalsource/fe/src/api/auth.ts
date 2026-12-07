@@ -61,6 +61,10 @@ export interface PasswordResetResponse {
   status: 'PASSWORD_RESET';
 }
 
+export interface PasswordChangeResponse {
+  requiresSignIn: true;
+}
+
 export const authApi = {
   async login(payload: LoginRequest): Promise<ApiSuccess<SessionResponse>> {
     const response = await httpClient.post<ApiSuccess<SessionResponse>>('/v1/auth/login', payload, { withCredentials: true });
@@ -88,6 +92,10 @@ export const authApi = {
   },
   async resetPassword(payload: { recoveryCode: string; password: string; confirmPassword: string }): Promise<ApiSuccess<PasswordResetResponse>> {
     const response = await httpClient.post<ApiSuccess<PasswordResetResponse>>('/v1/auth/reset-password', payload);
+    return response.data;
+  },
+  async changePassword(payload: { currentPassword: string; newPassword: string; confirmPassword: string }): Promise<ApiSuccess<PasswordChangeResponse>> {
+    const response = await httpClient.post<ApiSuccess<PasswordChangeResponse>>('/v1/auth/change-password', payload, { withCredentials: true });
     return response.data;
   },
 };

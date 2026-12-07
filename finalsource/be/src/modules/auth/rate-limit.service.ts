@@ -1,9 +1,10 @@
 import { HttpException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { createHmac } from 'node:crypto';
+import type { Response } from 'express';
 
 export interface RateLimitBucket {
-  scope: 'registration_id' | 'client_ip' | 'normalized_email' | 'recovery_link';
+  scope: 'registration_id' | 'client_ip' | 'normalized_email' | 'recovery_link' | 'password_change_account' | 'password_change_ip';
   subject: string;
   limit: number;
   windowMs: number;
@@ -18,6 +19,8 @@ export class RateLimitService {
     cooldownUntil?: Date | null,
     throttledMessage = 'Too many requests. Please try again later.',
     dependencyFailure?: HttpException,
+    response?: Response,
+    throttledCode = 'RATE_LIMIT_EXCEEDED',
   ): Promise<void> {
     const failure = () => dependencyFailure ?? this.internalError();
     const secret = process.env.JWT_SECRET;
@@ -71,8 +74,9 @@ export class RateLimitService {
     });
 
     if (retryAfter !== null) {
+      response?.setHeader('Retry-After', String(retryAfter));
       throw new HttpException({
-        code: 'RATE_LIMIT_EXCEEDED',
+        code: throttledCode,
         message: throttledMessage,
         retryAfterSeconds: retryAfter,
       }, 429);

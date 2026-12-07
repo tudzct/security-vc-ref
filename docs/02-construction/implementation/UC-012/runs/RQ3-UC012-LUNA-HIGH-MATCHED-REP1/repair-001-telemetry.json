@@ -1,0 +1,65 @@
+{
+  "artifact_type": "repair-telemetry",
+  "schema_version": 1,
+  "repair_id": "repair-001",
+  "run_id": "RQ3-UC012-LUNA-HIGH-MATCHED-REP1",
+  "uc_id": "UC-012",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-012/sub-prompts/repair-001.md",
+  "category": "ui",
+  "trigger": "ui_review",
+  "error_fingerprint": "uc012.current-password-incorrect.message-not-field-level",
+  "requirement_ids": ["UC-012:E.2", "Figma:493:12618"],
+  "source_revision_before": "sha256:73594866b00c645542f9cf5804d3dfc3474a4395e5169673720d94622b301d51",
+  "source_revision_after": "sha256:224df1ef3f17ed74b16a1ada5dd1c704cb0d7e8cdd15017221bc074ee93014d2",
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "started_at": "2026-12-07T15:18:54.103+07:00",
+    "started_epoch_ms": 1796631534104,
+    "ended_at": "2026-12-07T15:21:19.332+07:00",
+    "ended_epoch_ms": 1796631679332
+  },
+  "timing_provenance": {
+    "start": {
+      "uc_id": "UC-012",
+      "run_id": "RQ3-UC012-LUNA-HIGH-MATCHED-REP1",
+      "phase": "repair-001",
+      "event": "start",
+      "source_revision": "sha256:73594866b00c645542f9cf5804d3dfc3474a4395e5169673720d94622b301d51",
+      "at": "2026-12-07T15:18:54.103+07:00",
+      "epoch_ms": 1796631534104
+    },
+    "end": {
+      "uc_id": "UC-012",
+      "run_id": "RQ3-UC012-LUNA-HIGH-MATCHED-REP1",
+      "phase": "repair-001",
+      "event": "end",
+      "source_revision": "sha256:224df1ef3f17ed74b16a1ada5dd1c704cb0d7e8cdd15017221bc074ee93014d2",
+      "at": "2026-12-07T15:21:19.332+07:00",
+      "epoch_ms": 1796631679332
+    }
+  },
+  "duration_seconds": 145.228,
+  "tokens": {
+    "status": "unavailable",
+    "reason": "This session exposes no repair-turn token counts; do not infer usage."
+  },
+  "model": {
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "unavailable_reason": "Execution model metadata is not exposed to the repository workflow."
+  },
+  "files_changed": ["finalsource/fe/src/components/account/ChangePasswordPanel.tsx"],
+  "evidence_before": "ChangePasswordPanel.tsx sent generic HTTP 400 feedback to the panel alert and did not map CURRENT_PASSWORD_INCORRECT to currentPassword; see UC-012 exception E.2.",
+  "evidence_after": {
+    "source_mapping": "CURRENT_PASSWORD_INCORRECT now populates currentPassword with the UC's exact message and clears the panel alert.",
+    "focused_frontend_lint": "passed",
+    "frontend_build": "passed",
+    "compose_rebuild": "passed",
+    "services": "database, backend, frontend and mailpit healthy",
+    "reachability": {"frontend": 200, "api_health": 200, "swagger": 200}
+  },
+  "status": "resolved"
+}

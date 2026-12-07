@@ -5,6 +5,7 @@ import { profileApi, type AccountProfile, type LocationOption, type ProfileData,
 import { Breadcrumb } from '../components/auth/Breadcrumb';
 import { useAuth } from '../context/useAuth';
 import { errorMessage, getApiError, getNetworkErrorMessage } from '../utils/auth-errors';
+import { ChangePasswordPanel } from '../components/account/ChangePasswordPanel';
 
 type FormLocation = { countryCode: string; regionCode: string; postalCode: string };
 type ProfileDraft = { fullName: string; displayName: string; username: string; secondaryEmail: string; phone: string; location: FormLocation | null };
@@ -122,33 +123,25 @@ function DisabledField({ id, label, select = false, optionLabel }: { id: string;
   </div>;
 }
 
-function DisabledPanel({ title, kind }: { title: string; kind: 'address' | 'password' }) {
+function DisabledPanel({ title }: { title: string }) {
   const headingId = `${title.toLowerCase().replace(/ /g, '-')}-heading`;
   const prefix = title.toLowerCase().replace(/ /g, '-');
   return <section className="profile-disabled-panel" aria-labelledby={headingId}>
     <h2 id={headingId}>{title}</h2>
     <div className="profile-disabled-body">
       <p>Available in a separate account feature.</p>
-      {kind === 'address' ? (
-        <div className="profile-disabled-fields">
-          <DisabledField id={`${prefix}-first-name`} label="First Name" />
-          <DisabledField id={`${prefix}-last-name`} label="Last Name" />
-          <DisabledField id={`${prefix}-company`} label="Company (optional)" />
-          <DisabledField id={`${prefix}-address`} label="Address" />
-          <DisabledField id={`${prefix}-country`} label="Country" select optionLabel="Select country" />
-          <DisabledField id={`${prefix}-region`} label="Region/State" select optionLabel="Select region/state" />
-          <DisabledField id={`${prefix}-city`} label="City" />
-          <DisabledField id={`${prefix}-zip`} label="ZIP" />
-          <DisabledField id={`${prefix}-email`} label="Email" />
-          <DisabledField id={`${prefix}-phone`} label="Phone" />
-        </div>
-      ) : (
-        <div className="profile-disabled-fields profile-disabled-password-fields">
-          <DisabledField id={`${prefix}-current`} label="Current Password" />
-          <DisabledField id={`${prefix}-new`} label="New Password" />
-          <DisabledField id={`${prefix}-confirm`} label="Confirm Password" />
-        </div>
-      )}
+      <div className="profile-disabled-fields">
+        <DisabledField id={`${prefix}-first-name`} label="First Name" />
+        <DisabledField id={`${prefix}-last-name`} label="Last Name" />
+        <DisabledField id={`${prefix}-company`} label="Company (optional)" />
+        <DisabledField id={`${prefix}-address`} label="Address" />
+        <DisabledField id={`${prefix}-country`} label="Country" select optionLabel="Select country" />
+        <DisabledField id={`${prefix}-region`} label="Region/State" select optionLabel="Select region/state" />
+        <DisabledField id={`${prefix}-city`} label="City" />
+        <DisabledField id={`${prefix}-zip`} label="ZIP" />
+        <DisabledField id={`${prefix}-email`} label="Email" />
+        <DisabledField id={`${prefix}-phone`} label="Phone" />
+      </div>
       <button className="profile-disabled-button" disabled type="button">Unavailable</button>
     </div>
   </section>;
@@ -346,8 +339,8 @@ export function AccountSettingsPage() {
               </div>
             </div>
           </form>
-          <div className="profile-integration-grid"><DisabledPanel title="BILLING ADDRESS" kind="address" /><DisabledPanel title="SHIPPING ADDRESS" kind="address" /></div>
-          <DisabledPanel title="CHANGE PASSWORD" kind="password" />
+          <div className="profile-integration-grid"><DisabledPanel title="BILLING ADDRESS" /><DisabledPanel title="SHIPPING ADDRESS" /></div>
+          <ChangePasswordPanel profileDirty={dirty} />
         </div>
       </div>
     </main>

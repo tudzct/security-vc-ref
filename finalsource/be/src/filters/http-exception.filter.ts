@@ -20,11 +20,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
     });
   }
 
-  private safeExtras(body: unknown): { code?: string; errors?: Record<string, string[]> } {
+  private safeExtras(body: unknown): { code?: string; errors?: Record<string, string[]>; retryAfterSeconds?: number } {
     if (typeof body !== 'object' || body === null) return {};
     const record = body as Record<string, unknown>;
-    const extras: { code?: string; errors?: Record<string, string[]> } = {};
+    const extras: { code?: string; errors?: Record<string, string[]>; retryAfterSeconds?: number } = {};
     if (typeof record.code === 'string') extras.code = record.code;
+    if (typeof record.retryAfterSeconds === 'number' && Number.isInteger(record.retryAfterSeconds) && record.retryAfterSeconds > 0) {
+      extras.retryAfterSeconds = record.retryAfterSeconds;
+    }
     if (typeof record.errors === 'object' && record.errors !== null && !Array.isArray(record.errors)) {
       const errors = Object.fromEntries(Object.entries(record.errors as Record<string, unknown>)
         .filter((entry): entry is [string, string[]] => Array.isArray(entry[1]) && entry[1].every((item) => typeof item === 'string')));

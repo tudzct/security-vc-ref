@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpException, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { AuthRateLimitGuard } from './rate-limit.guard';
@@ -8,6 +8,7 @@ import { VerifyEmailDto } from './dto/verify-email.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Controller('v1/auth')
 @UseGuards(AuthRateLimitGuard)
@@ -54,5 +55,22 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   resetPassword(@Body() body: ResetPasswordDto, @Res({ passthrough: true }) response: Response): Promise<{ message: string; data: Record<string, unknown> }> {
     return this.authService.resetPassword(body, response);
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  changePassword(
+    @Body() body: ChangePasswordDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<{ message: string; data: Record<string, unknown> }> {
+    if (Object.keys(request.query).length > 0) {
+      throw new HttpException({
+        code: 'VALIDATION_ERROR',
+        message: 'Please correct the highlighted fields.',
+        errors: { query: ['Query parameters are not accepted.'] },
+      }, 400);
+    }
+    return this.authService.changePassword(body, request, response);
   }
 }

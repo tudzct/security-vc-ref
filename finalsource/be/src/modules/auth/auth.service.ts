@@ -12,6 +12,7 @@ import { RateLimitService } from './rate-limit.service';
 import { RecoveryLinkEntity } from './entities/recovery-link.entity';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 type ApiFailure = { status: number; code: string; message: string; extra?: Record<string, unknown> };
 type ServiceOutcome<T> = { value: T } | { failure: ApiFailure };
@@ -116,6 +117,83 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
       throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
     }
     return customer;
+  }
+
+  async getPasswordChangeAccount(request: Request, response: Response): Promise<CustomerEntity> {
+    const claims = this.passwordChangeClaims(request, response);
+    let customer: CustomerEntity | null;
+    try {
+      customer = await this.dataSource.getRepository(CustomerEntity).findOne({ where: { id: claims.sub } });
+    } catch {
+      throw this.httpError(503, 'PASSWORD_CHANGE_UNAVAILABLE', 'Password change is temporarily unavailable. Please try again later.');
+    }
+    if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+    }
+    this.assertPasswordChangeSession(customer, claims, response);
+    return customer;
+  }
+
+  async changePassword(
+    input: ChangePasswordDto,
+    request: Request,
+    response: Response,
+  ): Promise<{ message: string; data: Record<string, unknown> }> {
+    const claims = this.passwordChangeClaims(request, response);
+    const now = new Date();
+    try {
+      await this.dataSource.transaction(async (manager) => {
+        const customer = await manager.createQueryBuilder(CustomerEntity, 'customer')
+          .setLock('pessimistic_write')
+          .where('customer.id = :customerId', { customerId: claims.sub })
+          .getOne();
+        if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) {
+          this.clearSessionCookie(response);
+          throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+        }
+        this.assertPasswordChangeSession(customer, claims, response);
+        if (input.newPassword === input.currentPassword) {
+          throw this.httpError(400, 'VALIDATION_ERROR', 'Please correct the highlighted fields.', {
+            errors: { newPassword: ['Choose a different new password.'] },
+          });
+        }
+
+        let currentPasswordMatches: boolean;
+        try {
+          currentPasswordMatches = await compare(input.currentPassword, customer.passwordHash);
+        } catch {
+          throw this.httpError(503, 'PASSWORD_CHANGE_UNAVAILABLE', 'Password change is temporarily unavailable. Please try again later.');
+        }
+        if (!currentPasswordMatches) {
+          throw this.httpError(400, 'CURRENT_PASSWORD_INCORRECT', 'Current password is incorrect.');
+        }
+
+        let passwordHash: string;
+        try {
+          passwordHash = await hash(input.newPassword, 12);
+        } catch {
+          throw this.httpError(503, 'PASSWORD_CHANGE_UNAVAILABLE', 'Password change is temporarily unavailable. Please try again later.');
+        }
+        customer.passwordHash = passwordHash;
+        customer.sessionsInvalidatedAt = now;
+        await manager.save(customer);
+        await manager.createQueryBuilder()
+          .update(RecoveryLinkEntity)
+          .set({ invalidatedAt: now })
+          .where('customer_id = :customerId AND consumed_at IS NULL AND invalidated_at IS NULL', { customerId: customer.id })
+          .execute();
+      });
+    } catch (error: unknown) {
+      if (error instanceof HttpException) throw error;
+      throw this.httpError(503, 'PASSWORD_CHANGE_UNAVAILABLE', 'Password change is temporarily unavailable. Please try again later.');
+    }
+
+    this.clearSessionCookie(response);
+    return {
+      message: 'Password changed successfully. Please sign in.',
+      data: { requiresSignIn: true },
+    };
   }
 
   async onApplicationBootstrap(): Promise<void> {
@@ -547,6 +625,23 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
     const secret = process.env.JWT_SECRET;
     if (!secret) throw this.httpError(500, 'INTERNAL_ERROR', 'Unable to complete your request. Please try again later.');
     return createHmac('sha256', secret).update(`password-recovery:${code}`).digest('hex');
+  }
+
+  private passwordChangeClaims(request: Request, response: Response): SessionClaims {
+    const token = this.readSessionCookie(request.headers.cookie);
+    const claims = token ? this.verifySession(token) : null;
+    if (!claims) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+    }
+    return claims;
+  }
+
+  private assertPasswordChangeSession(customer: CustomerEntity, claims: SessionClaims, response: Response): void {
+    if (customer.sessionsInvalidatedAt && (claims.iatMs === undefined || claims.iatMs <= customer.sessionsInvalidatedAt.getTime())) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+    }
   }
 
   private newCode(): string {

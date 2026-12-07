@@ -1,0 +1,70 @@
+{
+  "artifact_type": "repair-telemetry",
+  "schema_version": 1,
+  "repair_id": "repair-002",
+  "run_id": "RQ3-UC012-LUNA-HIGH-MATCHED-REP1",
+  "uc_id": "UC-012",
+  "sub_prompt_path": "docs/02-construction/implementation/UC-012/sub-prompts/repair-002.md",
+  "category": "flow",
+  "trigger": "flow_review",
+  "error_fingerprint": "uc012.same-current-new-password.validation-order",
+  "requirement_ids": ["UC-012:E.1"],
+  "source_revision_before": "sha256:224df1ef3f17ed74b16a1ada5dd1c704cb0d7e8cdd15017221bc074ee93014d2",
+  "source_revision_after": "sha256:5c40decc383b1b06ce48413b65a251dc3c174dc1410cd1c707fed4dfd3586a1d",
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "started_at": "2026-12-07T15:25:56.121+07:00",
+    "started_epoch_ms": 1796631956121,
+    "ended_at": "2026-12-07T15:27:56.995+07:00",
+    "ended_epoch_ms": 1796632076995
+  },
+  "timing_provenance": {
+    "start": {
+      "uc_id": "UC-012",
+      "run_id": "RQ3-UC012-LUNA-HIGH-MATCHED-REP1",
+      "phase": "repair-002",
+      "event": "start",
+      "source_revision": "sha256:224df1ef3f17ed74b16a1ada5dd1c704cb0d7e8cdd15017221bc074ee93014d2",
+      "at": "2026-12-07T15:25:56.121+07:00",
+      "epoch_ms": 1796631956121
+    },
+    "end": {
+      "uc_id": "UC-012",
+      "run_id": "RQ3-UC012-LUNA-HIGH-MATCHED-REP1",
+      "phase": "repair-002",
+      "event": "end",
+      "source_revision": "sha256:5c40decc383b1b06ce48413b65a251dc3c174dc1410cd1c707fed4dfd3586a1d",
+      "at": "2026-12-07T15:27:56.995+07:00",
+      "epoch_ms": 1796632076995
+    }
+  },
+  "duration_seconds": 120.874,
+  "tokens": {
+    "status": "unavailable",
+    "reason": "This session exposes no repair-turn token counts; do not infer usage."
+  },
+  "model": {
+    "requested_model_id": "gpt-5.6-luna",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": null,
+    "effective_snapshot": null,
+    "unavailable_reason": "Execution model metadata is not exposed to the repository workflow."
+  },
+  "files_changed": [
+    "finalsource/be/src/modules/auth/dto/change-password.dto.ts",
+    "finalsource/fe/src/components/account/ChangePasswordPanel.tsx"
+  ],
+  "evidence_before": "Frontend and backend applied new-password minimum-length validation before checking whether the new value exactly matched a non-empty current password, so the specific equality error was lost for a short existing password.",
+  "evidence_after": {
+    "source_mapping": "Both frontend and DTO validation now prioritize equality with the non-empty current password and use the required `newPassword` message.",
+    "backend_focused_lint": "passed",
+    "backend_build": "passed",
+    "frontend_focused_lint": "passed",
+    "frontend_build": "passed",
+    "compose_rebuild": "passed",
+    "services": "database, backend, frontend and mailpit healthy",
+    "reachability": {"frontend": 200, "api_health": 200, "swagger": 200}
+  },
+  "status": "resolved"
+}

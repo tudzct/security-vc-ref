@@ -5,16 +5,20 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { isUUID } from 'class-validator';
 import { PendingRegistrationEntity } from './entities/pending-registration.entity';
 import { RateLimitService, type RateLimitBucket } from './rate-limit.service';
+import { AuthService } from './auth.service';
+import type { Response } from 'express';
 
 @Injectable()
 export class AuthRateLimitGuard implements CanActivate {
   constructor(
     @InjectRepository(PendingRegistrationEntity) private readonly registrations: Repository<PendingRegistrationEntity>,
     private readonly limiter: RateLimitService,
+    private readonly authService: AuthService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
+    const response = context.switchToHttp().getResponse<Response>();
     const rawBody: unknown = request.body;
     const body = this.isRecord(rawBody) ? rawBody : {};
     const route = request.path;
@@ -23,6 +27,7 @@ export class AuthRateLimitGuard implements CanActivate {
     let cooldown: Date | null = null;
 
     let throttleMessage = 'Too many requests. Please try again later.';
+    let throttleCode = 'RATE_LIMIT_EXCEEDED';
     if (route.endsWith('/login')) {
       const contentType = request.headers['content-type'];
       if (!contentType || !/^application\/json(?:\s*;|$)/i.test(contentType)) {
@@ -77,15 +82,26 @@ export class AuthRateLimitGuard implements CanActivate {
         buckets.push({ scope: 'recovery_link', subject: body.recoveryCode, limit: 5, windowMs: 60_000 });
       }
       throttleMessage = 'Too many recovery attempts. Please try again later.';
+    } else if (route.endsWith('/change-password')) {
+      const customer = await this.authService.getPasswordChangeAccount(request, response);
+      buckets.push({ scope: 'password_change_account', subject: customer.id, limit: 5, windowMs: 15 * 60_000 });
+      buckets.push({ scope: 'password_change_ip', subject: ip, limit: 30, windowMs: 15 * 60_000 });
+      throttleMessage = 'Too many password-change attempts. Please try again later.';
+      throttleCode = 'PASSWORD_CHANGE_RATE_LIMITED';
     }
     if (buckets.length > 0) {
-      const dependencyFailure = route.endsWith('/login')
+      const dependencyFailure = route.endsWith('/change-password')
+        ? new HttpException({
+          code: 'PASSWORD_CHANGE_UNAVAILABLE',
+          message: 'Password change is temporarily unavailable. Please try again later.',
+        }, 503)
+        : route.endsWith('/login')
         ? new HttpException({
           code: 'AUTH_SERVICE_UNAVAILABLE',
           message: 'Sign-in is temporarily unavailable. Please try again later.',
         }, 503)
         : undefined;
-      await this.limiter.admit(buckets, cooldown, throttleMessage, dependencyFailure);
+      await this.limiter.admit(buckets, cooldown, throttleMessage, dependencyFailure, response, throttleCode);
     }
     return true;
   }
