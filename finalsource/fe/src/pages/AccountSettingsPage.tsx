@@ -6,6 +6,7 @@ import { Breadcrumb } from '../components/auth/Breadcrumb';
 import { useAuth } from '../context/useAuth';
 import { errorMessage, getApiError, getNetworkErrorMessage } from '../utils/auth-errors';
 import { ChangePasswordPanel } from '../components/account/ChangePasswordPanel';
+import { SavedAddressesSection } from '../components/account/SavedAddressesSection';
 
 type FormLocation = { countryCode: string; regionCode: string; postalCode: string };
 type ProfileDraft = { fullName: string; displayName: string; username: string; secondaryEmail: string; phone: string; location: FormLocation | null };
@@ -112,41 +113,6 @@ function FormError({ message }: { message?: string[] }) {
   return message ? <span className="profile-field-error" role="alert">{message[0]}</span> : null;
 }
 
-function DisabledField({ id, label, select = false, optionLabel }: { id: string; label: string; select?: boolean; optionLabel?: string }) {
-  return <div className="profile-disabled-field">
-    <label htmlFor={id}>{label}</label>
-    {select ? (
-      <select id={id} defaultValue="" disabled>
-        <option value="">{optionLabel}</option>
-      </select>
-    ) : <input id={id} disabled />}
-  </div>;
-}
-
-function DisabledPanel({ title }: { title: string }) {
-  const headingId = `${title.toLowerCase().replace(/ /g, '-')}-heading`;
-  const prefix = title.toLowerCase().replace(/ /g, '-');
-  return <section className="profile-disabled-panel" aria-labelledby={headingId}>
-    <h2 id={headingId}>{title}</h2>
-    <div className="profile-disabled-body">
-      <p>Available in a separate account feature.</p>
-      <div className="profile-disabled-fields">
-        <DisabledField id={`${prefix}-first-name`} label="First Name" />
-        <DisabledField id={`${prefix}-last-name`} label="Last Name" />
-        <DisabledField id={`${prefix}-company`} label="Company (optional)" />
-        <DisabledField id={`${prefix}-address`} label="Address" />
-        <DisabledField id={`${prefix}-country`} label="Country" select optionLabel="Select country" />
-        <DisabledField id={`${prefix}-region`} label="Region/State" select optionLabel="Select region/state" />
-        <DisabledField id={`${prefix}-city`} label="City" />
-        <DisabledField id={`${prefix}-zip`} label="ZIP" />
-        <DisabledField id={`${prefix}-email`} label="Email" />
-        <DisabledField id={`${prefix}-phone`} label="Phone" />
-      </div>
-      <button className="profile-disabled-button" disabled type="button">Unavailable</button>
-    </div>
-  </section>;
-}
-
 export function AccountSettingsPage() {
   const navigate = useNavigate();
   const { auth, clearAuth, setAuth } = useAuth();
@@ -161,6 +127,7 @@ export function AccountSettingsPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [blockedReason, setBlockedReason] = useState<'conflict' | 'uncertain' | null>(null);
   const [sessionRefreshError, setSessionRefreshError] = useState('');
+  const [addressDirty, setAddressDirty] = useState(false);
   const requestSequence = useRef(0);
   const mounted = useRef(true);
   const hasProfile = useRef(false);
@@ -339,8 +306,8 @@ export function AccountSettingsPage() {
               </div>
             </div>
           </form>
-          <div className="profile-integration-grid"><DisabledPanel title="BILLING ADDRESS" /><DisabledPanel title="SHIPPING ADDRESS" /></div>
-          <ChangePasswordPanel profileDirty={dirty} />
+          <SavedAddressesSection onDirtyChange={setAddressDirty} />
+          <ChangePasswordPanel settingsDirty={Boolean(dirty || addressDirty)} />
         </div>
       </div>
     </main>

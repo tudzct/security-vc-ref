@@ -42,7 +42,7 @@ function EyeIcon({ visible }: { visible: boolean }) {
   </svg>;
 }
 
-export function ChangePasswordPanel({ profileDirty }: { profileDirty: boolean }) {
+export function ChangePasswordPanel({ settingsDirty }: { settingsDirty: boolean }) {
   const navigate = useNavigate();
   const { clearAuth, setAuth } = useAuth();
   const [values, setValues] = useState<PasswordValues>(EMPTY_VALUES);
@@ -118,7 +118,7 @@ export function ChangePasswordPanel({ profileDirty }: { profileDirty: boolean })
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || profileDirty || retrySeconds > 0 || sessionCheck === 'checking' || sessionCheck === 'failed') return;
+    if (pending || settingsDirty || retrySeconds > 0 || sessionCheck === 'checking' || sessionCheck === 'failed') return;
     const errors = validate(values);
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -185,12 +185,12 @@ export function ChangePasswordPanel({ profileDirty }: { profileDirty: boolean })
     }
   }
 
-  const disabled = pending || profileDirty || retrySeconds > 0 || sessionCheck === 'checking' || sessionCheck === 'failed';
+  const disabled = pending || settingsDirty || retrySeconds > 0 || sessionCheck === 'checking' || sessionCheck === 'failed';
 
   return <section className="change-password-panel" aria-labelledby="change-password-heading">
     <div className="change-password-heading"><h2 id="change-password-heading">CHANGE PASSWORD</h2></div>
     <form className="change-password-body" onSubmit={submit} noValidate>
-      {profileDirty && <p className="profile-unsaved change-password-unsaved" role="status">Save your profile changes first; changing your password will sign you out.</p>}
+      {settingsDirty && <p className="profile-unsaved change-password-unsaved" role="status">Save or discard your settings changes first; changing your password will sign you out.</p>}
       {feedback && <div className="profile-alert change-password-feedback" role="alert"><p>{feedback}</p>
         {sessionCheck === 'failed' && <button className="text-link" type="button" onClick={() => void checkSession()}>Check session again</button>}
       </div>}

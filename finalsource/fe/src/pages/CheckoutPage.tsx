@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } f
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { checkoutErrorMessage, createCheckoutQuote, getCheckout, getCheckoutOptions, placeCheckoutOrder, type CheckoutAddress, type CheckoutOptions, type CheckoutQuote, type QuoteInput } from '../api/checkout';
+import { savedAddressApi, savedAddressError, type SavedAddress, type SavedAddresses } from '../api/saved-address';
 import { useCart } from '../context/useCart';
+import { useAuth } from '../context/useAuth';
 import './checkout.css';
 
 const PENDING_QUOTE_KEY = 'clicon_pending_checkout_quote';
@@ -125,6 +127,7 @@ function AddressFields({
 
 export function CheckoutPage() {
   const navigate = useNavigate();
+  const { auth, clearAuth } = useAuth();
   const { cart, status: cartStatus, errorMessage: cartError, refreshCart } = useCart();
   const [options, setOptions] = useState<CheckoutOptions | null>(null);
   const [form, setForm] = useState<CheckoutFormState>(initialForm);
@@ -138,6 +141,9 @@ export function CheckoutPage() {
   const [quoteGeneration, setQuoteGeneration] = useState(0);
   const [pendingReady, setPendingReady] = useState(false);
   const [pendingResolution, setPendingResolution] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddresses | null>(null);
+  const [savedAddressLoading, setSavedAddressLoading] = useState(false);
+  const [savedAddressErrorText, setSavedAddressErrorText] = useState('');
   const requestVersion = useRef(0);
   const pendingQuoteId = useRef<string | null>(null);
 
@@ -147,6 +153,7 @@ export function CheckoutPage() {
   const editingDisabled = Boolean(pendingQuoteId.current || pendingResolution);
   const currentQuote = quote && quoteSignature === formSignature ? quote : null;
   const canPlace = Boolean((pendingReady && quote?.status === 'READY') || (currentQuote?.status === 'READY' && cartEligible)) && !placing;
+  const savedAddressActionsDisabled = Boolean(placing || pendingQuoteId.current || pendingResolution || savedAddressLoading);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -155,6 +162,24 @@ export function CheckoutPage() {
     });
     return () => controller.abort();
   }, []);
+
+  const loadSavedAddresses = useCallback(async (): Promise<void> => {
+    if (!auth) { setSavedAddresses(null); setSavedAddressErrorText(''); return; }
+    setSavedAddressLoading(true);
+    try {
+      const response = await savedAddressApi.get();
+      setSavedAddresses(response.data);
+      setSavedAddressErrorText('');
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        clearAuth();
+        setSavedAddresses(null);
+        setSavedAddressErrorText('You must sign in to continue.');
+      } else setSavedAddressErrorText(savedAddressError(error));
+    } finally { setSavedAddressLoading(false); }
+  }, [auth, clearAuth]);
+
+  useEffect(() => { void loadSavedAddresses(); }, [loadSavedAddresses]);
 
   useEffect(() => {
     void refreshCart().catch(() => undefined);
@@ -241,6 +266,15 @@ export function CheckoutPage() {
     setQuoteSignature(null);
   }
 
+  function copySavedAddress(type: 'billing' | 'shipping', saved: SavedAddress): void {
+    if (savedAddressActionsDisabled) return;
+    const address: CheckoutAddress = { firstName: saved.firstName, lastName: saved.lastName, company: saved.company, addressLine: saved.addressLine, countryCode: saved.countryCode, regionCode: saved.regionCode, cityCode: saved.cityCode, postalCode: saved.postalCode };
+    setForm((current) => type === 'billing'
+      ? { ...current, billingAddress: address, contact: { email: saved.email, phone: saved.phone } }
+      : { ...current, shippingAddress: address, shipToDifferentAddress: true });
+    setErrors({}); setQuote(null); setQuoteSignature(null); setQuoteGeneration((current) => current + 1); setNotice(null);
+  }
+
   async function reconcilePlacement(quoteId: string): Promise<void> {
     try {
       const resolved = await getCheckout(quoteId);
@@ -323,6 +357,8 @@ export function CheckoutPage() {
             void reconcilePlacement(id).finally(() => setPendingResolution(false));
           }}>Retry status</button>}</div>}
           {optionsError && <div className="checkout-error" role="alert">{optionsError}<button type="button" onClick={() => { setOptionsError(null); void getCheckoutOptions().then(setOptions).catch((error: unknown) => setOptionsError(checkoutErrorMessage(error))); }}>Retry</button></div>}
+          {savedAddressErrorText && <div className="checkout-error" role="alert"><p>{savedAddressErrorText}</p><button type="button" onClick={() => void loadSavedAddresses()}>Retry saved addresses</button></div>}
+          {savedAddresses?.billing.address && <div className="saved-checkout-action"><button type="button" disabled={savedAddressActionsDisabled} onClick={() => copySavedAddress('billing', savedAddresses.billing.address as SavedAddress)}>Use saved billing address</button><span>Replaces the current billing and contact fields.</span></div>}
           <div className="checkout-form-grid checkout-contact-grid">
             <label className="checkout-field checkout-name-label"><span>User name</span><span className="checkout-name-pair">
               <input aria-label="First name" placeholder="First name" value={form.billingAddress.firstName} disabled={editingDisabled} onChange={(event) => updateAddress('billingAddress', 'firstName', event.target.value)} />
@@ -343,6 +379,7 @@ export function CheckoutPage() {
           }} /><span>Ship into different address</span></label>
           {form.shipToDifferentAddress && <AddressFields prefix="shippingAddress" title="Delivery Information" address={form.shippingAddress} options={options} errors={errors} disabled={editingDisabled}
             onChange={(key, value) => onAddressFieldChange('shippingAddress', key, value)} />}
+          {savedAddresses?.shipping.address && <div className="saved-checkout-action"><button type="button" disabled={savedAddressActionsDisabled} onClick={() => copySavedAddress('shipping', savedAddresses.shipping.address as SavedAddress)}>Use saved shipping address</button><span>Replaces the current shipping address; checkout contact details stay unchanged.</span></div>}
 
           <section className="checkout-payment-card" aria-labelledby="checkout-payment-heading">
             <h2 id="checkout-payment-heading">Payment Option</h2>

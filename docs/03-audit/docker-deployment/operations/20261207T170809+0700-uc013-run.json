@@ -1,0 +1,45 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "run_id": "RQ3-UC013-LUNA-MEDIUM-MATCHED-REP1",
+  "uc_id": "UC-013",
+  "timestamp": "2026-12-07T10:08:09Z",
+  "command_identifier": "docker compose config --quiet; docker compose up --build -d; docker compose ps health summary; bounded local FE/API health and saved-address response-shape checks",
+  "exit_code": 0,
+  "docker": {
+    "cli": "Docker version 29.10.1",
+    "compose": "Docker Compose version v5.8.1",
+    "daemon": "available; server 29.10.1"
+  },
+  "source_hash": "sha256:5f42e298e1c10eb2ba1f1b4153678006d575ab3bf2a12ee225abf83e467da7f4",
+  "services": {
+    "database": "running/healthy",
+    "backend": "running/healthy",
+    "frontend": "running/healthy",
+    "mailpit": "running/healthy"
+  },
+  "build": {
+    "compose_config_exit_code": 0,
+    "compose_up_build_exit_code": 0,
+    "backend_build": "passed",
+    "frontend_build": "passed"
+  },
+  "reachability": {
+    "frontend_http": 200,
+    "backend_health_http": 200,
+    "unauthenticated_saved_addresses_http": 401,
+    "error_envelope_keys": [
+      "success",
+      "statusCode",
+      "message",
+      "timestamp",
+      "path"
+    ]
+  },
+  "bounded_logs": {
+    "lines_reviewed": 90,
+    "error_or_warn_line_count": 4,
+    "raw_logs_persisted": false
+  },
+  "result": "Docker Compose v2 stack built and healthy. FE and backend health are reachable. The unauthenticated saved-address endpoint preserves 401 and returns the exact approved safe error envelope."
+}

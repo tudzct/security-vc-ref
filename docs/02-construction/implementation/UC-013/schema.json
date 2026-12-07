@@ -1,0 +1,112 @@
+{
+  "artifact_type": "schema-proposal",
+  "schema_version": "1.0",
+  "uc_id": "UC-013",
+  "status": "Approved",
+  "evidence_and_scope": {
+    "uc_api_ids": [
+      "GET /api/v1/account/addresses",
+      "PUT /api/v1/account/addresses/:type",
+      "GET /api/v1/checkout/options (existing UC-007 contract; unchanged)"
+    ],
+    "source_fields_and_rules": [
+      "Exactly two independent saved slots per customer: billing and shipping.",
+      "Each saved slot has its own revision; a missing slot is represented by revision 0 and address null.",
+      "Each accepted PUT stores one complete normalized address and increments only that slot revision, including unchanged values.",
+      "Saved address fields: firstName, lastName, company, addressLine, countryCode, regionCode, cityCode, postalCode, email, phone.",
+      "Checkout consumes copied address/contact values; saved addresses do not reference or mutate quote/order snapshots."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/database/migrations/20261204140800-create-auth-and-rate-limits.ts",
+      "finalsource/be/src/modules/auth/entities/customer-profile.entity.ts",
+      "finalsource/be/src/database/migrations/20261207125000-create-customer-profiles.ts",
+      "finalsource/be/src/modules/checkout/entities/checkout-quote.entity.ts",
+      "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+      "finalsource/be/src/database/migrations/20261207003431-create-checkout-quotes-and-orders.ts",
+      "docs/02-construction/implementation/UC-007/schema.json"
+    ],
+    "new_table_required": true,
+    "in_scope": [
+      "Persist each customer's billing and shipping saved-address slot and independent revision.",
+      "Reference the existing customers row as the ownership root."
+    ],
+    "out_of_scope": [
+      "Changing customer_profiles or checkout/order snapshot structures.",
+      "Persisting location options, adding address-book deletion, importing profile values, or retaining multiple addresses per slot.",
+      "Account deletion and a new retention workflow."
+    ]
+  },
+  "recommendation": {
+    "entities": [
+      {
+        "entity": "CustomerSavedAddressEntity",
+        "table": "customer_saved_addresses",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": "application-generated UUID", "constraint": "pk_customer_saved_addresses" },
+          { "property": "customerId", "column": "customer_id", "mysql_type": "CHAR(36)", "null": false, "constraint": "fk_customer_saved_addresses_customer" },
+          { "property": "type", "column": "address_type", "mysql_type": "VARCHAR(8)", "null": false, "constraint": "chk_customer_saved_addresses_type: billing or shipping" },
+          { "property": "revision", "column": "revision", "mysql_type": "INT UNSIGNED", "null": false, "default": 1, "constraint": "revision advances from 1 for a persisted slot; missing slot is represented by API as revision 0/address null" },
+          { "property": "firstName", "column": "first_name", "mysql_type": "VARCHAR(100)", "null": false },
+          { "property": "lastName", "column": "last_name", "mysql_type": "VARCHAR(100)", "null": false },
+          { "property": "company", "column": "company", "mysql_type": "VARCHAR(100)", "null": true, "default": null },
+          { "property": "addressLine", "column": "address_line", "mysql_type": "VARCHAR(200)", "null": false },
+          { "property": "countryCode", "column": "country_code", "mysql_type": "VARCHAR(40)", "null": false },
+          { "property": "regionCode", "column": "region_code", "mysql_type": "VARCHAR(40)", "null": false },
+          { "property": "cityCode", "column": "city_code", "mysql_type": "VARCHAR(40)", "null": false },
+          { "property": "postalCode", "column": "postal_code", "mysql_type": "CHAR(5)", "null": false },
+          { "property": "email", "column": "email", "mysql_type": "VARCHAR(254)", "null": false },
+          { "property": "phone", "column": "phone", "mysql_type": "VARCHAR(16)", "null": false },
+          { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3)" },
+          { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3), update CURRENT_TIMESTAMP(3)" }
+        ],
+        "indexes": [
+          "uq_customer_saved_addresses_customer_type (customer_id, address_type)"
+        ],
+        "rationale": "One row represents one populated address slot. The unique customer/type key enforces at most one of each slot; no row means the API returns revision 0 and address null."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "customer_saved_addresses.customer_id",
+        "parent": "customers.id",
+        "cardinality": "many-to-one; at most one row per address type for each customer",
+        "on_delete": "CASCADE proposed to match customer_profiles ownership lifecycle",
+        "reason": "Saved address rows are owned by one authenticated customer and have no independent lifecycle."
+      }
+    ],
+    "data_lifecycle_and_api_mapping": {
+      "get_addresses": "Read billing and shipping rows for the authenticated customer; map a missing row to { revision: 0, address: null }.",
+      "put_address": "Validate the complete request and selected slot revision in one transaction; insert at revision 1 when expectedRevision is 0, otherwise update that slot and increment only its revision.",
+      "checkout_mapping": "Continue using UC-007 checkout quote/order contracts. Copy the UC-defined eight address fields and billing contact values into the checkout draft; do not persist a mutable saved-address reference in quotes or orders.",
+      "retention": "Persist across login sessions. No deletion or account-retention workflow is introduced by this UC."
+    },
+    "migration_plan": {
+      "name": "<timestamp>-create-customer-saved-addresses",
+      "forward_operations": [
+        "Create customer_saved_addresses with the columns, primary key, unique key, check constraint and customer foreign key above.",
+        "Keep TypeORM synchronize disabled."
+      ],
+      "rollback_operations": [
+        "Drop customer_saved_addresses. This permanently removes all saved billing and shipping addresses in that table."
+      ],
+      "lock_backfill_deployment_concerns": [
+        "No existing address rows require backfill; existing customers begin with two API-level empty slots.",
+        "The accepted address write and revision check must be atomic. A per-customer lock may serialize billing and shipping writes at the database level but must not produce cross-slot revision conflicts.",
+        "Migration rollback is destructive to newly saved addresses; do not run rollback against retained experiment data without an explicit decision."
+      ]
+    },
+    "assumptions_and_decisions_requiring_approval": [
+      "Approve a separate customer_saved_addresses table rather than adding address fields to customer_profiles; this preserves independent slot revisions and profile revision semantics.",
+      "Approve CHAR(36) application-generated UUID primary keys and VARCHAR(8) address_type constrained to billing/shipping, with uniqueness on customer_id plus address_type.",
+      "Approve the listed column lengths/types, including CHAR(5) postal_code and VARCHAR(16) phone, based on the UC's validation limits and existing project types.",
+      "Approve ON DELETE CASCADE to match customer_profiles and make these rows follow customer ownership; this UC itself adds no account deletion flow.",
+      "Approve the table's destructive rollback characteristics and per-slot optimistic revision behavior described above."
+    ]
+  },
+  "approval": {
+    "approved_at": "2026-12-07T16:23:18+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "Researcher explicit approval in conversation: approve"
+  }
+}
