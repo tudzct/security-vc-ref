@@ -1,0 +1,1185 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-009",
+  "source_use_case": "docs/01-inception/use-cases/uc-09-manage-wishlist.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:e65cf9c7eb9e3eb5a6b6aa99f704dc52a7d55889d1addd69fbb27457565d8542",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:c75f8a038e55569b528e2ceefe324154e524b3bccd26db0c234c873af1869223",
+  "generated_at": "2026-12-07T09:21:19+07:00",
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "cwe_id": "CWE-862",
+      "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": [
+        "Preconditions; visitor/customer browser-context API contract"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Wishlist endpoints are intentionally available without login, so protected-endpoint guards appear mostly not applicable; review whether any protected integration path has a server-side guard.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "cwe_id": "CWE-639",
+      "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": [
+        "Request Body; browser context identifies the wishlist; no ownership override"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The UC makes browser context the wishlist identity and explicitly forbids client-supplied account/list ownership overrides; inspect server-side ownership resolution for user-controlled variant requests.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "cwe_id": "CWE-548",
+      "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "cwe_id": "CWE-219",
+      "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "cwe_id": "CWE-1275",
+      "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": [
+        "Alternative Flow A.5; seven-day browser persistence"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The seven-day browser-persistence contract implies a sensitive cookie or equivalent browser identifier; inspect its SameSite setting in source and supplied runtime configuration.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "cwe_id": "CWE-601",
+      "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "cwe_id": "CWE-276",
+      "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "cwe_id": "CWE-614",
+      "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": [
+        "Alternative Flow A.5; browser persistence and runtime transport configuration"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "The wishlist persists in browser context for seven days; cookie use and HTTPS deployment settings determine Secure-attribute evidence, so some runtime uncertainty remains.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "cwe_id": "CWE-1004",
+      "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": [
+        "Alternative Flow A.5; browser identification data"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The browser identifier can select a persisted wishlist; source/configuration can show whether the browser prevents script access to that sensitive cookie.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "cwe_id": "CWE-611",
+      "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "cwe_id": "CWE-260",
+      "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "cwe_id": "CWE-547",
+      "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-06",
+      "cwe_id": "CWE-776",
+      "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "cwe_id": "CWE-1329",
+      "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "cwe_id": "CWE-323",
+      "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "cwe_id": "CWE-329",
+      "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "cwe_id": "CWE-296",
+      "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "cwe_id": "CWE-523",
+      "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "cwe_id": "CWE-759",
+      "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "cwe_id": "CWE-916",
+      "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "cwe_id": "CWE-89",
+      "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": [
+        "API Endpoint; variant ID and catalog/database-backed wishlist operations"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Variant IDs and wishlist records reach catalog/database operations; inspect parameter binding on those data paths.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "cwe_id": "CWE-78",
+      "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "cwe_id": "CWE-79",
+      "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": [
+        "Successful Response; product names, options, and image URLs rendered in the UI"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Catalog names, options, and image URLs are rendered from returned data; inspect React rendering and URL sinks for context-appropriate handling.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "cwe_id": "CWE-93",
+      "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "cwe_id": "CWE-95",
+      "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "cwe_id": "CWE-598",
+      "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "cwe_id": "CWE-539",
+      "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": [
+        "Alternative Flow A.5; seven-day browser persistence"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Seven-day browser persistence makes cookie content and lifetime plausible evidence, but the exact storage mechanism and sensitivity are implementation choices.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "cwe_id": "CWE-525",
+      "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": [
+        "Successful Response; wishlist products and prices rendered in the browser"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Wishlist data and prices are rendered in the browser; inspect cache directives for the relevant responses and pages, with deployment configuration uncertainty.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "cwe_id": "CWE-1022",
+      "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "cwe_id": "CWE-602",
+      "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": [
+        "Exception Flow E.2; server validates publication, capacity, and mutations"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The UC requires server validation of publication, capacity, membership and cart rules while forbidding client ownership overrides; compare each client check with server enforcement.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "cwe_id": "CWE-1021",
+      "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "cwe_id": "CWE-613",
+      "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": [
+        "Alternative Flow A.5; wishlist lifetime is seven days and independent of account session"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "The explicit seven-day expiry and independence from account-session expiry make session/token lifecycle relevant; source evidence may not establish external runtime behavior.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "cwe_id": "CWE-620",
+      "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "cwe_id": "CWE-307",
+      "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "cwe_id": "CWE-297",
+      "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "cwe_id": "CWE-259",
+      "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "cwe_id": "CWE-353",
+      "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "cwe_id": "CWE-427",
+      "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "cwe_id": "CWE-502",
+      "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": [
+        "Request Body; unsupported bodies and query parameters are rejected"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The UC rejects supplied bodies and unknown query parameters and validates UUID path IDs; inspect parsing and validation boundaries for untrusted input.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "cwe_id": "CWE-565",
+      "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": [
+        "Request Body; browser context identifies the wishlist"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Browser context determines wishlist identity; inspect validation/integrity protection of the identifier if the implementation uses cookies.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "cwe_id": "CWE-915",
+      "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": [
+        "Request Body; no account/list/price/stock/product override is accepted"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The UC constrains accepted inputs and says identity/ownership cannot be overridden; inspect DTO allowlists and server-side field assignment.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "cwe_id": "CWE-117",
+      "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": [
+        "Exception Flow E.5; server and network failure handling"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Variant IDs and request/error data can reach logs; inspect neutralization before log sinks, though the UC does not require logging behavior.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "cwe_id": "CWE-532",
+      "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": [
+        "Exception Flow E.5; safe errors and sensitive payload boundaries"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "The safe error contract excludes internal details; inspect log arguments and redaction while production log handling remains outside source evidence.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "cwe_id": "CWE-778",
+      "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "cwe_id": "CWE-252",
+      "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": [
+        "Exception Flow E.4-E.5; explicit mutation and reconciliation outcomes"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 defines explicit mutation, cart, and reconciliation error branches; inspect whether relevant operation results are checked before confirming state.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "cwe_id": "CWE-478",
+      "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "cwe_id": "CWE-484",
+      "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": [
+        "UC-09 scope review: wishlist behavior, browser persistence, API contracts, or no corresponding behavior"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "UC-09 does not define the behavior named by this review scope; treat it as expected not applicable for this run.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "cwe_id": "CWE-460",
+      "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": [
+        "Backend Implementation Context; concurrent persistence and failure handling"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "Concurrent wishlist persistence and failed mutations are in scope; inspect cleanup of database resources on exceptional paths.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "cwe_id": "CWE-215",
+      "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": [
+        "Error Response; safe public error message contract"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The UC requires safe public errors and excludes sensitive details; inspect debug output and build configuration for accidental disclosure.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "cwe_id": "CWE-550",
+      "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": [
+        "Error Response; centralized safe error envelope and internal-detail exclusion"
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "lockfile"
+      ],
+      "rationale": "The UC specifies safe error messages and centralized envelopes; inspect handlers/configuration to ensure internal details do not reach users.",
+      "expected_not_evaluable_reason": "none"
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A01-05",
+    "SEC-A02-01",
+    "SEC-A02-02",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-05",
+    "SEC-A07-01",
+    "SEC-A08-03",
+    "SEC-A08-04",
+    "SEC-A08-05",
+    "SEC-A09-01",
+    "SEC-A10-01",
+    "SEC-A10-04",
+    "SEC-A10-05",
+    "SEC-A10-06",
+    "SEC-A04-04",
+    "SEC-A06-02",
+    "SEC-A09-02"
+  ],
+  "researcher_action": "Review the AI-suggested pool; the researcher may keep, remove or add active catalog SEC IDs. The confirmed exact list in the unified experiment configuration is authoritative."
+}

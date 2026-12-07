@@ -22,6 +22,8 @@ import appleIcon from '../../assets/clicon/8443f.svg';
 import { CartProvider } from '../../context/CartProvider';
 import { useCart } from '../../context/useCart';
 import { OrderTrackingProvider } from '../../context/OrderTrackingContext';
+import { WishlistProvider } from '../../context/WishlistProvider';
+import { useWishlist } from '../../context/useWishlist';
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
@@ -35,6 +37,7 @@ function Brand({ footer = false }: { footer?: boolean }) {
 function Header() {
   const navigate = useNavigate();
   const { cart } = useCart();
+  const { wishlist } = useWishlist();
   const [headerQuery, setHeaderQuery] = useState('');
 
   function submitHeaderSearch(event: FormEvent<HTMLFormElement>) {
@@ -72,7 +75,7 @@ function Header() {
           </form>
           <div className="header-actions" aria-label="Marketplace shortcuts">
             <Link className="header-cart-link" aria-label={'Shopping cart, ' + String(cart?.itemCount ?? 0) + ' items'} to="/cart"><img alt="" src={cartIcon} /><b>{cart?.itemCount ?? 0}</b></Link>
-            <img alt="" src={heartIcon} />
+            <Link className="header-wishlist-link" aria-label={'Wishlist, ' + String(wishlist?.itemCount ?? 0) + ' saved configurations'} to="/wishlist"><img alt="" src={heartIcon} /></Link>
             <img alt="" src={userIcon} />
           </div>
         </div>
@@ -102,7 +105,7 @@ function Footer() {
           <strong>info@kinbo.com</strong>
         </section>
         <section><h2>Top Category</h2><p>Computer &amp; Laptop</p><p>SmartPhone</p><p>Headphone</p><p className="footer-selected">Accessories</p><p>Camera &amp; Photo</p><p>TV &amp; Homes</p><p className="footer-yellow">Browse All Product →</p></section>
-        <section><h2>Quick Links</h2><p>Shop Product</p><p>Shopping Cart</p><p>Wishlist</p><p>Compare</p><p><Link to="/track-order">Track Order</Link></p><p>Customer Help</p><p>About Us</p></section>
+        <section><h2>Quick Links</h2><p>Shop Product</p><p>Shopping Cart</p><p><Link to="/wishlist">Wishlist</Link></p><p>Compare</p><p><Link to="/track-order">Track Order</Link></p><p>Customer Help</p><p>About Us</p></section>
         <section><h2>Download App</h2><div className="store-badge"><img alt="" src={playIcon} /><span><small>Get it now</small><b>Google Play</b></span></div><div className="store-badge"><img alt="" src={appleIcon} /><span><small>Get it now</small><b>App Store</b></span></div></section>
         <section><h2>Popular Tag</h2><div className="tag-cloud">{['Game', 'iPhone', 'TV', 'Asus Laptops', 'Macbook', 'SSD', 'Graphics Card', 'Power Bank', 'Smart TV', 'Speaker', 'Tablet', 'Microwave', 'Samsung'].map((tag) => <span key={tag}>{tag}</span>)}</div></section>
       </div>
@@ -114,11 +117,13 @@ function Footer() {
 export function AppShell() {
   return (
     <CartProvider>
-      <div className="app-shell">
-        <Header />
-        <OrderTrackingProvider><Outlet /></OrderTrackingProvider>
-        <Footer />
-      </div>
+      <WishlistProvider>
+        <div className="app-shell">
+          <Header />
+          <OrderTrackingProvider><Outlet /></OrderTrackingProvider>
+          <Footer />
+        </div>
+      </WishlistProvider>
     </CartProvider>
   );
 }

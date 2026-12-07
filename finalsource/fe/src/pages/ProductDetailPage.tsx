@@ -4,6 +4,7 @@ import { AxiosError } from 'axios';
 import { addCartItem } from '../api/cart';
 import { getProductDetails, type CatalogProduct, type ProductDetailImage, type ProductDetailVariant, type ProductDetails } from '../api/catalog';
 import { useCart } from '../context/useCart';
+import { useWishlist } from '../context/useWishlist';
 import paymentMethods from '../assets/clicon/payment-method.png';
 import './product-detail.css';
 
@@ -45,6 +46,7 @@ function InfoRows({ rows, empty }: { rows: Array<{ label: string; value: string 
 
 export function ProductDetailPage() {
   const { cart, status: cartStatus, errorMessage: cartLoadError, mutationBlocked, refreshCart, setCart, setMutationBlocked } = useCart();
+  const { wishlist, status: wishlistStatus, mutatingVariantId, ensureMembership } = useWishlist();
   const { slug = '' } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -62,6 +64,7 @@ export function ProductDetailPage() {
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
   const [cartActionState, setCartActionState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [cartMessage, setCartMessage] = useState<string | null>(null);
+  const [wishlistMessage, setWishlistMessage] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   const search = location.search;
   const locationKey = location.key;
@@ -128,6 +131,7 @@ export function ProductDetailPage() {
 
   const product = details?.product ?? null;
   const selectedVariant = product?.variants.find((variant) => variant.id === selectedVariantId) ?? null;
+  const selectedVariantSaved = selectedVariant ? Boolean(wishlist?.items.some((item) => item.variantId === selectedVariant.id)) : false;
   const gallery = product ? effectiveImages(product, selectedVariant) : [];
   const activeImageIndex = gallery.findIndex((image) => image.id === activeImageId);
   const activeImage = gallery[activeImageIndex] ?? gallery[0] ?? null;
@@ -209,6 +213,17 @@ export function ProductDetailPage() {
         setCartMessage(details.message);
       }
       setCartActionState('error');
+    }
+  }
+
+  async function toggleSelectedVariantWishlist() {
+    if (!selectedVariant || wishlistStatus !== 'ready' || mutatingVariantId !== null) return;
+    setWishlistMessage(null);
+    try {
+      const result = await ensureMembership(selectedVariant.id, !selectedVariantSaved);
+      setWishlistMessage(result.saved ? 'Saved to wishlist.' : 'Removed from wishlist.');
+    } catch (cause: unknown) {
+      setWishlistMessage(cause instanceof Error ? cause.message : 'Unable to complete your request. Please try again later.');
     }
   }
 
@@ -294,11 +309,13 @@ export function ProductDetailPage() {
             {cartMessage && <p className={'detail-cart-feedback' + (cartActionState === 'success' ? ' is-success' : '')} role="status">{cartMessage}</p>}
             {mutationBlocked && <button className="detail-cart-reload" type="button" onClick={() => { void refreshCart().then(() => setCartMessage(null)).catch(() => undefined); }}>Reload cart before trying again</button>}
             <div className="detail-action-row">
-              <button type="button" disabled title="Wishlist behavior belongs to another use case">♡ Add to Wishlist</button>
+              <button type="button" disabled={!selectedVariant || wishlistStatus !== 'ready' || mutatingVariantId !== null} onClick={() => void toggleSelectedVariantWishlist()}>{mutatingVariantId === selectedVariantId ? 'SAVING…' : selectedVariantSaved ? 'Remove from Wishlist' : '♡ Add to Wishlist'}</button>
               <button type="button" disabled title="Product comparison belongs to another use case">↻ Add to Compare</button>
               <div className="detail-share"><span>Share product:</span><button type="button" aria-label="Copy product link" disabled={!selectedVariant} onClick={copyProductLink}>▢</button><span className="detail-social-glyphs" aria-label="External social sharing is outside this use case">● ♥ p</span></div>
             </div>
             {copyMessage && <p className="detail-copy-message" role="status">{copyMessage}</p>}
+            {wishlistStatus === 'error' && <p className="detail-wishlist-message" role="alert">Wishlist state is unavailable. Retry from the wishlist page before changing membership.</p>}
+            {wishlistMessage && <p className="detail-wishlist-message" role="status">{wishlistMessage}</p>}
             {manualCopyUrl && <input className="detail-manual-copy" aria-label="Select product link to copy manually" readOnly value={manualCopyUrl} onFocus={(event) => event.currentTarget.select()} />}
             {unavailableCombination && <p className="detail-combination-error" role="status">This configuration is not available. Choose another option.</p>}
             {error && error.status === 404 && requestedVariantId && <div className="detail-variant-error" role="alert"><p>This product configuration is not available.</p><button type="button" onClick={() => navigate(productLink, { replace: true })}>View default configuration</button></div>}
