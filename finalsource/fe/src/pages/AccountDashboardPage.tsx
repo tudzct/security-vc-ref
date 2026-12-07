@@ -51,6 +51,7 @@ export function AccountDashboardPage() {
               <p>Signed in as</p>
               <strong>{user.fullName}</strong>
               <span>{user.email}</span>
+              <Link className="text-link account-home-link" to="/account/settings">Account settings</Link>
               <Link className="text-link account-home-link" to="/">Back to home</Link>
             </>
           ) : null}

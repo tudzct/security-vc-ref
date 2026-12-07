@@ -52,7 +52,7 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
-      path: '/api/v1/auth',
+      path: '/api/v1',
       maxAge: SESSION_DURATION_MS,
     });
     return {
@@ -92,6 +92,30 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
         session: { expiresAt: new Date(claims.exp * 1000).toISOString() },
       },
     };
+  }
+
+  async getAuthenticatedCustomer(request: Request, response: Response): Promise<CustomerEntity> {
+    const token = this.readSessionCookie(request.headers.cookie);
+    const claims = token ? this.verifySession(token) : null;
+    if (!claims) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+    }
+    let customer: CustomerEntity | null;
+    try {
+      customer = await this.dataSource.getRepository(CustomerEntity).findOne({ where: { id: claims.sub } });
+    } catch {
+      throw this.httpError(503, 'PROFILE_UNAVAILABLE', 'Your profile is temporarily unavailable. Please try again later.');
+    }
+    if (!customer || customer.status !== 'ACTIVE' || !customer.emailVerifiedAt) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+    }
+    if (customer.sessionsInvalidatedAt && (claims.iatMs === undefined || claims.iatMs <= customer.sessionsInvalidatedAt.getTime())) {
+      this.clearSessionCookie(response);
+      throw this.httpError(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+    }
+    return customer;
   }
 
   async onApplicationBootstrap(): Promise<void> {
@@ -509,7 +533,7 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
-      path: '/api/v1/auth',
+      path: '/api/v1',
     });
   }
 

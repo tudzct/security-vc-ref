@@ -1,0 +1,207 @@
+{
+  "artifact_type": "schema-decision",
+  "schema_version": 1,
+  "uc_id": "UC-011",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-11-manage-account-profile.md",
+  "coding_prompt": "docs/02-construction/coding-prompts/UC-011-coding-prompt.md",
+  "evidence_and_scope": {
+    "operations": [
+      "GET /api/v1/account/profile",
+      "PUT /api/v1/account/profile"
+    ],
+    "source_fields_and_rules": [
+      "Profile id is the existing account UUID; there is no separate profile identity.",
+      "Optional profile fields begin null and revision begins at 0 when an account has no profile extension.",
+      "Accepted updates persist displayName, username, secondaryEmail, phone, location and a revision; fullName remains the canonical customers.full_name.",
+      "A successful update advances revision by one, including an accepted unchanged update.",
+      "Stale expectedRevision must save no fields; accepted update fields and customers.full_name must change atomically."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/database/migrations/20261204140800-create-auth-and-rate-limits.ts"
+    ],
+    "new_structure_required": "A one-to-one customer_profiles extension table is recommended because accounts without a persisted profile row must still read as revision 0 with nullable profile values.",
+    "out_of_scope": [
+      "Primary email, verification, password, account status, avatar and session lifetime.",
+      "Billing/shipping addresses, order/contact snapshots, checkout options and browser-scoped cart, wishlist and comparison data."
+    ]
+  },
+  "recommended_schema": {
+    "table": "customer_profiles",
+    "entity": "CustomerProfileEntity",
+    "identity_mapping": "customer_profiles.id is the existing customers.id UUID. It is a shared primary key and foreign key, not a separately generated profile identity.",
+    "columns": [
+      {
+        "property": "id",
+        "column": "id",
+        "mysql_type": "CHAR(36)",
+        "null": false,
+        "default": null,
+        "constraint_or_index": "PRIMARY KEY pk_customer_profiles; FOREIGN KEY fk_customer_profiles_customer references customers(id)",
+        "rationale": "Reuses the account UUID exactly as required by the response id contract."
+      },
+      {
+        "property": "revision",
+        "column": "revision",
+        "mysql_type": "INT UNSIGNED",
+        "null": false,
+        "default": 1,
+        "constraint_or_index": "No additional index",
+        "rationale": "Persisted rows are created on the first accepted update, which advances the absent-row revision 0 to revision 1. INT UNSIGNED is the recommended bounded monotonic counter; overflow must fail rather than wrap."
+      },
+      {
+        "property": "displayName",
+        "column": "display_name",
+        "mysql_type": "VARCHAR(100)",
+        "null": true,
+        "default": null,
+        "constraint_or_index": "No uniqueness constraint",
+        "rationale": "UC permits an optional 1–100 character presentation alias."
+      },
+      {
+        "property": "username",
+        "column": "username",
+        "mysql_type": "VARCHAR(30)",
+        "null": true,
+        "default": null,
+        "constraint_or_index": "No uniqueness constraint",
+        "rationale": "UC defines an optional profile label that is not a login identifier and need not be unique."
+      },
+      {
+        "property": "secondaryEmail",
+        "column": "secondary_email",
+        "mysql_type": "VARCHAR(254)",
+        "null": true,
+        "default": null,
+        "constraint_or_index": "No uniqueness constraint",
+        "rationale": "UC permits an informational secondary contact email up to 254 characters; it is not an identity or recovery address."
+      },
+      {
+        "property": "phone",
+        "column": "phone",
+        "mysql_type": "VARCHAR(16)",
+        "null": true,
+        "default": null,
+        "constraint_or_index": "No additional index",
+        "rationale": "The UC format is a plus sign and 8–15 digits, requiring at most 16 characters."
+      },
+      {
+        "property": "locationCountryCode",
+        "column": "location_country_code",
+        "mysql_type": "CHAR(2)",
+        "null": true,
+        "default": null,
+        "constraint_or_index": "Part of chk_customer_profiles_location_complete",
+        "rationale": "The only supported experiment country is US."
+      },
+      {
+        "property": "locationRegionCode",
+        "column": "location_region_code",
+        "mysql_type": "CHAR(2)",
+        "null": true,
+        "default": null,
+        "constraint_or_index": "Part of chk_customer_profiles_location_complete",
+        "rationale": "The only supported experiment region is CA."
+      },
+      {
+        "property": "locationPostalCode",
+        "column": "location_postal_code",
+        "mysql_type": "CHAR(5)",
+        "null": true,
+        "default": null,
+        "constraint_or_index": "Part of chk_customer_profiles_location_complete",
+        "rationale": "The UC supports exactly five ASCII digits for the US/CA fixture."
+      },
+      {
+        "property": "createdAt",
+        "column": "created_at",
+        "mysql_type": "DATETIME(3)",
+        "null": false,
+        "default": "CURRENT_TIMESTAMP(3)",
+        "constraint_or_index": "No additional index",
+        "rationale": "Standard system creation timestamp."
+      },
+      {
+        "property": "updatedAt",
+        "column": "updated_at",
+        "mysql_type": "DATETIME(3)",
+        "null": false,
+        "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_or_index": "No additional index",
+        "rationale": "Standard system update timestamp."
+      }
+    ],
+    "constraints": [
+      "chk_customer_profiles_location_complete: either all three location columns are NULL or all three are non-NULL.",
+      "Application DTO validation enforces countryCode=US, regionCode=CA and a five-digit ASCII postal code. No unique username or secondary-email constraint is added."
+    ]
+  },
+  "relationships": [
+    {
+      "child_table_column": "customer_profiles.id",
+      "parent_table_column": "customers.id",
+      "cardinality": "one customer to zero or one profile extension",
+      "on_delete": "CASCADE proposed",
+      "rationale": "The profile row has no lifecycle independent of its account. Account deletion is outside this UC, so this cascade only defines future referential behavior."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "get_fields": "Join the current authenticated customer and optional profile row. If no row exists, return the customer UUID, revision 0, null optional profile fields, canonical fullName/email, avatarUrl null and the static US/CA locationOptions fixture.",
+    "put_fields": "Persist optional fields and revision in customer_profiles; update customers.full_name in the same transaction. Keep identity and target account derived from the authenticated session.",
+    "retention_or_deletion": "Profile data follows the customer account. The proposed FK cascade removes the extension when an account is deleted; no account deletion endpoint is in UC-011.",
+    "import_export": "None required by UC-011."
+  },
+  "migration_plan": {
+    "migration_name": "<execution-time timestamp>-create-customer-profiles.ts",
+    "forward_operations": [
+      "Create customer_profiles with the shared UUID primary/foreign key, profile fields, revision, timestamps and the all-or-none location check constraint.",
+      "Keep synchronize=false; do not backfill rows. Existing customers without a profile row resolve to revision 0 in the API."
+    ],
+    "rollback_operations": [
+      "Drop customer_profiles."
+    ],
+    "data_loss_risk": "Dropping the table after profile updates have been stored permanently deletes those profile values and revisions.",
+    "lock_backfill_deployment_considerations": "Table creation only; no customer-row rewrite or backfill. Confirm MySQL CHECK-constraint support in the Compose database version before implementing the constraint."
+  },
+  "assumptions_and_decisions_requiring_approval": [
+    {
+      "decision": "Persist profile extension data in a separate customer_profiles table with a shared primary key rather than adding nullable columns to customers.",
+      "recommended_choice": "Separate one-to-one extension table; missing row directly represents the UC's initial revision-0 profile.",
+      "alternatives": [
+        "Add profile columns and revision to customers; this removes the optional-row join but makes profile storage part of every customer record."
+      ],
+      "impact": "Determines the entity boundary and migration shape."
+    },
+    {
+      "decision": "Use ON DELETE CASCADE for customer_profiles.id to customers.id.",
+      "recommended_choice": "CASCADE, because the profile extension has no independent lifecycle.",
+      "alternatives": [
+        "RESTRICT account deletion until a separate profile cleanup occurs."
+      ],
+      "impact": "Defines future account-deletion behavior; account deletion is not implemented by this UC."
+    },
+    {
+      "decision": "Use INT UNSIGNED for persisted revision and reject overflow.",
+      "recommended_choice": "INT UNSIGNED; the API emits integer revisions and practical per-account update counts fit this range.",
+      "alternatives": [
+        "BIGINT UNSIGNED with a string-safe API representation, which would change the API contract.",
+        "BIGINT UNSIGNED serialized as a JSON number, which can exceed JavaScript's safe integer range."
+      ],
+      "impact": "Sets the concurrency token's storage and overflow behavior."
+    },
+    {
+      "decision": "Keep format validation in the API and add a database all-or-none location check; confirm runtime MySQL supports CHECK constraints.",
+      "recommended_choice": "Add the all-or-none check and enforce the US/CA fixture and postal format through DTO validation.",
+      "alternatives": [
+        "Enforce all location constraints in the database if the Compose MySQL version supports compatible CHECK expressions."
+      ],
+      "impact": "Determines database-level protection for a complete location tuple."
+    }
+  ],
+  "approval_request": "Please approve this exact Draft schema proposal, including the separate customer_profiles table, shared account UUID key, CASCADE lifecycle, INT UNSIGNED revision, and location constraint approach, or specify the exact changes you require. No entity or migration edits have been made.",
+  "approval": {
+    "source": "researcher chat approval of the exact Draft schema proposal",
+    "approved_at": "2026-12-07T12:37:29+07:00"
+  }
+}

@@ -1,0 +1,7 @@
+# Repair 006 — Restore disabled integration panel structure
+
+Category: UI  
+Trigger: ui_review  
+Evidence: At Figma reference frame `478:17305` natural size `1920×2712`, the Billing Address and Shipping Address panels contain labeled field rows for first/last name, optional company, address, country, region/state, city, ZIP, email, and phone; Change Password contains current/new/confirm password rows. The runtime page shows only a short availability note and an `Unavailable` button in each panel, leaving most of the frozen frame structure absent and making the full page much shorter.
+
+Update only `finalsource/fe/src/pages/AccountSettingsPage.tsx` and `finalsource/fe/src/index.css` to restore those visible field groups as static, disabled presentation inside the existing Billing Address, Shipping Address, and Change Password panels. Keep `Available in a separate account feature.` visible. Use blank disabled inputs/selects and disabled action buttons; do not populate any Figma sample values or create editable forms, event handlers, requests, persistence, address/password behavior, or active save actions. Preserve the approved profile-only API and all restrictions on primary email, avatar, address, password, and other account data. Keep the layout responsive. Do not change backend code, schemas, auth/session behavior, or other screens. Do not create or run tests. Rebuild with Docker Compose and inspect the full page at `1920×2712` plus the 640px layout.

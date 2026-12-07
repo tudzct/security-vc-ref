@@ -11,9 +11,10 @@ import { RateLimitKeyEntity } from './entities/rate-limit-key.entity';
 import { RecoveryLinkEntity } from './entities/recovery-link.entity';
 import { SmtpVerificationEmailService } from './smtp-verification-email.service';
 import { VerificationEmailService } from './verification-email.service';
+import { CustomerProfileEntity } from './entities/customer-profile.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([CustomerEntity, PendingRegistrationEntity, RecoveryLinkEntity, RateLimitKeyEntity, RateLimitEventEntity])],
+  imports: [TypeOrmModule.forFeature([CustomerEntity, CustomerProfileEntity, PendingRegistrationEntity, RecoveryLinkEntity, RateLimitKeyEntity, RateLimitEventEntity])],
   controllers: [AuthController],
   providers: [
     AuthService,
@@ -22,5 +23,6 @@ import { VerificationEmailService } from './verification-email.service';
     SmtpVerificationEmailService,
     { provide: VerificationEmailService, useExisting: SmtpVerificationEmailService },
   ],
+  exports: [AuthService],
 })
 export class AuthModule {}
