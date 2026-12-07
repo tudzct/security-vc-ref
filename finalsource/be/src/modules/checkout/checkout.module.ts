@@ -11,13 +11,15 @@ import { CheckoutQuoteItemEntity } from './entities/checkout-quote-item.entity';
 import { CheckoutQuoteEntity } from './entities/checkout-quote.entity';
 import { OrderEntity } from './entities/order.entity';
 import { OrderItemEntity } from './entities/order-item.entity';
+import { OrderFulfillmentEntity } from './entities/order-fulfillment.entity';
+import { OrderFulfillmentEventEntity } from './entities/order-fulfillment-event.entity';
 import { CheckoutService } from './checkout.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([
     BrowserCartEntity, BrowserCartItemEntity, CatalogProductEntity, CatalogProductVariantEntity,
     CatalogProductImageEntity, CatalogVariantImageEntity, CheckoutQuoteEntity, CheckoutQuoteItemEntity,
-    OrderEntity, OrderItemEntity,
+    OrderEntity, OrderItemEntity, OrderFulfillmentEntity, OrderFulfillmentEventEntity,
   ])],
   controllers: [CheckoutController],
   providers: [CheckoutService],

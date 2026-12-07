@@ -3,6 +3,7 @@ import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { CheckoutService, type CheckoutOperationResponse } from './checkout.service';
 import { CreateQuoteDto, PlaceOrderDto } from './dto/create-quote.dto';
+import { TrackOrderDto } from './dto/track-order.dto';
 
 @ApiTags('checkout')
 @Controller('v1')
@@ -52,6 +53,18 @@ export class CheckoutController {
     this.checkoutService.refreshContextCookie(request, response);
     response.status(result.httpStatus ?? HttpStatus.CREATED);
     return { message: result.message, data: result.data };
+  }
+
+  @Post('orders/track')
+  @ApiOperation({ summary: 'Read order tracking in its originating browser context' })
+  @ApiBody({ type: TrackOrderDto })
+  async trackOrder(
+    @Req() request: Request,
+    @Query() query: Record<string, unknown>,
+    @Body() body: TrackOrderDto,
+  ): Promise<CheckoutOperationResponse> {
+    this.rejectQuery(query);
+    return this.checkoutService.trackOrder(request, body);
   }
 
   private rejectQuery(query: Record<string, unknown>): void {

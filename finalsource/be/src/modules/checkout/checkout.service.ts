@@ -11,12 +11,18 @@ import { CheckoutQuoteItemEntity } from './entities/checkout-quote-item.entity';
 import { CheckoutQuoteEntity, type CheckoutAddressSnapshot, type CheckoutContactSnapshot } from './entities/checkout-quote.entity';
 import { OrderEntity } from './entities/order.entity';
 import { OrderItemEntity } from './entities/order-item.entity';
+import { OrderFulfillmentEntity, type FulfillmentStage } from './entities/order-fulfillment.entity';
+import { OrderFulfillmentEventEntity } from './entities/order-fulfillment-event.entity';
 import { CreateQuoteDto, type CheckoutAddressDto, type CheckoutContactDto, PlaceOrderDto } from './dto/create-quote.dto';
+import { TrackOrderDto } from './dto/track-order.dto';
 
 const CART_COOKIE = 'clicon_cart';
 const CART_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 const QUOTE_LIFETIME_MS = 15 * 60 * 1000;
 const SHIPPING_CENTS = 500;
+const TRACKING_NOT_FOUND_MESSAGE = 'No matching order is available. Check your order number and billing email in the browser used at checkout.';
+const TRACKING_UNAVAILABLE_MESSAGE = 'Order tracking is temporarily unavailable. Please try again later.';
+const FULFILLMENT_STAGES: readonly FulfillmentStage[] = ['ORDER_PLACED', 'PACKAGING', 'ON_THE_ROAD', 'DELIVERED'];
 
 interface QuoteItemView {
   productId: string;
@@ -228,6 +234,23 @@ export class CheckoutService {
           orderNotes: quote.orderNotes, placedAt: now,
         }));
         await manager.getRepository(OrderItemEntity).save(orderItems);
+        const fulfillmentId = randomUUID();
+        await manager.getRepository(OrderFulfillmentEntity).save(manager.getRepository(OrderFulfillmentEntity).create({
+          id: fulfillmentId,
+          orderId,
+          fulfillmentStatus: 'ORDER_PLACED',
+          expectedDeliveryDate: null,
+          deliveryTimeZone: 'America/Los_Angeles',
+          deliveredAt: null,
+        }));
+        await manager.getRepository(OrderFulfillmentEventEntity).save(manager.getRepository(OrderFulfillmentEventEntity).create({
+          id: randomUUID(),
+          orderFulfillmentId: fulfillmentId,
+          sequence: 1,
+          stage: 'ORDER_PLACED',
+          occurredAt: now,
+          message: 'Your order has been placed.',
+        }));
         await manager.getRepository(BrowserCartItemEntity).delete({ cartId: cart.id });
         cart.revision += 1;
         cart.expiresAt = new Date(now.getTime() + CART_LIFETIME_MS);
@@ -238,6 +261,101 @@ export class CheckoutService {
     } catch (error: unknown) {
       this.rethrow(error, 'Checkout is temporarily unavailable. Please try again later.');
     }
+  }
+
+  async trackOrder(request: Request, dto: TrackOrderDto): Promise<CheckoutOperationResponse> {
+    const token = this.readCookieToken(request);
+    if (!token) this.fail(404, 'ORDER_NOT_FOUND', TRACKING_NOT_FOUND_MESSAGE);
+    const orderNumber = dto.orderNumber.trim();
+    const codePoints = [...orderNumber].length;
+    if (codePoints < 1 || codePoints > 100 || /[\u0000-\u001f\u007f-\u009f]/u.test(orderNumber)) {
+      this.fail(400, 'VALIDATION_ERROR', 'Please correct the highlighted fields.');
+    }
+    try {
+      const order = await this.dataSource.getRepository(OrderEntity).findOne({
+        where: { browserContextTokenHash: this.hashToken(token), orderNumber },
+        relations: { items: true, fulfillment: { events: true } },
+      });
+      if (!order || typeof order.contactSnapshot?.email !== 'string' ||
+        order.contactSnapshot.email.trim().toLowerCase() !== dto.billingEmail.trim().toLowerCase()) {
+        this.fail(404, 'ORDER_NOT_FOUND', TRACKING_NOT_FOUND_MESSAGE);
+      }
+      const fulfillment = order.fulfillment;
+      if (!fulfillment) this.fail(503, 'TRACKING_UNAVAILABLE', TRACKING_UNAVAILABLE_MESSAGE);
+      const tracking = this.buildTrackingSnapshot(order, fulfillment);
+      return { message: 'Order tracking retrieved.', data: { tracking } };
+    } catch (error: unknown) {
+      this.rethrow(error, TRACKING_UNAVAILABLE_MESSAGE);
+    }
+  }
+
+  private buildTrackingSnapshot(order: OrderEntity, fulfillment: OrderFulfillmentEntity): Record<string, unknown> {
+    const unavailable = (): never => this.fail(503, 'TRACKING_UNAVAILABLE', TRACKING_UNAVAILABLE_MESSAGE);
+    if (!(order.placedAt instanceof Date) || !Number.isFinite(order.placedAt.getTime()) || order.status !== 'PLACED' || order.currency !== 'USD') return unavailable();
+    if (!Array.isArray(order.items) || order.items.length === 0) return unavailable();
+    const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+    if (!Number.isSafeInteger(itemCount) || itemCount <= 0) return unavailable();
+    const total = this.toCents(order.totalCents);
+    if (typeof fulfillment.deliveryTimeZone !== 'string' || !fulfillment.deliveryTimeZone.trim()) return unavailable();
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: fulfillment.deliveryTimeZone }).format(order.placedAt);
+    } catch {
+      return unavailable();
+    }
+    const expectedDate = this.normalizeExpectedDeliveryDate(fulfillment.expectedDeliveryDate);
+    if (expectedDate === undefined || !FULFILLMENT_STAGES.includes(fulfillment.fulfillmentStatus)) return unavailable();
+    if (!(fulfillment.deliveredAt === null || (fulfillment.deliveredAt instanceof Date && Number.isFinite(fulfillment.deliveredAt.getTime())))) return unavailable();
+    if (!Array.isArray(fulfillment.events) || fulfillment.events.length === 0) return unavailable();
+    const events = [...fulfillment.events].sort((left, right) => left.sequence - right.sequence);
+    let previousSequence = 0;
+    let previousTime = Number.NEGATIVE_INFINITY;
+    let previousStageIndex = -1;
+    let firstDeliveredAt: number | null = null;
+    for (let index = 0; index < events.length; index += 1) {
+      const event = events[index];
+      const stageIndex = FULFILLMENT_STAGES.indexOf(event.stage);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(event.id) ||
+        !Number.isInteger(event.sequence) || event.sequence <= previousSequence || stageIndex < 0 ||
+        stageIndex < previousStageIndex || stageIndex > previousStageIndex + 1 ||
+        !(event.occurredAt instanceof Date) || !Number.isFinite(event.occurredAt.getTime()) || event.occurredAt.getTime() < previousTime ||
+        typeof event.message !== 'string' || !event.message.trim() || [...event.message].length > 500) return unavailable();
+      if (index === 0 && (event.sequence !== 1 || event.stage !== 'ORDER_PLACED' || event.occurredAt.getTime() !== order.placedAt.getTime())) return unavailable();
+      if (event.stage === 'DELIVERED' && firstDeliveredAt === null) firstDeliveredAt = event.occurredAt.getTime();
+      previousSequence = event.sequence;
+      previousTime = event.occurredAt.getTime();
+      previousStageIndex = stageIndex;
+    }
+    if (events[events.length - 1].stage !== fulfillment.fulfillmentStatus) return unavailable();
+    if (fulfillment.fulfillmentStatus === 'DELIVERED') {
+      if (firstDeliveredAt === null || fulfillment.deliveredAt?.getTime() !== firstDeliveredAt) return unavailable();
+    } else if (firstDeliveredAt !== null || fulfillment.deliveredAt !== null) return unavailable();
+
+    return {
+      orderNumber: order.orderNumber,
+      orderStatus: order.status,
+      placedAt: order.placedAt.toISOString(),
+      itemCount,
+      currency: order.currency,
+      total,
+      fulfillmentStatus: fulfillment.fulfillmentStatus,
+      expectedDeliveryDate: expectedDate,
+      deliveryTimeZone: fulfillment.deliveryTimeZone,
+      deliveredAt: fulfillment.deliveredAt?.toISOString() ?? null,
+      events: [...events].reverse().map((event) => ({
+        id: event.id,
+        sequence: event.sequence,
+        stage: event.stage,
+        occurredAt: event.occurredAt.toISOString(),
+        message: event.message,
+      })),
+    };
+  }
+
+  private normalizeExpectedDeliveryDate(value: string | null): string | null | undefined {
+    if (value === null) return null;
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+    const date = new Date(`${value}T00:00:00.000Z`);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : undefined;
   }
 
   private async lockCart(manager: EntityManager, tokenHash: string): Promise<BrowserCartEntity | null> {

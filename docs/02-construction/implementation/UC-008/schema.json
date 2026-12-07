@@ -1,0 +1,109 @@
+{
+  "artifact_type": "schema-proposal",
+  "schema_version": "1.0",
+  "uc_id": "UC-008",
+  "status": "Approved",
+  "created_at": "2026-12-07T08:35:44+07:00",
+  "evidence_and_scope": {
+    "uc_api_ids": [
+      "POST /api/v1/orders/track",
+      "UC-007 POST /api/v1/orders"
+    ],
+    "source_fields_and_rules": [
+      "UC-008 reads the persisted UC-007 order and originating browser context without changing order, payment, cart, inventory, or fulfillment state.",
+      "A placed order has one fulfillment snapshot with status ORDER_PLACED, an optional expected delivery date, a delivery timezone, and an ordered placement event.",
+      "Fulfillment events have unique UUIDs and per-order positive sequences; times are valid UTC instants, chronology is nondecreasing, and stages advance without skipping or moving backward.",
+      "The summary uses the saved order number, order status, placedAt, item quantity sum, currency, total, fulfillment status, estimate and events; deliveredAt is null until a DELIVERED event exists and then matches its first event time.",
+      "UC-008 requires one-time initialization for existing orders lacking fulfillment data; lookup must never fabricate data or mutate it."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "docs/02-construction/implementation/UC-007/schema.json (Approved)",
+      "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+      "finalsource/be/src/modules/checkout/entities/order-item.entity.ts",
+      "finalsource/be/src/database/migrations/20261207003431-create-checkout-quotes-and-orders.ts"
+    ],
+    "observed_gaps": [
+      "The existing orders/order_items schema has no fulfillment snapshot or event history."
+    ],
+    "in_scope": [
+      "Persist one fulfillment summary per order and immutable ordered fulfillment activity records.",
+      "Initialize existing orders exactly once from their persisted placedAt value and create a placement event.",
+      "Create/update fulfillment state only through internal setup or seed data; UC-008 adds no public mutation API, carrier integration, or automatic progression."
+    ],
+    "out_of_scope": [
+      "Changes to order/payment status, contact/address/order-item snapshots, browser context, external carrier events, automated delivery, or public/admin fulfillment write APIs."
+    ]
+  },
+  "recommendation": {
+    "entities": [
+      {
+        "name": "OrderFulfillmentEntity",
+        "table": "order_fulfillments",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "key": "pk_order_fulfillments" },
+          { "property": "orderId", "column": "order_id", "mysql_type": "CHAR(36)", "null": false, "unique": "uq_order_fulfillments_order_id", "foreign_key": "fk_order_fulfillments_orders" },
+          { "property": "fulfillmentStatus", "column": "fulfillment_status", "mysql_type": "VARCHAR(20)", "null": false, "check": "ORDER_PLACED | PACKAGING | ON_THE_ROAD | DELIVERED" },
+          { "property": "expectedDeliveryDate", "column": "expected_delivery_date", "mysql_type": "DATE", "null": true, "rationale": "Delivery-local calendar date, not a UTC timestamp." },
+          { "property": "deliveryTimeZone", "column": "delivery_time_zone", "mysql_type": "VARCHAR(64)", "null": false, "rationale": "IANA timezone used to render dates and determine estimate expiry; UC-007 California fixture uses America/Los_Angeles." },
+          { "property": "deliveredAt", "column": "delivered_at", "mysql_type": "DATETIME(3)", "null": true, "rationale": "Null before DELIVERED; when delivered, must equal the first DELIVERED event time." },
+          { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false },
+          { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "null": false }
+        ],
+        "indexes": ["uq_order_fulfillments_order_id (order_id)"]
+      },
+      {
+        "name": "OrderFulfillmentEventEntity",
+        "table": "order_fulfillment_events",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "key": "pk_order_fulfillment_events" },
+          { "property": "orderFulfillmentId", "column": "order_fulfillment_id", "mysql_type": "CHAR(36)", "null": false, "foreign_key": "fk_order_fulfillment_events_order_fulfillments, ON DELETE CASCADE" },
+          { "property": "sequence", "column": "sequence", "mysql_type": "INT UNSIGNED", "null": false, "unique": "uq_order_fulfillment_events_sequence (order_fulfillment_id, sequence)" },
+          { "property": "stage", "column": "stage", "mysql_type": "VARCHAR(20)", "null": false, "check": "ORDER_PLACED | PACKAGING | ON_THE_ROAD | DELIVERED" },
+          { "property": "occurredAt", "column": "occurred_at", "mysql_type": "DATETIME(3)", "null": false },
+          { "property": "message", "column": "message", "mysql_type": "VARCHAR(500)", "null": false, "rationale": "Maximum 500 Unicode code points; validate length and plain text in service." },
+          { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false }
+        ],
+        "indexes": ["uq_order_fulfillment_events_sequence (order_fulfillment_id, sequence)"]
+      }
+    ],
+    "relationships": [
+      { "child": "order_fulfillments.order_id", "parent": "orders.id", "cardinality": "one-to-one", "on_delete": "RESTRICT (proposed)", "reason": "Preserve the order and its tracking record together; prevent accidental order deletion while tracking exists." },
+      { "child": "order_fulfillment_events.order_fulfillment_id", "parent": "order_fulfillments.id", "cardinality": "many-to-one", "on_delete": "CASCADE (proposed)", "reason": "Events have no independent lifecycle from their fulfillment snapshot." }
+    ],
+    "data_lifecycle_and_api_mapping": {
+      "api_fields": "POST /api/v1/orders/track joins the originating-context order, order items, one fulfillment row and all events. itemCount is SUM(order_items.quantity); total/currency/orderStatus/orderNumber/placedAt come from the persisted order. Only tracking summary and event fields in UC-008 may be returned.",
+      "write_lifecycle": "Order placement creates ORDER_PLACED fulfillment and sequence-1 placement event in the order transaction. Existing orders receive one-time initialization from orders.placed_at. Later fulfillment data is supplied by coherent experiment seed/setup data; lookup is read-only.",
+      "retention": "Tracking rows are retained with the order. UC-008 defines no independent event deletion or public update path."
+    },
+    "migration_plan": {
+      "name": "<timestamp>-create-order-fulfillments-and-events",
+      "forward_operations": [
+        "Create order_fulfillments and order_fulfillment_events with primary, unique, foreign-key, check and sequence indexes described above.",
+        "Backfill one ORDER_PLACED fulfillment row and sequence-1 placement event for every pre-existing order lacking tracking data, using orders.placed_at; do not copy sample Figma packaging/transit/delivery history.",
+        "Update order placement to insert the fulfillment row and placement event in the same transaction as the order."
+      ],
+      "rollback_operations": [
+        "Drop order_fulfillment_events and then order_fulfillments. This removes any fulfillment updates and event history created after migration; rollback is data-destructive and must not be run automatically."
+      ],
+      "lock_backfill_deployment_concerns": [
+        "Backfill may lock or scan existing orders; deployment should use the project's migration window and verify atomic migration behavior for the supported MySQL version.",
+        "Only persisted order placement data is available for the backfill; all rows begin at ORDER_PLACED with one placement event and no expected date.",
+        "Preserve TypeORM synchronize=false."
+      ]
+    },
+    "assumptions_and_decisions_requiring_approval": [
+      "Approve a separate one-to-one order_fulfillments row and one-to-many immutable event table, rather than embedding mutable status/history in orders or storing events as JSON.",
+      "Approve VARCHAR(20) with a CHECK constraint for the four stages; application validation also enforces legal stage progression and chronological consistency.",
+      "Approve delivery_time_zone as required VARCHAR(64), with America/Los_Angeles for this UC-007 fixture; expectedDeliveryDate remains nullable DATE.",
+      "Approve delivered_at as a nullable DATETIME(3) summary field maintained consistently with the first DELIVERED event.",
+      "Approve ON DELETE RESTRICT from fulfillment to orders and ON DELETE CASCADE from events to fulfillment.",
+      "Approve one-time backfill of existing orders to ORDER_PLACED using their saved placed_at; do not invent later fulfillment events.",
+      "Approve the migration rollback risk: dropping the new tables permanently loses fulfillment and event data created after deployment."
+    ]
+  },
+  "approval": {
+    "approved_at": "2026-12-07T08:38:35+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "researcher explicit approval in conversation: Approved"
+  }
+}

@@ -1,6 +1,7 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 import { CheckoutQuoteEntity, type CheckoutAddressSnapshot, type CheckoutContactSnapshot } from './checkout-quote.entity';
 import { OrderItemEntity } from './order-item.entity';
+import { OrderFulfillmentEntity } from './order-fulfillment.entity';
 
 @Entity({ name: 'orders' })
 @Index('uq_orders_quote_id', ['quoteId'], { unique: true })
@@ -59,6 +60,9 @@ export class OrderEntity {
 
   @OneToMany(() => OrderItemEntity, (item) => item.order)
   items!: OrderItemEntity[];
+
+  @OneToOne(() => OrderFulfillmentEntity, (fulfillment) => fulfillment.order)
+  fulfillment!: OrderFulfillmentEntity | null;
 
   @Column('datetime', { name: 'placed_at', precision: 3 })
   placedAt!: Date;
