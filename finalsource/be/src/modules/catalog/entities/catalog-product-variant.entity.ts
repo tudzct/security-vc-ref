@@ -58,6 +58,12 @@ export class CatalogProductVariantEntity {
   @Column('json', { name: 'specifications' })
   specifications!: CatalogLabelValue[];
 
+  @Column('varchar', { name: 'model', length: 255, nullable: true })
+  model!: string | null;
+
+  @Column('varchar', { name: 'weight', length: 100, nullable: true })
+  weight!: string | null;
+
   @Column('int', { name: 'sort_order', unsigned: true, default: 0 })
   sortOrder!: number;
 

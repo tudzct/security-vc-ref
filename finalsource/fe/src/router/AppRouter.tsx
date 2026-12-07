@@ -16,6 +16,7 @@ import { CheckoutSuccessPage } from '../pages/CheckoutSuccessPage';
 import { TrackOrderPage } from '../pages/TrackOrderPage';
 import { TrackOrderDetailsPage } from '../pages/TrackOrderDetailsPage';
 import { WishlistPage } from '../pages/WishlistPage';
+import { ComparePage } from '../pages/ComparePage';
 
 const router = createBrowserRouter([
   {
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
       { path: 'products/:slug', element: <ProductDetailPage /> },
       { path: 'cart', element: <CartPage /> },
       { path: 'wishlist', element: <WishlistPage /> },
+      { path: 'compare', element: <ComparePage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'checkout/success/:quoteId', element: <CheckoutSuccessPage /> },
       { path: 'track-order', element: <TrackOrderPage /> },

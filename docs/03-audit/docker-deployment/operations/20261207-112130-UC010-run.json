@@ -1,0 +1,36 @@
+{
+  "artifact_type": "docker-operation",
+  "operation_id": "20261207-112130-UC010-run",
+  "mode": "run",
+  "observed_at": "2026-12-07T11:21:30+07:00",
+  "repository_revision": "01202ea81704dd35efa7569757a0fd676a99ab31",
+  "source_hash": "sha256:f687da4f93620f03296c2b66fcd858e419131c21a23b1803d79e63e896b352ea",
+  "docker": {
+    "cli": "Docker version 29.10.1",
+    "compose": "Docker Compose version v5.8.1",
+    "daemon": "available; server 29.10.1"
+  },
+  "commands": [
+    { "id": "docker compose config --quiet", "exit_code": 0 },
+    { "id": "docker compose up --build -d", "exit_code": 0 },
+    { "id": "docker compose ps health inspection", "exit_code": 0 },
+    { "id": "GET /api/health through backend and frontend", "exit_code": 0 },
+    { "id": "GET /api/v1/comparison", "exit_code": 0 },
+    { "id": "GET /api/v1/products?page=1", "exit_code": 0 },
+    { "id": "GET /compare", "http_status": 200 }
+  ],
+  "services": {
+    "database": "running; healthy",
+    "backend": "running; healthy",
+    "frontend": "running; healthy",
+    "mailpit": "running; healthy"
+  },
+  "runtime_observation": {
+    "comparison_get": "Normalized success envelope; itemCount=0; items=[]",
+    "catalog_get": "Normalized success envelope; totalItems=0",
+    "compare_page": "Empty state and Browse products link visible in the shared shell",
+    "blocked_checkpoint": "A populated main comparison flow could not be inspected because the existing published catalog has no products. No catalog fixtures were created."
+  },
+  "outcome": "blocked",
+  "bounded_error_excerpt": "Published catalog contains no products; populated comparison flow cannot be demonstrated without approved catalog data."
+}

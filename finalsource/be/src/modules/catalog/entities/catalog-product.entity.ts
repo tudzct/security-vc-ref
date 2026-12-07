@@ -33,6 +33,9 @@ export class CatalogProductEntity {
   @Column('varchar', { name: 'image_url', length: 2048 })
   imageUrl!: string;
 
+  @Column('varchar', { name: 'seller_name', length: 255, nullable: true })
+  sellerName!: string | null;
+
   @Column('json', { name: 'description' })
   description!: string[];
 

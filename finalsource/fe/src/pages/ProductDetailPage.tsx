@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { addCartItem } from '../api/cart';
+import { ensureComparisonMembership, getComparison } from '../api/comparison';
 import { getProductDetails, type CatalogProduct, type ProductDetailImage, type ProductDetailVariant, type ProductDetails } from '../api/catalog';
 import { useCart } from '../context/useCart';
 import { useWishlist } from '../context/useWishlist';
@@ -65,6 +66,13 @@ export function ProductDetailPage() {
   const [cartActionState, setCartActionState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [cartMessage, setCartMessage] = useState<string | null>(null);
   const [wishlistMessage, setWishlistMessage] = useState<string | null>(null);
+  const [comparisonVariantIds, setComparisonVariantIds] = useState<Set<string>>(() => new Set());
+  const [comparisonStatus, setComparisonStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [comparisonCheckedVariantId, setComparisonCheckedVariantId] = useState<string | null>(null);
+  const [comparisonActionVariantId, setComparisonActionVariantId] = useState<string | null>(null);
+  const [comparisonMessage, setComparisonMessage] = useState<string | null>(null);
+  const [comparisonRetry, setComparisonRetry] = useState(0);
+  const selectedVariantIdRef = useRef<string | null>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   const search = location.search;
   const locationKey = location.key;
@@ -129,9 +137,37 @@ export function ProductDetailPage() {
     return () => controller.abort();
   }, [slug, requestedVariantId, locationKey, selectVariant]);
 
+  useEffect(() => {
+    const targetVariantId = selectedVariantId;
+    if (!targetVariantId) {
+      setComparisonStatus('ready');
+      setComparisonCheckedVariantId(null);
+      return;
+    }
+    const controller = new AbortController();
+    setComparisonStatus('loading');
+    setComparisonCheckedVariantId(null);
+    setComparisonMessage(null);
+    getComparison(controller.signal)
+      .then((comparison) => {
+        if (controller.signal.aborted) return;
+        setComparisonVariantIds(new Set(comparison.items.map((item) => item.variantId)));
+        setComparisonCheckedVariantId(targetVariantId);
+        setComparisonStatus('ready');
+      })
+      .catch((cause: unknown) => {
+        if (controller.signal.aborted) return;
+        setComparisonMessage(errorDetails(cause).message);
+        setComparisonStatus('error');
+      });
+    return () => controller.abort();
+  }, [selectedVariantId, comparisonRetry]);
+
   const product = details?.product ?? null;
   const selectedVariant = product?.variants.find((variant) => variant.id === selectedVariantId) ?? null;
+  selectedVariantIdRef.current = selectedVariantId;
   const selectedVariantSaved = selectedVariant ? Boolean(wishlist?.items.some((item) => item.variantId === selectedVariant.id)) : false;
+  const selectedVariantCompared = selectedVariant ? comparisonVariantIds.has(selectedVariant.id) : false;
   const gallery = product ? effectiveImages(product, selectedVariant) : [];
   const activeImageIndex = gallery.findIndex((image) => image.id === activeImageId);
   const activeImage = gallery[activeImageIndex] ?? gallery[0] ?? null;
@@ -227,6 +263,67 @@ export function ProductDetailPage() {
     }
   }
 
+  async function toggleSelectedVariantComparison() {
+    const targetVariantId = selectedVariantId;
+    if (!targetVariantId || comparisonStatus !== 'ready' || comparisonCheckedVariantId !== targetVariantId || comparisonActionVariantId !== null) return;
+    const desiredIncluded = !comparisonVariantIds.has(targetVariantId);
+    setComparisonActionVariantId(targetVariantId);
+    setComparisonMessage(null);
+    try {
+      await ensureComparisonMembership(targetVariantId, desiredIncluded);
+      setComparisonVariantIds((current) => {
+        const next = new Set(current);
+        if (desiredIncluded) next.add(targetVariantId); else next.delete(targetVariantId);
+        return next;
+      });
+      if (selectedVariantIdRef.current === targetVariantId) setComparisonCheckedVariantId(targetVariantId);
+      setComparisonMessage(desiredIncluded ? 'Added to comparison.' : 'Removed from comparison.');
+      try {
+        const refreshed = await getComparison();
+        if (selectedVariantIdRef.current === targetVariantId) {
+          setComparisonVariantIds(new Set(refreshed.items.map((item) => item.variantId)));
+          setComparisonCheckedVariantId(targetVariantId);
+          setComparisonStatus('ready');
+        }
+      } catch {
+        setComparisonMessage(`${desiredIncluded ? 'Added to comparison' : 'Removed from comparison'}, but the comparison could not be refreshed. Retry to check for newer changes.`);
+      }
+    } catch (cause: unknown) {
+      if (cause instanceof AxiosError && !cause.response) {
+        if (selectedVariantIdRef.current === targetVariantId) setComparisonStatus('loading');
+        try {
+          const reconciled = await getComparison();
+          const included = reconciled.items.some((item) => item.variantId === targetVariantId);
+          if (included === desiredIncluded) {
+            setComparisonVariantIds((current) => {
+              const next = new Set(current);
+              if (included) next.add(targetVariantId); else next.delete(targetVariantId);
+              return next;
+            });
+            if (selectedVariantIdRef.current === targetVariantId) {
+              setComparisonCheckedVariantId(targetVariantId);
+              setComparisonStatus('ready');
+            }
+            setComparisonMessage(included ? 'Comparison change confirmed.' : 'Comparison change was not saved.');
+          } else if (selectedVariantIdRef.current === targetVariantId) {
+            setComparisonCheckedVariantId(targetVariantId);
+            setComparisonStatus('ready');
+            setComparisonMessage('Comparison change was not saved.');
+          }
+        } catch {
+          if (selectedVariantIdRef.current === targetVariantId) {
+            setComparisonStatus('error');
+            setComparisonMessage('The comparison change is uncertain. Reload comparison state before trying again.');
+          }
+        }
+      } else {
+        setComparisonMessage(errorDetails(cause).message);
+      }
+    } finally {
+      setComparisonActionVariantId(null);
+    }
+  }
+
   function retry() {
     const query = requestedVariantId ? `?variant=${encodeURIComponent(requestedVariantId)}` : '';
     navigate({ pathname: `/products/${encodeURIComponent(slug)}`, search: query }, { replace: true, state: { retry: Date.now() } });
@@ -310,12 +407,13 @@ export function ProductDetailPage() {
             {mutationBlocked && <button className="detail-cart-reload" type="button" onClick={() => { void refreshCart().then(() => setCartMessage(null)).catch(() => undefined); }}>Reload cart before trying again</button>}
             <div className="detail-action-row">
               <button type="button" disabled={!selectedVariant || wishlistStatus !== 'ready' || mutatingVariantId !== null} onClick={() => void toggleSelectedVariantWishlist()}>{mutatingVariantId === selectedVariantId ? 'SAVING…' : selectedVariantSaved ? 'Remove from Wishlist' : '♡ Add to Wishlist'}</button>
-              <button type="button" disabled title="Product comparison belongs to another use case">↻ Add to Compare</button>
+              <button type="button" disabled={!selectedVariant || comparisonStatus !== 'ready' || comparisonCheckedVariantId !== selectedVariantId || comparisonActionVariantId !== null} onClick={() => void toggleSelectedVariantComparison()}>{comparisonActionVariantId === selectedVariantId ? 'SAVING…' : selectedVariantCompared ? 'Remove from Compare' : '↻ Add to Compare'}</button>
               <div className="detail-share"><span>Share product:</span><button type="button" aria-label="Copy product link" disabled={!selectedVariant} onClick={copyProductLink}>▢</button><span className="detail-social-glyphs" aria-label="External social sharing is outside this use case">● ♥ p</span></div>
             </div>
             {copyMessage && <p className="detail-copy-message" role="status">{copyMessage}</p>}
             {wishlistStatus === 'error' && <p className="detail-wishlist-message" role="alert">Wishlist state is unavailable. Retry from the wishlist page before changing membership.</p>}
             {wishlistMessage && <p className="detail-wishlist-message" role="status">{wishlistMessage}</p>}
+            {comparisonMessage && <p className="detail-wishlist-message" role={comparisonStatus === 'error' ? 'alert' : 'status'}>{comparisonMessage}{comparisonStatus === 'error' && <button className="detail-comparison-retry" type="button" onClick={() => setComparisonRetry((current) => current + 1)}>Retry comparison state</button>}</p>}
             {manualCopyUrl && <input className="detail-manual-copy" aria-label="Select product link to copy manually" readOnly value={manualCopyUrl} onFocus={(event) => event.currentTarget.select()} />}
             {unavailableCombination && <p className="detail-combination-error" role="status">This configuration is not available. Choose another option.</p>}
             {error && error.status === 404 && requestedVariantId && <div className="detail-variant-error" role="alert"><p>This product configuration is not available.</p><button type="button" onClick={() => navigate(productLink, { replace: true })}>View default configuration</button></div>}
