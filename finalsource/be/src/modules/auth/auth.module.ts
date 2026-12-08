@@ -23,6 +23,6 @@ import { CustomerProfileEntity } from './entities/customer-profile.entity';
     SmtpVerificationEmailService,
     { provide: VerificationEmailService, useExisting: SmtpVerificationEmailService },
   ],
-  exports: [AuthService],
+  exports: [AuthService, RateLimitService],
 })
 export class AuthModule {}

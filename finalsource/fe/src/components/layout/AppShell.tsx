@@ -35,6 +35,7 @@ function Brand({ footer = false }: { footer?: boolean }) {
 }
 
 function Header({ hidePlaceholderContacts }: { hidePlaceholderContacts: boolean }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const { cart } = useCart();
   const { wishlist } = useWishlist();
@@ -86,7 +87,7 @@ function Header({ hidePlaceholderContacts }: { hidePlaceholderContacts: boolean 
           <Link className="nav-track-order" to="/track-order"><img alt="" src={mapIcon} />Track Order</Link>
           <Link className="nav-compare" to="/compare"><img alt="" src={compareIcon} />Compare</Link>
           <Link to="/help"><img alt="" src={supportIcon} />Customer Support</Link>
-          <Link to="/faqs"><img alt="" src={helpIcon} />Need Help</Link>
+          <Link className={location.pathname === '/faqs' ? 'nav-compare' : undefined} to="/faqs"><img alt="" src={helpIcon} />Need Help</Link>
         </div>
         {!hidePlaceholderContacts && <div className="phone-link"><img alt="" src={phoneIcon} />+1-202-555-0104</div>}
       </nav>

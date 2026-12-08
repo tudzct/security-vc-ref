@@ -1,0 +1,8 @@
+Category: technical
+Trigger: lint
+Error fingerprint: eslint/no-unsafe-enum-comparison:UC-019:help.controller-status-code
+Run: UC019-LUNA-MEDIUM-REP01
+
+Repair only the newly introduced lint error in `finalsource/be/src/modules/help/help.controller.ts`: comparing numeric `result.statusCode` to `HttpStatus.CREATED` fails `@typescript-eslint/no-unsafe-enum-comparison`. Make the smallest change that preserves HTTP 201 for first creation and HTTP 200 for identical replay, without changing the public API or response envelope. Remove any now-unused import. Do not modify unrelated files or behavior. Do not create or run tests. Do not inspect security resources, selected security scope or assessment evidence.
+
+The source revision before this repair is `sha256:ddfe170ab1d3a77b5f9fe3a1240dec91875be63d55cc7fdcacf27cc5129c56dc`. Immediately before the correction, capture repair-001/start with `.codex/skills/audit-generation-metrics/scripts/capture_timestamp.py`, UC-019, run UC019-LUNA-MEDIUM-REP01, phase repair-001, and this source revision. After the correction, run only the focused BE lint command `./node_modules/.bin/eslint src/modules/help/help.controller.ts --max-warnings 0` from `finalsource/be`. If it passes, compute the `finalsource/` tree revision with `find finalsource -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`, then immediately capture repair-001/end with that after-revision. Do not run full lint, build, Docker, audit, or any other repair in this invocation. Report exact timestamp JSON, before/after revisions, focused lint outcome, changed files, and whether this repair resolved the fingerprint.

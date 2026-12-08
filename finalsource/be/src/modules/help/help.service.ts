@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
+import type { Response } from 'express';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { DataSource } from 'typeorm';
+import { RateLimitService, type RateLimitBucket } from '../auth/rate-limit.service';
+import { SubmitSupportRequestDto } from './dto/submit-support-request.dto';
+import { SupportRequestEntity, type SupportRequestStatus } from './entities/support-request.entity';
 
 export interface HelpTopic { id: string; name: string }
 export interface HelpLink { label: string; href: string }
@@ -32,6 +38,11 @@ const items: FaqItem[] = [
 
 @Injectable()
 export class HelpService {
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly rateLimiter: RateLimitService,
+  ) {}
+
   getTopics(): { topics: HelpTopic[]; popularQuestions: Array<{ id: string; question: string }> } {
     const popularIds = ['getting-order-number', 'track-order-status', 'reset-password', 'shopping-cart', 'shipping-billing'];
     const byId = new Map(items.map((item) => [item.id, item]));
@@ -59,5 +70,127 @@ export class HelpService {
       if (!needle) return true;
       return [item.question, ...item.paragraphs, ...item.bullets].some((text) => text.toLocaleLowerCase().includes(needle));
     }) };
+  }
+
+  async submitSupportRequest(
+    input: SubmitSupportRequestDto,
+    clientIp: string,
+    response: Response,
+  ): Promise<{ statusCode: number; message: string; data: Record<string, unknown> }> {
+    const normalized = this.normalizeSupportRequest(input);
+    const buckets: RateLimitBucket[] = [
+      { scope: 'support_email', subject: normalized.email, limit: 3, windowMs: 60 * 60_000 },
+      { scope: 'support_ip', subject: clientIp, limit: 10, windowMs: 60 * 60_000 },
+    ];
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        return await this.dataSource.transaction(async (manager) => {
+          const existingBeforeQuota = await manager.findOne(SupportRequestEntity, { where: { submissionId: normalized.submissionId } });
+          if (existingBeforeQuota) return this.resolveExisting(existingBeforeQuota, normalized);
+
+          const locked = await this.rateLimiter.lockBuckets(manager, buckets, new Date());
+          const existingAfterQuota = await manager.createQueryBuilder(SupportRequestEntity, 'supportRequest')
+            .setLock('pessimistic_write')
+            .where('supportRequest.submissionId = :submissionId', { submissionId: normalized.submissionId })
+            .getOne();
+          if (existingAfterQuota) return this.resolveExisting(existingAfterQuota, normalized);
+
+          if (locked.retryAfterSeconds !== null) {
+            response.setHeader('Retry-After', String(locked.retryAfterSeconds));
+            throw new HttpException({
+              code: 'SUPPORT_RATE_LIMITED',
+              message: 'Too many support requests. Please try again later.',
+              retryAfterSeconds: locked.retryAfterSeconds,
+            }, 429);
+          }
+
+          const receivedAt = locked.now;
+          const requestEntity = manager.create(SupportRequestEntity, {
+            id: randomUUID(),
+            submissionId: normalized.submissionId,
+            email: normalized.email,
+            subject: normalized.subject,
+            message: normalized.message,
+            reference: this.generateReference(),
+            status: 'RECEIVED',
+            receivedAt,
+            createdAt: receivedAt,
+            updatedAt: receivedAt,
+          });
+          await manager.save(requestEntity);
+          await this.rateLimiter.recordEvents(manager, locked.keyIds, receivedAt);
+          return {
+            statusCode: 201,
+            message: 'Your support request has been recorded.',
+            data: { request: this.receipt(requestEntity) },
+          };
+        });
+      } catch (error: unknown) {
+        if (error instanceof HttpException) throw error;
+        if (this.isDuplicateEntry(error)) continue;
+        throw new HttpException({
+          code: 'SUPPORT_UNAVAILABLE',
+          message: 'Support requests are temporarily unavailable. Please try again later.',
+        }, 503);
+      }
+    }
+
+    throw new HttpException({
+      code: 'SUPPORT_UNAVAILABLE',
+      message: 'Support requests are temporarily unavailable. Please try again later.',
+    }, 503);
+  }
+
+  private normalizeSupportRequest(input: SubmitSupportRequestDto): {
+    submissionId: string;
+    email: string;
+    subject: string;
+    message: string | null;
+  } {
+    const messageProvided = Object.prototype.hasOwnProperty.call(input, 'message');
+    const email = input.email.trim().toLowerCase();
+    const subject = input.subject.trim();
+    const message = input.message === null ? null : input.message?.trim() || null;
+    const errors: Record<string, string[]> = {};
+    if (!messageProvided) errors.message = ['Message is required.'];
+    if (Array.from(email).length > 254) errors.email = ['Email address must be 254 characters or fewer.'];
+    if (Array.from(subject).length < 3 || Array.from(subject).length > 150) errors.subject = ['Subject must be between 3 and 150 characters.'];
+    if (message !== null && (Array.from(message).length < 1 || Array.from(message).length > 2000)) errors.message = ['Message must be 2000 characters or fewer.'];
+    if (Object.keys(errors).length > 0) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Please correct the highlighted fields.', errors });
+    }
+    return { submissionId: input.submissionId, email, subject, message };
+  }
+
+  private resolveExisting(
+    existing: SupportRequestEntity,
+    normalized: { email: string; subject: string; message: string | null },
+  ): { statusCode: number; message: string; data: Record<string, unknown> } {
+    if (existing.email !== normalized.email || existing.subject !== normalized.subject || existing.message !== normalized.message) {
+      throw new HttpException({
+        code: 'SUBMISSION_CONFLICT',
+        message: 'This submission identifier was already used for different content.',
+      }, 409);
+    }
+    return {
+      statusCode: 200,
+      message: 'Your support request has been recorded.',
+      data: { request: this.receipt(existing) },
+    };
+  }
+
+  private receipt(entity: SupportRequestEntity): { reference: string; status: SupportRequestStatus; receivedAt: string } {
+    return { reference: entity.reference, status: entity.status, receivedAt: entity.receivedAt.toISOString() };
+  }
+
+  private generateReference(): string {
+    return `SUP-${randomBytes(12).toString('hex').toUpperCase()}`;
+  }
+
+  private isDuplicateEntry(error: unknown): boolean {
+    if (typeof error !== 'object' || error === null) return false;
+    const candidate = error as { code?: unknown; errno?: unknown };
+    return candidate.code === 'ER_DUP_ENTRY' || candidate.errno === 1062;
   }
 }

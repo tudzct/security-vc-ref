@@ -1,0 +1,246 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-019",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-19-submit-support-request.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-019-coding-prompt.md",
+  "created_at": "2026-12-09T00:04:33+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "uc_api_ids_and_operations": [
+        "UC-019",
+        "POST /api/v1/support/requests"
+      ],
+      "source_fields_and_rules": [
+        "Persist normalized email, trimmed subject, nullable trimmed message, unique submissionId, unique display reference, RECEIVED status, and immutable server receipt time.",
+        "The first accepted request creates one durable row. An identical normalized payload with the same submissionId replays the original result; changed content with the same ID conflicts and never replaces the original row.",
+        "Support limits are three new requests per normalized email and ten per client IP in the preceding hour. Identical replays consume no new-request allowance."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "finalsource/be/src/modules/auth/entities/rate-limit-key.entity.ts",
+        "finalsource/be/src/modules/auth/entities/rate-limit-event.entity.ts",
+        "finalsource/be/src/modules/auth/rate-limit.service.ts",
+        "finalsource/be/src/database/migrations/20261204140800-create-auth-and-rate-limits.ts",
+        "finalsource/be/src/modules/help/help.module.ts",
+        "finalsource/be/src/modules/help/help.controller.ts",
+        "finalsource/be/src/modules/help/help.service.ts",
+        "finalsource/be/src/database/database.module.ts"
+      ],
+      "new_tables_or_changes_required": [
+        "Create support_requests for durable idempotency and response data.",
+        "Reuse rate_limit_keys and rate_limit_events for support quota events with dedicated support scopes; their existing scope column is VARCHAR(32), so no rate-limit table migration is required.",
+        "Extend rate-limit service behavior after schema approval so support quota checks, event writes, and support request creation preserve idempotency and concurrency semantics. Retain support events for at least two hours because cleanup runs hourly while the count window is one hour; keep the existing shorter retention for other scopes."
+      ],
+      "out_of_scope": [
+        "Email delivery, agent assignment or response, public request lookup, account/order mutation, customer ownership relation, and deleting support requests.",
+        "Changes to the already approved rate-limit table structures."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity": "SupportRequestEntity",
+        "property": "id",
+        "column": "support_requests.id",
+        "mysql_type": "CHAR(36)",
+        "nullable": false,
+        "default": "application-generated UUID",
+        "constraint_or_index": "pk_support_requests",
+        "source_rationale": "Internal stable primary key; follows existing UUID-backed entity patterns."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "submissionId",
+        "column": "support_requests.submission_id",
+        "mysql_type": "CHAR(36)",
+        "nullable": false,
+        "default": null,
+        "constraint_or_index": "uq_support_requests_submission_id",
+        "source_rationale": "UC requires UUID identity and exactly one durable result per submission ID."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "email",
+        "column": "support_requests.email",
+        "mysql_type": "VARCHAR(254)",
+        "nullable": false,
+        "default": null,
+        "constraint_or_index": null,
+        "source_rationale": "UC requires normalized, lowercased, valid email up to 254 characters."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "subject",
+        "column": "support_requests.subject",
+        "mysql_type": "VARCHAR(150)",
+        "nullable": false,
+        "default": null,
+        "constraint_or_index": null,
+        "source_rationale": "UC caps trimmed subject at 150 Unicode code points."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "message",
+        "column": "support_requests.message",
+        "mysql_type": "VARCHAR(2000)",
+        "nullable": true,
+        "default": null,
+        "constraint_or_index": null,
+        "source_rationale": "UC permits null and caps trimmed message at 2000 Unicode code points."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "reference",
+        "column": "support_requests.reference",
+        "mysql_type": "VARCHAR(64)",
+        "nullable": false,
+        "default": "application-generated unique display reference",
+        "constraint_or_index": "uq_support_requests_reference",
+        "source_rationale": "UC requires a unique non-empty display reference; 64 characters is a proposed bounded storage length because the example format is illustrative, not fixed."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "status",
+        "column": "support_requests.status",
+        "mysql_type": "VARCHAR(16)",
+        "nullable": false,
+        "default": "RECEIVED",
+        "constraint_or_index": "chk_support_requests_status (status IN ('RECEIVED'))",
+        "source_rationale": "UC defines only the RECEIVED state and no agent workflow."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "receivedAt",
+        "column": "support_requests.received_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "server current time at successful persistence",
+        "constraint_or_index": null,
+        "source_rationale": "UC returns server ISO UTC receivedAt and requires it remain unchanged on replay."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "createdAt",
+        "column": "support_requests.created_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3)",
+        "constraint_or_index": null,
+        "source_rationale": "Project database policy requires standard system timestamps; set to the same instant as receivedAt."
+      },
+      {
+        "entity": "SupportRequestEntity",
+        "property": "updatedAt",
+        "column": "support_requests.updated_at",
+        "mysql_type": "DATETIME(3)",
+        "nullable": false,
+        "default": "CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)",
+        "constraint_or_index": null,
+        "source_rationale": "Project database policy requires standard system timestamps; support request business fields are immutable after creation."
+      }
+    ],
+    "relationships": [],
+    "rate_limit_strategy": {
+      "existing_tables": [
+        "rate_limit_keys",
+        "rate_limit_events"
+      ],
+      "dedicated_scopes": [
+        "support_email",
+        "support_ip"
+      ],
+      "limits": {
+        "support_email": {
+          "max_new_requests": 3,
+          "window_seconds": 3600,
+          "subject": "normalized lowercase email"
+        },
+        "support_ip": {
+          "max_new_requests": 10,
+          "window_seconds": 3600,
+          "subject": "client IP from the existing Express request IP source"
+        }
+      },
+      "subject_storage": "Reuse existing HMAC-derived subject_hash values; do not add raw client IP to support_requests.",
+      "transaction_and_replay_rules": [
+        "Check submissionId and normalized payload before consuming any quota; identical replays return the stored result without new rate-limit events.",
+        "Changed payload for an existing submissionId returns conflict without updating the row or consuming a new-request allowance.",
+        "Serialize quota checks for each email/IP key and atomically persist accepted rate-limit events with support_requests so definite storage failures do not consume allowance.",
+        "Use the unique submission_id constraint as the final concurrency guard; resolve concurrent duplicate-key outcomes by rereading and applying identical-replay or conflict semantics."
+      ],
+      "retry_after": "When either bucket is full, return the positive integer number of seconds until all applicable buckets permit a new request; rejected attempts add no events and do not extend the wait.",
+      "cleanup": "Retain support_email and support_ip events for at least two hours to cover the preceding-hour window despite hourly cleanup. Continue the current 15-minute retention for other scopes. Delete support keys only after their events expire and are removed."
+    },
+    "data_lifecycle_and_api_mapping": {
+      "success_fields": [
+        "reference",
+        "status",
+        "receivedAt"
+      ],
+      "response_mapping": "Return HTTP 201 for the first persisted request and HTTP 200 for an identical replay. Normalize the successful response to { success: true, message, data: { request: { reference, status, receivedAt } } }.",
+      "retention": "Keep the submissionId/result association and support request for the lifetime of the request in this experiment. No expiry or automated deletion is defined by UC-019.",
+      "lookup": "No public lookup by email, reference, or content; no export/import behavior is defined.",
+      "immutability": "After initial persistence, do not replace or edit normalized content, reference, status, or receivedAt when a duplicate submission is received."
+    },
+    "migration_plan": {
+      "migration_name": "<implementation timestamp>-create-support-requests.ts",
+      "forward_operations": [
+        "Create support_requests with the columns and constraints in entity_mapping.",
+        "Do not alter rate_limit_keys or rate_limit_events; dedicated support scopes fit the existing VARCHAR(32) scope column."
+      ],
+      "rollback_operations": [
+        "Drop support_requests."
+      ],
+      "rollback_data_loss_risk": "Dropping support_requests permanently deletes collected support requests and their submission-id replay records. Rollback after data has been accepted is destructive and requires an explicit researcher decision and a retained database backup if data preservation is required.",
+      "lock_backfill_deployment": "No backfill is required. The table is additive. Existing rate-limit rows are unaffected. Keep TypeORM synchronize=false and use the migration runner.",
+      "synchronize_remains_false": true
+    },
+    "assumptions_and_decisions": [
+      {
+        "decision": "Use an internal application-generated UUID primary key and CHAR(36) for both id and submission_id.",
+        "recommended": true,
+        "rationale": "Matches existing UUID-backed entity patterns and preserves the UC's UUID submission ID.",
+        "researcher_approval_required": true
+      },
+      {
+        "decision": "Limit reference storage to VARCHAR(64), generate a unique non-empty reference, and enforce uniqueness in MySQL.",
+        "recommended": true,
+        "rationale": "The UC does not prescribe a maximum reference length or fixed format; a bounded unique string accommodates the illustrative example without adopting it as a contract.",
+        "researcher_approval_required": true
+      },
+      {
+        "decision": "Store status as VARCHAR(16) constrained to RECEIVED and keep support request business fields immutable after insertion.",
+        "recommended": true,
+        "rationale": "UC-019 defines only successful receipt and no agent/admin lifecycle.",
+        "researcher_approval_required": true
+      },
+      {
+        "decision": "Reuse the existing rate-limit tables with dedicated support_email and support_ip scopes and atomic request/event persistence; retain only support events for two hours.",
+        "recommended": true,
+        "rationale": "Reuses the existing keyed HMAC rate-limit mechanism while keeping support quotas independent from account flows and preserving the one-hour window through hourly cleanup.",
+        "researcher_approval_required": true
+      },
+      {
+        "decision": "Use the existing Express request IP source as the client IP; do not introduce new forwarded-header trust behavior in this UC.",
+        "recommended": true,
+        "rationale": "Matches current application request handling; deployment proxy trust is not specified in UC-019.",
+        "researcher_approval_required": true
+      },
+      {
+        "decision": "Use utf8mb4 VARCHAR lengths matching the UC's Unicode code-point maxima; store blank optional messages as SQL NULL.",
+        "recommended": true,
+        "rationale": "Aligns persistence with normalized request semantics and the repository's MySQL baseline.",
+        "researcher_approval_required": true
+      }
+    ],
+    "approval_question": "Bạn có phê duyệt schema Draft này để sau đó đánh dấu schema là Approved, rồi mới kích hoạt run UC-019 không?"
+  },
+  "assumptions": [
+    "This Draft proposes the exact persistence and rate-limit integration decisions listed in contract.assumptions_and_decisions; none is approved until the researcher approves this artifact."
+  ],
+  "approval": {
+    "status": "Approved",
+    "approved_at": "2026-12-09T00:07:59+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "researcher confirmation in Codex chat"
+  }
+}
