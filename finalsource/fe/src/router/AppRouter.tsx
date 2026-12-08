@@ -11,6 +11,8 @@ import { CartPage } from '../pages/CartPage';
 import { CartProvider } from '../context/CartContext';
 import { WishlistProvider } from '../context/WishlistContext';
 import { WishlistPage } from '../pages/WishlistPage';
+import { ComparisonProvider } from '../context/ComparisonContext';
+import { ComparePage } from '../pages/ComparePage';
 import { CheckoutPage, CheckoutSuccessPage } from '../pages/CheckoutPages';
 import { TrackOrderPage, TrackOrderDetailsPage, TrackingProvider } from '../pages/TrackOrderPages';
 
@@ -23,6 +25,7 @@ const router = createBrowserRouter([
       { path: 'shop', element: <ShopPage /> },
       { path: 'cart', element: <CartPage /> },
       { path: 'wishlist', element: <WishlistPage /> },
+      { path: 'compare', element: <ComparePage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'checkout/success/:quoteId', element: <CheckoutSuccessPage /> },
       { path: 'track-order', element: <TrackOrderPage /> },
@@ -40,5 +43,5 @@ const router = createBrowserRouter([
 ]);
 
 export function AppRouter() {
-  return <CartProvider><WishlistProvider><TrackingProvider><RouterProvider router={router} /></TrackingProvider></WishlistProvider></CartProvider>;
+  return <CartProvider><WishlistProvider><ComparisonProvider><TrackingProvider><RouterProvider router={router} /></TrackingProvider></ComparisonProvider></WishlistProvider></CartProvider>;
 }

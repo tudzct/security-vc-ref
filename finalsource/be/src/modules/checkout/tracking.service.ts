@@ -25,7 +25,7 @@ export class TrackingService {
   async lookup(token: string, input: unknown) {
     if (!isRecord(input) || Object.keys(input).length !== 2 || typeof input.orderNumber !== 'string' || typeof input.billingEmail !== 'string') return invalid();
     const orderNumber = input.orderNumber.trim(); const billingEmail = input.billingEmail.trim().toLowerCase();
-    if ([...orderNumber].length < 1 || [...orderNumber].length > 100 || /[\u0000-\u001f\u007f-\u009f]/u.test(orderNumber) || billingEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail)) return invalid();
+    if ([...orderNumber].length < 1 || [...orderNumber].length > 100 || [...orderNumber].some((character) => { const code = character.codePointAt(0) ?? 0; return code <= 31 || (code >= 127 && code <= 159); }) || billingEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail)) return invalid();
     if (!/^[a-f0-9]{64}$/.test(token)) return missing();
     try {
       const digest = createHash('sha256').update(token).digest();

@@ -30,7 +30,7 @@ export class CartService {
       return { variantId: body.variantId, quantity: body.quantity, expectedRevision: body.expectedRevision };
     }
     if (!keys(body, ['items', 'expectedRevision']) || !Array.isArray(body.items) || body.items.length > 50 || !body.items.every(isItem)) return failValidation();
-    const items = body.items as ItemInput[];
+    const items = body.items;
     if (new Set(items.map((item) => item.variantId.toLowerCase())).size !== items.length) return failValidation();
     return { expectedRevision: body.expectedRevision, items };
   }

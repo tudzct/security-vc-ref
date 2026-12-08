@@ -28,7 +28,7 @@ export function TrackOrderPage() {
   useEffect(()=>()=>{seq.current++;},[]);
   async function submit(e:FormEvent) {
     e.preventDefault(); const orderNumber=s.order.trim(); const billingEmail=s.email.trim().toLowerCase();
-    const next={order: !orderNumber || [...orderNumber].length>100 || /[\u0000-\u001f\u007f-\u009f]/u.test(orderNumber) ? 'Enter a valid order number.' : '', email: billingEmail.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail) ? 'Enter a valid billing email address.' : ''};
+    const next={order: !orderNumber || [...orderNumber].length>100 || [...orderNumber].some((character) => { const code = character.codePointAt(0) ?? 0; return code <= 31 || (code >= 127 && code <= 159); }) ? 'Enter a valid order number.' : '', email: billingEmail.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail) ? 'Enter a valid billing email address.' : ''};
     setErrors(next); if(next.order || next.email) return;
     const id=++seq.current; s.setResult(null); s.setLookup(null); setMessage(''); setBusy(true);
     try { const result=await lookupTracking(orderNumber,billingEmail); if(id!==seq.current)return; s.setLookup({orderNumber,billingEmail}); s.setResult(result); navigate('/track-order/details'); }
