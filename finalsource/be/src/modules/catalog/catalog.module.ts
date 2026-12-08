@@ -26,5 +26,6 @@ import { CatalogTagEntity } from './entities/catalog-tag.entity';
   ])],
   controllers: [CatalogController],
   providers: [CatalogService],
+  exports: [CatalogService],
 })
 export class CatalogModule {}

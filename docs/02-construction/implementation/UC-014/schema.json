@@ -1,0 +1,136 @@
+{
+  "artifact_type": "schema-proposal",
+  "schema_version": "1.0",
+  "uc_id": "UC-014",
+  "status": "Approved",
+  "evidence_and_scope": {
+    "uc_api_ids": [
+      "GET /api/v1/account/browsing-history",
+      "PUT /api/v1/account/browsing-history/preference",
+      "POST /api/v1/account/browsing-history/views",
+      "UC-05 successful product-detail visit recording"
+    ],
+    "source_fields_and_rules": [
+      "Store one preference and revision per authenticated customer; recording is enabled by default for new customers.",
+      "Store one row per customer, product and UTC calendar date; repeated daily views update last_viewed_at and saved display snapshots.",
+      "Retain saved product name and effective image even when the product becomes unavailable; current product details are resolved from catalog_products at read time.",
+      "Advance the customer's history revision on each recorded view, actual preference change, or cleanup that changes retained membership; a no-op preference write does not advance it.",
+      "Retain today and the prior 29 UTC dates, with a maximum of 200 entries per customer; remove the oldest last_viewed_at first and break ties by ascending entry id."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/database/migrations/20261204140800-create-auth-and-rate-limits.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-product.entity.ts",
+      "finalsource/be/src/database/migrations/20261206192737-create-catalog-tables.ts",
+      "finalsource/be/src/database/migrations/20261206204652-extend-catalog-for-product-details.ts"
+    ],
+    "new_table_required": true,
+    "in_scope": [
+      "Persist customer history recording preference and its pagination revision.",
+      "Persist daily product-view entries and last-view display snapshots with customer ownership."
+    ],
+    "out_of_scope": [
+      "Changing catalog, product detail, cart, wishlist, comparison, profile or order schemas.",
+      "Guest or browser-scoped history, history deletion controls, variant-level history or purchase tracking.",
+      "Persisting current catalog price, rating or availability in the historical entry."
+    ]
+  },
+  "recommendation": {
+    "entities": [
+      {
+        "entity": "CustomerBrowsingHistoryPreferenceEntity",
+        "table": "customer_browsing_history_preferences",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": "application-generated UUID", "constraint": "pk_customer_browsing_history_preferences" },
+          { "property": "customerId", "column": "customer_id", "mysql_type": "CHAR(36)", "null": false, "constraint": "uq_customer_browsing_history_preferences_customer_id; fk_customer_browsing_history_preferences_customer" },
+          { "property": "enabled", "column": "enabled", "mysql_type": "BOOLEAN", "null": false, "default": true },
+          { "property": "revision", "column": "revision", "mysql_type": "BIGINT UNSIGNED", "null": false, "default": 0 },
+          { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3)" },
+          { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3), update CURRENT_TIMESTAMP(3)" }
+        ],
+        "indexes": ["uq_customer_browsing_history_preferences_customer_id (customer_id)"],
+        "rationale": "One row holds the authenticated customer's persisted preference and shared history revision. Create lazily with enabled=true and revision=0 on first history access or view operation."
+      },
+      {
+        "entity": "CustomerBrowsingHistoryEntryEntity",
+        "table": "customer_browsing_history_entries",
+        "columns": [
+          { "property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": "application-generated UUID", "constraint": "pk_customer_browsing_history_entries" },
+          { "property": "customerId", "column": "customer_id", "mysql_type": "CHAR(36)", "null": false, "constraint": "fk_customer_browsing_history_entries_customer" },
+          { "property": "productId", "column": "product_id", "mysql_type": "CHAR(36)", "null": false, "constraint": "fk_customer_browsing_history_entries_product" },
+          { "property": "viewDate", "column": "view_date", "mysql_type": "DATE", "null": false, "default": "server-derived UTC calendar date" },
+          { "property": "lastViewedAt", "column": "last_viewed_at", "mysql_type": "DATETIME(3)", "null": false, "default": "server-generated UTC instant" },
+          { "property": "savedName", "column": "saved_name", "mysql_type": "VARCHAR(255)", "null": false },
+          { "property": "savedImageUrl", "column": "saved_image_url", "mysql_type": "VARCHAR(2048)", "null": true, "default": null },
+          { "property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3)" },
+          { "property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3), update CURRENT_TIMESTAMP(3)" }
+        ],
+        "indexes": [
+          "uq_customer_browsing_history_entries_customer_product_date (customer_id, product_id, view_date)",
+          "idx_customer_browsing_history_entries_customer_last_viewed_id (customer_id, last_viewed_at, id)",
+          "idx_customer_browsing_history_entries_customer_view_date (customer_id, view_date)"
+        ],
+        "rationale": "The composite unique key enforces one product/day row per customer. Customer-scoped indexes support date/search filtering, stable newest-first pagination and oldest-first capacity cleanup."
+      }
+    ],
+    "relationships": [
+      {
+        "child": "customer_browsing_history_preferences.customer_id",
+        "parent": "customers.id",
+        "cardinality": "one-to-one; at most one preference row per customer",
+        "on_delete": "CASCADE proposed",
+        "reason": "The preference and revision belong to the customer account."
+      },
+      {
+        "child": "customer_browsing_history_entries.customer_id",
+        "parent": "customers.id",
+        "cardinality": "many-to-one",
+        "on_delete": "CASCADE proposed",
+        "reason": "History rows are owned by one customer and have no independent lifecycle."
+      },
+      {
+        "child": "customer_browsing_history_entries.product_id",
+        "parent": "catalog_products.id",
+        "cardinality": "many-to-one",
+        "on_delete": "RESTRICT proposed",
+        "reason": "Retained history must preserve saved name/image and remain visible as unavailable when a product is unpublished or removed from public display; physical product deletion must not silently erase the entry."
+      }
+    ],
+    "data_lifecycle_and_api_mapping": {
+      "get_history": "Read preference and current revision, filter retained entries by saved_name literal substring and/or UTC view_date, order by last_viewed_at DESC then id DESC, page at 20, and resolve current published product summary after membership filtering. Return product=null for unavailable products.",
+      "set_preference": "Set enabled explicitly. Increment revision only when enabled changes; preserve existing entries when disabled.",
+      "record_view": "Check preference before catalog lookup. When enabled and product is publicly available, upsert by customer_id/product_id/view_date with server timestamp and current product name/image snapshot, then increment revision once. Disabled requests do not write entries or increment revision.",
+      "retention": "Before reads and writes, remove entries older than the inclusive 30-UTC-date window and enforce the 200-entry cap oldest-first. A cleanup that changes membership advances revision; cleanup performed with a recorded view is included in that operation's single revision increment.",
+      "product_projection": "Current UC-04 card summary is read from catalog_products and related variant data; price, rating, badge and current image are not copied into history rows."
+    },
+    "migration_plan": {
+      "name": "<timestamp>-create-customer-browsing-history-tables",
+      "forward_operations": [
+        "Create customer_browsing_history_preferences with customer uniqueness, customer foreign key, enabled default true and revision default 0.",
+        "Create customer_browsing_history_entries with customer/product foreign keys, unique customer/product/date constraint and the listed customer-scoped indexes.",
+        "Keep TypeORM synchronize disabled."
+      ],
+      "rollback_operations": [
+        "Drop customer_browsing_history_entries, then customer_browsing_history_preferences. This permanently deletes all retained history and preferences in those tables."
+      ],
+      "lock_backfill_deployment_concerns": [
+        "No existing history rows require backfill; existing customers receive the enabled=true, revision=0 logical default when their preference row is created.",
+        "Concurrent view upserts, preference changes, cleanup and revision increments must be serialized per customer in a transaction so pagination revision and membership remain consistent.",
+        "The product RESTRICT foreign key requires an explicit catalog deletion policy; unpublishing a product is supported and keeps the history entry available as unavailable.",
+        "Rollback is destructive to retained history and preference state; do not run against experiment data without an explicit decision."
+      ]
+    },
+    "assumptions_and_decisions_requiring_approval": [
+      "Approve two separate tables: one customer preference/revision row and one customer-owned daily product entry table, rather than adding fields to customers or catalog tables.",
+      "Approve application-generated CHAR(36) UUID keys, uniqueness of customer_id for preferences, and uniqueness of customer_id/product_id/view_date for entries.",
+      "Approve the listed field types and sizes, including VARCHAR(255) for saved product name, nullable VARCHAR(2048) for saved image URL, DATE for UTC viewDate, and DATETIME(3) for lastViewedAt.",
+      "Approve customer ON DELETE CASCADE and product ON DELETE RESTRICT, preserving history when a product is unpublished and preventing physical catalog deletion while referenced.",
+      "Approve lazy creation of default preference rows, BIGINT UNSIGNED revision storage, per-customer transactional serialization, listed indexes, and the destructive rollback behavior."
+    ]
+  },
+  "approval": {
+    "approved_at": "2026-12-08T08:41:19+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "Researcher explicit approval in conversation: Phê duyệt"
+  }
+}

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { authApi } from '../api/auth';
 import { profileApi, type AccountProfile, type LocationOption, type ProfileData, type UpdateProfileRequest } from '../api/profile';
 import { Breadcrumb } from '../components/auth/Breadcrumb';
+import { AccountSidebar } from '../components/account/AccountSidebar';
 import { useAuth } from '../context/useAuth';
 import { errorMessage, getApiError, getNetworkErrorMessage } from '../utils/auth-errors';
 import { ChangePasswordPanel } from '../components/account/ChangePasswordPanel';
@@ -78,35 +79,6 @@ function isProfileData(value: unknown): value is ProfileData {
     && (candidate.location === null || typeof candidate.location === 'object')
     && candidate.avatarUrl === null
     && Array.isArray(value.locationOptions);
-}
-
-function sidebarItems() {
-  return [
-    { label: 'Dashboard', to: '/account/dashboard', icon: '▱', disabled: false },
-    { label: 'Order History', icon: '▤', disabled: true },
-    { label: 'Track Order', to: '/track-order', icon: '⌖', disabled: false },
-    { label: 'Shopping Cart', to: '/cart', icon: '⌑', disabled: false },
-    { label: 'Wishlist', to: '/wishlist', icon: '♡', disabled: false },
-    { label: 'Compare', to: '/compare', icon: '↔', disabled: false },
-    { label: 'Cards & Address', icon: '▣', disabled: true },
-    { label: 'Browsing History', icon: '◷', disabled: true },
-    { label: 'Setting', to: '/account/settings', icon: '⚙', disabled: false },
-    { label: 'Log-out', icon: '⇥', disabled: true },
-  ] as const;
-}
-
-function AccountSidebar() {
-  return <aside className="account-sidebar" aria-label="Account navigation">
-    {sidebarItems().map((item) => item.disabled ? (
-      <button className="account-sidebar-item account-sidebar-disabled" disabled key={item.label} title="Available in a separate account feature.">
-        <span aria-hidden="true">{item.icon}</span>{item.label}
-      </button>
-    ) : (
-      <Link className={`account-sidebar-item${item.label === 'Setting' ? ' account-sidebar-active' : ''}`} key={item.label} to={item.to}>
-        <span aria-hidden="true">{item.icon}</span>{item.label}
-      </Link>
-    ))}
-  </aside>;
 }
 
 function FormError({ message }: { message?: string[] }) {
@@ -280,7 +252,7 @@ export function AccountSettingsPage() {
     <Breadcrumb current="Settings" previous={{ label: 'User Account', to: '/account/dashboard' }} />
     <main className="account-settings-main">
       <div className="account-settings-layout">
-        <AccountSidebar />
+        <AccountSidebar active="Setting" />
         <div className="account-settings-content">
           <form className="profile-panel" onSubmit={submitProfile} noValidate>
             <div className="profile-panel-heading"><h1>ACCOUNT SETTING</h1></div>

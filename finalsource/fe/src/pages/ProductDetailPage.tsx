@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { addCartItem } from '../api/cart';
+import { authApi } from '../api/auth';
+import { browsingHistoryApi } from '../api/browsing-history';
 import { ensureComparisonMembership, getComparison } from '../api/comparison';
 import { getProductDetails, type CatalogProduct, type ProductDetailImage, type ProductDetailVariant, type ProductDetails } from '../api/catalog';
 import { useCart } from '../context/useCart';
 import { useWishlist } from '../context/useWishlist';
+import { useAuth } from '../context/useAuth';
 import paymentMethods from '../assets/clicon/payment-method.png';
 import './product-detail.css';
 
@@ -48,6 +51,7 @@ function InfoRows({ rows, empty }: { rows: Array<{ label: string; value: string 
 export function ProductDetailPage() {
   const { cart, status: cartStatus, errorMessage: cartLoadError, mutationBlocked, refreshCart, setCart, setMutationBlocked } = useCart();
   const { wishlist, status: wishlistStatus, mutatingVariantId, ensureMembership } = useWishlist();
+  const { clearAuth, setAuth } = useAuth();
   const { slug = '' } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -136,6 +140,24 @@ export function ProductDetailPage() {
       });
     return () => controller.abort();
   }, [slug, requestedVariantId, locationKey, selectVariant]);
+
+  useEffect(() => {
+    const productId = details?.product.id;
+    if (!productId) return;
+    let active = true;
+    void authApi.session().then(async (session) => {
+      if (!active) return;
+      setAuth({ user: session.data.user, session: session.data.session });
+      try {
+        await browsingHistoryApi.recordView(productId);
+      } catch (cause: unknown) {
+        if (active && cause instanceof AxiosError && cause.response?.status === 401) clearAuth();
+      }
+    }).catch((cause: unknown) => {
+      if (active && cause instanceof AxiosError && cause.response?.status === 401) clearAuth();
+    });
+    return () => { active = false; };
+  }, [clearAuth, details?.product.id, setAuth, slug]);
 
   useEffect(() => {
     const targetVariantId = selectedVariantId;

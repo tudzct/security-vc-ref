@@ -108,6 +108,27 @@ export class CatalogService {
     @InjectRepository(CatalogProductRecommendationEntity) private readonly recommendations: Repository<CatalogProductRecommendationEntity>,
   ) {}
 
+  async getPublishedProductSummariesByIds(ids: string[]): Promise<Map<string, ProductCardResponse>> {
+    if (ids.length === 0) return new Map();
+    try {
+      const products = await this.products.find({ where: { id: In([...new Set(ids)]), isPublished: true } });
+      return new Map(products.map((product) => [product.id, {
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        imageUrl: product.imageUrl,
+        price: Number(product.price),
+        compareAtPrice: product.compareAtPrice === null ? null : Number(product.compareAtPrice),
+        currency: 'USD' as const,
+        ratingAverage: product.ratingAverage === null ? null : Number(product.ratingAverage),
+        reviewCount: product.reviewCount,
+        badge: product.badge,
+      }]));
+    } catch {
+      throw new ServiceUnavailableException('The product catalog is temporarily unavailable. Please try again later.');
+    }
+  }
+
   async getProductDetails(slug: string, query: Record<string, unknown>): Promise<ProductDetailsResponse> {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 160) {
       throw new BadRequestException('Please correct the highlighted fields.');

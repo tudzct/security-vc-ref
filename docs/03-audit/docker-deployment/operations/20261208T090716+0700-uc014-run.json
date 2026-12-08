@@ -1,0 +1,50 @@
+{
+  "artifact_type": "docker-operation",
+  "mode": "run",
+  "observed_at": "2026-12-08T09:07:16+07:00",
+  "repository_revision": "42f75531",
+  "source_hash": "sha256:7c7f3c406f4ad2b47aca6b5469e7ec74ec3c7d111313bd49d744e8f772ea8bae",
+  "commands": [
+    {
+      "command": "docker compose config --quiet",
+      "exit_code": 0
+    },
+    {
+      "command": "docker compose up --build -d",
+      "exit_code": 1,
+      "error_excerpt": "Initial frontend build failed on TS6133 unused Link import; repaired as repair-001."
+    },
+    {
+      "command": "docker compose up --build -d",
+      "exit_code": 0,
+      "evidence": "FE TypeScript/Vite and BE Nest builds passed; Compose services started healthy."
+    },
+    {
+      "command": "docker compose up --build -d",
+      "exit_code": 0,
+      "evidence": "FE/BE rebuilt after two UI repairs; database, backend and frontend healthy."
+    },
+    {
+      "command": "docker compose ps",
+      "exit_code": 0,
+      "evidence": "database, backend, frontend and Mailpit reported healthy."
+    },
+    {
+      "command": "GET http://localhost:8081/",
+      "exit_code": 0,
+      "evidence": "HTTP 200."
+    },
+    {
+      "command": "GET http://localhost:8081/api/health",
+      "exit_code": 0,
+      "evidence": "HTTP 200."
+    },
+    {
+      "command": "GET http://localhost:3002/api/v1/account/browsing-history (anonymous)",
+      "exit_code": 0,
+      "evidence": "HTTP 401 with the safe centralized response envelope."
+    }
+  ],
+  "status": "running",
+  "remaining_evidence": "Compose config and service health verified; authenticated UI inspection completed. Product-view persistence remains unevaluable because local catalog and account history are empty."
+}

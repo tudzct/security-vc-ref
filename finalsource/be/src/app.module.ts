@@ -13,6 +13,7 @@ import { CheckoutModule } from './modules/checkout/checkout.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
 import { ComparisonModule } from './modules/comparison/comparison.module';
 import { AccountProfileModule } from './modules/account/account-profile.module';
+import { BrowsingHistoryModule } from './modules/account/browsing-history.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { AccountProfileModule } from './modules/account/account-profile.module';
     WishlistModule,
     ComparisonModule,
     AccountProfileModule,
+    BrowsingHistoryModule,
   ],
   controllers: [HealthController],
 })
