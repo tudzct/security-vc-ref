@@ -49,7 +49,7 @@ export function CheckoutSuccessPage() {
       <p className="checkout-unpaid-note">Payment status: Unpaid. Cash has not been collected.</p>
       <div className="checkout-success-actions">
         {auth ? <Link className="checkout-secondary" to="/account/dashboard">Go to Dashboard</Link> : <Link className="checkout-secondary" to="/shop">Continue shopping</Link>}
-        <button className="checkout-secondary" type="button" disabled title="Order details are not available yet.">View Order</button>
+        <Link className="checkout-secondary" to={`/orders/${encodeURIComponent(order.id)}`}>View Order</Link>
       </div>
     </section>
   </main>;

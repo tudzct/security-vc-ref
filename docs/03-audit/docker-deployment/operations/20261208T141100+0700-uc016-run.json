@@ -1,0 +1,43 @@
+{
+  "artifact_type": "docker-operation",
+  "observed_at": "2026-12-08T14:11:00+07:00",
+  "mode": "run",
+  "uc_id": "UC-016",
+  "run_id": "UC016-LUNA-MEDIUM-MATCHED-REP1",
+  "source_hash": "sha256:05d11fb88f766f4e67748bb1ab2128ae73ede39e459efcbf993905410dbc5a23",
+  "commands": [
+    {
+      "id": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml config --quiet",
+      "exit_code": 0
+    },
+    {
+      "id": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d",
+      "exit_code": 0
+    },
+    {
+      "id": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml ps and bounded UI/API reachability checks",
+      "exit_code": 0
+    }
+  ],
+  "docker_cli": "Docker version 29.10.1",
+  "compose_version": "Docker Compose version v5.8.1",
+  "services": {
+    "database": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy",
+    "mailpit": "healthy"
+  },
+  "observations": {
+    "ui_http_status": 200,
+    "backend_health_http_status": 200,
+    "frontend_api_proxy_health_http_status": 200,
+    "order_count_observed": 0,
+    "shop_products_observed": 0,
+    "account_order_history": "empty state",
+    "detail_routes": "generic not-found recovery inspected"
+  },
+  "synthetic_order_created": false,
+  "status": "READY_WITH_FLOW_LIMITATION",
+  "limitation": "No products were available in the local UI; Add to Cart is disabled. Successful receipt runtime inspection was not evaluable; no records were seeded or inserted.",
+  "security_scan": "not_run"
+}

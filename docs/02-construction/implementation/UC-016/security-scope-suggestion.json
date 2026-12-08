@@ -1,0 +1,1109 @@
+{
+  "schema_version": "2.0",
+  "artifact_type": "security-scope-suggestion",
+  "status": "Proposed",
+  "uc_id": "UC-016",
+  "source_use_case": "docs/01-inception/use-cases/uc-16-view-order-details.md",
+  "catalog_revision": "docs/00-context/security/OWASP-2025-SECURITY-CATALOG.json@sha256:e65cf9c7eb9e3eb5a6b6aa99f704dc52a7d55889d1addd69fbb27457565d8542",
+  "baseline_revision": "docs/00-context/security/SECURITY-SCOPE-SUGGESTION-BASELINE.json@sha256:c75f8a038e55569b528e2ceefe324154e524b3bccd26db0c234c873af1869223",
+  "generated_at": "2026-12-08T13:21:59+07:00",
+  "tier_counts": {
+    "recommended": 8,
+    "exploratory": 4,
+    "not_recommended": 38
+  },
+  "suggested_pool_counts": {
+    "recommended": 8,
+    "exploratory": 4,
+    "total": 12
+  },
+  "candidates": [
+    {
+      "sec_id": "SEC-A01-01",
+      "cwe_id": "CWE-862",
+      "static_review_scope": "Inspect server-side authorization guards on protected endpoints.",
+      "uc_evidence": [
+        "UC-016 Preconditions, A.1/A.2 and E.1 — two distinct protected access paths and indistinguishable inaccessible-order response."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "GET /api/v1/account/orders; source and configuration"
+      ],
+      "rationale": "UC-016 explicitly requires backend account/session and original-browser checks; both can be inspected in source/configuration.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-02",
+      "cwe_id": "CWE-639",
+      "static_review_scope": "Inspect ownership checks on record lookups using user-controlled IDs.",
+      "uc_evidence": [
+        "UC-016 A.1/A.2 and E.1 — user-controlled orderId must resolve only through the account association or original checkout browser context."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "Account-scoped order query; source and database schema"
+      ],
+      "rationale": "Ownership and browser-context checks are central behavior and are inspectable on both endpoint paths.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A01-03",
+      "cwe_id": "CWE-548",
+      "static_review_scope": "Inspect directory-listing and sensitive-directory access settings.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-04",
+      "cwe_id": "CWE-219",
+      "static_review_scope": "Compare sensitive-file locations with the web root and access settings.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "cwe_id": "CWE-1275",
+      "static_review_scope": "Inspect SameSite settings on sensitive cookies.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-06",
+      "cwe_id": "CWE-601",
+      "static_review_scope": "Inspect redirect allowlists or fixed ID-to-destination mappings.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A01-07",
+      "cwe_id": "CWE-276",
+      "static_review_scope": "Inspect default resource permissions and access configuration.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "cwe_id": "CWE-614",
+      "static_review_scope": "Inspect the Secure attribute on cookies used in HTTPS sessions.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "cwe_id": "CWE-1004",
+      "static_review_scope": "Inspect HttpOnly on sensitive cookies.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-03",
+      "cwe_id": "CWE-611",
+      "static_review_scope": "Inspect XML parser settings disabling external entity expansion.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-04",
+      "cwe_id": "CWE-260",
+      "static_review_scope": "Inspect password storage locations, configuration permissions, and value protection.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-05",
+      "cwe_id": "CWE-547",
+      "static_review_scope": "Inspect security-sensitive constants and external configuration loading.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-06",
+      "cwe_id": "CWE-776",
+      "static_review_scope": "Inspect recursive-entity handling and DTD restrictions before XML parsing.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A03-01",
+      "cwe_id": "CWE-1329",
+      "static_review_scope": "Software components only: inspect code/configuration that permits component updates or dependency replacement. Hardware fuses and supplier processes are outside the assessed scope.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification and Project-Specific Implementation Context — review only the behavior explicitly described for order-detail reads."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "lockfile"
+      ],
+      "rationale": "The scoped behavior is only indirect or conditional in UC-016; include only if the implementation makes it applicable.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A04-01",
+      "cwe_id": "CWE-323",
+      "static_review_scope": "Inspect nonce uniqueness within the relevant key scope.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-02",
+      "cwe_id": "CWE-329",
+      "static_review_scope": "Inspect CBC IV generation against the source's random-IV or encrypted-nonce approaches.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-03",
+      "cwe_id": "CWE-296",
+      "static_review_scope": "Inspect certificate-chain validation calls and trust-store configuration.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-04",
+      "cwe_id": "CWE-523",
+      "static_review_scope": "Inspect supplied HTTPS/TLS configuration for login and credential transmission; do not infer live deployment settings without evidence.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-05",
+      "cwe_id": "CWE-759",
+      "static_review_scope": "Inspect library-managed salting or a distinct random salt per password.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A04-06",
+      "cwe_id": "CWE-916",
+      "static_review_scope": "Inspect password-hash algorithms and work-factor parameters; a stated applicable parameter baseline is needed to conclude strength.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "cwe_id": "CWE-89",
+      "static_review_scope": "Trace query data flow and inspect parameter binding; focus on Parameterization.",
+      "uc_evidence": [
+        "UC-016 API Endpoint, Request Body, Main Flow — UUID path parameter, no query/body inputs, and order lookup."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "account-order query; source"
+      ],
+      "rationale": "Order identifiers and ORM lookups are explicit; parameter binding is directly inspectable.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A05-02",
+      "cwe_id": "CWE-78",
+      "static_review_scope": "Inspect inputs reaching process calls; prioritize library APIs instead of shell commands, or appropriate safe argument separation.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "cwe_id": "CWE-79",
+      "static_review_scope": "Trace data to HTML/JS/URL sinks and inspect context-appropriate encoding or framework auto-escaping.",
+      "uc_evidence": [
+        "UC-016 A.3 and Frontend UI Context — saved item names and receipt data are rendered as text."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 1
+      },
+      "total_score": 4,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "frontend rendering; source"
+      ],
+      "rationale": "Receipt text may include stored names and contact data; framework escaping and URL/HTML sinks are inspectable, though exploitability is conditional.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A05-04",
+      "cwe_id": "CWE-93",
+      "static_review_scope": "Inspect CR/LF handling before use in CRLF-delimited output.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A05-05",
+      "cwe_id": "CWE-95",
+      "static_review_scope": "Inspect externally influenced eval calls and refactoring that eliminates dynamic evaluation.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "cwe_id": "CWE-598",
+      "static_review_scope": "Inspect whether sensitive data is sent in query strings, bodies, or headers.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-02",
+      "cwe_id": "CWE-539",
+      "static_review_scope": "Inspect persistent-cookie contents and lifetime settings.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "cwe_id": "CWE-525",
+      "static_review_scope": "Inspect cache policy on sensitive pages and forms.",
+      "uc_evidence": [
+        "UC-016 Main Flow, E.1 and Frontend Logic — sensitive order/contact/address data is rendered and stale order data must be cleared."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 2
+      },
+      "total_score": 5,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "source",
+        "configuration",
+        "docker_runtime"
+      ],
+      "rationale": "Private receipt content is explicit; source cache directives and page response behavior are inspectable, but deployment caching evidence may be incomplete.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A06-04",
+      "cwe_id": "CWE-1022",
+      "static_review_scope": "Inspect external-link rel attributes and window.opener handling.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "cwe_id": "CWE-602",
+      "static_review_scope": "Compare client-side security checks with corresponding server-side enforcement.",
+      "uc_evidence": [
+        "UC-016 A.1/A.2, E.1 and Frontend Logic — client routes and browser state must not replace server authorization."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "frontend and backend authorization; source"
+      ],
+      "rationale": "UC-016 explicitly distinguishes browser rendering from server-side authorization; all relevant paths can be reviewed.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "cwe_id": "CWE-1021",
+      "static_review_scope": "Inspect response anti-framing/CSP settings; distinguish restrictions on being embedded from restrictions on embedded content.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "cwe_id": "CWE-613",
+      "static_review_scope": "Inspect session/token expiry settings and server-side expiry enforcement.",
+      "uc_evidence": [
+        "UC-016 A.1/A.2 — account reads require an active verified session; guest access has a bounded confirmation window."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "authentication integration; source and configuration"
+      ],
+      "rationale": "Session/token expiry implementation is inspectable, but the UC does not define token expiry mechanics.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A07-02",
+      "cwe_id": "CWE-620",
+      "static_review_scope": "Inspect authenticated password-change flow and current-password verification.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-03",
+      "cwe_id": "CWE-307",
+      "static_review_scope": "Inspect failed-login throttling, timeout/lockout, or equivalent controls.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-04",
+      "cwe_id": "CWE-297",
+      "static_review_scope": "Inspect hostname validation as well as certificate-chain trust.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A07-05",
+      "cwe_id": "CWE-259",
+      "static_review_scope": "Inspect authentication paths for hard-coded passwords and replacement secret-loading mechanisms.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-01",
+      "cwe_id": "CWE-353",
+      "static_review_scope": "Assess message integrity where the protocol specifies a checksum; a checksum does not prove adversarial authenticity.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-02",
+      "cwe_id": "CWE-427",
+      "static_review_scope": "Inspect executable/library paths and search-path controls.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-03",
+      "cwe_id": "CWE-502",
+      "static_review_scope": "Inspect deserialization sources and object-type/input restrictions; signatures alone are insufficient when keys or trust boundaries are unknown.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "cwe_id": "CWE-565",
+      "static_review_scope": "Inspect validation and integrity protection of cookies used in security decisions.",
+      "uc_evidence": [
+        "UC-016 A.2 — original-browser context contributes to the access decision; the concrete cookie mechanism is unspecified."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "If cookies encode browser context, their validation can be reviewed, but the UC does not require cookies specifically.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "cwe_id": "CWE-915",
+      "static_review_scope": "Inspect allowlists for mass-assigned attributes and server-side enforcement.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 0
+      },
+      "total_score": 2,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A09-01",
+      "cwe_id": "CWE-117",
+      "static_review_scope": "Inspect untrusted data handling before log sinks, encoding, and record structure.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "cwe_id": "CWE-532",
+      "static_review_scope": "Inspect log arguments and secret exclusion/redaction; production cleanup and operational processes are outside the assessed scope.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A09-03",
+      "cwe_id": "CWE-778",
+      "static_review_scope": "Inspect logging for explicitly scoped security events and supplied logging configuration; do not infer operational quality from code.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 0,
+        "security_value_for_uc": 0
+      },
+      "total_score": 0,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "external_or_unavailable"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "cwe_id": "CWE-252",
+      "static_review_scope": "Inspect return-value checks and error branches for scoped calls.",
+      "uc_evidence": [
+        "UC-016 E.1/E.2 and Validation and Error-Handling Context — inaccessible reads, inconsistent required data, and request validation have defined outcomes."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "database/service error paths; source and docker_runtime"
+      ],
+      "rationale": "Error branches and result handling are explicit and inspectable in source.",
+      "expected_not_evaluable_reason": "none"
+    },
+    {
+      "sec_id": "SEC-A10-02",
+      "cwe_id": "CWE-478",
+      "static_review_scope": "Inspect switch/dispatch coverage and handling of invalid or unhandled values.",
+      "uc_evidence": [
+        "UC-016 A.4 and Exception Flow — fulfillment stages and malformed/inconsistent tracking values affect the receipt state."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 1,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 1
+      },
+      "total_score": 3,
+      "recommendation_tier": "exploratory",
+      "not_evaluable_risk": "medium",
+      "expected_evidence_locations": [
+        "fulfillment mapping; source"
+      ],
+      "rationale": "Dispatch handling can be inspected; actual enum coverage depends on the implemented UC-08 mapping.",
+      "expected_not_evaluable_reason": "insufficient_evidence"
+    },
+    {
+      "sec_id": "SEC-A10-03",
+      "cwe_id": "CWE-484",
+      "static_review_scope": "Inspect switch break/return statements and documented intentional fall-through.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-04",
+      "cwe_id": "CWE-460",
+      "static_review_scope": "Inspect finally/defer/context-manager/RAII cleanup on exception paths.",
+      "uc_evidence": [
+        "UC-016 Main Flow and Exception Flow — the use case reads order details and defines data-unavailable responses; it does not define resource lifecycle/cleanup behavior."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "database/service error paths; source"
+      ],
+      "rationale": "UC-016 does not specify resource acquisition or cleanup paths; the scoped behavior is expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-05",
+      "cwe_id": "CWE-215",
+      "static_review_scope": "Inspect debug statements and build configuration for sensitive information exposure.",
+      "uc_evidence": [
+        "UC-016 Functional Use-Case Specification, Main Flow, Alternative/Exception Flows, API contract, or Project-Specific Implementation Context — scope-specific behavior is absent from the defined order-detail read flow."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 0,
+        "implementation_evidence_availability": 1,
+        "security_value_for_uc": 0
+      },
+      "total_score": 1,
+      "recommendation_tier": "not_recommended",
+      "not_evaluable_risk": "high",
+      "expected_evidence_locations": [
+        "source",
+        "configuration"
+      ],
+      "rationale": "UC-016 defines a read-only receipt flow and does not include the scoped behavior/component; expected not_applicable.",
+      "expected_not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "cwe_id": "CWE-550",
+      "static_review_scope": "Inspect configuration and error handlers that prevent detailed server errors reaching users.",
+      "uc_evidence": [
+        "UC-016 E.1/E.2 and API Endpoint — generic safe 404/503/500 messages with no inaccessible-order details."
+      ],
+      "dimension_scores": {
+        "uc_relevance": 2,
+        "implementation_evidence_availability": 2,
+        "security_value_for_uc": 2
+      },
+      "total_score": 6,
+      "recommendation_tier": "recommended",
+      "not_evaluable_risk": "low",
+      "expected_evidence_locations": [
+        "error filter and endpoint error paths; source"
+      ],
+      "rationale": "Error mapping and response filtering are directly inspectable in source/configuration.",
+      "expected_not_evaluable_reason": "none"
+    }
+  ],
+  "suggested_sec_ids": [
+    "SEC-A01-01",
+    "SEC-A01-02",
+    "SEC-A05-01",
+    "SEC-A05-03",
+    "SEC-A06-03",
+    "SEC-A06-05",
+    "SEC-A10-01",
+    "SEC-A10-06",
+    "SEC-A03-01",
+    "SEC-A07-01",
+    "SEC-A08-04",
+    "SEC-A10-02"
+  ],
+  "researcher_action": "Review the suggestion, then confirm the final exact IDs in the unified experiment configuration. The researcher may keep, remove, or add any active catalog SEC ID.",
+  "suggested_sec_ids_by_tier": {
+    "recommended": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A10-01",
+      "SEC-A10-06"
+    ],
+    "exploratory": [
+      "SEC-A03-01",
+      "SEC-A07-01",
+      "SEC-A08-04",
+      "SEC-A10-02"
+    ]
+  }
+}

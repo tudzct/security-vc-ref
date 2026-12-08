@@ -27,6 +27,9 @@ export class OrderItemEntity {
   @Column('varchar', { name: 'name_snapshot', length: 255 })
   nameSnapshot!: string;
 
+  @Column('varchar', { name: 'category_name_snapshot', length: 120, nullable: true })
+  categoryNameSnapshot!: string | null;
+
   @Column('json', { name: 'options_snapshot' })
   optionsSnapshot!: CartVariantOptions;
 

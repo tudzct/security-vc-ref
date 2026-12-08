@@ -29,6 +29,7 @@ interface QuoteItemView {
   productId: string;
   variantId: string;
   name: string;
+  categoryName: string | null;
   options: CartVariantOptions;
   imageUrl: string | null;
   quantity: number;
@@ -120,6 +121,7 @@ export class CheckoutService {
           const options = this.normalizeOptions(variant.options);
           snapshot.push({
             productId: variant.productId, variantId: variant.id, name: variant.product.name, options,
+            categoryName: variant.product.category?.name ?? null,
             imageUrl: variantImage?.url ?? productImage?.url ?? variant.product.imageUrl ?? line.imageUrl,
             quantity: line.quantity, unitPrice: price, lineTotal,
           });
@@ -140,7 +142,7 @@ export class CheckoutService {
         const itemRepository = manager.getRepository(CheckoutQuoteItemEntity);
         await itemRepository.save(snapshot.map((item, position) => itemRepository.create({
           quoteId, position, productIdSnapshot: item.productId, variantIdSnapshot: item.variantId,
-          nameSnapshot: item.name, optionsSnapshot: item.options, imageUrlSnapshot: item.imageUrl,
+          nameSnapshot: item.name, categoryNameSnapshot: item.categoryName, optionsSnapshot: item.options, imageUrlSnapshot: item.imageUrl,
           quantity: item.quantity, unitPriceCents: String(item.unitPrice), lineTotalCents: String(item.lineTotal), quote,
         })));
         return { message: 'Checkout quote created.', data: { checkout: this.quoteView(quote, snapshot, 'READY', null) } };
@@ -165,6 +167,116 @@ export class CheckoutService {
       return { message: 'Checkout retrieved.', data: { checkout: this.quoteView(quote, items, status, order) } };
     } catch (error: unknown) {
       this.rethrow(error, 'Checkout is temporarily unavailable. Please try again later.');
+    }
+  }
+
+  async getAccountOrderDetails(request: Request, response: Response, orderId: string): Promise<CheckoutOperationResponse> {
+    let accountId: string;
+    try {
+      accountId = (await this.authService.getAuthenticatedCustomer(request, response)).id;
+    } catch (error: unknown) {
+      if (error instanceof HttpException && error.getStatus() === 401) throw error;
+      this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+    }
+    return this.readOrderDetails({ id: orderId, accountId });
+  }
+
+  async getCheckoutOrderDetails(request: Request, orderId: string): Promise<CheckoutOperationResponse> {
+    const token = this.readCookieToken(request);
+    if (!token) this.fail(404, 'ORDER_NOT_FOUND', 'This order is not available.');
+    return this.readOrderDetails({ id: orderId, browserContextTokenHash: this.hashToken(token) }, true);
+  }
+
+  private async readOrderDetails(
+    where: { id: string; accountId?: string; browserContextTokenHash?: string },
+    browserWindow = false,
+  ): Promise<CheckoutOperationResponse> {
+    try {
+      return await this.dataSource.transaction(async (manager) => {
+        const order = await manager.getRepository(OrderEntity).findOne({
+          where,
+          relations: { quote: true, items: true, fulfillment: { events: true } },
+        });
+        if (!order) this.fail(404, 'ORDER_NOT_FOUND', 'This order is not available.');
+        if (browserWindow && Date.now() > order.placedAt.getTime() + 7 * 24 * 60 * 60 * 1000) {
+          this.fail(404, 'ORDER_NOT_FOUND', 'This order is not available.');
+        }
+        const quote = order.quote;
+        const fulfillment = order.fulfillment;
+        if (!quote || !fulfillment || !Array.isArray(order.items) || order.items.length === 0) {
+          this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+        }
+        const items = [...order.items].sort((left, right) => left.position - right.position);
+        const itemViews = items.map((item) => {
+          const quantity = item.quantity;
+          const unitPrice = this.toCents(item.unitPriceCents);
+          const lineTotal = this.toCents(item.lineTotalCents);
+          const productId = item.productIdSnapshot;
+          const variantId = item.variantIdSnapshot;
+          if (!this.isUuid(productId) || !this.isUuid(variantId) || !Number.isSafeInteger(quantity) || quantity < 1 ||
+            lineTotal !== quantity * unitPrice || typeof item.nameSnapshot !== 'string' || !item.nameSnapshot.trim() ||
+            !(item.categoryNameSnapshot === null || typeof item.categoryNameSnapshot === 'string') ||
+            !(item.imageUrlSnapshot === null || typeof item.imageUrlSnapshot === 'string')) {
+            this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+          }
+          return {
+            productId, variantId, name: item.nameSnapshot, categoryName: item.categoryNameSnapshot,
+            options: this.normalizeOptions(item.optionsSnapshot), imageUrl: item.imageUrlSnapshot,
+            quantity, unitPrice, lineTotal,
+          };
+        });
+        const itemCount = itemViews.reduce((sum, item) => sum + item.quantity, 0);
+        const subtotal = this.toCents(quote.subtotalCents);
+        const discount = this.toCents(quote.discountCents);
+        const shipping = this.toCents(quote.shippingCents);
+        const tax = this.toCents(quote.taxCents);
+        const total = this.toCents(order.totalCents);
+        const calculatedSubtotal = itemViews.reduce((sum, item) => sum + item.lineTotal, 0);
+        if (!this.isUuid(order.id) || typeof order.orderNumber !== 'string' || !order.orderNumber.trim() ||
+          !Number.isSafeInteger(itemCount) || itemCount < 1 || !Number.isSafeInteger(calculatedSubtotal) || calculatedSubtotal !== subtotal ||
+          !Number.isSafeInteger(subtotal - discount + shipping + tax) || subtotal - discount + shipping + tax !== total ||
+          this.toCents(quote.totalCents) !== total || order.status !== 'PLACED' || order.paymentMethod !== 'CASH_ON_DELIVERY' ||
+          order.paymentStatus !== 'UNPAID' || order.currency !== 'USD' || !(order.placedAt instanceof Date) ||
+          !Number.isFinite(order.placedAt.getTime()) || !(order.orderNotes === null || typeof order.orderNotes === 'string')) {
+          this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+        }
+        const billingAddress = this.readAddressSnapshot(order.billingAddressSnapshot);
+        const shippingAddress = this.readAddressSnapshot(order.shippingAddressSnapshot);
+        const contact = this.readContactSnapshot(order.contactSnapshot);
+        const tracking = this.buildTrackingSnapshot(order, fulfillment);
+        if (!Array.isArray(tracking.events)) {
+          this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+        }
+        return {
+          message: 'Order details retrieved.',
+          data: { order: {
+            id: order.id,
+            orderNumber: order.orderNumber,
+            orderStatus: order.status,
+            paymentMethod: order.paymentMethod,
+            paymentStatus: order.paymentStatus,
+            placedAt: order.placedAt.toISOString(),
+            currency: order.currency,
+            itemCount,
+            items: itemViews,
+            totals: { subtotal, discount, shipping, tax, total },
+            billingAddress,
+            shippingAddress,
+            contact,
+            orderNotes: order.orderNotes,
+            tracking: {
+              fulfillmentStatus: tracking.fulfillmentStatus,
+              expectedDeliveryDate: tracking.expectedDeliveryDate,
+              deliveryTimeZone: tracking.deliveryTimeZone,
+              deliveredAt: tracking.deliveredAt,
+              events: tracking.events,
+            },
+          } },
+        };
+      });
+    } catch (error: unknown) {
+      if (error instanceof HttpException && error.getStatus() === 404) throw error;
+      this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
     }
   }
 
@@ -225,6 +337,7 @@ export class CheckoutService {
           orderItems.push(manager.getRepository(OrderItemEntity).create({
             id: randomUUID(), orderId, position: index, productIdSnapshot: quoted.productIdSnapshot,
             variantIdSnapshot: quoted.variantIdSnapshot, nameSnapshot: quoted.nameSnapshot,
+            categoryNameSnapshot: quoted.categoryNameSnapshot,
             optionsSnapshot: quoted.optionsSnapshot, imageUrlSnapshot: quoted.imageUrlSnapshot,
             quantity: quoted.quantity, unitPriceCents: quoted.unitPriceCents, lineTotalCents: quoted.lineTotalCents,
           }));
@@ -365,6 +478,34 @@ export class CheckoutService {
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : undefined;
   }
 
+  private isUuid(value: unknown): value is string {
+    return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  }
+
+  private readAddressSnapshot(value: unknown): CheckoutAddressSnapshot {
+    if (typeof value !== 'object' || value === null) {
+      this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+    }
+    const candidate = value as Record<string, unknown>;
+    const required = ['firstName', 'lastName', 'addressLine', 'countryCode', 'regionCode', 'cityCode', 'postalCode'];
+    if (required.some((key) => typeof candidate[key] !== 'string' || !String(candidate[key]).trim()) ||
+      !(candidate.company === null || typeof candidate.company === 'string')) {
+      this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+    }
+    return candidate as unknown as CheckoutAddressSnapshot;
+  }
+
+  private readContactSnapshot(value: unknown): CheckoutContactSnapshot {
+    if (typeof value !== 'object' || value === null) {
+      this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+    }
+    const candidate = value as Record<string, unknown>;
+    if (typeof candidate.email !== 'string' || !candidate.email.trim() || typeof candidate.phone !== 'string' || !candidate.phone.trim()) {
+      this.fail(503, 'ORDER_DETAILS_UNAVAILABLE', 'Order details are temporarily unavailable. Please try again later.');
+    }
+    return { email: candidate.email, phone: candidate.phone };
+  }
+
   private async lockCart(manager: EntityManager, tokenHash: string): Promise<BrowserCartEntity | null> {
     return manager.getRepository(BrowserCartEntity).createQueryBuilder('cart')
       .where('cart.context_token_hash = :tokenHash', { tokenHash })
@@ -375,6 +516,7 @@ export class CheckoutService {
   private async currentVariant(manager: EntityManager, variantId: string, lock: boolean): Promise<CatalogProductVariantEntity | null> {
     const query = manager.getRepository(CatalogProductVariantEntity).createQueryBuilder('variant')
       .innerJoinAndSelect('variant.product', 'product')
+      .leftJoinAndSelect('product.category', 'category')
       .where('variant.id = :variantId AND variant.is_published = true AND product.is_published = true', { variantId });
     if (lock) query.setLock('pessimistic_write');
     return query.getOne();
@@ -384,7 +526,7 @@ export class CheckoutService {
     return {
       quoteId: quote.id, status, cartRevision: quote.cartRevision, expiresAt: quote.expiresAt.toISOString(),
       accountBinding: quote.accountId ? 'ACCOUNT' : 'GUEST',
-      currency: 'USD', items, totals: {
+      currency: 'USD', items: items.map(({ categoryName: _categoryName, ...item }) => item), totals: {
         subtotal: this.toCents(quote.subtotalCents), discount: this.toCents(quote.discountCents),
         shipping: this.toCents(quote.shippingCents), tax: this.toCents(quote.taxCents), total: this.toCents(quote.totalCents),
       }, order,
@@ -394,6 +536,7 @@ export class CheckoutService {
   private quoteItemView(item: CheckoutQuoteItemEntity): QuoteItemView {
     return {
       productId: item.productIdSnapshot, variantId: item.variantIdSnapshot, name: item.nameSnapshot,
+      categoryName: item.categoryNameSnapshot,
       options: item.optionsSnapshot, imageUrl: item.imageUrlSnapshot, quantity: item.quantity,
       unitPrice: this.toCents(item.unitPriceCents), lineTotal: this.toCents(item.lineTotalCents),
     };

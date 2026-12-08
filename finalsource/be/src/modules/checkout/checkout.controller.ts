@@ -55,6 +55,29 @@ export class CheckoutController {
     return { message: result.message, data: result.data };
   }
 
+  @Get('account/orders/:orderId')
+  @ApiOperation({ summary: 'Read one order receipt for its authenticated account owner' })
+  getAccountOrderDetails(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Param('orderId', new ParseUUIDPipe()) orderId: string,
+    @Query() query: Record<string, unknown>,
+  ): Promise<CheckoutOperationResponse> {
+    this.rejectReadInput(request, query);
+    return this.checkoutService.getAccountOrderDetails(request, response, orderId);
+  }
+
+  @Get('checkout/orders/:orderId')
+  @ApiOperation({ summary: 'Read an order receipt in its original checkout browser context' })
+  getCheckoutOrderDetails(
+    @Req() request: Request,
+    @Param('orderId', new ParseUUIDPipe()) orderId: string,
+    @Query() query: Record<string, unknown>,
+  ): Promise<CheckoutOperationResponse> {
+    this.rejectReadInput(request, query);
+    return this.checkoutService.getCheckoutOrderDetails(request, orderId);
+  }
+
   @Post('orders/track')
   @ApiOperation({ summary: 'Read order tracking in its originating browser context' })
   @ApiBody({ type: TrackOrderDto })
@@ -69,5 +92,11 @@ export class CheckoutController {
 
   private rejectQuery(query: Record<string, unknown>): void {
     if (Object.keys(query).length > 0) throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Please correct the highlighted fields.' });
+  }
+
+  private rejectReadInput(request: Request, query: Record<string, unknown>): void {
+    if ((request.body !== undefined && request.body !== null) || Object.keys(query).length > 0) {
+      throw new BadRequestException({ code: 'VALIDATION_ERROR', message: 'Please correct the highlighted fields.' });
+    }
   }
 }

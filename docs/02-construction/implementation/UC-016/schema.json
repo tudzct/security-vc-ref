@@ -1,0 +1,113 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "uc_id": "UC-016",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-16-view-order-details.md",
+  "related_use_cases": [
+    "docs/01-inception/use-cases/uc-05-view-product-details.md",
+    "docs/01-inception/use-cases/uc-07-checkout-and-place-order.md",
+    "docs/01-inception/use-cases/uc-08-track-order.md",
+    "docs/01-inception/use-cases/uc-15-view-order-history.md"
+  ],
+  "source_prompt": "docs/02-construction/coding-prompts/UC-016-coding-prompt.md",
+  "configuration_artifact": "docs/05-experiments/configurations/RQ3-UC016-LUNA-MEDIUM-MATCHED-REP1.json",
+  "configuration_checksum": "sha256:428cd13aa345f810034a88b58597ad6d23a1975c9799ba586501d59947d42302",
+  "created_at": "2026-12-08T13:33:27+07:00",
+  "evidence_and_scope": {
+    "apis": [
+      "UC-016 GET /api/v1/account/orders/:orderId",
+      "UC-016 GET /api/v1/checkout/orders/:orderId",
+      "UC-07 POST /api/v1/checkout/quotes",
+      "UC-07 POST /api/v1/orders"
+    ],
+    "source_rules": [
+      "Receipt item names, configurations, image URLs and optional category labels are historical snapshots; do not reconstruct them from the current catalog.",
+      "For newly created orders, preserve an available category name alongside the saved item snapshot; older rows without a category snapshot return categoryName: null.",
+      "Image URL snapshots already exist in checkout_quote_items and order_items and remain optional.",
+      "Order totals and address/contact snapshots remain authoritative; this proposal does not change their storage or calculation."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/checkout/entities/checkout-quote-item.entity.ts",
+      "finalsource/be/src/modules/checkout/entities/order-item.entity.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-product.entity.ts",
+      "finalsource/be/src/modules/catalog/entities/catalog-category.entity.ts",
+      "finalsource/be/src/modules/checkout/checkout.service.ts",
+      "finalsource/be/src/database/migrations/20261207003431-create-checkout-quotes-and-orders.ts"
+    ],
+    "changes_required": "Add nullable category_name_snapshot columns to checkout_quote_items and order_items. Capture the category name when the checkout quote is built, carry that exact value into the placed order item, and return null for historical rows with no snapshot.",
+    "out_of_scope": [
+      "Changing order totals, discounts, shipping, tax or monetary precision",
+      "Changing order/contact/address ownership or access rules",
+      "Backfilling historical order or quote category names from the current catalog",
+      "Catalog/category mutations, order mutations, payment handling, cancellation or review submission"
+    ]
+  },
+  "entity_mapping": [
+    {
+      "entity": "CheckoutQuoteItemEntity",
+      "property": "categoryNameSnapshot",
+      "table": "checkout_quote_items",
+      "column": "category_name_snapshot",
+      "mysql_type": "VARCHAR(120)",
+      "nullable": true,
+      "default": null,
+      "constraint": "None",
+      "index": "None",
+      "rationale": "Store the category label observed with the product when the quote is created so the quote can provide an immutable source for the eventual receipt."
+    },
+    {
+      "entity": "OrderItemEntity",
+      "property": "categoryNameSnapshot",
+      "table": "order_items",
+      "column": "category_name_snapshot",
+      "mysql_type": "VARCHAR(120)",
+      "nullable": true,
+      "default": null,
+      "constraint": "None",
+      "index": "None",
+      "rationale": "Expose the saved categoryName for newly placed orders while allowing legacy order items without this optional snapshot to remain null."
+    }
+  ],
+  "relationships": [],
+  "data_lifecycle_and_api_mapping": {
+    "fields_returned": "Both UC-016 receipt APIs return items[].categoryName as a string or null, sourced only from order_items.category_name_snapshot. No API returns a live category lookup as a replacement.",
+    "retention": "Category names are retained with checkout/order item snapshots for the same lifetime as those records. Existing records remain null; no historical catalog backfill is performed.",
+    "import_export": "No import or export behavior is defined."
+  },
+  "migration": {
+    "name": "<timestamp>-add-category-name-snapshots-to-checkout-and-orders.ts",
+    "forward_operations": [
+      "Add nullable VARCHAR(120) category_name_snapshot columns to checkout_quote_items and order_items, with no default and no historical catalog backfill."
+    ],
+    "rollback_operations": [
+      "Drop category_name_snapshot from order_items and checkout_quote_items."
+    ],
+    "rollback_data_loss_risk": "Category names captured for quotes and orders after the migration are lost if the migration is rolled back.",
+    "lock_backfill_deployment_considerations": "No backfill is allowed. Adding nullable columns may require a table metadata lock or rebuild depending on the supported MySQL version and table size. Confirm the repository's Compose MySQL behavior during the authorized runtime phase. TypeORM synchronize remains disabled.",
+    "typeorm_synchronize": false
+  },
+  "assumptions_and_decisions_requiring_approval": [
+    {
+      "decision": "Persist categoryName as a quote-time and order-time item snapshot.",
+      "proposal": "Add nullable category_name_snapshot VARCHAR(120) to checkout_quote_items and order_items; copy the quote snapshot into the order item during placement.",
+      "approval_required": true
+    },
+    {
+      "decision": "Legacy and unavailable category labels.",
+      "proposal": "Keep category_name_snapshot NULL when absent, including all pre-migration rows; never backfill from the current catalog.",
+      "approval_required": true
+    },
+    {
+      "decision": "Migration rollback behavior.",
+      "proposal": "Rollback drops both snapshot columns and any category labels written after migration; no destructive operation is run without explicit approval.",
+      "approval_required": true
+    }
+  ],
+  "approval": {
+    "researcher_approval_question": "Do you approve this exact Draft schema proposal: nullable category_name_snapshot VARCHAR(120) on checkout_quote_items and order_items, captured at quote time and copied on placement, historical rows kept null without catalog backfill, and rollback dropping the new columns?",
+    "approved_at": "2026-12-08T13:39:27+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "Researcher approval in chat: Approved."
+  }
+}
