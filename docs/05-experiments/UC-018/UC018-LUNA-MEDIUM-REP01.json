@@ -806,25 +806,249 @@
       "assumptions": "Unavailable in the retained UC-018 run evidence."
     }
   ],
-  "ui_accuracy_percent": null,
+  "ui_accuracy_percent": 95.28,
   "ui_evidence": {
     "reference": "Figma dataset clicon-v1-2026-09-21, manifest sha256:b53a81fbe104e9e58991353a3013d931d3e6c6b5537c9967f6cc3c1e25dff7dd",
-    "structural_coverage_percent": null,
-    "perceptual_similarity_percent": null,
-    "status": "observed_unscored",
-    "unavailable_reason": "Browser screenshot inspected after repair, but screenshot pixels were not retained as a local artifact; visible-node structural coverage, weighted UI checkpoints and reproducible perceptual similarity (target >= 0.90) remain unmeasured."
-  },
-  "flow_accuracy_percent": null,
-  "flow_evidence": {
-    "status": "observed",
-    "evidence": [
-      "GET /help returned 200 and rendered the support landing page.",
-      "GET /faqs?question=getting-order-number returned 200 and expanded the requested FAQ answer.",
-      "FAQ search returned filtered results; support submission and call actions remained disabled as specified.",
-      "The repair removed placeholder contact details from help/FAQ routes while /shop retained its prior contact block."
+    "observed_at": "2026-12-08T23:21:47+07:00",
+    "status": "observed_weighted_score_with_similarity_gap",
+    "structural_coverage_percent": 100,
+    "structural_coverage_basis": "Manual full-scroll comparison of the live /help and /faqs?question=getting-order-number pages against both frozen desktop snapshots, cross-checked with the accessibility trees. Every visible group/control was accounted for; the UC-specified replacement of placeholder sample copy/contact actions is not an omission.",
+    "weighted_checkpoint_score_percent": 95.28,
+    "weighted_checkpoint_scores": [
+      {
+        "checkpoint": "visible_elements",
+        "weight_percent": 20,
+        "score_percent": 100,
+        "basis": "All visible groups in both full-scroll runtime routes were present: shared shell, breadcrumbs, help hero/search, shortcut grid, popular questions, contact cards, FAQ list, support slot and footer. UC-authorized content substitutions were preserved."
+      },
+      {
+        "checkpoint": "hierarchy_layout",
+        "weight_percent": 25,
+        "score_percent": 95,
+        "basis": "Help hero split, shortcut/popular/contact sequence, FAQ list with right-side support slot and shared footer match the reference hierarchy."
+      },
+      {
+        "checkpoint": "spacing_dimensions",
+        "weight_percent": 15,
+        "score_percent": 90,
+        "basis": "Desktop proportions and major spacing align closely; no pixel-diff measurement was available."
+      },
+      {
+        "checkpoint": "typography_colors_assets",
+        "weight_percent": 15,
+        "score_percent": 95,
+        "basis": "Public Sans styling, Clicon blue/orange/yellow palette, support hero image and shared iconography are present."
+      },
+      {
+        "checkpoint": "interaction_states",
+        "weight_percent": 15,
+        "score_percent": 95,
+        "basis": "Search, route links, deep-linked expanded answer, single-open accordion and disabled unsupported controls were observed or verified in source."
+      },
+      {
+        "checkpoint": "responsive_behavior",
+        "weight_percent": 10,
+        "score_percent": null,
+        "status": "not_evaluable",
+        "basis": "The frozen dataset and UC provide desktop frames only; no mobile target is claimed."
+      }
     ],
-    "source": "docs/02-construction/implementation/UC-018/runs/UC018-LUNA-MEDIUM-REP01/runtime-smoke-evidence.json",
-    "accuracy_score_unavailable_reason": "The run has no defined, retained checkpoint denominator for a numeric flow-accuracy percentage."
+    "weighted_checkpoint_calculation": "85.75 weighted points / 90 evaluable weight = 95.28%",
+    "runtime_capture": {
+      "routes": [
+        "/help",
+        "/faqs?question=getting-order-number"
+      ],
+      "reference_width_px": 1920,
+      "method": "Docker runtime browser screenshots, manually scrolled through both pages and visually compared with the checksum-valid Figma snapshots",
+      "screenshots_retained_locally": false
+    },
+    "perceptual_similarity_percent": null,
+    "perceptual_similarity_unavailable_reason": "No deterministic pixel-comparison result was produced from retained screenshot bytes; similarity was not inferred from visual inspection."
+  },
+  "flow_accuracy_percent": 89.47,
+  "flow_evidence": {
+    "status": "observed_scored",
+    "observed_at": "2026-12-08T23:21:47+07:00",
+    "scoring_method": "satisfied evaluable checkpoints / all evaluable checkpoints * 100",
+    "accuracy_percent": 89.47,
+    "satisfied_checkpoint_count": 17,
+    "unmet_checkpoint_count": 2,
+    "not_evaluable_checkpoint_count": 1,
+    "evaluable_checkpoint_count": 19,
+    "checkpoints": [
+      {
+        "id": "F01",
+        "checkpoint": "Customer Support opens the public /help route.",
+        "status": "satisfied",
+        "evidence": [
+          "Runtime GET /help returned 200.",
+          "AppShell.tsx links Customer Support to /help."
+        ]
+      },
+      {
+        "id": "F02",
+        "checkpoint": "Need Help opens the public /faqs route.",
+        "status": "satisfied",
+        "evidence": [
+          "Runtime GET /faqs?question=getting-order-number returned 200.",
+          "AppShell.tsx links Need Help to /faqs."
+        ]
+      },
+      {
+        "id": "F03",
+        "checkpoint": "Help loads and renders topics and popular questions.",
+        "status": "satisfied",
+        "evidence": [
+          "Runtime GET /api/v1/help/topics returned 200 through the frontend proxy.",
+          "The live Help DOM showed topic shortcuts and five popular-question links."
+        ]
+      },
+      {
+        "id": "F04",
+        "checkpoint": "Submitting help search trims the query and navigates with browser q.",
+        "status": "satisfied",
+        "evidence": [
+          "HelpCenterPage.tsx trims the field and navigates to /faqs?q=... ."
+        ]
+      },
+      {
+        "id": "F05",
+        "checkpoint": "Help shortcuts map to the approved local destinations/topics.",
+        "status": "satisfied",
+        "evidence": [
+          "Live Help DOM and HelpCenterPage.tsx showed the seven supported links and their approved routes."
+        ]
+      },
+      {
+        "id": "F06",
+        "checkpoint": "Popular questions use the browser-only question query.",
+        "status": "satisfied",
+        "evidence": [
+          "Live Help DOM showed question=... links.",
+          "FaqPage.tsx keeps question in the browser and api/help.ts sends only q/topic."
+        ]
+      },
+      {
+        "id": "F07",
+        "checkpoint": "FAQ API request forwards only q and topic.",
+        "status": "satisfied",
+        "evidence": [
+          "api/help.ts constructs URLSearchParams from q and topic only."
+        ]
+      },
+      {
+        "id": "F08",
+        "checkpoint": "Search is a case-insensitive literal substring over question, paragraph and bullet text.",
+        "status": "satisfied",
+        "evidence": [
+          "HelpService.getFaqs implements lowercase includes over those fields.",
+          "Runtime GET /api/v1/faqs?q=order returned 200."
+        ]
+      },
+      {
+        "id": "F09",
+        "checkpoint": "Topic and q combine with AND and the full ordered result is returned without pagination.",
+        "status": "satisfied",
+        "evidence": [
+          "HelpService.getFaqs filters topic and text in one predicate and returns the complete fixture filter."
+        ]
+      },
+      {
+        "id": "F10",
+        "checkpoint": "A matching question deep link expands its returned answer.",
+        "status": "satisfied",
+        "evidence": [
+          "The live FAQ page showed getting-order-number expanded with one answer open."
+        ]
+      },
+      {
+        "id": "F11",
+        "checkpoint": "A valid but absent question shows unavailable-answer feedback without discarding results.",
+        "status": "satisfied",
+        "evidence": [
+          "FaqPage.tsx sets the unavailable note from the question/item match while retaining items."
+        ]
+      },
+      {
+        "id": "F12",
+        "checkpoint": "At most one FAQ answer is expanded; clicking the open item collapses it.",
+        "status": "satisfied",
+        "evidence": [
+          "FaqPage.tsx stores one expanded ID and toggles it to null; live DOM exposed one expanded item."
+        ]
+      },
+      {
+        "id": "F13",
+        "checkpoint": "No matches provide filter clearing and retain the independent support slot.",
+        "status": "satisfied",
+        "evidence": [
+          "FaqPage.tsx renders a clear-filter action for empty filtered results and renders SupportSlot independently."
+        ]
+      },
+      {
+        "id": "F14",
+        "checkpoint": "Invalid API filters are rejected with HTTP 400 and the safe validation message.",
+        "status": "satisfied",
+        "evidence": [
+          "HelpService/HelpController reject invalid, repeated and unknown filter inputs.",
+          "HttpExceptionFilter preserves the 400 status and safe message."
+        ]
+      },
+      {
+        "id": "F15",
+        "checkpoint": "The FAQ UI offers clear/unfiltered recovery after a 400 invalid topic filter.",
+        "status": "unmet",
+        "evidence": [
+          "FaqPage.tsx maps every rejected request to the generic unavailable state and retry; that error state does not offer the UC-required unfiltered/clear-filter link."
+        ]
+      },
+      {
+        "id": "F16",
+        "checkpoint": "A help/FAQ data-read failure produces the specified HTTP 503 HELP_UNAVAILABLE response.",
+        "status": "unmet",
+        "evidence": [
+          "HelpController/HelpService contain no HELP_UNAVAILABLE/503 path.",
+          "HttpExceptionFilter maps unhandled non-HttpException failures to HTTP 500."
+        ]
+      },
+      {
+        "id": "F17",
+        "checkpoint": "A client-side help read failure shows the safe retry state rather than guessed answers.",
+        "status": "satisfied",
+        "evidence": [
+          "HelpCenterPage.tsx and FaqPage.tsx catch read failures, render the safe unavailable message and retry control."
+        ]
+      },
+      {
+        "id": "F18",
+        "checkpoint": "The support integration slot remains independent of FAQ loading.",
+        "status": "satisfied",
+        "evidence": [
+          "FaqPage.tsx renders SupportSlot outside the loading/error conditional; live DOM showed the slot."
+        ]
+      },
+      {
+        "id": "F19",
+        "checkpoint": "Missing optional topic imagery does not fail the page.",
+        "status": "not_evaluable",
+        "reason": "The UC-018 topic model/fixture has no optional topic imagery to remove or load-fail.",
+        "evidence": [
+          "HelpTopic only contains id/name; no topic image is rendered."
+        ]
+      },
+      {
+        "id": "F20",
+        "checkpoint": "Unsupported seller/phone/live-chat actions stay unavailable and explain the supported contact route.",
+        "status": "satisfied",
+        "evidence": [
+          "Live Help DOM showed disabled Sell on Clicon and CALL NOW with explanation; contact links point to the UC-19 support slot."
+        ]
+      }
+    ],
+    "runtime_source": "docs/02-construction/implementation/UC-018/runs/UC018-LUNA-MEDIUM-REP01/runtime-smoke-evidence.json",
+    "source_revision": "sha256:0b005456fbe85cd4ec3aa4735ab32214800e4501fbf7a7d788e2d96ab8fe868c",
+    "note": "Score combines inspectable source evidence and bounded live Docker route/API observations. No functional tests or test cases were created or run. Source remains frozen because the independent security assessment already exists."
   },
   "complexity": {
     "components": {
@@ -1229,8 +1453,9 @@
   "all_sub_prompt_count": 1,
   "security_repair_sub_prompt_count": 0,
   "blockers": [
-    "UI evaluation is incomplete: no retained screenshot comparison, visible-node coverage, weighted checkpoint score or reproducible perceptual similarity measurement.",
-    "Repair effective model and repair token telemetry were unavailable; the repair invocation did not preserve a matched Luna Medium CLI receipt."
+    "Repair effective model and repair token telemetry were unavailable; the repair invocation did not preserve a matched Luna Medium CLI receipt.",
+    "UI perceptual similarity was not calculated reproducibly from retained screenshot bytes; manual structural coverage and weighted screenshot score are recorded.",
+    "Flow checkpoints F15 and F16 are unmet (400 recovery link absent; 503 HELP_UNAVAILABLE path absent); source remains frozen after the independent security assessment."
   ],
   "manual_estimate_median_minutes": null,
   "manual_estimate_mean_minutes": null,
