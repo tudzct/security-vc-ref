@@ -1,0 +1,34 @@
+{
+  "artifact_type": "runtime-smoke-evidence",
+  "uc_id": "UC-018",
+  "run_id": "UC018-LUNA-MEDIUM-REP01",
+  "source_revision": "sha256:0b005456fbe85cd4ec3aa4735ab32214800e4501fbf7a7d788e2d96ab8fe868c",
+  "observed_at": "2026-12-08T16:44:06+07:00",
+  "compose": {
+    "config_valid": true,
+    "database": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy",
+    "mailpit": "healthy",
+    "backend_build": "passed",
+    "frontend_build": "passed",
+    "frontend_rebuild_after_repair": "passed"
+  },
+  "http_checkpoints": [
+    { "locator": "GET /api/v1/help/topics via frontend proxy", "status": 200, "observation": "Normalized success envelope and configured topic list returned." },
+    { "locator": "GET /api/v1/faqs?q=order via frontend proxy", "status": 200, "observation": "Filtered FAQ collection returned in configured order." },
+    { "locator": "GET /help", "status": 200, "observation": "Help center route served." },
+    { "locator": "GET /faqs?question=getting-order-number", "status": 200, "observation": "FAQ deep-link route served." }
+  ],
+  "browser_observations": {
+    "help_page": "Hero/search, topic shortcuts, popular questions, contact cards and disabled call action rendered; placeholder shared phone and footer contact details omitted after repair.",
+    "faq_page": "Question deep link expanded the matching answer; one accordion panel was open; support submission controls remained disabled; placeholder shared phone and footer contact details omitted after repair.",
+    "unrelated_route": "The /shop route retained the existing shared phone and footer contact block.",
+    "screenshot_observed": true,
+    "screenshot_artifact_path": null,
+    "visible_node_coverage_percent": null,
+    "perceptual_similarity": null,
+    "perceptual_similarity_reason": "Screenshots were inspected in the browser, but the browser screenshot bytes were not retained as a local artifact and a reproducible perceptual comparison was not calculated."
+  },
+  "tests_created_or_run": false
+}

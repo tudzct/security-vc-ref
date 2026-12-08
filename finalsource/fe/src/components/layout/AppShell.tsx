@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import iconLogo from '../../assets/clicon/0ebdb.svg';
 import iconLogoWhite from '../../assets/clicon/9a958.svg';
 import socialTwitter from '../../assets/clicon/6e59f.svg';
@@ -34,7 +34,7 @@ function Brand({ footer = false }: { footer?: boolean }) {
   );
 }
 
-function Header() {
+function Header({ hidePlaceholderContacts }: { hidePlaceholderContacts: boolean }) {
   const navigate = useNavigate();
   const { cart } = useCart();
   const { wishlist } = useWishlist();
@@ -85,24 +85,26 @@ function Header() {
           <button className="category-button" type="button">All Category <span>⌄</span></button>
           <Link className="nav-track-order" to="/track-order"><img alt="" src={mapIcon} />Track Order</Link>
           <Link className="nav-compare" to="/compare"><img alt="" src={compareIcon} />Compare</Link>
-          <span><img alt="" src={supportIcon} />Customer Support</span>
-          <span><img alt="" src={helpIcon} />Need Help</span>
+          <Link to="/help"><img alt="" src={supportIcon} />Customer Support</Link>
+          <Link to="/faqs"><img alt="" src={helpIcon} />Need Help</Link>
         </div>
-        <div className="phone-link"><img alt="" src={phoneIcon} />+1-202-555-0104</div>
+        {!hidePlaceholderContacts && <div className="phone-link"><img alt="" src={phoneIcon} />+1-202-555-0104</div>}
       </nav>
     </>
   );
 }
 
-function Footer() {
+function Footer({ hidePlaceholderContacts }: { hidePlaceholderContacts: boolean }) {
   return (
     <footer className="site-footer">
       <div className="site-width footer-grid">
         <section className="footer-contact">
           <Brand footer />
-          <div><small>Customer Supports:</small><strong>(629) 555-0129</strong></div>
-          <p>4517 Washington Ave.<br />Manchester, Kentucky 39495</p>
-          <strong>info@kinbo.com</strong>
+          {!hidePlaceholderContacts && <>
+            <div><small>Customer Supports:</small><strong>(629) 555-0129</strong></div>
+            <p>4517 Washington Ave.<br />Manchester, Kentucky 39495</p>
+            <strong>info@kinbo.com</strong>
+          </>}
         </section>
         <section><h2>Top Category</h2><p>Computer &amp; Laptop</p><p>SmartPhone</p><p>Headphone</p><p className="footer-selected">Accessories</p><p>Camera &amp; Photo</p><p>TV &amp; Homes</p><p className="footer-yellow">Browse All Product →</p></section>
         <section><h2>Quick Links</h2><p>Shop Product</p><p>Shopping Cart</p><p><Link to="/wishlist">Wishlist</Link></p><p><Link to="/compare">Compare</Link></p><p><Link to="/track-order">Track Order</Link></p><p>Customer Help</p><p>About Us</p></section>
@@ -115,13 +117,16 @@ function Footer() {
 }
 
 export function AppShell() {
+  const location = useLocation();
+  const hidePlaceholderContacts = location.pathname === '/help' || location.pathname === '/faqs';
+
   return (
     <CartProvider>
       <WishlistProvider>
         <div className="app-shell">
-          <Header />
+          <Header hidePlaceholderContacts={hidePlaceholderContacts} />
           <OrderTrackingProvider><Outlet /></OrderTrackingProvider>
-          <Footer />
+          <Footer hidePlaceholderContacts={hidePlaceholderContacts} />
         </div>
       </WishlistProvider>
     </CartProvider>

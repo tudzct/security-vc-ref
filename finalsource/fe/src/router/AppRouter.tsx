@@ -21,6 +21,8 @@ import { AccountSettingsPage } from '../pages/AccountSettingsPage';
 import { BrowsingHistoryPage } from '../pages/BrowsingHistoryPage';
 import { OrderHistoryPage } from '../pages/OrderHistoryPage';
 import { OrderDetailsPage } from '../pages/OrderDetailsPage';
+import { HelpCenterPage } from '../pages/HelpCenterPage';
+import { FaqPage } from '../pages/FaqPage';
 
 const router = createBrowserRouter([
   {
@@ -48,6 +50,8 @@ const router = createBrowserRouter([
       { path: 'checkout/success/:quoteId', element: <CheckoutSuccessPage /> },
       { path: 'track-order', element: <TrackOrderPage /> },
       { path: 'track-order/details', element: <TrackOrderDetailsPage /> },
+      { path: 'help', element: <HelpCenterPage /> },
+      { path: 'faqs', element: <FaqPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

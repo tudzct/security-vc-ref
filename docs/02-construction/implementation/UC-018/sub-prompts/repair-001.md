@@ -1,0 +1,5 @@
+# Repair 001 — Hide placeholder contact details on help routes
+
+The runtime review of `http://localhost:8081/help` and `http://localhost:8081/faqs?question=getting-order-number` showed the shared shell still displaying the sample hotline `+1-202-555-0104` in the header and sample support phone, street address and email in the footer. UC-018 says to omit sample phone/hours when no real service is configured and not to publish unsupported contact promises. The page-level contact cards correctly disable `CALL NOW`, but the shared shell still exposes those placeholders.
+
+Update `finalsource/fe/src/components/layout/AppShell.tsx` so `/help` and `/faqs` do not render the hard-coded phone number or the shared footer contact details. Keep the Clicon logo, header navigation, all existing links and contact content on every other route unchanged. Use the current route from React Router and keep the implementation typed and accessible. Do not change the approved API contract, help content, support slot, database/schema, or behavior on unrelated routes. Do not create or run tests/test cases.
