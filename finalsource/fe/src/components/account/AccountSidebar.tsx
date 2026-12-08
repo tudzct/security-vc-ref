@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 const items = [
   { label: 'Dashboard', to: '/account/dashboard', icon: '▱' },
-  { label: 'Order History', icon: '▤' },
+  { label: 'Order History', to: '/account/orders', icon: '▤' },
   { label: 'Track Order', to: '/track-order', icon: '⌖' },
   { label: 'Shopping Cart', to: '/cart', icon: '⌑' },
   { label: 'Wishlist', to: '/wishlist', icon: '♡' },
@@ -13,7 +13,7 @@ const items = [
   { label: 'Log-out', icon: '⇥' },
 ] as const;
 
-export function AccountSidebar({ active }: { active: 'Browsing History' | 'Setting' }) {
+export function AccountSidebar({ active }: { active: 'Browsing History' | 'Setting' | 'Order History' }) {
   return <aside className="account-sidebar" aria-label="Account navigation">
     {items.map((item) => {
       const isActive = item.label === active;

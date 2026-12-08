@@ -15,6 +15,7 @@ import { OrderFulfillmentEntity, type FulfillmentStage } from './entities/order-
 import { OrderFulfillmentEventEntity } from './entities/order-fulfillment-event.entity';
 import { CreateQuoteDto, type CheckoutAddressDto, type CheckoutContactDto, PlaceOrderDto } from './dto/create-quote.dto';
 import { TrackOrderDto } from './dto/track-order.dto';
+import { AuthService } from '../auth/auth.service';
 
 const CART_COOKIE = 'clicon_cart';
 const CART_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
@@ -51,7 +52,7 @@ export interface CheckoutOperationResponse { message: string; data: Record<strin
 
 @Injectable()
 export class CheckoutService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(private readonly dataSource: DataSource, private readonly authService: AuthService) {}
 
   getOptions(): CheckoutOperationResponse {
     return {
@@ -77,7 +78,7 @@ export class CheckoutService {
     });
   }
 
-  async createQuote(request: Request, dto: CreateQuoteDto): Promise<CheckoutOperationResponse> {
+  async createQuote(request: Request, response: Response, dto: CreateQuoteDto): Promise<CheckoutOperationResponse> {
     const token = this.readCookieToken(request);
     if (!token) this.fail(404, 'CHECKOUT_NOT_FOUND', 'This checkout is not available.');
     if (dto.paymentMethod !== 'CASH_ON_DELIVERY') {
@@ -96,6 +97,7 @@ export class CheckoutService {
 
     try {
       return await this.dataSource.transaction(async (manager) => {
+        const account = await this.authService.resolveOptionalAuthenticatedCustomer(request, response);
         const cart = await this.lockCart(manager, tokenHash);
         if (!cart || cart.expiresAt.getTime() <= Date.now() || cart.revision !== dto.expectedCartRevision) {
           this.fail(409, cart ? 'CART_CHANGED' : 'CART_EMPTY', cart ? 'Your cart changed. Review it before trying again.' : 'Your cart is empty.');
@@ -129,7 +131,7 @@ export class CheckoutService {
         const now = new Date();
         const quoteRepository = manager.getRepository(CheckoutQuoteEntity);
         const quote = await quoteRepository.save(quoteRepository.create({
-          id: quoteId, browserContextTokenHash: tokenHash, cartIdSnapshot: cart.id, cartRevision: cart.revision,
+          id: quoteId, accountId: account?.id ?? null, browserContextTokenHash: tokenHash, cartIdSnapshot: cart.id, cartRevision: cart.revision,
           contactSnapshot: contact, billingAddressSnapshot: billing, shippingAddressSnapshot: shipping,
           paymentMethod: 'CASH_ON_DELIVERY', orderNotes: notes, currency: 'USD',
           subtotalCents: String(subtotal), discountCents: '0', shippingCents: String(SHIPPING_CENTS), taxCents: '0', totalCents: String(total),
@@ -166,12 +168,12 @@ export class CheckoutService {
     }
   }
 
-  async placeOrder(request: Request, dto: PlaceOrderDto): Promise<CheckoutOperationResponse> {
+  async placeOrder(request: Request, response: Response, dto: PlaceOrderDto): Promise<CheckoutOperationResponse> {
     const token = this.readCookieToken(request);
     if (!token) this.fail(404, 'CHECKOUT_NOT_FOUND', 'This checkout is not available.');
     const tokenHash = this.hashToken(token);
     try {
-      const response = await this.dataSource.transaction(async (manager) => {
+      const placement = await this.dataSource.transaction(async (manager) => {
         const quotes = manager.getRepository(CheckoutQuoteEntity);
         const quote = await quotes.createQueryBuilder('quote')
           .where('quote.id = :quoteId AND quote.browser_context_token_hash = :tokenHash', { quoteId: dto.quoteId, tokenHash })
@@ -180,6 +182,11 @@ export class CheckoutService {
         if (!quote) this.fail(404, 'CHECKOUT_NOT_FOUND', 'This checkout is not available.');
         const existing = await manager.getRepository(OrderEntity).findOne({ where: { quoteId: quote.id }, relations: { items: true } });
         if (existing) return { created: false, order: existing };
+        const account = await this.authService.resolveOptionalAuthenticatedCustomer(request, response);
+        if (quote.accountId !== (account?.id ?? null)) {
+          if (quote.accountId && !account) this.fail(401, 'UNAUTHENTICATED', 'You must sign in to continue.');
+          this.fail(409, 'CHECKOUT_ACCOUNT_CHANGED', 'Your checkout account changed. Review a new quote before placing your order.');
+        }
         if (quote.expiresAt.getTime() <= Date.now()) this.fail(409, 'QUOTE_EXPIRED', 'Your checkout quote has expired. Review a new quote before placing your order.');
 
         const cart = await this.lockCart(manager, tokenHash);
@@ -225,7 +232,7 @@ export class CheckoutService {
 
         const orderRepository = manager.getRepository(OrderEntity);
         const order = await orderRepository.save(orderRepository.create({
-          id: orderId, quoteId: quote.id, browserContextTokenHash: tokenHash,
+          id: orderId, accountId: quote.accountId, quoteId: quote.id, browserContextTokenHash: tokenHash,
           cartIdSnapshot: cart.id, cartRevision: cart.revision, orderNumber,
           status: 'PLACED', paymentMethod: 'CASH_ON_DELIVERY', paymentStatus: 'UNPAID', currency: 'USD',
           totalCents: quote.totalCents, contactSnapshot: quote.contactSnapshot,
@@ -257,7 +264,7 @@ export class CheckoutService {
         await manager.getRepository(BrowserCartEntity).save(cart);
         return { created: true, order };
       });
-      return { message: 'Order placed successfully.', data: { order: this.orderView(response.order) }, httpStatus: response.created ? 201 : 200 };
+      return { message: 'Order placed successfully.', data: { order: this.orderView(placement.order) }, httpStatus: placement.created ? 201 : 200 };
     } catch (error: unknown) {
       this.rethrow(error, 'Checkout is temporarily unavailable. Please try again later.');
     }
@@ -376,6 +383,7 @@ export class CheckoutService {
   private quoteView(quote: CheckoutQuoteEntity, items: QuoteItemView[], status: 'READY' | 'EXPIRED' | 'PLACED', order: OrderView | null): Record<string, unknown> {
     return {
       quoteId: quote.id, status, cartRevision: quote.cartRevision, expiresAt: quote.expiresAt.toISOString(),
+      accountBinding: quote.accountId ? 'ACCOUNT' : 'GUEST',
       currency: 'USD', items, totals: {
         subtotal: this.toCents(quote.subtotalCents), discount: this.toCents(quote.discountCents),
         shipping: this.toCents(quote.shippingCents), tax: this.toCents(quote.taxCents), total: this.toCents(quote.totalCents),

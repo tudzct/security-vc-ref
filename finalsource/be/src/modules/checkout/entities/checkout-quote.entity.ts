@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, Index, OneToMany, OneToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import { CustomerEntity } from '../../auth/entities/customer.entity';
 import { CheckoutQuoteItemEntity } from './checkout-quote-item.entity';
 import { OrderEntity } from './order.entity';
 
@@ -14,6 +15,13 @@ export interface CheckoutAddressSnapshot {
 export class CheckoutQuoteEntity {
   @PrimaryColumn('char', { name: 'id', length: 36 })
   id!: string;
+
+  @Column('char', { name: 'account_id', length: 36, nullable: true })
+  accountId!: string | null;
+
+  @ManyToOne(() => CustomerEntity, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'account_id', referencedColumnName: 'id', foreignKeyConstraintName: 'fk_checkout_quotes_customers' })
+  account!: CustomerEntity | null;
 
   @Column('char', { name: 'browser_context_token_hash', length: 64 })
   browserContextTokenHash!: string;

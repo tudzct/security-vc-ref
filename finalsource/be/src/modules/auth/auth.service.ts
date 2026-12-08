@@ -119,6 +119,12 @@ export class AuthService implements OnApplicationBootstrap, OnModuleDestroy {
     return customer;
   }
 
+  async resolveOptionalAuthenticatedCustomer(request: Request, response: Response): Promise<CustomerEntity | null> {
+    const token = this.readSessionCookie(request.headers.cookie);
+    if (!token) return null;
+    return this.getAuthenticatedCustomer(request, response);
+  }
+
   async getPasswordChangeAccount(request: Request, response: Response): Promise<CustomerEntity> {
     const claims = this.passwordChangeClaims(request, response);
     let customer: CustomerEntity | null;

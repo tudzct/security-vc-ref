@@ -2,15 +2,24 @@ import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMa
 import { CheckoutQuoteEntity, type CheckoutAddressSnapshot, type CheckoutContactSnapshot } from './checkout-quote.entity';
 import { OrderItemEntity } from './order-item.entity';
 import { OrderFulfillmentEntity } from './order-fulfillment.entity';
+import { CustomerEntity } from '../../auth/entities/customer.entity';
 
 @Entity({ name: 'orders' })
 @Index('uq_orders_quote_id', ['quoteId'], { unique: true })
 @Index('uq_orders_order_number', ['orderNumber'], { unique: true })
 @Index('uq_orders_cart_id_revision', ['cartIdSnapshot', 'cartRevision'], { unique: true })
 @Index('idx_orders_context_created', ['browserContextTokenHash', 'createdAt'])
+@Index('idx_orders_account_placed_id', ['accountId', 'placedAt', 'id'])
 export class OrderEntity {
   @PrimaryColumn('char', { name: 'id', length: 36 })
   id!: string;
+
+  @Column('char', { name: 'account_id', length: 36, nullable: true })
+  accountId!: string | null;
+
+  @ManyToOne(() => CustomerEntity, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'account_id', referencedColumnName: 'id', foreignKeyConstraintName: 'fk_orders_customers' })
+  account!: CustomerEntity | null;
 
   @Column('char', { name: 'quote_id', length: 36 })
   quoteId!: string;

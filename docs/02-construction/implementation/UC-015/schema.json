@@ -1,0 +1,132 @@
+{
+  "artifact_type": "database-schema-proposal",
+  "schema_version": 1,
+  "uc_id": "UC-015",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-15-view-order-history.md",
+  "related_use_case": "docs/01-inception/use-cases/uc-07-checkout-and-place-order.md",
+  "configuration_artifact": "docs/05-experiments/configurations/RQ3-UC015-LUNA-MEDIUM-MATCHED-REP1.json",
+  "configuration_checksum": "sha256:c3b2b374a31933847f1b1451cb968c8714db150589f7cef3fad0dc72a0f21104",
+  "evidence_and_scope": {
+    "apis": [
+      "UC-015 GET /api/v1/account/orders",
+      "UC-07 POST /api/v1/checkout/quotes",
+      "UC-07 POST /api/v1/orders"
+    ],
+    "source_rules": [
+      "A new quote stores the authenticated account ID or null when checkout is genuinely unauthenticated.",
+      "First placement requires an account-bound quote to be placed by the same valid active/verified account.",
+      "Successful first placement copies quote account association to the order atomically.",
+      "Retries never reassign ownership; guest and existing unassociated orders remain unassociated.",
+      "Account history is selected only by the authenticated account association and sorted by placedAt DESC, id DESC."
+    ],
+    "existing_entities_and_migrations_inspected": [
+      "finalsource/be/src/modules/checkout/entities/checkout-quote.entity.ts",
+      "finalsource/be/src/modules/checkout/entities/order.entity.ts",
+      "finalsource/be/src/modules/auth/entities/customer.entity.ts",
+      "finalsource/be/src/database/migrations/20261207003431-create-checkout-quotes-and-orders.ts"
+    ],
+    "changes_required": "Add nullable account ownership to checkout_quotes and orders. Keep the quote binding immutable and copy it on first placement. No account history table is required.",
+    "out_of_scope": [
+      "Backfilling ownership for existing quote/order rows",
+      "Claiming guest orders or matching records by email/name/address",
+      "Changing browser-scoped carts or original-browser confirmation/tracking behavior",
+      "Order cancellation, refunds, payment collection, order details, or account deletion workflow"
+    ]
+  },
+  "entity_mapping": [
+    {
+      "entity": "CheckoutQuoteEntity",
+      "property": "accountId",
+      "table": "checkout_quotes",
+      "column": "account_id",
+      "mysql_type": "CHAR(36)",
+      "nullable": true,
+      "default": null,
+      "constraint": "fk_checkout_quotes_customers; references customers(id) ON DELETE RESTRICT",
+      "index": "idx_checkout_quotes_account_id",
+      "rationale": "The UC requires the trusted account association, or null for a genuine guest quote, to persist through the first placement decision."
+    },
+    {
+      "entity": "OrderEntity",
+      "property": "accountId",
+      "table": "orders",
+      "column": "account_id",
+      "mysql_type": "CHAR(36)",
+      "nullable": true,
+      "default": null,
+      "constraint": "fk_orders_customers; references customers(id) ON DELETE RESTRICT",
+      "index": "idx_orders_account_placed_id (account_id, placed_at, id)",
+      "rationale": "The history endpoint filters by explicit account ownership and deterministically orders saved orders by placement time and ID."
+    }
+  ],
+  "relationships": [
+    {
+      "child": "checkout_quotes.account_id",
+      "parent": "customers.id",
+      "cardinality": "many quotes to one customer; nullable for guest quotes",
+      "on_delete": "RESTRICT",
+      "rationale": "Avoid silently erasing quote ownership while a quote is eligible for placement. No customer-deletion workflow is defined by these UCs."
+    },
+    {
+      "child": "orders.account_id",
+      "parent": "customers.id",
+      "cardinality": "many orders to one customer; nullable for guest and historical unassociated orders",
+      "on_delete": "RESTRICT",
+      "rationale": "Preserve explicit order ownership for account history; deletion must not silently reclassify an account order as a guest order."
+    }
+  ],
+  "data_lifecycle_and_api_mapping": {
+    "history_fields": "Return order id/orderNumber/status/placedAt/currency/saved total and summed saved line quantities, plus fulfillment snapshot and pagination metadata. Never return account_id, contact/address snapshots or quote_id.",
+    "retention": "Existing and future unassociated guest orders remain unassociated. Ownership association is immutable after quote creation/order placement.",
+    "import_export": "No import, export, or ownership backfill is defined."
+  },
+  "migration": {
+    "name": "<timestamp>-add-account-ownership-to-checkout-quotes-and-orders.ts",
+    "forward_operations": [
+      "Add nullable CHAR(36) account_id columns to checkout_quotes and orders without backfilling existing rows.",
+      "Add named foreign keys to customers(id) with ON DELETE RESTRICT.",
+      "Add idx_checkout_quotes_account_id and idx_orders_account_placed_id indexes."
+    ],
+    "rollback_operations": [
+      "Drop the order and quote ownership indexes and foreign keys, then drop both account_id columns."
+    ],
+    "rollback_data_loss_risk": "Any account associations written after migration are lost if rolled back.",
+    "lock_backfill_deployment_considerations": "No backfill is allowed. Existing rows stay NULL. Adding nullable columns and indexes may lock/scan tables depending on MySQL version and table size; deployment must use the repository's supported MySQL behavior and remain transactional with the application's deployment process.",
+    "typeorm_synchronize": false
+  },
+  "assumptions_and_decisions_requiring_approval": [
+    {
+      "decision": "Represent genuine guest and historical unassociated state with nullable account_id.",
+      "proposal": "Use NULL for guest and unassociated rows; never infer ownership later.",
+      "approval_required": true
+    },
+    {
+      "decision": "Use CHAR(36) to match customer, quote and order IDs.",
+      "proposal": "Use nullable CHAR(36) account_id columns with explicit TypeORM names.",
+      "approval_required": true
+    },
+    {
+      "decision": "Customer deletion behavior for quotes and orders.",
+      "proposal": "ON DELETE RESTRICT so ownership is not silently erased; no deletion workflow is defined by UC-015/UC-07.",
+      "alternative": "A later explicit account-retention/deletion policy may define anonymization or ownership removal.",
+      "approval_required": true
+    },
+    {
+      "decision": "Indexes for account-scoped history reads and quote ownership lookup.",
+      "proposal": "idx_checkout_quotes_account_id and idx_orders_account_placed_id(account_id, placed_at, id).",
+      "approval_required": true
+    },
+    {
+      "decision": "Migration and historical data behavior.",
+      "proposal": "Add nullable columns/FKs/indexes forward-only with no backfill; rollback drops any newly stored associations.",
+      "approval_required": true
+    }
+  ],
+  "approval": {
+    "researcher_approval_question": "Do you approve this exact Draft schema proposal, including nullable quote/order account_id fields, RESTRICT deletion behavior, indexes, no historical backfill, and the stated rollback risk?",
+    "approved_at": "2026-12-08T10:17:29+07:00",
+    "approved_by": "NguyenCaoThiem",
+    "approval_source": "Researcher approval in chat: Phê duyệt draft, xác nhận schema."
+  }
+}

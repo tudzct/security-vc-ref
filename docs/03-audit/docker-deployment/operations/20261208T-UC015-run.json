@@ -1,0 +1,36 @@
+{
+  "artifact_type": "docker-operation",
+  "observed_at": "2026-12-08T12:14:08+07:00",
+  "mode": "run",
+  "uc_id": "UC-015",
+  "run_id": "RQ3-UC015-LUNA-MEDIUM-MATCHED-REP1",
+  "source_hash": "sha256:1b665dcc03d747239e9de6e75bcd6039a2cc335600d2b062fe1378875a940b8f",
+  "commands": [
+    {
+      "id": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml up --build -d",
+      "exit_code": 0
+    },
+    {
+      "id": "docker compose --env-file finalsource/.env -f finalsource/compose.yaml ps",
+      "exit_code": 0
+    },
+    {
+      "id": "bounded local HTTP checks for frontend, backend /api/health and frontend proxy /api/health",
+      "exit_code": 0
+    }
+  ],
+  "services": {
+    "database": "healthy",
+    "backend": "healthy",
+    "frontend": "healthy",
+    "mailpit": "healthy"
+  },
+  "observations": {
+    "frontend_order_history_route_http": "200",
+    "backend_health_http": "200",
+    "frontend_proxy_health_http": "200",
+    "authenticated_order_history_ui": "empty state rendered"
+  },
+  "security_scan": "not_run",
+  "status": "READY"
+}

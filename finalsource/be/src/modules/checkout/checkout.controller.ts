@@ -27,7 +27,7 @@ export class CheckoutController {
     @Body() body: CreateQuoteDto,
   ): Promise<CheckoutOperationResponse> {
     this.rejectQuery(query);
-    const result = await this.checkoutService.createQuote(request, body);
+    const result = await this.checkoutService.createQuote(request, response, body);
     this.checkoutService.refreshContextCookie(request, response);
     return result;
   }
@@ -49,7 +49,7 @@ export class CheckoutController {
     @Body() body: PlaceOrderDto,
   ): Promise<CheckoutOperationResponse> {
     this.rejectQuery(query);
-    const result = await this.checkoutService.placeOrder(request, body);
+    const result = await this.checkoutService.placeOrder(request, response, body);
     this.checkoutService.refreshContextCookie(request, response);
     response.status(result.httpStatus ?? HttpStatus.CREATED);
     return { message: result.message, data: result.data };

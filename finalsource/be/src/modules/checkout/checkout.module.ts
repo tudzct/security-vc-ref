@@ -14,9 +14,10 @@ import { OrderItemEntity } from './entities/order-item.entity';
 import { OrderFulfillmentEntity } from './entities/order-fulfillment.entity';
 import { OrderFulfillmentEventEntity } from './entities/order-fulfillment-event.entity';
 import { CheckoutService } from './checkout.service';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([
+  imports: [AuthModule, TypeOrmModule.forFeature([
     BrowserCartEntity, BrowserCartItemEntity, CatalogProductEntity, CatalogProductVariantEntity,
     CatalogProductImageEntity, CatalogVariantImageEntity, CheckoutQuoteEntity, CheckoutQuoteItemEntity,
     OrderEntity, OrderItemEntity, OrderFulfillmentEntity, OrderFulfillmentEventEntity,
