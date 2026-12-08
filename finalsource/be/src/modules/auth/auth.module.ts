@@ -12,5 +12,5 @@ import { RecoveryController, RecoveryMediaTypeGuard, RecoveryRateGuard } from '.
 import { RecoveryService } from './recovery.service';
 import { RecoveryEmailService } from './recovery-email.service';
 
-@Module({ controllers: [AuthController, LoginController, RecoveryController], providers: [AuthService, RateLimitService, VerificationEmailService, RegistrationCleanupService, RegistrationRateGuard, LoginService, LoginInvalidGuard, RecoveryService, RecoveryEmailService, RecoveryMediaTypeGuard, RecoveryRateGuard] })
+@Module({ controllers: [AuthController, LoginController, RecoveryController], providers: [AuthService, RateLimitService, VerificationEmailService, RegistrationCleanupService, RegistrationRateGuard, LoginService, LoginInvalidGuard, RecoveryService, RecoveryEmailService, RecoveryMediaTypeGuard, RecoveryRateGuard], exports: [LoginService] })
 export class AuthModule {}

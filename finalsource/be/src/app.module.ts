@@ -11,6 +11,7 @@ import { CartModule } from './modules/cart/cart.module';
 import { CheckoutModule } from './modules/checkout/checkout.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
 import { ComparisonModule } from './modules/comparison/comparison.module';
+import { ProfileModule } from './modules/profile/profile.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ComparisonModule } from './modules/comparison/comparison.module';
     CheckoutModule,
     WishlistModule,
     ComparisonModule,
+    ProfileModule,
   ],
   controllers: [HealthController],
 })

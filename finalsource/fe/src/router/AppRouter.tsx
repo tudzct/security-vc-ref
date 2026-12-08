@@ -13,6 +13,7 @@ import { WishlistProvider } from '../context/WishlistContext';
 import { WishlistPage } from '../pages/WishlistPage';
 import { ComparisonProvider } from '../context/ComparisonContext';
 import { ComparePage } from '../pages/ComparePage';
+import { SettingsPage } from '../pages/SettingsPage';
 import { CheckoutPage, CheckoutSuccessPage } from '../pages/CheckoutPages';
 import { TrackOrderPage, TrackOrderDetailsPage, TrackingProvider } from '../pages/TrackOrderPages';
 
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
       { path: 'verify-email', element: <VerificationPage /> },
       { path: 'sign-in', element: <SignInPage /> },
       { path: 'account/dashboard', element: <AccountPage /> },
+      { path: 'account/settings', element: <SettingsPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: '*', element: <NotFoundPage /> },
