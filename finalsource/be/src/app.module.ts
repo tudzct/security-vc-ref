@@ -15,6 +15,7 @@ import { ComparisonModule } from './modules/comparison/comparison.module';
 import { AccountProfileModule } from './modules/account/account-profile.module';
 import { BrowsingHistoryModule } from './modules/account/browsing-history.module';
 import { HelpModule } from './modules/help/help.module';
+import { BlogModule } from './modules/blog/blog.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { HelpModule } from './modules/help/help.module';
     AccountProfileModule,
     BrowsingHistoryModule,
     HelpModule,
+    BlogModule,
   ],
   controllers: [HealthController],
 })

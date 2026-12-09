@@ -1,0 +1,180 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-020",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-20-browse-and-read-blog.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-020-coding-prompt.md",
+  "created_at": "2026-12-09T09:21:15+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "apis": [
+        "GET /api/v1/blog/metadata",
+        "GET /api/v1/blog/articles",
+        "GET /api/v1/blog/articles/:slug"
+      ],
+      "source_fields_and_rules": [
+        "Published articles have stable UUID identity and unique lowercase hyphenated slugs.",
+        "Each article has one category, zero or more tags, summary fields, a UTC publication timestamp and ordered structured body blocks.",
+        "List filters and ordering require indexes for published state, publication time, category and tag relationships.",
+        "The metadata endpoint returns configured categories/tags in order and up to eight configured gallery images.",
+        "Only published content is public. An unpublished/removed slug returns ARTICLE_NOT_FOUND.",
+        "Public commentCount is sourced from the UC-21 comments integration and is not a fixed article field."
+      ],
+      "existing_entities_and_migrations_inspected": [
+        "No blog entities or blog migrations exist under finalsource/be/src.",
+        "Existing TypeORM configuration sets synchronize=false and runs explicit migrations.",
+        "Existing entity and migration conventions use CHAR(36) UUID keys, explicit snake_case columns, named constraints and InnoDB."
+      ],
+      "new_tables_required": [
+        "blog_articles",
+        "blog_categories",
+        "blog_tags",
+        "blog_article_tags",
+        "blog_article_body_blocks",
+        "blog_gallery_images"
+      ],
+      "out_of_scope": [
+        "Article authoring/CMS, comment creation/reading, comment storage and moderation (UC-21 owns comments).",
+        "View counters, tracking, advertising, external social posting and analytics ranking.",
+        "Changing the global API envelope or shared database configuration."
+      ]
+    },
+    "entity_mapping": [
+      {
+        "entity": "BlogArticleEntity",
+        "table": "blog_articles",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "pk_blog_articles", "rationale": "Stable UUID referenced by article routes and the UC-21 comment integration."},
+          {"property": "slug", "column": "slug", "mysql_type": "VARCHAR(160)", "null": false, "default": null, "constraint": "uq_blog_articles_slug; application validates the UC slug grammar", "rationale": "UC requires a stable 1–160 character public slug."},
+          {"property": "title", "column": "title", "mysql_type": "VARCHAR(255)", "null": false, "default": null, "constraint": null, "rationale": "UC requires a nonempty title; maximum length is an explicit schema assumption."},
+          {"property": "excerpt", "column": "excerpt", "mysql_type": "TEXT", "null": false, "default": null, "constraint": null, "rationale": "UC requires a nonempty searchable excerpt with no specified maximum."},
+          {"property": "authorName", "column": "author_name", "mysql_type": "VARCHAR(160)", "null": false, "default": null, "constraint": null, "rationale": "UC requires one coherent nonempty authorName; maximum is an explicit assumption."},
+          {"property": "imageUrl", "column": "image_url", "mysql_type": "VARCHAR(2048)", "null": true, "default": null, "constraint": null, "rationale": "UC explicitly allows a nullable image URL."},
+          {"property": "imageAlt", "column": "image_alt", "mysql_type": "VARCHAR(255)", "null": false, "default": null, "constraint": null, "rationale": "UC requires nonempty imageAlt; maximum is an explicit assumption."},
+          {"property": "categoryId", "column": "category_id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "fk_blog_articles_blog_categories", "rationale": "UC returns one category object for every summary."},
+          {"property": "publishedAt", "column": "published_at", "mysql_type": "DATETIME(3)", "null": false, "default": null, "constraint": null, "rationale": "UC requires UTC ISO timestamps and newest/oldest stable ordering."},
+          {"property": "isPublished", "column": "is_published", "mysql_type": "TINYINT(1) UNSIGNED", "null": false, "default": "0", "constraint": "chk_blog_articles_is_published", "rationale": "Supports drafts/unpublishing while keeping only published content public; default unpublished."},
+          {"property": "createdAt", "column": "created_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3)", "constraint": null, "rationale": "Project timestamp convention."},
+          {"property": "updatedAt", "column": "updated_at", "mysql_type": "DATETIME(3)", "null": false, "default": "CURRENT_TIMESTAMP(3), updated on change", "constraint": null, "rationale": "Project timestamp convention."}
+        ],
+        "indexes": [
+          "uq_blog_articles_slug (slug)",
+          "idx_blog_articles_published_published_at_id (is_published, published_at, id)",
+          "idx_blog_articles_published_category_published_at_id (is_published, category_id, published_at, id)"
+        ]
+      },
+      {
+        "entity": "BlogCategoryEntity",
+        "table": "blog_categories",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "pk_blog_categories", "rationale": "Project primary-key convention."},
+          {"property": "slug", "column": "slug", "mysql_type": "VARCHAR(160)", "null": false, "default": null, "constraint": "uq_blog_categories_slug", "rationale": "UC uses exact category metadata slugs; length follows article slug maximum."},
+          {"property": "name", "column": "name", "mysql_type": "VARCHAR(120)", "null": false, "default": null, "constraint": null, "rationale": "UC requires a nonempty display name; maximum is an explicit assumption."},
+          {"property": "displayOrder", "column": "display_order", "mysql_type": "INT UNSIGNED", "null": false, "default": "0", "constraint": "idx_blog_categories_display_order_id (display_order, id)", "rationale": "Metadata arrays preserve configured order."}
+        ]
+      },
+      {
+        "entity": "BlogTagEntity",
+        "table": "blog_tags",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "pk_blog_tags", "rationale": "Project primary-key convention."},
+          {"property": "slug", "column": "slug", "mysql_type": "VARCHAR(160)", "null": false, "default": null, "constraint": "uq_blog_tags_slug", "rationale": "UC uses exact tag metadata slugs; length follows article slug maximum."},
+          {"property": "name", "column": "name", "mysql_type": "VARCHAR(120)", "null": false, "default": null, "constraint": null, "rationale": "UC requires a nonempty display name; maximum is an explicit assumption."},
+          {"property": "displayOrder", "column": "display_order", "mysql_type": "INT UNSIGNED", "null": false, "default": "0", "constraint": "idx_blog_tags_display_order_id (display_order, id)", "rationale": "Metadata arrays preserve configured order."}
+        ]
+      },
+      {
+        "entity": "BlogArticleTagEntity",
+        "table": "blog_article_tags",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "pk_blog_article_tags", "rationale": "Follows the project id primary-key convention."},
+          {"property": "articleId", "column": "article_id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "fk_blog_article_tags_blog_articles", "rationale": "Associates an article with zero or more tags."},
+          {"property": "tagId", "column": "tag_id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "fk_blog_article_tags_blog_tags", "rationale": "Associates a tag with zero or more articles."},
+          {"property": "displayOrder", "column": "display_order", "mysql_type": "INT UNSIGNED", "null": false, "default": "0", "constraint": "uq_blog_article_tags_article_tag (article_id, tag_id); idx_blog_article_tags_tag_article (tag_id, article_id)", "rationale": "Prevents duplicate tags per article and supports tag filtering."}
+        ]
+      },
+      {
+        "entity": "BlogArticleBodyBlockEntity",
+        "table": "blog_article_body_blocks",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "pk_blog_article_body_blocks", "rationale": "Project primary-key convention."},
+          {"property": "articleId", "column": "article_id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "fk_blog_article_body_blocks_blog_articles", "rationale": "Ordered blocks belong to one article."},
+          {"property": "position", "column": "position", "mysql_type": "INT UNSIGNED", "null": false, "default": null, "constraint": "uq_blog_article_body_blocks_article_position (article_id, position)", "rationale": "Preserves the UC ordered body-block contract."},
+          {"property": "blockType", "column": "block_type", "mysql_type": "VARCHAR(16)", "null": false, "default": null, "constraint": "chk_blog_article_body_blocks_type (paragraph, heading, list, quote, image)", "rationale": "Keeps the UC's exact allowed block types; VARCHAR plus a check makes the enum-like decision explicit."},
+          {"property": "textContent", "column": "text_content", "mysql_type": "TEXT", "null": true, "default": null, "constraint": null, "rationale": "Plain text for paragraph, heading and quote blocks."},
+          {"property": "itemsJson", "column": "items_json", "mysql_type": "JSON", "null": true, "default": null, "constraint": null, "rationale": "Nonempty string array for list blocks; shape is validated by the service."},
+          {"property": "attribution", "column": "attribution", "mysql_type": "VARCHAR(255)", "null": true, "default": null, "constraint": null, "rationale": "Nullable quote attribution as defined by UC; maximum is an explicit assumption."},
+          {"property": "imageUrl", "column": "image_url", "mysql_type": "VARCHAR(2048)", "null": true, "default": null, "constraint": null, "rationale": "Image block URL; maximum is an explicit assumption."},
+          {"property": "imageAlt", "column": "image_alt", "mysql_type": "VARCHAR(255)", "null": true, "default": null, "constraint": null, "rationale": "Required by the image-block shape; null for non-image blocks."},
+          {"property": "caption", "column": "caption", "mysql_type": "VARCHAR(500)", "null": true, "default": null, "constraint": null, "rationale": "Nullable image caption; maximum is an explicit assumption."}
+        ],
+        "indexes": ["uq_blog_article_body_blocks_article_position (article_id, position)"],
+        "application_invariants": [
+          "paragraph/heading/quote require nonempty text_content and leave items/image fields null; quote attribution may be null.",
+          "list requires a nonempty JSON array of nonempty strings and leaves text/image fields null.",
+          "image requires url and nonempty alt; caption may be null and text/list fields remain null.",
+          "Every published article has at least one text block; enforce at content validation/seed time because this is a cross-row invariant.",
+          "Text remains plain text and is never interpreted as HTML."
+        ]
+      },
+      {
+        "entity": "BlogGalleryImageEntity",
+        "table": "blog_gallery_images",
+        "columns": [
+          {"property": "id", "column": "id", "mysql_type": "CHAR(36)", "null": false, "default": null, "constraint": "pk_blog_gallery_images", "rationale": "Project primary-key convention."},
+          {"property": "url", "column": "url", "mysql_type": "VARCHAR(2048)", "null": false, "default": null, "constraint": null, "rationale": "UC gallery image URL; maximum is an explicit assumption."},
+          {"property": "alt", "column": "alt", "mysql_type": "VARCHAR(255)", "null": false, "default": null, "constraint": null, "rationale": "UC requires meaningful nonempty alt text; maximum is an explicit assumption."},
+          {"property": "displayOrder", "column": "display_order", "mysql_type": "TINYINT UNSIGNED", "null": false, "default": null, "constraint": "uq_blog_gallery_images_display_order; chk_blog_gallery_images_display_order (display_order <= 7)", "rationale": "Configured order is stable and positions 0–7 enforce the maximum of eight rows."}
+        ]
+      }
+    ],
+    "relationships": [
+      {"child": "blog_articles.category_id", "parent": "blog_categories.id", "cardinality": "many articles to one category", "on_delete": "RESTRICT", "rationale": "Do not orphan an article's required category."},
+      {"child": "blog_article_tags.article_id", "parent": "blog_articles.id", "cardinality": "many-to-many join", "on_delete": "CASCADE", "rationale": "Join membership has no meaning after its article is removed."},
+      {"child": "blog_article_tags.tag_id", "parent": "blog_tags.id", "cardinality": "many-to-many join", "on_delete": "CASCADE", "rationale": "Join membership has no meaning after its tag is removed."},
+      {"child": "blog_article_body_blocks.article_id", "parent": "blog_articles.id", "cardinality": "one article to ordered body blocks", "on_delete": "CASCADE", "rationale": "Body blocks are owned by their article."},
+      {"child": "UC-21 comment records (future integration)", "parent": "blog_articles.id", "cardinality": "many comments to one article", "on_delete": "RESTRICT or soft-delete-compatible policy to be decided in UC-21", "rationale": "UC-020 requires commentCount to come from UC-21; this proposal does not create or own comment storage."}
+    ],
+    "api_mapping": {
+      "GET /api/v1/blog/metadata": "Select categories/tags in display_order; select published newest articles for latest; select gallery images in display_order. Return no unpublished records.",
+      "GET /api/v1/blog/articles": "Search title/excerpt and filter category/tag only among published articles; order by the UC's stable sort keys; join tags; obtain commentCount through the UC-21 integration; paginate with a consistent row/count read.",
+      "GET /api/v1/blog/articles/:slug": "Resolve only a published slug; return one article with ordered body blocks, category, tags, and UC-21 public commentCount; otherwise return the UC 404 safe message."
+    },
+    "data_lifecycle": {
+      "retention_and_deletion": "No CMS or authoring endpoint is in scope. Unpublishing hides an article. If an article is physically removed, owned blocks and tag joins cascade; category deletion is restricted while articles reference it. UC-21 must define comment retention/deletion before adding its comment foreign key.",
+      "import_export": "No import/export endpoint is required. Seed curated synthetic demo content through a deterministic source-controlled fixture or migration after researcher approval; never copy unrelated Figma sample text/counts as live data.",
+      "comment_count": "Read public comment counts from the UC-21-owned integration. No comment_count column or fabricated count is stored in blog_articles."
+    },
+    "migration_plan": {
+      "migration_name": "20261209093000-create-blog-content-tables.ts (timestamp is a proposal and must be adjusted if needed to preserve migration ordering)",
+      "forward_operations": [
+        "Create blog_categories, blog_tags, blog_articles, blog_article_tags, blog_article_body_blocks and blog_gallery_images with the columns, primary keys, unique constraints, checks, indexes and foreign keys above.",
+        "Add only researcher-approved deterministic synthetic content fixtures, with all seeded articles unpublished by default unless the approved fixture explicitly publishes them.",
+        "Keep TypeORM synchronize=false; schema changes run only through explicit migrations."
+      ],
+      "rollback_operations": "Drop dependent blog_article_tags and blog_article_body_blocks, then blog_articles, blog_categories, blog_tags and blog_gallery_images. Rollback deletes any inserted blog data; there is no existing blog data to backfill.",
+      "data_loss_risk": "High for approved blog content created after migration; down migration drops all blog tables. No destructive migration is executed in this Draft.",
+      "locks_backfill_deployment": "New tables only; no existing table rewrite or backfill. Table creation should be brief, but seed size and lock behavior must be checked against the actual approved fixture before deployment."
+    },
+    "assumptions_and_approval_decisions": [
+      "Approve six-table normalized storage: one category per article, many-to-many tags, ordered body-block rows, and a separate ordered gallery table.",
+      "Approve CHAR(36) UUID primary keys and the proposed VARCHAR/TEXT lengths, nullable fields, defaults, indexes and named constraints shown above; these lengths are not fully specified in UC-020.",
+      "Approve is_published defaulting false, with public APIs selecting only true rows; unknown or unpublished slugs both return the same 404 safe response.",
+      "Approve hard-delete cascades for article-owned body blocks and tag joins, category RESTRICT, and defer comment deletion/retention policy to UC-21.",
+      "Approve public commentCount as a read-only count of UC-21 public comments using the UC-21 integration; do not persist it on the article or substitute sample values. The concrete integration/source remains an implementation dependency to verify before runtime.",
+      "Approve gallery positions 0–7 and the eight-image maximum, enforced with a unique position and check constraint.",
+      "Approve a coherent synthetic demo fixture authored for this UC, with no copied sample filler and no fabricated comments. Exact article/category/tag copy and local image assets will be prepared as a separate source fixture after schema approval.",
+      "Approve that there is no CMS/API for editing blog content in UC-020; fixture data is read-only at runtime."
+    ]
+  },
+  "assumptions": [
+    "Content field lengths and category/tag slug limits are design assumptions where UC-020 specifies only nonempty values or article slug length.",
+    "UUID is the stable identifier because UC-020 requires a stable identity and the project already uses CHAR(36) UUID keys.",
+    "UC-21 owns comment storage and public visibility rules; UC-020 only consumes its count."
+  ],
+  "approval": {
+    "approved_by": "researcher",
+    "approved_at": "2026-12-09T09:29:07+07:00",
+    "approval_source": "Explicit researcher approval in chat."
+  }
+}

@@ -23,6 +23,8 @@ import { OrderHistoryPage } from '../pages/OrderHistoryPage';
 import { OrderDetailsPage } from '../pages/OrderDetailsPage';
 import { HelpCenterPage } from '../pages/HelpCenterPage';
 import { FaqPage } from '../pages/FaqPage';
+import { BlogListPage } from '../pages/BlogListPage';
+import { BlogDetailPage } from '../pages/BlogDetailPage';
 
 const router = createBrowserRouter([
   {
@@ -52,6 +54,8 @@ const router = createBrowserRouter([
       { path: 'track-order/details', element: <TrackOrderDetailsPage /> },
       { path: 'help', element: <HelpCenterPage /> },
       { path: 'faqs', element: <FaqPage /> },
+      { path: 'blog', element: <BlogListPage /> },
+      { path: 'blog/:slug', element: <BlogDetailPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

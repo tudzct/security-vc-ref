@@ -108,7 +108,7 @@ function Footer({ hidePlaceholderContacts }: { hidePlaceholderContacts: boolean 
           </>}
         </section>
         <section><h2>Top Category</h2><p>Computer &amp; Laptop</p><p>SmartPhone</p><p>Headphone</p><p className="footer-selected">Accessories</p><p>Camera &amp; Photo</p><p>TV &amp; Homes</p><p className="footer-yellow">Browse All Product →</p></section>
-        <section><h2>Quick Links</h2><p>Shop Product</p><p>Shopping Cart</p><p><Link to="/wishlist">Wishlist</Link></p><p><Link to="/compare">Compare</Link></p><p><Link to="/track-order">Track Order</Link></p><p>Customer Help</p><p>About Us</p></section>
+        <section><h2>Quick Links</h2><p>Shop Product</p><p>Shopping Cart</p><p><Link to="/wishlist">Wishlist</Link></p><p><Link to="/compare">Compare</Link></p><p><Link to="/track-order">Track Order</Link></p><p><Link to="/blog">Blog</Link></p><p>Customer Help</p><p>About Us</p></section>
         <section><h2>Download App</h2><div className="store-badge"><img alt="" src={playIcon} /><span><small>Get it now</small><b>Google Play</b></span></div><div className="store-badge"><img alt="" src={appleIcon} /><span><small>Get it now</small><b>App Store</b></span></div></section>
         <section><h2>Popular Tag</h2><div className="tag-cloud">{['Game', 'iPhone', 'TV', 'Asus Laptops', 'Macbook', 'SSD', 'Graphics Card', 'Power Bank', 'Smart TV', 'Speaker', 'Tablet', 'Microwave', 'Samsung'].map((tag) => <span key={tag}>{tag}</span>)}</div></section>
       </div>
