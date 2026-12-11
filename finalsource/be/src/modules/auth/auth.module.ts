@@ -1,3 +1,4 @@
+import { PasswordChangeController, PasswordChangeGuard, PasswordChangeService } from './password-change.controller';
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -12,5 +13,5 @@ import { RecoveryController, RecoveryMediaTypeGuard, RecoveryRateGuard } from '.
 import { RecoveryService } from './recovery.service';
 import { RecoveryEmailService } from './recovery-email.service';
 
-@Module({ controllers: [AuthController, LoginController, RecoveryController], providers: [AuthService, RateLimitService, VerificationEmailService, RegistrationCleanupService, RegistrationRateGuard, LoginService, LoginInvalidGuard, RecoveryService, RecoveryEmailService, RecoveryMediaTypeGuard, RecoveryRateGuard], exports: [LoginService] })
+@Module({ controllers: [AuthController, LoginController, RecoveryController, PasswordChangeController], providers: [AuthService, RateLimitService, VerificationEmailService, RegistrationCleanupService, RegistrationRateGuard, LoginService, LoginInvalidGuard, RecoveryService, RecoveryEmailService, RecoveryMediaTypeGuard, RecoveryRateGuard, PasswordChangeService, PasswordChangeGuard], exports: [LoginService] })
 export class AuthModule {}

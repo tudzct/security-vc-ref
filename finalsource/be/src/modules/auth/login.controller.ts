@@ -21,7 +21,7 @@ export class LoginController {
   async login(@Body() dto: LoginDto, @Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<object> {
     if (!request.is('application/json')) throw new HttpException({ code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Use application/json for this request.' },415);
     const result = await this.databaseSafe(this.loginService.login(dto.email,dto.password,await loginClientIp(request)));
-    response.cookie('clicon_session',result.token,{ httpOnly:true,sameSite:'lax',secure:request.secure,path:'/',maxAge:28_800_000 });
+    response.cookie('clicon_session',result.token,{ httpOnly:true,sameSite:'lax',secure:request.secure,path:'/' });
     response.setHeader('Cache-Control','no-store');
     return { message:'Signed in successfully.',data:result.data };
   }

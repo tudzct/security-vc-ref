@@ -11,12 +11,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const body = exception instanceof HttpException ? exception.getResponse() : undefined;
     const domain = typeof body === 'object' && body !== null ? body as Record<string, unknown> : {};
     const code = typeof domain.code === 'string' ? domain.code : status === 400 ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR';
-    const message = code === 'VALIDATION_ERROR' ? 'Please correct the highlighted fields.' : status >= 500 && code !== 'VERIFICATION_DELIVERY_FAILED' && code !== 'AUTH_SERVICE_UNAVAILABLE' && code !== 'RECOVERY_SERVICE_UNAVAILABLE' && code !== 'CATALOG_UNAVAILABLE' && code !== 'CART_UNAVAILABLE' && code !== 'CHECKOUT_UNAVAILABLE' && code !== 'TRACKING_UNAVAILABLE' && code !== 'WISHLIST_UNAVAILABLE' ? 'Unable to complete your request. Please try again later.' : this.safeMessage(exception, status);
+    const message = code === 'VALIDATION_ERROR' ? 'Please correct the highlighted fields.' : status >= 500 && code !== 'VERIFICATION_DELIVERY_FAILED' && code !== 'AUTH_SERVICE_UNAVAILABLE' && code !== 'RECOVERY_SERVICE_UNAVAILABLE' && code !== 'CATALOG_UNAVAILABLE' && code !== 'CART_UNAVAILABLE' && code !== 'CHECKOUT_UNAVAILABLE' && code !== 'TRACKING_UNAVAILABLE' && code !== 'WISHLIST_UNAVAILABLE' && code !== 'PASSWORD_CHANGE_UNAVAILABLE' ? 'Unable to complete your request. Please try again later.' : this.safeMessage(exception, status);
     const extra: Record<string, unknown> = { code };
     const comparisonUnavailable = code === 'COMPARISON_UNAVAILABLE' && status === 503;
     const profileUnavailable = code === 'PROFILE_UNAVAILABLE' && status === 503;
     if (code === 'VALIDATION_ERROR' && typeof domain.errors === 'object') extra.errors = domain.errors;
-    if (code === 'RATE_LIMIT_EXCEEDED' && typeof domain.retryAfterSeconds === 'number') {
+    if ((code === 'RATE_LIMIT_EXCEEDED' || code === 'PASSWORD_CHANGE_RATE_LIMITED') && typeof domain.retryAfterSeconds === 'number') {
       extra.retryAfterSeconds = domain.retryAfterSeconds;
       response.setHeader('Retry-After', String(domain.retryAfterSeconds));
     }

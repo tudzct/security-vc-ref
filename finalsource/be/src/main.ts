@@ -10,7 +10,7 @@ import { ResponseInterceptor } from './interceptors/response.interceptor';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true, bodyParser: false });
-  app.use('/api/v1/auth/login', (request: Request, _response: Response, next: NextFunction) => {
+  app.use(['/api/v1/auth/login', '/api/v1/auth/change-password'], (request: Request, _response: Response, next: NextFunction) => {
     if (!request.is('application/json')) { next(); return; }
     const chunks: Buffer[] = []; let bytes = 0; let oversized = false;
     request.on('data', (chunk: Buffer) => {
