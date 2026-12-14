@@ -1,0 +1,251 @@
+{
+  "run_id": "RUN-UC013-002",
+  "observed_at": "2026-12-14T18:08:36.568911+07:00",
+  "source_revision": "sha256:69abeb25cd015ea358bd732791046194be3fca1c9643c70996a78eb6be9d2104",
+  "environment": "Isolated Docker Compose project uc013-002, synthetic account and catalog, frontend port 63512, backend port 63513.",
+  "observations": [
+    "Frontend, backend and database containers healthy; frontend and health endpoint returned HTTP 200.",
+    "Synthetic account signed in to account dashboard and opened settings.",
+    "A billing address was saved while a distinct shipping draft remained unsaved; the password-change control was disabled while that draft existed.",
+    "A separate shipping address was saved, after which the password-change control was enabled.",
+    "Synthetic product was added to cart and checkout opened.",
+    "Deliberate billing and shipping copy actions populated separate corresponding addresses and enabled separate shipping; billing contact remained in checkout.",
+    "Current quote showed subtotal $10.00, shipping $5.00, total $15.00 and an enabled PLACE ORDER control. No order was submitted."
+  ],
+  "limitations": [
+    "Captures use the desktop viewport. A deterministic Figma comparison has not been measured.",
+    "Service failure and uncertain save were not observed at runtime.",
+    "SEC-A02-01 was excluded by the researcher due to the HTTP-only runtime."
+  ],
+  "credential_handling": "No account credentials or session tokens recorded.",
+  "captures": [
+    {
+      "locator": "docs/03-audit/UC-013/RUN-UC013-002-settings.jpg",
+      "observation": "Both saved address panels with all visible controls, values and disabled save actions.",
+      "sha256": "3526b5bb19f71d8d31c1a336aba9b49926610394226ceef467bdc20bef331a7b",
+      "width": 1888,
+      "height": 1062
+    },
+    {
+      "locator": "docs/03-audit/UC-013/RUN-UC013-002-checkout.jpg",
+      "observation": "Explicit saved-address actions, copied billing fields and the resulting synthetic quote.",
+      "sha256": "95ee53ad30da5772ce33cc9e156d39ec1b38ec1f5ce348a3db995ca2db50f5fa",
+      "width": 1888,
+      "height": 1062
+    }
+  ],
+  "manifest_verification": {
+    "verified_entries": 215,
+    "manifest": "docs/02-construction/implementation/UC-013/runs/RUN-UC013-002/first-pass-source-manifest.txt"
+  },
+  "post_repair": {
+    "observed_at": "2026-12-14T22:11:59.589887+07:00",
+    "source_revision": "sha256:7161228bbec7071698bd4fbf17d1bbb4e5b1db74d4986a2fe924dd6e5f92f766",
+    "observations": [
+      "Docker Compose rebuilt frontend and backend after repair-001; database and backend health checks passed.",
+      "Backend Docker build passed.",
+      "Source maps recognized connection failures to 503 and lets unexpected errors reach the centralized 500 filter."
+    ],
+    "limitations": [
+      "The 500 and 503 paths have not been independently observed at runtime.",
+      "Existing UI captures predate repair-001 and no 480 x 860 comparison has been completed."
+    ],
+    "panel_comparison": {
+      "captured_at": "2026-12-14T22:30:04.341525+07:00",
+      "viewport_crop_pixels": [
+        480,
+        860
+      ],
+      "panel_css_dimensions": [
+        480.006,
+        852.814
+      ],
+      "dataset": "clicon-v3-2026-12-03",
+      "observations": [
+        "Both reference frames are 480 x 860 pixels. The runtime images show corresponding labels, fields and separate buttons in the same order.",
+        "Runtime panels are approximately 7.2 CSS pixels shorter. Saved-state buttons are disabled, while reference frames depict enabled buttons. Actual synthetic field values differ from design examples.",
+        "Images are JPEG captures with antialiasing and no controlled matching input state. A deterministic similarity score has not been computed."
+      ],
+      "captures": [
+        {
+          "locator": "docs/03-audit/UC-013/RUN-UC013-002-panel-a.jpg",
+          "sha256": "6c051ecc931c4545251254411e83e97f94f7d241ff90a99e334f3dff126b7ff0"
+        },
+        {
+          "locator": "docs/03-audit/UC-013/RUN-UC013-002-panel-b.jpg",
+          "sha256": "9cb749584027e5283e00565abf702039120f4cc725fd7dac5bed8650fc59d40f"
+        }
+      ]
+    },
+    "outage_observation": {
+      "observed_at": "2026-12-14T22:34:21.217686+07:00",
+      "operation": "Temporarily stopped isolated uc013-002 database container and reloaded authenticated GET /api/v1/account/addresses, then restarted it.",
+      "actual_status": 500,
+      "actual_code": "INTERNAL_ERROR",
+      "expected_status": 503,
+      "expected_code": "ADDRESS_SERVICE_UNAVAILABLE",
+      "recovery": "After database restart, authenticated GET returned success with both previously saved slots.",
+      "diagnosis": "The specific driver error shape was not captured. A mysql2 closed connection can be reported without a code; further investigation is required before classification."
+    },
+    "driver_diagnosis": {
+      "at": "2026-12-14T22:36:20.089380+07:00",
+      "observations": [
+        "With isolated MySQL stopped, a direct mysql2 connection reported Error code ETIMEDOUT, syscall connect.",
+        "A separately initialized TypeORM DataSource query after database stop reported Error code ETIMEDOUT.",
+        "During a separate database outage, the authenticated address endpoint again returned HTTP 500 INTERNAL_ERROR.",
+        "ETIMEDOUT is already explicitly handled in the address service. The actual exception encountered by the endpoint was not captured, so its error shape remains unknown.",
+        "The isolated database was restarted after each interruption."
+      ],
+      "limitation": "Direct driver diagnostics do not prove the exception encountered in the endpoint request."
+    }
+  },
+  "repair_002": {
+    "at": "2026-12-14T22:38:09.461659+07:00",
+    "source_revision": "sha256:b94015dcb4a582f7823b4c9c55e6c6bcebadbbb7b2f56830a867170c15db2177",
+    "before": "Sanitized transient instrumentation in backend container captured Error code EAI_AGAIN at address service during isolated MySQL outage.",
+    "after": "Clean rebuilt backend returned HTTP 503 ADDRESS_SERVICE_UNAVAILABLE with the required safe message during isolated MySQL outage. Database was restarted.",
+    "limitations": [
+      "An independent unexpected internal-error 500 case has not been observed on the final source.",
+      "Saved Figma panel captures predate this backend repair."
+    ],
+    "validation_ui_observation": {
+      "at": "2026-12-14T22:39:03.061429+07:00",
+      "observation": "On the rebuilt runtime, changing the synthetic billing ZIP to an invalid two-digit value showed the five-digit validation message and unsaved notice, disabled billing save and password change, and preserved the shipping form. Reload restored the saved five-digit billing ZIP and removed the draft.",
+      "evidence_type": "manual browser observation, screenshot viewed in session",
+      "limitation": "Captured validation state on current source; other error states remain unrecorded.",
+      "capture": {
+        "locator": "docs/03-audit/UC-013/RUN-UC013-002-validation-error.jpg",
+        "sha256": "3232fbe70507633bc17944b454c717420b67bd8720754a619d478f05cab2cb56",
+        "source_revision": "sha256:b94015dcb4a582f7823b4c9c55e6c6bcebadbbb7b2f56830a867170c15db2177"
+      }
+    },
+    "conflict_observation": {
+      "at": "2026-12-14T22:40:46.931081+07:00",
+      "source_revision": "sha256:b94015dcb4a582f7823b4c9c55e6c6bcebadbbb7b2f56830a867170c15db2177",
+      "observation": "Two browser tabs loaded the same synthetic billing address. The first saved a changed first name. The second retained an independent unsaved shipping draft and attempted a billing save using its stale revision. UI showed the address-changed message and Reload this address. After explicit reload, billing displayed the first tab value and the shipping draft remained unchanged.",
+      "evidence_type": "manual browser observation; no screenshot retained.",
+      "capture": {
+        "locator": "docs/03-audit/UC-013/RUN-UC013-002-conflict.jpg",
+        "sha256": "37a11fdb15467832e1e52afcc3f19a5af62623800fc3e7f8483dc685230ec0d8",
+        "source_revision": "sha256:b94015dcb4a582f7823b4c9c55e6c6bcebadbbb7b2f56830a867170c15db2177"
+      }
+    },
+    "internal_error_diagnostic": {
+      "at": "2026-12-14T22:43:13.089547+07:00",
+      "method": "A synthetic Error was temporarily inserted into compiled container code inside address read after successful session resolution. This leaves finalsource unchanged but the observed running process was instrumented. The existing service catch and global filter were not modified. The container was recreated from the clean image immediately afterward.",
+      "status": 500,
+      "code": "INTERNAL_ERROR",
+      "message": "Unable to complete your request. Please try again later.",
+      "ui": "Settings displayed Unable to load saved addresses. Please try again. and Retry.",
+      "limitation": "Fault injection modifies runtime control flow and is not an observation of a naturally occurring fault.",
+      "capture": {
+        "locator": "docs/03-audit/UC-013/RUN-UC013-002-read-error.jpg",
+        "sha256": "34ac90c984f210b3a09d0c1674943bd835c4a9f73e0b49c05c2fe97d3f607a0d",
+        "instrumented": true
+      }
+    },
+    "responsive_observation": {
+      "at": "2026-12-14T22:43:56.439243+07:00",
+      "method": "IAB viewport requested 390 x 844; browser reported innerWidth 582 CSS px, document scrollWidth 559 CSS px. Screenshot was viewed but not retained.",
+      "observations": [
+        "Billing and shipping panels were vertically stacked.",
+        "Shipping panel fields and save control were visible without horizontal overflow at the observed viewport."
+      ],
+      "limitation": "This observation does not establish behavior at a measured 390 CSS-pixel viewport."
+    },
+    "figma_observation": {
+      "reference_nodes": [
+        "493:12498",
+        "494:17004"
+      ],
+      "reference_size": "480 x 860 pixels",
+      "runtime_captures": [
+        "docs/03-audit/UC-013/RUN-UC013-002-panel-a.jpg",
+        "docs/03-audit/UC-013/RUN-UC013-002-panel-b.jpg"
+      ],
+      "observations": [
+        "Reference and runtime show the same order of heading, first and last name, company, address, country, region, city and ZIP, email, phone and save button.",
+        "Runtime screenshot is offset approximately 11 pixels horizontally within the crop, and the observed runtime panel is approximately 853 CSS pixels high.",
+        "Runtime saved-state button is disabled, while reference button is enabled; field content differs because runtime uses synthetic saved values."
+      ],
+      "limitation": "Matching-state alignment and deterministic similarity have not been computed."
+    },
+    "lost_response_observation": {
+      "at": "2026-12-14T22:44:57.406252+07:00",
+      "method": "Temporarily instrumented compiled address controller destroyed the response socket after the address save resolved. Finalsource and the service implementation remained unchanged. The backend container was subsequently recreated from the clean image.",
+      "observation": "The synthetic billing save showed the exact uncertain-update message, disabled SAVE CHANGES, and offered Reload this address. Explicit reload cleared the uncertainty and showed the saved draft.",
+      "limitation": "This is controlled transport fault injection, not a naturally occurring network failure."
+    },
+    "responsive_observation_388": {
+      "method": "IAB requested viewport 260 x 563; page reported innerWidth 388 CSS px and document scrollWidth 365 CSS px.",
+      "observation": "Both panels stacked vertically and each measured approximately 333.2 CSS px wide. A screenshot was viewed in session; it was not retained as a file."
+    },
+    "equivalent_state_comparison": {
+      "at": "2026-12-14T22:46:07.151018+07:00",
+      "captures": [
+        {
+          "locator": "docs/03-audit/UC-013/RUN-UC013-002-mobile-equivalent.jpg",
+          "sha256": "d63ac910e0f6e324de93e66fa7d030bde34984bf95077b0293498fc3d49d5d86"
+        },
+        {
+          "locator": "docs/03-audit/UC-013/RUN-UC013-002-billing-equivalent.jpg",
+          "sha256": "c31ed71dada1b26fdb75999e08b0522e9d3a184e0067447d4bf610ce2c808ffe"
+        },
+        {
+          "locator": "docs/03-audit/UC-013/RUN-UC013-002-shipping-equivalent.jpg",
+          "sha256": "c19eebd8ee1353548f13b4c3987a8ac2187b014be6f492766cb7e6a5c5bb0bea"
+        }
+      ],
+      "source_revision": "sha256:b94015dcb4a582f7823b4c9c55e6c6bcebadbbb7b2f56830a867170c15db2177",
+      "observations": [
+        "The desktop billing and shipping panels show enabled save buttons with valid changed synthetic values. The country and city are supported US fixture values rather than the Bangladesh reference examples.",
+        "Both dirty panels contain a required unsaved-changes notice absent from the static design; measured height is approximately 889 CSS px versus 860 px in the reference.",
+        "IAB viewport measured 388 CSS px for the retained mobile capture; panels stack vertically and document width measured 365 CSS px.",
+        "Captured desktop image has about 11 px horizontal offset relative to the reference frame. The focused shipping field has an outline absent from the reference."
+      ],
+      "limitations": [
+        "The reference and runtime content and interactive states differ, including the required dirty warning and focus. No deterministic perceptual similarity score was calculated.",
+        "Some exception and responsive states have not been retained visually."
+      ]
+    },
+    "exception_http_observations": {
+      "at": "2026-12-14T22:47:50.496484+07:00",
+      "source_revision": "sha256:b94015dcb4a582f7823b4c9c55e6c6bcebadbbb7b2f56830a867170c15db2177",
+      "environment": "Clean rebuilt isolated Docker Compose stack; synthetic account.",
+      "observations": [
+        {
+          "operation": "unauthenticated read",
+          "status": 401,
+          "code": "UNAUTHENTICATED"
+        },
+        {
+          "operation": "invalid postal code",
+          "status": 400,
+          "code": "VALIDATION_ERROR"
+        },
+        {
+          "operation": "unsupported city",
+          "status": 422,
+          "code": "ADDRESS_LOCATION_UNSUPPORTED"
+        },
+        {
+          "operation": "post-rejection slot revisions unchanged",
+          "value": true
+        }
+      ]
+    },
+    "session_expiry_observation": {
+      "at": "2026-12-14T22:51:27.432908+07:00",
+      "source_revision": "sha256:b94015dcb4a582f7823b4c9c55e6c6bcebadbbb7b2f56830a867170c15db2177",
+      "method": "In the isolated database, active sessions for the synthetic account were set to expired; two previously opened browser tabs were used. A fresh synthetic login restored access.",
+      "checkout": "After a saved billing address was copied, a saved-shipping action detected the expired session. Both account copy actions disappeared; previously copied billing values and manual checkout fields remained editable.",
+      "settings": "Saving an edited billing draft after expiration redirected to /sign-in. After synthetic reauthentication, the stored value returned without replaying the expired draft.",
+      "security": "No credentials, cookie or private account data recorded."
+    },
+    "options_failure_observation": {
+      "method": "A temporary injected exception in the compiled checkout options controller simulated options unavailability. The backend was then recreated from the unmodified image.",
+      "observation": "Settings displayed Unable to load saved addresses. Please try again. with Retry and rendered no address save controls.",
+      "limitation": "This is controlled fault injection."
+    }
+  }
+}

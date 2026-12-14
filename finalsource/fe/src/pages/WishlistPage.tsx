@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { WishlistItem } from '../api/wishlist';
-import { useWishlist } from '../context/WishlistContext';
-import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/useWishlist';
+import { useCart } from '../context/useCart';
 
 const money = (v: number | null) => v === null ? '—' : `$${(v / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function Picture({ item }: { item: WishlistItem }) {

@@ -1,0 +1,390 @@
+{
+  "uc_name": "Manage Saved Billing and Shipping Addresses",
+  "codex_client_version": "codex-cli 0.177.4",
+  "source_revision": "sha256:69abeb25cd015ea358bd732791046194be3fca1c9643c70996a78eb6be9d2104",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-14T17:55:49.644+07:00",
+    "prompt_generation_started_epoch_ms": 1797245749645,
+    "prompt_generation_ended_at": "2026-12-14T17:55:49.897+07:00",
+    "prompt_generation_ended_epoch_ms": 1797245749897,
+    "initial_started_at": "2026-12-14T17:56:36.308+07:00",
+    "initial_started_epoch_ms": 1797245796308,
+    "initial_ended_at": "2026-12-14T17:59:51.252+07:00",
+    "initial_ended_epoch_ms": 1797245991253
+  },
+  "timing_provenance": {
+    "prompt_generation_start": {
+      "uc_id": "UC-013",
+      "configuration_checksum": "sha256:c1e9845786daa9833b2dce1b5d38d6404d394e392d4c99aed334857ce8154e2d",
+      "phase": "security_coding_prompt_generation",
+      "event": "start",
+      "at": "2026-12-14T17:55:49.644+07:00",
+      "epoch_ms": 1797245749645
+    },
+    "prompt_generation_end": {
+      "uc_id": "UC-013",
+      "configuration_checksum": "sha256:c1e9845786daa9833b2dce1b5d38d6404d394e392d4c99aed334857ce8154e2d",
+      "phase": "security_coding_prompt_generation",
+      "event": "end",
+      "at": "2026-12-14T17:55:49.897+07:00",
+      "epoch_ms": 1797245749897
+    },
+    "initial_start": {
+      "at": "2026-12-14T17:56:36.308+07:00",
+      "epoch_ms": 1797245796308,
+      "uc_id": "UC-013",
+      "run_id": "RUN-UC013-002",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:83be4f0359d48b539b9db0e9130646cf533900bd5f089cd3db2e304a500acbd5"
+    },
+    "initial_end": {
+      "at": "2026-12-14T17:59:51.252+07:00",
+      "epoch_ms": 1797245991253,
+      "uc_id": "UC-013",
+      "run_id": "RUN-UC013-002",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:69abeb25cd015ea358bd732791046194be3fca1c9643c70996a78eb6be9d2104"
+    }
+  },
+  "requirements": [
+    {
+      "sec_id": "SEC-A01-01",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/addresses/address.service.ts",
+          "observation": "Protected reads and saves resolve the active verified account through the existing session; saves lock and recheck the account."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/addresses/address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "Protected reads and saves resolve the active verified account through the existing session; saves lock and recheck the account."
+    },
+    {
+      "sec_id": "SEC-A01-05",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+          "observation": "The session cookie uses SameSite lax."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/login.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The session cookie uses SameSite lax."
+    },
+    {
+      "sec_id": "SEC-A02-01",
+      "applicability": "not_applicable",
+      "applicability_basis": "No HTTPS listener exists in the supplied Compose/Nginx runtime.",
+      "status": "not_evaluable",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "The supplied frontend listens on HTTP and contains no TLS listener; an HTTPS session cannot be assessed in this runtime."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf"
+        ],
+        "result": "not_applicable",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The supplied frontend listens on HTTP and contains no TLS listener; an HTTPS session cannot be assessed in this runtime.",
+      "not_evaluable_reason": "not_applicable"
+    },
+    {
+      "sec_id": "SEC-A02-02",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+          "observation": "The session cookie is set with HttpOnly enabled."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/login.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The session cookie is set with HttpOnly enabled."
+    },
+    {
+      "sec_id": "SEC-A05-01",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/addresses/address.service.ts",
+          "observation": "Owner, type and address data use parameter placeholders; the interpolated column list is a source constant."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/addresses/address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "Owner, type and address data use parameter placeholders; the interpolated column list is a source constant."
+    },
+    {
+      "sec_id": "SEC-A05-03",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/pages/AddressForms.tsx",
+          "observation": "User-controlled address values are displayed through ordinary React text and input value bindings, without raw HTML sinks."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/pages/AddressForms.tsx"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "User-controlled address values are displayed through ordinary React text and input value bindings, without raw HTML sinks."
+    },
+    {
+      "sec_id": "SEC-A06-01",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/src/api/addresses.ts",
+          "observation": "Address values are submitted in the PUT body; the path contains only the fixed slot type."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/src/api/addresses.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "Address values are submitted in the PUT body; the path contains only the fixed slot type."
+    },
+    {
+      "sec_id": "SEC-A06-03",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/addresses/address.controller.ts",
+          "observation": "Address responses set Cache-Control no-store; frontend HTML also sets no-store."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/addresses/address.controller.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "Address responses set Cache-Control no-store; frontend HTML also sets no-store."
+    },
+    {
+      "sec_id": "SEC-A06-05",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/addresses/address.service.ts",
+          "observation": "The server independently enforces session identity, address shape, supported location and revision checks."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/addresses/address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The server independently enforces session identity, address shape, supported location and revision checks."
+    },
+    {
+      "sec_id": "SEC-A06-06",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/fe/nginx.conf",
+          "observation": "The application HTML response sets X-Frame-Options DENY."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/fe/nginx.conf"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The application HTML response sets X-Frame-Options DENY."
+    },
+    {
+      "sec_id": "SEC-A07-01",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "The session query requires expires_at after the server UTC time and an active, verified account."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/login.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The session query requires expires_at after the server UTC time and an active, verified account."
+    },
+    {
+      "sec_id": "SEC-A08-04",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/auth/login.service.ts",
+          "observation": "The cookie token has a restricted format and is keyed-HMAC-derived before lookup against a server-side session."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/auth/login.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The cookie token has a restricted format and is keyed-HMAC-derived before lookup against a server-side session."
+    },
+    {
+      "sec_id": "SEC-A08-05",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/addresses/address.service.ts",
+          "observation": "The request body and nested address use exact field lists; each persisted field is bound explicitly."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/addresses/address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The request body and nested address use exact field lists; each persisted field is bound explicitly."
+    },
+    {
+      "sec_id": "SEC-A09-02",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/addresses/address.service.ts",
+          "observation": "The address module does not log request bodies, personal address fields or session credentials."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/addresses/address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The address module does not log request bodies, personal address fields or session credentials."
+    },
+    {
+      "sec_id": "SEC-A10-01",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/modules/addresses/address.service.ts",
+          "observation": "Session lookup, current slot and affectedRows result are checked before the mutation is reported successful."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/modules/addresses/address.service.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "Session lookup, current slot and affectedRows result are checked before the mutation is reported successful."
+    },
+    {
+      "sec_id": "SEC-A10-06",
+      "applicability": "applicable",
+      "applicability_basis": "The scoped behavior is present on the UC-13 authenticated address path.",
+      "status": "met",
+      "evidence": [
+        {
+          "type": "source",
+          "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+          "observation": "The centralized filter returns fixed safe server-error messages rather than internal error details."
+        }
+      ],
+      "counter_evidence_check": {
+        "locations_checked": [
+          "finalsource/be/src/filters/http-exception.filter.ts"
+        ],
+        "result": "none_found",
+        "observation": "Reviewed the scoped source and relevant runtime configuration."
+      },
+      "rationale": "The centralized filter returns fixed safe server-error messages rather than internal error details."
+    }
+  ]
+}

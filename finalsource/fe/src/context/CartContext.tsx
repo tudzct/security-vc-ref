@@ -1,11 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import axios from 'axios';
 import { addCartItem, readCart, replaceCart } from '../api/cart';
 import type { Cart, CartLine } from '../api/cart';
 
-type CartContextValue = { cart: Cart | null; loading: boolean; busy: boolean; error: string; uncertain: boolean; priceChanged: boolean; refresh: () => Promise<Cart | null>; add: (id: string, quantity: number, refreshAfterRejection?: () => Promise<boolean>) => Promise<boolean>; save: (lines: CartLine[], revision: number) => Promise<boolean> };
-const Context = createContext<CartContextValue | null>(null);
+import { CartContext } from './cart-context-value';
 const networkError = 'Unable to connect. Please check your connection and try again.';
 const uncertainError = 'We could not confirm the cart change. Reload your cart before trying again.';
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -52,6 +51,5 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return mutate(() => addCartItem(id, quantity, current.revision), refreshAfterRejection);
   };
   const save = (lines: CartLine[], revision: number) => mutate(() => replaceCart(lines, revision));
-  return <Context.Provider value={{ cart, loading, busy, error, uncertain, priceChanged, refresh, add, save }}>{children}</Context.Provider>;
+  return <CartContext.Provider value={{ cart, loading, busy, error, uncertain, priceChanged, refresh, add, save }}>{children}</CartContext.Provider>;
 }
-export function useCart(): CartContextValue { const context = useContext(Context); if (!context) throw new Error('CartProvider missing'); return context; }

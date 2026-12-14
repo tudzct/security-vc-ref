@@ -1,0 +1,53 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-013",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-13-manage-saved-addresses.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-013-security-coding-prompt.md",
+  "created_at": "2026-12-14T15:43:51.7357625+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": "GET the authenticated account's billing and shipping slots together; PUT one complete slot with expectedRevision and atomic optimistic concurrency. A missing row represents revision 0 and null address. Successful save creates revision 1 or advances only the chosen slot by one.",
+      "inspected": ["finalsource/be/src/database/migrations/1796227621000-CreateRegistration.ts", "finalsource/be/src/database/migrations/1796300000000-CreateLogin.ts", "finalsource/be/src/database/migrations/1797200000000-CreateAccountProfiles.ts", "finalsource/be/src/database/migrations/1796800000000-CreateCheckout.ts", "finalsource/be/src/modules/auth/login.service.ts", "finalsource/be/src/modules/profile/profile.service.ts"],
+      "out_of_scope": "Account identity, profile location and revision, session expiry, checkout quote/order snapshots, additional address books, deletion and payment cards."
+    },
+    "tables": [{
+      "table": "account_addresses",
+      "entity": "AccountAddress",
+      "engine": "InnoDB DEFAULT CHARSET=utf8mb4",
+      "columns": [
+        {"property":"id","column":"id","type":"CHAR(36) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none; server-generated UUID","description":"Primary key."},
+        {"property":"userId","column":"user_id","type":"CHAR(36) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","description":"Foreign key to users.id; determined from authenticated session."},
+        {"property":"type","column":"type","type":"VARCHAR(8) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","description":"Exactly billing or shipping."},
+        {"property":"revision","column":"revision","type":"BIGINT UNSIGNED","nullable":false,"default":"none","description":"Positive revision for persisted slot, capped at 9007199254740991 for exact JSON/JavaScript representation; fail safely before overflow."},
+        {"property":"firstName","column":"first_name","type":"VARCHAR(100) CHARACTER SET utf8mb4","nullable":false,"default":"none","description":"Trimmed 1–100 Unicode code points."},
+        {"property":"lastName","column":"last_name","type":"VARCHAR(100) CHARACTER SET utf8mb4","nullable":false,"default":"none","description":"Trimmed 1–100 Unicode code points."},
+        {"property":"company","column":"company","type":"VARCHAR(100) CHARACTER SET utf8mb4","nullable":true,"default":"NULL","description":"Optional trimmed 1–100 Unicode code points; blank normalizes to NULL."},
+        {"property":"addressLine","column":"address_line","type":"VARCHAR(200) CHARACTER SET utf8mb4","nullable":false,"default":"none","description":"Trimmed 1–200 Unicode code points."},
+        {"property":"countryCode","column":"country_code","type":"VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","description":"Uppercase ASCII letters or underscores; supported location hierarchy validated server-side."},
+        {"property":"regionCode","column":"region_code","type":"VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","description":"Uppercase ASCII letters or underscores; parent relationship validated server-side."},
+        {"property":"cityCode","column":"city_code","type":"VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","description":"Uppercase ASCII letters or underscores; parent relationship validated server-side."},
+        {"property":"postalCode","column":"postal_code","type":"CHAR(5) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","description":"Exactly five ASCII digits, validated server-side."},
+        {"property":"email","column":"email","type":"VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin","nullable":false,"default":"none","description":"Trimmed, lowercased address contact email; not an account identity."},
+        {"property":"phone","column":"phone","type":"VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin","nullable":false,"default":"none","description":"Plus sign and 8–15 ASCII digits, first digit nonzero."},
+        {"property":"createdAt","column":"created_at","type":"DATETIME(3)","nullable":false,"default":"none","description":"UTC creation time supplied by server."},
+        {"property":"updatedAt","column":"updated_at","type":"DATETIME(3)","nullable":false,"default":"none","description":"UTC last accepted save supplied by server."}
+      ],
+      "constraints": ["pk_account_addresses(id)", "uq_account_addresses_user_id_type(user_id,type)", "fk_account_addresses_user_id_users(user_id) references users(id) ON DELETE RESTRICT", "chk_account_addresses_type: type IN ('billing','shipping')", "chk_account_addresses_revision: revision BETWEEN 1 AND 9007199254740991"],
+      "indexes": ["Primary key id and unique index on (user_id,type), supporting the scoped two-slot read and lookup; no contact-field indexes."]
+    }],
+    "relationships": "Each row belongs to exactly one existing user; a user has zero or one billing row and zero or one shipping row. No client-supplied owner ID. ON DELETE RESTRICT and no ORM cascade; account deletion is outside scope.",
+    "ownership_and_concurrency": "Authenticate via existing session, verify active and verified user in the transaction, and scope every read/write by user_id. For a consistent GET read both rows in one query. For PUT, serialize creation and same-slot comparisons using a transaction and appropriate locks (including safe missing-row creation), compare expectedRevision with selected row or virtual 0, and atomically write the entire selected slot. A concurrent change to the other slot must not cause a revision conflict. Reject stale writes without any mutation, increment even for accepted unchanged values, and fail safely at maximum revision.",
+    "sensitive_data": "Addresses, names, email and telephone are personal data: store in the access-controlled MySQL environment using existing transport/storage controls without adding an unapproved encryption scheme. Explicitly select only required fields for the authenticated operation; never select or expose password hashes. Allowlist UC response fields, avoid logging addresses, contacts, session tokens or full payloads. No new retention job or address deletion is introduced; saved slots persist across sessions and password changes.",
+    "migration": {"name":"CreateAccountAddresses","forward":"Create only the new InnoDB table, unique index, check constraints and foreign key. No alteration or backfill of existing account, profile, quote or order data.","rollback":"Dropping saved addresses destroys user data; down migration must reject unless separately approved by the researcher.","deployment":"Apply the reviewed migration before the updated backend; account for MySQL metadata locks, verify migration success, and keep TypeORM synchronize=false."}
+  },
+  "assumptions": [
+    "A server-generated UUID surrogate id plus a unique user_id/type pair provides one row per existing slot; missing slots remain virtual until first save.",
+    "BIGINT UNSIGNED stores revisions through the exact JavaScript integer limit 9007199254740991; fail safely rather than wrap or return an imprecise JSON integer at that bound.",
+    "VARCHAR lengths reflect the UC; textual names and addresses use utf8mb4, code and phone fields use ascii_bin, and email uses utf8mb4_bin after server-side normalization.",
+    "Parent deletion is restricted and ORM cascades are disabled; this UC introduces no account deletion or cleanup behavior.",
+    "UTC DATETIME(3) timestamps are managed by the server; no database time default is assumed.",
+    "Supported location membership and exact input normalization remain server validation rules using the existing checkout options source; no location tables or foreign keys are introduced."
+  ],
+  "approval": {"researcher_id": "TungLamLuu", "source": "Researcher explicitly approved the presented UC-013 schema in chat.", "approved_at": "2026-12-14T15:47:00.9280888+07:00"}
+}

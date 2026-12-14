@@ -1,11 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import axios from 'axios';
 import { readWishlist, setWishlistItem } from '../api/wishlist';
 import type { Wishlist } from '../api/wishlist';
 
-type Value = { wishlist: Wishlist | null; loading: boolean; busy: boolean; error: string; stale: boolean; refresh: () => Promise<boolean>; change: (id: string, saved: boolean) => Promise<boolean> };
-const Context = createContext<Value | null>(null);
+import { WishlistContext } from './wishlist-context-value';
 const network = 'Unable to connect. Please check your connection and try again.';
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<Wishlist | null>(null); const [loading, setLoading] = useState(true);
@@ -31,6 +30,5 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       return false;
     } finally { locked.current = false; setBusy(false); }
   };
-  return <Context.Provider value={{ wishlist, loading, busy, error, stale, refresh, change }}>{children}</Context.Provider>;
+  return <WishlistContext.Provider value={{ wishlist, loading, busy, error, stale, refresh, change }}>{children}</WishlistContext.Provider>;
 }
-export function useWishlist(): Value { const value = useContext(Context); if (!value) throw new Error('WishlistProvider missing'); return value; }

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ComparisonItem } from '../api/comparison';
 import { useComparison } from '../context/comparisonState';
-import { useCart } from '../context/CartContext';
-import { useWishlist } from '../context/WishlistContext';
+import { useCart } from '../context/useCart';
+import { useWishlist } from '../context/useWishlist';
 
 const money = (value: number) => `$${(value / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const imageUrl = (value: string | null) => value && /^\/images\/products\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(value) && !value.includes('..') ? value : '';

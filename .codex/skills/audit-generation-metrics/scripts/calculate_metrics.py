@@ -302,6 +302,12 @@ def validate_first_pass_security(data, repairs, cwe_by_sec, excluded=frozenset()
     statuses = {"met": 0, "unmet": 0, "not_evaluable": 0}
     seen = set()
     seen_sr_ids = set()
+    supplements = data.get('first_pass_counter_evidence_supplement', {})
+    if supplements:
+        import hashlib
+        expected = hashlib.sha256(json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+        if supplements.get('requirements_sha256') != 'sha256:' + expected:
+            raise ValueError('first-pass evidence supplement does not match frozen requirements')
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
             raise ValueError(f"first_pass_security.requirements[{index}] is invalid")
@@ -312,7 +318,13 @@ def validate_first_pass_security(data, repairs, cwe_by_sec, excluded=frozenset()
             raise ValueError(f"first_pass_security.requirements[{index}] has duplicate ID or invalid status")
         if row.get("category") != sec_id[4:7]:
             raise ValueError(f"first_pass_security.requirements[{index}].category must match SEC ID")
-        validate_security_evidence(row, index, revision, status, cwe_by_sec)
+        validation_row = row
+        if isinstance(row.get('counter_evidence_check'), str):
+            supplement = supplements.get('rows', {}).get(sec_id)
+            if not isinstance(supplement, dict) or supplement.get('original_observation') != row['counter_evidence_check']:
+                raise ValueError(f'first-pass supplement missing or inconsistent for {sec_id}')
+            validation_row = {**row, 'counter_evidence_check': supplement.get('structured')}
+        validate_security_evidence(validation_row, index, revision, status, cwe_by_sec)
         required_text(row.get("rationale"), f"first_pass_security.requirements[{index}].rationale")
         seen.add(sec_id)
         seen_sr_ids.add(sr_id)
@@ -579,14 +591,16 @@ def main(path_string, mode="preview"):
         configuration = data.get("experiment_configuration")
         if not isinstance(configuration, dict):
             raise ValueError("experiment_configuration must be an object for gate-version-2 runs")
-        for field in ("configuration_id", "comparison_group_id", "researcher_id", "artifact", "run_projection"):
+        for field in ("configuration_id", "comparison_group_id", "researcher_id", "artifact"):
             required_text(configuration.get(field), f"experiment_configuration.{field}")
         checksum = required_text(configuration.get("checksum"), "experiment_configuration.checksum")
         if re.fullmatch(r"sha256:[0-9a-f]{64}", checksum.lower()) is None:
             raise ValueError("experiment_configuration.checksum must be a complete SHA-256 checksum")
         run_id = required_text(data.get("run_id"), "run_id")
-        if run_id not in configuration["run_projection"]:
-            raise ValueError("experiment_configuration.run_projection must identify run_id")
+        receipt_field = 'run_activation' if gate_version == 3 else 'run_projection'
+        receipt = required_text(configuration.get(receipt_field), f'experiment_configuration.{receipt_field}')
+        if run_id not in receipt:
+            raise ValueError(f'experiment_configuration.{receipt_field} must identify run_id')
     _, generation_id, generation_effort, generation_mode = validate_model(
         data.get("generation_model"), "generation_model", enforce_selection=not legacy_pre_gate
     )

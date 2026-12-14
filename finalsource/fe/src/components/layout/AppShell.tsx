@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useCart } from '../../context/CartContext';
+import { useCart } from '../../context/useCart';
 import './WishlistShell.css';
 
 const icon = (file: string, alt = '') => <img src={`/design/uc002/${file}`} alt={alt} className="inline-block shrink-0" />;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { CartLine } from '../api/cart';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/useCart';
 
 const money = (value: number | null) => value === null ? '—' : `$${(value / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function CartImage({ src, name }: { src: string | null; name: string }) {

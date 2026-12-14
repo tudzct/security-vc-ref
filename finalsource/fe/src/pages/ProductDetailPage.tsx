@@ -4,8 +4,8 @@ import axios from 'axios';
 import { loadProductDetail } from '../api/productDetail';
 import type { ItemPair, ProductDetail, Variant } from '../api/productDetail';
 import type { CatalogProduct } from '../api/catalog';
-import { useCart } from '../context/CartContext';
-import { useWishlist } from '../context/WishlistContext';
+import { useCart } from '../context/useCart';
+import { useWishlist } from '../context/useWishlist';
 import { useComparison } from '../context/comparisonState';
 
 type Dimension = keyof Variant['options'];

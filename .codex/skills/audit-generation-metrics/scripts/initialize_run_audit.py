@@ -52,6 +52,9 @@ def main() -> int:
         assessment = assessment_by_sec.get(entry["sec_id"])
         if assessment is None:
             raise SystemExit(f"missing assessment for {entry['sec_id']}")
+        check = assessment.get('counter_evidence_check')
+        if not isinstance(check, dict) or not isinstance(check.get('locations_checked'), list) or not check['locations_checked'] or check.get('result') not in {'none_found', 'contradiction_found', 'not_applicable'} or not isinstance(check.get('observation'), str) or not check['observation'].strip():
+            raise SystemExit(f"invalid structured counter_evidence_check for {entry['sec_id']}")
         row = {
             "sr_id": requirement["sr_id"],
             "sec_id": entry["sec_id"],
