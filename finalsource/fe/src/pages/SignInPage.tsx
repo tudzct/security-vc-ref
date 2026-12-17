@@ -44,6 +44,6 @@ export function AccountPage() {
   useEffect(()=>{ void check(); },[check]);
   if (loading) return <p role="status">Loading…</p>;
   if (error) return <div role="alert">{error} <button onClick={()=>void check()}>Retry</button></div>;
-  return data ? <section><h1>My Account</h1><p>Signed in as</p><p>{data.user.fullName}</p><p>{data.user.email}</p><Link to="/account/settings">Settings</Link><p><Link to="/">Back to home</Link></p></section> : null;
+  return data ? <section><h1>My Account</h1><p>Signed in as</p><p>{data.user.fullName}</p><p>{data.user.email}</p><Link to="/account/settings">Settings</Link><p><Link to="/account/browsing-history">Browsing History</Link></p><p><Link to="/">Back to home</Link></p></section> : null;
 }
 export function RecoveryShell() { return <section><h1>Forget Password</h1><Link to="/sign-in">Return to Sign In</Link></section>; }

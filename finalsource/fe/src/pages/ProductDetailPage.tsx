@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import { currentSession } from '../api/session';
+import { historyHttpStatus, recordHistoryView } from '../api/browsingHistory';
 import { loadProductDetail } from '../api/productDetail';
 import type { ItemPair, ProductDetail, Variant } from '../api/productDetail';
 import type { CatalogProduct } from '../api/catalog';
@@ -38,6 +40,28 @@ export function ProductDetailPage() {
   const [attempt, setAttempt] = useState(0);
   const [copyStatus, setCopyStatus] = useState('');
   const [imageFailed, setImageFailed] = useState(false);
+  const recordingVisit = useRef<{ controller: AbortController; attempted: boolean } | null>(null);
+  useEffect(() => {
+    const visit = { controller: new AbortController(), attempted: false };
+    recordingVisit.current = visit;
+    return () => visit.controller.abort();
+  }, [slug]);
+  const renderedProductId = !loading && !error && selection && data?.product.slug === slug ? data.product.id : null;
+  useEffect(() => {
+    const visit = recordingVisit.current;
+    if (!visit || visit.attempted || !renderedProductId) return;
+    visit.attempted = true;
+    const { signal } = visit.controller;
+    void currentSession(signal)
+      .then(() => signal.aborted ? undefined : recordHistoryView(renderedProductId, signal))
+      .catch((error: unknown) => {
+        if (historyHttpStatus(error) === 401) {
+          visit.controller.abort();
+          if (recordingVisit.current === visit) recordingVisit.current = null;
+        }
+      });
+  }, [renderedProductId]);
+
   const skipQuery = useRef<string | null>(null);
   const thumbnailStrip = useRef<HTMLDivElement>(null);
   const thumbnails = useRef<(HTMLButtonElement | null)[]>([]);

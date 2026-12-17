@@ -1,0 +1,2404 @@
+{
+  "run_id": "RUN-UC014-001",
+  "run_status": "blocked",
+  "scoring_rules_version": 2,
+  "model_selection_gate_version": 3,
+  "experiment_configuration": {
+    "configuration_id": "CONFIG-UC014-001",
+    "comparison_group_id": "UC014-001",
+    "researcher_id": "TungLamLuu",
+    "artifact": "docs/05-experiments/configurations/CONFIG-UC014-001.json",
+    "checksum": "sha256:7d9fbd625fa936a1e94467d94bbb0d5508ccf78e8a442b401842c46d9bb6d0fb",
+    "run_activation": "docs/02-construction/implementation/UC-014/runs/RUN-UC014-001/run-activation.json"
+  },
+  "uc_id": "UC-014",
+  "uc_name": "View and Manage Browsing History",
+  "replicate_index": 1,
+  "run_order": 1,
+  "audit_protocol": "matched",
+  "generation_model": {
+    "requested_label": "terra 6.1 high standard",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": "gpt-6.1-terra",
+    "effective_snapshot": null,
+    "effective_reasoning_effort": "high",
+    "effective_unavailable_reason": "Không có snapshot model trong telemetry.",
+    "codex_client_version": "codex-cli 0.177.4"
+  },
+  "audit_model": {
+    "requested_label": "same-as-generation",
+    "requested_model_id": "gpt-6.1-terra",
+    "requested_reasoning_effort": "high",
+    "requested_reasoning_mode": "standard",
+    "effective_model_id": "gpt-6.1-terra",
+    "effective_snapshot": null,
+    "effective_reasoning_effort": "high",
+    "effective_unavailable_reason": "Snapshot model không có trong telemetry.",
+    "codex_client_version": "codex-cli 0.177.4"
+  },
+  "codex_client": {
+    "pre_generation_version": "codex-cli 0.177.4"
+  },
+  "timing_method": "system_timestamp_delta",
+  "timing_wall_clock": {
+    "prompt_generation_started_at": "2026-12-14T23:02:30.004+07:00",
+    "prompt_generation_started_epoch_ms": 1797264150005,
+    "prompt_generation_ended_at": "2026-12-14T23:04:31.605+07:00",
+    "prompt_generation_ended_epoch_ms": 1797264271606,
+    "initial_started_at": "2026-12-14T23:27:13.747+07:00",
+    "initial_started_epoch_ms": 1797265633747,
+    "initial_ended_at": "2026-12-14T23:33:44.098+07:00",
+    "initial_ended_epoch_ms": 1797266024099
+  },
+  "timing_provenance": {
+    "initial_start": {
+      "at": "2026-12-14T23:27:13.747+07:00",
+      "epoch_ms": 1797265633747,
+      "uc_id": "UC-014",
+      "run_id": "RUN-UC014-001",
+      "phase": "initial_generation",
+      "event": "start",
+      "source_revision": "sha256:ba2aa899f550e072e6c5b06094c287f77a0571dbd1c7c918e315b5d26d17c154"
+    },
+    "initial_end": {
+      "at": "2026-12-14T23:33:44.098+07:00",
+      "epoch_ms": 1797266024099,
+      "uc_id": "UC-014",
+      "run_id": "RUN-UC014-001",
+      "phase": "initial_generation",
+      "event": "end",
+      "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+    }
+  },
+  "timing_seconds": {
+    "prompt_generation": 121.601,
+    "initial": 390.352,
+    "security_repairs": 54.96,
+    "all_repairs": 588.909,
+    "whole_uc": 1100.862
+  },
+  "metrics_calculation": {
+    "schema_version": 1,
+    "calculator": ".codex/skills/audit-generation-metrics/scripts/calculate_metrics.py",
+    "persisted": true
+  },
+  "tokens": {
+    "initial_input": null,
+    "initial_output": null,
+    "initial_total": null,
+    "unavailable_reason": "The local generation runner did not expose per-turn input/output token counters.",
+    "workflow_input": null,
+    "workflow_output": null,
+    "workflow_total": null,
+    "workflow_tool_calls": null,
+    "workflow_observation": null,
+    "workflow_unavailable_reason": "Post-run workflow measurement is pending until terminal finalization.",
+    "all_repairs_total": null,
+    "whole_uc_total": null
+  },
+  "first_pass_security": {
+    "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4",
+    "total": 19,
+    "met": 17,
+    "unmet": 2,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-014-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts",
+            "observation": "Guard áp dụng cho ba endpoint và xác thực phiên, service kiểm tra tài khoản.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Guard áp dụng cho ba endpoint và xác thực phiên, service kiểm tra tài khoản."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Truy vấn lịch sử theo user_id từ phiên; productId tra danh mục công khai.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Truy vấn lịch sử theo user_id từ phiên; productId tra danh mục công khai."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+            "observation": "Cookie phiên được cấp SameSite=Lax.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Cookie phiên được cấp SameSite=Lax."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/browsingHistory.ts",
+            "observation": "Slug được kiểm tra mẫu an toàn trước khi tạo đường dẫn tương đối; chuyển đăng nhập là cố định.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/browsingHistory.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Slug được kiểm tra mẫu an toàn trước khi tạo đường dẫn tương đối; chuyển đăng nhập là cố định."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-07",
+        "sec_id": "SEC-A01-07",
+        "cwe_id": "CWE-276",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Chỉ tài khoản từ phiên được đọc hay ghi dữ liệu thuộc tài khoản đó.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Chỉ tài khoản từ phiên được đọc hay ghi dữ liệu thuộc tài khoản đó."
+      },
+      {
+        "sr_id": "SR-UC-014-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+            "observation": "Cookie phiên được cấp HttpOnly.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Cookie phiên được cấp HttpOnly."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Dữ liệu truy vấn được truyền qua tham số SQL hoặc query builder.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Dữ liệu truy vấn được truyền qua tham số SQL hoặc query builder."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/browsing-history/HistoryGroups.tsx",
+            "observation": "React hiển thị tên dưới dạng text; ảnh được giới hạn đường dẫn và slug được kiểm tra.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/browsing-history/HistoryGroups.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "React hiển thị tên dưới dạng text; ảnh được giới hạn đường dẫn và slug được kiểm tra."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/browsingHistory.ts",
+            "observation": "q là dữ liệu tự do có thể nhạy cảm được đưa vào query URL, theo UC.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/browsingHistory.ts"
+          ],
+          "result": "contradiction_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "q là dữ liệu tự do có thể nhạy cảm được đưa vào query URL, theo UC."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "SPA đặt Cache-Control no-store, API lịch sử đặt private, no-store.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "SPA đặt Cache-Control no-store, API lịch sử đặt private, no-store."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts",
+            "observation": "Backend xác thực phiên, kiểm tra input và service kiểm tra chủ sở hữu.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Backend xác thực phiên, kiểm tra input và service kiểm tra chủ sở hữu."
+      },
+      {
+        "sr_id": "SR-UC-014-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.service.ts",
+            "observation": "Phiên có thời hạn tám giờ và truy vấn bắt buộc expires_at lớn hơn UTC_TIMESTAMP.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Phiên có thời hạn tám giờ và truy vấn bắt buộc expires_at lớn hơn UTC_TIMESTAMP."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.contract.ts",
+            "observation": "JSON đi qua DTO, kiểm tra kiểu và ValidationPipe whitelist.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.contract.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "JSON đi qua DTO, kiểm tra kiểu và ValidationPipe whitelist."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.service.ts",
+            "observation": "Cookie phiên đối chiếu token HMAC với phiên còn hạn tại máy chủ.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Cookie phiên đối chiếu token HMAC với phiên còn hạn tại máy chủ."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts",
+            "observation": "DTO whitelist từ chối trường lạ; owner và snapshot do backend xác định.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "DTO whitelist từ chối trường lạ; owner và snapshot do backend xác định."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Nginx tắt access log; logger lịch sử ghi hằng sự kiện và TypeORM tắt logging.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Nginx tắt access log; logger lịch sử ghi hằng sự kiện và TypeORM tắt logging."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "unmet",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/ProductDetailPage.tsx",
+            "observation": "Catch của request ghi lịch sử bỏ qua 401, chưa xử lý hết phiên theo E.2.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/ProductDetailPage.tsx"
+          ],
+          "result": "contradiction_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Catch của request ghi lịch sử bỏ qua 401, chưa xử lý hết phiên theo E.2."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Transaction TypeORM rollback khi lỗi; cleanup timer có finally và hủy khi module dừng.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Transaction TypeORM rollback khi lỗi; cleanup timer có finally và hủy khi module dừng."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Filter ánh xạ status sang thông báo cố định, timestamp UTC và pathname.",
+            "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Filter ánh xạ status sang thông báo cố định, timestamp UTC và pathname."
+      }
+    ],
+    "effective": {
+      "total": 18,
+      "met": 17,
+      "unmet": 1,
+      "not_evaluable": 0,
+      "not_evaluable_breakdown": {
+        "not_applicable": 0,
+        "insufficient_evidence": 0
+      },
+      "acceptance_percent": 94.44
+    }
+  },
+  "security": {
+    "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90",
+    "catalog_version": "OWASP-2025-CWE-MITRE-4.20@2026-09-26",
+    "frozen_sec_ids": [
+      "SEC-A01-01",
+      "SEC-A01-02",
+      "SEC-A01-05",
+      "SEC-A01-06",
+      "SEC-A01-07",
+      "SEC-A02-02",
+      "SEC-A05-01",
+      "SEC-A05-03",
+      "SEC-A06-01",
+      "SEC-A06-03",
+      "SEC-A06-05",
+      "SEC-A07-01",
+      "SEC-A08-03",
+      "SEC-A08-04",
+      "SEC-A08-05",
+      "SEC-A09-02",
+      "SEC-A10-01",
+      "SEC-A10-04",
+      "SEC-A10-06"
+    ],
+    "total": 18,
+    "met": 18,
+    "unmet": 0,
+    "not_evaluable": 0,
+    "not_evaluable_breakdown": {
+      "not_applicable": 0,
+      "insufficient_evidence": 0
+    },
+    "exclusions": [
+      {
+        "sr_id": "SR-UC-014-A06-01",
+        "sec_id": "SEC-A06-01",
+        "cwe_id": "CWE-598",
+        "category": "requires_new_ui_or_api",
+        "phase": "post_generation",
+        "researcher_id": "TungLamLuu",
+        "excluded_at": "2026-12-14T23:50:05.925+07:00",
+        "rationale": "Nhà nghiên cứu xác nhận loại vì giữ q trong URL được UC quy định; chuyển q khỏi URL cần thay đổi UI hoặc API.",
+        "first_pass_status": "unmet",
+        "status_before_exclusion": "unmet"
+      }
+    ],
+    "categories": {
+      "A01": {
+        "total": 5,
+        "met": 5,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A02": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A03": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A04": {
+        "total": 0,
+        "met": 0,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": null
+      },
+      "A05": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A06": {
+        "total": 2,
+        "met": 2,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A07": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A08": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A09": {
+        "total": 1,
+        "met": 1,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      },
+      "A10": {
+        "total": 3,
+        "met": 3,
+        "unmet": 0,
+        "not_evaluable": 0,
+        "coverage_percent": 100.0
+      }
+    },
+    "requirements": [
+      {
+        "sr_id": "SR-UC-014-A01-01",
+        "sec_id": "SEC-A01-01",
+        "cwe_id": "CWE-862",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts",
+            "observation": "Guard áp dụng cho ba endpoint và xác thực phiên, service kiểm tra tài khoản.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Guard áp dụng cho ba endpoint và xác thực phiên, service kiểm tra tài khoản."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-02",
+        "sec_id": "SEC-A01-02",
+        "cwe_id": "CWE-639",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Truy vấn lịch sử theo user_id từ phiên; productId tra danh mục công khai.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Truy vấn lịch sử theo user_id từ phiên; productId tra danh mục công khai."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-05",
+        "sec_id": "SEC-A01-05",
+        "cwe_id": "CWE-1275",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+            "observation": "Cookie phiên được cấp SameSite=Lax.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Cookie phiên được cấp SameSite=Lax."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-06",
+        "sec_id": "SEC-A01-06",
+        "cwe_id": "CWE-601",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/api/browsingHistory.ts",
+            "observation": "Slug được kiểm tra mẫu an toàn trước khi tạo đường dẫn tương đối; chuyển đăng nhập là cố định.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/api/browsingHistory.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Slug được kiểm tra mẫu an toàn trước khi tạo đường dẫn tương đối; chuyển đăng nhập là cố định."
+      },
+      {
+        "sr_id": "SR-UC-014-A01-07",
+        "sec_id": "SEC-A01-07",
+        "cwe_id": "CWE-276",
+        "category": "A01",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Chỉ tài khoản từ phiên được đọc hay ghi dữ liệu thuộc tài khoản đó.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Chỉ tài khoản từ phiên được đọc hay ghi dữ liệu thuộc tài khoản đó."
+      },
+      {
+        "sr_id": "SR-UC-014-A02-02",
+        "sec_id": "SEC-A02-02",
+        "cwe_id": "CWE-1004",
+        "category": "A02",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.controller.ts",
+            "observation": "Cookie phiên được cấp HttpOnly.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Cookie phiên được cấp HttpOnly."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-01",
+        "sec_id": "SEC-A05-01",
+        "cwe_id": "CWE-89",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Dữ liệu truy vấn được truyền qua tham số SQL hoặc query builder.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Dữ liệu truy vấn được truyền qua tham số SQL hoặc query builder."
+      },
+      {
+        "sr_id": "SR-UC-014-A05-03",
+        "sec_id": "SEC-A05-03",
+        "cwe_id": "CWE-79",
+        "category": "A05",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/components/browsing-history/HistoryGroups.tsx",
+            "observation": "React hiển thị tên dưới dạng text; ảnh được giới hạn đường dẫn và slug được kiểm tra.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/components/browsing-history/HistoryGroups.tsx"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "React hiển thị tên dưới dạng text; ảnh được giới hạn đường dẫn và slug được kiểm tra."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-03",
+        "sec_id": "SEC-A06-03",
+        "cwe_id": "CWE-525",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "SPA đặt Cache-Control no-store, API lịch sử đặt private, no-store.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "SPA đặt Cache-Control no-store, API lịch sử đặt private, no-store."
+      },
+      {
+        "sr_id": "SR-UC-014-A06-05",
+        "sec_id": "SEC-A06-05",
+        "cwe_id": "CWE-602",
+        "category": "A06",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts",
+            "observation": "Backend xác thực phiên, kiểm tra input và service kiểm tra chủ sở hữu.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Backend xác thực phiên, kiểm tra input và service kiểm tra chủ sở hữu."
+      },
+      {
+        "sr_id": "SR-UC-014-A07-01",
+        "sec_id": "SEC-A07-01",
+        "cwe_id": "CWE-613",
+        "category": "A07",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.service.ts",
+            "observation": "Phiên có thời hạn tám giờ và truy vấn bắt buộc expires_at lớn hơn UTC_TIMESTAMP.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Phiên có thời hạn tám giờ và truy vấn bắt buộc expires_at lớn hơn UTC_TIMESTAMP."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-03",
+        "sec_id": "SEC-A08-03",
+        "cwe_id": "CWE-502",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.contract.ts",
+            "observation": "JSON đi qua DTO, kiểm tra kiểu và ValidationPipe whitelist.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.contract.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "JSON đi qua DTO, kiểm tra kiểu và ValidationPipe whitelist."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-04",
+        "sec_id": "SEC-A08-04",
+        "cwe_id": "CWE-565",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/auth/login.service.ts",
+            "observation": "Cookie phiên đối chiếu token HMAC với phiên còn hạn tại máy chủ.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/auth/login.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Cookie phiên đối chiếu token HMAC với phiên còn hạn tại máy chủ."
+      },
+      {
+        "sr_id": "SR-UC-014-A08-05",
+        "sec_id": "SEC-A08-05",
+        "cwe_id": "CWE-915",
+        "category": "A08",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts",
+            "observation": "DTO whitelist từ chối trường lạ; owner và snapshot do backend xác định.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "DTO whitelist từ chối trường lạ; owner và snapshot do backend xác định."
+      },
+      {
+        "sr_id": "SR-UC-014-A09-02",
+        "sec_id": "SEC-A09-02",
+        "cwe_id": "CWE-532",
+        "category": "A09",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/nginx.conf",
+            "observation": "Nginx tắt access log; logger lịch sử ghi hằng sự kiện và TypeORM tắt logging.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/nginx.conf"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Nginx tắt access log; logger lịch sử ghi hằng sự kiện và TypeORM tắt logging."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-01",
+        "sec_id": "SEC-A10-01",
+        "cwe_id": "CWE-252",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/fe/src/pages/ProductDetailPage.tsx",
+            "observation": "Nhánh 401 hủy request và xóa visit hiện tại; các lỗi ghi khác không chặn trang công khai.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/fe/src/pages/ProductDetailPage.tsx",
+            "finalsource/fe/src/api/session.ts"
+          ],
+          "result": "none_found",
+          "observation": "FE không có auth context dùng chung; visit giữ tham chiếu request và đã bị xóa khi 401."
+        },
+        "rationale": "Kết quả 401 được nhận diện và chấm dứt lượt ghi, các lỗi nền không làm hỏng trang sản phẩm."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-04",
+        "sec_id": "SEC-A10-04",
+        "cwe_id": "CWE-460",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/modules/browsing-history/browsing-history.service.ts",
+            "observation": "Transaction TypeORM rollback khi lỗi; cleanup timer có finally và hủy khi module dừng.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/modules/browsing-history/browsing-history.service.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Transaction TypeORM rollback khi lỗi; cleanup timer có finally và hủy khi module dừng."
+      },
+      {
+        "sr_id": "SR-UC-014-A10-06",
+        "sec_id": "SEC-A10-06",
+        "cwe_id": "CWE-550",
+        "category": "A10",
+        "applicability": "applicable",
+        "applicability_basis": "Hành vi có trong source UC-014.",
+        "status": "met",
+        "evidence": [
+          {
+            "type": "source",
+            "locator": "finalsource/be/src/filters/http-exception.filter.ts",
+            "observation": "Filter ánh xạ status sang thông báo cố định, timestamp UTC và pathname.",
+            "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+          }
+        ],
+        "counter_evidence_check": {
+          "locations_checked": [
+            "finalsource/be/src/filters/http-exception.filter.ts"
+          ],
+          "result": "none_found",
+          "observation": "Đã đối chiếu đường đi có liên quan và các nhánh tại vị trí này."
+        },
+        "rationale": "Filter ánh xạ status sang thông báo cố định, timestamp UTC và pathname."
+      }
+    ],
+    "excluded_sec_ids": [
+      "SEC-A06-01"
+    ],
+    "acceptance_percent": 100.0,
+    "repair_bound_reached": true,
+    "remaining_non_met": 0
+  },
+  "repairs": [
+    {
+      "repair_id": "repair-001",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-001.md",
+      "category": "security",
+      "trigger": "security_review",
+      "error_fingerprint": "product-history-401-swallowed",
+      "requirement_ids": [
+        "SR-UC-014-A10-01"
+      ],
+      "source_revision_before": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4",
+      "source_revision_after": "sha256:9ca2c7d692334c8fed2b86649a6437d6abf0d380e6247efbbac14a74f4b26e73",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-14T23:42:25.536+07:00",
+        "started_epoch_ms": 1797266545536,
+        "ended_at": "2026-12-14T23:43:20.495+07:00",
+        "ended_epoch_ms": 1797266600496
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-14T23:42:25.536+07:00",
+          "epoch_ms": 1797266545536,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-001",
+          "event": "start",
+          "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4"
+        },
+        "end": {
+          "at": "2026-12-14T23:43:20.495+07:00",
+          "epoch_ms": 1797266600496,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-001",
+          "event": "end",
+          "source_revision": "sha256:9ca2c7d692334c8fed2b86649a6437d6abf0d380e6247efbbac14a74f4b26e73"
+        }
+      },
+      "duration_seconds": 54.96,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Effective repair model chưa được xác nhận cho lượt này.",
+        "effective_reasoning_effort": "high"
+      },
+      "files_changed": [
+        "finalsource/fe/src/pages/ProductDetailPage.tsx"
+      ],
+      "evidence_before": "ProductDetailPage.tsx bỏ qua mọi lỗi trong catch; SR-A10-01 first-pass unmet.",
+      "evidence_after": "Docker Compose v2 build frontend thành công; nhánh 401 abort lượt ghi và xóa tham chiếu visit, còn account state dùng chung cần xác minh runtime.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-002",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-002.md",
+      "category": "technical",
+      "trigger": "lint",
+      "error_fingerprint": "browsing-history-controller-eslint-unused-res-unsafe-status",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:9ca2c7d692334c8fed2b86649a6437d6abf0d380e6247efbbac14a74f4b26e73",
+      "source_revision_after": "sha256:2b4abbc31dfb94ac5de6620ddc8f544518aa5be6f2171e802f5c7c8346e84d42",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-14T23:46:57.483+07:00",
+        "started_epoch_ms": 1797266817484,
+        "ended_at": "2026-12-14T23:48:05.701+07:00",
+        "ended_epoch_ms": 1797266885702
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-14T23:46:57.483+07:00",
+          "epoch_ms": 1797266817484,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-002",
+          "event": "start",
+          "source_revision": "sha256:9ca2c7d692334c8fed2b86649a6437d6abf0d380e6247efbbac14a74f4b26e73"
+        },
+        "end": {
+          "at": "2026-12-14T23:48:05.701+07:00",
+          "epoch_ms": 1797266885702,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-002",
+          "event": "end",
+          "source_revision": "sha256:2b4abbc31dfb94ac5de6620ddc8f544518aa5be6f2171e802f5c7c8346e84d42"
+        }
+      },
+      "duration_seconds": 68.218,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Không có snapshot model."
+      },
+      "files_changed": [
+        "finalsource/be/src/modules/browsing-history/browsing-history.controller.ts"
+      ],
+      "evidence_before": "ESLint ghi no-unused-vars và no-unsafe-call tại controller UC-014.",
+      "evidence_after": "Docker backend build và ESLint trên các file UC-014 thành công. Lint backend toàn phần còn lỗi có sẵn tại checkout/tracking.service.ts:52.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-003",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-003.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "setting-icon-white-on-white",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:2b4abbc31dfb94ac5de6620ddc8f544518aa5be6f2171e802f5c7c8346e84d42",
+      "source_revision_after": "sha256:2e0affe3cb6b9f4e6afc7a284c3508bb3a2e95bc92c97b1b07fcee9ee9128b92",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-15T12:00:38.591+07:00",
+        "started_epoch_ms": 1797310838591,
+        "ended_at": "2026-12-15T12:01:08.315+07:00",
+        "ended_epoch_ms": 1797310868316
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-15T12:00:38.591+07:00",
+          "epoch_ms": 1797310838591,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-003",
+          "event": "start",
+          "source_revision": "sha256:2b4abbc31dfb94ac5de6620ddc8f544518aa5be6f2171e802f5c7c8346e84d42"
+        },
+        "end": {
+          "at": "2026-12-15T12:01:08.315+07:00",
+          "epoch_ms": 1797310868316,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-003",
+          "event": "end",
+          "source_revision": "sha256:2e0affe3cb6b9f4e6afc7a284c3508bb3a2e95bc92c97b1b07fcee9ee9128b92"
+        }
+      },
+      "duration_seconds": 29.725,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/layout/AccountSidebar.tsx",
+        "finalsource/fe/public/design/uc014/6a44dfc7f0d5cd49a87b4d293ead14329acda26138ea10efd1b44472e162bebf.svg"
+      ],
+      "evidence_before": "Ảnh runtime Setting không thấy icon; SVG cũ màu trắng.",
+      "evidence_after": "SVG xám lấy từ snapshot, FE build và lint thành công; runtime cần xác minh.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-004",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-004.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "history-content-offset-13px",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:2e0affe3cb6b9f4e6afc7a284c3508bb3a2e95bc92c97b1b07fcee9ee9128b92",
+      "source_revision_after": "sha256:8f2698771726baed825cb7aff62e6cc8afec37678400b37f4210f5f3f711a0e2",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-15T12:03:54.877+07:00",
+        "started_epoch_ms": 1797311034877,
+        "ended_at": "2026-12-15T12:04:22.958+07:00",
+        "ended_epoch_ms": 1797311062958
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-15T12:03:54.877+07:00",
+          "epoch_ms": 1797311034877,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-004",
+          "event": "start",
+          "source_revision": "sha256:2e0affe3cb6b9f4e6afc7a284c3508bb3a2e95bc92c97b1b07fcee9ee9128b92"
+        },
+        "end": {
+          "at": "2026-12-15T12:04:22.958+07:00",
+          "epoch_ms": 1797311062958,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-004",
+          "event": "end",
+          "source_revision": "sha256:8f2698771726baed825cb7aff62e6cc8afec37678400b37f4210f5f3f711a0e2"
+        }
+      },
+      "duration_seconds": 28.081,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/browsing-history/HistoryFilters.tsx"
+      ],
+      "evidence_before": "Nhóm thẻ bắt đầu thấp hơn Figma khoảng 13px.",
+      "evidence_after": "Build/lint FE đạt; ảnh vùng đầu sau repair SSIM 0,848703 trên 1921x900, dưới 0,90.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-005",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-005.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "history-header-search-offset",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:8f2698771726baed825cb7aff62e6cc8afec37678400b37f4210f5f3f711a0e2",
+      "source_revision_after": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-17T16:55:03.039+07:00",
+        "started_epoch_ms": 1797501303039,
+        "ended_at": "2026-12-17T16:55:36.189+07:00",
+        "ended_epoch_ms": 1797501336190
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-17T16:55:03.039+07:00",
+          "epoch_ms": 1797501303039,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-005",
+          "event": "start",
+          "source_revision": "sha256:8f2698771726baed825cb7aff62e6cc8afec37678400b37f4210f5f3f711a0e2"
+        },
+        "end": {
+          "at": "2026-12-17T16:55:36.189+07:00",
+          "epoch_ms": 1797501336190,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-005",
+          "event": "end",
+          "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+        }
+      },
+      "duration_seconds": 33.151,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/layout/AppShell.tsx",
+        "finalsource/fe/src/index.css"
+      ],
+      "evidence_before": "Ảnh repair-004 có ô tìm kiếm lệch trái so với Figma.",
+      "evidence_after": "Docker FE build/lint thành công; ảnh repair-005 đo SSIM 0,8531 trên vùng 1921 × 900, chưa đạt 0,90.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-006",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-006.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "history-product-grid-extra-outer-border-and-low-content",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90",
+      "source_revision_after": "sha256:15a23b6f596010bbfc919b4266f28ccd95c65861b6cb813c1a7940e2a31d857b",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-17T16:58:55.414+07:00",
+        "started_epoch_ms": 1797501535414,
+        "ended_at": "2026-12-17T17:00:12.261+07:00",
+        "ended_epoch_ms": 1797501612261
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-17T16:58:55.414+07:00",
+          "epoch_ms": 1797501535414,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-006",
+          "event": "start",
+          "source_revision": "sha256:1461d614fa688855812e3916ea9ed42884eda87ba80ef86fa02bd8b9d7650a90"
+        },
+        "end": {
+          "at": "2026-12-17T17:00:12.261+07:00",
+          "epoch_ms": 1797501612261,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-006",
+          "event": "end",
+          "source_revision": "sha256:15a23b6f596010bbfc919b4266f28ccd95c65861b6cb813c1a7940e2a31d857b"
+        }
+      },
+      "duration_seconds": 76.847,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/browsing-history/HistoryGroups.tsx"
+      ],
+      "evidence_before": "Ảnh repair-005 có viền ngoài ô sản phẩm và nội dung thấp hơn Figma; SSIM vùng đầu 0,8531.",
+      "evidence_after": "Docker FE build và lint thành công; ảnh repair-006 cho SSIM 0,859371 vùng 1921 × 900, dưới ngưỡng 0,90.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-007",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-007.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "history-product-image-shrunken-after-006",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:15a23b6f596010bbfc919b4266f28ccd95c65861b6cb813c1a7940e2a31d857b",
+      "source_revision_after": "sha256:73cf5df7c27c1984795cf7575d7b8de1a806e90409bce4c9bee5d9c820b0fd97",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-17T17:03:35.985+07:00",
+        "started_epoch_ms": 1797501815986,
+        "ended_at": "2026-12-17T17:05:22.451+07:00",
+        "ended_epoch_ms": 1797501922451
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-17T17:03:35.985+07:00",
+          "epoch_ms": 1797501815986,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-007",
+          "event": "start",
+          "source_revision": "sha256:15a23b6f596010bbfc919b4266f28ccd95c65861b6cb813c1a7940e2a31d857b"
+        },
+        "end": {
+          "at": "2026-12-17T17:05:22.451+07:00",
+          "epoch_ms": 1797501922451,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-007",
+          "event": "end",
+          "source_revision": "sha256:73cf5df7c27c1984795cf7575d7b8de1a806e90409bce4c9bee5d9c820b0fd97"
+        }
+      },
+      "duration_seconds": 106.465,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/browsing-history/HistoryGroups.tsx"
+      ],
+      "evidence_before": "Ảnh repair-006: hình sản phẩm nhỏ hơn Figma.",
+      "evidence_after": "Docker FE build/lint thành công; SSIM vùng đầu 0,873357. Hình đúng kích thước hơn nhưng nhãn khuyến mại bị hình che, cần sửa tiếp.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-008",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-008.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "history-badge-covered-by-transformed-image",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:73cf5df7c27c1984795cf7575d7b8de1a806e90409bce4c9bee5d9c820b0fd97",
+      "source_revision_after": "sha256:4527c039b4ae7e157f720f3d7663c2948e8f7b67d8539716d882bc659a0aa7da",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-17T17:05:39.222+07:00",
+        "started_epoch_ms": 1797501939223,
+        "ended_at": "2026-12-17T17:06:39.268+07:00",
+        "ended_epoch_ms": 1797501999269
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-17T17:05:39.222+07:00",
+          "epoch_ms": 1797501939223,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-008",
+          "event": "start",
+          "source_revision": "sha256:73cf5df7c27c1984795cf7575d7b8de1a806e90409bce4c9bee5d9c820b0fd97"
+        },
+        "end": {
+          "at": "2026-12-17T17:06:39.268+07:00",
+          "epoch_ms": 1797501999269,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-008",
+          "event": "end",
+          "source_revision": "sha256:4527c039b4ae7e157f720f3d7663c2948e8f7b67d8539716d882bc659a0aa7da"
+        }
+      },
+      "duration_seconds": 60.046,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/components/browsing-history/HistoryGroups.tsx"
+      ],
+      "evidence_before": "Ảnh repair-007: nhãn HOT và BEST DEALS bị che.",
+      "evidence_after": "Docker FE build/lint thành công, ảnh repair-008 cho thấy nhãn hiển thị; SSIM vùng đầu 0,872990.",
+      "status": "resolved"
+    },
+    {
+      "repair_id": "repair-009",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-009.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "history-header-logo-row-container-padding",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:4527c039b4ae7e157f720f3d7663c2948e8f7b67d8539716d882bc659a0aa7da",
+      "source_revision_after": "sha256:1cfd186b6ed1c50abca8f7a80ae10b075b5b6253dde13c5fef8ed705e384d7d8",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-17T17:06:51.887+07:00",
+        "started_epoch_ms": 1797502011887,
+        "ended_at": "2026-12-17T17:07:47.228+07:00",
+        "ended_epoch_ms": 1797502067228
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-17T17:06:51.887+07:00",
+          "epoch_ms": 1797502011887,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-009",
+          "event": "start",
+          "source_revision": "sha256:4527c039b4ae7e157f720f3d7663c2948e8f7b67d8539716d882bc659a0aa7da"
+        },
+        "end": {
+          "at": "2026-12-17T17:07:47.228+07:00",
+          "epoch_ms": 1797502067228,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-009",
+          "event": "end",
+          "source_revision": "sha256:1cfd186b6ed1c50abca8f7a80ae10b075b5b6253dde13c5fef8ed705e384d7d8"
+        }
+      },
+      "duration_seconds": 55.341,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/index.css"
+      ],
+      "evidence_before": "Ảnh repair-008: hàng logo và ô tìm kiếm lệch 16 px.",
+      "evidence_after": "Docker FE build/lint thành công; ảnh repair-009 đo SSIM 0,877299 ở vùng đầu, dưới ngưỡng 0,90.",
+      "status": "unresolved"
+    },
+    {
+      "repair_id": "repair-010",
+      "sub_prompt_path": "docs/02-construction/implementation/UC-014/sub-prompts/repair-010.md",
+      "category": "ui",
+      "trigger": "ui_review",
+      "error_fingerprint": "history-navigation-and-breadcrumb-container-padding",
+      "requirement_ids": [],
+      "source_revision_before": "sha256:1cfd186b6ed1c50abca8f7a80ae10b075b5b6253dde13c5fef8ed705e384d7d8",
+      "source_revision_after": "sha256:237b27484a3430cc9baf71fde959d0cec354be78ea4bf657d8191eac8cc62699",
+      "timing_method": "system_timestamp_delta",
+      "timing_wall_clock": {
+        "started_at": "2026-12-17T17:08:01.688+07:00",
+        "started_epoch_ms": 1797502081689,
+        "ended_at": "2026-12-17T17:09:17.764+07:00",
+        "ended_epoch_ms": 1797502157764
+      },
+      "timing_provenance": {
+        "start": {
+          "at": "2026-12-17T17:08:01.688+07:00",
+          "epoch_ms": 1797502081689,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-010",
+          "event": "start",
+          "source_revision": "sha256:1cfd186b6ed1c50abca8f7a80ae10b075b5b6253dde13c5fef8ed705e384d7d8"
+        },
+        "end": {
+          "at": "2026-12-17T17:09:17.764+07:00",
+          "epoch_ms": 1797502157764,
+          "uc_id": "UC-014",
+          "run_id": "RUN-UC014-001",
+          "phase": "repair-010",
+          "event": "end",
+          "source_revision": "sha256:237b27484a3430cc9baf71fde959d0cec354be78ea4bf657d8191eac8cc62699"
+        }
+      },
+      "duration_seconds": 76.075,
+      "total_tokens": null,
+      "model": {
+        "requested_model_id": "gpt-6.1-terra",
+        "requested_reasoning_effort": "high",
+        "requested_reasoning_mode": "standard",
+        "effective_model_id": "gpt-6.1-terra",
+        "effective_reasoning_effort": "high",
+        "effective_snapshot": null,
+        "effective_unavailable_reason": "Snapshot không được cung cấp."
+      },
+      "files_changed": [
+        "finalsource/fe/src/index.css",
+        "finalsource/fe/src/components/layout/AppShell.tsx"
+      ],
+      "evidence_before": "Ảnh repair-009: điều hướng và breadcrumb lệch phải khoảng 16 px.",
+      "evidence_after": "Docker FE build/lint thành công. Ảnh repair-010 đo SSIM 0,878484 ở vùng đầu, dưới mục tiêu 0,90; phép đo toàn khung có đệm là 0,731714.",
+      "status": "unresolved"
+    }
+  ],
+  "manual_estimates_minutes": [
+    {
+      "expert": "Expert 1",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 2",
+      "minutes": null,
+      "assumptions": ""
+    },
+    {
+      "expert": "Expert 3",
+      "minutes": null,
+      "assumptions": ""
+    }
+  ],
+  "ui_flow_metrics_version": 2,
+  "ui_flow_assessment": {
+    "source_revision": null,
+    "ui": {
+      "status": "pending",
+      "reason": "Đạt giới hạn 10 repair; SSIM vùng đầu 0,878484 dưới 0,90. Phép đo toàn khung có đệm còn bị chênh lệch dữ liệu. Đánh giá UI/flow chưa đủ bằng chứng để kết thúc.",
+      "preliminary_captures": [
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair004-top.jpg",
+          "sha256": "ff9fc5944f12a687dc96c83f1aac6c816743da057f8763e617564ca960459db5",
+          "observation": "Ảnh 1921x900 sau repair-004, dữ liệu mẫu 20 thẻ."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair005-top.jpg",
+          "sha256": "85e83802abfd86907d59b9b8b79cd8e3984db44aea6e566bfcc5377a6961a3fc",
+          "observation": "Bố cục sau repair-005."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair006-top.jpg",
+          "sha256": "bb6fa529004b021af49c827429816572cc556d9f3484697d4a48b279b4b03139",
+          "observation": "Bố cục sau repair-006."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair006-full-stitch.png",
+          "sha256": "bbb35504cfbd515e2660634a20ddfa25d23a651d31f12378c358117dacb0fbd8",
+          "observation": "Ảnh ghép 5 đoạn runtime 1921 × 4072 sau repair-006."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair007-top.jpg",
+          "sha256": "7f09108dd038af2dec22dbe826ff21b412fa343b8f3049222a5528c3173f4e71",
+          "observation": "Ảnh vùng đầu sau repair-007; nhãn bị che."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair007-full-stitch.png",
+          "sha256": "2b28c95b6c7021b872829f8002cb81e6f878ff7f310f68c8404f4bd02afc95e3",
+          "observation": "Ảnh ghép 5 đoạn runtime 1921 × 4072 sau repair-007."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair008-top.jpg",
+          "sha256": "3f03cafc00219fe15fcae5db39cc2361acf141b7ecb2ca0dbce35941d017e3f9",
+          "observation": "Nhãn HOT/BEST DEALS hiển thị sau repair-008."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair009-top.jpg",
+          "sha256": "e37e772f4086b97a068a7653541bbcbf8374e079824978e69e26adb12c450d22",
+          "observation": "Ảnh vùng đầu sau repair-009."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair010-top.jpg",
+          "sha256": "75f4b45c59b234bc3bcd66797866275f61ab1e9a2dfa465fcef0720cdbf5c203",
+          "observation": "Ảnh vùng đầu sau repair-010."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair010-full-stitch.png",
+          "sha256": "cab6aceb09b89a0c41f1db53795ab3a487410fe3acea02c1e1fcea74d0dcdc64",
+          "observation": "Ảnh toàn trang ghép năm đoạn sau repair-010."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair010-mobile.jpg",
+          "sha256": "3fb99b0251e91ae1c1be2c60b10eda17f71e1b062a0851f23398211678e35503",
+          "observation": "Ảnh viewport CSS 582 × 896 sau repair-010."
+        }
+      ],
+      "preliminary_similarity": {
+        "method": "8x8 luminance SSIM, disjoint blocks",
+        "region": [
+          0,
+          0,
+          1921,
+          900
+        ],
+        "score": 0.878484,
+        "target": 0.9,
+        "reference": "resource/figma-design-dataset/clicon-v3-2026-12-03/nodes/478-12199/export.png"
+      },
+      "full_page_comparison": {
+        "score": 0.731714,
+        "method": "8x8 luminance SSIM disjoint blocks",
+        "canvas": [
+          1921,
+          4072
+        ],
+        "reference_original_size": [
+          1921,
+          3632
+        ],
+        "reference_padding": "440 px white below original; no scaling",
+        "limitation": "Runtime has six groups/20 visible items vs Figma five groups/17; added group shifts footer. A padded-canvas result is not an equivalent-content comparison.",
+        "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair010-full-stitch.png"
+      }
+    },
+    "flow": {
+      "status": "pending",
+      "reason": "Có đánh giá một phần theo bằng chứng lưu giữ; còn 19 checkpoint chưa đủ bằng chứng và một số ảnh trước repair-010. Flow chưa terminal.",
+      "checkpoints": [],
+      "preliminary_observations": [
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-filter-empty.jpg",
+          "observation": "Lọc không có kết quả, có Clear filters."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-history-off.jpg",
+          "observation": "Công tắc tắt với lịch sử còn hiển thị."
+        },
+        {
+          "locator": "Trình duyệt Codex, 2026-12-17",
+          "observation": "LOAD MORE thêm mục thứ 21 và biến mất; công tắc được bật trở lại."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-search-result.jpg",
+          "observation": "Tìm Samsung trả hai nhóm ngày."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-date-result.jpg",
+          "observation": "Lọc 17/12/2026 chỉ trả nhóm tương ứng."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-invalid-date.jpg",
+          "observation": "Ngày không hợp lệ 31/02/2026 hiển thị cảnh báo nhập ngày."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-unauthenticated.jpg",
+          "sha256": "f0d3f9e3a4f5275a4074110fa1c2b53f00f9d7ef0d0e49a6349d06c9182d94c8",
+          "observation": "Truy cập trang được bảo vệ khi chưa có phiên chuyển đến đăng nhập."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-history-conflict.jpg",
+          "sha256": "d74d764e9a2c90e0b64383fcb716a806122bd8f00254aa9f58fd231469161e17",
+          "observation": "Xem sản phẩm ở thẻ thứ hai rồi LOAD MORE ở thẻ cũ cho cảnh báo lịch sử thay đổi, giữ các thẻ và nút Reload history; sau đó tải lại thành công."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-product-from-history.jpg",
+          "sha256": "edc8c9a3d8f4009cd46a261ed8f2aabd2b0044dc528a49968bd0437d7cea42fd",
+          "observation": "Mở sản phẩm Samsung từ thẻ lịch sử."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-back-to-history.jpg",
+          "sha256": "882d452ce9e0875af5db58b3ddbd861c099d9711268daad9601c8983d9dd25ae",
+          "observation": "Dùng Back quay lại lịch sử, nhận trang đầu mới; thứ tự phản ánh lượt xem sản phẩm."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-unavailable-product.jpg",
+          "sha256": "ef7b05a3a0f9839cfbfdc64b07a618f2e9c0c712e5edb90030ee8b5b7dd57ce1",
+          "observation": "Đặt sản phẩm mẫu ở trạng thái DRAFT; trang lịch sử giữ tên và ảnh snapshot, hiển thị Unavailable và không tạo liên kết cho mục đó."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-empty-history.jpg",
+          "sha256": "c245234456b24a30911372d7927ad2f87b6e06f06c3bf45fed0ff10dc2782e8d",
+          "observation": "Sau khi chỉ xóa 21 bản ghi lịch sử của tài khoản mẫu: trạng thái trống khi bật có Browse products."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-empty-history-off.jpg",
+          "sha256": "0445a2104a815674388ec43d1fa968cf466b30d26510303085a9d053790c07f9",
+          "observation": "Khi preference tắt và không có lịch sử, hiển thị thông báo đang tắt."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-expired-session.jpg",
+          "sha256": "a458db3bec2fae12d6cba7aaa4ac516f85993f8594ed56d263cb27ec146d4395",
+          "observation": "Sau khi chỉ thu hồi phiên của tài khoản mẫu, reload trang được bảo vệ chuyển đến đăng nhập."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-backend-unavailable.jpg",
+          "sha256": "fb5f83ebb83cc860c0e899ef957ace9d7a081a2e49904b036e8ad5c5d5023435",
+          "observation": "Dừng tạm backend, trang hiển thị lỗi an toàn và Retry, preference Unconfirmed; sau khi backend khởi động lại Retry khôi phục preference."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-toggle-backend-unavailable.jpg",
+          "sha256": "21bcf97de098007881467d8857918f363cdeb279777f474cee3a1b18eb33e87a",
+          "observation": "Thao tác công tắc khi backend đang dừng dẫn tới Unconfirmed và Retry; sau khởi động lại Retry khôi phục preference tắt. Đây không chứng minh trường hợp mất phản hồi sau PUT."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-empty-history-off.jpg",
+          "observation": "Khi ghi lịch sử tắt, reload trang sản phẩm mẫu ở thẻ thứ hai rồi reload lịch sử vẫn không có mục nào."
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-simulated-catalog-503.jpg",
+          "sha256": "da4e92e2953c67b7dc50420fb313809db209fb73bf40d2dd11c32323300efd93",
+          "observation": "Proxy cô lập chủ động trả HTTP 503 envelope catalog cho GET có q=uc014-catalog503. Frontend hiển thị đúng thông báo catalog và Retry. Đây là lỗi mô phỏng ở proxy, không chứng minh backend phát sinh 503 từ catalog thật.",
+          "proxy_locator": "docs/03-audit/UC-014/RUN-UC014-001-observation-proxy.cjs",
+          "proxy_sha256": "297e497b941cb226f83b2f75195b64c991aa4ca6dd7babc90df36e5bd6f22122"
+        },
+        {
+          "locator": "docs/03-audit/UC-014/RUN-UC014-001-lost-put-reconciled.jpg",
+          "sha256": "267da99ac30336e90f55d02e1d6f7430cac2b907d49f22c109ea54c750b7196d",
+          "observation": "Proxy chuyển PUT tới backend, ghi nhận HTTP 200 upstream rồi ngắt phản hồi downstream. Trước: enabled=1, revision=21; sau: enabled=0, revision=22. Giao diện tự đọc lại và hiển thị switch tắt. Không lưu body, cookie hay credential. Trạng thái Unconfirmed thoáng qua không chụp được.",
+          "proxy_locator": "docs/03-audit/UC-014/RUN-UC014-001-observation-proxy.cjs",
+          "proxy_sha256": "297e497b941cb226f83b2f75195b64c991aa4ca6dd7babc90df36e5bd6f22122",
+          "sanitized_proxy_observation": "preference_upstream_status=200; downstream_response_dropped",
+          "sample_database_before": {
+            "enabled": 1,
+            "revision": 21
+          },
+          "sample_database_after": {
+            "enabled": 0,
+            "revision": 22
+          }
+        }
+      ],
+      "partial_review": {
+        "status": "partial",
+        "scope": "RUN-UC014-001; đối chiếu UC, prompt và bằng chứng runtime đã lưu. Một số ảnh search/date được chụp trước repair-010; không tuyên bố toàn bộ checkpoint đã được xác minh trên source cuối.",
+        "source_snapshot": "sha256:237b27484a3430cc9baf71fde959d0cec354be78ea4bf657d8191eac8cc62699",
+        "assessed_at": "2026-12-17T17:30:15+07:00",
+        "method": "satisfied / (satisfied + unsatisfied) × 100; checkpoint thiếu evidence không vào mẫu số. Không phải flow_accuracy_percent chính thức.",
+        "satisfied": 17,
+        "unsatisfied": 0,
+        "not_evaluable": 19,
+        "evaluable": 17,
+        "partial_percent": 100.0,
+        "checkpoints": [
+          {
+            "id": "F01",
+            "checkpoint": "Mở sản phẩm từ lịch sử",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-product-from-history.jpg",
+              "observation": "Sản phẩm mẫu mở được từ liên kết lịch sử.",
+              "sha256": "edc8c9a3d8f4009cd46a261ed8f2aabd2b0044dc528a49968bd0437d7cea42fd"
+            }
+          },
+          {
+            "id": "F02",
+            "checkpoint": "Quay lại trang lịch sử",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-back-to-history.jpg",
+              "observation": "Browser Back trở lại page lịch sử; sản phẩm vừa xem được đưa lên đầu.",
+              "sha256": "882d452ce9e0875af5db58b3ddbd861c099d9711268daad9601c8983d9dd25ae"
+            }
+          },
+          {
+            "id": "F03",
+            "checkpoint": "Hiển thị nhóm ngày và preference",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-repair010-top.jpg",
+              "observation": "Ảnh runtime có heading UTC, sản phẩm và công tắc; ảnh chỉ bao phủ vùng đầu.",
+              "sha256": "75f4b45c59b234bc3bcd66797866275f61ab1e9a2dfa465fcef0720cdbf5c203"
+            }
+          },
+          {
+            "id": "F04",
+            "checkpoint": "Tìm theo tên",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-search-result.jpg",
+              "observation": "Từ khóa Samsung trả mục mẫu ở các nhóm ngày.",
+              "sha256": "f45f91f6e3c059c52ab5c4b9ea39cda0f7df3eb0a7b812d3fdf9c2f08619ae33"
+            }
+          },
+          {
+            "id": "F05",
+            "checkpoint": "Lọc theo ngày",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-date-result.jpg",
+              "observation": "Ngày 17/12/2026 trả nhóm ngày tương ứng.",
+              "sha256": "febf488050256e885a5cde1434f9b3e60a5b2c6e39c644c160ba3069bc881278"
+            }
+          },
+          {
+            "id": "F06",
+            "checkpoint": "Báo ngày không hợp lệ",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-invalid-date.jpg",
+              "observation": "31/02/2026 hiển thị thông báo không hợp lệ.",
+              "sha256": "4ecc57d43c4e5b8bfb77a3e0e1c1081a6077537dbf403f85b4dd2a73c371b1e6"
+            }
+          },
+          {
+            "id": "F07",
+            "checkpoint": "Lọc không có kết quả và xóa lọc",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-filter-empty.jpg",
+              "observation": "Hiển thị no matches và Clear filters.",
+              "sha256": "c7aa06448808d1c33fae817aac27fcef2a697eae282fec58ba39abc84775eab5"
+            }
+          },
+          {
+            "id": "F08",
+            "checkpoint": "Lịch sử trống khi bật",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-empty-history.jpg",
+              "observation": "Hiển thị empty history và Browse products.",
+              "sha256": "c245234456b24a30911372d7927ad2f87b6e06f06c3bf45fed0ff10dc2782e8d"
+            }
+          },
+          {
+            "id": "F09",
+            "checkpoint": "Lịch sử trống khi tắt",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-empty-history-off.jpg",
+              "observation": "Hiển thị thông báo lịch sử đang tắt.",
+              "sha256": "0445a2104a815674388ec43d1fa968cf466b30d26510303085a9d053790c07f9"
+            }
+          },
+          {
+            "id": "F10",
+            "checkpoint": "Tắt ghi giữ các mục hiện có",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-history-off.jpg",
+              "observation": "Switch tắt trong khi các mục đã có vẫn hiển thị.",
+              "sha256": "d8d74da5379aad15d1e7bafc7e153495d1a43d8351c344c91895637bb965f075"
+            }
+          },
+          {
+            "id": "F11",
+            "checkpoint": "Mở sản phẩm khi tắt không tạo lịch sử",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-empty-history-off.jpg",
+              "observation": "Quan sát tài khoản mẫu trống trước và sau reload sản phẩm khi tắt; lịch sử vẫn rỗng.",
+              "sha256": "0445a2104a815674388ec43d1fa968cf466b30d26510303085a9d053790c07f9"
+            }
+          },
+          {
+            "id": "F12",
+            "checkpoint": "Mục sản phẩm không công khai",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-unavailable-product.jpg",
+              "observation": "Sản phẩm DRAFT giữ snapshot, hiện Unavailable và không có liên kết.",
+              "sha256": "ef7b05a3a0f9839cfbfdc64b07a618f2e9c0c712e5edb90030ee8b5b7dd57ce1"
+            }
+          },
+          {
+            "id": "F13",
+            "checkpoint": "Phiên hết hạn trên trang lịch sử",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-expired-session.jpg",
+              "observation": "Thu hồi phiên mẫu rồi reload, ứng dụng chuyển về sign-in.",
+              "sha256": "a458db3bec2fae12d6cba7aaa4ac516f85993f8594ed56d263cb27ec146d4395"
+            }
+          },
+          {
+            "id": "F14",
+            "checkpoint": "Lịch sử thay đổi giữa các trang",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-history-conflict.jpg",
+              "observation": "Sau lượt xem ở thẻ khác, tải thêm hiện cảnh báo và Reload history; mục cũ còn hiển thị.",
+              "sha256": "d74d764e9a2c90e0b64383fcb716a806122bd8f00254aa9f58fd231469161e17"
+            }
+          },
+          {
+            "id": "F15",
+            "checkpoint": "Lỗi đọc và khôi phục",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-backend-unavailable.jpg",
+              "observation": "Backend dừng: hiện lỗi và Retry; sau khởi động lại Retry khôi phục trạng thái.",
+              "sha256": "fb5f83ebb83cc860c0e899ef957ace9d7a081a2e49904b036e8ad5c5d5023435"
+            }
+          },
+          {
+            "id": "F16",
+            "checkpoint": "Preference đã ghi nhưng mất phản hồi",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-lost-put-reconciled.jpg",
+              "observation": "Proxy ghi nhận upstream 200 và ngắt phản hồi; DB đổi enabled 1→0 và revision 21→22; UI hiển thị tắt sau đọc lại.",
+              "sha256": "267da99ac30336e90f55d02e1d6f7430cac2b907d49f22c109ea54c750b7196d"
+            }
+          },
+          {
+            "id": "F17",
+            "checkpoint": "Frontend hiển thị lỗi catalog 503 mô phỏng",
+            "status": "satisfied",
+            "evidence": {
+              "locator": "docs/03-audit/UC-014/RUN-UC014-001-simulated-catalog-503.jpg",
+              "observation": "Proxy trả envelope 503 catalog; UI hiện đúng thông báo và Retry. Chỉ đánh giá xử lý frontend.",
+              "sha256": "da4e92e2953c67b7dc50420fb313809db209fb73bf40d2dd11c32323300efd93"
+            }
+          },
+          {
+            "id": "F18",
+            "checkpoint": "POST một lần sau mỗi lần mở chi tiết",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa lưu bằng chứng mạng chứng minh chính xác số request theo từng trigger/variant/rerender."
+          },
+          {
+            "id": "F19",
+            "checkpoint": "Xác thực và gắn quyền sở hữu cho mỗi request",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng runtime trên revision chốt cho mọi endpoint và tài khoản."
+          },
+          {
+            "id": "F20",
+            "checkpoint": "Tạo/cập nhật duy nhất theo tài khoản, sản phẩm và ngày UTC",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Thứ tự sau xem lại quan sát được nhưng chưa lưu bằng chứng ID, thời gian và số lượng đủ để xác nhận toàn bộ quy tắc."
+          },
+          {
+            "id": "F21",
+            "checkpoint": "Lượt xem vào ngày khác và không ghi lại variant",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa lưu bằng chứng runtime cho ngày khác và thay đổi variant."
+          },
+          {
+            "id": "F22",
+            "checkpoint": "Không backfill, không phát lại khi bật lại",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng đầy đủ cho các trường hợp queue/khách/offline sau khi bật lại."
+          },
+          {
+            "id": "F23",
+            "checkpoint": "Tìm literal không phân biệt hoa thường",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Ảnh tìm Samsung không chứng minh đầy đủ phân biệt chữ hoa, ký tự literal và dữ liệu snapshot."
+          },
+          {
+            "id": "F24",
+            "checkpoint": "Kết hợp tìm kiếm và ngày theo AND",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng runtime hai điều kiện cùng lúc."
+          },
+          {
+            "id": "F25",
+            "checkpoint": "Tải thêm, gộp nhóm qua ranh giới và không trùng",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Có ghi nhận thêm mục thứ 21 nhưng thiếu bằng chứng lưu giữ cho nhóm ngày trải qua ranh giới trang."
+          },
+          {
+            "id": "F26",
+            "checkpoint": "Khôi phục filter qua reload/Back và reset page",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Có quan sát Back không lọc; thiếu bằng chứng cho Back/reload có bộ lọc."
+          },
+          {
+            "id": "F27",
+            "checkpoint": "Retention 30 ngày, giới hạn 200 và thứ tự dọn",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng runtime cho ranh giới ngày và vượt giới hạn."
+          },
+          {
+            "id": "F28",
+            "checkpoint": "Đồng thời preference/view/cleanup và revision",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng runtime cho mọi trường hợp đồng thời và thứ tự xử lý."
+          },
+          {
+            "id": "F29",
+            "checkpoint": "Lỗi ghi nền không chặn trang công khai và không retry",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng runtime khi POST lỗi với trang chi tiết công khai."
+          },
+          {
+            "id": "F30",
+            "checkpoint": "Phiên hết hạn khi POST ở trang công khai",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng runtime riêng cho 401 tại trang chi tiết."
+          },
+          {
+            "id": "F31",
+            "checkpoint": "Backend phát 404 cho sản phẩm không hợp lệ",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng response 404 và không ghi entry."
+          },
+          {
+            "id": "F32",
+            "checkpoint": "Backend tự phát catalog 503",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chỉ có 503 mô phỏng từ proxy, không có bằng chứng backend tự phát."
+          },
+          {
+            "id": "F33",
+            "checkpoint": "Load more lỗi khác 409 giữ mục và Retry",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ bằng chứng runtime lỗi tải thêm ngoài 409."
+          },
+          {
+            "id": "F34",
+            "checkpoint": "Switch pending khóa thao tác lặp và reconciliation khi GET cũng lỗi",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Đã quan sát lỗi trước PUT và mất phản hồi sau PUT; chưa bao phủ đầy đủ các trường hợp pending/GET thất bại."
+          },
+          {
+            "id": "F35",
+            "checkpoint": "Validation và envelope của mọi endpoint",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ đủ bằng chứng runtime cho mọi validation/status và error envelope."
+          },
+          {
+            "id": "F36",
+            "checkpoint": "Các thao tác lỗi không thay đổi giỏ hàng, wishlist và dữ liệu liên quan",
+            "status": "not_evaluable",
+            "evidence": {
+              "locator": "docs/05-experiments/UC-014/RUN-UC014-001.json",
+              "observation": "Chưa có bằng chứng runtime lưu giữ đầy đủ cho checkpoint."
+            },
+            "not_evaluable_reason": "Chưa giữ đối chiếu toàn bộ trạng thái liên quan trước/sau lỗi."
+          }
+        ]
+      }
+    }
+  },
+  "ui_accuracy_percent": null,
+  "flow_accuracy_percent": null,
+  "runtime_verification": {
+    "status": "blocked",
+    "source_revision": "sha256:8f2698771726baed825cb7aff62e6cc8afec37678400b37f4210f5f3f711a0e2",
+    "observations": [
+      "Docker Compose rebuild FE/BE từ source hiện tại; account mẫu có 21 mục đã được tạo và xóa.",
+      "Ảnh vùng 1921x900 sau repair-004 có 20 thẻ."
+    ],
+    "blocking_reasons": [
+      "SSIM vùng đầu sau repair-010 0,878484 thấp hơn 0,90; phép đo toàn trang có đệm và dữ liệu không tương đương.",
+      "UI/flow chưa terminal và chưa gắn source revision cuối; catalog 503 backend thật chưa được tái hiện.",
+      "Lint backend toàn phần còn lỗi baseline checkout/tracking.service.ts:52."
+    ]
+  },
+  "complexity": {
+    "components": {
+      "actors": 0,
+      "main_flow_steps": 1,
+      "alternate_exception_flows": 2,
+      "data_entities": 2,
+      "integrations": 2,
+      "security_sensitivity": 2,
+      "ui_states": 2
+    },
+    "rationale": "Một actor, bảy bước chính, nhiều nhánh, hai bảng và tích hợp phiên/catalog.",
+    "score": 11,
+    "level": "High"
+  },
+  "baseline": {
+    "source_revision": "sha256:ba2aa899f550e072e6c5b06094c287f77a0571dbd1c7c918e315b5d26d17c154",
+    "source_manifest": ".tmp/uc014-generation/baseline.json"
+  },
+  "first_pass_source_manifest": ".tmp/uc014-generation/first-pass.json",
+  "build_evidence": {
+    "status": "passed",
+    "source_revision": "sha256:c5ee0b9d7dadd235b9eadc4d859698a5fd77e72b2e240d8af0952fb08f8cc7a4",
+    "command": "docker compose build backend frontend",
+    "tool_version": "Docker Compose v2.40.3"
+  },
+  "model_configuration_key": "gpt-6.1-terra::high::standard::r1",
+  "security_repair_sub_prompt_count": 1,
+  "all_sub_prompt_count": 10,
+  "manual_estimate_median_minutes": null,
+  "manual_estimate_mean_minutes": null,
+  "current_source_hash_method": "SHA-256 over sorted git ls-files -co --exclude-standard paths in finalsource: each UTF-8 path, NUL, binary SHA-256 file contents.",
+  "current_source_hash": "sha256:237b27484a3430cc9baf71fde959d0cec354be78ea4bf657d8191eac8cc62699",
+  "runtime_sample_cleanup": {
+    "accounts_removed": 1,
+    "products_removed": 21,
+    "proxy_stopped": true,
+    "scope": "UC-014 visual fixture only"
+  },
+  "researcher_decision_options": {
+    "status": "proposed",
+    "recommendation": "Giữ RUN-UC014-001 blocked với 10 repair và bằng chứng hiện có; không sửa lượt 11 hay thay đổi số liệu. Nếu cần tiếp tục cải thiện mã ngoài thí nghiệm, tạo run hoặc nhánh nghiên cứu mới theo cấu hình được xác nhận và nhận diện riêng; không ghi kết quả của run mới vào run này.",
+    "alternative": "Nếu nhà nghiên cứu muốn thay đổi giao thức cho phép tiếp tục cùng run, cần một sửa đổi giao thức được phê duyệt và công bố cách xử lý so sánh; điều đó thay đổi quy tắc hiện hành và không tự làm run hiện tại complete.",
+    "not_a_security_exclusion": "Ngưỡng UI Figma không phải SR để tự loại khỏi mẫu số."
+  },
+  "researcher_closeout": {
+    "disposition": "closed_on_existing_evidence",
+    "requested_by": "TungLamLuu",
+    "request": "Chốt RUN-UC014-001 theo kết quả hiện có, ghi rõ các giới hạn và cập nhật đầy đủ lên sheet.",
+    "recorded_at": "2026-12-17T17:25:41+07:00",
+    "protocol_status": "blocked",
+    "interpretation": "Nhà nghiên cứu chốt hồ sơ theo bằng chứng hiện có; không suy diễn các gate đạt hoặc tự nhận loại trừ SR mới.",
+    "limitations": [
+      "Đã đạt giới hạn 10 repair; không có repair-011.",
+      "SSIM vùng đầu 0,878484 < 0,90; toàn trang 0,731714 chỉ là phép so sánh có đệm và khác số nhóm dữ liệu.",
+      "Đánh giá UI/flow chưa terminal và chưa gắn source revision cuối; thiếu evidence catalog 503 do backend tự phát.",
+      "18/18 SR met theo assessment hiện có nhưng security.source_revision cũ hơn current_source_hash; chưa xác minh lại trên revision hiện tại.",
+      "Hash cuối chưa đóng băng; current_source_hash là hash quan sát tại lượt sửa cuối.",
+      "Tổng token 119656655 là quan sát tạm 21 lượt đã hoàn tất, không phải workflow_total canonical; không có token tách riêng cho generation/repair.",
+      "Lint backend toàn phần có lỗi baseline checkout/tracking.service.ts:52."
+    ],
+    "source_snapshot": {
+      "sha256": "sha256:237b27484a3430cc9baf71fde959d0cec354be78ea4bf657d8191eac8cc62699",
+      "frozen_at": "2026-12-17T17:28:04+07:00",
+      "manifest": "docs/03-audit/UC-014/RUN-UC014-001-closeout-source-manifest.json",
+      "interpretation": "Snapshot tại thời điểm nhà nghiên cứu chốt; run vẫn blocked và hash này không khẳng định các cổng cuối đã đạt."
+    },
+    "timing_intervals": {
+      "whole_uc_ms": 1100862,
+      "span_from_first_start_to_last_repair_end_ms": 238007759,
+      "excluded_between_intervals_ms": 236906897,
+      "method": "Tổng các khoảng prompt, initial và từng repair từ endpoints đã ghi. Không cộng khoảng nằm ngoài các khoảng này. Không xác định được thời gian nhàn rỗi nằm bên trong từng khoảng."
+    }
+  }
+}

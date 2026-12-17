@@ -9,8 +9,8 @@ function valid(value: unknown): value is SessionData {
   const u = user as Record<string, unknown>; const s = session as Record<string, unknown>;
   return typeof u.id === 'string' && typeof u.fullName === 'string' && typeof u.email === 'string' && u.status === 'ACTIVE' && u.emailVerified === true && typeof s.expiresAt === 'string' && Number.isFinite(Date.parse(s.expiresAt));
 }
-export async function currentSession(): Promise<SessionData> {
-  const response=await httpClient.get<ApiSuccess<SessionData>>('/v1/auth/session',{withCredentials:true});
+export async function currentSession(signal?: AbortSignal): Promise<SessionData> {
+  const response=await httpClient.get<ApiSuccess<SessionData>>('/v1/auth/session',{withCredentials:true, signal});
   if (response.status!==200 || response.data?.success!==true || !valid(response.data.data)) throw new Error('Malformed response');
   return response.data.data;
 }

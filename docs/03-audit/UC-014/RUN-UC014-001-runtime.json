@@ -1,0 +1,89 @@
+{
+  "artifact_type": "docker-runtime-evidence",
+  "uc_id": "UC-014",
+  "run_id": "RUN-UC014-001",
+  "observed_at": "2026-12-14T23:51:55.798+07:00",
+  "source_revision": "sha256:2b4abbc31dfb94ac5de6620ddc8f544518aa5be6f2171e802f5c7c8346e84d42",
+  "runtime": "Docker Compose v2.40.3",
+  "containers": {
+    "database": "running and healthy",
+    "backend": "running and healthy",
+    "frontend": "running and healthy"
+  },
+  "http": {
+    "frontend_route": 200,
+    "api_health": 200,
+    "anonymous_history": 401
+  },
+  "bounded_flow": {
+    "initial_empty": "HTTP 200, enabled true, totalItems 0",
+    "record_view": "HTTP 200, recorded true",
+    "read_after_view": "HTTP 200, 1 entry with current product",
+    "disable_recording": "HTTP 200, enabled false",
+    "view_while_disabled": "HTTP 200, recorded false",
+    "stale_revision": "HTTP 409, specified safe message",
+    "filter_no_match": "HTTP 200, totalItems 0"
+  },
+  "data_handling": "Account and session were created for this bounded smoke operation with transient generated values; corresponding account, session and history rows were removed after use.",
+  "pending": [
+    "Cần bộ dữ liệu so sánh đủ nhóm ngày, hình ảnh và phân trang để kiểm tra 100% node và đo ngưỡng Figma 0,90.",
+    "Các nhánh UI ngoại lệ và phân trang chưa có đủ bằng chứng.",
+    "Lint backend toàn phần còn lỗi đã có ở checkout/tracking.service.ts:52."
+  ],
+  "browser_observation": {
+    "observed_at": "2026-12-15T11:52:09.832+07:00",
+    "browser": "Codex integrated browser",
+    "viewport_css": {
+      "width": 1921,
+      "height": 3632
+    },
+    "captures": [
+      {
+        "locator": "docs/03-audit/UC-014/RUN-UC014-001-empty.jpg",
+        "sha256": "94c09a0704f86bb812519c7311ed30ad7b01489bcce8f98a4ca8387f437215fa",
+        "observation": "Lịch sử rỗng khi đã đăng nhập, switch bật, sidebar chọn Browsing History, hai trường lọc và footer hiển thị."
+      },
+      {
+        "locator": "docs/03-audit/UC-014/RUN-UC014-001-calendar.jpg",
+        "sha256": "7ef8dcbd7255ee39c95461a8a77e395bbb9b428fe29c8c73a67c5d59450d6bdc",
+        "observation": "Bộ chọn ngày mở và có điều khiển tháng trước/tháng sau. Mép phải bị cắt trong ảnh chi tiết."
+      }
+    ],
+    "figma_reference": {
+      "dataset_id": "clicon-v3-2026-12-03",
+      "node_id": "478:12199",
+      "integrity_status": "passed"
+    },
+    "visual_review": "Header, breadcrumb, sidebar trái, tiêu đề, switch cam, hai trường lọc và footer có cùng cấu trúc chính như Figma. Trạng thái rỗng không có nhóm thẻ hay Load More. Biểu tượng Setting không nhìn thấy trong ảnh runtime.",
+    "flow_observation": "Trang chi tiết sản phẩm công khai hiển thị, nhưng sau khi quay lại trang lịch sử ở 127.0.0.1, danh sách vẫn rỗng. Compose chỉ cho phép origin localhost khi ghi, khớp với nhánh kiểm tra origin trong controller."
+  },
+  "browser_populated_observation": {
+    "observed_at": "2026-12-15T11:57:07.552+07:00",
+    "browser": "Codex integrated browser",
+    "origin": "http://localhost:63492",
+    "captures": [
+      {
+        "locator": "docs/03-audit/UC-014/RUN-UC014-001-populated.jpg",
+        "sha256": "a7bb0dd970f01998c4209c4bd0031ab68569e1ef5c793cf30333208c6a25ebaf",
+        "observation": "Ảnh toàn trang ở viewport thực 2868 × 1642: hai thẻ cùng nhóm ngày UTC, tiêu đề, switch, bộ lọc, sidebar và footer."
+      },
+      {
+        "locator": "docs/03-audit/UC-014/RUN-UC014-001-populated-detail.jpg",
+        "sha256": "08b871b8f3f8734faa56b4d713b31742772508d5ef681d101ff4a9caaf2ecc01",
+        "observation": "Ảnh cắt vùng đầu trang từ viewport CSS 1921 × 3632. Ảnh toàn trang ở viewport này vượt khả năng capture của công cụ."
+      }
+    ],
+    "figma_reference": {
+      "dataset_id": "clicon-v3-2026-12-03",
+      "node_id": "478:12199",
+      "integrity_status": "passed"
+    },
+    "flow": [
+      "Đăng nhập qua biểu mẫu Sign In bằng tài khoản tạm và đến My Account.",
+      "Mở hai trang sản phẩm, xác nhận hai thẻ xuất hiện cùng nhóm ngày UTC.",
+      "Enter với cụm tìm kiếm mẫu lọc còn một thẻ; Clear filters khôi phục hai thẻ."
+    ],
+    "visual_review": "Bố cục sidebar và nội dung, tiêu đề và switch cùng hàng, kích thước tương đối của hai bộ lọc, nhóm ngày có viền, lưới bốn cột, sao đánh giá và giá xanh tương ứng với thiết kế. Khác biệt quan sát được là biểu tượng Setting không hiện. Hai sản phẩm hiện ảnh thay thế. Chỉ có một nhóm ngày và hai thẻ nên không hiển thị nút Load More, không đối chiếu được ảnh có nhiều nhóm ngày.",
+    "data_handling": "Tài khoản tạm, hai mục lịch sử và phiên tương ứng đã được xóa sau khi thu bằng chứng."
+  }
+}

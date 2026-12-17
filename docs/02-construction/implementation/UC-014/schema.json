@@ -1,0 +1,273 @@
+{
+  "artifact_type": "database-schema",
+  "uc_id": "UC-014",
+  "status": "Approved",
+  "source_use_case": "docs/01-inception/use-cases/uc-14-manage-browsing-history.md",
+  "source_prompt": "docs/02-construction/coding-prompts/UC-014-security-coding-prompt.md",
+  "created_at": "2026-12-14T23:07:10.835+07:00",
+  "contract": {
+    "evidence_and_scope": {
+      "operations": [
+        "GET /api/v1/account/browsing-history đọc preference và trang lịch sử đã lọc, phân trang 20 mục và so revision từ trang 2.",
+        "PUT /api/v1/account/browsing-history/preference lưu giá trị boolean rõ ràng cho tài khoản hiện tại.",
+        "POST /api/v1/account/browsing-history/views ghi tối đa một mục theo tài khoản, sản phẩm và ngày UTC; trả recorded=false khi ghi nhận đang tắt."
+      ],
+      "uc_sections": [
+        "Main Flow 1–7",
+        "A.1–A.6",
+        "E.2–E.5",
+        "Request Body",
+        "Successful Response",
+        "Backend Implementation Context"
+      ],
+      "inspected": [
+        "finalsource/be/src/database/migrations/1796227621000-CreateRegistration.ts",
+        "finalsource/be/src/database/migrations/1796300000000-CreateLogin.ts",
+        "finalsource/be/src/database/migrations/1796500000000-CreateCatalog.ts",
+        "finalsource/be/src/database/migrations/1796600000000-CreateProductDetails.ts",
+        "finalsource/be/src/database/database.module.ts",
+        "finalsource/be/src/modules/auth/login.service.ts",
+        "finalsource/be/src/modules/catalog/product-detail.service.ts"
+      ],
+      "in_scope": "Hai bảng mới cho preference/revision và snapshot lịch sử; giới hạn lưu và làm giàu từ catalog khi đọc.",
+      "out_of_scope": "Thay đổi bảng tài khoản, phiên, catalog hoặc API chi tiết sản phẩm; ghi lượt xem khách, phục hồi variant, lưu lịch sử giá, chức năng xóa do người dùng gọi, nhập hoặc ghi bù dữ liệu cũ."
+    },
+    "tables": [
+      {
+        "table": "browsing_history_states",
+        "entity": "BrowsingHistoryState",
+        "engine": "InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "UUID do máy chủ cấp."
+          },
+          {
+            "property": "userId",
+            "column": "user_id",
+            "type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": null,
+            "default_select": false,
+            "description": "Chủ sở hữu lấy từ phiên, cùng kiểu và collation với users.id."
+          },
+          {
+            "property": "enabled",
+            "column": "enabled",
+            "type": "TINYINT UNSIGNED",
+            "nullable": false,
+            "default": 1,
+            "default_select": true,
+            "description": "0 hoặc 1. Chuyển rõ ràng sang boolean trong API."
+          },
+          {
+            "property": "revision",
+            "column": "revision",
+            "type": "BIGINT UNSIGNED",
+            "nullable": false,
+            "default": 0,
+            "default_select": true,
+            "description": "Bộ đếm riêng của tài khoản, biểu diễn JSON chính xác tới 9007199254740991."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "type": "DATETIME(3)",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "Thời điểm UTC do dịch vụ cấp khi tạo hàng."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "type": "DATETIME(3)",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "Thời điểm UTC đổi preference hoặc revision."
+          }
+        ],
+        "constraints": [
+          "pk_browsing_history_states PRIMARY KEY (id)",
+          "uq_browsing_history_states_user_id UNIQUE (user_id)",
+          "fk_browsing_history_states_users FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE RESTRICT",
+          "chk_browsing_history_states_enabled CHECK (enabled IN (0, 1))",
+          "chk_browsing_history_states_revision CHECK (revision <= 9007199254740991)"
+        ],
+        "indexes": [
+          "Unique (user_id) phục vụ lấy trạng thái theo chủ sở hữu và cũng hỗ trợ khóa ngoại."
+        ]
+      },
+      {
+        "table": "browsing_history_entries",
+        "entity": "BrowsingHistoryEntry",
+        "engine": "InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin",
+        "columns": [
+          {
+            "property": "id",
+            "column": "id",
+            "type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "UUID do máy chủ cấp khi tạo lần đầu; giữ nguyên khi ghi lại cùng ngày."
+          },
+          {
+            "property": "userId",
+            "column": "user_id",
+            "type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": null,
+            "default_select": false,
+            "description": "Chủ sở hữu lấy từ phiên, cùng kiểu và collation với users.id."
+          },
+          {
+            "property": "productId",
+            "column": "product_id",
+            "type": "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "ID sản phẩm catalog đã được kiểm tra khi ghi; giữ giá trị khi catalog gỡ sản phẩm."
+          },
+          {
+            "property": "viewDate",
+            "column": "view_date",
+            "type": "DATE",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "Ngày UTC dẫn xuất từ cùng thời điểm với last_viewed_at; truyền dạng YYYY-MM-DD."
+          },
+          {
+            "property": "lastViewedAt",
+            "column": "last_viewed_at",
+            "type": "DATETIME(3)",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "Thời điểm xem gần nhất, độ chính xác millisecond, UTC."
+          },
+          {
+            "property": "savedName",
+            "column": "saved_name",
+            "type": "VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin",
+            "nullable": false,
+            "default": null,
+            "default_select": false,
+            "description": "Tên snapshot của lượt xem mới nhất trong ngày, theo độ dài cột catalog_products.name."
+          },
+          {
+            "property": "savedImageUrl",
+            "column": "saved_image_url",
+            "type": "VARCHAR(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin",
+            "nullable": true,
+            "default": "NULL",
+            "default_select": false,
+            "description": "Ảnh tóm tắt hiệu lực của sản phẩm ở lượt ghi mới nhất. Cỡ tối đa theo catalog_products.image_url và catalog_product_images.url. Thiếu ảnh lưu NULL."
+          },
+          {
+            "property": "createdAt",
+            "column": "created_at",
+            "type": "DATETIME(3)",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "Thời điểm UTC do dịch vụ cấp khi tạo hàng."
+          },
+          {
+            "property": "updatedAt",
+            "column": "updated_at",
+            "type": "DATETIME(3)",
+            "nullable": false,
+            "default": null,
+            "default_select": true,
+            "description": "Thời điểm UTC cập nhật lượt xem hoặc snapshot cùng ngày."
+          }
+        ],
+        "constraints": [
+          "pk_browsing_history_entries PRIMARY KEY (id)",
+          "uq_browsing_history_entries_user_id_product_id_view_date UNIQUE (user_id, product_id, view_date)",
+          "fk_browsing_history_entries_users FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE RESTRICT"
+        ],
+        "indexes": [
+          "idx_browsing_history_entries_user_last_viewed_id (user_id, last_viewed_at, id) phục vụ sắp xếp theo tài khoản và lựa chọn mục cũ nhất khi vượt sức chứa.",
+          "idx_browsing_history_entries_view_date_user_id (view_date, user_id) phục vụ tìm người sở hữu dữ liệu hết hạn cho lần dọn nền và lọc theo ngày.",
+          "Unique (user_id, product_id, view_date) bảo đảm một mục trên một sản phẩm/ngày và hỗ trợ khóa ngoại. Không đánh chỉ mục riêng trên snapshot tên hoặc ảnh."
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "child": "browsing_history_states.user_id",
+        "parent": "users.id",
+        "cardinality": "Mỗi hàng đúng một tài khoản; mỗi tài khoản 0 hoặc 1 hàng trạng thái.",
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "orm_cascade": false
+      },
+      {
+        "child": "browsing_history_entries.user_id",
+        "parent": "users.id",
+        "cardinality": "Mỗi hàng đúng một tài khoản; mỗi tài khoản 0–200 mục sau transaction.",
+        "on_delete": "RESTRICT",
+        "on_update": "RESTRICT",
+        "orm_cascade": false
+      },
+      {
+        "child": "browsing_history_entries.product_id",
+        "parent": "catalog_products.id",
+        "cardinality": "Có một sản phẩm công khai khi ghi; khi đọc có thể thiếu hoặc không còn công khai.",
+        "foreign_key": false,
+        "orm_cascade": false,
+        "rationale": "Giữ nguyên UUID và snapshot khi catalog gỡ/ẩn sản phẩm; lookup thiếu trả product=null; lỗi catalog vẫn là lỗi dịch vụ."
+      }
+    ],
+    "ownership_and_concurrency": [
+      "Chủ sở hữu do phiên UC-02 xác định; backend kiểm tra tài khoản hoạt động và đã xác minh. Mọi truy vấn lịch sử, preference, chọn/cập nhật/xóa mục đều giới hạn theo user_id. Dọn nền dùng chủ sở hữu xác định nội bộ.",
+      "BE dùng transaction InnoDB và manager của transaction. Mọi đường đọc/ghi/dọn lấy khóa hàng users theo user_id trước khi thao tác bảng lịch sử; các transaction dọn nền khóa từng tài khoản riêng. Khóa cả trường hợp chưa có hàng trạng thái. Đọc thiếu hàng trạng thái coi là enabled=true, revision=0. Chỉ tạo hàng trạng thái khi phải ghi thay đổi đầu tiên.",
+      "Dùng một mốc thời gian UTC ở trong transaction sau khi lấy khóa để ghi last_viewed_at, view_date, các timestamp và mốc hết hạn. Upsert theo khóa duy nhất, giữ id và created_at trên lần ghi lại; lấy snapshot từ catalog. Kiểm tra enabled trước truy vấn catalog; POST tắt ghi kết thúc mà không cập nhật hàng.",
+      "PUT cập nhật enabled và revision cùng transaction khi giá trị đổi; PUT lặp cùng giá trị không tăng revision. Một lượt xem ghi thành công tăng 1, bao gồm dọn expiry/capacity cùng lượt ghi. Một lần dọn độc lập làm thay đổi tập mục tăng 1; dọn không xóa gì giữ nguyên revision. Catalog thay đổi phần hiển thị không tăng revision.",
+      "GET dọn mục hết hạn trước khi so revision. Commit việc dọn hợp lệ trước khi trả 409 do revision đổi. Lọc theo ngày và substring literal trên tên snapshot trong tập tối đa 200 mục, bỏ khác biệt hoa/thường và giữ phân biệt dấu. Đếm/cắt trang nhất quán trong cùng trạng thái lịch sử, sắp last_viewed_at DESC, id DESC; lấy summary catalog sau khi xác định trang.",
+      "Không trả revision âm, vòng lại hoặc số JSON mất chính xác. Kiểm tra giới hạn trước thao tác cần tăng revision; nếu đến giới hạn, hủy thay đổi và trả lỗi dịch vụ an toàn. Lỗi catalog khi ghi không được commit entry hoặc revision; lỗi DB rollback toàn bộ phần ghi phụ thuộc."
+    ],
+    "retention": {
+      "policy": "Giữ ngày UTC hiện tại và 29 ngày UTC trước đó, tối đa 200 mục theo tài khoản. Xóa ngày cũ trước, rồi xóa mục vượt giới hạn theo last_viewed_at ASC, id ASC. Đọc không gia hạn. Tắt ghi nhận, đăng xuất, hết phiên và đổi mật khẩu không xóa dữ liệu.",
+      "physical_cleanup": "Đề xuất dọn khi GET và khi ghi thành công, cộng quét nền trong dịch vụ BE lúc khởi động và sau mỗi lần đổi ngày UTC khi runtime hoạt động. Dọn nền chỉ xóa mục hết hạn và cập nhật revision theo từng tài khoản. Kiểm tra lại mốc hết hạn sau khi khóa, gom chủ sở hữu theo lô hữu hạn từ chỉ mục ngày; nếu nhiều instance cùng chạy, transaction dọn thứ hai không tạo lần tăng revision khi không còn mục hết hạn. Khi runtime dừng, dọn vật lý tiếp tục ở lần khởi động sau; API luôn lọc sau cleanup."
+    },
+    "sensitive_data": {
+      "storage": "Lịch sử xem là dữ liệu cá nhân, lưu trong MySQL nội bộ có kiểm soát quyền của môi trường nghiên cứu. Bảng không lưu cookie, token, email, query tìm kiếm hoặc giá/variant lịch sử.",
+      "default_selection": "Ẩn user_id cùng snapshot tên/ảnh khỏi lựa chọn ORM mặc định. Luồng đọc đã xác thực lấy chủ sở hữu theo phiên và chọn rõ các trường nghiệp vụ cần dùng. Không trả thẳng entity.",
+      "api_allowlist": [
+        "GET data: enabled, revision, timeZone, page, pageSize, totalItems, hasMore, entries.",
+        "Entry: id, viewDate, lastViewedAt, productId, savedName, savedImageUrl, product. Nếu còn công khai, chỉ trả id, slug, name, imageUrl, price, compareAtPrice, currency, ratingAverage, reviewCount, badge theo UC-04/UC-05.",
+        "PUT data: enabled, revision. POST data: recorded."
+      ],
+      "logging": "Không ghi cookie/token phiên, q, snapshot tên/ảnh gắn với tài khoản hoặc body/response đầy đủ vào log. Chỉ sử dụng metadata lỗi cần thiết đã làm sạch."
+    },
+    "migration": {
+      "name": "<timestamp>-CreateBrowsingHistory.ts",
+      "forward": "Một migration TypeORM tạo hai bảng, khóa, kiểm tra và index đúng hợp đồng. Không ALTER bảng hiện có, seed hoặc backfill. Kiểm tra kiểu/charset/collation của users.id trước khi tạo FK.",
+      "rollback": "Down phải từ chối xóa bảng có khả năng làm mất preference/lịch sử. Xóa hoặc phục hồi bảng đã có dữ liệu chỉ sau phê duyệt riêng.",
+      "deployment": "Đăng ký migration qua DatabaseModule và chạy trước backend có tính năng trong Docker Compose v2. Giữ synchronize=false. DDL hai bảng có thể chạy dở và đợi metadata lock trên users; kiểm tra từng bảng/ràng buộc và trạng thái migration trước khi retry, không tự DROP bảng đã tạo."
+    }
+  },
+  "assumptions": [
+    "Dùng hai bảng độc lập, khóa ngoại về tài khoản ở cả hai bảng và khóa unique cho mỗi trạng thái/mỗi sản phẩm-ngày. Chặn xóa/cập nhật khóa cha để tránh mất lịch sử ngầm; quy trình xóa tài khoản nằm ngoài UC và cần quyết định riêng nếu triển khai.",
+    "Giữ product_id dạng UUID snapshot không có FK tới catalog để cho phép mục unavailable. Kiểm tra product công khai trước khi ghi. Độ dài tên 255 và ảnh 1024 lấy từ DDL catalog hiện tại, lưu utf8mb4 và không cắt ngắn dữ liệu.",
+    "Dùng DATE và DATETIME(3) theo UTC do dịch vụ cấp, không dùng giá trị thời gian mặc định của DB. View date suy ra từ cùng mốc last_viewed_at và kiểm soát ở tầng ghi.",
+    "BIGINT UNSIGNED giới hạn trong miền số nguyên JSON chính xác. Tài khoản mới không cần backfill, trạng thái ảo ban đầu là enabled=true và revision=0.",
+    "Tìm tên bằng so khớp substring literal sau khi quy về chữ thường trong tập lịch sử đã giới hạn, không thêm full-text index. Dọn nền định kỳ theo ngày UTC là lựa chọn triển khai đề xuất để xóa vật lý cả tài khoản không hoạt động."
+  ],
+  "approval": {
+    "researcher_id": "TungLamLuu",
+    "source": "Nhà nghiên cứu duyệt rõ ràng schema.json UC-014 theo đề xuất trong cuộc trao đổi này.",
+    "approved_at": "2026-12-14T23:08:18.633+07:00"
+  }
+}

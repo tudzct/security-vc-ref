@@ -1,3 +1,4 @@
+import { ProductImage } from '../components/catalog/ProductImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
@@ -6,12 +7,6 @@ import type { CatalogFilters, ProductPage } from '../api/catalog';
 
 const presets = [ ['All Price', '', ''], ['Under $20', '', '1999'], ['$25 to $100', '2500', '10000'], ['$100 to $300', '10000', '30000'], ['$300 to $500', '30000', '50000'], ['$500 to $1,000', '50000', '100000'], ['$1,000 to $10,000', '100000', '1000000'] ];
 const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
-const safeProductImage = (url: string) => /^\/images\/products\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(url) && !url.includes('..') ? url : '';
-function ProductImage({ url, name }: { url: string; name: string }) {
-  const [failed, setFailed] = useState(false);
-  const src = safeProductImage(url);
-  return src && !failed ? <img src={src} alt={name} className="max-h-full max-w-full object-contain" onError={() => setFailed(true)} /> : <span role="img" aria-label={`Image unavailable: ${name}`} className="text-gray-400">Image unavailable</span>;
-}
 const cents = (text: string): string | null => { if (!text.trim()) return ''; if (!/^\d+(\.\d{1,2})?$/.test(text.trim())) return null; const [whole, fraction = ''] = text.trim().split('.'); const value = Number(whole) * 100 + Number(fraction.padEnd(2, '0')); return Number.isSafeInteger(value) && value <= 100000000 ? String(value) : null; };
 const dollars = (value: string | null) => value === null ? '' : (Number(value) / 100).toFixed(2).replace(/\.00$/, '');
 const message = (error: unknown) => axios.isAxiosError(error) && !error.response ? 'Unable to connect. Please check your connection and try again.' : 'Unable to load products. Please try again.';
